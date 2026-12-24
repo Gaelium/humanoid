@@ -125,8 +125,9 @@ def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0
     fault = QUIET[name][0] if name else None
     eyes, arm, bus, c, why = attempt(test, dict(condition, **(dict(low_mm=12.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay)
     stop, detail = arm.why[:2]
-    over = c.outcome == "finished" and why in ("done", "owner_key") and stop in ("done", "owner_key")
-    row = dict(object=test["object"], arm=arm_seed, stop="done" if over else stop, detail="" if over else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1))
+    ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
+    over = ended and c.outcome == "finished"
+    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1))
     if name:
         hit = [r["table"] for r in bus.rows if r["on"] and eyes.at is not None and r["t"] >= eyes.at]
         row.update(fault=name, moment=phase, came=eyes.at is not None, noticed=not over, to_stop_ms=None if over or eyes.at is None else round(1e3 * (arm.stopped_at - eyes.at)),
@@ -152,3 +153,40 @@ def job(p):
                 row["trace"] = str(file)
             out.append(dict(row, i=i, test=test))
     return dict(p, code=trial.plays_hash(), rows=json.loads(json.dumps(out, default=float)))
+
+
+def jobs(kind):
+    """good: 120 ordinary arms with three tries each and 36 of every worse kind; quiet: every fault at every moment on 15 arms. New arms, none was used to set a number."""
+    if kind == "good":
+        yield from (dict(arms=list(range(a, a + 20)), tries=3, objects=list(trial.OBJECTS)) for a in range(42001, 42121, 20))
+        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((43001, 43101, 43201), HARD))
+    else:
+        yield from (dict(arms=list(range(a, a + 3)), faults="all") for a in range(44001, 44016, 3))
+
+
+def summary(batch, got):
+    """What the batch says. needless: good tries that a watch stopped. noticed: faults after which a watch stopped the arm before the owner's hand came."""
+    rows = [dict(r, hard=g["record"].get("hard")) for g in got if g["status"] == "done" for r in g["record"]["rows"]]
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in got if g["status"] == "done"}), jobs=[sum(g["status"] == "done" for g in got), len(got)],
+               note="Mock arms on made-up time. to_stop_ms: median and longest time from the fault to the loop's stop. tip_mm: median and largest distance of the fingertip from where the goals wanted it, unnoticed faults too. table_N: highest force on the table.", good={}, quiet={})
+    middle = lambda x: [round(float(np.median(x))), round(max(x))] if x else None
+    for r in rows:
+        if "fault" not in r:
+            o = out["good"].setdefault(r["hard"] or "ordinary", {}).setdefault(r["object"], dict(tries=0, worked=0, needless=0, why={}))
+            o["tries"], o["worked"], o["needless"] = o["tries"] + 1, o["worked"] + r["worked"], o["needless"] + (r["stop"] != "done")
+            if r["stop"] != "done":
+                o["why"][r["detail"]] = o["why"].get(r["detail"], 0) + 1
+    for name, moment in dict.fromkeys((r["fault"], r["moment"]) for r in rows if "fault" in r):
+        x = [r for r in rows if (r.get("fault"), r.get("moment")) == (name, moment) and r["came"]]
+        out["quiet"].setdefault(name, {})[moment] = dict(came=len(x), noticed=sum(r["noticed"] for r in x), to_stop_ms=middle([r["to_stop_ms"] for r in x if r["noticed"]]), tip_mm=middle([r["tip_mm"] for r in x]), table_N=round(max((r["table_N"] for r in x), default=0.), 1))
+    return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in (["good"], ["quiet"]):
+        print("\n".join(json.dumps(j) for j in jobs(sys.argv[2])))
+    elif len(sys.argv) > 1 and sys.argv[1] != "jobs":
+        from simq import store
+        print(json.dumps(summary(sys.argv[1:], [g for b in sys.argv[1:] for g in store.results(b)]), indent=1))
+    else:
+        raise SystemExit(__doc__)

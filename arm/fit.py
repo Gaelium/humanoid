@@ -47,6 +47,7 @@ PLAY = .015                         # rad: a joint whose own weight, not the han
                                     # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
+NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
 
 
@@ -233,6 +234,14 @@ def spoon(servo):
     return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
 
 
+def grip(mu):
+    """What sheet K5 says about the block. On the mock arm (pkg4-sweep15) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
+    in 16 with 0.55 and in 7 with 0.4. The spoon and the plate worked in all of them."""
+    good = mu["value"] >= .6
+    return (f"The block {'is' if good else 'is NOT'} worth trying as it is: bare fingers grip {mu['value']:.2f} times as well as the simulator believes (0.6 or more is fine)" +
+            ("." if good else "; expect it to slip out."))
+
+
 # --- readings by hand ----------------------------------------------------------------------------
 def slip(readings):
     """Rows of sheet K5: object, press and sideways pull of one bare finger as it slides. -> ratio to the friction the
@@ -283,6 +292,11 @@ def fit(folder):
         unknown.update(more)
     else:
         unknown["servo"] = "no excitation log"
+    if len(seen.get("servo", {})) >= 4:             # then the forecast is made of arms that follow as late and as stiffly as this one
+        late, stiff = (np.array([s[k]["value"] for s in seen["servo"].values()]) for k in ("delay_s", "friction_N_m"))
+        nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
+        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - NO_DELAY_S) - 10.), max(20., 1e3 * (late.max() - NO_DELAY_S) + 10.)]
+        ranges["friction_scale"] = [.7 * stiff.min() / nominal, 1.6 * stiff.max() / nominal]
     mu = slip(hand.get("slip", []))
     if mu:
         seen["mu_scale"], ranges["mu_scale"] = mu, [mu["lo"], mu["hi"]]
@@ -346,5 +360,7 @@ if __name__ == "__main__":
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
     if "servo" in result["measured"]:
         print("\n" + spoon(result["measured"]["servo"]))
+    if "mu_scale" in result["measured"]:
+        print("\n" + grip(result["measured"]["mu_scale"]))
     print(f"\nDone. Now tell the agent: {folder.name} is done." if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

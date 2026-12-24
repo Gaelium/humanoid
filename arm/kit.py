@@ -28,6 +28,12 @@ def load(protocol, port):
     unlocked()
 
 
+def absent(p):
+    """simq entry: what a queue job, an ordinary program of the shared environment, can see of the kit. -> {name: where it was found, or null}"""
+    import importlib.util
+    return dict(found={n: getattr(importlib.util.find_spec(n), "origin", None) for n in ("scservo_sdk", "serial", "feetech")}, folder_exists=FOLDER.is_dir(), path=sys.path, prefix=sys.prefix)
+
+
 def unlocked():
     """For ``load`` and for the tests, which first put servos in memory in the place of the serial port."""
     if "scservo_sdk" in sys.modules:

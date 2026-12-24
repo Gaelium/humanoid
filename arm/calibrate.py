@@ -295,56 +295,71 @@ def job(p):
                 note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
+            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.)):      # what the forecast draws its arms from
+                if k in f["ranges"]:
+                    inside.setdefault("range." + k, []).append(bool(f["ranges"][k][0] <= p["condition"].get(k, usual) <= f["ranges"][k][1]))
         rows.append(r)
     return dict(inside={k: [sum(v), len(v)] for k, v in inside.items()}, rows=rows, condition=p["condition"])
 
 
-def built(p):
-    """simq entry: hidden mock arms whose horns were screwed on by hand. p: seeds, deg (one standard deviation of every joint's zero), objects.
-    Each goes the owner's way: joint check, touches, fit, then one try of each object at a place its planner accepts, on servos whose scales end where they really do."""
+def set_up(folder, condition, seed, hand=None):
+    """The owner's way through steps 4 and 5 on a hidden mock arm: joint check, sheet of crosses taped down a little off, touches, fit. condition: with "zero",
+    six rad, the places of its horns. hand: what they wrote on the paper sheets. -> what the joint check found, what it said, and if it passed: fit, config, true page"""
     import contextlib
     import io
+    from .fit import corrected, fit, joint_check
+    said, folder = [], Path(folder)
+    with contextlib.redirect_stdout(io.StringIO()), mock_owner(condition, link.Clock()) as (arm, ghost):
+        arm.connect_only()
+        ghost.ask = lambda text: str(BACK_MM) if "in mm" in text else ""
+        found = check_joints(arm, folder / "joints.json", ghost, tell=said.append)
+    said = [x.strip() for x in said if "Servo" in x or "NOT" in x or "do not fit" in x]
+    if not found["ok"]:
+        return found, said, None, None, None
+    if hand:
+        (folder / "measurements.json").write_text(json.dumps(hand))
+    first = json.loads((folder / "profile-0.json").read_text())
+    page = frames.planar(*np.random.default_rng([seed, 9]).uniform(-1., 1., 3) * [.01, .01, .05], 0.) @ recommended_placement("left")["T_base_S"]
+    q, _ = hidden_touches(dict(condition, zero=(np.array(condition["zero"]) - shifts(first)[:6]).tolist()), seed, page)
+    write_touch_log(folder / "touches.jsonl", q, first, arm="left", sheet="grid", tool=TOOL.name)
+    f = joint_check(folder, fit(folder))
+    return found, said, f, setup.check(dict(base_fixed=True, port="mock", profile=corrected(first, f["zero_ticks"]))), page
+
+
+def shifts(profile):
+    """rad by which each zero of a profile lies beside the drawing's"""
+    return np.array([(a["zeroOffsetTicks"] - 2048) * a["sign"] / a["ticksPerRadian"] for a in profile["joints"]])
+
+
+def built(p):
+    """simq entry: hidden mock arms whose horns were screwed on by hand. p: seeds, deg (one standard deviation of every joint's zero), objects.
+    Each goes the owner's way (set_up), then one try of each object at a place its planner accepts, on servos whose scales end where they really do."""
     import tempfile
     from . import player, predict
-    from .fit import corrected, fit, joint_check
     rows = []
     for seed in p["seeds"]:
         r = np.random.default_rng([seed, 11])
         zero, jaw = r.normal(0., np.radians(p["deg"]), 6), float(r.normal(0., np.radians(p["deg"])))
-        condition, said = dict(zero=zero.tolist(), jaw_zero_mrad=1e3 * jaw, play_mrad=float(r.uniform(3., 12.))), []
-        row = dict(seed=seed, horns_deg=np.degrees([*zero, jaw]).round(1).tolist())
+        condition = dict(zero=zero.tolist(), jaw_zero_mrad=1e3 * jaw, play_mrad=float(r.uniform(3., 12.)))
         with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
-            tmp = Path(tmp)
-            with contextlib.redirect_stdout(io.StringIO()), mock_owner(condition, link.Clock()) as (arm, ghost):
-                arm.connect_only()
-                ghost.ask = lambda text: str(BACK_MM) if "in mm" in text else ""
-                found = check_joints(arm, tmp / "joints.json", ghost, tell=said.append)
-            row.update(ok=found["ok"], ends_of_scale=found["ends_of_scale"], own_range_deg=found["own_range_deg"], worst_tip_mm=found["worst_tip_mm"], turned=all(x["ok"] for x in found["rows"]), jaw=found["jaw"]["ok"],
-                       left_after_check_deg=np.degrees([found["zero"][n]["value"] - z for n, z in zip(K.JOINTS, zero)]).round(1).tolist())
-            if found["ok"]:
-                first = json.loads((tmp / "profile-0.json").read_text())
-                off = np.array([(a["zeroOffsetTicks"] - 2048) * a["sign"] / a["ticksPerRadian"] for a in first["joints"]])
-                place = r.uniform(-1., 1., 3) * [.01, .01, .05]
-                page = frames.planar(*place, 0.) @ recommended_placement("left")["T_base_S"]
-                q, _ = hidden_touches(dict(condition, zero=(zero - off[:6]).tolist()), seed, page)
-                write_touch_log(tmp / "touches.jsonl", q, first, arm="left", sheet="grid", tool=TOOL.name)
-                f = joint_check(tmp, fit(tmp))
-                profile = corrected(first, f["zero_ticks"])
-                config = setup.check(dict(base_fixed=True, port="mock", profile=profile))
-                now = np.array([(a["zeroOffsetTicks"] - 2048) * a["sign"] / a["ticksPerRadian"] for a in profile["joints"]])
-                row.update(left_after_touches_mrad=(1e3 * (now - [*zero, jaw])).round(1).tolist(), short=K.short(profile), tries=[])
-                for o in p.get("objects", ()):
-                    spec, options = robot.spec_for(config), predict.OPTIONS.get(o, {})
-                    places = [dict(object=o, pick=a, goal=b, turn=t, size=None) for t in trial.TURNS[o] for a in GRID_LABELS for b in GRID_LABELS if a != b]
-                    for n, k in enumerate(r.permutation(len(places))):
-                        try:
-                            player.plan(trial.place(places[k], np.array(f["sheet"])), spec, trial.kin_for(spec), **options)
-                            break
-                        except player.Refusal:
-                            pass
-                    got = trial.run(places[k], config, dict(condition, name="built"), seed, np.array(f["sheet"]), name="arm-built", true_sheet=page, options=options, servos=setup.mock_profile())
-                    row["tries"].append(dict(object=o, places_asked=n + 1, worked=got["delivered"], stop=got["metrics"].get("stop"), detail=got["metrics"].get("detail"), outcome=got["metrics"].get("outcome"), refusal=got["refusal"]))
-        rows.append(dict(row, said=[x.strip() for x in said if "Servo" in x or "NOT" in x or "do not fit" in x]))
+            found, said, f, config, page = set_up(tmp, condition, seed)
+        row = dict(seed=seed, horns_deg=np.degrees([*zero, jaw]).round(1).tolist(), ok=found["ok"], ends_of_scale=found["ends_of_scale"], own_range_deg=found["own_range_deg"], worst_tip_mm=found["worst_tip_mm"],
+                   turned=all(x["ok"] for x in found["rows"]), jaw=found["jaw"]["ok"], left_after_check_deg=np.degrees([found["zero"][n]["value"] - z for n, z in zip(K.JOINTS, zero)]).round(1).tolist(), said=said)
+        if f:
+            row.update(left_after_touches_mrad=(1e3 * (shifts(config.profile) - [*zero, jaw])).round(1).tolist(), short=K.short(config.profile), tries=[])
+            spec, sheet = robot.spec_for(config), np.array(f["sheet"])
+            for o in p.get("objects", ()):
+                options = predict.OPTIONS.get(o, {})
+                places = [dict(object=o, pick=a, goal=b, turn=t, size=None) for t in trial.TURNS[o] for a in GRID_LABELS for b in GRID_LABELS if (a == b) == (o == "plate")]
+                for n, k in enumerate(r.permutation(len(places))):
+                    try:
+                        player.plan(trial.place(places[k], sheet), spec, trial.kin_for(spec), **options)
+                        break
+                    except player.Refusal:
+                        pass
+                got = trial.run(places[k], config, dict(condition, name="built"), seed, sheet, name="arm-built", true_sheet=page, options=options, servos=setup.mock_profile())
+                row["tries"].append(dict(object=o, places_asked=n + 1, worked=got["delivered"], stop=got["metrics"].get("stop"), detail=got["metrics"].get("detail"), outcome=got["metrics"].get("outcome"), refusal=got["refusal"]))
+        rows.append(row)
     return json.loads(json.dumps(dict(p, code=trial.plays_hash(), rows=rows, passed=sum(x["ok"] for x in rows), of=len(rows)), default=float))
 
 

@@ -78,9 +78,21 @@ def thirds(rows, key):
                 loses=round(float(rate[a] - rate[b]), 3), loses_95=np.quantile(gaps, (.025, .975)).round(3).tolist())
 
 
+def by_chance(rows, rounds=2000):
+    """What the errors would seem to lose if none of them mattered: the arms' results are dealt out to the arms at random, again and again. -> the 95th percentile
+    of the largest of the ten losses. The best third minus the worst is never negative, so ten errors that do nothing still give a ranking."""
+    y, r = np.array([x["worked"] / x["of"] for x in rows]), np.random.default_rng(1)
+    parts = [np.clip(((np.array([x["condition"][k] for x in rows]) - lo) / (hi - lo) * 3).astype(int), 0, 2) for k, (lo, hi) in WIDE.items()]
+    member = np.array([[(p == i) / max(1, (p == i).sum()) for i in range(3)] for p in parts])
+    return round(float(np.quantile([np.ptp(member @ r.permutation(y), axis=1).max() for _ in range(rounds)], .95)), 3)
+
+
 def table(batch):
     from simq import store
-    got = store.results(batch)
+    return table_of(batch, store.results(batch))
+
+
+def table_of(batch, got):
     done, out = [g for g in got if g["status"] == "done"], {}
     for o in trial.OBJECTS:
         rows = [r for g in done if g["record"]["object"] == o for r in g["record"]["rows"]]
@@ -89,12 +101,14 @@ def table(batch):
             for k, n in r["why"].items():
                 why[k] = why.get(k, 0) + n
         effect = {k: thirds(cloud, k) for k in WIDE} if len(cloud) >= 30 else {}
+        order = sorted(effect, key=lambda k: -effect[k]["loses"])
+        chance = by_chance(cloud) if effect else None
         out[o] = dict(arms=len(cloud), worked=sum(r["worked"] for r in cloud), clean=sum(r["clean"] for r in cloud), of=sum(r["of"] for r in cloud), outcomes=why,
-                      order=sorted(effect, key=lambda k: -effect[k]["loses"]), effect=effect,
+                      chance=chance, matters=[k for k in order if effect[k]["loses"] > chance], order=order, effect=effect,
                       lines={k: [[r["value"], r["worked"], r["clean"], r["of"]] for r in rows if r.get("line") == k] for k in LINES})
     return dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in done}),
                 jobs=[len(done), len(got)], options={g["record"]["object"]: g["record"].get("options", {}) for g in done}, ranges=WIDE,
-                note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third.", objects=out)
+                note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third. chance: what the largest of ten errors that do nothing would seem to lose, in 95 of 100 cases. Only the errors in matters are above it; the rest of order is not a ranking.", objects=out)
 
 
 MOTION = "delay_ms", "load_noise", "friction_scale"      # only the slow motion shows these. The touches show all others but mu_scale, which sheet K5 gives
@@ -107,7 +121,7 @@ def first_day(z):
     hold for sheet K5."""
     for o, x in z["objects"].items():
         worst = x["order"][0] if x["effect"] else None
-        if worst and x["effect"][worst]["loses"] >= .10 and worst in (*MOTION, "mu_scale"):
+        if worst and x["effect"][worst]["loses"] >= max(.10, x["chance"]) and worst in (*MOTION, "mu_scale"):
             yield f"{o}: {'slow motion' if worst in MOTION else 'sheet K5'} before its tries, it depends most on {worst}"
         elif worst:
             yield f"{o}: the touches are enough, it depends most on {worst}"

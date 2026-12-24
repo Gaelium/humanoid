@@ -892,13 +892,25 @@ class Numbers(unittest.TestCase):
         self.assertLess(f["ranges"]["zero_mrad"][1], 20.)
         self.assertFalse([k for k in predict.jobs(f)[0]["assumed"] if k.startswith("zero")])
 
+    def test_a_ranking_of_nothing_is_not_named(self):
+        """Ten errors that do nothing still have a first and a last. Only what stands out from results dealt out at random is named."""
+        r = np.random.default_rng(3)
+        rows = [dict(arm=i, condition={k: float(r.uniform(*v)) for k, v in sweep.WIDE.items()}, clean=0, of=10, why={}) for i in range(200)]
+        got = lambda worked: sweep.table_of("b", [dict(status="done", commit="c", record=dict(object="block", code="k", rows=[dict(x, worked=int(worked(x))) for x in rows]))])["objects"]["block"]
+        none = got(lambda x: r.binomial(10, .7))
+        self.assertGreater(none["effect"][none["order"][0]]["loses"], .02)
+        self.assertEqual(none["matters"], [])
+        some = got(lambda x: r.binomial(10, .9 if x["condition"]["mu_scale"] > .67 else .4))
+        self.assertEqual(some["matters"], ["mu_scale"])
+
     def test_the_page_follows_the_ranking(self):
-        z = lambda **loses: dict(objects=dict(block=dict(order=sorted(loses, key=lambda k: -loses[k]), effect={k: dict(loses=v) for k, v in loses.items()})))
+        z = lambda **loses: dict(objects=dict(block=dict(chance=0., order=sorted(loses, key=lambda k: -loses[k]), effect={k: dict(loses=v) for k, v in loses.items()})))
         said = lambda **loses: "".join(sweep.first_day(z(**loses)))
         self.assertIn("slow motion before", said(delay_ms=.3, zero_mrad=.2))
         self.assertIn("touches are enough", said(delay_ms=.2, zero_mrad=.3))
         self.assertIn("touches are enough", said(delay_ms=.05, zero_mrad=.02))
         self.assertIn("K5 before", said(mu_scale=.4, low_mm=.3))
+        self.assertIn("touches are enough", "".join(sweep.first_day(dict(objects=dict(block=dict(chance=.5, order=["mu_scale"], effect=dict(mu_scale=dict(loses=.4))))))))
         self.assertEqual(said(), "")
         real = " ".join(sweep.first_day(json.loads((checklist.HERE / "results" / "sweep.json").read_text())))
         page = checklist.checklist()

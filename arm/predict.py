@@ -25,9 +25,9 @@ from . import robot, setup, trial
 from .kin import HERE
 
 FOLDER = HERE / "predictions"
-TRIES, SEED, ARM_SEED = 20, 20261223, 3000
-# Drawn anew on 23 December 2026, once the player's numbers had been set. They had been set by watching other tries: the places that SEED 20261222
-# chose, on the arms 1 to 200 and 5000 to 7019. No forecast since then uses those arms.
+TRIES, SEED, ARM_SEED = 20, 20261224, 41000
+# Drawn anew on 24 December 2026, once the watches of arm/robot.py had been set. The numbers there and in the player were set by watching other tries, on the
+# arms below 40000. No forecast since then uses those arms.
 MARGIN = .15                        # the brief: within 15 points of the prediction
 OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle leaves 1 mm for errors in height
 # Not measured. Upper ends are the "mid" condition of score/error_injection.py.

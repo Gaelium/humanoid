@@ -4,6 +4,10 @@ One cycle of ``step``: check the command, move the goals towards it no faster th
 out the period, read all seven servos, check the reading. Any failure latches a stop: torque off is asked for
 once and nothing is sent after that. No code here reconnects.
 
+Some faults say nothing by themselves: an encoder that stands still while its joint runs away, a load reading that is dead, too small or stuck.
+So every goal that rests trembles a little and the reading has to follow (_shake, _moves), and the load that a servo reports is compared with how
+far it is behind its goal (_weigh). How soon that notices them, and how often it stops a good arm: arm/watch.py and arm/results/watch.json.
+
 What the bridge does and does not do (arm/bridge/server.py): it knows no joint limits; its own watch looks at one servo
 per 0.15 s and wants three strikes for heat and load, so it needs 2 to 3 s. It must run with the limits of BRIDGE below:
 its load stop lies under its torque limit, since a stalled servo reports no more than that limit. The limits here are
@@ -25,6 +29,7 @@ from .link import BRIDGE, LinkError
 
 BAD, GOOD = 4, 1        # what a bad reading counts and what a good one takes back. So a fault in every reading stops after as many as Limits says, and one that
                         # shows in only every second, third or (servo silent: every third) fourth reading adds up and stops too
+HIGH = 2.               # how much worse a tremble of the fingertips up and down is than one sideways
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
 TAG = "a"
 WAYS = np.array([[1. if n >> k & 1 else -1. for k in range(6)] for n in range(64)])     # every combination of directions of six joints
@@ -42,6 +47,7 @@ class Limits:
     max_speed: float = .8       # rad/s of the goals, under the 0.86 that the bridge allows a servo. The plans peak at 0.7
     trim: float = .02           # rad the goals may lead the command to make up for sag; bounds the push into a table
     push: tuple = (.4, .25)     # share of full scale (large servos, small ones) from which that lead no longer grows; the arm's own weight asks for .35 and .15 at most
+    touch: tuple = (.4, .18)    # the same over a whole swing, from which nothing trembles: the fingers stand on something
     behind: tuple = (.35, .06)  # rad a joint may trail a moving goal, and one that has rested for 0.6 s
     behind_jaw: float = .25     # rad servo 7 may miss a resting opening by
     stuck: tuple = (.06, .2)    # rad and s that a goal may run ahead of a reading that does not change at all. Good mock arms came to .021, late ones to .057
@@ -96,7 +102,7 @@ class ArmRobot(api.Robot):
         m, act = kinematics.model, [kinematics.model.actuator(n).id for n in K.JOINTS]
         self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model
         self.halved = np.array([limits.halved[K.servos()[n] < 5.] for n in K.JOINTS])
-        self.push = np.array([limits.push[K.servos()[n] < 5.] for n in K.JOINTS])
+        self.push, self.touch = (np.array([x[K.servos()[n] < 5.] for n in K.JOINTS]) for x in (limits.push, limits.touch))
         self.asleep, self.slept = asleep if clock is time.monotonic else lambda: 0., 0.
         self.key_at = self.reading = None
         self.sent = self.raw = None                 # ticks of the last write and read, in servo order
@@ -291,7 +297,7 @@ class ArmRobot(api.Robot):
         self.rests = [x for x in self.rests if now - x[0] < .4] + [(now, self.goal[:6].copy())]
         still = np.ptp([g for _, g in self.rests], axis=0) < .015 if now - self.rests[0][0] > .3 and phase[:1] != "+" else np.zeros(6, bool)
         if self.calm:                               # not while the fingers stand on something. The mean of a whole swing says so
-            still &= (np.abs(np.mean([c[1] for c in self.calm[-10:]], axis=0)) < self.push).all()
+            still &= (np.abs(np.mean([c[1] for c in self.calm[-10:]], axis=0)) < self.touch).all()
         after = self.wave + .5 * rate * dt / most
         if not self.gate.any() or int(after) > int(self.wave):          # the swing passes its middle
             q, dx = self.reading.q[TAG], self.spec.notes["finger"][1]
@@ -299,7 +305,7 @@ class ArmRobot(api.Robot):
             def tip(x):
                 p, R = self.kin[TAG].fk(x)
                 return p + dx * R[:, 0]
-            J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]).T / 1e-4 * [[1.], [1.], [2.]] * still
+            J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]).T / 1e-4 * [[1.], [1.], [HIGH]] * still
             far = np.linalg.norm(J @ WAYS.T, axis=0)
             if not self.gate.any() or np.linalg.norm(J @ self.way) > 1.5 * far.min():
                 new = WAYS[int(np.argmin(far))]
@@ -379,12 +385,14 @@ class ArmRobot(api.Robot):
         self.was = now
         if self.still >= self.limits.same:
             self.fail("overload", f"no load reading has changed in {self.still} readings while the arm moved: they are stuck")
-        self.calm = [*self.calm[-27:], (self.stiff * (self.put - q), load, self.goal[:6].copy())]
+        self.calm = [*self.calm[-27:], (self.stiff * (self.put - q), load, self.goal[:6].copy(), self.way * self.gate)]
         if len(self.calm) < 28:
             return
         claim, says = np.tensordot(np.hanning(22)[1:-1] / 10.5, [c[:2] for c in self.calm[-20:]], 1)
         less = np.abs(claim) - np.sign(claim) * says
-        over = np.where(np.ptp([c[2] for c in self.calm], axis=0) < .002, less / np.maximum(self.halved, self.limits.halved[2] * np.abs(claim)), 0.)
+        # A joint that has just begun to swing, or turned its swing round, says nothing yet: a late servo is still busy with the goals before.
+        calm = (np.ptp([c[2] for c in self.calm], axis=0) < .002) & (np.ptp([c[3] for c in self.calm[-24:]], axis=0) == 0.)
+        over = np.where(calm, less / np.maximum(self.halved, self.limits.halved[2] * np.abs(claim)), 0.)
         k = int(np.argmax(over))
         self._strike("resting", over[k] > 1., "overload", f"servo {self.ids[k]} rests as far behind its goal as at load {claim[k]:+.2f} but reports {says[k]:+.2f}: its load reading is not to be trusted")
 

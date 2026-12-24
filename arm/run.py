@@ -304,6 +304,8 @@ def next_try(a, config, p, ask=input):
     test, sheet = todo[n], trial.nominal_sheet() if p["sheet"] is None else np.array(p["sheet"])
     path.parent.mkdir(parents=True, exist_ok=True)
     name = free_id(path.parent, f"{Path(a.prediction).stem}-{a.object}-{n:02d}")
+    if n == 0:
+        print(expects(a.object, p["objects"][a.object]))
     print(f"Try {n + 1} of {len(todo)}: {placing(test)}", flush=True)
     if config.source == "mock":
         condition, told = predict.draw(p["ranges"], a.hidden_arm), dict(trial=name, film="skipped: mock arm", started_at=now())
@@ -437,6 +439,72 @@ def milestone(p):
     rate = float(np.mean(per)) / len(runs)
     return dict(p, runs=runs, first_try=kept, ranges=jobs[0]["ranges"], assumed=jobs[0]["assumed"], zero_left_mrad=(1e3 * np.array(left)).round(2).tolist(), expected_rate=round(rate, 3),
                 per_arm=per, worked=k, tries=len(runs), within_15_points=abs(k / len(runs) - rate) <= predict.MARGIN)
+
+
+HARDER = {                  # than anything the forecast believes in
+    "ordinary": dict(), "slippery fingers": dict(mu_scale=.5), "stiff joints": dict(friction_scale=3.5), "zeros far off": dict(deg=15.),
+    "all three": dict(mu_scale=.5, friction_scale=3.5, deg=15.)}
+
+
+def paper(condition, seed):
+    """Sheets K3 and K5 as the owner might fill them in for this arm: about 1 kg of press, both readings to 10 g, and 6% of scatter (a guess)."""
+    from . import checklist, player
+    from .simbus import OBJECTS
+    r, out = np.random.default_rng([seed, 5]), checklist.blanks()
+    b = [1e3 * x for x in player.SIZES["block"]]
+    out["sizes_mm"].update(block_long=b[0], block_short=b[1], block_height=b[2])
+    for row in out["slip"]:
+        if row["object"] in ("block", "spoon"):         # the page asks for the block and one other at least
+            press = 10. * round(100. + 10. * r.uniform(-1., 1.))
+            row.update(press_g=press, pull_g=10. * round(.1 * press * condition["mu_scale"] * OBJECTS[row["object"]]["mu"] * (1. + .06 * r.normal())))
+    return out
+
+
+def day(p):
+    """simq entry: the owner's first day as the page has it, on a hidden arm. p: seed, how (name in HARDER), arms (possible arms per forecast), objects.
+    Joint check, sheet K5, touches, fit, forecast and 20 tries of the block; then the slow motion, fit and forecast again, and 20 tries of each other object.
+    "warned": what was said before the first try of an object, by the joint check, arm.fit or the forecast (arm.run try prints that); fewer than 16 of 20 expected is a warning."""
+    import tempfile
+    from . import calibrate, fit
+    more, r = dict(HARDER[p["how"]]), np.random.default_rng([p["seed"], 11])
+    zero, condition = r.normal(0., np.radians(more.pop("deg", 5.)), 6), dict(predict.draw(predict.ASSUMED, p["seed"]), **more)
+    condition.update(name="hidden", zero=zero.tolist(), pos_mm=0., low_mm=0.)          # the page's place is what the touches measure; it is off by itself
+    out, hand = dict(p, condition=condition, objects={}, code=trial.plays_hash()), paper(condition, p["seed"])
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        found, said, f, config, page = calibrate.set_up(tmp, condition, p["seed"], hand)
+        out.update(joint_check=found["ok"], said=said)
+        if not f:
+            return record.clean(out)
+        out["zero_left_mrad"] = (1e3 * (calibrate.shifts(config.profile)[:6] - zero)).round(1).tolist()
+        for n, kind in enumerate(p.get("objects", trial.OBJECTS)):
+            if n == 1:                                  # step 9, after the block
+                world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, p["seed"], page)
+                arm, _ = trial.direct(config, dict(world, servos=setup.mock_profile()), player.home(trial.kin_for(robot.spec_for(config))))
+                try:
+                    out["slow_motion"] = calibrate.excite(arm, player.home(arm.kin[TAG]), Path(tmp) / "x-excite-00.jsonl")
+                    out["slow_motion_said"] = arm.why[1]
+                finally:
+                    arm.close()
+                f = fit.joint_check(tmp, fit.fit(tmp))
+            job, = (j for j in predict.jobs(f, config.profile, hand, p["arms"]) if j["object"] == kind)
+            told, seen = predict.job(job), f["measured"]
+            k, tests = [a["worked"] for a in told["arms"]], told["tests"]
+            words = ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else []) + ([fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else [])
+            words += [expects(kind, dict(expected_rate=np.mean(k) / TRIES, twenty_tries_90=[min(k), max(k)]))] if tests else []
+            runs = [trial.run(t, config, condition, 1000 * p["seed"] + i, np.array(f["sheet"]), name="arm-day", index=i, true_sheet=page, options=told["options"], servos=setup.mock_profile()) for i, t in enumerate(tests)]
+            out["objects"][kind] = dict(predict.counts(runs), expected_rate=round(float(np.mean(k)) / TRIES, 3) if tests else None, per_arm=k, places_refused=told["places_refused"], ranges=job["ranges"], assumed=job["assumed"],
+                                        said=words, warned=not tests or any("NOT worth" in w or "WARNING" in w for w in words), details=sorted({r["metrics"].get("detail", "") for r in runs if not r["delivered"]}))
+    return record.clean(out)
+
+
+TRIES = predict.TRIES
+
+
+def expects(kind, o):
+    """What the owner reads before the first try of an object."""
+    n = o["expected_rate"] * TRIES
+    return (f"The simulator expects about {n:.0f} of {TRIES} tries with the {kind} to work, {o['twenty_tries_90'][0]} to {o['twenty_tries_90'][1]} are likely." +
+            (" WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time." if n < 16. else ""))
 
 
 def main():
