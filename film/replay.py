@@ -149,6 +149,7 @@ def tried(root, out, clip):
         wrote = np.array([e["t"] for e in events if e["event"] == "write"][1:])         # the first one holds the arm where it is
         start = float((wrote - first).min())                                            # the bridge's clock at the log's zero, late by the time of one message at most
         injected, cut = (next(e["t"] for e in events if what(e)) - start for what in (lambda e: e["event"] == "fault" and e["faults"], lambda e: e["event"] == "torque" and not e["on"]))
+        noted = dict(events=[dict(e, t=e["t"] - start) for e in events if e["event"] != "write"], writes_after=sum(e["event"] == "write" and e["t"] - start > cut for e in events))
 
     def step(m, d):
         mj.mj_step(m, d)
@@ -195,7 +196,7 @@ def tried(root, out, clip):
         old = [r for r in read(log.with_name("truth.jsonl")) if t[0] <= r["t"] - start <= t[-1]]
         at = bus.m.jnt_qposadr[bus.m.body("object").jntadr[0]]
         off = [(r["t"] - start, r["on"], 1e3 * float(np.linalg.norm(q[np.searchsorted(t, r["t"] - start), at:at + 3] - r["p"]))) for r in old]
-        about["bridge"] = dict(injected=injected, torque_off=cut, looks=len(old), last=off[-1][::2], drop_mm=1e3 * (max(r["p"][2] for r in old if r["on"]) - old[-1]["p"][2]), held_mm=max(x for _, on, x in off if on), fell_mm=max((x for _, on, x in off if not on), default=None))
+        about["bridge"] = dict(noted, injected=injected, torque_off=cut, looks=len(old), last=off[-1][::2], drop_mm=1e3 * (max(r["p"][2] for r in old if r["on"]) - old[-1]["p"][2]), held_mm=max(x for _, on, x in off if on), fell_mm=max((x for _, on, x in off if not on), default=None))
     mj.mj_saveModel(bus.m, str(out / "model.mjb"))
     np.savez_compressed(out / "take.npz", t=t, q=q)
     return dict(replay=record.clean(said), about=record.clean(about))

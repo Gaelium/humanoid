@@ -149,13 +149,14 @@ def main(a):
         z.trial = trial["trial"]
     if length is None or not 0. <= a.start < length:
         raise SystemExit(f"{a.film} is {length} s long: --start does not lie in it")
+    out = clip.free(SIM / f"{name}.mp4", getattr(a, "replace", False))
     if not (folder(a.log) / "take.json").exists():
         done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", "film.beside:job", "--params",
                                json.dumps(dict(log=str(a.log.resolve()), root=str(a.root.resolve())))], capture_output=True, text=True, cwd=ROOT)
         if done.returncode:
             raise SystemExit(done.stderr[-2000:])
     from .shoot import sha
-    with drawing(pick.shots()["quiet"]) as watch, clip.Writer(SIM / f"{name}.mp4", watch=watch) as film:
+    with drawing(pick.shots()["quiet"]) as watch, clip.Writer(out, watch=watch) as film:
         arm = Arm(folder(a.log), HALF)
         real = clip.frames(a.film, a.start, None, HALF)
         try:

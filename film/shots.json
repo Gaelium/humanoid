@@ -325,7 +325,10 @@
     "title": "The arm on our table, simulated",
     "text": "A simulated copy of the small arm picks up a block.",
     "cut": {
-     "end": 7
+     "event": [
+      1,
+      6
+     ]
     }
    }
   ]

@@ -39,7 +39,7 @@ def parts(plan):
     for p in plan["parts"]:
         path = SIM / f"{p['clip']}.mp4"
         note = json.loads(path.with_suffix(".json").read_text()) if path.exists() and path.with_suffix(".json").exists() else None
-        why = "not drawn yet" if note is None else "its requests were picked by hand" if note["picked"] == "by hand" else None
+        why = "not drawn yet" if note is None else "its requests were picked by hand" if note["picked"] == "by hand" else f"the film of that name shows {note['clip']}" if note["clip"] != p["clip"] else None
         if not why and shoot.sha(path) != note["sha256"]:
             why = "the file was changed after it was drawn"
         if why:
@@ -49,7 +49,7 @@ def parts(plan):
     return ready, missing
 
 
-def main(drop_missing=False):
+def main(drop_missing=False, replace=False):
     plan = pick.shots()["reel"]
     commit, date = pick.fixed()
     ready, missing = parts(plan)
@@ -61,7 +61,7 @@ def main(drop_missing=False):
     if not missing and not plan["least_s"] <= total <= plan["most_s"]:
         raise SystemExit(f"The reel would be {total:.0f} s long, the plan says {plan['least_s']} to {plan['most_s']} s: change the cuts in film/shots.json")
     name, said = plan["name"] + "-short" * bool(missing), []
-    with clip.Writer(SIM / f"{name}.mp4") as film:
+    with clip.Writer(clip.free(SIM / f"{name}.mp4", replace)) as film:
         for p, note, first, length in ready:
             film.put(title(p["title"], p["text"]), round(plan["card_s"] * FPS))
             at, n = film.t, 0
