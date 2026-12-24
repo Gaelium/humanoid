@@ -10,8 +10,9 @@
 STEP files are in the assembly frame, STL files lie on their print side at z = 0. Neither is tracked by git:
 the generator and the manifest are. The manifest is measured from the solids, never copied from params.py, so
 tests/test_hand.py can compare it with the MuJoCo model in the simulator's own Python. The printing order, the licence and
-the notice are copied beside the files. STL, STEP and PNG files of an earlier export that no longer belong to the hand are removed from its folders. At
-the end stands which files differ from the last manifest: those have to be printed again. Numbers outside the ranges of the page are refused.
+the notice are copied beside the files. STL, STEP and PNG files of an earlier export that no longer belong to the hand are removed from its folders. First
+and last it says which numbers differ from those of the last manifest, or that none does. At the end stands which files differ: those have to be printed
+again. Numbers outside the ranges of the page are refused.
 
 The bed stays a parameter without a default. For the owner's Bambu Lab X1 (256 x 256 mm, 0.4 mm nozzle) use
 --bed 256 256 --corner 18 28 --front 15: it can't print on its front left corner, and it wipes the nozzle along the front.
@@ -253,7 +254,7 @@ def entry(name, item, material, count, side, out):
 
 def manifest(out=None, bed=None):
     """Everything about the hand, measured from the solids. ``bed``: as BED, to arrange the plates as well."""
-    data = dict(format="hand/1", params_sha256=P.sha(), source_sha256=source_sha(), cadquery=cq.__version__,
+    data = dict(format="hand/1", params_sha256=P.sha(), numbers=order.numbers(), source_sha256=source_sha(), cadquery=cq.__version__,
                 note="Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
                 print_settings=order.SETTINGS, hands={}, coupons={})
     for hand in P.HANDS:
@@ -485,10 +486,11 @@ def main():
             sys.exit(bool(found))
         if not a.out:
             ap.error("--out is required")
+        old = json.loads(MANIFEST.read_text())
+        print("\n".join(order.news(old["numbers"], order.numbers())), f"\nBuilding the files takes about {order.MINUTES} minutes.\n", flush=True)
         a.out.mkdir(parents=True, exist_ok=True)
         data = manifest(a.out, bed)
-        coupons, others = order.changed(json.loads(MANIFEST.read_text()), data)
-        print(f"\nChanged since the last run.\nParts and plates: {', '.join(others) or 'none'}\n{order.AGAIN} {', '.join(coupons) or 'none'}")
+        print("\n" + "\n".join(order.closing(old, data)))
         if not trial:
             MANIFEST.write_text(json.dumps(data, indent=1) + "\n")
 
