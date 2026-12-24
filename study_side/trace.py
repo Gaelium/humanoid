@@ -2,7 +2,8 @@
 
     python -m simq submit --batch NAME --track pkg3 --entry study_side.trace:one --jobs jobs.jsonl --priority 30
 
-A job has the parameters of score.run:one. metrics.study holds the true errors of the hands. Conditions for this study only:
+A job has the parameters of score.run:one. metrics.study holds the true errors of the hands. Entry study_side.trace:pair runs a job twice, as it
+stands and with the parameters in "also" put over it, so that both sides of a comparison come from one job and one commit. Conditions for this study only:
 NAME-nox, NAME-noy   NAME without the forward or without the sideways part of the scene's offset: what a perfect measurement of one axis could buy at most
 NAME-nos             NAME without both. The arm's own errors, the height, the play and the friction stay
 Everything here is simulation side; a controller gets nothing of it. ``Detail`` is copied from study_firstbuild/study.py on int-check4 (3739540).
@@ -166,3 +167,10 @@ def one(p):
         for x in (*fewer(conditions), patch.object(run, "build", built), patch.object(run, "_execute", executed)):
             s.enter_context(x)
         return run.one(p)
+
+
+def pair(p):
+    p = dict(p)
+    more = p.pop("also")
+    a, b = one(p), one(dict(p, **more))
+    return dict(runs=a["runs"] + b["runs"], replay=a["replay"], replay2=b["replay"])
