@@ -9,7 +9,7 @@ included, and it is kept as a correction of the hands to the end of the run.
 
 Before each descent the joints come to rest from the same side as they do at the grasp, so that the play of the gears lies the same way there and here.
 
-It takes 15 to 45 s, so it is done only where it is worth it: ``prog.notes["risk"]`` (control/ample.py) says how many of the offsets of a first build the plan does
+It takes 10 to 45 s, so it is done only where it is worth it: ``prog.notes["risk"]`` (control/ample.py) says how many of the offsets of a first build the plan does
 not stand when nothing is known, the height, or the height and one axis. ``plan`` decides that before the start and finds the places in the believed room; the
 part ``Edge`` goes there. No contact with anything but the supporting surface is meant.
 """
@@ -31,7 +31,7 @@ from .feel import TIP, Settings as Touch, lowest, rise, touch
 HALF = TIP[0][2]                # m, from the TCP to the side of the fingertips
 MARGIN = .004                   # of the arm to its limits, m or rad
 PLAY = .018                     # rad that the joints go back and forth again: more than the play of a first build
-SECONDS = dict(z=16., x=28., y=28., xy=44.)     # what knowing the height, and one axis or both, costs about
+SECONDS = dict(z=12., x=23., y=23., xy=38.)     # what knowing the height, and one axis or both, costs about
 
 
 @dataclass(frozen=True)
@@ -45,8 +45,8 @@ class Settings:
     over: float = .016          # m above the believed surface where the hand arrives
     hover: float = .010         # m above it where the first slow descent begins. It ends as far below
     high: float = .003          # m above the felt surface while the hand goes along
-    above: float = .0010        # m above it where a further descent begins, and
-    below: float = .0010        # m below it where it ends
+    above: float = .0008        # m above it where a further descent begins, and
+    below: float = .0007        # m below it where it ends. The height comes out the same within 0.2 mm all over the surface
     use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
     checks: int = 20000         # collision checks after which no further place is looked at
