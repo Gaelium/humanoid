@@ -319,6 +319,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   numbers into `hardware/hand/params.py` of this checkout: commit them the same day, and never overwrite them with a merge.
 - **`python -m hardware.hand.export`** refuses to begin when a number outside the block YOUR NUMBERS was changed. Agents who change the design use `--design`.
 
+**Added 24 December, 04:00 UTC, after round 2 of package 4 was merged (`1039d7b`).** Merge `integration`.
+- **The arm must not be plugged in or powered yet.** The merge is not leave to do so. Round 3 of package 4 closes the points of the last check first.
+- **The servo kit** (`feetech-servo-sdk`, `pyserial`) was taken out of the shared `work/venv`, because any script or queue job could have moved a plugged-in arm
+  with it. Nobody installs it there again. It gets a folder of its own that only the guarded driver opens, after `setup.guard` has passed.
+- **`control/arm.py` is gone** (lead's decision, after the comparison 151 against 110 of 160 on the mock arm). Feeling on the arm lives in `arm/player.py`.
+- **Forecast.** A change to a file covered by `trial.plays_hash()` makes the arm's forecast out of date: run `pkg4-cast` again.
+- **Film.** `film/pick.py` still refuses clips of kind `arm`; clip 6 is described in `arm/results/clip6.json`. The fault clip's label says that it can't be bit-equal.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
