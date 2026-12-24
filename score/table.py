@@ -28,7 +28,8 @@ some of the runs are older and hold no list of hits, all are judged by the rule 
 "gentle" beside the headline is no headline: how many of its runs would remain if a press above verdict.PRESS_N failed them, that is a hand that presses
 the article harder than that on whatever supports it, as it grips it, carries it or sets it down (score/press.py). "not rec." means that a run of the row does
 not know it, as in every batch before 24 December 2026; that is no zero. The lines above the table say where the presses were, and in how many runs of the
-headline the article was moved, slid or stands turned; those three no verdict but strict asks for, and the heading of anything but dishes not even strict.
+headline the article was moved, slid or stands turned. Only strict asks for the first two. The heading of cup, mug, bowl and plate every verdict asks for, that
+of spoon, bin, block and scrubber none.
 python -m score.press BATCH lists the presses run by run, and python -m score.why BATCH says what went wrong first in the runs that the errors spoil.
 
 The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
