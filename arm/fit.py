@@ -248,7 +248,7 @@ def steady(servo):
     the mock arm (pkg4-sweep40), with 0.10 in 9, 4 and 5: the watches of arm/robot.py take such readings for a fault and stop the arm."""
     loud = max(s["load_noise"]["value"] for s in servo.values())
     return (f"The load readings scatter by {loud:.3f} of full scale (up to 0.05 is fine)" +
-            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and drop the arm for nothing. Tell the agent."))
+            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and stop the arm for nothing. Tell the agent."))
 
 
 def loads(weighed):
@@ -397,5 +397,6 @@ if __name__ == "__main__":
             print(loads(result["measured"]["weighed"]))
     if "mu_scale" in result["measured"]:
         print("\n" + grip(result["measured"]["mu_scale"]))
-    print(("\nDone. Now tell the agent: " + folder.name + " is done." if "servo" in result["measured"] else "\nThe touches are done. Next: the slow motion, then this command again.") if "touch" in result["measured"] and (folder / "profile.json").exists() else
+    next_ = f"python -m arm.calibrate excite {folder} " + ("--owner-at-the-switch" if result["source"] == "real" else "--mock")
+    print((f"\nDone. Tell the agent, once the arm's power is off and its USB cable out: {folder.name} is done." if "servo" in result["measured"] else f"\nThe touches are done. Next the slow motion, and then this command again:\n  {next_}") if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

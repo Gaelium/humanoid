@@ -42,9 +42,9 @@ ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: f
 LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. There servo 2 carries 0.20 of its full scale and servo 5 0.06, near the most it ever does. The arm
 #   folds up over its own base and the hand swings aside: no part of it comes further forward or lower on the way than at the start, so it meets nothing that stands on the crosses
 SLOWLY, FOLDING = .12, .4               # rad/s to the exact start pose, and to that weighing and back
-SETTLE_S, SWINGS = .9, 5                # s at rest until the trembling is even, whole swings of it that count
+SETTLE_S, SWINGS = .9, 10               # s at rest until the trembling is even, and whole swings of it that count, about 4 s: with noise of 0.05 the smallest weight is then known to 8%
 CARRIES = .04                           # share of full scale that a joint must carry to be weighed
-SCALE, FIRST = (.7, 1.4), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
+SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
 
 def hold(arm):
@@ -131,6 +131,7 @@ class Held:
         self.went = False                           # has the controller itself begun?
         self.stage, self.q, self.rows, self.rest, self.proved, self.speed = "hold", None, [], None, None, 0.
         self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
+        self.trim = None                            # what the goals lead the command by at the start pose. Folded back the sag is another one, and with that the hand came down up to 10 mm beside the plate
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
 
@@ -166,6 +167,8 @@ class Held:
                     self.turn(r)
         if self.stage == "go":
             return self.inner.step(r)
+        if self.stage == "back":
+            self.arm.trim = self.arm.trim + np.clip(self.trim - self.arm.trim, -.04 * dt, .04 * dt)
         self.q = self.q + np.clip(self.goal - self.q, -self.speed * dt, self.speed * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
@@ -187,6 +190,8 @@ class Held:
             i = self.arm.ids[k]
             if i not in self.scales or abs(self.scales[i]["weight"]) < abs(asks[k]):
                 self.scales[i] = dict(says=round(float(load[k]), 4), weight=round(float(asks[k]), 4), scale=round(float(load[k] / asks[k]), 3), lag_mrad=round(1e3 * float(lag[k]), 2))
+        if self.stage == "weigh":
+            self.trim = self.arm.trim.copy()
         if self.stage == "weigh again":
             self.judge(r, int(np.argmax(np.abs(asks))))
 
@@ -412,6 +417,18 @@ def score(prediction, out, p):
     return rows
 
 
+def plate_last(prediction, out, p):
+    """The plate is the hardest of the three and the arm pushes against its rack. So on the real arm it waits until block and spoon each had all their tries and landed within predict.MARGIN of
+    their forecast: before that the simulator has not shown that it knows this arm.
+
+    :raises Refused: with what is missing"""
+    rows = {r["object"]: r for r in score(prediction, out, p)}
+    missing = [f"the {o} " + ("has not had all its tries" if o not in rows or rows[o]["within_15_points"] is None else f"worked in {rows[o]['worked']} of {rows[o]['tries']} tries and {100 * rows[o]['expected_rate']:.0f}% was expected")
+               for o in ("block", "spoon") if not rows.get(o, {}).get("within_15_points")]
+    if missing:
+        raise setup.Refused("The plate comes last, once block and spoon have each landed within 15 points of their forecast: " + " and ".join(missing) + ". Show the agent the output of arm.run score.")
+
+
 def job(p):
     """simq entry: a rehearsal. A hidden mock arm does all tries of one object through the same runner, on made-up time."""
     import tempfile
@@ -505,6 +522,7 @@ def day(p):
                 finally:
                     arm.close()
                 f = fit.joint_check(tmp, fit.fit(tmp))
+                out["weighed"] = f["measured"].get("weighed")
             job, = (j for j in predict.jobs(f, config.profile, hand, p["arms"]) if j["object"] == kind)
             told, seen = predict.job(job), f["measured"]
             k, tests = [a["worked"] for a in told["arms"]], told["tests"]
@@ -568,12 +586,14 @@ def main():
         config = setup.owner_config()
         setup.guard(config, a.owner_at_the_switch)
     p = predict.check(a.prediction, config, a.object)
+    if a.object == "plate" and config.source == "real":
+        plate_last(a.prediction, a.out, p)
     while True:
         try:
             r = next_try(a, config, p)
         except api.Stopped as stop:                     # no connection, or not the right bridge: nothing had torque
             raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}") from None
-        print("All tries are done; see score." if r is None else f"  {'worked' if r['delivered'] else 'did not work: ' + r['cause']} {r['metrics']}")
+        print(f"All tries are done. Now: python -m arm.run score --prediction {a.prediction}" if r is None else f"  {'worked' if r['delivered'] else 'did not work: ' + r['cause']} {r['metrics']}")
         if r is None or r["metrics"]["stop"] != "done" or config.source == "mock":
             return None
         if input("  Stop the film. Enter for the next try, anything else ends the program ").strip():

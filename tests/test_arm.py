@@ -302,6 +302,15 @@ class Loop(unittest.TestCase):
         self.assertFalse(bus.on)
         self.assertEqual(sum(e["event"] == "torque" and e["on"] for e in bus.events()) if hasattr(bus, "events") else 0, 0)
 
+    def test_good_tries_are_not_stopped(self):
+        """The small version of pkg4-pace50 (arm.watch jobs pace), on arms of its own: not one needless stop allowed in 9 tries at three cycles, with load readings that scatter by up to 0.05 of full scale."""
+        stopped = []
+        for ms, arms in ((36., (75901,)), (43., (75902,)), (61., (75903,))):
+            got = watch.job(dict(arms=list(arms), tries=3, objects=list(trial.OBJECTS), cycle_ms=ms, noise=watch.NOISE))["rows"]
+            stopped += [(ms, r["object"], r["detail"]) for r in got if r["stop"] != "done" and r["pushed"] < robot.Limits.max_load]
+            self.assertEqual({r["cycle_ms"][0] for r in got}, {max(ms, 40.) if ms > 40. else ms})
+        self.assertEqual(stopped, [])
+
     def test_rules_count_seconds(self):
         """The same faults at cycles from 27 to 66 ms: found after the same time, give or take the cycle itself, and never on one reading."""
         for ms in (27., 40., 66.):
@@ -456,6 +465,114 @@ class Loop(unittest.TestCase):
             self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
         self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
         self.assertIn("Run it again", said.getvalue())
+
+
+class Logs(unittest.TestCase):
+    """What a program or a power supply that went at the wrong moment leaves behind."""
+
+    def test_a_line_that_breaks_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, said = Path(tmp) / "x.jsonl", []
+            for n in range(3):
+                record.append(path, dict(n=n))
+            self.assertEqual((record.lines(path, said.append), said), ([dict(n=0), dict(n=1), dict(n=2)], []))
+            path.write_text(path.read_text() + '\n{"n": 3, "tim')         # a blank line, and half a row
+            self.assertEqual([r["n"] for r in record.lines(path, said.append)], [0, 1, 2])
+            self.assertEqual(said, [f"{path}: line 5 breaks off in the middle and is left out. The other 3 are used."])
+            record.append(path, dict(n=4))                              # not glued to the half row
+            self.assertEqual([r["n"] for r in record.lines(path, said.append)], [0, 1, 2, 4])
+            path.write_text('{"n": 0}')                                 # a whole row without its line end
+            record.append(path, dict(n=1))
+            self.assertEqual([r["n"] for r in record.lines(path, self.fail)], [0, 1])
+
+    def test_a_run_that_breaks_off_can_still_be_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, said = Path(tmp) / "run.jsonl", []
+            trial.run(TEST, CONFIG, {}, 1, stream=path)
+            whole = record.read_stream(path)
+            text = path.read_text()
+            path.write_text(text[:len(text) // 2])
+            rows = record.read_stream(path, said.append)
+            self.assertEqual(rows, whole[:len(rows)])
+            self.assertEqual(len(said), 1)
+            self.assertGreater(replay.replay(rows)["readings"], 100)
+            path.write_text(text.split("\n")[0][:80])
+            with self.assertRaisesRegex(ValueError, "first line is not whole"):
+                record.read_stream(path, said.append)
+
+    def touch_log(self, tmp, labels=("P1L", "P1R")):
+        q, _ = calibrate.hidden_touches(dict(play_mrad=6.), 1)
+        path = Path(tmp) / "touches.jsonl"
+        calibrate.write_touch_log(path, {k: q[k] for k in labels}, CONFIG.profile, arm="left", sheet="grid", tool=fit.TOOL.name)
+        return path
+
+    def go_on(self, path, labels):
+        """The owner starts the touches again -> (labels with a touch in the end, what they read)"""
+        a, _, _ = arm()
+        a.connect()
+        said = []
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            calibrate.touches(a, path, labels=labels, ask=lambda s: "", tell=said.append)
+        return sorted(calibrate.load_touches(path)["q"]), " ".join(said) + out.getvalue()
+
+    def test_touches_go_on_after_half_a_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.touch_log(tmp)
+            text = path.read_text().rstrip("\n")
+            path.write_text(text[:-40])                                 # the second touch is only half there
+            have, said = self.go_on(path, ["P1L", "P1R", "P2L"])
+            self.assertEqual(have, ["P1L", "P1R", "P2L"])
+            self.assertIn("breaks off in the middle", said)
+            self.assertIn("1 of 3 are there already", said)
+
+    def test_a_first_line_without_its_end_is_not_spoiled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.touch_log(tmp)
+            path.write_text(path.read_text().split("\n")[0])            # the header is whole, its line end is not
+            have, said = self.go_on(path, ["P1L", "P1R"])
+            self.assertEqual(have, ["P1L", "P1R"])
+            self.assertNotIn("breaks off", said)
+            path.write_text(path.read_text()[:60])                      # half a header: no touch can be lost with it
+            have, said = self.go_on(path, ["P1L"])
+            self.assertEqual(have, ["P1L"])
+            self.assertIn("broke off in its first line", said)
+            self.assertEqual(len(list(Path(tmp).glob("touches-broken-*.txt"))), 1)
+
+    def test_tries_after_half_a_line(self):
+        """A record that broke off is no try: the owner reads which line is lost, and the next record stands on a line of its own."""
+        row = lambda n: dict(request=dict(set="p1", task="block", index=n), hashes=dict(prediction="x"), delivered=True)
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+            path = Path(tmp) / "tries.jsonl"
+            record.append(path, row(0))
+            with open(path, "a") as f:
+                f.write(json.dumps(row(1))[:30])
+            self.assertEqual(len(run.tries(tmp, "p1.json", "block")[1]), 1)
+            record.append(path, row(1))
+            self.assertEqual(len(run.tries(tmp, "p1.json", "block")[1]), 2)
+        self.assertIn("line 2 breaks off", said.getvalue())
+
+    def test_the_log_knows_when_the_torque_went_off(self):
+        """An arm whose bridge needs 27 ms to act on a stop, as one did on the wall clock (up to 21 mm at the fingertip). The log holds that moment, and the replay keeps the last goal until then."""
+        a, bus, q0 = arm()
+        ask, act, offs = a.link.request, bus.set_torque, []
+        a.link.request = lambda op, **kw: (a.clock.sleep(.027) if op == "estop" else None, ask(op, **kw))[1]
+        bus.set_torque = lambda on, ids: (offs.append(None if on else a.clock() - a.t0), act(on, ids))[1]
+        c, n = calibrate.Excite(a.spec, q0), []
+        step = c.step
+        c.step = lambda r: (n.append(1), bus.inject_fault("overload", [2]) if len(n) == 150 else None, step(r))[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            log = trial.ArmStream(Path(tmp) / "x.jsonl", trial.header(a, "test"), a)
+            why = play.run(a, c, log)
+            log.end(a.reading.t, outcome=c.outcome, stop=why)
+            rows = record.read_stream(Path(tmp) / "x.jsonl")
+        end, last = rows[-1], [r for r in rows if r["kind"] == "read"][-1]
+        self.assertEqual((why, end["held_still"]), ("overload", None))
+        self.assertAlmostEqual(end["torque_off"], next(t for t in offs if t), delta=.0001)
+        self.assertGreater(end["torque_off"] - last["t"], .026)
+        at, real = [], simbus.SimBus.set_torque
+        with mock.patch.object(simbus.SimBus, "set_torque", lambda bus, on, ids: (at.append((bus.clock(), on)), real(bus, on, ids))[1]):
+            replay.replay(rows)
+        self.assertEqual(at[-1], (end["torque_off"], False))
 
 
 class Wire:

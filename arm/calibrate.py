@@ -240,9 +240,11 @@ def hidden_touches(condition, seed, sheet=None, noise=True):
 
 
 def excite(arm, home, path):
+    """The slow motion of a mock arm, and before it the weighing, as the owner starts them"""
+    from . import run, watch
     log = trial.ArmStream(path, trial.header(arm, "arm.calibrate.Excite"), arm)
     c = Excite(arm.spec, home)
-    why = play.run(arm, c, log)
+    why = play.run(arm, run.Held(c, arm, watch.Hands(arm), np.array(home)), log)
     log.end(arm.reading.t, outcome=c.outcome, stop=why)
     return why, c.outcome
 
@@ -290,7 +292,7 @@ def job(p):
                 write_touch_log(Path(tmp) / "touches.jsonl", q, setup.mock_profile(), arm="left", sheet="grid", tool=TOOL.name)
             f = fit(tmp)
         m = f["measured"]
-        r = dict(seed=seed, stop=why, ranges=f["ranges"], unknown=f["unknown"], misfit=m["touch"]["misfit"],
+        r = dict(seed=seed, stop=why, ranges=f["ranges"], unknown=f["unknown"], misfit=m["touch"]["misfit"], weighed=m.get("weighed"),
                  zero={n: note("zero." + n, zero[k + 1], m["touch"]["zero"][n]) for k, n in enumerate(m["touch"]["zero"])},
                  play=note("play", 1e-3 * p["condition"].get("play_mrad", 0.), m["touch"]["play"]))
         if "servo" in m:
@@ -299,7 +301,7 @@ def job(p):
                 note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
-            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008)):      # what the forecast draws its arms from
+            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008), ("read_ms", 18.)):      # what the forecast draws its arms from
                 if k in f["ranges"]:
                     inside.setdefault("range." + k, []).append(bool(f["ranges"][k][0] <= p["condition"].get(k, usual) <= f["ranges"][k][1]))
         rows.append(r)
@@ -469,16 +471,21 @@ def main():
             if a.what == "joints":
                 print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
                 found = check_joints(arm, a.folder / "joints.json", ask)
-                print("All as in the model. The touches come next." if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
+                print("All as in the model. The touches come next:\n  " + after("arm.calibrate touch", a) if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
                 if found["ok"] and not a.mock:
                     setup.remember(profile=a.folder / "profile-0.json", joints=a.folder / "joints.json")
             else:
                 print("Torque stays off. The touching point is the tip edge of the FIXED finger, on the side where it meets the moving one, at mid width.\n"
                       "Come to each cross from the side that is named and stop on it. L and R are as you see the page with its lower edge towards the arm.")
                 n = touches(arm, a.folder / "touches.jsonl", ask=ask)
-                print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + ("" if n == len(LABELS) else " Run it again to go on."))
+                print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + (" Next:\n  " + after("arm.fit", a) if n == len(LABELS) else " Run it again to go on."))
     except api.Stopped as stop:
         raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+
+
+def after(command, a):
+    """The next line to type, with the folder and the flag of this one, so that nobody has to think of either"""
+    return f"python -m {command} {a.folder}" + ("" if command == "arm.fit" else " --mock" if a.mock else " --owner-at-the-switch")
 
 
 def _home():
@@ -497,7 +504,7 @@ def excited(open_arm, folder, watched):
         q0 = _home()
         c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
         why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
-        print("The motion never began." if not went else f"{why}, {c.outcome}." + ("" if (why, c.outcome) == ("done", "finished") else " Run it again."))
+        print("The motion never began. Run it again." if not went else f"{why}, {c.outcome}." + (f" Next:\n  python -m arm.fit {folder}" if (why, c.outcome) == ("done", "finished") else " Run it again."))
 
 
 if __name__ == "__main__":
