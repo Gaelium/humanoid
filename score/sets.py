@@ -142,9 +142,7 @@ def is_once(name):
 
 def home():
     """work/once, from a worktree and from an export of the queue."""
-    if os.environ.get("SCORE_ONCE"):
-        return Path(os.environ["SCORE_ONCE"])
-    return next((p / "once" for p in ROOT.parents if (p / "once").is_dir()), ROOT.parent / "once")
+    return (ROOT.parents[2] if running() else ROOT.parent) / "once"         # work/simq/src/COMMIT or work/TRACK
 
 
 def draw(name, count=150):
@@ -263,14 +261,14 @@ def path_of(name):
 def read(name, claim=None):
     if name == FINAL and not (isinstance(claim, str) and len(claim.strip()) >= 20):
         raise PermissionError(f"{FINAL} is opened only for a claim: give its commit and the claim itself in 'claim'")
-    if is_once(name):                                   # at every call: a set that is in the cache is as shut as before
+    if (name not in _cache or _cache[name].get("once")) and is_once(name):      # at every call: a set that is in the cache is as shut as before
         opened(name, claim)
     if name not in _cache:
         path = path_of(name)
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != json.loads(INDEX.read_text())[name]["sha256"]:
             raise ValueError(f"{path} is not the frozen set")
-        _cache[name] = json.loads(zlib.decompress(data) if is_once(name) else data)
+        _cache[name] = dict(json.loads(zlib.decompress(data)), once=True) if is_once(name) else json.loads(data)
     if name == FINAL:
         book = path_of(name).with_name("opened.jsonl")  # who opened it, once per claim
         if claim not in (json.loads(x)["claim"] for x in (book.read_text().splitlines() if book.exists() else ())):
