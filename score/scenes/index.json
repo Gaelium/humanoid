@@ -12,5 +12,11 @@
   "cases": 15,
   "kind": "once",
   "sha256": "de6083737dd24257ba0c76eb45da7ea05817f688bd28934276b0dd92d146acb0"
+ },
+ "try02": {
+  "bytes": 2844,
+  "cases": 15,
+  "kind": "once",
+  "sha256": "c2fb542213928bee402d1913207c48a9663bf98a6de2ed92c0f09e1ed9c80824"
  }
 }
