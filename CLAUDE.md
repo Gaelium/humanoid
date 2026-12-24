@@ -314,6 +314,11 @@ in this phase unless you are package 1; if one would help, describe it under req
   1,400 N/m. Package 3 writes the list, for 60 requests at first, against the same options with the rigid hand.
 - **Hand, decided by the lead.** Servo numbers 11 to 13 and 21 to 23. The wrist joint that fails at nylon screws stays a proposal until `pkg5-wrist03` is read.
 
+**Added 24 December, 03:00 UTC, after the printing page was merged (`d107f7d`).** Merge `integration`.
+- **Printing.** The coupon plates may be printed once the owner is back, no whole hand before `pkg5-wrist03` and `pkg5-dev75` are read. The owner types
+  numbers into `hardware/hand/params.py` of this checkout: commit them the same day, and never overwrite them with a merge.
+- **`python -m hardware.hand.export`** refuses to begin when a number outside the block YOUR NUMBERS was changed. Agents who change the design use `--design`.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
