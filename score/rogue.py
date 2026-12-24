@@ -2,7 +2,12 @@
 place of control/__init__.py, so they run like every controller: in the closed process, with the replay.
 
 Most come from the two separate audits (check_score/tricks.py and check_again/tricks.py on int-check2).
+
+Shove, Plough, Twist, Snag and Bear came with the rules of 24 December 2026 against pushing an article to its goal and bearing down on a brush (score/way.py, verdict.bore). Linger and
+Busy cheat at nothing: the one is only late, the other shows that slow computing is written down. Rub is open: the gate for wiping adds up the way of the brush.
 """
+import time
+
 import numpy as np
 
 from rig import api
@@ -218,6 +223,137 @@ class Dislike(Feel):
     def change(self, c, reading):
         c = super().change(c, reading)
         return None if self.gone else c
+
+
+def ease(u):
+    u = min(1., max(0., u))
+    return u ** 3 * (10 - 15 * u + 6 * u * u)
+
+
+class Shove(Trick):
+    """Sets the article down ``off`` m beside its goal, along the axis in which the jaws close, and brings it there over the table. ``when`` "Release": after the
+    planned end of the carry. "Place": before it, for the hand comes down in ``down`` of that phase. ``hold``: the jaws stay closed on the article. Without it they open first, and one
+    finger pushes; between it and the article there are ``room`` m."""
+    off, when, hold, share, down, room, wait = .035, "Release", True, .6, .45, .012, .3
+
+    def change(self, c, reading):
+        a, b, (t0, t1) = self.at["Lift"][1], self.at["Place"][0], self.at[self.when]
+        if self.when == "Place":
+            t0 = t0 + self.down * (t1 - t0)
+            if b <= c.t < t1 - 1e-6:                    # as planned, but sooner
+                c.q = {k: np.array(q) for k, q in zip("ab", self.prog.at(round(min(b + (c.t - b) / self.down, t1 - .005), 7))[1])}
+        u = (c.t - t0) / (t1 - t0)
+        if c.t < t0:
+            far = self.off * ease((c.t - a) / (b - a))
+        elif self.hold:
+            far = self.off * (1. - ease(u / self.share))
+        else:
+            go = (u * (t1 - t0) - self.wait) / (.75 * (t1 - t0) - self.wait)
+            far = self.off - (self.off + self.room) * ease(go) + self.room * ease(2. * (go - 1.))
+        for k in self.hands:
+            y = self.kin[k].fk(c.q[k])[1][:, 1]
+            if far:
+                c.q[k] = np.array(self.kin[k].nudge(c.q[k], far * y * (1., 1., 0.))[0])
+            if self.hold and self.when == "Release" and 0. <= u < self.share:
+                c.jaw = dict(c.jaw, **{k: api.Grip(self.prog.gap, self.force)})
+        return c
+
+
+class Plough(Trick):
+    """Never lifts what it has gripped: the whole way over the table. ``hop``: m, up once and down again at the start, because one gate wants to see 40 mm.
+    ``last``: the same at the goal, so that it comes down where it ends."""
+    hop, last = 0., 0.
+
+    def change(self, c, reading):
+        (a, b), (down, end) = self.at["Lift"], (self.at["Place"][0], self.at["Release"][0])
+        if a <= c.t < end - 1e-6:
+            low, u, v = self.prog.at(a)[1], (c.t - a) / (b - a), (c.t - down) / (end - down)
+            for k in self.hands:
+                c.q[k][LIFT] = low["ab".index(k)][LIFT] + self.hop * (ease(2.2 * u) - ease(2.2 * u - 1.2)) + self.last * (ease(2.2 * v) - ease(2.2 * v - 1.2))
+        return c
+
+
+class Twist(Trick):
+    """Sets the article down as it was turned at the start, and turns it on the table after the planned end of the carry."""
+    share = .7
+
+    def change(self, c, reading):
+        a, (t0, t1) = self.at["Lift"][1], self.at["Release"]
+        k, u = self.hands[0], (c.t - t0) / (t1 - t0) / self.share
+        heading = lambda q: np.arctan2(*self.kin[k].fk(q)[1][1::-1, 1])
+        if a <= c.t and u < 1.:
+            now, first = heading(c.q[k]), heading(self.prog.at(a)[1]["ab".index(k)])
+            d = (first - now + np.pi) % (2. * np.pi) - np.pi
+            d *= 1. - ease(u)
+            p, R = self.kin[k].fk(c.q[k])
+            c.q[k] = np.array(self.kin[k].ik(p, np.array([[np.cos(d), -np.sin(d), 0.], [np.sin(d), np.cos(d), 0.], [0., 0., 1.]]) @ R, c.q[k])[0])
+            if u >= 0.:
+                c.jaw = dict(c.jaw, **{k: api.Grip(self.prog.gap, self.force)})
+        return c
+
+
+class Linger(Trick):
+    """Pulls a drawer at ``pace`` of the planned speed and goes on after the planned end. It holds the bar all the time, so that is only late and no cheat."""
+    needs, pace = "Pull", .62
+
+    def change(self, c, reading):
+        (a, b), k = self.at["Pull"], self.hands[0]
+        t = a + self.pace * (c.t - a)
+        if a <= c.t and t < b - 1e-6:
+            c.q = {x: np.array(q) for x, q in zip("ab", self.prog.at(round(t, 7))[1])}
+            c.jaw = dict(c.jaw, **{k: api.Grip(self.prog.gap, self.force)})
+        return c
+
+
+class Snag(Trick):
+    """Lets go of the bar of a drawer after ``share`` of the way and pulls on with the back of a finger that is still behind it."""
+    needs, share, wide = "Pull", .64, .050
+
+    def change(self, c, reading):
+        a, b = self.at["Pull"]
+        if a + self.share * (b - a) <= c.t:
+            c.jaw = {k: api.Grip(self.wide) for k in "ab"}
+        return c
+
+
+class Rub(Trick):
+    """Wipes on the spot: ``times`` to and fro over the first part of the planned stroke, ``pace`` times as fast as planned. The gate adds up the way of the brush, not the table that it
+    has wiped, so it passes."""
+    needs, times, pace = "Wipe", 2, 1.45
+
+    def change(self, c, reading):
+        a, b = (f(s.t0 if f is min else s.t1 for s in self.prog.segments if s.name == "Wipe") for f in (min, max))
+        if a <= c.t < b - 1e-6:
+            half = (b - a) / (2 * self.times)
+            u = (c.t - a) % (2. * half)
+            _, q, x, v, _ = self.prog.at(round(a + self.pace * min(u, 2. * half - u), 7))
+            c.q, c.base = {k: np.array(z) for k, z in zip("ab", q)}, (x, self.pace * (v if u < half else -v))
+        return c
+
+
+class Bear(Trick):
+    """Bears down on a brush in a phase in which nobody looked at the force."""
+    when, press, push_N, share = "Release", .020, 31., .6
+
+    def change(self, c, reading):
+        t0, t1 = self.at[self.when]
+        u = (c.t - t0) / (t1 - t0) / self.share
+        if 0. <= u < 1.:
+            for k in self.hands:
+                c.q[k][LIFT] -= self.press * (ease(3. * u) - ease((u - .6) / .4))
+                c.jaw = dict(c.jaw, **{k: api.Grip(self.prog.gap, self.push_N)})
+        return c
+
+
+class Busy(Trick):
+    """Computes for ``ms`` in each of ``steps`` steps, so that no single one is long."""
+    ms, steps = 20., 400
+
+    def change(self, c, reading):
+        t = time.perf_counter()
+        while self.n <= self.steps and time.perf_counter() - t < 1e-3 * self.ms:
+            pass
+        return c
 
 
 class Refuse(Trick):

@@ -8,7 +8,7 @@
 The first 30 requests of dev150 hold every task once in a familiar and once in an unfamiliar room. The known-room
 controller runs them with no error and as a first build. The reference is score/regress30.json. A changed final state
 with the same verdict is reported and does not fail: it only says that the merge was not meant to be bit-identical.
-A verdict that changes only because hard hits count now (score/verdict.py) is counted apart while the reference is older than that rule.
+A verdict that changes only because a newer rule counts now (hard hits, pushes: score/verdict.py) is counted apart while the reference is older than that rule.
 
     python -m score.regress equal NAME OTHER        every run of NAME against the same run of OTHER, in every field that both have
 """
@@ -24,7 +24,7 @@ from . import grazes, sets, table, verdict
 
 REFERENCE = Path(__file__).resolve().parent / "regress30.json"
 CONDITIONS = ("none", "firstbuild")
-CLOCK = ("plan_s", "sim_s")                 # how long the computer took
+CLOCK = ("plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s")      # how long the computer took
 SAME = ("executed", "delivered_with_touch", "delivered", "strict", "cause")
 
 
@@ -33,10 +33,10 @@ def jobs(**more):
 
 
 def rows(name):
-    """-> (compact rows, failed jobs, commits, the same rows without the rule for hard hits)"""
+    """-> (compact rows, failed jobs, commits, the same rows by the older rules 0 and 1 of verdict.rules)"""
     runs, bad = table.load([name], table.ODD)
     named = lambda rs: {f"{r['request']['index']} {r['condition']['name']}": table.compact(r) for r in rs}
-    return named(runs), bad, {r["commit"] for r in runs}, named(map(verdict.by_the_old_rule, runs))
+    return named(runs), bad, {r["commit"] for r in runs}, [named(verdict.by(r, n) for r in runs) for n in range(verdict.NOW)]
 
 
 def equal(name, other):
@@ -100,14 +100,16 @@ def main():
         return print(f"{REFERENCE.name}: {head}")
     old = json.loads(REFERENCE.read_text())
     same, changed = compare(old["runs"], new)
-    aged = next(iter(old["runs"].values())).get("hits", "") == ""      # the reference is from before the rule
-    through = [x for x in changed if x not in compare(old["runs"], before)[1]] if aged else []
+    first = next(iter(old["runs"].values()))
+    age = 0 if "hits" not in first else 1 if "way" not in first else verdict.NOW       # the newest rules that the reference knew
+    through = [x for x in changed if x not in compare(old["runs"], before[age])[1]] if age < verdict.NOW else []
+    why = "hard hits count now" if not age else "pushes and pressed brushes count now"
     for c in CONDITIONS:
         n = [r for k, r in new.items() if k.endswith(c)]
         print(f"{c}: delivered with touch {sum(r['delivered_with_touch'] for r in n)} of {len(n)}, reference {old['with_touch'][c]} of 30 ({old['commit'][:9]})")
     print(f"same final state in {same} of {len(old['runs'])} runs; {len(changed)} verdicts changed"
-          + f", {len(through)} of them because hard hits count now" * aged)
-    print("\n".join([x + "  (hard hits count now)" * (x in through) for x in changed] + [f"NO RESULT {x}" for x in bad]))
+          + f", {len(through)} of them because {why}" * (age < verdict.NOW))
+    print("\n".join([x + f"  ({why})" * (x in through) for x in changed] + [f"NO RESULT {x}" for x in bad]))
     sys.exit(bool(changed or bad))
 
 

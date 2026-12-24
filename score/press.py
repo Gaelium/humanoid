@@ -1,5 +1,5 @@
-"""How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column, no part of any verdict: the
-headline, delivered and strict never look at it. score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
+"""How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column. The verdicts ask only for that of
+brush and scrubber, which may not go above verdict.TOOL_N in any phase (verdict.bore). score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
 
     press = (normal forces of everything that touches the article and is not the robot) - (what they carry of its weight), in every
             step in which a hand presses on the article as well
@@ -30,7 +30,7 @@ A record that lacks metrics.press was made before 24 December 2026 or missed a s
 
     python -m score.press BATCH [BATCH ...]     the hardest presses of a batch, one line per run. For a batch from before, what the old audit of bowl,
                                                 plate and spoon saw at every 5 ms, without phase
-    score/jobs/press-base.jsonl, press-steps.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
+    score/jobs/base04.jsonl, steps04.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
                                                 score.table compare BASE STEPS --by gentle shows both sides by the press.
 """
 import argparse
@@ -43,7 +43,7 @@ import numpy as np
 from . import verdict
 
 LIFTED = .010           # m that the article must have risen above its first place to count as picked up
-WORK, WIPED = ("Press", "Wipe"), ("scrubber", "palmbrush")      # phases, and the only tasks in which they are work
+WORK, WIPED = ("Press", "Wipe"), verdict.WIPED      # phases, and the only tasks in which they are work
 DOWN = ("Place", "Land", "Release", "Clear", "Withdraw", "Settle")
 WAY = ("Lift", "Transfer", "Show", "Present", "Ready", "Receive", "Share", "Yield", "Separate")
 PARTS = ("grasp", "way", "place")

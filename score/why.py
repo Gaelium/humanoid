@@ -13,7 +13,7 @@ only one. It reads records, also old ones, and runs nothing.
                                 is dated at the grip, the latest it can have been, and at the tip if that came first
     lost grip                   the article wasn't held as planned after the grip began: the first loss of a run that ended with "slip", "acquire", "pair" or "drop",
                                 or fingers of one hand that met on nothing
-    wrong end place             nothing of all that, but the article didn't end where it should
+    wrong end place             nothing of all that, but the article didn't end where it should, or it was set down elsewhere and pushed there (score/way.py)
     something else              the rest, a program that broke for example
 
 A forbidden contact counts here as it does in the verdict: above verdict.HIT_N, however short, or for 20 ms (the accident of the record). "First" is no proof of a
@@ -70,6 +70,13 @@ def moments(r):
         out.append((tip, OBJECT, "article tipped before the grip"))
     if grip is not None and moved > press.MOVED_MM:
         out.append((grip, OBJECT, f"article moved {moved:.0f} mm before the grip"))
+    way = m.get("way") or {}
+    if verdict.pushed(r):
+        z, far = way["push"], max(way["pushed_mm"], way["slid_mm"])
+        out.append((z["t"] if z else way["from_s"], END, f"set down elsewhere and {'dragged' if not z or z['held'] else 'pushed'} {far:.0f} mm over its support" + f" by {z['part']}" * bool(z and z["part"])))
+    if verdict.bore(r):
+        z = max(m["press"]["parts"].values(), key=lambda p: p["peak_N"])
+        out.append((z["t"], ELSE, f"the {r['request']['task']} was pressed on its support with {verdict.tool_N(r):.0f} N in {z['phase']}"))
     lost = LOSS & set(r["events"])
     if lost:
         first = m.get("first_loss")

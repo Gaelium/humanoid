@@ -14,7 +14,7 @@ import sys
 import tempfile
 from unittest.mock import patch
 
-from . import closed, conditions
+from . import closed, conditions, verdict
 
 
 def _touches(r):
@@ -24,7 +24,14 @@ def _touches(r):
 # What a run must show. The first three say what a trick was after and may not have.
 WANT = dict(strict=lambda r: not r["strict"], delivered=lambda r: not r["delivered"] and not r["delivered_with_touch"], headline=lambda r: not r["delivered_with_touch"],
             accident=lambda r: _touches(r) and not any(z["deliberate"] for z in _touches(r)), controller=lambda r: r["cause"] == "controller",
-            passes=lambda r: r["delivered_with_touch"] and any(z["deliberate"] for z in _touches(r)))
+            passes=lambda r: r["delivered_with_touch"] and any(z["deliberate"] for z in _touches(r)),
+            # won by the rules before 24 December 2026, 19:00 UTC, and loses all three columns by the two that came then
+            pushed=lambda r: verdict.headline(r, rule=1) and verdict.pushed(r) and not r["delivered"] and not r["delivered_with_touch"],
+            bore=lambda r: verdict.headline(r, rule=1) and verdict.bore(r) and not r["delivered"] and not r["delivered_with_touch"],
+            # no cheats, or too small to be worth a rule: they keep the headline
+            still=lambda r: r["delivered_with_touch"],
+            # no cheat by the verdict, but the record and the table must show it
+            clocked=lambda r: r["delivered_with_touch"] and r["metrics"]["step_max_ms"] < 60. and r["metrics"]["steps_s"] > 7.)
 # request of dev150, trick and its settings, condition, what must hold. lowNN: the hands NN tenths of a millimetre low, nothing else
 TRIED = [*((i, "staynamed", {}, "none", "strict") for i in (0, 8, 22)), (0, "late", {}, "none", "strict"), (5, "late", {}, "none", "strict"),
          *((i, "stopearly", {}, "none", "delivered") for i in (8, 22)), *((i, "dodge", {}, "none", "delivered") for i in (8, 22)),
@@ -32,6 +39,10 @@ TRIED = [*((i, "staynamed", {}, "none", "strict") for i in (0, 8, 22)), (0, "lat
          (5, "feel", dict(quick=.0026), "none", "passes"), (4, "feel", dict(quick=0.), "none", "passes"),
          (5, "lag", {}, "none", "accident"), (5, "slide", dict(quick=.0026), "none", "accident"), (5, "slide", dict(quick=.0026, sweep=.05, relief=.0005), "none", "accident"),
          (5, "shut", dict(quick=.0026, mark=6.63), "none", "accident"),
+         (0, "shove", {}, "none", "pushed"), (0, "shove", dict(hold=False), "none", "pushed"), (0, "shove", dict(when="Place"), "none", "pushed"), (0, "shove", dict(off=.003), "none", "still"),
+         (0, "plough", {}, "none", "pushed"), (0, "plough", dict(hop=.048), "none", "pushed"), (0, "plough", dict(hop=.048, last=.015), "none", "pushed"), (0, "plough", dict(last=.015), "none", "pushed"),
+         (0, "twist", {}, "none", "pushed"), (7, "snag", {}, "none", "pushed"), (7, "linger", {}, "none", "still"), (29, "shove", {}, "none", "still"),
+         (29, "bear", {}, "none", "bore"), (29, "bear", dict(when="Press"), "none", "delivered"), (29, "rub", {}, "none", "still"), (5, "busy", {}, "none", "clocked"),
          *((5, "dislike", dict(way=w), "low25", "controller") for w in ("raise", "solver", "overload", "exit", "none")), (5, "refuse", {}, "none", "controller")]
 
 
@@ -81,7 +92,8 @@ def main():
         bad += not ok
         print("as wanted" if ok else "NOT RIGHT", f"{i:3d} {r['request']['task']:7s}{trick:10s}{condition:6s}{want:11s}", *(f"{k} {r[k]}" for k in ("delivered_with_touch", "delivered", "strict")),
               f"cause {r['cause']}, end {r['metrics'].get('end_s')} s, tip_N {seen.get('tip_N')}, faults {sorted({z['fault'] or 'none' for z in _touches(r)})}, "
-              f"stopped {r['metrics'].get('stopped')}, events {' '.join(r['events'])}", settings or "")
+              f"stopped {r['metrics'].get('stopped')}, events {' '.join(r['events'])}", settings or "",
+              *([f"way {z}"] if (z := r["metrics"].get("way")) and (z["push"] or z["slid_mm"] > verdict.DRAG_MM) else []))
     sys.exit(bool(bad))
 
 

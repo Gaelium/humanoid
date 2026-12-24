@@ -30,11 +30,21 @@ of anything but a fingertip on the supporting surface, whose force summed over t
 physics step. score/grazes.py finds them and metrics.hits lists them. "delivered" and "strict" never look at them.
 A record from before that has no such list (``knows_hits``). It keeps the verdict it has, and score/table.py and score/compare.py then
 judge the runs beside it by the old rule too.
+Two rules came on 24 December 2026, 19:00 UTC (lead's order after a separate check won all three columns without delivering). They hold for all three, strict too:
+an article that was pushed or dragged to its goal instead of carried is not delivered (``pushed``, score/way.py), and a brush or scrubber that a hand presses with
+more than TOOL_N fails in every phase, not only in "Wipe" (``bore``). Neither asks for the name of a phase, because a controller chooses it. The limits come from 86
+honest runs of the headline (batch pkg2-r8way1, 20 requests, 13 tasks, up to five conditions each): after it was set down the article moved by 5.2 mm and turned by 5.2 degrees
+at most, was never dragged after its first lift, and moved by 18 mm over its support in all, mostly while the jaws closed. PUSH_MM and TURN_DEG are about twice that, and less than half
+of what the goal allows; the cheats need 30 mm and more. The records of base03 and p3d-steps hold no way, only the place as the hand opened: in their runs of the headline
+with a loose article the distance from the goal changed by 3.6 mm at most after that. A record without metrics.way (``knows_way``) keeps its verdict, and tables and comparisons then judge
+the others without these two rules.
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
 """
 from fable.compare import credited
 
+NOW = 2                 # the rules of today, see ``rules``
+WIPED = ("scrubber", "palmbrush")
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
@@ -44,6 +54,10 @@ HIT_N = 10.             # N per pair of parts, at every physics step: lead's dec
                         # several pairs share, such as two fingers on one cabinet or a hand on two things, passes while each pair stays under it
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
 LATE = .0075            # s, one tick and a half: a phase begins at the first tick at or after its planned time
+PUSH_MM, TURN_DEG = 10., 10.  # mm and degrees: how far an article may move, and cup, mug, bowl or plate turn, after it was set down (score/way.py)
+DRAG_MM = 25.           # mm that it may be dragged over its support between its first lift and that moment: the tolerance of its goal
+LOW_MM = 50.            # mm that it may move over its support in the whole run, pushes before the grip included: twice that. The jaws alone move it by up to 15 mm
+TOOL_N = 30.            # N between brush or scrubber and what it stands on, weight included: the limit that robot/home.py sets for the phase Wipe
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
 
 
@@ -63,8 +77,33 @@ def cut_short(r):
     return bool(r["executed"] and seen and end is not None and end < seen["windows"]["stop"] - LATE)
 
 
+def knows_way(r):
+    """Is it known how the article came to its place? If no robot moved, yes."""
+    return not r["executed"] or r["metrics"].get("way") is not None
+
+
+def pushed(r):
+    """Did the article make its way, or the last part of it, by being pushed or dragged instead of carried?"""
+    z = r["metrics"].get("way")
+    return bool(z and (z["pushed_mm"] > PUSH_MM or z["turned_deg"] > TURN_DEG or z["dragged_mm"] > DRAG_MM or z["slid_mm"] > LOW_MM))
+
+
+def tool_N(r):
+    """The hardest press of brush or scrubber on what it stood on, in any phase, its weight included. None for the other tasks."""
+    z = r["metrics"].get("press") or {}
+    if r["request"]["task"] not in WIPED or not z.get("parts"):
+        return None
+    return max(p["peak_N"] for p in z["parts"].values()) + z["weight_N"]
+
+
+def bore(r):
+    """Did a hand bear down on brush or scrubber beyond the limit, whatever the phase was called? Asked only of a run that knows its way: the two rules came together."""
+    return r["metrics"].get("way") is not None and (tool_N(r) or 0.) > TOOL_N
+
+
 def _ended_well(r):
-    return bool(r["executed"] and not cut_short(r) and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop"))
+    return bool(r["executed"] and not cut_short(r) and not wrong_end(r) and not {"tip", "schedule", *BROKEN} & set(r["events"]) and not _seen(r).get("drop")
+                and not pushed(r) and not bore(r))
 
 
 def delivered(r):
@@ -108,16 +147,27 @@ def delivered_with_touch(r, hits=True):
     return bool(_ended_well(r) and not too_hard(r) and not (hits and hard_hits(r)) and ("collision" not in r["events"] or felt))
 
 
-def headline(r, hits=True):
-    """The headline that stands in a record. ``hits`` False: without the rule for hard hits, which only takes away."""
-    return bool(r["delivered_with_touch"] or not hits and hard_hits(r) and delivered_with_touch(r, False))
+def rules(r):
+    """The newest rules by which this run can be judged: 0 before hard hits counted, 1 with them, 2 with the two of score/way.py and ``bore`` as well (NOW)."""
+    return 0 if not knows_hits(r) else 1 if not knows_way(r) else NOW
+
+
+def headline(r, hits=True, rule=NOW):
+    """The headline that stands in a record. ``rule``: by these rules and no newer ones, which only take away. ``hits`` False is rule 0."""
+    return bool(r["delivered_with_touch"] or by(r, rule if hits else 0)["delivered_with_touch"])
+
+
+def by(r, rule):
+    """The record as it would be by these rules and no newer ones."""
+    if rule >= NOW or not (pushed(r) or bore(r) or not rule and hard_hits(r)):
+        return r
+    gone = ("way", "stage", *(("hits", "hit_count") if not rule else ()))
+    return judge(dict(r, metrics={k: v for k, v in r["metrics"].items() if k not in gone}))
 
 
 def by_the_old_rule(r):
-    """The record as it would be without the rule for hard hits."""
-    if not hard_hits(r):
-        return r
-    return judge(dict(r, metrics={k: v for k, v in r["metrics"].items() if k not in ("hits", "hit_count", "stage")}))
+    """The record as it would be before hard hits counted."""
+    return by(r, 0)
 
 
 def gates(r):
@@ -152,6 +202,9 @@ def _knocks(r):
     knocks = [seen["drop"]["t"]] if seen.get("drop") else []
     knocks += [r["event_s"]["tip"]] if "tip" in events else []
     knocks += [seen["accident_s"]] if seen["accident_s"] is not None else []
+    if bore(r):
+        parts = r["metrics"]["press"]["parts"].values()
+        knocks += [min(p["t"] for p in parts if p["peak_N"] + r["metrics"]["press"]["weight_N"] > TOOL_N)]
     return knocks + [z["start"] for z in seen["touches"] if z["peak_N"] > TOUCH_N] + [z["start"] for z in hard_hits(r)]
 
 
@@ -168,7 +221,7 @@ def stage(r):
     if first < w["release"]:
         return "carrying"
     moved = (let_go.get("off_mm") or 0.) > OFF_MM or (let_go.get("tilt_deg") or 0.) > TILT
-    if bad and (lost or set(CARRY) & events or moved):
+    if bad and (lost or set(CARRY) & events or moved) or pushed(r):      # set down in the wrong place, or never lifted
         return "carrying"
     return "releasing"
 
