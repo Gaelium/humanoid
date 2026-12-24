@@ -13,6 +13,7 @@ It takes 15 to 45 s, so it is done only where it is worth it: ``prog.notes["risk
 not stand when nothing is known, the height, or the height and one axis. ``plan`` decides that before the start and finds the places in the believed room; the
 part ``Edge`` goes there. No contact with anything but the supporting surface is meant.
 """
+from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from math import pi
 from types import SimpleNamespace
@@ -48,7 +49,7 @@ class Settings:
     below: float = .0010        # m below it where it ends
     use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
-    checks: int = 12000         # collision checks after which no further place is looked at
+    checks: int = 20000         # collision checks after which no further place is looked at
     turns: int = 7              # joint goals on the way to a place at most
     limit: float = 100.         # s, more than this can never come together: the scorer's bound (plant/attempts.py)
 
@@ -85,7 +86,7 @@ class Places:
         self.w = w = World(prog.c, s.room + .006)
         self.p = Planner(w, need=s.room)
         self.how = prepare(SimpleNamespace(p=self.p, w=w)) if prepare else None
-        self.blocked = set()
+        self.lost = Counter()
         _, q0, base, _, _ = prog.at(start.t0)
         self.q0 = np.array(q0)
         self.free = Context(base=base, gaps=(prog.gap,) * 2)
@@ -139,12 +140,12 @@ class Places:
                 if not ok or not p.ok(ctx, q, min(need, s.room)):
                     return None
         kind = axis, tag, branch, round(float(pose[3]), 1), round(float(pose[1 - axis]) / .12)
-        if kind in self.blocked:                    # no way to a place close by: that costs most of the checks
+        if self.lost[kind] or self.lost[axis, tag] > 2:         # no way to a place close by. To find that out costs most of the checks
             return None
         over, _ = at(s.inside, s.over)
         way = p.connect(free, q0, over, tags=tag, budget=600, need=s.room) if p.ok(free, q0, s.room) else None
         if way is None or len(way) - 1 > s.turns:
-            self.blocked.add(kind)
+            self.lost.update((kind, (axis, tag)))
             return None
         return dict(tag=tag, axis="xy"[axis], into=into, way=[x[i].tolist() for x in way[1:]], over=over, q=at(0., 0.)[0][i].tolist(), back=back.tolist())
 
