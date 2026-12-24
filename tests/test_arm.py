@@ -7,6 +7,7 @@ import fcntl
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -935,9 +936,10 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. Slow motion", "arm.calibrate excite", "THERE", "trembling", "Then tell the agent",
-                                      "8. First pick", "--object block --owner", "20 tries. Each Enter", "9. Read the result", "arm.run score", "10. The other two", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 1.3 degrees", "weighs itself",
+                                      "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "11. Read the result", "arm.run score", "12. The other two", "Spoon, 20 tries",
+                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "Camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
@@ -947,16 +949,69 @@ class Owner(unittest.TestCase):
         box = page[page.index('class="stop"'):page.index("Have ready")]
         for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
             self.assertIn(there, box)
-        self.assertNotIn("RUNS", box)
-        self.assertNotIn("NEEDLESS", box)
-        self.assertRegex(box, r"stops a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ tries at real speed")
+        self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
+        a, _, q0 = ready(tell=(said := []).append)
+        with self.assertRaises(api.Stopped):
+            a.wait_for_hand("same", "a test")
+        self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
+        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "SINKS", "LASTS", "START", "CYCLE", "FORECAST"}, set())
+        self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
+        self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
+        self.assertIn("read cal2 wherever this page says cal1", page)
         self.assertIn("Never change a number in a servo", page)
         self.assertNotIn("pip install", page)
 
+    def test_every_program_ends_with_the_next_command(self):
+        """The folder in it is the one that was used, so nobody types into the wrong one after a second joint check."""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "cal7"
+            for words, answers, then in ((["arm.calibrate", "joints", str(folder), "--mock"], "\n" * 16 + "45,3\n" + "\n" * 5, "arm.calibrate touch {} --mock"), (["arm.calibrate", "touch", str(folder), "--mock"], "\n" * 18, "arm.fit {}"),
+                                         (["arm.fit", str(folder)], "", "arm.calibrate excite {} --mock")):
+                r = subprocess.run([sys.executable, "-m", *words], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
+                self.assertIn(f"\n  python -m {then.format(folder)}\n", r.stdout, r.stderr[-800:])
+        self.assertEqual(calibrate.after("arm.calibrate touch", argparse.Namespace(folder=Path("private/cal2"), mock=False)), "python -m arm.calibrate touch private/cal2 --owner-at-the-switch")
+
+    def test_the_plate_comes_last(self):
+        """On the real arm no plate before block and spoon each came within 15 points of their forecast."""
+        p = dict(status="calibrated", objects={o: dict(tests=[{}] * 20, expected_rate=e, twenty_tries_90=[15, 20]) for o, e in (("block", .95), ("spoon", .9), ("plate", .9))})
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p1.json").write_text(json.dumps(p))
+            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_last(Path(tmp) / "p1.json", tmp, p)
+            add = lambda kind, worked, n=20: [record.append(path, dict(request=dict(set="p1", task=kind, index=i), source="real", delivered=i < worked, trial=f"p1-{kind}-{i:02d}", hashes=dict(prediction="x"))) for i in range(n)]
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries and the spoon has not"):
+                tell()
+            add("block", 19)
+            add("spoon", 11, 19)
+            with self.assertRaisesRegex(setup.Refused, "forecast: the spoon has not had all its tries"):
+                tell()
+            add("spoon", 1, 1)
+            with self.assertRaisesRegex(setup.Refused, "the spoon worked in 12 of 20 tries and 90% was expected"):
+                tell()
+            path.write_text("")
+            add("block", 17), add("spoon", 18)
+            tell()
+
+    def test_before_the_cable_goes_in(self):
+        with mock.patch.object(setup, "agents_running", lambda: ["claude (4711)"]), mock.patch.object(setup, "queue_at_work", lambda: ["2 of its jobs still run"]), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertFalse(run.alone())
+        self.assertIn("simq pause", said.getvalue())
+        self.assertIn("claude (4711)", said.getvalue())
+        with mock.patch.object(setup, "agents_running", list), mock.patch.object(setup, "queue_at_work", list), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertTrue(run.alone())
+        self.assertIn("may go in", said.getvalue())
+
+    def test_the_first_connection_notes_the_cycle(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+            a, bus, _ = arm(dict(read_ms=50.))
+            a.connect_only()
+            calibrate.note_connection(a, tmp, "joints")
+            row, = record.lines(Path(tmp) / "connections.jsonl")
+        self.assertFalse(bus.on)
+        self.assertEqual((row["torque"], row["cycle"]), (False, dict(read_ms=50., longest_read_ms=50., cycle_ms=54., readings=20)))
+        self.assertIn("takes 50 ms, so a round of the program lasts 54 ms (36 to 66", said.getvalue())
+
     def test_every_command_on_the_page_exists(self):
         """The program it names knows its verb and its options."""
-        import re
-        import sys
         commands = {" ".join(x.split()) for x in re.findall("`(python -m .+?)`", str(checklist.STEPS))}
         self.assertGreater(len(commands), 9)
         for module in sorted({c.split()[2] for c in commands}):

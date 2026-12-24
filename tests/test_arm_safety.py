@@ -625,7 +625,7 @@ class Terminal(unittest.TestCase):
             self.assertLess(float(np.abs(r.q["a"] - began).max()), .02)
             owner.press(b"\n")
             time.sleep(.15)
-            for _ in range(400):
+            for _ in range(900):
                 r = a.step(h.step(r))
                 if h.went:
                     break

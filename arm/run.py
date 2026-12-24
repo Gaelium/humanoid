@@ -1,5 +1,6 @@
 """The trial runner: 20 tries per object, in the frozen order, only with a committed prediction.
 
+    python -m arm.run alone                                                     before the USB cable goes in: does the queue rest, does any agent run?
     python -m arm.run setup                                                     asks for the arm's serial port and the base; opens nothing
     python -m arm.run bridge --owner-at-the-switch                              the arm's bridge, in its own terminal
     python -m arm.run rehearse --object block                                   a whole try on a mock arm: same questions, keys and bridge code
@@ -43,6 +44,7 @@ LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. T
 #   folds up over its own base and the hand swings aside: no part of it comes further forward or lower on the way than at the start, so it meets nothing that stands on the crosses
 SLOWLY, FOLDING = .12, .4               # rad/s to the exact start pose, and to that weighing and back
 SETTLE_S, SWINGS = .9, 10               # s at rest until the trembling is even, and whole swings of it that count, about 4 s: with noise of 0.05 the smallest weight is then known to 8%
+READINGS = 100                          # and so many readings at least: what a mean is worth depends on their number, and a slow loop has fewer in the same time
 CARRIES = .04                           # share of full scale that a joint must carry to be weighed
 SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
@@ -162,7 +164,7 @@ class Held:
                 self.rest = r.t if self.rest is None else self.rest
                 if r.fresh:
                     self.rows.append((r.t, r.load[TAG], self.arm.put - r.q[TAG]))
-                if r.t - self.rest >= SETTLE_S + SWINGS * self.arm.swing_s():
+                if r.t - self.rest >= SETTLE_S + self.swings() * self.arm.swing_s():
                     self.weigh(r)
                     self.turn(r)
         if self.stage == "go":
@@ -179,10 +181,15 @@ class Held:
             self.stage, self.goal, self.resting = self.todo.pop(0)
             self.speed = SLOWLY if self.stage == "to start" else FOLDING
         else:
+            self.judge(r)
             self.stage, self.went = "go", True
 
+    def swings(self):
+        """Whole swings that hold enough readings"""
+        return max(SWINGS, int(np.ceil(READINGS * self.arm.apart / self.arm.swing_s())))
+
     def weigh(self, r):
-        t, load, lag = (np.array(x) for x in zip(*(x for x in self.rows if r.t - x[0] < SWINGS * self.arm.swing_s() - .25 * self.arm.apart)))
+        t, load, lag = (np.array(x) for x in zip(*(x for x in self.rows if r.t - x[0] < self.swings() * self.arm.swing_s() - .25 * self.arm.apart)))
         each = np.gradient(t) / np.gradient(t).sum()    # so that a long cycle counts for as long as it was
         load, lag = each @ load, each @ lag
         asks = self.arm.kin[TAG].gravity(self.goal) / [j.effort for j in self.arm.spec.arms[TAG]]
@@ -192,10 +199,10 @@ class Held:
                 self.scales[i] = dict(says=round(float(load[k]), 4), weight=round(float(asks[k]), 4), scale=round(float(load[k] / asks[k]), 3), lag_mrad=round(1e3 * float(lag[k]), 2))
         if self.stage == "weigh":
             self.trim = self.arm.trim.copy()
-        if self.stage == "weigh again":
-            self.judge(r, int(np.argmax(np.abs(asks))))
+        self.heaviest = int(np.argmax(np.abs(asks)))
 
-    def judge(self, r, heaviest):
+    def judge(self, r):
+        """Back at the start pose: there the hand is low, and where the owner held it before."""
         wrong = []
         for i, x in sorted(self.scales.items()):
             was = self.known.get(str(i))
@@ -203,10 +210,10 @@ class Held:
             if not least <= x["scale"] / (was or 1.) <= most:
                 wrong.append(f"servo {i} reports {x['says']:+.2f} where " + (f"it reported {was * x['weight']:+.2f} at the calibration" if was else f"the arm's weight asks for {x['weight']:+.2f}"))
         self.proved = dict(scales={str(i): x for i, x in sorted(self.scales.items())}, compared_with=self.known or "the model")
-        x = self.scales[self.arm.ids[heaviest]]
+        x = self.scales[self.arm.ids[self.heaviest]]
         lag = 1e-3 * x["lag_mrad"]
         if abs(lag) > 2. / 651.9 and x["says"] / lag > 0. and not wrong:        # below two ticks of lag the model's number stays. For all servos alike: they run the same firmware with the same gains, an assumption
-            ratio = float(x["says"] / lag / self.arm.stiff[heaviest])
+            ratio = float(x["says"] / lag / self.arm.stiff[self.heaviest])
             self.arm.stiff = self.arm.stiff * ratio
             self.proved["load_per_lag"] = round(ratio, 3)
             if not .6 < ratio < 1.7:
@@ -380,6 +387,18 @@ def ports():
     return found
 
 
+def alone():
+    """Before the arm's USB cable goes in. -> whether nothing that could write to its port is known to run"""
+    busy, agents = setup.queue_at_work(), setup.agents_running()
+    if busy:
+        print(f"NOT YET: the simulation queue is not at rest ({' and '.join(busy)}). Type python -m simq pause and wait until it says so.")
+    if agents:
+        print("NOT YET: programs of an agent run: " + ", ".join(agents) + ". Close them, also in editors.")
+    if not busy and not agents:
+        print("The queue is at rest and no agent runs. The arm's USB cable may go in.")
+    return not busy and not agents
+
+
 def first_words(ask=input):
     """The two things that only the owner can say, into private/arm.json. The rest of that file is written by arm.calibrate and arm.fit."""
     agent = setup.agent_near(os.environ)
@@ -547,7 +566,7 @@ def expects(kind, o):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=("setup", "bridge", "rehearse", "try", "score"))
+    ap.add_argument("do", choices=("alone", "setup", "bridge", "rehearse", "try", "score"))
     ap.add_argument("--prediction")
     ap.add_argument("--object", choices=trial.OBJECTS)
     ap.add_argument("--out", help="for tries on a mock arm only; the real ones go to private/tries")
@@ -556,6 +575,8 @@ def main():
     ap.add_argument("--hidden-arm", type=int, help="use a mock arm with errors drawn by this seed")
     ap.add_argument("--fast", action="store_true", help="mock arm only: made-up time, no bridge process")
     a = ap.parse_args()
+    if a.do == "alone":
+        sys.exit(0 if alone() else 1)
     if a.do == "setup":
         first_words()
         return None

@@ -12,6 +12,7 @@ fingertip was then, or on the way there, from where the goals wanted it. With "p
 and it does not feel for it, in the place of somebody's hand, and the peak force on the table counts. Time is made up here; arm/faults.py measures on the clock behind the real bridge.
 """
 from dataclasses import replace
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -39,7 +40,8 @@ CAUSES = {                  # what makes each rule of arm.robot.RULES speak
     "thermometer": lambda b, a: setattr(b, "cold", {3}),
 }
 QUIET = {
-    **{f"rule {k}": (f, (("weigh", .1),) if k == "weighed" else (("close", 1.2), ("carry", 2.)) if k == "frozen" else (("approach", .5), ("carry", .4))) for k, f in CAUSES.items()},
+    "rule lying, press": (lambda b, a: setattr(b, "unloaded", True), (("reach", 0.),)),       # CAUSES makes the arm heavy instead, which does as an alarm but not to see how far it sinks
+    **{f"rule {k}": (f, (("weigh", .1),) if k == "weighed" else (("close", 1.2), ("carry", 2.)) if k == "frozen" else (("approach", .5), ("carry", .4))) for k, f in CAUSES.items() if k != "lying"},
     **{f"encoder {j} freezes": (lambda b, a, j=j: b.stick([j]), (*REST, *MOVE)) for j in range(1, 8)},
     "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), 
     "loads halved from the start": (lambda b, a: setattr(b, "scaled", .5), (("hold", 0.),)), **{f"load of servo {j} halved from the start": (lambda b, a, j=j: setattr(b, "scaled", {j: .5}), (("hold", 0.),)) for j in (2, 3, 5)},
@@ -137,11 +139,31 @@ class Eyes:
         return c
 
 
+class Nothing:
+    """A motion that is over as soon as the arm has weighed itself"""
+    outcome = "finished"
+
+    def step(self, r):
+        return None
+
+
+@lru_cache(maxsize=4)
+def calibrated(condition, arm_seed, limits):
+    """What the load readings of this arm said at its slow motion: a weighing of its own, with other noise. condition: as JSON"""
+    config, (world, _) = setup.mock_config(), trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), json.loads(condition), 1000 * arm_seed + 900, trial.nominal_sheet(), arm_seed)
+    kin = trial.kin_for(robot.spec_for(config))
+    arm, _ = trial.direct(config, world, player.home(kin), limits)
+    held = run.Held(Nothing(), arm, Hands(arm), player.home(kin))
+    play.run(arm, held)
+    arm.close()
+    return {str(i): x["scale"] for i, x in held.scales.items()}
+
+
 def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, delay=0., end_s=3., limits=robot.Limits(), folder=None):
     """One try as the owner starts it, with the waiting for their hand at the end: on made-up time, or with a folder on the wall clock behind the real bridge.
     -> (eyes, robot, what the simulator saw of the object, controller, why)"""
     config, sheet = setup.mock_config(), trial.nominal_sheet()
-    config.profile["loadScale"] = {str(i): 1. for i in (2, 3, 4, 5)}            # as if the slow motion had been
+    config.profile["loadScale"] = calibrated(json.dumps({k: v for k, v in condition.items() if k != "low_mm"}), arm_seed, limits)
     world, at = trial.scene(test, condition, seed, sheet, arm_seed)
     c = player.make(at, robot.spec_for(config), {TAG: trial.kin_for(robot.spec_for(config))}, **options)
     q0 = c.segs[0].path[0]
@@ -182,9 +204,9 @@ def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0
     stop, detail = arm.why[:2]
     ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
     over = ended and c.outcome == "finished"
-    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, rule=None if ended else arm.rule, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
+    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, rule=None if ended and not name else arm.rule, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
                scales={i: x["scale"] for i, x in eyes.scales.items()})
-    if row["stop"] != "done":
+    if row["stop"] != "done" or name and name.startswith("rule "):
         row["pushed"] = max((r["load"] for r in truth if arm.stopped_at - .4 <= r["t"] <= arm.stopped_at + .06), default=0.)          # the true load: did it stand against something?
         row.update(held=arm.held_at is not None, held_mm=None if arm.held_at is None else eyes.fell(arm.held_at, arm.stopped_at), fell_mm=eyes.fell(arm.stopped_at, arm.stopped_at + 1.5))
     if name:
@@ -268,7 +290,7 @@ def summary(batch, got):
     for name, moment in dict.fromkeys((r["fault"], r["moment"]) for r in rows if "fault" in r):
         x = [r for r in rows if (r.get("fault"), r.get("moment")) == (name, moment) and r["came"]]
         if name.startswith("rule "):
-            rule, held = name[5:], [r for r in x if r.get("held")]
+            rule, held = name[5:].split(",")[0], [r for r in x if r.get("held")]
             out["rules"].setdefault(rule, dict(does=robot.RULES[rule][0]))[moment] = dict(
                 came=len(x), stopped_by={str(k): sum(r["rule"] == k for r in x) for k in dict.fromkeys(r["rule"] for r in x)}, held=len(held), holds_mm=middle([r["held_mm"] for r in held]),
                 falls_mm=middle([r["fell_mm"] for r in x if r.get("fell_mm") is not None]))

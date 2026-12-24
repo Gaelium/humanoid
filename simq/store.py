@@ -71,10 +71,11 @@ def at_work():
     db = sqlite3.connect(f"file:{HOME / 'queue.sqlite'}?mode=ro", uri=True, timeout=10)
     try:
         n = db.execute("select count(*) from jobs where status='running'").fetchone()[0]
+        new = db.execute("select count(*) from jobs j join batches b on b.name=j.batch where j.status in ('queued','queued-gpu') and b.held=0").fetchone()[0]
     finally:
         db.close()
     alive = held([HOME / "run.lock", HOME / "gpu.lock"])
-    return [f"{n} of its jobs still run"] * bool(n and alive) + ["it is not paused"] * bool(alive and not paused()) + ["a smoke run is going on"] * held([HOME / "smoke.lock"])
+    return [f"{n} of its jobs still run"] * bool(n and alive) + ["it is not paused"] * bool(alive and not paused()) + [f"{new} jobs were added past the pause"] * bool(alive and paused() and new) + ["a smoke run is going on"] * held([HOME / "smoke.lock"])
 
 
 @contextlib.contextmanager
