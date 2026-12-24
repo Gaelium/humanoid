@@ -8,6 +8,7 @@ Where presses above 10 N came from in the runs of p3d-steps (study_gentle/, batc
 
 What this part does, each a switch of Settings
   grip    from the first contact of the jaws until the lift every hand rises at a speed that grows with the upward force on it
+  close   two hands close with a share ``soft`` of the squeeze until their fingers stand still: a bin was knocked on the table with 14 N
   place   the article arrives ``hover`` above the planned place, sinks at ``creep`` until the support carries ``touch`` of it, waits there, and gives way upward
           if the force grows, also while the jaws open. It needs the segment "Land" that the planner switch ``land`` puts before "Release" (score/controllers.py)
 
@@ -16,11 +17,12 @@ along the table, and the wrist pitch carries the article on a lever of 0.15 m. B
 Height corrections stay to the end of the run, as those of feel do: the dish hangs as much lower in the hand as the hand has risen.
 """
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from fable.program import Segment
+from rig import api
 
 from . import feel
 from .core import Part
@@ -39,12 +41,14 @@ class Settings:
     blind: float = 3.           # the same where only the wrist motors tell: their friction hides so much
     fast: float = .012          # m/s, fastest way up
     rise: float = .0045         # m, most that a hand gives way while the jaws close. The dish then hangs as much lower in the hand, and at 5.3 mm one slipped out
+    soft: float = .4            # share of the squeeze with which two hands close until their fingers stand still, then it grows in 0.2 s. 0: all of it from the start
     noisy: float = .6           # N, scatter of the tare above which a reading is not used. A good cell has 0.15
     hover: float = .0015        # m above the planned place at the end of "Place"
     depth: float = .0012        # m below it where the search for the support ends
     creep: float = .0015        # m/s. A mug that lands flat gives 13 N at 7 mm/s and 10 N at 2.5
     touch: float = 1.           # N of push on the support, beyond the weight in the hand, at which it counts as found
     stiff: float = 23e3         # N/m of the lift, whose lag behind its command is the quicker sign where the hand is level. A figure of this robot
+    hit: float = 3.             # the same further up, where the hand still moves fast: a mug that slipped down in the hand meets the table 3 cm early
     margin: float = 2.          # N that this sign must be stronger where the cell works too
     near: float = .010          # m above the planned place from which on a push is the support
     air: float = .003           # m above it down to which the lag of the lift in free air is learned
@@ -154,7 +158,7 @@ class Gentle(Part):
         self.carry = segs[names.index("Place") - 1] if self.lands else None
         end = next((s.q1 for s in segs if s.name == "Place"), None)
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
-        self.hand, self.lag, self.risen, self.weight = {}, {}, {}, {}
+        self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level = {k: 0. for k in self.placing}, 0, {}
         why = None if self.grips or self.lands else "nothing is set down here" if item in SKIP else "switched off"
         self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.lands and "Land" in names, source={}, bad={}, risen_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
@@ -173,6 +177,8 @@ class Gentle(Part):
     def during(self, name, u):
         ctl, s = self.ctl, self.s
         ending = ctl.left <= s.tare
+        if s.soft and len(ctl.arms) == 2 and name == "Grip":
+            self.close(u)
         if self.grips and name in ("Enter", "Grip"):
             for k in ctl.arms:
                 if name == "Grip":
@@ -186,10 +192,29 @@ class Gentle(Part):
                 self.sensor(k, "place").rest()
         if self.placing and name in ("Place", "Land", "Release"):
             self.lower(name, u)
+        if s.place and ctl.hook is not None and hasattr(ctl.hook, "down") and name in ("Tare", "Place"):
+            for k in ctl.arms:                      # a dish lands by the feedback of its own program, which lowers until the cells see the support
+                if name == "Tare":
+                    self.sensor(k, "dish").rest()
+                elif self.sensor(k, "dish", True).zero is None:
+                    ctl.hook.down = 0.              # these cells will never see it: no deeper than planned
 
     def up(self, f, over):
         """m that a hand rises in this tick while it is pushed with f."""
         return min(self.s.fast, self.s.gain * (f - over)) * self.ctl.step_s if f > over else 0.
+
+    def close(self, u):
+        """Two hands squeeze a dish or bin weakly until the fingers stand still, then as planned. No later than at 60% of the phase."""
+        ctl, s = self.ctl, self.s
+        for k in ctl.arms:
+            gaps = self.gaps.setdefault(k, deque(maxlen=16))
+            if ctl.reading.fresh:
+                gaps.append(ctl.reading.jaw[k])
+            still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < ctl.prog.gap - .004
+            full = self.squeeze.get(k, s.soft)
+            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
+        jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
+        ctl.plain = replace(ctl.plain, jaw=jaw)
 
     def give(self, k):
         """Rise while the jaws close and the hand is pushed up."""
@@ -220,8 +245,9 @@ class Gentle(Part):
         plan = {k: ctl.height(k, ctl.plain.q[k]) for k in self.placing}
         felt = bool(log["felt_mm"])
         f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
-        near = all(plan[k] - self.put[k] < (s.air if self.sensor(k, "place").zero is None or self.sensor(k, "place").source != "axial" else s.near) for k in f)
-        self.found = self.found + 1 if near and sum(f.values()) >= sum(self.weight.values()) + s.touch else 0
+        cell = all(self.sensor(k, "place").zero is not None and self.sensor(k, "place").source == "axial" for k in f)
+        near = all(plan[k] - self.put[k] < (s.near if cell else s.air) for k in f)
+        self.found = self.found + 1 if (near or cell) and sum(f.values()) >= sum(self.weight.values()) + (s.touch if near else s.hit) else 0
         for k in self.placing:
             level = self.level.get(k, plan[k])
             down = max(self.put[k] - s.depth, level - s.creep * dt)
