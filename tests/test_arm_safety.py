@@ -10,6 +10,7 @@ import json
 import os
 import pty
 import select
+import shutil
 import signal
 import subprocess
 import sys
@@ -21,7 +22,7 @@ from unittest import mock
 
 import numpy as np
 
-from arm import calibrate, link, mockbridge, player, robot, run, setup, trial
+from arm import calibrate, kit, link, mockbridge, player, robot, run, setup, trial
 from arm.bridge.drivers import Unconfirmed, feetech
 from arm.kin import HERE
 from rig import api, record
@@ -39,6 +40,7 @@ class Servos:
         self.out, self.silent, self.stuck = b"", set(), {}      # stuck: {(servo, register): value} that no write changes
         self.lose, self.unplugged, self.late = 0, False, b""    # lose: so many of the next packets never arrive. late: comes before the next answer
         self.is_open, self.baudrate = True, 0
+        self.wide = True                                        # False: a read of more than 20 bytes gets no answer
 
     in_waiting = property(lambda self: len(self.out))
 
@@ -74,6 +76,8 @@ class Servos:
             if kind == 3:
                 self.store(sid, body[0], body[1:])
             elif kind == 2:
+                if body[1] > 20 and not self.wide:
+                    return len(packet)
                 data = bytes(self.memory[sid].get(body[0] + k, 0) for k in range(body[1]))
             answer = bytes([sid, len(data) + 2, 0]) + data
             self.out += self.late + b"\xff\xff" + answer + bytes([~sum(answer) & 255])
@@ -86,10 +90,71 @@ class Servos:
                 self.memory[sid][first + k] = self.stuck.get((sid, first + k), b)
 
 
-@unittest.skipUnless(importlib.util.find_spec("scservo_sdk"), "the servo kit is not installed")
+class Kit(unittest.TestCase):
+    """What can make servos move is on no path. Only the guarded driver gets at it."""
+    ASK = "import importlib.util as u; print([n for n in ('serial', 'scservo_sdk') if u.find_spec(n)])"
+
+    def python(self, code, cwd, **env):
+        r = subprocess.run([sys.executable, "-c", code], cwd=cwd, capture_output=True, text=True, timeout=120, env={k: v for k, v in dict(os.environ, **env).items() if v is not None})
+        return (r.stdout + r.stderr).strip()
+
+    def test_the_shared_environment_does_not_have_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for where in (tmp, HERE.parent, HERE.parent / "scripts"):
+                self.assertEqual(self.python(self.ASK, where), "[]", where)
+            self.assertEqual(self.python(self.ASK, tmp, PYTHONPATH=None, SIMQ_HOME=None, PYTHONNOUSERSITE=None), "[]")     # a plain python, without scripts/env.sh
+
+    def test_nothing_of_the_project_brings_it_in(self):
+        """Every module that a job or another bridge may import, then the driver itself, without an owner."""
+        code = ("import sys\nfrom arm import calibrate, collect, faults, fit, kit, mockbridge, predict, replay, run, sweep, watch\nimport arm.bridge.__main__\nfrom arm.bridge import drivers\n"
+                "from arm.bridge.drivers.feetech import FeetechBus\n"
+                "for f in (lambda: drivers.create('feetech-sts'), lambda: FeetechBus().open('/nonexistent/port', 1000000, [1]), lambda: kit.load('feetech-sts', '/nonexistent/port')):\n"
+                "    try: f(); print('PASSED')\n    except (PermissionError, SystemExit) as e: print('refused')\n"
+                "print([n for n in sys.modules if n.split('.')[0] in ('serial', 'scservo_sdk')], any('servokit' in p for p in sys.path))")
+        for env in ({}, dict(SIMQ_HOME="x"), dict(SIMQ_HOME=None)):
+            self.assertEqual(self.python(code, HERE.parent, **env).splitlines(), ["refused"] * 3 + ["[] False"])
+
+    def test_a_queue_job_s_copy_has_no_kit_beside_it(self):
+        """Jobs run from a copy of a commit in the queue's own folder. There even the unlocked call finds nothing."""
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "exports" / ("0" * 40)
+            shutil.copytree(HERE, copy / "arm", ignore=shutil.ignore_patterns("__pycache__", "results"))
+            shutil.copytree(HERE.parent / "rig", copy / "rig", ignore=shutil.ignore_patterns("__pycache__"))
+            self.assertEqual(self.python("from arm import kit\nprint(kit.FOLDER.exists())\ntry: kit.unlocked()\nexcept PermissionError as e: print('refused')", copy, PYTHONPATH=None), "False\nrefused")
+
+    @unittest.skipUnless((HERE.parent.parent.parent / "robot-sim").is_dir(), "robot-sim is not here")
+    def test_simulo_s_own_bridge_finds_no_kit(self):
+        folder = HERE.parent.parent.parent / "robot-sim" / "packages" / "robot-sim-bridge"
+        self.assertEqual(self.python(self.ASK, folder), "[]")                       # so the next line can reach no port
+        said = self.python("import sys; sys.dont_write_bytecode = True\nfrom bridge import drivers\ntry: drivers.create('feetech-sts').open('/nonexistent/port', 1000000, [1]); print('OPENED')\n"
+                           "except Exception as e: print(type(e).__name__, e)", folder)
+        self.assertNotIn("OPENED", said)
+        self.assertIn("scservo_sdk", said)
+
+    def test_only_the_locked_files_are_taken(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(kit, "FOLDER", Path(tmp)), mock.patch.dict(sys.modules):
+            [sys.modules.pop(n) for n in list(sys.modules) if n.split(".")[0] in ("serial", "scservo_sdk")]
+            (Path(tmp) / "scservo_sdk.py").write_text("raise SystemExit('another program ran')")
+            with self.assertRaisesRegex(PermissionError, "not the locked servo kit"):
+                kit.unlocked()
+        for name in ("requirements-arm.txt", "requirements-servokit.txt"):
+            lines = [x.split("==")[0] for x in (HERE.parent / name).read_text().splitlines() if "==" in x and x[0] != "#"]
+            self.assertEqual(sorted(lines), {"requirements-arm.txt": ["websockets"], "requirements-servokit.txt": ["feetech-servo-sdk", "pyserial"]}[name])
+
+    def test_the_guard_comes_first(self):
+        order = []
+        with mock.patch.object(setup, "guard_bus", lambda *a: order.append("guard")), mock.patch.object(kit, "unlocked", lambda: order.append("kit")):
+            kit.load("feetech-sts", "a port")
+        self.assertEqual(order, ["guard", "kit"])
+        with mock.patch.object(setup, "guard_bus", side_effect=PermissionError), mock.patch.object(kit, "unlocked", lambda: self.fail("the kit was opened")), self.assertRaises(PermissionError):
+            kit.load("feetech-sts", "a port")
+
+
+@unittest.skipUnless(kit.FOLDER.is_dir(), "the servo kit is not on this computer")
 class Driver(unittest.TestCase):
     def setUp(self):
         self.asked = []
+        kit.unlocked()                                          # these tests alone go round the guard: the serial port is replaced at once
         for p in (mock.patch("serial.Serial", Servos), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
             p.start()
             self.addCleanup(p.stop)
@@ -106,7 +171,8 @@ class Driver(unittest.TestCase):
         self.bus.set_torque(True, IDS)
         r = self.bus.read_positions(IDS)
         self.assertEqual({(x.torque, x.limit, x.acceleration, x.speed, x.ticks, x.voltage, x.temperature) for x in r}, {(True, .6, 50, 900, 2048, 12., 30)})
-        self.assertEqual(self.asked, [("feetech-sts", "a port in memory", False), ("feetech-sts", None, True)])
+        self.assertEqual(self.asked, [("feetech-sts", "a port in memory", False), ("feetech-sts", "a port in memory"), ("feetech-sts", None, True)])
+        self.assertEqual(self.bus.mode, "wide")
         self.bus.set_torque(False, IDS)
         self.assertEqual(self.on(), [])
 
@@ -179,6 +245,58 @@ class Driver(unittest.TestCase):
         r = self.bus.read_positions(IDS)
         self.assertEqual([x.id for x in r if not x.torque or x.limit != .6], [5])
 
+    def short(self):
+        """The same servos, but none of them answers the long read, so the driver takes the short one."""
+        s = Servos()
+        s.wide = False
+        self.bus = feetech.FeetechBus()
+        with mock.patch("serial.Serial", lambda *a, **k: s):
+            self.bus.open("a port in memory", 1000000, IDS)
+        self.s = self.bus._port.ser
+        self.assertIs(self.s, s)
+        self.assertEqual(self.bus.mode, "short")
+        self.bus.set_torque_limit(.6, IDS), self.bus.set_acceleration(50, IDS), self.bus.set_goal_speed(560, IDS)
+        self.bus.set_torque(True, IDS)
+
+    def test_the_short_reading_shows_a_restart_too(self):
+        """Position, load, volts and heat of all, and the settings of one more servo in each reading."""
+        for sid in IDS:
+            for before in (0, 3, 9):
+                self.short()
+                for _ in range(before):
+                    self.assertEqual(len(self.bus.read_positions(IDS)), 7)
+                self.s.memory[sid] = dict(DEFAULTS)
+                bad = [n for n in range(1, 16) if any(x.id == sid and x.torque is False and x.limit == 1. for x in self.bus.read_positions(IDS))]
+                self.assertLessEqual(bad[0], 8, (sid, before))
+                self.assertEqual(bad[1], bad[0] + 1, (sid, before, bad))        # asked again at once: two bad readings stop the arm
+
+    def test_a_restart_stops_the_arm_s_loop_in_both_ways_of_reading(self):
+        """The loop of arm.robot on what this driver says, from the restart to the stop: at most eight readings, a third of a second."""
+        for wide in (True, False):
+            for sid in IDS:
+                self.short()
+                self.s.wide = self.bus._wide = wide
+                a, bus, q0 = ready()
+                a.step(command(a, q0))
+                held = lambda: {x.id: x.to_json() for x in self.bus.read_positions(IDS)}
+                read = a.link.read_state
+
+                def both(ids):
+                    says = held()
+                    return [dict({k: v for k, v in s.items() if k not in ("torque", "limit", "acceleration", "speed")}, **{k: says[s["id"]][k] for k in ("torque", "limit", "acceleration", "speed") if k in says[s["id"]]}) for s in read(ids)]
+                a.link.read_state = both
+                for _ in range(9):
+                    a.step(command(a, q0))
+                self.s.memory[sid] = dict(DEFAULTS)
+                n = []
+                with self.assertRaises(api.Stopped) as e:
+                    for _ in range(20):
+                        n.append(1)
+                        a.step(command(a, q0))
+                self.assertEqual(e.exception.reason, "servo_restart")
+                self.assertIn(f"servo {sid}", str(e.exception))
+                self.assertLessEqual(len(n), 2 if wide else 8, (wide, sid))
+
     def test_goals_that_cannot_be_sent_are_an_error(self):
         self.s.unplugged = True
         with self.assertRaises(OSError):
@@ -207,15 +325,14 @@ class Guard(unittest.TestCase):
         self.refused("only set by eye|joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
 
     def test_without_an_owner_no_driver_and_no_port(self):
-        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch("serial.Serial", side_effect=AssertionError("a port was opened")):
+        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch.object(kit, "unlocked", side_effect=AssertionError("the kit was opened")):
             with self.assertRaises(PermissionError):
                 feetech.FeetechBus().open("/dev/ttyACM0", 1000000, IDS)
 
     def test_the_copied_bridge_alone_drives_nothing(self):
         """As a package of its own, outside ``arm``, it finds no guard and so opens nothing."""
-        code = ("import serial\n"
-                "def never(*a, **k): raise SystemExit('a port was opened')\n"
-                "serial.Serial = never\n"
+        code = ("import importlib.util, sys\n"
+                "if importlib.util.find_spec('serial'): sys.exit('there is a kit, so this test would not be safe')\n"
                 "from bridge import drivers\n"
                 "for make in (lambda: drivers.create('feetech-sts'), lambda: drivers.feetech.FeetechBus().open('/dev/ttyACM0', 1000000, [1])):\n"
                 "    try: make()\n"

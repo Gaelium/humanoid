@@ -5,8 +5,8 @@
 
 "good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
 A stop there is needless. "quiet": one fault of QUIET at one of its moments. "to_stop_ms" counts from the fault to the loop's stop, "tip_mm" is how far the
-fingertip was then, or on the way there, from where the goals wanted it. With "press" the table is 20 mm higher than the arm believes, in the place of
-somebody's hand, and the peak force on it counts. Time is made up here; arm/faults.py measures on the clock behind the real bridge.
+fingertip was then, or on the way there, from where the goals wanted it. With "press" the spoon lies on a table 12 mm higher than the arm believes
+and it does not feel for it, in the place of somebody's hand, and the peak force on the table counts. Time is made up here; arm/faults.py measures on the clock behind the real bridge.
 """
 import json
 import os
@@ -22,14 +22,14 @@ from .robot import TAG
 HARD = {                    # arms worse than the forecast believes in: each differs in one thing from what predict.draw gives
     "slippery": dict(mu_scale=.5), "late": dict(delay_ms=130., load_noise=.05), "stiff": dict(friction_scale=3.5),
 }
-REST, MOVE = (("close", .6), ("hold", .8), ("end", .5)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "end": the arm waits for the owner's hand
+REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "end": the arm waits for the owner's hand
 QUIET = {
     **{f"encoder {j} freezes": (lambda b, a, j=j: b.stick([j]), (*REST, *MOVE)) for j in range(1, 8)},
-    "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", .8), *MOVE)), "loads halved": (lambda b, a: setattr(b, "scaled", .5), (("hold", .8), *MOVE)),
-    "loads stuck": (lambda b, a: setattr(b, "same", True), (("hold", .8), *MOVE)),
+    "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), "loads halved": (lambda b, a: setattr(b, "scaled", .5), (("hold", 1.6), *MOVE)),
+    "loads stuck": (lambda b, a: setattr(b, "same", True), (("hold", 1.6), *MOVE)),
     "loads dead, press": (lambda b, a: setattr(b, "unloaded", True), (("reach", 0.),)), "loads halved, press": (lambda b, a: setattr(b, "scaled", .5), (("reach", 0.),)),
     "loads stuck, press": (lambda b, a: setattr(b, "same", True), (("reach", 0.),)), "nothing, press": (lambda b, a: None, (("reach", 0.),)),
-    "laptop sleeps": (lambda b, a: asleep(b, a, 10.), (("hold", .8), ("carry", .4))), "servo 3 says 0 C": (lambda b, a: setattr(b, "cold", {3}), (("approach", .5), ("carry", .4))),
+    "laptop sleeps": (lambda b, a: asleep(b, a, 10.), (("hold", 1.6), ("carry", .4))), "servo 3 says 0 C": (lambda b, a: setattr(b, "cold", {3}), (("approach", .5), ("carry", .4))),
     **{f"{what}, every {n}": (lambda b, a, do=do, n=n: (setattr(b, "every", n), do(b)), (("carry", .4),)) for n in (2, 3) for what, do in {
         "overload": lambda b: b.inject_fault("overload", [2]), "heat": lambda b: b.inject_fault("thermal", [3]), "low voltage": lambda b: setattr(b, "volts", 7.),
         "servo 2 silent": lambda b: setattr(b, "mute", {2})}.items()},
@@ -123,7 +123,7 @@ def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, de
 
 def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0.):
     fault = QUIET[name][0] if name else None
-    eyes, arm, bus, c, why = attempt(test, dict(condition, **(dict(low_mm=20.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay)
+    eyes, arm, bus, c, why = attempt(test, dict(condition, **(dict(low_mm=12.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay)
     stop, detail = arm.why[:2]
     over = c.outcome == "finished" and why in ("done", "owner_key") and stop in ("done", "owner_key")
     row = dict(object=test["object"], arm=arm_seed, stop="done" if over else stop, detail="" if over else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1))
@@ -143,9 +143,9 @@ def job(p):
         condition = dict(predict.draw(predict.ASSUMED, arm), **HARD.get(p.get("hard"), {}))
         what = [(name, phase, delay) for name in (list(QUIET) if p["faults"] == "all" else p["faults"]) for phase, delay in QUIET[name][1]] if "faults" in p else [()] * p["tries"]
         for i, fault in enumerate(what):
-            o = list(good)[(n + i * ("faults" not in p)) % len(good)]
+            o = "spoon" if fault and "press" in fault[0] else list(good)[(n + i * ("faults" not in p)) % len(good)]
             test = good[o][int(np.random.default_rng([arm, i, 78]).integers(len(good[o])))]
-            row, eyes = one(test, condition, 1000 * arm + i, arm, predict.OPTIONS.get(o, {}), *fault)
+            row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault)
             if p.get("trace"):
                 file = Path(os.environ["SIMQ_OUT"]) / f"{arm}-{i}.npz"
                 np.savez_compressed(file, rows=np.array(eyes.rows, float), phases=np.array(eyes.phases))

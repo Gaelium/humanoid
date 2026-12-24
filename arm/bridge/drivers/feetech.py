@@ -257,6 +257,10 @@ class FeetechBus:
             allowed(self._name, torque=True)
             for sid in ids:
                 self._no_jump(sid)
+                if not self._wide:  # what it holds before the first reading with torque, or a restart just after would not look new
+                    more = self._get(sid, _ADDR_TORQUE_ENABLE, _SETTINGS)
+                    if more is not None:
+                        self._said[sid], self._asked[sid] = _settings(more), max(1, self._calls)
         group = GroupSyncWrite(self._port, self._packet, _ADDR_TORQUE_ENABLE, 1)
         for sid in ids:
             group.addParam(sid, [value])

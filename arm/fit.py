@@ -247,7 +247,7 @@ def fit(folder):
     ranges, unknown, seen = dict.fromkeys(("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale", "roll_mrad")), {}, {}
     hand = json.loads((folder / "measurements.json").read_text()) if (folder / "measurements.json").exists() else {}
     out = dict(format="arm-fit/1", source=None, zero_ticks=None, sheet=None)
-    if (folder / "touches.jsonl").exists():
+    if (folder / "touches.jsonl").exists() and (folder / "touches.jsonl").stat().st_size:      # an empty file is no log
         got = load_touches(folder / "touches.jsonl")
         labels = [n for n in got["q"] if n[:2] in GRID_LABELS and n[2:] in SIDES]
         out["source"] = "real" if got["header"]["bridge"].get("driver", "mock") != "mock" else "mock"

@@ -188,6 +188,8 @@ class Held:
             ratio = float(load / lag / self.arm.stiff[self.joint])
             self.arm.stiff = self.arm.stiff * ratio
             self.proved["load_per_lag"] = round(ratio, 3)
+            if not .6 < ratio < 1.7:
+                self.arm.tell(f"  The load readings are {ratio:.1f} times what the model expects for this lag. The arm goes on; tell the agent before the next try.")
 
 
 def fingerprint(path):
