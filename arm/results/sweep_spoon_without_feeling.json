@@ -1,0 +1,238 @@
+{
+ "batch": "pkg4-sweepplain15",
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "aab1adeb1abc7ac983bd4281bb56a441d1f8aa2d"
+ ],
+ "code": [
+  "a6bd837f4cb5427f95b79b6189cf66c8d70401cb676bc804288ed9ea7a8e5ccb"
+ ],
+ "jobs": [
+  1,
+  1
+ ],
+ "options": {
+  "spoon": {}
+ },
+ "ranges": {
+  "pos_mm": [
+   0.0,
+   15.0
+  ],
+  "low_mm": [
+   -6.0,
+   6.0
+  ],
+  "zero_mrad": [
+   0.0,
+   20.0
+  ],
+  "play_mrad": [
+   0.0,
+   30.0
+  ],
+  "delay_ms": [
+   0.0,
+   120.0
+  ],
+  "load_noise": [
+   0.005,
+   0.1
+  ],
+  "friction_scale": [
+   0.3,
+   3.0
+  ],
+  "mu_scale": [
+   0.4,
+   1.2
+  ],
+  "jaw_zero_mrad": [
+   -40.0,
+   40.0
+  ],
+  "roll_mrad": [
+   -70.0,
+   70.0
+  ]
+ },
+ "note": "Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third.",
+ "objects": {
+  "block": {
+   "arms": 0,
+   "worked": 0,
+   "clean": 0,
+   "of": 0,
+   "outcomes": {},
+   "order": [],
+   "effect": {},
+   "lines": {
+    "pos_mm": [],
+    "low_mm": [],
+    "zero_mrad": [],
+    "play_mrad": [],
+    "delay_ms": [],
+    "load_noise": [],
+    "friction_scale": [],
+    "mu_scale": [],
+    "jaw_zero_mrad": [],
+    "roll_mrad": []
+   }
+  },
+  "spoon": {
+   "arms": 0,
+   "worked": 0,
+   "clean": 0,
+   "of": 0,
+   "outcomes": {},
+   "order": [],
+   "effect": {},
+   "lines": {
+    "pos_mm": [
+     [
+      3,
+      20,
+      14,
+      20
+     ],
+     [
+      6,
+      20,
+      14,
+      20
+     ],
+     [
+      10,
+      20,
+      14,
+      20
+     ],
+     [
+      15,
+      20,
+      14,
+      20
+     ]
+    ],
+    "low_mm": [
+     [
+      -6,
+      0,
+      0,
+      20
+     ],
+     [
+      -3,
+      0,
+      0,
+      20
+     ],
+     [
+      -1.5,
+      17,
+      17,
+      20
+     ],
+     [
+      1.5,
+      18,
+      0,
+      20
+     ],
+     [
+      3,
+      0,
+      0,
+      20
+     ],
+     [
+      6,
+      0,
+      0,
+      20
+     ]
+    ],
+    "zero_mrad": [
+     [
+      3,
+      20,
+      15,
+      20
+     ],
+     [
+      6,
+      17,
+      12,
+      20
+     ],
+     [
+      12,
+      11,
+      7,
+      20
+     ],
+     [
+      20,
+      7,
+      4,
+      20
+     ]
+    ],
+    "play_mrad": [
+     [
+      5,
+      20,
+      2,
+      20
+     ],
+     [
+      10,
+      10,
+      0,
+      20
+     ],
+     [
+      20,
+      1,
+      0,
+      20
+     ],
+     [
+      30,
+      0,
+      0,
+      20
+     ]
+    ],
+    "delay_ms": [],
+    "load_noise": [],
+    "friction_scale": [],
+    "mu_scale": [],
+    "jaw_zero_mrad": [],
+    "roll_mrad": []
+   }
+  },
+  "plate": {
+   "arms": 0,
+   "worked": 0,
+   "clean": 0,
+   "of": 0,
+   "outcomes": {},
+   "order": [],
+   "effect": {},
+   "lines": {
+    "pos_mm": [],
+    "low_mm": [],
+    "zero_mrad": [],
+    "play_mrad": [],
+    "delay_ms": [],
+    "load_noise": [],
+    "friction_scale": [],
+    "mu_scale": [],
+    "jaw_zero_mrad": [],
+    "roll_mrad": []
+   }
+  }
+ }
+}

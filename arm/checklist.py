@@ -45,8 +45,8 @@ READY = (
     "The arm with its own power supply, the switch within your reach, and its USB cable. This laptop with its charger",
     "crosses-letter.pdf (or crosses-a4.pdf) printed at 100%, \"Actual size\", and sheets.html. The black bar must measure 100 mm, give or take 1 mm; if it does not, print again. Tape, ruler, pencil",
     f"A bare wooden block of about {1e3 * SIZES['block'][0]:.0f} x {1e3 * SIZES['block'][1]:.0f} x {1e3 * SIZES['block'][2]:.0f} mm. No side of its base longer than 45 mm, 40 to 55 mm high; you measure it, so it need not be exact",
-    "A phone on a stand, a few cards and a thick pen",
-    "For step 8 only: a spoon with a thick handle, a plate 140 to 180 mm across, two strips of wood as its rack, a kitchen scale and a luggage scale. For step 10 only: the camera on a tripod, a drinking glass, a dark cloth",
+    "A spoon with a thick handle, a plate 140 to 180 mm across, a kitchen scale and a luggage scale. A phone on a stand, a few cards and a thick pen",
+    "For step 10 only: two strips of wood as the plate's rack. For step 11 only: the camera on a tripod, a drinking glass, a dark cloth",
 )
 STOP = (
     "Any key stops the arm at once, as long as the window with the run is in front. EVERY stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it",
@@ -59,6 +59,10 @@ STEPS = (
         "Stand the base flat on the table that the objects will lie on, nothing under it. Its front is the edge with the 40 mm wide notch, its back has the tall cover. The arm reaches forward, over the notch",
         "One clamp on each side wing, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them: it passes 2.1 mm above the plate",
         "A sheet of paper goes under no corner, and the base does not rock. Turning axis at least 70 mm from the table's rear edge; 650 mm free in front of it and to both sides")),
+    ("Grip and sizes, arm still unplugged", "In simulation the block's pick depends most on how well the bare fingers grip it: at half the grip that we expect it often slips. So this comes before the prediction.", (
+        "Sheet K5: the finger as it is, without tape, pads or glue, because that is what grips. Object on the kitchen scale, finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides. "
+        "Three times each; the block and one other object at least",
+        "Sheet K3: the block's three sizes, and those of the spoon and the plate if you will use them")),
     ("Get the laptop ready, and practise without the arm", "Charger in, lid open, automatic suspend off. Open two terminals of your own, not one inside Claude Code or an editor, and type into both:", (
         f"`cd {HOME} && source scripts/env.sh`",
         "`python -m arm.calibrate joints private/practice --mock` and `python -m arm.run rehearse --object block`. Both ask what the real ones ask, about an arm that exists only in the computer. "
@@ -73,7 +77,7 @@ STEPS = (
         "`python -m arm.calibrate touch private/cal1 --owner-at-the-switch`: 18 touches. The touching point is the tip edge of the finger that stays still when the jaw opens, on the side where the other finger "
         "meets it, at mid width. The hand points along the blue arrow, tilted as printed. L and R are about the last centimetre only: L comes from the right, R from the left. Stop on the cross, never go back. "
         "q breaks off; the same command goes on where you were",
-        "`python -m arm.fit private/cal1`. Then write the block's three sizes on sheet K3 and tell the agent \"cal1 is done\" and the sizes. It computes the prediction and commits it. Without that file no run starts")),
+        "`python -m arm.fit private/cal1`. Then tell the agent \"cal1 is done\" and the numbers on sheets K5 and K3. It computes the prediction and commits it. Without that file no run starts")),
     ("Film every motion from here on, stopped and failed ones too", "Before the first one:", (
         "Phone on its stand, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
         "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, then start the arm. Never hold the phone while the arm "
@@ -89,14 +93,13 @@ STEPS = (
         f"{TRIES} tries. Each Enter gives the next one; you may stop for the day after any of them and go on with the same command")),
     ("Read the result", "", (
         "`python -m arm.run score --prediction arm/predictions/ID.json` compares the count with the prediction. Within 15 points is what this day is for",)),
-    ("The other two objects", "First sheets K5 and K3. Give the numbers to the agent: they make a new prediction with a new name.", (
-        "K5, power off: the finger as it is, without tape, pads or glue, because that is what grips. Object on the kitchen scale, finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides. Three times each",
+    ("Slow motion in free air, 3 minutes", "It changes no prediction, so the block came first. The spoon depends most on what it shows: how stiff the joints are and how late they follow.", (
+        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`, filmed like a try. Then `python -m arm.fit private/cal1` again: it says whether the spoon is worth trying",)),
+    ("The other two objects", "Each has a prediction with a name of its own; the agent gives you both.", (
         f"Spoon, {TRIES} tries, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more: "
         "at 3 mm, like many steel spoons, the program refuses every place. A wooden spoon with a handle about 12 mm wide and 10 mm thick fits best",
         f"Plate, {TRIES} tries, `--object plate`: upright in a rack, the side one eats from towards the arm. The rack is two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, "
         "their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, the near one stands as far in front of it as the plate is deep, plus 1.5 mm")),
-    ("Slow motion in free air, 3 minutes", "It changes no prediction, so it comes after the tries. It shows the agent how each real servo follows, for a better simulation.", (
-        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`, filmed like a try",)),
     ("Camera depth against a ruler", "Sheet K1, on any day; the arm is not needed.", (
         "Five materials at 0.3, 0.5 and 0.8 m from the left lens: ruler distance, camera distance, share of pixels with depth",)),
 )
@@ -139,7 +142,7 @@ def forecast():
     if p["seed"] != SEED:
         return "The forecast for an arm that nobody has calibrated is being made anew, with places and arms that were not used for tuning."
     each = [f"{k} {o['worked']} of {o['of']}" + (f" ({o['different_places']} different places, repeated)" if o["different_places"] < TRIES else "") for k, o in p["objects"].items()]
-    return ("In simulation, over 20 imagined arms with errors that are guesses until step 4: " + ", ".join(each) +
+    return ("In simulation, over 20 imagined arms with errors that are guesses until step 5: " + ", ".join(each) +
             ". Places and arms were drawn anew after the last tuning, so none of these tries was used for it.")
 
 
@@ -154,7 +157,7 @@ def checklist():
 
 
 def sheets():
-    k3 = "<section><h1>K3 Sizes</h1><p>Millimetres. Measure twice. The first three rows before the first pick, the arm's spoon and plate before their tries, the rest on any day. "
+    k3 = "<section><h1>K3 Sizes</h1><p>Millimetres. Measure twice. The first three rows before the first pick, those of the arm's spoon and plate if you will use them, the rest on any day. "
     k3 += "The small plate stands upright in the rack. The plate you eat from is another one, for the home robot. One mug, one of each.</p>" + table(
         ("Measure", "First", "Again"), [(t, "", "") for _, t in K3]) + "</section>"
     k5 = ("<section><h1>K5 Grip and slip, bare finger</h1><p>The arm's power is off. Object on the kitchen scale, held still. Press the finger that stays still when the jaw opens down on it, with its inner face as it is: "

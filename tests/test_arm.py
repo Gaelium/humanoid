@@ -487,9 +487,9 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "2. Get the laptop ready", "arm.run rehearse", "3. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "4. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "5. Film every motion", "6. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score",
-                                      "K5, power off", "Spoon, 20 tries", "Plate, 20 tries", "arm.calibrate excite", "Camera depth")]
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score",
+                                      "arm.calibrate excite", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
@@ -686,13 +686,24 @@ class Numbers(unittest.TestCase):
         self.assertLess(f["ranges"]["zero_mrad"][1], 20.)
         self.assertFalse([k for k in predict.jobs(f)[0]["assumed"] if k.startswith("zero")])
 
-    def test_the_ranking_moves_the_slow_motion_only_by_its_rule(self):
+    def test_the_page_follows_the_ranking(self):
         z = lambda **loses: dict(objects=dict(block=dict(order=sorted(loses, key=lambda k: -loses[k]), effect={k: dict(loses=v) for k, v in loses.items()})))
-        self.assertIn("slow motion before", sweep.first_day(z(delay_ms=.3, zero_mrad=.2)))
-        self.assertIn("stays", sweep.first_day(z(delay_ms=.2, zero_mrad=.3)))
-        self.assertIn("stays", sweep.first_day(z(delay_ms=.05, zero_mrad=.02)))
-        self.assertIn("no ranking", sweep.first_day(z()))
-        self.assertEqual({*sweep.TOUCHES, *sweep.MOTION, "mu_scale"}, set(sweep.WIDE))
+        said = lambda **loses: "".join(sweep.first_day(z(**loses)))
+        self.assertIn("slow motion before", said(delay_ms=.3, zero_mrad=.2))
+        self.assertIn("touches are enough", said(delay_ms=.2, zero_mrad=.3))
+        self.assertIn("touches are enough", said(delay_ms=.05, zero_mrad=.02))
+        self.assertIn("K5 before", said(mu_scale=.4, low_mm=.3))
+        self.assertEqual(said(), "")
+        real = " ".join(sweep.first_day(json.loads((checklist.HERE / "results" / "sweep.json").read_text())))
+        page = checklist.checklist()
+        self.assertEqual("block: sheet K5" in real, page.index("Sheet K5") < page.index("--object block --owner"), real)
+        self.assertEqual("spoon: slow motion" in real, page.index("arm.calibrate excite") < page.index("--object spoon"), real)
+
+    def test_whether_the_spoon_is_worth_trying(self):
+        servo = lambda late, stiff: {n: dict(delay_s=fit.value(late, .01), friction_N_m=fit.value(stiff, .02)) for n in ("elbow_flex", "wrist_flex")}
+        self.assertIn("is worth trying", fit.spoon(servo(.10, .13)))
+        self.assertIn("NOT worth trying", fit.spoon(servo(.10, .45)))
+        self.assertIn("NOT worth trying", fit.spoon(servo(.26, .13)))
 
     def test_the_forecast_s_tries_were_not_used_for_tuning(self):
         arms = {a for j in predict.jobs() for a in j["arms"]}

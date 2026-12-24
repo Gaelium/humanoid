@@ -98,7 +98,7 @@ def tell(kind, z):
                 if rows:
                     yield f"   {k}, {e} alone [value, worked, clean, tries]: {rows}"
         if kind == "sweep":
-            yield sweep.first_day(z)
+            yield from sweep.first_day(z)
     elif kind == "cal":
         yield f"intervals held the truth: {z['held_the_truth']}, stopped {z['calibrations_that_stopped']}"
     elif kind == "mile":

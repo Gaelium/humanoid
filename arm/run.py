@@ -386,7 +386,7 @@ def job(p):
 
 
 def milestone(p):
-    """simq entry: the owner's step 4 played out on a hidden mock arm. p: object, seed, condition, arms.
+    """simq entry: the owner's step 5 played out on a hidden mock arm. p: object, seed, condition, arms.
     Calibrate it by the touches, correct its zeros, predict from the fit, then let it do the 20 tries and compare. The log of the first try is kept for film clip 6."""
     import tempfile
     from . import calibrate, fit

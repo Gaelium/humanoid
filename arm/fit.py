@@ -225,6 +225,14 @@ def fit_excite(rows, jaw):
     return out, unknown
 
 
+def spoon(servo):
+    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep15) it worked in 20 of 20 tries with 3 times the friction or 120 ms more delay than
+    drawn, in 0 of 20 with 5 times and in 8 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
+    good = late <= .22 and stiff <= .30
+    return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
+
+
 # --- readings by hand ----------------------------------------------------------------------------
 def slip(readings):
     """Rows of sheet K5: object, press and sideways pull of one bare finger as it slides. -> ratio to the friction the
@@ -334,5 +342,7 @@ if __name__ == "__main__":
             from . import setup
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
+    if "servo" in result["measured"]:
+        print("\n" + spoon(result["measured"]["servo"]))
     print(f"\nDone. Now tell the agent: {folder.name} is done." if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

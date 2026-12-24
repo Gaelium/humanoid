@@ -97,21 +97,20 @@ def table(batch):
                 note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third.", objects=out)
 
 
-TOUCHES = "zero_mrad", "play_mrad", "low_mm", "pos_mm", "jaw_zero_mrad", "roll_mrad"       # steps 3 and 4 of the owner's page measure these in one go
-MOTION = "delay_ms", "load_noise", "friction_scale"                                        # only step 9, the slow motion, shows these
+MOTION = "delay_ms", "load_noise", "friction_scale"      # only the slow motion shows these. The touches show all others but mu_scale, which sheet K5 gives
 
 
 def first_day(z):
-    """What the ranking says about the order of the owner's page, by a rule written before any result of it was in: the touches come first anyway, because
-    without zeros no torque comes on. The slow motion moves from step 9 to before the first pick if, for the block, one of the errors that only it shows
-    loses more than each error that the touches show, and at least 10 points."""
-    o = z["objects"]["block"]
-    if not o["effect"]:
-        return "no ranking yet: the order of the page rests on what each step needs, not on this sweep"
-    worst = o["order"][0]
-    if worst in MOTION and o["effect"][worst]["loses"] >= .10:
-        return f"slow motion before the first pick: the block depends most on {worst}"
-    return f"the order of the page stays: the block depends most on {worst}"
+    """What the ranking says about the order of the owner's page. The touches always come first: without zeros no torque comes on. The slow motion comes
+    before the tries of an object if one of the errors that only it shows loses more there than every other error, and at least 10 points. That rule was
+    written before pkg4-sweep15 had a result. It forgot the grip of the bare fingers, which that batch then put first for the block; the same words now
+    hold for sheet K5."""
+    for o, x in z["objects"].items():
+        worst = x["order"][0] if x["effect"] else None
+        if worst and x["effect"][worst]["loses"] >= .10 and worst in (*MOTION, "mu_scale"):
+            yield f"{o}: {'slow motion' if worst in MOTION else 'sheet K5'} before its tries, it depends most on {worst}"
+        elif worst:
+            yield f"{o}: the touches are enough, it depends most on {worst}"
 
 
 # --- does it fit? ------------------------------------------------------------------------------
