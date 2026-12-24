@@ -50,10 +50,12 @@ class Settings:
     reach: tuple = (.004, .014) # m, least and most of one step aside
     wall: float = .016          # m, jaw opening on the wall of a dish, about
     soft: float = .3            # share of the squeeze with which two hands close until their fingers stand still, then it grows in 0.2 s. 0: all of it from the start
+    ease: float = 2.            # N, squeeze to which a dish is eased once its support is felt, instead of the 4.5 of its program: it knocked on the table when let go
     noisy: float = .6           # N, scatter of the tare above which a reading is not used. A good cell has 0.15
     hover: float = .0015        # m above the planned place at the end of "Place"
     depth: float = .0012        # m below it where the search for the support ends
     creep: float = .0015        # m/s. A mug that lands flat gives 13 N at 7 mm/s and 10 N at 2.5
+    sink: float = .004          # m/s, the same for a dish that came down on one side
     touch: float = 1.           # N of push on the support, beyond the weight in the hand, at which it counts as found
     stiff: float = 23e3         # N/m of the lift, whose lag behind its command is the quicker sign where the hand is level. A figure of this robot
     hit: float = 3.             # the same further up, where the hand still moves fast: a mug that slipped down in the hand meets the table 3 cm early
@@ -159,7 +161,8 @@ class Gentle(Part):
         segs, item = prog.segments, prog.c["room"]["item"]
         names = [s.name for s in segs]
         placing = next((s.grip for s in segs if s.name == "Place"), "")
-        self.lands = settings.place and item not in (*OWN, *SKIP) and bool(placing)
+        self.dish = item in OWN and len(ctl.arms) == 2
+        self.lands = settings.place and item not in SKIP and bool(placing) and (self.dish or item not in OWN)
         self.grips = settings.grip and item not in SKIP
         self.placing = placing if self.lands else ""
         self.free = {k: next(a.name for a, b in zip(segs, segs[1:]) if k in b.grip) for k in self.placing}      # the last segment in which this hand is empty
@@ -168,9 +171,12 @@ class Gentle(Part):
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level = {k: 0. for k in self.placing}, 0, {}
-        self.way, self.on_rim, self.dish = {}, {}, item in OWN and len(ctl.arms) == 2
+        self.way, self.on_rim, self.caught = {}, {}, not self.dish
+        if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
+            ctl.hook.SOFT = settings.ease
+        self.hover = settings.hover if self.lands and not self.dish and "Land" in names else 0.
         why = None if self.grips or self.lands else "nothing is set down here" if item in SKIP else "switched off"
-        self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.lands and "Land" in names, source={}, bad={}, risen_mm={}, aside_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
+        self.log = ctl.log["gentle"] = dict(on=why is None, why=why, land=self.hover > 0., source={}, bad={}, risen_mm={}, aside_mm={}, push_N={}, weight_N={}, felt_mm={}, place_mm={},
                                             place_N={}, **(dict(seen=[]) if settings.trace else {}))
 
     def sensor(self, k, name, ready=False):
@@ -201,12 +207,6 @@ class Gentle(Part):
                 self.sensor(k, "place").rest()
         if self.placing and name in ("Place", "Land", "Release"):
             self.lower(name, u)
-        if s.place and ctl.hook is not None and hasattr(ctl.hook, "down") and name in ("Tare", "Place"):
-            for k in ctl.arms:                      # a dish lands by the feedback of its own program, which lowers until the cells see the support
-                if name == "Tare":
-                    self.sensor(k, "dish").rest()
-                elif self.sensor(k, "dish", True).zero is None:
-                    ctl.hook.down = 0.              # these cells will never see it: no deeper than planned
 
     def up(self, f, over):
         """m that a hand rises in this tick while it is pushed with f."""
@@ -266,39 +266,58 @@ class Gentle(Part):
         return True
 
     def load(self, k, name, plan, level, felt):
-        """N by which the support pushes one placing hand up, and what that hand carries. The weight comes from the cell since the hand was empty, else it is
-        believed. The lag of the lift is read beside the cell, with a margin for its noise, in case the cell is broken."""
+        """N by which the support pushes one placing hand up, and what that hand carries. The weight comes from the cell since the hand was empty. For a dish it
+        is believed: its hands lean and pull at each other, which the cells see too. The lag of the lift is read beside the cell, with a margin for its noise, in case the cell is broken."""
         up = self.sensor(k, "place", True)
         cell = up.source == "axial" and up.zero is not None
         if k not in self.weight:
             a, believed = self.sensor(k, "empty", True).zero, 9.81 * self.ctl.prog.c["room"]["dims"][3] / len(self.placing)
-            self.weight[k] = believed if a is None or not cell else float(np.clip(a - up.zero, 0., 15.))
+            self.weight[k] = believed if a is None or not cell or self.dish else float(np.clip(a - up.zero, 0., 15.))
             self.log["weight_N"][k] = round(self.weight[k], 2)
             self.lag[k] = Lag(self.ctl, k, self.s.stiff)
         lag = self.lag[k](level, plan - self.put[k] > self.s.air) if name != "Release" and not felt else 0.
         return max(up(), lag - self.s.margin) if cell else lag
+
+    def early(self, name, plan):
+        """A dish lands by the feedback of its own program, but that looks only during the last half second of "Place" and gives way by 2.5 mm. One that hangs askew
+        meets the support 8 mm early. From then on this part lowers it. Says whether that is so."""
+        hook, up = self.ctl.hook, [self.sensor(k, "place", True) for k in self.placing]
+        if any(x.zero is None for x in up):
+            hook.down = 0.                          # these cells will never see the support: no deeper than planned
+            return False
+        if name == "Release" or any(x.source != "axial" for x in up):
+            return False
+        f = {k: self.load(k, name, plan[k], plan[k], True) for k in self.placing}
+        self.found = self.found + 1 if sum(f.values()) >= self.s.hit else 0
+        self.caught = self.found >= 2
+        if self.caught:
+            hook.GAIN = 0.                          # its correction stays as it is, and it still eases the squeeze
+        return self.caught
 
     def lower(self, name, u):
         """``level`` is the height sent to a hand, without the corrections of others. Two hands stop together, by the sum: when the first corner of a bin that
         hangs askew is down, the other hand still carries its share."""
         ctl, s, log, dt = self.ctl, self.s, self.log, self.ctl.step_s
         plan = {k: ctl.height(k, ctl.plain.q[k]) for k in self.placing}
+        if not self.caught and not self.early(name, plan):
+            return
         felt = bool(log["felt_mm"])
         f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
         cell = all(self.sensor(k, "place").zero is not None and self.sensor(k, "place").source == "axial" for k in f)
         near = all(plan[k] - self.put[k] < (s.near if cell else s.air) for k in f)
-        self.found = self.found + 1 if (near or cell) and sum(f.values()) >= sum(self.weight.values()) + (s.touch if near else s.hit) else 0
+        enough = s.hit if self.dish else sum(self.weight.values()) + (s.touch if near else s.hit)
+        self.found = self.found + 1 if (near or cell) and sum(f.values()) >= enough else 0
         for k in self.placing:
             level = self.level.get(k, plan[k])
-            down = max(self.put[k] - s.depth, level - s.creep * dt)
+            down = max(self.put[k] - s.depth, level - (s.sink if self.dish else s.creep) * dt)
             if self.found >= 2 or name == "Release":
-                if self.found == 2 and not felt:
+                if self.found >= 2 and not felt:
                     log["felt_mm"][k] = round(1e3 * (level - self.put[k]), 2)
                 level += self.up(f[k], self.weight[k] + s.free)
             elif name == "Place":
-                goal = plan[k] + s.hover * log["land"] * u ** 3 * (10 - 15 * u + 6 * u * u)
-                level = max(goal, down) if felt else min(goal, down) if log["land"] and near else goal     # never slower than ``creep``, for the friction
-            elif not felt:                          # found once is enough: whoever goes on looks for the noise
+                goal = plan[k] + self.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
+                level = max(goal, down) if felt else min(goal, down) if self.hover and near else goal     # never slower than ``creep``, for the friction
+            elif not felt or self.dish:             # found once is enough: whoever goes on looks for the noise. A dish that hangs askew has to come down flat
                 level = down
             self.level[k] = level
             ctl.trim[k][2] += level - plan[k] - self.extra[k]

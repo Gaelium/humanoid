@@ -94,6 +94,40 @@ class Landing(unittest.TestCase):
         self.assertTrue(all(np.array_equal(x.q[k], y.q[k]) for x, y in zip(a, b) for k in x.q))
 
 
+class Rim(unittest.TestCase):
+    def test_a_hand_on_the_rim_opens_goes_in_and_closes_again(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+        for push in (6., 1.2):                      # on the rim, and one finger on the inside of the wall
+            ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, gentle=True)
+            enter, grip = (next(s for s in ctl.prog.segments if s.name == n) for n in ("Enter", "Grip"))
+            ctl.k = round((enter.t1 - .3) / .005)
+            r, jaw, trims, asked = robot.connect(), .052, [], []
+            while ctl.k < round(grip.t1 / .005) - 1:
+                c = ctl.step(r)
+                asked.append(c.jaw["a"])
+                goal = c.jaw["a"].open_m if c.jaw["a"].force_N is None else .016
+                jaw += float(np.clip(goal - jaw, -.030, .030)) * .1 if abs(goal - jaw) < .0015 else np.sign(goal - jaw) * .030 * .005
+                on = c.phase == "Grip" and jaw < .032 and np.linalg.norm(ctl.trim["a"][:2]) < .005
+                noise = .1 * np.sin(1e3 * ctl.k)
+                r = replace(r, t=r.t + .005, fresh=True, q=c.q, jaw={"a": jaw, "b": .016}, wrist_N={"a": -9. + push * on + noise, "b": -9. + noise})
+                trims.append(ctl.trim["a"].copy())
+            a, b = (robot.kin[k].fk(ctl.plain.q[k])[0] for k in "ab")
+            moved = float(trims[-1][:2] @ (b - a)[:2]) / np.linalg.norm((b - a)[:2])
+            steps = ctl.log["gentle"]["aside_mm"].get("a", [])
+            if push < 2.:
+                self.assertEqual((steps, moved), ([], 0.))
+                continue
+            self.assertEqual(len(steps), 1)
+            self.assertAlmostEqual(1e3 * np.linalg.norm(trims[-1][:2]), steps[0], places=1)
+            self.assertGreater(moved, .005)
+            self.assertLessEqual(np.abs(np.diff(trims, axis=0)[:, :2]).max(), .020 * .005 + 1e-9)       # no jump
+            opened = [n for n, g in enumerate(asked) if g.force_N is None and n > 80]
+            self.assertTrue(opened and asked[-1].force_N is not None)
+            self.assertLessEqual(ctl.trim["a"][2], gentle.Settings().rise + 1e-9)
+
+
 class Net(unittest.TestCase):
     """The descent of the spoon hand onto a table that the reading does not show."""
 
