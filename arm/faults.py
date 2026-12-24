@@ -98,7 +98,7 @@ class Injector:
         self.found = dict(before=before, later=bridge.events(), applied=applied[0] if applied else None, stopped=arm.stopped_at, told=arm.told_at, held=arm.held_at)
 
 
-def case(kind, moment, folder=None):
+def case(kind, moment, folder=None, condition=None, seed=1):
     """One fault at one moment -> run/1 record whose metrics hold the fault's timing and verdict."""
     seen = {}
 
@@ -108,9 +108,9 @@ def case(kind, moment, folder=None):
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         folder = Path(folder or tmp) / f"{kind}-{moment}"
         test, log = dict(object="block", pick="P4", goal="P6", turn=90), _made(folder) / "run.jsonl"
-        r = trial.run(test, setup.mock_config(), {}, 1, name="arm-faults",
+        r = trial.run(test, setup.mock_config(), condition or {}, seed, name="arm-faults",
                       folder=folder, stream=log, wrap=wrap)
-        kept = dict(log=str(log), sha256=hashlib.sha256(log.read_bytes()).hexdigest(), scene=record.clean(trial.scene(test, {}, 1, trial.nominal_sheet())[0]))      # for film clip 6
+        kept = dict(log=str(log), sha256=hashlib.sha256(log.read_bytes()).hexdigest(), scene=record.clean(trial.scene(test, condition or {}, seed, trial.nominal_sheet())[0]))      # for film clip 6
     i, m = seen["i"], r["metrics"]
     f, reason, cut = i.found, m["stop"], m["torque_cut"]
     want, may = KINDS[kind]
@@ -139,15 +139,15 @@ def _made(folder):
 
 
 def job(p):
-    """simq entry. p: kinds, moments."""
+    """simq entry. p: kinds, moments, and the errors and the seed of the mock arm."""
     out = os.environ.get("SIMQ_OUT")
-    runs = [case(k, m, out) for k in p["kinds"] for m in p.get("moments", MOMENTS)]
+    runs = [case(k, m, out, p.get("condition"), p.get("seed", 1)) for k in p["kinds"] for m in p.get("moments", MOMENTS)]
     return dict(runs=runs, ok=sum(r["metrics"]["fault"]["ok"] for r in runs), of=len(runs))
 
 
 def jobs():
-    """One queue job per fault, each at the three moments."""
-    return "\n".join(json.dumps(dict(kinds=[k])) for k in KINDS)
+    """Every fault at the three moments, in three queue jobs whose load readings scatter by little, by as much as a servo's may, and by the most that is still fine. For simq submit --exclusive"""
+    return "\n".join(json.dumps(dict(kinds=list(KINDS)[i::3], condition=dict(load_noise=n), seed=50 + i)) for i, n in enumerate((.008, .03, .05)))
 
 
 def table(batch):

@@ -35,7 +35,7 @@ def days(batch):
     """The owner's first day on hidden arms (arm.run:day). A miss: fewer than 16 of 20 tries worked. Was the owner told before the first try that few would?"""
     rows, tally = [], dict(objects=0, misses=0, misses_told_before=0, told_but_worked=0, within_15_points=0)
     for r in (g["record"] for g in store.results(batch) if g["status"] == "done"):
-        row = {k: r.get(k) for k in ("seed", "how", "condition", "joint_check", "said", "zero_left_mrad", "slow_motion", "slow_motion_said")}
+        row = {k: r.get(k) for k in ("seed", "how", "condition", "joint_check", "said", "zero_left_mrad", "slow_motion", "slow_motion_said", "weighed")}
         row["objects"] = {}
         for o, x in r["objects"].items():
             row["objects"][o] = z = {k: x[k] for k in ("worked", "of", "expected_rate", "per_arm", "warned", "said", "why", "details", "ranges", "assumed", "places_refused")}

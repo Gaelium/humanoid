@@ -3,7 +3,7 @@
     python -m arm.calibrate joints FOLDER --owner-at-the-switch     each joint turned by hand, and known poses that give the first zeros
     python -m arm.calibrate touch  FOLDER --owner-at-the-switch     18 touches on the grid sheet, by hand
     python -m arm.fit FOLDER                                        error ranges and the final servo zeros
-    python -m arm.calibrate excite FOLDER --owner-at-the-switch     about 3 minutes of slow motion in free air, after the first pick
+    python -m arm.calibrate excite FOLDER --owner-at-the-switch     the weighing and about 4 minutes of slow motion in free air, before the forecast
 
 Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew.
 With --mock the same questions are asked about a mock arm that somebody seems to move as told. Nothing real is needed for that.
@@ -242,6 +242,7 @@ def hidden_touches(condition, seed, sheet=None, noise=True):
 def excite(arm, home, path):
     """The slow motion of a mock arm, and before it the weighing, as the owner starts them"""
     from . import run, watch
+    arm.connect_only()                  # so that the log's head says how long a reading takes
     log = trial.ArmStream(path, trial.header(arm, "arm.calibrate.Excite"), arm)
     c = Excite(arm.spec, home)
     why = play.run(arm, run.Held(c, arm, watch.Hands(arm), np.array(home)), log)
