@@ -32,11 +32,11 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 1 Fast simulation | Merged, three rounds. 4 workers, about 20 familiar-room runs a minute | Compiled stepper 48 of 48, planner 163 of 163 pairs equal |
 | 2 Score | Merged, six rounds. New: how hard an object is pressed on its support (a column, no verdict), fresh request sets that open for one claim only, rougher test conditions. The gain above is being rerun with the new column | "Ready to merge"; 182 of 182 rerun runs equal, the new column equal to a second reader in 98 of 98 |
 | 3 Last centimetres | Merged, two rounds, off by default. Verified gain above. In work: gentler set-down, a force stop while feeling, sideways errors, and a wrist camera that can be blocked | Rerun: holds. Search for flattering runs: holds, with the limits above |
-| 4 Real arm | Two rounds merged, **mock arm only**: 54 of 54 injected faults stop the arm; calibrating a hidden arm, then 20 tries: 9 of 9 forecasts within 15 points. Third round finished, not merged: servo software locked away, first-day setup passes 119 of 120 arms with horns far off (was 5 of 40). Still open: a healthy arm was stopped for nothing in 4 of 66 runs. **The arm must not be plugged in yet** | Round 2 "ready to merge"; round 3 is being checked |
+| 4 Real arm | Three rounds merged, **mock arm only**: 62 of 62 faults injected at real speed stop the arm; first-day setup passes 119 of 120 arms with horns far off (was 5 of 40); 14 of 14 bad runs were forecast. Still open: at the fastest loop speed most healthy tries (48 of 60) are stopped for nothing, and each stop drops the arm. The cause is found, round 4 fixes it. **The arm must not be plugged in or powered yet** | "Ready to merge", not ready for power |
 | 5 Hand | Merged: CAD of both sizes, 8 print plates with pictures, printing order, grip bench, toe model. **The coupon plates may be printed when the owner is back; no whole hand yet**: that waits for the coupons and two queued tests. A pair costs about $221 with tax and duty, plus a $5 servo board. By calculation the wrist screw joint breaks in a 50 mm fall | Two agents followed the printing page as the owner would: coupons may be printed |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Plans of 150: 135, 134, 3. Scored comparison queued, no recommendation yet | Sums, licences, models, tipping |
 
-- After the last merge 506 tests ran: 2 fail and 12 are skipped because the servo software was taken out on purpose (round 3 of package 4 replaces them). 60 of 60 regression runs kept their final state.
+- After the last merge: TESTLINE
 - Heat: 4 workers peak at 85 °C, 8 failed at 92 °C. A full GPU load halves the CPU rate.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`: the mock arm with block, spoon and a stop on overheating; the baseline as a first build, familiar (10 of 15 delivered) and unfamiliar rooms (5 of 15), and an arm hitting the
@@ -56,7 +56,7 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
 
 - **Now:** keep the laptop plugged in with the lid open. It suspends otherwise.
 - **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
-- **Please don't plug the arm into the laptop** until this page says that package 4's third round is merged.
+- **Please keep the arm unplugged and unpowered** until this page says that package 4's **fourth** round is checked and merged. The third round is merged, but that is no leave.
 - **On return:** fix the arm's base to the table, flat with nothing under it. Clamp only the rear part of each side wing, 24 to 47 mm behind
   the pan axis: the turning link passes 2.1 mm above the base plate. Leave 650 mm clear in front and to both sides. Then follow package 4's
   first-day list and film every real trial in one take, failures too.

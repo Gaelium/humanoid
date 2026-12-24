@@ -89,8 +89,12 @@ def mock_profile(jaw="stock"):
     return p
 
 
-def mock_config(jaw="stock"):
-    return check(dict(base_fixed=True, port="mock", profile=mock_profile(jaw), jaw=jaw))
+def mock_config(jaw="stock", zeros=None):
+    """zeros: {servo: ticks} of a built arm, for a mock arm whose servos end their scale where that arm's do."""
+    p = mock_profile(jaw)
+    for j in p["joints"]:
+        j["zeroOffsetTicks"] = (zeros or {}).get(str(j["servoId"]), j["zeroOffsetTicks"])
+    return check(dict(base_fixed=True, port="mock", profile=p, jaw=jaw))
 
 
 def profile_hash(profile):
@@ -229,6 +233,9 @@ def guard_motion(config):
         raise Refused(f"Torque stays off: no passed joint check for this servo profile. joints: {JOINTS}")
     if any(home != j["zeros"][servo][1] for servo, (_, home) in zeros(config.profile).items()):
         raise Refused(f"Torque stays off: the servos were given new zeros after the joint check. Do the check again. joints: {JOINTS}")
+    from .kin import short
+    if short(config.profile):
+        raise Refused(f"Torque stays off: the scale of servo {', '.join(map(str, short(config.profile)))} ends inside the range that the tests need. The page says what to do.")
     wrong = wrong_poses(config.profile, j)
     if wrong:
         raise Refused("Torque stays off: this servo profile has a wrong zero. In the joint check it puts " + "; ".join(wrong) +

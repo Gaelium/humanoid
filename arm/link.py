@@ -13,9 +13,9 @@ from .bf.capture import MAX_FRAME_BYTES, BridgeClient, BridgeError, SafetyStop, 
 
 
 # What the bridge must run with. ``python -m arm.run bridge`` and the mock start it so, and arm.robot refuses any other bridge.
-# speed: ticks/s that a servo may move at most, 1.38 rad/s. No goal here moves faster than 1 rad/s, and a joint that runs away because
+# speed: ticks/s that a servo may move at most, 0.86 rad/s. No goal here moves faster than 0.8 rad/s, and a joint that runs away because
 # its encoder sticks is held to this.
-BRIDGE = dict(watchdogMs=450, limit=.6, maxLoad=.55, speed=900, acceleration=50, minVoltage=9.5)
+BRIDGE = dict(watchdogMs=450, limit=.6, maxLoad=.55, speed=560, acceleration=50, minVoltage=9.5)
 SLOW_S = 5.             # opening the port, finding seven servos and reading their gains
 CUT_S = .8              # torque off is one packet, then every servo is asked; a silent one costs 0.2 s
 UNKNOWN = "not confirmed"       # the bridge's word for servos that did not say what became of a write (drivers/base.py, Unconfirmed)
@@ -33,7 +33,7 @@ class LinkError(Exception):
 def why_tripped(text):
     """Stop reason behind the bridge's own words (arm/bridge/server.py, _safety_monitor)."""
     for word, reason in (("overheat", "overtemp"), ("overload", "overload"), ("watchdog", "deadman"),
-                         ("disconnected", "disconnect"), ("voltage", "low_voltage"), ("servo restart", "servo_restart")):
+                         ("disconnected", "disconnect"), ("slept", "deadman"), ("voltage", "low_voltage"), ("servo restart", "servo_restart")):
         if word in text:
             return reason
     return "internal"
@@ -127,7 +127,7 @@ class Direct:
         self.clock.sleep(.5 * self.cost(op))
         try:
             self._do(op, m, out)
-            ok = dict(ok=True, bridge=dict(protocolVersion=4, driver="mock", **BRIDGE), **out)
+            ok = dict(ok=True, bridge=dict(protocolVersion=4, driver="mock", reading="simulated", **BRIDGE), **out)
         except OSError as e:
             ok = dict(ok=False, error=str(e))
         self.clock.sleep(.5 * self.cost(op))

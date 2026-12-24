@@ -44,7 +44,8 @@ NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joi
 
 def hold(arm):
     """After the motion's last command: keep the arm up until the owner has a hand on it."""
-    arm.tell("The motion is over and the arm holds its pose. Take hold of the arm, then press any key: its torque goes off and it falls into your hand.")
+    arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, then press any key: its torque goes off and it falls into your "
+             "hand. It may let go by itself as soon as you hold it firmly.")
     open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
     c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
     try:
@@ -69,7 +70,7 @@ def owner_arm(url, flag):
     except (link.BridgeError, link.LinkError, OSError) as e:
         CODE.clear()
         raise setup.Refused(f"No connection to the arm's bridge: {e}") from None
-    arm = robot.ArmRobot(config, wire, trial.kinematics(config.jaw), owner=flag, hold=hold)
+    arm = robot.ArmRobot(config, wire, trial.kin_for(robot.spec_for(config)), owner=flag, hold=hold)
     try:
         yield arm
     finally:
@@ -82,7 +83,7 @@ def mock_arm(world, q0, folder):
     from .mockbridge import MockBridge
     config = setup.mock_config()
     with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True)) as b:
-        arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kinematics(config.jaw), hold=hold)
+        arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kin_for(robot.spec_for(config)), hold=hold)
         try:
             yield arm
         finally:
@@ -116,15 +117,17 @@ def guide(arm, q0, keys, tell=print):
 class Held:
     """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
     they have let go and press Enter. Then it moves slowly to the exact start pose and nods with the joint that carries most, which has to
-    show in that joint's load reading: every load stop and every feeling for the table rests on it."""
+    show in that joint's load reading: every load stop and every feeling for the table rests on it. The rest at the top of the nod also tells how much
+    load goes with how much lag, which arm.robot compares from then on."""
 
     def __init__(self, inner, arm, keys, q0):
         self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
         self.went = False                           # has the controller itself begun?
-        self.stage, self.q, self.loads = "hold", None, []
+        self.stage, self.q, self.loads, self.top, self.proved = "hold", None, [], [], None
         weigh = arm.kin[TAG].gravity(q0) / [j.effort for j in arm.spec.arms[TAG]]
         self.joint = int(np.argmax(np.abs(weigh)))
-        self.up = float(np.sign(weigh[self.joint]))
+        self.weigh = float(weigh[self.joint])
+        self.up = float(np.sign(self.weigh))
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
@@ -136,7 +139,8 @@ class Held:
             self.q, self.t = r.q[TAG].copy(), r.t
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself. Let go slowly, take your hands away, keep one at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
+                          "  If you hold it fast now, it lets go by itself.\n"
                           "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
@@ -150,11 +154,17 @@ class Held:
                 self.loads.append(self.up * r.load[TAG][self.joint])
             if self.near(top):
                 self.proof()
+                self.stage, self.rest = "top", r.t
+        elif self.stage == "top":
+            if r.fresh and r.t - self.rest > .3:
+                self.top.append((self.arm.put[self.joint] - r.q[TAG][self.joint], r.load[TAG][self.joint]))
+            if r.t - self.rest > .8:
+                self.pace()
                 self.stage = "nod back"
         elif self.stage == "nod back" and self.near(self.q0):
             self.stage, self.went = "go", True
             return self.inner.step(r)
-        goal = {"hold": self.q, "nod": top}.get(self.stage, self.q0)
+        goal = {"hold": self.q, "nod": top, "top": top}.get(self.stage, self.q0)
         self.q = self.q + np.clip(goal - self.q, -NOD_RAD_S * dt, NOD_RAD_S * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
@@ -163,11 +173,23 @@ class Held:
 
     def proof(self):
         load, servo = float(np.median(self.loads)) if self.loads else 0., self.arm.ids[self.joint]
+        self.proved = dict(servo=servo, load=round(load, 4), weight=round(abs(self.weigh), 4))
         feels = any(s.phase.startswith("+feel") for s in getattr(self.inner, "segs", ()))
         if abs(load) < PROOF:
             self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}: its load reading is dead, and no load stop would work")
         if load < 0. and feels:
             self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}, the wrong way round: feeling for the table would not work")
+
+    def pace(self):
+        """Load per lag of the joint that carries most, against the model's: taken for all servos, since they run the same firmware with the same gains. An
+        assumption until the slow motion is in. Below two ticks of lag the model's number stays."""
+        lag, load = np.mean(self.top, axis=0) if self.top else (0., 0.)
+        if abs(lag) > 2. / 651.9 and load / lag > 0.:
+            ratio = float(load / lag / self.arm.stiff[self.joint])
+            self.arm.stiff = self.arm.stiff * ratio
+            self.proved["load_per_lag"] = round(ratio, 3)
+            if not .6 < ratio < 1.7:
+                self.arm.tell(f"  The load readings are {ratio:.1f} times what the model expects for this lag. The arm goes on; tell the agent before the next try.")
 
 
 def fingerprint(path):
@@ -239,7 +261,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
         path.rename(aside)
     if broke:
         raise broke
-    return why, dict(told, ended_at=now()), held.went
+    return why, dict(told, ended_at=now(), proof=held.proved), held.went
 
 
 def trial_log(arm, path, controller, **head):
@@ -282,6 +304,8 @@ def next_try(a, config, p, ask=input):
     test, sheet = todo[n], trial.nominal_sheet() if p["sheet"] is None else np.array(p["sheet"])
     path.parent.mkdir(parents=True, exist_ok=True)
     name = free_id(path.parent, f"{Path(a.prediction).stem}-{a.object}-{n:02d}")
+    if n == 0:
+        print(expects(a.object, p["objects"][a.object]))
     print(f"Try {n + 1} of {len(todo)}: {placing(test)}", flush=True)
     if config.source == "mock":
         condition, told = predict.draw(p["ranges"], a.hidden_arm), dict(trial=name, film="skipped: mock arm", started_at=now())
@@ -415,6 +439,73 @@ def milestone(p):
     rate = float(np.mean(per)) / len(runs)
     return dict(p, runs=runs, first_try=kept, ranges=jobs[0]["ranges"], assumed=jobs[0]["assumed"], zero_left_mrad=(1e3 * np.array(left)).round(2).tolist(), expected_rate=round(rate, 3),
                 per_arm=per, worked=k, tries=len(runs), within_15_points=abs(k / len(runs) - rate) <= predict.MARGIN)
+
+
+HARDER = {                  # than anything the forecast believes in
+    "ordinary": dict(), "slippery fingers": dict(mu_scale=.5), "stiff joints": dict(friction_scale=3.5), "zeros far off": dict(deg=15.),
+    "all three": dict(mu_scale=.5, friction_scale=3.5, deg=15.)}
+
+
+def paper(condition, seed):
+    """Sheets K3 and K5 as the owner might fill them in for this arm: about 1 kg of press, both readings to 10 g, and 6% of scatter (a guess)."""
+    from . import checklist, player
+    from .simbus import OBJECTS
+    r, out = np.random.default_rng([seed, 5]), checklist.blanks()
+    b = [1e3 * x for x in player.SIZES["block"]]
+    out["sizes_mm"].update(block_long=b[0], block_short=b[1], block_height=b[2])
+    for row in out["slip"]:
+        if row["object"] in ("block", "spoon"):         # the page asks for the block and one other at least
+            press = 10. * round(100. + 10. * r.uniform(-1., 1.))
+            row.update(press_g=press, pull_g=10. * round(.1 * press * condition["mu_scale"] * OBJECTS[row["object"]]["mu"] * (1. + .06 * r.normal())))
+    return out
+
+
+def day(p):
+    """simq entry: the owner's first day as the page has it, on a hidden arm. p: seed, how (name in HARDER), arms (possible arms per forecast), objects.
+    Joint check, sheet K5, touches, fit, the slow motion, fit again, and then forecast and 20 tries of each object. (Until pkg4-day40 the block came before the slow motion.)
+    "warned": what was said before the first try of an object, by the joint check, arm.fit or the forecast (arm.run try prints that); fewer than 16 of 20 expected is a warning."""
+    import tempfile
+    from . import calibrate, fit
+    more, r = dict(HARDER[p["how"]]), np.random.default_rng([p["seed"], 11])
+    zero, condition = r.normal(0., np.radians(more.pop("deg", 5.)), 6), dict(predict.draw(predict.ASSUMED, p["seed"]), **more)
+    condition.update(name="hidden", zero=zero.tolist(), pos_mm=0., low_mm=0.)          # the page's place is what the touches measure; it is off by itself
+    out, hand = dict(p, condition=condition, objects={}, code=trial.plays_hash()), paper(condition, p["seed"])
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        found, said, f, config, page = calibrate.set_up(tmp, condition, p["seed"], hand)
+        out.update(joint_check=found["ok"], said=said)
+        if not f:
+            return record.clean(out)
+        out["zero_left_mrad"] = (1e3 * (calibrate.shifts(config.profile)[:6] - zero)).round(1).tolist()
+        for n, kind in enumerate(p.get("objects", trial.OBJECTS)):
+            if n == 0:                                  # step 7, before the first try
+                world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, p["seed"], page)
+                arm, _ = trial.direct(config, dict(world, servos=setup.mock_profile()), player.home(trial.kin_for(robot.spec_for(config))))
+                try:
+                    out["slow_motion"] = calibrate.excite(arm, player.home(arm.kin[TAG]), Path(tmp) / "x-excite-00.jsonl")
+                    out["slow_motion_said"] = arm.why[1]
+                finally:
+                    arm.close()
+                f = fit.joint_check(tmp, fit.fit(tmp))
+            job, = (j for j in predict.jobs(f, config.profile, hand, p["arms"]) if j["object"] == kind)
+            told, seen = predict.job(job), f["measured"]
+            k, tests = [a["worked"] for a in told["arms"]], told["tests"]
+            words = ([fit.steady(seen["servo"])] if "servo" in seen else []) + ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else [])
+            words += [fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else []
+            words += [expects(kind, dict(expected_rate=np.mean(k) / TRIES, twenty_tries_90=[min(k), max(k)]))] if tests else []
+            runs = [trial.run(t, config, condition, 1000 * p["seed"] + i, np.array(f["sheet"]), name="arm-day", index=i, true_sheet=page, options=told["options"], servos=setup.mock_profile()) for i, t in enumerate(tests)]
+            out["objects"][kind] = dict(predict.counts(runs), expected_rate=round(float(np.mean(k)) / TRIES, 3) if tests else None, per_arm=k, places_refused=told["places_refused"], ranges=job["ranges"], assumed=job["assumed"],
+                                        said=words, warned=not tests or any("NOT worth" in w or "WARNING" in w for w in words), details=sorted({r["metrics"].get("detail", "") for r in runs if not r["delivered"]}))
+    return record.clean(out)
+
+
+TRIES = predict.TRIES
+
+
+def expects(kind, o):
+    """What the owner reads before the first try of an object."""
+    n = o["expected_rate"] * TRIES
+    return (f"The simulator expects about {n:.0f} of {TRIES} tries with the {kind} to work, {o['twenty_tries_90'][0]} to {o['twenty_tries_90'][1]} are likely." +
+            (" WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time." if n < 16. else ""))
 
 
 def main():

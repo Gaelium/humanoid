@@ -346,6 +346,14 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **`once01` is drawn and shut.** It is for the next claim of package 3: freeze one commit that has it in its index, write the job list, and the lead claims it. Nobody unpacks it.
 - **Two arm tests fail** until round 3 of package 4 is merged, because the servo kit is gone from the shared environment. That is expected.
 
+**Added 24 December, 15:00 UTC, after round 3 of package 4 was merged.** Merge `integration`.
+- **The arm still must not be plugged in or powered.** This merge is no leave. Round 4 of package 4 comes first, then a separate check, then the lead says so in STATUS.md.
+- **Why healthy arms stop.** `arm/robot.py` averages the last 20 load readings, not a fixed time. At 27 ms per cycle it stopped 48 of 60 good tries, between 32 and 56 ms none. Any rule
+  that watches a reading over time counts seconds, not readings, and is tried at several cycle times.
+- **The servo kit** lies in `work/servokit`. Only `arm.kit` opens it, after `setup.guard`. No agent puts that folder on a path, writes to a serial port or types the owner's flag.
+  Nothing in the repo can stop a script that ignores this, so the owner pauses the queue and closes every agent session before the cable goes in.
+- **Forecast.** Hash `20cde527` is the one of `pkg4-cast40`. Round 4 changes it and runs the lists again.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

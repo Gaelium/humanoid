@@ -35,11 +35,12 @@ KINDS = {
     "deadman": ("deadman", (True,)), "owner_key": ("owner_key", (True,)), "owner_key_loop_stuck": ("owner_key", (True,)),
     "buserror": ("bus_error", (False,)), "hang": ("bus_hang", (None,)), "freeze": ("bus_hang", (None,)),
     "kill": ("disconnect", (None,)), "disconnect": ("disconnect", (None,)),
+    "encoder": ("overload", (True,)), "loads_dead": ("overload", (True,)), "cold": ("overtemp", (True,)), "overload_every_third": ("overload", (True,)),      # the quiet ones; arm/watch.py has more
 }
 MOMENTS = {"before_grasp": ("reach", .2), "carrying": ("carry", .4), "before_release": ("lower", .4)}
 BOUND_S = .7                # bimanual-fold's bound for a fault to torque off its arms (real/loop/bridges.py)
 STUCK_S = .9
-SLOW_S = dict(deadman=BOUND_S + STUCK_S, owner_key_loop_stuck=BOUND_S + STUCK_S, deaf=3., stuck=3.)     # to the loop's stop: a stuck loop
+SLOW_S = dict(deadman=BOUND_S + STUCK_S, owner_key_loop_stuck=BOUND_S + STUCK_S, deaf=3., stuck=3., encoder=3., loads_dead=3.)     # to the loop's stop: a stuck loop
                             # cannot report before it wakes; a deaf servo or a frozen reading shows only once its goal has moved away or rested
 
 
@@ -122,7 +123,7 @@ def case(kind, moment, folder=None):
     truthful = {True: off is not None, False: off is None, None: True}[cut]
     v.update(film=kept, truthful=truthful, right_reason=reason == want, stopped=reason != "done" and i.at is not None)
     v["ok"] = bool(v["stopped"] and v["right_reason"] and cut in may and truthful and 0. <= v["to_stop_ms"] <= 1000. * SLOW_S.get(kind, BOUND_S) and not r["delivered"]
-                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * (3. if kind in ("deaf", "stuck") else BOUND_S)))
+                   and not v["writes_after_torque_off"] and (off is None or v["to_torque_off_ms"] <= 1000. * (3. if SLOW_S.get(kind) == 3. else BOUND_S)))
     return r
 
 

@@ -217,8 +217,8 @@
    "path": "packages/robot-sim-bridge/bridge/server.py",
    "licence": "Apache-2.0",
    "source_sha256": "5806f3d187c6e10cadffe9faeff3d9dd1fba3fd3f65143aff29d9a988c309b38",
-   "sha256": "c44526ecc095716fa76bb282a82a72d2acae7b56f0485ad1f6f01d4371cdf28f",
-   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force."
+   "sha256": "a845ed257298f80176250d467dff13de27e5d7aa8969e04a59b2075803d55b08",
+   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force. Third round, 24 December: a good reading takes back only a quarter of a bad one, so that a fault in every second or third reading stops the arm; a computer that slept with torque on is a stop; the answer to connect names the way of reading."
   },
   {
    "file": "arm/bridge/requirements.txt",
@@ -257,8 +257,8 @@
    "path": "packages/robot-sim-bridge/bridge/drivers/feetech.py",
    "licence": "Apache-2.0",
    "source_sha256": "f2eea3df4927cfd2c23e4b35b78d42f9bc5684dfae48082d30101f28b1c82847",
-   "sha256": "be551125e58b3595c632f40d86ffd35d61cfdd5ef4f806264c9867428490231c",
-   "edits": "The owner's guard stands before the port and before torque. Torque, limits and mode are read back after they are written, torque off is repeated and named by servo when it is not confirmed. Readings bring the settings a servo loses when it restarts. No torque while a goal lies far from its joint. The kit's port is freed and its input emptied before every packet. Servo gains are never written."
+   "sha256": "407e4706d1f0faaa270b46aa9ac823227b1eef031967b2af20d05a07495cef88",
+   "edits": "The owner's guard stands before the port and before torque. Torque, limits and mode are read back after they are written, torque off is repeated and named by servo when it is not confirmed. Readings bring the settings a servo loses when it restarts. No torque while a goal lies far from its joint. The kit's port is freed and its input emptied before every packet. Servo gains are never written. Third round, 24 December: the servo kit is opened from its own folder and only after the guard. The short reading asks the servo that was asked longest ago for its settings, again when it said something new, and all of them before torque comes on, so that a restart is seen."
   },
   {
    "file": "arm/bridge/drivers/mock.py",

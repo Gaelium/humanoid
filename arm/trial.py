@@ -21,7 +21,8 @@ from rig import play, record
 from . import link, player, robot, simbus
 from .bf import frames
 from .bf.grid import GRID_LABELS, grid_points_S, recommended_placement
-from .kin import HERE, ArmKinematics
+from .bf.servo_log import mapping_from_profile, rad_to_ticks, ticks_to_rad
+from .kin import HERE, ArmKinematics, limits
 from .mockbridge import MockBridge, rows
 
 OBJECTS = ("block", "spoon", "plate")
@@ -34,9 +35,15 @@ PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "predi
          *(f"arm/models/{n}" for n in ("stock.xml", "stock_jaw.json", "servos.json", "joint-limits.json")))     # what decides a prediction
 
 
-@lru_cache(maxsize=2)
-def kinematics(jaw):
-    return ArmKinematics(jaw)
+@lru_cache(maxsize=8)
+def kinematics(jaw, own=None):
+    return ArmKinematics(jaw, own)
+
+
+def kin_for(spec):
+    """Of this very arm: its joints may be allowed less than the drawing says (arm/kin.py, span), and then the planner turns the wrist the other way round."""
+    own = tuple((j.lower, j.upper) for j in spec.arms[robot.TAG])
+    return kinematics(spec.name.removeprefix("am-arm200-"), None if own == tuple(map(tuple, limits())) else own)
 
 
 def nominal_sheet():
@@ -53,7 +60,7 @@ def place(test, sheet):
     return dict(object=test["object"], pick=at[0], goal=at[1], size=test.get("size"))
 
 
-def tests(kind, spec, jaw, sheet=None, size=None):
+def tests(kind, spec, sheet=None, size=None):
     """-> (tests the planner accepts, reasons for the others)."""
     good, bad = [], {}
     sheet = nominal_sheet() if sheet is None else sheet
@@ -64,7 +71,7 @@ def tests(kind, spec, jaw, sheet=None, size=None):
                     continue
                 t = dict(object=kind, pick=a, goal=b, turn=turn, size=size)
                 try:
-                    player.plan(place(t, sheet), spec, kinematics(jaw))
+                    player.plan(place(t, sheet), spec, kin_for(spec))
                     good.append(t)
                 except player.Refusal as e:
                     bad[f"{a}-{b}/{turn}"] = str(e)
@@ -94,6 +101,7 @@ class ArmStream(record.Stream):
 
     def __init__(self, path, header, arm):
         super().__init__(path, header)
+        self.f.flush()                              # a log that breaks off at once still says whose it is
         self.arm, self.waiting = arm, None
 
     def command(self, c, raw=None):
@@ -120,7 +128,7 @@ class ArmStream(record.Stream):
 
 def header(arm, controller, **more):
     return dict(source=arm.spec.source, robot=robot.record_spec(arm), controller=controller, commit=commit(),
-                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, **more)
+                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, reading=arm.link.bridge.get("reading"), **more)
 
 
 def judge(kind, truth, goal, touches=()):
@@ -150,7 +158,12 @@ def scene(test, condition, seed, sheet, arm=None):
 
 
 def bus_spec(config, scene, q0):
-    return dict(jaw=config.jaw, scene=scene, profile=config.profile, start=[*map(float, q0), kinematics(config.jaw).jaw.to_joint(.040)])
+    """scene may hold "servos", the profile that puts the simulated servos' scales where they really are when the config's profile is only what a
+    calibration found. The arm then starts where the config reads q0."""
+    start, servos = [*map(float, q0), kinematics(config.jaw).jaw.to_joint(.040)], scene.get("servos", config.profile)
+    if servos is not config.profile:
+        start = [float(ticks_to_rad(rad_to_ticks(x, a), b)) for x, a, b in zip(start, mapping_from_profile(config.profile), mapping_from_profile(servos))]
+    return dict(jaw=config.jaw, scene=scene, profile=servos, start=start)
 
 
 def direct(config, scene, q0, limits=robot.Limits()):
@@ -159,14 +172,14 @@ def direct(config, scene, q0, limits=robot.Limits()):
     bus = simbus.bus_from(bus_spec(config, scene, q0), clock=clock)
     cost = dict(read_state=.018, write_targets=.003)            # s per request; bimanual-fold logs: 11 to 45 ms per read
     wire = link.Link("", "", transport=link.Direct(bus, clock, lambda op: cost.get(op, .002)), clock=clock)
-    return robot.ArmRobot(config, wire, kinematics(config.jaw), limits, clock=clock, sleep=clock.sleep, tell=lambda s: None), bus
+    return robot.ArmRobot(config, wire, kin_for(robot.spec_for(config)), limits, clock=clock, sleep=clock.sleep, tell=lambda s: None), bus
 
 
 def mock(config, scene, q0, folder, limits=robot.Limits(), tell=lambda s: None):
     """A mock arm behind the real bridge code in its own process. -> (robot, MockBridge)"""
     b = MockBridge(folder, bus_spec(config, scene, q0))
     try:
-        return robot.ArmRobot(config, link.Link(b.url, b.token), kinematics(config.jaw), limits, tell=tell), b
+        return robot.ArmRobot(config, link.Link(b.url, b.token), kin_for(robot.spec_for(config)), limits, tell=tell), b
     except Exception:
         b.stop()
         raise
@@ -187,13 +200,15 @@ def cause_of(why, outcome, phase, worked):
         phase, "releasing") if why != "done" else "releasing"
 
 
-def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None, options=None, head=None):
-    """One try on a mock arm -> run/1 record. sheet: where the arm believes the page is; true_sheet: where it is. folder: use the real bridge process and wall-clock time.
+def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", index=0, stream=None, folder=None, wrap=None, true_sheet=None, options=None, head=None, servos=None):
+    """One try on a mock arm -> run/1 record. sheet: where the arm believes the page is; true_sheet: where it is. servos: see bus_spec. folder: use the real bridge process and wall-clock time.
     wrap(controller, robot, bridge) -> controller with after(robot, bridge), for fault injection."""
     sheet = nominal_sheet() if sheet is None else np.asarray(sheet)
     believed = place(test, sheet)
     true, _ = scene(test, condition, seed, sheet if true_sheet is None else true_sheet, arm)
-    kin, t0 = kinematics(config.jaw), time.time()
+    if servos:
+        true["servos"] = servos
+    kin, t0 = kin_for(robot.spec_for(config)), time.time()
     rec = dict(format=record.RUN, source="mock", request=dict(set=name, index=index, task=test["object"], cell="sheet", familiar=True, test=test, seed=seed, arm=arm),
                controller="arm.player", options=options or {}, body="am-arm200", hand=config.jaw, stepper="python",
                condition=dict(dict(name="none", pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1.), **condition),

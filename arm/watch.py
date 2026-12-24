@@ -1,0 +1,193 @@
+"""How good the arm's own watches are: how often they stop a good try, and how soon they notice what goes wrong quietly.
+
+    python -m arm.watch jobs good|quiet > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
+    python -m arm.watch NAME... > arm/results/watch.json
+
+"good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
+A stop there is needless. "quiet": one fault of QUIET at one of its moments. "to_stop_ms" counts from the fault to the loop's stop, "tip_mm" is how far the
+fingertip was then, or on the way there, from where the goals wanted it. With "press" the spoon lies on a table 12 mm higher than the arm believes
+and it does not feel for it, in the place of somebody's hand, and the peak force on the table counts. Time is made up here; arm/faults.py measures on the clock behind the real bridge.
+"""
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from rig import play
+from . import player, predict, robot, run, setup, trial
+from .robot import TAG
+
+HARD = {                    # arms worse than the forecast believes in: each differs in one thing from what predict.draw gives
+    "slippery": dict(mu_scale=.5), "late": dict(delay_ms=130., load_noise=.05), "stiff": dict(friction_scale=3.5),
+}
+REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("grip", .1), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "grip": the jaw
+#   has met something and nothing trembles, "end": the arm waits for the owner's hand
+QUIET = {
+    **{f"encoder {j} freezes": (lambda b, a, j=j: b.stick([j]), (*REST, *MOVE)) for j in range(1, 8)},
+    "loads dead": (lambda b, a: setattr(b, "unloaded", True), (("hold", 1.6), *MOVE)), "loads halved": (lambda b, a: setattr(b, "scaled", .5), (("hold", 1.6), *MOVE)),
+    "loads stuck": (lambda b, a: setattr(b, "same", True), (("hold", 1.6), *MOVE)),
+    "loads dead, press": (lambda b, a: setattr(b, "unloaded", True), (("reach", 0.),)), "loads halved, press": (lambda b, a: setattr(b, "scaled", .5), (("reach", 0.),)),
+    "loads stuck, press": (lambda b, a: setattr(b, "same", True), (("reach", 0.),)), "nothing, press": (lambda b, a: None, (("reach", 0.),)),
+    "laptop sleeps": (lambda b, a: asleep(b, a, 10.), (("hold", 1.6), ("carry", .4))), "servo 3 says 0 C": (lambda b, a: setattr(b, "cold", {3}), (("approach", .5), ("carry", .4))),
+    **{f"{what}, every {n}": (lambda b, a, do=do, n=n: (setattr(b, "every", n), do(b)), (("carry", .4),)) for n in (2, 3) for what, do in {
+        "overload": lambda b: b.inject_fault("overload", [2]), "heat": lambda b: b.inject_fault("thermal", [3]), "low voltage": lambda b: setattr(b, "volts", 7.),
+        "servo 2 silent": lambda b: setattr(b, "mute", {2})}.items()},
+}
+
+
+def asleep(bus, arm, seconds):
+    """The servos go on, and no clock of the program does."""
+    bus.clock = lambda c=bus.clock: c() + seconds
+    arm.asleep = lambda: seconds
+
+
+class Hands:
+    """The owner lets go, and presses Enter a second or two later."""
+
+    def __init__(self, arm, wait=2.):
+        self.arm, self.wait_s, self.enter = arm, wait, self
+        self.t = None
+
+    def wait(self):
+        self.t = self.arm.clock()
+
+    def is_set(self):
+        return self.arm.clock() - self.t > self.wait_s
+
+
+class Eyes:
+    """Around the whole of a try: keeps every reading beside the goals, sees where the true fingertip is, and causes the fault."""
+
+    def __init__(self, inner, arm, bus, fault=None, phase=None, delay=0.):
+        self.inner, self.arm, self.bus, self.fault, self.phase, self.delay = inner, arm, bus, fault, phase, delay
+        self.rows, self.phases, self.since, self.at, self.tip_m = [], [], None, None, 0.
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def tip(self, q):
+        p, R = self.arm.kin[TAG].fk(q)
+        return p + self.arm.kin[TAG].finger[1] * R[:, 0]
+
+    def look(self, r, phase):
+        a = self.arm
+        if self.at is not None:
+            true = self.bus.d.qpos[self.bus.qa[:6]] + self.bus.zero[:6]
+            self.tip_m = max(self.tip_m, float(np.linalg.norm(self.tip(true) - self.tip(a.goal[:6]))))
+        elif self.fault and (phase == "close" and a.grip_at is not None if self.phase == "grip" else phase == self.phase):
+            self.since = r.t if self.since is None else self.since
+            if r.t - self.since >= self.delay:
+                self.at = a.clock()
+                self.fault(self.bus, a)
+        goal = a.goal if a.state == "enabled" and a.writes else np.zeros(7)
+        self.rows.append([r.t, r.age, r.fresh, *a.raw, *r.load[TAG], r.jaw_load[TAG], r.jaw[TAG], *goal, *a.trim])
+        self.phases.append(phase)
+
+    def step(self, r):
+        c = self.inner.step(r)
+        if c is not None:
+            self.look(r, c.phase)
+        return c
+
+
+def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, delay=0., end_s=3.):
+    """One try on made-up time as the owner starts it, with the waiting for their hand at the end. -> (eyes, robot, bus, controller, why)"""
+    config, sheet = setup.mock_config(), trial.nominal_sheet()
+    world, at = trial.scene(test, condition, seed, sheet, arm_seed)
+    c = player.make(at, robot.spec_for(config), {TAG: trial.kin_for(robot.spec_for(config))}, **options)
+    q0 = c.segs[0].path[0]
+    arm, bus = trial.direct(config, world, q0)
+    eyes = Eyes(run.Held(c, arm, Hands(arm), q0), arm, bus, fault, phase, delay)
+
+    def hold(a):
+        """arm.run.hold, with somebody who comes after end_s"""
+        t, step = a.clock(), a.step
+
+        def watched(command):
+            r = step(command)
+            eyes.look(r, "end")
+            if a.clock() - t > end_s:
+                a.key()
+            return r
+        a.step = watched
+        run.hold(a)
+    arm.hold = hold
+    try:
+        why = play.run(arm, eyes)
+        list(bus.rows)
+    finally:
+        arm.close()
+    return eyes, arm, bus, c, why
+
+
+def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0.):
+    fault = QUIET[name][0] if name else None
+    eyes, arm, bus, c, why = attempt(test, dict(condition, **(dict(low_mm=12.) if name and "press" in name else {})), seed, arm_seed, options, fault, phase, delay)
+    stop, detail = arm.why[:2]
+    ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
+    over = ended and c.outcome == "finished"
+    row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1))
+    if name:
+        hit = [r["table"] for r in bus.rows if r["on"] and eyes.at is not None and r["t"] >= eyes.at]
+        row.update(fault=name, moment=phase, came=eyes.at is not None, noticed=not over, to_stop_ms=None if over or eyes.at is None else round(1e3 * (arm.stopped_at - eyes.at)),
+                   tip_mm=round(1e3 * eyes.tip_m), table_N=max(hit, default=0.))
+    else:
+        row["worked"] = trial.judge(test["object"], list(bus.rows), trial.place(test, trial.nominal_sheet())["goal"], [(arm.t0 + p, arm.t0 + q) for p, q in c.touches])[0] and over
+    return row, eyes
+
+
+def job(p):
+    """simq entry. p: arms; object, tries of each arm, hard: name in HARD or null; or faults: names in QUIET, each at all its moments on every arm. trace: keep the readings"""
+    out, good = [], {o: trial.tests(o, robot.spec_for(setup.mock_config()))[0] for o in p.get("objects", ("block", "spoon"))}
+    for n, arm in enumerate(p["arms"]):
+        condition = dict(predict.draw(predict.ASSUMED, arm), **HARD.get(p.get("hard"), {}))
+        what = [(name, phase, delay) for name in (list(QUIET) if p["faults"] == "all" else p["faults"]) for phase, delay in QUIET[name][1]] if "faults" in p else [()] * p["tries"]
+        for i, fault in enumerate(what):
+            o = "spoon" if fault and "press" in fault[0] else list(good)[(n + i * ("faults" not in p)) % len(good)]
+            test = good[o][int(np.random.default_rng([arm, i, 78]).integers(len(good[o])))]
+            row, eyes = one(test, condition, 1000 * arm + i, arm, {} if fault and "press" in fault[0] else predict.OPTIONS.get(o, {}), *fault)
+            if p.get("trace"):
+                file = Path(os.environ["SIMQ_OUT"]) / f"{arm}-{i}.npz"
+                np.savez_compressed(file, rows=np.array(eyes.rows, float), phases=np.array(eyes.phases))
+                row["trace"] = str(file)
+            out.append(dict(row, i=i, test=test))
+    return dict(p, code=trial.plays_hash(), rows=json.loads(json.dumps(out, default=float)))
+
+
+def jobs(kind):
+    """good: 120 ordinary arms with three tries each and 36 of every worse kind; quiet: every fault at every moment on 15 arms. New arms, none was used to set a number."""
+    if kind == "good":
+        yield from (dict(arms=list(range(a, a + 30)), tries=3, objects=list(trial.OBJECTS)) for a in range(72001, 72121, 30))
+        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((73001, 73101, 73201), HARD))
+    else:
+        yield from (dict(arms=list(range(a, a + 5)), faults="all") for a in range(74001, 74016, 5))
+
+
+def summary(batch, got):
+    """What the batch says. needless: good tries that a watch stopped. noticed: faults after which a watch stopped the arm before the owner's hand came."""
+    rows = [dict(r, hard=g["record"].get("hard")) for g in got if g["status"] == "done" for r in g["record"]["rows"]]
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in got if g["status"] == "done"}), jobs=[sum(g["status"] == "done" for g in got), len(got)],
+               note="Mock arms on made-up time. to_stop_ms: median and longest time from the fault to the loop's stop. tip_mm: median and largest distance of the fingertip from where the goals wanted it, unnoticed faults too. table_N: highest force on the table.", good={}, quiet={})
+    middle = lambda x: [round(float(np.median(x))), round(max(x))] if x else None
+    for r in rows:
+        if "fault" not in r:
+            o = out["good"].setdefault(r["hard"] or "ordinary", {}).setdefault(r["object"], dict(tries=0, worked=0, needless=0, why={}))
+            o["tries"], o["worked"], o["needless"] = o["tries"] + 1, o["worked"] + r["worked"], o["needless"] + (r["stop"] != "done")
+            if r["stop"] != "done":
+                o["why"][r["detail"]] = o["why"].get(r["detail"], 0) + 1
+    for name, moment in dict.fromkeys((r["fault"], r["moment"]) for r in rows if "fault" in r):
+        x = [r for r in rows if (r.get("fault"), r.get("moment")) == (name, moment) and r["came"]]
+        out["quiet"].setdefault(name, {})[moment] = dict(came=len(x), noticed=sum(r["noticed"] for r in x), to_stop_ms=middle([r["to_stop_ms"] for r in x if r["noticed"]]), tip_mm=middle([r["tip_mm"] for r in x]), table_N=round(max((r["table_N"] for r in x), default=0.), 1))
+    return out
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in (["good"], ["quiet"]):
+        print("\n".join(json.dumps(j) for j in jobs(sys.argv[2])))
+    elif len(sys.argv) > 1 and sys.argv[1] != "jobs":
+        from simq import store
+        print(json.dumps(summary(sys.argv[1:], [g for b in sys.argv[1:] for g in store.results(b)]), indent=1))
+    else:
+        raise SystemExit(__doc__)
