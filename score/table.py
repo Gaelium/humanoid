@@ -25,6 +25,13 @@ seen in 2.5% of the draws if only 78% of such tasks worked. "<=22%" is the same 
 Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. When
 some of the runs are older and hold no list of hits, all are judged by the rule before, and the table says so. score/grazes.py can scan an old batch.
 
+"gentle" beside the headline is no headline: how many of its runs would remain if a press above verdict.PRESS_N failed them, that is more
+force than that between a held article and whatever supports it, as a hand grips it, carries it or sets it down (score/press.py). "not rec." means that a run of the row does
+not know it, as in every batch before 24 December 2026; that is no zero. The lines above the table say where the presses were, and in how many runs of the
+headline the article was moved, slid or stands turned. Only strict asks for the first two. The heading of cup, mug, bowl and plate every verdict asks for, that
+of spoon, bin, block and scrubber none.
+python -m score.press BATCH lists the presses run by run, and python -m score.why BATCH says what went wrong first in the runs that the errors spoil.
+
 The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
 """
@@ -39,7 +46,7 @@ from fable.compare import wilson
 
 from rig import record
 
-from . import compare, conditions, controllers, observe, sets, verdict
+from . import compare, conditions, controllers, observe, press, sets, verdict
 
 ODD = dict(legacy=lambda r: bool(r["request"].get("legacy")), offset=lambda r: r["request"]["offset"] != "scene",
            stepper=lambda r: r["executed"] and r["stepper"] != "c" and "broke" not in r["metrics"],
@@ -144,6 +151,7 @@ def cell(rs):
     out = dict(n=n, ran=sum(r["executed"] for r in rs), with_touch=sum(r["delivered_with_touch"] for r in rs),
                delivered=sum(r["delivered"] for r in rs), strict=sum(r["strict"] for r in rs),
                doubt=sum(r["delivered_with_touch"] and "deep_contact" in r["events"] for r in rs),
+               gentle=sum(map(verdict.gentle, rs)) if all(map(verdict.knows_press, rs)) else None,
                broke=sum("broke" in r["metrics"] or "error" in r["events"] for r in rs),
                unplanned=sum("broke" in r["metrics"] and not r["executed"] for r in rs), guarded_here=sum(r["metrics"].get("closed") == controllers.HERE for r in rs))
     again, extra = [r for r in rs if (r["metrics"].get("attempts") or 1) > 1], sorted(r["metrics"].get("extra_s") or 0. for r in rs)
@@ -191,6 +199,61 @@ def hitting(p):
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
     return (f"hit limit {p['limit_N']:g} N for every other forbidden contact, at any physics step, however short: {p['over_limit']} of {p['runs']} executed runs went over it"
             + f", highest peak {p['peak_N'] or 0:.0f} N" * bool(p["over_limit"]) + f"\nTHE RULE FOR HARD HITS TOOK {p['taken']} RUNS FROM THE HEADLINE" + f" ({where})" * bool(where))
+
+
+def presses(runs):
+    """How hard articles were pressed on their support, over all executed runs that know it, and what that would take from the headline."""
+    ran = [r for r in runs if r["executed"]]
+    seen = [(r, r["metrics"]["press"]) for r in ran if verdict.knows_press(r)]
+    mine = [(r, p) for r, p in seen if "furniture" not in p]
+    over = [(r, p) for r, p in mine if p["peak_N"] > verdict.PRESS_N]
+    taken = defaultdict(list)
+    for r, _ in over:
+        if r["delivered_with_touch"]:
+            taken[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
+    top = max(mine, key=lambda x: x[1]["peak_N"], default=None)
+    return dict(limit_N=verdict.PRESS_N, runs=len(ran), known=len(seen), furniture=len(seen) - len(mine), over_limit=len(over), bump_only=sum(p["push_N"] <= verdict.PRESS_N for _, p in over),
+                parts={k: sum(p["parts"].get(k, {}).get("peak_N", 0.) > verdict.PRESS_N for _, p in mine) for k in press.PARTS},
+                peak_N=top and top[1]["peak_N"], hardest=top and dict(run=f"{who(top[0])}, {top[0]['condition']['name']}, {top[0]['request']['task']} {top[0]['request']['index']}",
+                                                                     **{k: top[1].get(k) for k in ("phase", "thing", "t", "over_ms")}),
+                taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
+
+
+def pressing(p):
+    if p["known"] < p["runs"]:
+        head = f"PRESS NOT RECORDED in {p['runs'] - p['known']} of {p['runs']} executed runs (python -m score.press shows what the old audit saw)"
+        if not p["known"]:
+            return head
+    else:
+        head = f"press limit {p['limit_N']:g} N, force between a held article and what supports it, without its weight, at any physics step, however short"
+    where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
+    top = p["hardest"]
+    return (head + f": {p['over_limit']} of {p['known'] - p['furniture']} runs with a loose article went over it"
+            + f" (while gripping {p['parts']['grasp']}, on the way {p['parts']['way']}, setting down {p['parts']['place']}; in {p['bump_only']} of them it only bumped, and the hands never pushed that hard)" * bool(p["over_limit"])
+            + (f", hardest press {p['peak_N']:.1f} N" + f" ({top['run']}: {top['phase']} on {top['thing']}, above the limit for {top['over_ms']:g} ms)" * (top["phase"] is not None) if top else "")
+            + f"\n\"gentle\" leaves out {p['taken']} runs of the headline" + f" ({where})" * bool(where) + ". It is a column, no verdict")
+
+
+def handled(runs):
+    """What became of the article in the runs of the headline: moved before the grip, slid in the hand between grip and release, and its heading in the end."""
+    won = [r for r in runs if r["delivered_with_touch"]]
+    out = {}
+    for name, limit, value in (("moved_mm", press.MOVED_MM, lambda r: r["metrics"].get("prior_mm")), ("slid_mm", press.SLID_MM, lambda r: r["metrics"].get("drift_mm")),
+                               ("turned_deg", press.OFF_DEG, off)):
+        seen = [(value(r), r) for r in won if value(r) is not None]
+        top = max(seen, key=lambda x: x[0], default=None)
+        out[name] = dict(limit=limit, runs=len(seen), over=sum(v > limit for v, _ in seen), most=top and top[0], where=top and f"{who(top[1])}, {top[1]['condition']['name']}, {top[1]['request']['task']} {top[1]['request']['index']}")
+    return out
+
+
+def off(r):
+    return press.heading(r["request"]["task"], r["metrics"].get("heading_deg"))
+
+
+def handling(z):
+    words = dict(moved_mm=("moved more than {:g} mm before the grip", "mm"), slid_mm=("slid more than {:g} mm in the hand", "mm"), turned_deg=("ended more than {:g} degrees off a goal that has a heading", "degrees"))
+    return "in the runs of the headline the article " + "; ".join(
+        words[k][0].format(x["limit"]) + f" in {x['over']} of {x['runs']}" + (f", the most {x['most']:.1f} {words[k][1]} ({x['where']})" if x["runs"] else "") for k, x in z.items())
 
 
 def summary(runs):
@@ -261,19 +324,19 @@ def text(rows, runs, bad, open_jobs=0, note=None):
     wide = max(len("controller"), *(len(marked(z)) for z in rows)) + 2
     commits = sorted({(r["commit"] or "?")[:9] for r in runs})
     out = [f"{len(runs)} simulated runs, sets {sorted({r['request']['set'] for r in runs})}, commits {commits}, "
-           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), note or hitting(hard(runs)),
+           f"{len(bad)} jobs without a result" + ", counted as failures" * bool(bad), touching(peaks(runs)), note or hitting(hard(runs)), pressing(presses(runs)), handling(handled(runs)),
            "steppers " + ", ".join(f"{k} {n}" for k, n in Counter(r["stepper"] for r in runs if r["executed"]).items())
            + "; planned in " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("closed") or "the scorer's process" for r in runs).most_common())
            + "; planners " + ", ".join(f"{k} {n}" for k, n in Counter(r["metrics"].get("fast") or "not recorded" for r in runs).most_common()),
            "2nd: runs with a second attempt, and how many of them the headline counts as delivered; extra: median and most seconds "
            "beyond the program", *([f"NOT COMPLETE: {open_jobs} jobs are not finished"] if open_jobs else []), "",
-           f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}  {'95%':10s}{'by task':9s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
+           f"{'controller':{wide}s}{'condition':17s}{'rooms':12s}{'with touch':>10s}{'gentle':>10s}  {'95%':10s}{'by task':9s}{'2nd':>8s}{'extra s':>11s}{'delivered':>10s}{'strict':>8s}{'doubt':>6s}{'refused':>8s}{'broke':>6s}  causes of the rest"]
     for z in rows:
         lo, hi = z["wilson95"]
         causes = ", ".join(f"{k} {v}" for k, v in z["causes"].items())
         second = f"{z['again']}, {z['again_delivered']}" if z["again"] else "0"
         tasks = by_task(z)
-        out.append(f"{marked(z):{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}  "
+        out.append(f"{marked(z):{wide}s}{z['condition']:17s}{z['rooms']:12s}{z['with_touch']:>5d}/{z['n']:<4d}{'not rec.' if z['gentle'] is None else z['gentle']:>10}  "
                    f"{100 * lo:3.0f}-{100 * hi:<3.0f}%  {tasks:9s}{second:>8s}{z['extra_median_s']:>6.1f}{z['extra_max_s']:>5.1f}{z['delivered']:>8d}{z['strict']:>8d}{z['doubt']:>6d}{z['n'] - z['ran'] - z['unplanned']:>8d}{z['broke']:>6d}  {causes}")
     out += ["", "delivered with touch, of n, by task: familiar + unfamiliar rooms"]
     heads = list(dict.fromkeys((z["controller"], z["condition"]) for z in rows))
@@ -302,7 +365,8 @@ def compact(r):
                 **{k: r[k] for k in ("executed", "delivered_with_touch", "delivered", "strict", "cause", "refusal", "events")},
                 stepper=r["stepper"], start=r["request"]["start"], offset=r["request"]["offset"], broke=m.get("broke"), end_s=m.get("end_s"),
                 early=m.get("early"), cut_short=m.get("cut_short"), stopped=m.get("stopped"), attempts=m.get("attempts"), extra_s=m.get("extra_s"), stage=m.get("stage"), end_mm=m.get("end_mm"), feel_N=seen.get("feel_N"), tip_N=seen.get("tip_N"),
-                accident_s=seen.get("accident_s"), hits=hits and m["hit_count"] if hits is not None else None, hit_N=max((z["peak_N"] for z in hits or ()), default=None),
+                press_N=verdict.press_N(r) if r["executed"] else None, press_ms=(m.get("press") or {}).get("over_ms"), press=m.get("press"), prior_mm=m.get("prior_mm"), closing_mm=m.get("closing_mm"),
+                drift_mm=m.get("drift_mm"), heading_off_deg=off(r), accident_s=seen.get("accident_s"), hits=hits and m["hit_count"] if hits is not None else None, hit_N=max((z["peak_N"] for z in hits or ()), default=None),
                 first_hit=hits[0] if hits else None, drop_mm=(seen.get("drop") or {}).get("fall_mm"), interference=m.get("interference"), final=r["hashes"].get("final"))
 
 
@@ -331,7 +395,7 @@ def main():
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         data = dict(batches=a.batches, commits=sorted({r["commit"] or "" for r in runs}), machines=sorted({r["machine"] or "" for r in runs}),
-                    touch=peaks(runs), hits=note or hard(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
+                    touch=peaks(runs), hits=note or hard(runs), press=presses(runs), handled=handled(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad)
         body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in runs) + "\n]}\n"
         json.loads(body)
         a.out.write_text(body)

@@ -10,7 +10,7 @@ of the pair, in N. A finger is three shapes that count as one part. A run keeps 
 but a fingertip on the supporting surface. That one has its own rule (score/observe.py). A hit costs the headline and nothing else (score/verdict.py).
 
 A batch from before 23 December 13:00 UTC has no such list. It can be scanned afterwards: its jobs are run again, and where the final state
-is the same to the bit, the hits belong to the old row as well.
+is the same to the bit, the hits belong to the old row as well, and so does what score/press.py saw.
 
     python -m score.grazes jobs BATCH --parts 40 > jobs.jsonl            the jobs of BATCH with all their options, in 40 bundles
     python -m simq submit --batch SCAN --track pkg2 --entry score.grazes:one --jobs jobs.jsonl --timeout 3000
@@ -33,6 +33,7 @@ import json
 from pathlib import Path
 import subprocess
 import time
+from types import SimpleNamespace
 from unittest.mock import patch
 import weakref
 
@@ -43,6 +44,7 @@ from rig import native, record
 
 from . import verdict
 from .observe import GAP, TIP, began
+from .press import Hold, Press
 
 ENOUGH = 4              # looks in a row that make a collision
 KEPT = 40               # grazes written out per run and kind, the hardest ones
@@ -58,7 +60,7 @@ class Row(ct.Structure):
 
 class Eye(ct.Structure):
     _fields_ = [(n, ct.c_void_p) for n in ("m", "d", "step", "force", "bad", "own", "alias", "rows")] + [(n, ct.c_longlong) for n in ("at", "tick", "looked")] \
-        + [(n, ct.c_int) for n in ("n", "room", "lost", "blank")] + [("next", ct.c_void_p)]
+        + [(n, ct.c_int) for n in ("n", "room", "lost", "blank")] + [("next", ct.c_void_p), ("hold", ct.c_void_p)]
 
 
 def address(f):
@@ -67,7 +69,7 @@ def address(f):
 
 @lru_cache(None)
 def _prepared(lib, physics):
-    if [lib.layout(n) for n in range(3)] != [mj.mj_version(), ct.sizeof(Eye), ct.sizeof(Row)]:
+    if [lib.layout(n) for n in range(4)] != [mj.mj_version(), *map(ct.sizeof, (Eye, Row, Hold))]:
         return None, None, "rig/contacts.c was built for another MuJoCo or layout"
     lib.look.argtypes, lib.add.argtypes, lib.drop.argtypes = [ct.c_void_p, ct.c_longlong], [ct.c_void_p], [ct.c_void_p]
     lib.look.restype = lib.add.restype = lib.drop.restype = None
@@ -89,6 +91,7 @@ def _shut(lib, eye, kernel, *_held):
 class Grazes:
     def __init__(self):
         self.robot, self.seen, self.open, self.looks, self.eye, self.read, self.phase = None, [], {}, [], None, 0, ""
+        self.press = Press()                # looks through the same eye
 
     # --- looking -------------------------------------------------------------------------------
     def _start(self, robot):
@@ -100,6 +103,7 @@ class Grazes:
         self.bad, self.wrench, self.dt = np.zeros((m.ngeom, m.ngeom), np.uint8), np.zeros(6), robot.dt
         self._allow()
         self._attach()
+        self.press.start(robot, self.eye)
 
     def _allow(self):
         """bad[a, b]: robot/monitor.py would call this contact a collision if it lasted. A robot may change what is allowed during a run."""
@@ -127,11 +131,12 @@ class Grazes:
         if self.robot is None:
             self._start(robot)
         self.take(False)                    # what the steps since the last tick saw belongs to the phase of then
+        self.press.tick(phase)
         self.phase = phase
         if robot.task.allowed != self.allowed:
             self._allow()
         if self.eye is None:
-            return self.watch(t, True)
+            return self.watch(t, True, robot.i)
         self.lib.look(ct.addressof(self.eye), robot.i)      # this step after the monitor, with what is allowed now
         self.take(True)
         self.eye.tick = robot.i + robot.count
@@ -146,7 +151,7 @@ class Grazes:
         return self.eye is None
 
     def between(self, robot, t):
-        self.watch(t, False)
+        self.watch(t, False, round(t / robot.dt))
 
     def take(self, tick):
         """The rows of rig/contacts.c. ``tick``: they come from a look of the monitor."""
@@ -158,8 +163,9 @@ class Grazes:
         if tick:
             self.looks.append(self.robot.i * self.dt)
 
-    def watch(self, t, tick):
+    def watch(self, t, tick, step=0):
         """The same in numpy, for the step that has just been made."""
+        self.press.watch(step)
         v = self.robot.v
         pairs, force = v.contact.geom, Counter()
         self.read += 1
@@ -211,6 +217,11 @@ class Grazes:
     def spans(self):
         return spans(self.all())
 
+    def at(self, t):
+        """The contact that the accident dated ``t`` began with, or None. For score/why.py; no verdict asks for it."""
+        mine = [z for z in self.all() if t is not None and z["start"] <= t + .0051 and z["end"] >= t - 1e-4]
+        return min(mine, key=lambda z: (z["start"], z["part"], z["thing"]), default=None)
+
     def report(self):
         """The hardest KEPT grazes of each kind, and how many there were."""
         out = self.all()
@@ -246,7 +257,7 @@ def one(p):
                 m = r["metrics"]
                 out.append(dict(controller=r["controller"], who=table.who(r), set=r["request"]["set"], index=r["request"]["index"], task=r["request"]["task"], condition=r["condition"]["name"],
                                 final=r["hashes"].get("final"), stepper=r["stepper"], delivered_with_touch=verdict.headline(r, hits=False), delivered=r["delivered"], strict=r["strict"],
-                                collision=r["event_s"].get("collision"), now=dict(hits=m["hits"], hit_count=m.get("hit_count"), accident_s=m["observed"]["accident_s"]),
+                                collision=r["event_s"].get("collision"), now=dict(hits=m["hits"], hit_count=m.get("hit_count"), accident_s=m["observed"]["accident_s"], press=m["press"]),
                                 **{k: m[k] for k in ("unread_steps",) if k in m}, **m["grazes"]))
     return dict(grazes=out)
 
@@ -295,7 +306,7 @@ def rejudge(r, g=None):
             seen["accident_s"] = now["accident_s"]
         elif seen["accident_s"] is not None:
             seen["accident_s"] = began(seen["accident_s"], [*spans(g["kept"]), *((z["start"], z["end"]) for z in seen["touches"] if not z["deliberate"])])
-        r["metrics"].update({k: now[k] for k in ("hits", "hit_count")} if now else hits(g["kept"]))
+        r["metrics"].update({k: now[k] for k in ("hits", "hit_count", "press") if k in now} if now else hits(g["kept"]))
     return record.check(verdict.judge(r)) if known else r, known
 
 
@@ -396,14 +407,23 @@ class Blind(Grazes):
         return []
 
 
+class Unpressed(Grazes):
+    """Grazes without score/press.py."""
+    def __init__(self):
+        super().__init__()
+        self.press = SimpleNamespace(start=lambda *_: None, tick=lambda *_: None, watch=lambda *_: None, found=lambda *_: {})
+
+
 def cost(p):
-    """simq entry. The jobs ``tries`` of score.run:one, ``times`` times without and with Grazes in turn: seconds of each run, wall and CPU of this process."""
+    """simq entry. The jobs ``tries`` of score.run:one, ``times`` times without Grazes, with it but without the press, and with both, in turn: seconds of each
+    run, wall and CPU of this process."""
+    kinds = dict(blind=Blind, grazes=Unpressed, press=Grazes)
     from . import run
     out = []
     for x in p["tries"]:
         for n in range(p.get("times", 4)):
-            for name in ("blind", "grazes")[::1 - 2 * (n % 2)]:
-                with patch.object(run, "Grazes", dict(blind=Blind, grazes=Grazes)[name]):
+            for name in (*kinds,)[::1 - 2 * (n % 2)]:
+                with patch.object(run, "Grazes", kinds[name]):
                     t = time.process_time()
                     rs = [r for r in run.one(x)["runs"] if r["executed"]]
                     out.append(dict(index=x["index"], controller=x["controller"], what=name, cpu_s=round(time.process_time() - t, 3), sim_s=[r["sim_s"] for r in rs], ended_s=[r["metrics"]["end_s"] for r in rs],
