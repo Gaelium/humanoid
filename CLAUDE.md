@@ -337,7 +337,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   own and an upper bound on its threshold, which once rose to 29.7 N; when the load reading is dead or poor it must stop, not press (103 to 195 N in 8 of 8 runs with motor
   loads). (3) The sideways error: about 10 of the 17 known failures that errors cause. (4) `wide` plans an end place up to 20 mm off the goal, limit 25: spend that only when nothing
   nearer plans. Every margin that was set from the assumed error sizes is tried at larger and smaller errors too.
-- **Film.** `film/pick.py` still refuses clips of kind `arm`; clip 6 is described in `arm/results/clip6.json`. The fault clip's label says that it can't be bit-equal.
+
+**Added 24 December, 13:30 UTC, after round 6 of package 2 and clip 6 of the film were merged (`588b725`).** Merge `integration`, then `bash native/build.sh --strict`.
+- **Press.** `score.table` prints `gentle` beside the headline, `python -m score.press BATCH` lists the presses, `score.table compare ... --by gentle` compares by it. It counts every loose
+  object, so expect fewer than 112 and 96. `press-base` and `press-steps` are queued. A bump that the hands didn't push counts too, and is named apart.
+- **Package 3.** Setting down gently also concerns handoff, bin and sink (sink 102: 54 N; camera mug 1: 122 N from a fingertip on the mug), some of them without injected errors. `python -m score.why
+  BATCH` says what went wrong first. New conditions, never in a headline: `rough`, `rough-high`, `slippery`, `side`, `low`, `high`.
+- **`once01` is drawn and shut.** It is for the next claim of package 3: freeze one commit that has it in its index, write the job list, and the lead claims it. Nobody unpacks it.
+- **Two arm tests fail** until round 3 of package 4 is merged, because the servo kit is gone from the shared environment. That is expected.
 
 ## Standing limits
 
