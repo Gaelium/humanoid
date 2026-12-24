@@ -23,7 +23,7 @@ from fable.world import World, settings
 
 from .core import CHECK, search_s
 
-FAR, LEVEL = .014, .018                 # m sideways: 10 for the scene and 4 for the arm, or 8 for the arm behind a hand that points along the surface. It stretches
+FAR, LEVEL = .014, .018                 # m sideways: 10 for the scene and 4 for the arm. Along y 8 for the arm if the hand points along the surface: it stretches
                                         # further then, and what its joints are off adds up across it (calculated for 62 plans: 90% within 5 and 8 mm)
 HIGH = .008                             # m in height, where nobody feels for the table: 6 and 2 for a level hand
 ROUND = 8                               # directions
@@ -32,26 +32,26 @@ STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
 FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
 LOOK = .00005                           # s of robot time per look: many of them are answered at once, 0.022 ms each on this laptop
-LEAST, GAIN = 2, 4                      # of 24 offsets: with fewer the usual plan stays, and another one must stand so many more
+LEAST, GAIN = 4, 3                      # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a
+                                        # first build), and another one must stand so many more
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
 WIPES = ("palmbrush", "scrubber")       # another skill plans them, and only their way to the grip is rated
+ROUNDS = ("cup", "mug", "shelf", "sink", "rack")
+PADS, HOLD = (-.029, .027, .052), .016  # m, the pads from the TCP: along the hand, from and to, and half their width. So much of the article's
+                                        # axis must lie between them, or half of what the plan has
 SAME = ("cup", "shelf", "sink", "rack") # round and without a handle: any heading at the goal is the same
 
 
-def far(pitch):
-    """How far sideways a hand of this pitch may be off, m."""
-    return FAR if sin(pitch) > .7 else LEVEL
+def ring(pitch):
+    """[(x, y)] in ROUND directions: how far sideways a hand of this pitch may be off, m."""
+    y = FAR if sin(pitch) > .7 else LEVEL
+    return [(FAR * cos(2 * pi * k / ROUND), y * sin(2 * pi * k / ROUND)) for k in range(ROUND)]
 
 
 def trials(pitch=pi / 2):
     """[(x, y, z)], m: in every direction all of it, higher and lower, and half of it."""
-    out = []
-    for k in range(ROUND):
-        a = 2 * pi * k / ROUND
-        for f, high in ((1., HIGH), (1., -HIGH), (.5, 0.)):
-            out.append((f * far(pitch) * cos(a), f * far(pitch) * sin(a), high))
-    return out
+    return [(f * x, f * y, z) for x, y in ring(pitch) for f, z in ((1., HIGH), (1., -HIGH), (.5, 0.))]
 
 
 def pitch(prog):
@@ -107,12 +107,33 @@ class Shifted:
         planned, moved = R.T @ (self.home[:3] - pose[:3]), R.T @ self.now
         return tag, tuple(planned + moved * (1., 0., 1.)), tuple(map(tuple, R.T @ Ro))
 
+    def pinched(self, tcp):
+        """How much of the axis of a round article lies between the pads of a hand that closes here, m? Too little lets it slip or turn."""
+        R = kin.hand_axes(tcp)
+        at = (R.T @ (self.home[:3] + self.now - tcp[:3]))[:, None] + R[2][:, None] * np.arange(0., self.room["dims"][2], .002)
+        return .002 * np.count_nonzero((at[0] >= PADS[0]) & (at[0] <= PADS[1]) & (np.abs(at[2]) <= PADS[2]))
+
+    def slips(self, tcp, shifts):
+        """[bool] for each shift."""
+        if self.room["item"] not in ROUNDS:
+            return [False] * len(shifts)
+        self.move((0., 0., 0.))
+        least, out = min(HOLD, .5 * self.pinched(tcp)), []
+        for s in shifts:
+            self.move(s)
+            out.append(self.pinched(tcp) < least)
+        return out
+
     def hits(self, prog, ways, s, felt=None):
-        """Does the program touch anything it should not in the room shifted by s? ``felt``: name of the segment from which on the height is right."""
+        """The segment in which the program touches something it should not, or doesn't get hold of the article, in the room shifted by s, or None.
+        ``felt``: name of the segment from which on the height is right."""
         tag = prog.primary
         i, names = "ab".index(tag), [n for n, _, _ in ways]
         grip, free = names.index("Grip"), names.index("Release")
         right = names.index(felt) - 1 if felt else len(names)       # one earlier: on the way there it is held higher, above any table
+        x = prog.segments[grip]
+        if self.slips(kin.forward(prog.arms[tag], x.q0[i], (x.base0, 0., 0.)), [(s[0], s[1], s[2] if grip < right else 0.)])[0]:
+            return "Grip"
         width = getattr(prog, "width", None)    # a program that wipes has none: there only the way to the grip is looked at
         wide, shut = ((g, .092) if i == 0 else (.092, g) for g in (prog.gap, width))
         order = [*range(grip - 1, -1, -1), *(range(grip + 1, len(names)) if width else ())]     # where it is narrow first
@@ -174,13 +195,10 @@ def wider(case, room, prog, prepare, rule, **options):
 def shares(shifted, prog, rule=None):
     """What a measurement could buy: {what is known: share of offsets that still end in a contact}. "" nothing, "z" the height, "x" and "y" the height and one axis."""
     n, _ = shifted.risk(prog, felt=rule)
-    ways, bad, most = shifted.ways(prog), {}, far(pitch(prog))
-    for f in (most, .5 * most):
-        for k in range(ROUND):
-            a = 2 * pi * k / ROUND
-            bad[f, k] = shifted.hits(prog, ways, (f * cos(a), f * sin(a), 0.), rule) is not None
+    ways = shifted.ways(prog)
+    bad = [[shifted.hits(prog, ways, (f * x, f * y, 0.), rule) is not None for f in (1., .5)] for x, y in ring(pitch(prog))]
     def share(ks):
-        return round(sum(bad[f, k] for f in (most, .5 * most) for k in ks) / (2 * len(ks)), 3)
+        return round(sum(sum(bad[k]) for k in ks) / (2 * len(ks)), 3)
     return {"": round(n / len(trials()), 3), "z": share(range(ROUND)), "x": share((ROUND // 4, 3 * ROUND // 4)), "y": share((0, ROUND // 2))}
 
 
@@ -279,10 +297,12 @@ class Choice:
         rows, n = np.stack([[a.w.stow["a"], a.w.stow["b"]]]), 0
         rows[0, i] = q
         c = Context(gaps=(gap, .092) if i == 0 else (.092, gap), held=tag, graze=a.thin)
-        for s in [(0., 0., 0.), *trials(g.tcp[4])]:
+        shifts = [(0., 0., 0.), *trials(g.tcp[4])]
+        slips = a.slips(g.tcp, shifts) if article is None else [False] * len(shifts)
+        for s, slip in zip(shifts, slips):
             a.move(s)
             at = a.home + np.r_[a.now, 0., 0., 0., 0.] if article is None else article
-            if not a.clear(replace(c, article=tuple(at)), rows, np.array([base])):
+            if slip or not a.clear(replace(c, article=tuple(at)), rows, np.array([base])):
                 n += 1
                 if s == (0., 0., 0.) or n > most or a.p.calls > LOOKS:
                     return None
