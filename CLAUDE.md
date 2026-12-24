@@ -354,6 +354,13 @@ in this phase unless you are package 1; if one would help, describe it under req
   Nothing in the repo can stop a script that ignores this, so the owner pauses the queue and closes every agent session before the cable goes in.
 - **Forecast.** Hash `20cde527` is the one of `pkg4-cast40`. Round 4 changes it and runs the lists again.
 
+**Added 24 December, 16:30 UTC, after the film fixes were merged (`a3d159e`).** Merge `integration`.
+- **Films.** `python -m film check` says which finished clips are still true. Run it after the first real trial. Before the first real film, `film beside` must refuse a film from
+  `work/films/real` whose log isn't exactly `real`: today it would label a real film as a test film. The next film round closes this, and hashes the events beside a fault log.
+- **Queue.** Agents add jobs faster than four workers finish them. Before a list, say what decision it serves. Use the fewest requests and conditions that can decide it, and cancel your
+  own lists that no longer matter. Order now: pressing and wrist lists 31, body comparison 32 and 33, single steps of package 3 34 to 36.
+- **Package 3.** The honest wrist camera and the second grip changed almost nothing (writer's numbers: `firstbuild`, known 50 to 51 of 58, camera 43 to 43 of 60). Their 300-job lists are not submitted.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
