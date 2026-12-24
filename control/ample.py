@@ -2,7 +2,7 @@
 
 Every distance in the planner counts the same in every direction and at every place. A first build is off by 10 mm in one direction that nobody knows, the
 same for the whole scene and for the whole run, and only some of the distances of a plan lie in the way of that. So here a finished program is played, on
-paper, in the believed room shifted by TRIALS: how many of these shifts end in a contact is its risk. The usual plan stays when its risk is 0. Otherwise
+paper, in the believed room shifted by ``trials``: how many of these shifts end in a contact is its risk. The usual plan stays when its risk is small. Otherwise
 other grasps, stops and end places are asked for in the order of what the hand's pose at the grip and at the goal alone would risk, each goes through the
 skill's own check of a whole action, and the program with the smallest risk is taken; the usual one when nothing beats it.
 
@@ -22,15 +22,15 @@ from fable.world import World, settings
 
 from .core import CHECK, search_s
 
-FAR, HALF, HIGH = .012, .007, .006      # m sideways: 10 and 2 for the arm; about half of it; and in height, where nobody feels for the table
+FAR, HALF, HIGH = .014, .007, .006      # m sideways: 10 and 4 for the arm; half of it; and in height, where nobody feels for the table
 ROUND = 8                               # directions
 OPEN = .104                             # m, the widest jaws
 CLOSING = .030                          # m/s, both fingers together, for jaws that close further
 STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
-FULL, LOOKS = 24000, 200000             # collision checks that the search may take, and looks of the shifted room: 6 s and 10 s
+FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
 LOOK = .00005                           # s of robot time per look: many of them are answered at once, 0.022 ms each on this laptop
-DEEP = 200                              # whole actions at most
+LEAST, GAIN = 2, 4                      # of 24 offsets: with fewer the usual plan stays, and another one must stand so many more
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
 SAME = ("cup", "shelf", "sink", "rack") # round and without a handle: any heading at the goal is the same
@@ -122,7 +122,7 @@ class Shifted:
         return None
 
     def risk(self, prog, most=np.inf, felt=None):
-        """-> (number of TRIALS that end in a contact, {segment: how many}). Stops counting above ``most``."""
+        """-> (number of trials that end in a contact, {segment: how many}). Stops counting above ``most``."""
         n, where, ways = 0, {}, self.ways(prog)
         for s in trials():
             name = self.hits(prog, ways, s, felt)
@@ -197,9 +197,10 @@ class Choice:
             out += [replace(g, label="w" + g.label, family="w" + g.family, open=OPEN)] * (g.width + .026 < OPEN - .002) + [g]
         return out
 
-    def poses(self, turn=0.):
-        """[(risk of the hand at the grip and at the goal, number, arm, branch, stop, grasp, goal, turn)], the least risk first. The heading at the goal is that of
-        the grip and ``turn``, or any of HEADINGS for a round article."""
+    def poses(self, turn=0., most=24):
+        """[(risk of the hand at the grip or at the goal, whichever is larger, their sum, another turn than asked for, number, arm, branch, stop, grasp, goal, turn)],
+        the least risk first. The heading at the goal is that of the grip and ``turn``, or any of HEADINGS for a round article.
+        Without the poses that alone risk more than ``most``."""
         s, d, out = self.s, self.room, []
         origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
         goal0, theta = skills.goal_pose(d)
@@ -216,7 +217,7 @@ class Choice:
                 for branch in (1, -1):
                     arm, where = s.w.arms[tag], (base, 0., 0.)
                     q, margin = kin.inverse(arm, tcp, where, branch)
-                    at = {n: self.quick(tag, grasps[n], q[n], base, None) for n in np.flatnonzero(margin >= 0.)}
+                    at = {n: self.quick(tag, grasps[n], q[n], base, None, most) for n in np.flatnonzero(margin >= 0.)}
                     at = {n: v for n, v in at.items() if v is not None}
                     done = {}
                     for n, v in at.items():
@@ -227,15 +228,15 @@ class Choice:
                                 key = (g.family, m, round(float(put[3]), 3)) if same else (n, m)
                                 if key not in done:
                                     p, k = kin.inverse(arm, put, where, branch)
-                                    done[key] = self.quick(tag, g, p, base, skills.article_pose_at(self.a.w, goal, theta + t)) if k >= 0. else None
+                                    done[key] = self.quick(tag, g, p, base, skills.article_pose_at(self.a.w, goal, theta + t), most) if k >= 0. else None
                                 if done[key] is not None:
-                                    out.append((v + done[key], abs(t - turn) > 1e-6, len(out), tag, branch, stop, g, goal, t))
+                                    out.append((max(v, done[key]), v + done[key], abs(t - turn) > 1e-6, len(out), tag, branch, stop, g, goal, t))
         self.log["poses"] += len(out)
-        return sorted(out, key=lambda x: x[:3])
+        return sorted(out, key=lambda x: x[:4])
 
-    def quick(self, tag, g, q, base, article):
-        """In how many shifts does the still hand touch something, beside the article where it stands (None) or where it goes? None: it doesn't even fit
-        where it is believed."""
+    def quick(self, tag, g, q, base, article, most):
+        """In how many shifts does the still hand touch something, beside the article where it stands (None) or where it goes? None: in more than ``most``, or
+        it doesn't even fit where it is believed."""
         a, i, gap = self.a, "ab".index(tag), g.open or min(.104, g.width + .026)
         rows, n = np.stack([[a.w.stow["a"], a.w.stow["b"]]]), 0
         rows[0, i] = q
@@ -244,12 +245,12 @@ class Choice:
             a.move(s)
             at = a.home + np.r_[a.now, 0., 0., 0., 0.] if article is None else article
             if not a.clear(replace(c, article=tuple(at)), rows, np.array([base])):
-                if s == (0., 0., 0.):
-                    return None
                 n += 1
+                if s == (0., 0., 0.) or n > most or a.p.calls > LOOKS:
+                    return None
         return n
 
-    def best(self, prog, least=0, feels=True):
+    def best(self, prog, least=LEAST, feels=True):
         """-> (program, note). ``prog``: the usual one."""
         s, a, note, d = self.s, self.a, self.log, self.room
         rule = (lambda p: felt(p, d)) if feels else (lambda p: None)
@@ -258,10 +259,10 @@ class Choice:
         if n > least:
             origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
             tries = {}
-            for x in self.poses(np.radians(prog.notes.get("turn_deg", 0.))):
-                if s.p.calls > FULL or a.p.calls > LOOKS or note["whole"] >= DEEP or x[0] > 2 * n:
+            for x in self.poses(np.radians(prog.notes.get("turn_deg", 0.)), n - GAIN):
+                if x[0] > n - GAIN or s.p.calls > FULL or a.p.calls > 1.5 * LOOKS:
                     break
-                _, _, _, tag, branch, stop, g, goal, turn = x
+                _, _, _, _, tag, branch, stop, g, goal, turn = x
                 key = tag, branch, stop, g.family.lstrip("w"), round(float(g.tcp[3]), 2)
                 tries[key] = tries.get(key, 0) + 1
                 if tries[key] > ALIKE:
@@ -276,8 +277,8 @@ class Choice:
                 other = s.program((c, dict(parts, turn=turn)))
                 if not other.check["feasible"]:
                     continue
-                m, there = a.risk(other, n - 1, rule(other))
-                if m < n:
+                m, there = a.risk(other, n - GAIN, rule(other))
+                if m <= n - GAIN:
                     prog, n = other, m
                     note.update(risk=m, there=there, tried=note["whole"])
                     if m <= least:
@@ -286,7 +287,7 @@ class Choice:
         return prog, note
 
 
-def plan(case, room, prog, prepare=None, choose=True, least=0, feels=True, **options):
+def plan(case, room, prog, prepare=None, choose=True, least=LEAST, feels=True, **options):
     """-> (program, note). ``choose``: look for one that risks less, else only say what the given one risks. ``prepare``: as in control.roomy.plan.
     The risk stands in the notes of the program for control/edge.py."""
     if room["item"] not in skills.SINGLE:
