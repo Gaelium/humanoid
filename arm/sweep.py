@@ -20,7 +20,7 @@ WIDE = dict(pos_mm=[0., 15.], low_mm=[-6., 6.], zero_mrad=[0., 20.], play_mrad=[
             friction_scale=[.3, 3.], mu_scale=[.4, 1.2], jaw_zero_mrad=[-40., 40.], roll_mrad=[-70., 70.])
 LINES = dict(pos_mm=(3, 6, 10, 15), low_mm=(-6, -3, -1.5, 1.5, 3, 6), zero_mrad=(3, 6, 12, 20), play_mrad=(5, 10, 20, 30), delay_ms=(30, 60, 120, 200),
              load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40), roll_mrad=(-70, -35, 35, 70))
-ARMS, TRIES, PER_JOB = 200, 10, 40
+ARMS, TRIES, PER_JOB = 200, 10, 100
 NAMED = "none", "tuned", "mid", "firstbuild"        # of score/conditions.py
 WOODEN = (.200, .012, .010)     # m, assumed: a wooden spoon to use instead if the owner agrees; length, handle width and thickness
 PLAYED = (("block", "block", None, {}), ("spoon", "spoon", None, {"feel": True}), ("spoon_without_feeling", "spoon", None, {}), ("wooden_spoon", "spoon", WOODEN, {"feel": True}),
@@ -60,8 +60,7 @@ def jobs(only=None):
         more = {} if only else dict(options=predict.OPTIONS.get(o, {}))
         for a in range(0, ARMS, PER_JOB):
             yield dict(object=o, arms=list(range(a + 1, a + PER_JOB + 1)), **more)
-        for some in (tuple(LINES)[:4], tuple(LINES)[4:]):
-            yield dict(object=o, lines=some, **more)
+        yield dict(object=o, lines=tuple(LINES), **more)
 
 
 def thirds(rows, key):

@@ -110,6 +110,7 @@ class ArmRobot(api.Robot):
         self.strikes = {}
         self.missing = 0
         self.trim = np.zeros(6)
+        self.off = []                               # lately, by how much the readings missed the command
         self.jaw_seen, self.pushing, self.grip_at = [], 0., None        # grip_at: since when the jaw has pushed against something
         self.span = np.array([[getattr(j, k) for j in self.spec.arms[TAG]] for k in ("lower", "upper")])
         self.seen = None                            # per joint: reading when it last changed, goal then, time since when the goal is away from it
@@ -264,9 +265,15 @@ class ArmRobot(api.Robot):
         most, was = self.limits.max_speed * min(dt, .1), self.goal.copy()
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
-            # A position servo sags under load. While the command rests, trim the goals until the reading is there. It has done so when the shaking begins. A joint that
-            # pushes harder than the arm's own weight ever asks stands against something, and is not to push more.
-            self.trim = np.clip(self.trim + 4. * min(dt, .1) * np.where((self.gate > 0.) | (np.abs(self.reading.load[TAG]) > self.push), 0., self.asked - self.reading.q[TAG]), -self.limits.trim, self.limits.trim)
+            # A position servo sags under load. While the command rests, trim the goals until the reading is there: of a joint that trembles, the mean over one whole
+            # swing, and more slowly. A joint that pushes harder than the arm's own weight ever asks stands against something, and is not to push more.
+            off, swing = self.asked - self.reading.q[TAG], 4. * self.limits.shake[0] / self.limits.shake[2]
+            self.off = [x for x in self.off if now - x[0] < swing] + [(now, off)]
+            mean = 1.5 * np.mean([x for _, x in self.off], axis=0) if now - self.off[0][0] > .8 * swing else np.zeros(6)
+            mean[np.abs(mean) < 1.5 * .0015] = 0.               # near enough: a joint with friction would hunt for ever
+            self.trim = np.clip(self.trim + min(dt, .1) * np.where(np.abs(self.reading.load[TAG]) > self.push, 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim, self.limits.trim)
+        else:
+            self.off = []
         self.asked = np.array(command.q[TAG], dtype=float)
         self.goal[6] = self._jaw(grip, min(dt, .1))
         self._shake(now, min(dt, .1), command.phase)
@@ -397,13 +404,14 @@ class ArmRobot(api.Robot):
         self.was = now
         if self.still >= self.limits.same:
             self.fail("overload", f"no load reading has changed in {self.still} readings while the arm moved: they are stuck")
-        self.calm = [*self.calm[-27:], (self.stiff * (self.put - q), load, self.goal[:6].copy(), self.way * self.gate)]
+        self.calm = [*self.calm[-27:], (self.stiff * (self.put - q), load, self.goal[:6].copy(), self.way * self.gate, self.trim.copy())]
         if len(self.calm) < 28:
             return
         claim, says = np.tensordot(np.hanning(22)[1:-1] / 10.5, [c[:2] for c in self.calm[-20:]], 1)
         less = np.abs(claim) - np.sign(claim) * says
         # A joint that has just begun to swing, or turned its swing round, says nothing yet: a late servo is still busy with the goals before.
-        calm = (np.ptp([c[2] for c in self.calm], axis=0) < .002) & (np.ptp([c[3] for c in self.calm[-24:]], axis=0) == 0.)
+        # So does one whose goal is still being trimmed.
+        calm = (np.ptp([c[2] for c in self.calm], axis=0) < .002) & (np.ptp([c[3] for c in self.calm[-24:]], axis=0) == 0.) & (np.ptp([c[4] for c in self.calm[-24:]], axis=0) < .002)
         over = np.where(calm, less / np.maximum(self.halved, self.limits.halved[2] * np.abs(claim)), 0.)
         k = int(np.argmax(over))
         self._strike("resting", over[k] > 1., "overload", f"servo {self.ids[k]} rests as far behind its goal as at load {claim[k]:+.2f} but reports {says[k]:+.2f}: its load reading is not to be trusted")

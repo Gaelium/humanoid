@@ -159,10 +159,10 @@ def job(p):
 def jobs(kind):
     """good: 120 ordinary arms with three tries each and 36 of every worse kind; quiet: every fault at every moment on 15 arms. New arms, none was used to set a number."""
     if kind == "good":
-        yield from (dict(arms=list(range(a, a + 20)), tries=3, objects=list(trial.OBJECTS)) for a in range(52001, 52121, 20))
-        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((53001, 53101, 53201), HARD))
+        yield from (dict(arms=list(range(a, a + 30)), tries=3, objects=list(trial.OBJECTS)) for a in range(72001, 72121, 30))
+        yield from (dict(arms=list(range(a, a + 12)), tries=3, objects=list(trial.OBJECTS), hard=k) for a, k in zip((73001, 73101, 73201), HARD))
     else:
-        yield from (dict(arms=list(range(a, a + 3)), faults="all") for a in range(54001, 54016, 3))
+        yield from (dict(arms=list(range(a, a + 5)), faults="all") for a in range(74001, 74016, 5))
 
 
 def summary(batch, got):

@@ -13,7 +13,7 @@ from simq import store
 from . import faults, predict, sweep, trial, watch
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=6, day=10, watch=14, horns=9, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, watch=10, horns=3, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
 # Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it. The batches were

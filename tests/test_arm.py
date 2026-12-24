@@ -212,6 +212,17 @@ class Loop(unittest.TestCase):
             a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
         self.assertEqual(np.abs(a.shook).max(), 0.)         # not while it listens to its loads
 
+    def test_sag_is_corrected_while_the_arm_trembles(self):
+        """The trembling begins before the goals have been trimmed. When the trim then stood still, the hand came down 3 mm lower than planned and pressed the spoon on the table with 15 to 19 N."""
+        a, bus, q0 = ready()
+        seen = []
+        for i in range(140):
+            a.step(command(a, q0))
+            seen.append(a.reading.q["a"] - q0)
+        self.assertTrue((a.gate == 1.).all())
+        mean = np.abs(np.mean(seen[-28:], axis=0))
+        self.assertLess(mean.max(), .0035, mean)            # rad; one tick is 0.0015
+
     def test_load_readings_that_die_stick_or_halve(self):
         for name, spoil, most in (("dead", lambda b: setattr(b, "unloaded", True), 1.2), ("stuck", lambda b: setattr(b, "same", True), 2.), ("halved", lambda b: setattr(b, "scaled", .5), 1.6)):
             with self.subTest(name):
