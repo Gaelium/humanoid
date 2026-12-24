@@ -814,6 +814,9 @@ class Seen(unittest.TestCase):
             for asked, flat in ((True, True), ("strip", False)):
                 new = controllers.camera(brief, *frame, cabinet=True, rears=True, tops=asked).believed
                 self.assertEqual((new["tops"], new["left"], new["think"]), (flat, {}, see.THINK))
+                seen = controllers.camera(brief, *frame, cabinet=True, rears=True, tops=asked).info["seen"]
+                self.assertEqual(seen.get("assumes"), [controllers.ASSUMES["tops"]] if flat else None)      # the record says what was taken for true
+            self.assertNotIn("assumes", controllers.camera(brief, *frame, cabinet=True, rears=True, board=True).info["seen"])
             with self.assertRaises(ValueError):
                 controllers.camera(brief, *frame, tops="low")
 

@@ -21,7 +21,7 @@ def run(events=(), task="mug", drop=None, felt=None, tap=None, accident=True, of
     hit = dict(events).get("collision") if accident is True else accident or None
     touches = [dict(start=t, peak_N=n) for t, n in ((4.8, felt), (13., tap)) if n is not None]
     seen = dict(windows=WINDOWS, drop=drop, accident_s=hit, feel_N=felt, feel_s=None if felt is None else 4.8, touches=touches, phases=phases,
-                tip_N=max((z["peak_N"] for z in touches), default=None), at_release=dict(off_mm=off, tilt_deg=0.))
+                tip_N=max((z["peak_N"] for z in touches), default=None), at_release=dict(t=WINDOWS["release"], off_mm=off, tilt_deg=0.))
     m = dict(dict(screen_mm=8., free=True, first_loss=None, observed=seen), **metrics)
     r = dict(format="run/1", source="sim", request=dict(set="x", index=0, task=task, cell="same", familiar=True, start="held", offset="scene"),
              controller="known", options={}, body="outboard155", hand="broad", stepper="c", executed=refusal is None, refusal=refusal,

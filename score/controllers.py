@@ -18,6 +18,8 @@ BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt"
 MOUNT = "right"
 WHERE = {}          # name of a controller -> "module:function" that plans in its place, called in the closed process (score/closed.py) with the
                     # same arguments. It returns a Plan or (program, refusal, believed room, info). For another entry, put back afterwards
+ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, "
+                    "but a real return that steps up there would be hit")      # by switch, what it takes for true without having seen it. Every number won with it says so
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -44,6 +46,12 @@ def brief(request, machine, seed=0):
 def anonymous(room):
     """The room without its two labels, which spell out the request seed and the cell."""
     return dict(room, room_id="given", item_id="given")
+
+
+def assumes(options):
+    """What the switches of a run take for true, as sentences. ``options`` as in its record. The study tops="strip" assumes nothing of the kind."""
+    on = options.get("planner") or {}
+    return [ASSUMES["tops"]] if on.get("tops") and on["tops"] != "strip" else []
 
 
 def _plan(case, room, options, think_s=0.):
@@ -88,8 +96,9 @@ def known(case, room, **options):
 
 def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, tops=False, board=False, second=False, **options):
     """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
-    ``tops``: the height of a side return from the rays that pass above it; "strip" (a study) takes every strip along it by itself. ``board``: a shelf board has to stand out. ``second``: and in ``other``, the calibration
-    and image of the second camera."""
+    ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
+    not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes). "strip" (a study) takes every strip along the return by itself and assumes nothing.
+    ``board``: a shelf board has to stand out. ``second``: and in ``other``, the calibration and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
     if mug not in ("direct", "fitted", "either"):
@@ -118,7 +127,8 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     from control import see
     room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
     plan = _plan(case, room, options, note["think_s"])
-    plan.info["seen"] = note
+    taken = assumes(dict(planner=dict(tops=tops)))
+    plan.info["seen"] = dict(note, **({"assumes": taken} if taken else {}))
     return plan
 
 

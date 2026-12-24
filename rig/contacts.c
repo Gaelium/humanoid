@@ -27,9 +27,11 @@ enum {THINGS = 32};                                     /* supports of the artic
 typedef struct {
     const unsigned char *kind;                          /* per geom: 1 of the article, 2 of the robot, 0 of anything else */
     double weight, limit;                               /* N */
+    double deep;                                        /* m of overlap with what is no hand from which on a step is left out, if it is the first */
     double peak, hand, push;                            /* N: the hardest press, all that the hands did to the article in that step, and the most that was their doing */
     long long at, over, held;                           /* that step; steps with a press above the limit; steps with a hand on the article while it touches something */
-    int thing, blank;                                   /* what it was pressed on most in that step */
+    long long faulty;                                   /* steps that were left out */
+    int thing, sunk;                                    /* what it was pressed on most in that step; whether the last step overlapped like that */
 } Hold;
 
 typedef struct Eye {
@@ -49,22 +51,30 @@ typedef struct Eye {
 static Eye *eyes;                                       /* one for each robot that is watched */
 
 /* The press of one step, see score/press.py: the normal forces of everything that touches the article and is no robot, without the part of its weight that
-   they carry, while a hand is on it. */
+   they carry, while a hand is on it. The step in which one of these overlaps by more than ``deep``, and none did in the step before, is a fault of the contact model and
+   tells nothing: a real overlap grows, and when it stays it counts from its second step on. */
 static void press(const Eye *e, Hold *h, long long s) {
     const mjData *d = e->d;
-    int hands = 0, others = 0, n = 0, thing[THINGS];
+    int hands = 0, others = 0, sunk = 0, was = h->sunk, n = 0, thing[THINGS];
     double sum = 0., up = 0., push[3] = {0., 0., 0.}, on[THINGS];
     for (int c = 0; c < d->ncon; c++) {
         int a = d->contact[c].geom[0], b = d->contact[c].geom[1];
         if (a < 0 || b < 0 || (h->kind[a] == 1) == (h->kind[b] == 1))
             continue;
-        if (h->kind[a] + h->kind[b] == 3)
+        if (h->kind[a] + h->kind[b] == 3) {
             hands++;
-        else
+        } else {
             others++;
+            sunk |= d->contact[c].dist < -h->deep;
+        }
     }
+    h->sunk = sunk;
     if (!hands || !others)
         return;
+    if (sunk && !was) {
+        h->faulty++;
+        return;
+    }
     for (int c = 0; c < d->ncon; c++) {
         const mjContact *x = d->contact + c;
         int a = x->geom[0], b = x->geom[1], k = 0;

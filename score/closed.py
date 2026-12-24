@@ -229,7 +229,9 @@ class Player:
         self.box, self.name, self.given, self.options = box, name, given, options
         self.readings, self.commands, self.log, self.how, self.why = [], [], None, None, ""
         self.longest = 0., None                     # s of computing for one command, and which: a real robot would stand still for it
+        self.spent, start = 0., time.perf_counter()     # s for all commands together
         kind, data = box.ask("R", pickle.dumps(dict(box.machine, given=given, options=options), 5), "MXS")
+        self.making = time.perf_counter() - start       # s until it was ready: its constructor can compute too
         if kind != "M":
             box.end(kind)
             raise Broken(data.decode(errors="replace"))
@@ -240,6 +242,7 @@ class Player:
         start = time.perf_counter()
         kind, data = self.box.ask("r", self.readings[-1], "CNXS")
         self.longest = max(self.longest, (time.perf_counter() - start, len(self.commands)), key=lambda x: x[0])
+        self.spent += time.perf_counter() - start
         if kind == "C":
             self.commands.append(data)
             return command(data)

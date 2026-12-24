@@ -459,7 +459,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
-    old = words.OLD * bool(refs[0].get("old"))
+    old = words.OLD.get(refs[0].get("rule"), "")
     top, foot, name = 128, 134 + 34 * bool(old), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -586,18 +586,18 @@ def main(a):
         pick.fixed()
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
-        old = pick.old(*z["results"])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), old=old) for row in z["runs"] for r in row]
+        rule = pick.rule(*z["results"])
+        refs = [dict(r, label=who[r["who"]].get("label", ""), rule=rule) for row in z["runs"] for r in row]
     else:
         refs = [dict(r, options=shoot.find(r)[1]["options"], count=[0, 0], label="") for r in map(shoot.parse, a.run)]
-        old = pick.old(*{r["batch"] for r in refs})
+        rule = pick.rule(*{r["batch"] for r in refs})
         kind = want or ("single" if len(refs) == 1 else "pair" if len(refs) == 2 else "grid")
         name, speed, by = a.name or "by-hand-" + a.run[0].replace("/", "-"), a.speed, "by hand"
         labels = {who["batch"]: who["label"] for who in pick.shots()["who"].values() if who.get("batch")}
         for r in refs:
-            r["old"] = old
+            r["rule"] = rule
             try:
-                r["count"] = pick.count(pick.by_one_rule({"": pick.runs(r, r["condition"])}, old)[""], 10**6)
+                r["count"] = pick.count(pick.by_one_rule({"": pick.runs(r, r["condition"])}, rule)[""], 10**6)
             except pick.Waits:
                 pass
             r["label"] = ", ".join(filter(None, ("picked by hand", labels.get(r["batch"]))))

@@ -1,5 +1,5 @@
-"""How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column, no part of any verdict: the
-headline, delivered and strict never look at it. score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
+"""How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column. The headline asks only for that of
+brush and scrubber, which may not go above verdict.TOOL_N in any phase (verdict.bore), and the other verdicts for none. score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
 
     press = (normal forces of everything that touches the article and is not the robot) - (what they carry of its weight), in every
             step in which a hand presses on the article as well
@@ -10,6 +10,10 @@ of a sink a floor and a wall: their forces are added up as numbers, so two walls
 what the contacts carry upwards is taken off, so a wall that is pushed sideways counts in full. Both hands count together, and so does a finger that
 comes down on an article it doesn't hold. The squeeze of a hand is no press, for it is no contact with a support. Drawer and cupboard are fixed to their
 frame and have no press at all.
+A step in which the article and its support overlap by more than verdict.DEEP_MM, while they did not in the step before, is left out, and ``deep_ms`` adds up how long that was. Two boxes that lie flat on
+each other are now and then found tens of mm deep in each other for one step of 0.25 ms (fable/skills_bimanual.py), and the solver then answers with thousands of N: camera palmbrush 104 had 4 such points
+62.7 mm deep and 7,011 N between a step with 8 N and one with 6 N. A real overlap grows, so it is seen on its way there, and one that lasts counts from its second step on. Hits and touches (score/grazes.py, score/observe.py) do not leave such steps out: in none of the 2,398
+runs of base03 and p3d-steps in which a robot moved did this fault meet a part of the robot.
 As with touches and hits a peak counts however short it is, so an article that rocks or lands while a finger is still on it can go over the limit without
 being pushed that hard. ``push_N`` tells the two apart: the most that was surely the doing of the hands, that is of the press of each step no more than the
 force with which they act on the article then. The table says in how many runs only the bump went over. An article that no hand touches any more, one that is
@@ -30,7 +34,7 @@ A record that lacks metrics.press was made before 24 December 2026 or missed a s
 
     python -m score.press BATCH [BATCH ...]     the hardest presses of a batch, one line per run. For a batch from before, what the old audit of bowl,
                                                 plate and spoon saw at every 5 ms, without phase
-    score/jobs/press-base.jsonl, press-steps.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
+    score/jobs/base04.jsonl, steps04.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
                                                 score.table compare BASE STEPS --by gentle shows both sides by the press.
 """
 import argparse
@@ -43,7 +47,7 @@ import numpy as np
 from . import verdict
 
 LIFTED = .010           # m that the article must have risen above its first place to count as picked up
-WORK, WIPED = ("Press", "Wipe"), ("scrubber", "palmbrush")      # phases, and the only tasks in which they are work
+WORK, WIPED = ("Press", "Wipe"), verdict.WIPED      # phases, and the only tasks in which they are work
 DOWN = ("Place", "Land", "Release", "Clear", "Withdraw", "Settle")
 WAY = ("Lift", "Transfer", "Show", "Present", "Ready", "Receive", "Share", "Yield", "Separate")
 PARTS = ("grasp", "way", "place")
@@ -52,7 +56,7 @@ PARTS = ("grasp", "way", "place")
 # by about 100 degrees between the hands in every run, also without errors.
 TURN = dict(cup=360., mug=360., bowl=360., plate=360., spoon=360., bin=180., block=180., scrubber=180.)
 OFF_DEG, SLID_MM, MOVED_MM = 10., 8., 8.        # the gates of robot/home.py: heading of a dish, drift in the hand, moved before the grip
-NOTHING = dict(peak_N=0., push_N=0., over_ms=0., parts={})     # a run without a single step
+NOTHING = dict(deep_ms=0., peak_N=0., push_N=0., over_ms=0., parts={})     # a run without a single step
 
 
 def heading(task, degrees):
@@ -62,8 +66,8 @@ def heading(task, degrees):
 
 
 class Hold(ct.Structure):
-    _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "peak", "hand", "push")] + [(n, ct.c_longlong) for n in ("at", "over", "held")] \
-        + [(n, ct.c_int) for n in ("thing", "blank")]
+    _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "deep", "peak", "hand", "push")] + [(n, ct.c_longlong) for n in ("at", "over", "held", "faulty")] \
+        + [(n, ct.c_int) for n in ("thing", "sunk")]
 
 
 class Press:
@@ -78,7 +82,7 @@ class Press:
         self.kind[list(robot.mon.robot)] = 2
         self.kind[list(task.object)] = 1
         self.wrench, self.on = np.zeros(6), not task.furniture
-        self.hold = Hold(kind=self.kind.ctypes.data, weight=-m.opt.gravity[2] * m.body_subtreemass[task.item.id], limit=verdict.PRESS_N, peak=-1.)
+        self.hold = Hold(kind=self.kind.ctypes.data, weight=-m.opt.gravity[2] * m.body_subtreemass[task.item.id], limit=verdict.PRESS_N, deep=1e-3 * verdict.DEEP_MM, peak=-1.)
         if self.on and eye is not None:
             eye.hold = ct.addressof(self.hold)      # Grazes keeps this object, and lets the eye go before it
 
@@ -114,7 +118,11 @@ class Press:
         pairs = v.contact.geom
         kinds = kind[pairs]
         mine = np.flatnonzero((kinds[:, 0] == 1) != (kinds[:, 1] == 1)) if len(pairs) else ()
+        was, h.sunk = h.sunk, any(v.contact.dist[j] < -h.deep for j in mine if kinds[j].sum() != 3)
         if not len(mine) or len({int(kinds[j].sum()) == 3 for j in mine}) < 2:
+            return
+        if h.sunk and not was:
+            h.faulty += 1
             return
         total, up, push, on = 0., 0., [0., 0., 0.], {}
         for j in mine:
@@ -155,7 +163,7 @@ class Press:
             return dict(peak_N=round(max(0., z["peak_N"]), 2), over_ms=round(1e3 * dt * z["over"], 2), touching_ms=round(1e3 * dt * z["steps"], 2), push_N=round(z["push_N"], 2),
                         **(dict(t=round(z["at"] * dt, 5), phase=z["phase"], thing=name(z["thing"]), hands_N=round(z["hands_N"], 2)) if "at" in z else {}))
         parts = {k: told(z) for k, z in self.parts.items()}
-        return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), **whole(parts), parts=parts), closing_mm=self.closing)
+        return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), deep_ms=round(1e3 * dt * self.hold.faulty, 2), **whole(parts), parts=parts), closing_mm=self.closing)
 
 
 def whole(parts):

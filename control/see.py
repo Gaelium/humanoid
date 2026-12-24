@@ -7,6 +7,7 @@ estimate. Output: the same estimate with keys that robot/home_room.py draws and 
 cabinet   ``overhang`` and ``under``. The nearest flat upright face above the worktop with free space below it. When none shows, the lowest one that
           the frame does not rule out: 0.35 m deep, and as low as nothing was seen to pass below it. That guess can hang low in a room without one.
 tops      the height of a side return: lower only where rays really pass above it, and as high as one whose top is out of sight where nothing shows its top.
+          ASSUMED: its top is level over the first 40 to 440 mm beside the robot, which the picture does not show. A real return that steps up there would be hit.
 board     the opening of a shelf whose board hangs above the picture.
 rears     a full-height partition beside the last 0.40 m before the back wall, on every side where a side return was found, or where
           a plane shows. That a return goes on as a partition holds for the generator of these rooms, not for every kitchen.

@@ -18,6 +18,8 @@ from . import shoot
 TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
 OFF_MM, TOUCH_N, HIT_N = 25., 10., 10.
+PUSHES = dict(pushed_mm=10., turned_deg=10., dragged_mm=25., slid_mm=50., scrapes=3)          # what score/way.py may find at most in a run that is delivered with touch
+TOOL_N, SLIDING = 30., ("drawer", "cupboard", "scrubber", "palmbrush")                       # on brush and sponge, their weight included; the tasks whose object slides by itself
 FIRM_MS, JUST = 108. - 1e-3, .15        # robot/home.py asks for this much hold before the lift; score/verdict.py calls a hold lost sooner none
 HELD, CLEAR_S, OVERLAP_MS = .9 - 1e-9, .05 - 1e-6, 135. - 1e-3      # and for this share of the carry with a full hold, this long in the air, this long in both hands
 APART = 1.              # s without touching after which the same limb on the same thing is another event
@@ -117,6 +119,15 @@ class Run:
         self.wrong = [e for e in r["events"] if e in ("place", "stable", "reorient", "open", "work") or e == "release" and not self.m.get("free")]
         self.taps = [z for z in self.touches if z["peak_N"] > TOUCH_N]
         self.hits = sorted((h for h in self.m.get("hits") or [] if h["peak_N"] > HIT_N), key=lambda h: h["start"])
+        # what the headline asks since 24 December, of runs that know all of it
+        way, press = self.m.get("way") or {}, self.m.get("press") or {}
+        known = r["executed"] and "scrapes" in way and ("push_N" in press or "furniture" in press)
+        self.way = way if known else {}
+        self.pushes = {k for k, most in PUSHES.items() if self.way.get(k, 0) > most}
+        self.opened = (self.o.get("at_release") or {}).get("off_mm") or 0. if known else 0.
+        self.presses = [(x["peak_N"] + press["weight_N"], x["t"]) for x in (press.get("parts") or {}).values() if "t" in x] if known and self.task in ("scrubber", "palmbrush") else []
+        self.bears = [x for x in self.presses if x[0] > TOOL_N]
+        self.moved = bool(self.pushes or self.opened > OFF_MM or self.bears)
         self.parts = {k for k, v in (self.m.get("controller") or {}).items() if v.get("on")}       # switches that did something in this run
 
     def take(self, batch, commit):
@@ -193,7 +204,7 @@ class Run:
         return gone == ({"a", "b"} if who == "hands" else {SIDES[who.split()[0]]})
 
     def knocks(self):
-        t = [self.accident, (self.o.get("drop") or {}).get("t"), self.r["event_s"].get("tip"), *(z["start"] for z in self.taps), *(h["start"] for h in self.hits)]
+        t = [self.accident, (self.o.get("drop") or {}).get("t"), self.r["event_s"].get("tip"), *(z["start"] for z in self.taps), *(h["start"] for h in self.hits), *(t for _, t in self.bears)]
         return min((x for x in t if x is not None), default=np.inf)
 
 
@@ -304,6 +315,45 @@ def scrubbed(z, t, thing, force):
     return thing == OBJECT[z.task] and "work" in z.r["events"] and z.m["peak_scrub_N"] > 30. and float(force) > 30. and number(force, z.m["peak_scrub_N"])
 
 
+def pushed_at(z, t):
+    """Is this the time of the push: when it had gone too far, or when the object was set down or first held?"""
+    push = z.way.get("push")
+    return t is None or near(t, push["t"] if push else z.way["from_s"])
+
+
+@rule(r"The (.+) was pushed ([\d.]+) mm (after it was set down|without a grip on it), (10|50) mm is allowed")
+def pushes(z, t, thing, mm, how, most):
+    key = "pushed_mm" if most == "10" else "slid_mm"
+    return key in z.pushes and thing == OBJECT[z.task] and number(mm, z.way[key]) and float(mm) > float(most) and (how == "without a grip on it") == (z.task in SLIDING) and (most == "10" or z.task in SLIDING) \
+        and (pushed_at(z, t) if most == "10" else t is None or near(t, z.way["from_s"]))
+
+
+@rule(r"The (.+) was dragged ([\d.]+) mm instead of carried, (25|50) mm is allowed")
+def drags(z, t, thing, mm, most):
+    key = "dragged_mm" if most == "25" else "slid_mm"
+    return key in z.pushes and z.task not in SLIDING and thing == OBJECT[z.task] and number(mm, z.way[key]) and float(mm) > float(most) and (t is None or near(t, z.way["from_s"]))
+
+
+@rule(r"The (.+) scraped along something in (\d+) places on its way, 3 are allowed")
+def scrapes(z, t, thing, n):
+    return "scrapes" in z.pushes and z.task not in SLIDING and thing == OBJECT[z.task] and int(n) == z.way["scrapes"] and (t is None or near(t, z.way["from_s"]))
+
+
+@rule(r"The (.+) was turned by ([\d.]+) degrees after it was set down, 10 is allowed")
+def turns(z, t, thing, x):
+    return "turned_deg" in z.pushes and thing == OBJECT[z.task] and number(x, z.way["turned_deg"]) and float(x) > 10. and pushed_at(z, t)
+
+
+@rule(r"The hand let go of the (.+) ([\d.]+) mm from its goal, 25 mm is allowed")
+def lets_go(z, t, thing, mm):
+    return z.opened > OFF_MM and thing == OBJECT[z.task] and number(mm, z.opened) and float(mm) > OFF_MM and (t is None or near(t, z.o["at_release"]["t"]))
+
+
+@rule(r"The hand pressed the (sponge|brush) down with ([\d.]+) N, 30 N is allowed")
+def bears(z, t, thing, force):
+    return thing == OBJECT[z.task] and bool(z.bears) and number(force, max(z.bears)[0]) and float(force) > TOOL_N and (t is None or near(t, max(z.bears)[1]))
+
+
 @rule(r"The (left|right) hand feels for the (.+): ([\d.]+) N, 10 N is allowed")
 def feels(z, t, side, thing, force):
     fits = [y for y in z.touches if y["deliberate"] and y["hand"] == SIDES[side] and number(force, y["peak_N"]) and (t is None or near(t, y["start"]))]
@@ -333,12 +383,12 @@ def broke(z, t, what):
 
 @rule(r"No collision, no drop, and nothing was pressed too hard")
 def clean(z, t):
-    return z.r["delivered_with_touch"] and z.accident is None and not z.o.get("drop") and not z.taps and not z.hits and not z.wrong
+    return z.r["delivered_with_touch"] and z.accident is None and not z.o.get("drop") and not z.taps and not z.hits and not z.wrong and not z.moved
 
 
 @rule(r"The end state is right, but that alone counts as a failure")
 def right(z, t):
-    return not z.r["delivered_with_touch"] and not z.wrong and (z.knocks() < np.inf or bool({"schedule", "solver", "error"} & {*z.r["events"]}) or bool(early(z, None)))
+    return not z.r["delivered_with_touch"] and not z.wrong and (z.knocks() < np.inf or z.moved or bool({"schedule", "solver", "error"} & {*z.r["events"]}) or bool(early(z, None)))
 
 
 @rule(r"The robot did not move")
@@ -374,13 +424,19 @@ def causes(z, t, name, said):
     soon = first < w["grip"] or z.wrong and {"park", "disturb"} & {*r["events"]}
     holding = first < w["take"] or z.wrong and (m["acquired_ms"] < FIRM_MS or z.first and z.first[0] <= w["take"] + JUST)
     late = first >= w["release"]
+    apart = not soon and not holding and late and (z.pushes or z.opened > OFF_MM)          # nothing but the way that the object made
+    if said == (f"the hand did not hold the {OBJECT[z.task]} all the way" if z.task in SLIDING else f"the {OBJECT[z.task]} was not carried all the way to its goal"):
+        return bool(apart)
     weak = not soon and m["acquired_ms"] < FIRM_MS and bool(z.first)
     return {"it went wrong before the hand closed": bool(soon), "it did not get a firm grip": weak and z.grip() == "none", "it did not get a firm grip at first": weak and z.grip() == "at first",
-            "it went wrong while the hand closed": bool(not soon and holding), "it went wrong between the grip and the release": bool(not soon and not holding and (not late or z.wrong)),
-            "it went wrong while letting go or after it": not soon and not holding and late}.get(said, False)
+            "it went wrong while the hand closed": bool(not soon and holding), "it went wrong between the grip and the release": bool(not soon and not holding and (not late or z.wrong) and not apart),
+            "it went wrong while letting go or after it": not soon and not holding and late and not apart}.get(said, False)
 
 
-FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(z, None, "right") or any(limb(h["part"]) == limb(h["thing"]) and limb(h["part"])[1] == "fingers" for h in z.hits), "pressed too hard": lambda z: bool(z.taps), "dropped it": lambda z: bool(z.o.get("drop")),
+FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(z, None, "right") or any(limb(h["part"]) == limb(h["thing"]) and limb(h["part"])[1] == "fingers" for h in z.hits), "pressed too hard": lambda z: bool(z.taps or z.bears),
+       "pushed, not carried": lambda z: "pushed_mm" in z.pushes and z.task not in SLIDING, "pushed without a grip": lambda z: bool({"pushed_mm", "slid_mm"} & z.pushes) and z.task in SLIDING,
+       "dragged, not carried": lambda z: bool({"dragged_mm", "slid_mm", "scrapes"} & z.pushes) and z.task not in SLIDING, "turned on the table": lambda z: "turned_deg" in z.pushes,
+       "let go off its goal": lambda z: z.opened > OFF_MM, "dropped it": lambda z: bool(z.o.get("drop")),
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
@@ -452,14 +508,18 @@ def step(z, names, n, text):
     return text == (f"second attempt: {means(name[1:])}" if gripped else f"{means(name[1:])} (extra step)")
 
 
-def ruled(z, text, old):
-    """The old rule for hits is named when the record holds no list of them, or when the count goes by it (``old``), and never else. When that rule would have let
+NAMED = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count", 1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal"}
+
+
+def ruled(z, text, by):
+    """An old rule is named when the record holds no list of hits, or when the count goes by it (``by``: its number, 0 for hits, 1 for pushes), and never else. When that rule would have let
     this very run pass, that is said too."""
     r = z.r
-    alone = not r["delivered_with_touch"] and bool(z.hits) and not (z.wrong or z.taps or z.o.get("drop") or z.accident is not None or {"tip", "schedule", "solver", "error"} & {*r["events"]} or early(z, None))
-    if not (old or r["executed"] and z.m.get("hits") is None):
+    by = 0 if r["executed"] and z.m.get("hits") is None else by
+    alone = not r["delivered_with_touch"] and (bool(z.hits) and by == 0 or z.moved and not (z.hits and by)) and not (z.wrong or z.taps or z.o.get("drop") or z.accident is not None or {"tip", "schedule", "solver", "error"} & {*r["events"]} or early(z, None))
+    if by is None:
         return text == ""
-    return "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count" in text and ("this run is delivered" in text) == alone
+    return text.startswith(NAMED[by]) and ("this run is delivered" in text) == bool(alone)
 
 
 def judge(z, place, text, t=None):
@@ -491,7 +551,7 @@ def sentences(z, take, ref, words):
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
-    out.append(("rule", s["rule"], ruled(z, s["rule"], bool(ref.get("old")))))
+    out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:
@@ -506,7 +566,7 @@ def sentences(z, take, ref, words):
         out.append(("tile", s["short"], few(z, s["short"])))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
-        ended = any(judge(z, "", x) and re.search("goal|open by|wiped|was pressed on|stand still|let go|direction", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
+        ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
         named = any(x["bad"] and x["counts"] and x["text"] in s["reason"] for x in s["moments"])
         out.append(("says why it failed", s["reason"], ended if z.wrong else named))
     if z.hits and not r["delivered_with_touch"]:            # also when the hit is the accident itself: something else may be told first
@@ -789,14 +849,15 @@ def main(batch, contacts=None, words=None):
             odd += [z["ref"]] * bool(z["differs"])
     total = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs)
     good = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs if r["delivered_with_touch"])
-    old = any(r["executed"] and r["metrics"].get("hits") is None for r in runs)
+    from .pick import rule
+    by = rule(batch)
     n, wrong, open_, blind = Counter(), [], Counter(), 0
     for r in runs:
         if "broke" in r["metrics"]:                         # no take of such a run, so no clip
             continue
         z, group = Run(r, found.get(key(r))), (r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"])
         blind += not z.seen
-        for place, text, ok in sentences(z, z.take(batch, r["commit"]), dict(count=[good[group], total[group]], old=old), words):
+        for place, text, ok in sentences(z, z.take(batch, r["commit"]), dict(count=[good[group], total[group]], rule=by), words):
             n[place] += 1
             open_[place] += not z.seen and bool(re.search(" hit | closed on | hit unseen|^hit |^fingers closed ", text)) and ok is True
             if not ok:

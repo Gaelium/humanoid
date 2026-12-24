@@ -380,6 +380,22 @@ in this phase unless you are package 1; if one would help, describe it under req
   free space above it, never because nothing was seen there.
 - `base04` and `steps04` are submitted by the lead after the check of round 8, both from one commit.
 
+**Track orders, 24 December 2026, 23:45 UTC (lead).**
+
+- **The scorer's rounds 7 and 8 are merged** (separate check: ready to merge, 0 of 452 honest headline runs taken).
+  A push without a hold, dragging, a brush pressed above 30 N at any time and letting go more than 25 mm off the goal
+  fail **delivered with touch**. `delivered` and `strict` are as before. Records without the new measurements are judged by the
+  older rules, and a comparison uses the newest rules that both sides know. What still wins without a clean delivery is listed
+  in `score/verdict.py`. Read the line THESE RULES TOOK in `score.table` with every new list.
+- **New lists `base04` and `steps04`** (all five conditions, contact ticks kept) replace `press-base`, `press-steps` and
+  `base03-high`, which is cancelled. New claims are compared with `base04`.
+- **Lead decision on side returns:** `tops` may assume that the top of a return beside the robot is level over the 40 to 440 mm
+  that the picture doesn't show. That is an assumption about kitchens and it is named beside every number won with it.
+  A real return that steps up there would be hit. On the real robot it needs a look from farther back first.
+- **Package 3, order of work:** the cleanup, `tops`, `board` and `mug=either` are merged with integration, checked and merged
+  first, all off by default. The gentle set-down and the sideways correction follow when their two studies report. Cup 15
+  (the hand pushes it 23 mm before it closes) belongs to the sideways study.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

@@ -254,9 +254,9 @@ def one(p):
     for x in p["tries"]:
         for r in run.one(dict(x, contacts="all"))["runs"]:
             if "grazes" in r["metrics"]:
-                m = r["metrics"]
+                m, old = r["metrics"], verdict.by_the_old_rule(r)       # what an old batch can be held against
                 out.append(dict(controller=r["controller"], who=table.who(r), set=r["request"]["set"], index=r["request"]["index"], task=r["request"]["task"], condition=r["condition"]["name"],
-                                final=r["hashes"].get("final"), stepper=r["stepper"], delivered_with_touch=verdict.headline(r, hits=False), delivered=r["delivered"], strict=r["strict"],
+                                final=r["hashes"].get("final"), stepper=r["stepper"], delivered_with_touch=old["delivered_with_touch"], delivered=old["delivered"], strict=old["strict"],
                                 collision=r["event_s"].get("collision"), now=dict(hits=m["hits"], hit_count=m.get("hit_count"), accident_s=m["observed"]["accident_s"], press=m["press"]),
                                 **{k: m[k] for k in ("unread_steps",) if k in m}, **m["grazes"]))
     return dict(grazes=out)
@@ -407,6 +407,15 @@ class Blind(Grazes):
         return []
 
 
+class Unmoved:
+    """score/way.py that looks at nothing."""
+    def __call__(self, *_):
+        pass
+
+    def report(self):
+        return None
+
+
 class Unpressed(Grazes):
     """Grazes without score/press.py."""
     def __init__(self):
@@ -415,15 +424,17 @@ class Unpressed(Grazes):
 
 
 def cost(p):
-    """simq entry. The jobs ``tries`` of score.run:one, ``times`` times without Grazes, with it but without the press, and with both, in turn: seconds of each
-    run, wall and CPU of this process."""
-    kinds = dict(blind=Blind, grazes=Unpressed, press=Grazes)
+    """simq entry. The jobs ``tries`` of score.run:one, ``times`` times without Grazes, with it but without the press, with both, and with score/way.py too, in turn: seconds
+    of each run, wall and CPU of this process. ``kinds``: only these."""
     from . import run
+    from .way import Way
+    kinds = dict(blind=(Blind, Unmoved), grazes=(Unpressed, Unmoved), press=(Grazes, Unmoved), way=(Grazes, Way))
+    kinds = {k: kinds[k] for k in p.get("kinds", kinds)}
     out = []
     for x in p["tries"]:
         for n in range(p.get("times", 4)):
             for name in (*kinds,)[::1 - 2 * (n % 2)]:
-                with patch.object(run, "Grazes", kinds[name]):
+                with patch.object(run, "Grazes", kinds[name][0]), patch.object(run, "Way", kinds[name][1]):
                     t = time.process_time()
                     rs = [r for r in run.one(x)["runs"] if r["executed"]]
                     out.append(dict(index=x["index"], controller=x["controller"], what=name, cpu_s=round(time.process_time() - t, 3), sim_s=[r["sim_s"] for r in rs], ended_s=[r["metrics"]["end_s"] for r in rs],

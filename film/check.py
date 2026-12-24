@@ -37,8 +37,7 @@ def load(folder):
 
 def count(ref):
     """The count that a run picked by hand belongs to, as film/draw.py works it out."""
-    old = pick.old(ref["batch"])
-    return pick.count(pick.by_one_rule({"": pick.runs(ref, ref["condition"])}, old)[""], 10**6)
+    return pick.count(pick.by_one_rule({"": pick.runs(ref, ref["condition"])}, pick.rule(ref["batch"]))[""], 10**6)
 
 
 def scored(note):
