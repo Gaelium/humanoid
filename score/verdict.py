@@ -34,7 +34,8 @@ Two rules came on 24 December 2026, 19:00 UTC (lead's order after a separate che
 an article that was pushed or dragged to its goal instead of carried is not delivered (``pushed``, score/way.py), and a brush or scrubber that a hand presses with
 more than TOOL_N fails in every phase, not only in "Wipe" (``bore``). Neither asks for the name of a phase, because a controller chooses it. The limits come from 86
 honest runs of the headline (batch pkg2-r8way1, 20 requests, 13 tasks, up to five conditions each): after it was set down the article moved by 5.2 mm and turned by 5.2 degrees
-at most, was never dragged after its first lift, and moved by 18 mm over its support in all, mostly while the jaws closed. PUSH_MM and TURN_DEG are about twice that, and less than half
+at most, was never dragged after its first lift, and moved by 18 mm over its support in all, mostly while the jaws closed. 82 more, of all 15 tasks, stayed within that but for 19 mm
+over the support (pkg2-r8reg, pkg2-r8again), and none of the 199 repeated runs changed its verdict. PUSH_MM and TURN_DEG are about twice that, and less than half
 of what the goal allows; the cheats need 30 mm and more. The records of base03 and p3d-steps hold no way, only the place as the hand opened: in their runs of the headline
 with a loose article the distance from the goal changed by 3.6 mm at most after that. A record without metrics.way (``knows_way``) keeps its verdict, and tables and comparisons then judge
 the others without these two rules.
