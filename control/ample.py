@@ -22,7 +22,7 @@ from fable.world import World, settings
 
 from .core import CHECK, search_s
 
-FAR, HALF, HIGH = .014, .007, .006      # m sideways: 10 and 4 for the arm; half of it; and in height, where nobody feels for the table
+FAR, HALF, HIGH = .014, .007, .008      # m sideways: 10 and 4 for the arm; half of it; in height, where nobody feels for the table: 6 and 2 for a level hand
 ROUND = 8                               # directions
 OPEN = .104                             # m, the widest jaws
 CLOSING = .030                          # m/s, both fingers together, for jaws that close further
