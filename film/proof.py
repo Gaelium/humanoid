@@ -535,6 +535,220 @@ def clip(take, ref):
     return [f"{place}: {text}" for place, text, ok in sentences(z, take, ref, words) if not ok]
 
 
+# --- the mock arm (film/mock.py) --------------------------------------------------------------------
+TRIED, ARM_FAULTS = [], {"thermal": ("servo 3 reports 90 degrees C", "Servo 3 reported 90 degrees C")}
+ARM_STEPS = {"move over the object": "approach", "lower the open jaw": "reach", "feel for the table": "+feel table", "lift the jaw off the table": "back off", "close the jaw": "close", "lift": "lift", "carry": "carry",
+             "set it down": "lower", "open the jaw": "open", "take the jaw away": "leave", "go back to the start": "home"}
+
+
+def arm_rule(pattern):
+    def add(f):
+        TRIED.append((re.compile(pattern), f))
+        return f
+    return add
+
+
+mrad = lambda text, x: number(text, .18 / np.pi * abs(x))                   # degrees in the text, milliradians in the record
+fault = lambda z: z["record"]["metrics"].get("fault") or {}
+same = lambda *z: all(a == b for a, b in zip(z[::2], z[1::2]))
+
+
+@arm_rule(r"object ([\d.]+) mm beside its place")
+def aside(z, x):
+    e = z["entry"]["scene"]["errors"]
+    return number(x, 1e3 * (e["dx"] ** 2 + e["dy"] ** 2) ** .5) and float(x) > 0 and (z["record"]["condition"]["pos_mm"] == 0) == (e["dx"] == e["dy"] == 0)
+
+
+@arm_rule(r"table ([\d.]+) mm (higher|lower)")
+def height(z, x, how):
+    h = z["entry"]["scene"]["errors"]["raise_m"]
+    return number(x, 1e3 * abs(h)) and h != 0 and (h > 0) == (how == "higher") and near(1e3 * h, z["record"]["condition"]["low_mm"])
+
+
+@arm_rule(r"joints read up to ([\d.]+) degrees wrong after the calibration")
+def zeros(z, x):
+    e = z["entry"]["scene"]["errors"]["zero"][:6]
+    return mrad(x, 1e3 * max(e, key=abs)) and all(near(a, b, 1e-9) for a, b in zip(e, z["record"]["condition"]["zero"]))
+
+
+@arm_rule(r"jaw ([\d.]+) degrees")
+def jaw_zero(z, x):
+    return mrad(x, z["record"]["condition"]["jaw_zero_mrad"]) and near(1e3 * z["entry"]["scene"]["errors"]["zero"][6], z["record"]["condition"]["jaw_zero_mrad"])
+
+
+@arm_rule(r"slack ([\d.]+) degrees")
+def slack(z, x):
+    return mrad(x, z["record"]["condition"]["play_mrad"]) and near(1e3 * z["entry"]["scene"]["errors"]["play"], z["record"]["condition"]["play_mrad"])
+
+
+@arm_rule(r"(grip|joint) friction at (\d+)%")
+def frictions(z, which, x):
+    key, own = dict(grip=("mu", "mu_scale"), joint=("friction", "friction_scale"))[which]
+    return number(x, 100 * z["entry"]["scene"]["errors"][key]) and z["entry"]["scene"]["errors"][key] == z["record"]["condition"].get(own, 1.) != 1.
+
+
+@arm_rule(r"servos (\d+) ms late")
+def delay(z, x):
+    return number(x, z["record"]["condition"]["delay_ms"]) and near(1e3 * z["entry"]["scene"]["errors"]["delay"], z["record"]["condition"]["delay_ms"]) and float(x) > 0
+
+
+@arm_rule(r"load readings noisy by ([\d.]+)%")
+def noisy(z, x):
+    return number(x, 100 * z["entry"]["scene"]["errors"]["noise"])
+
+
+@arm_rule(r"AM-ARM200 model with the stock hinge jaw")
+def which_arm(z):
+    return same(z["record"]["body"], "am-arm200", z["record"]["hand"], "stock", z["record"]["source"], "mock")
+
+
+@arm_rule(r"A small arm moves a (\w+) to the green ring")
+def moves(z, thing):
+    return z["test"]["object"] == z["record"]["request"]["task"] == thing and not fault(z)
+
+
+@arm_rule(r"A fault while a small arm carries a (\w+)")
+def carries(z, thing):
+    return z["test"]["object"] == thing and same(fault(z).get("moment"), "carrying", fault(z)["injected_in"], "carry")
+
+
+@arm_rule(r"The (\w+) has to end on the green ring as it lay or stood before, at most (\d+) mm off its middle, and the jaw has to let go")
+def wanted(z, thing, mm):
+    return z["test"]["object"] == thing and float(mm) == ARM_NEAR
+
+
+@arm_rule(r"While the arm carries the (\w+), a fault is put in: (.+)")
+def will(z, thing, what):
+    return z["test"]["object"] == thing and what == ARM_FAULTS[fault(z)["kind"]][0]
+
+
+@arm_rule(r"(\d+)% of the tries work")
+def predicted(z, x):
+    k = z["of"]["per_arm"]
+    return number(x, 100 * z["of"]["expected_rate"]) and near(sum(k) / len(k) / z["of"]["tries"], z["of"]["expected_rate"], 6e-4)
+
+
+@arm_rule(r"(\d+) of (\d+) tries worked")
+def rehearsed(z, k, n):
+    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"])
+
+
+@arm_rule(r"This hidden mock arm worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+def strictly(z, k, n, thing, clean):
+    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
+
+
+@arm_rule(r"After its calibration and before its first try the simulator had predicted (\d+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
+def foretold(z, x, k, n, arms):
+    per = z["of"]["per_arm"]
+    return predicted(z, x) and same(int(k), sum(per), int(n), z["of"]["tries"] * len(per), int(arms), len(per))
+
+
+@arm_rule(r"The (\w+) was lifted (\d+) mm and ended ([\d.]+) mm from the middle of its goal, (\d+) mm is allowed")
+def went(z, thing, up, off, most):
+    m, n = z["record"]["metrics"], z["replay"]["numbers"]
+    return thing == z["test"]["object"] and number(up, m["lift_mm"]) and number(off, m["off_mm"]) and same(m["lift_mm"], n["lift_mm"], m["off_mm"], n["off_mm"], float(most), ARM_NEAR) and (float(off) <= float(most) or not z["record"]["delivered"])
+
+
+@arm_rule(r"(?:The jaw feels for the table: up to|It felt for the table with up to) ([\d.]+) N, 10 N is allowed")
+def felt(z, force):
+    return number(force, z["record"]["metrics"]["touch_N"]) and float(force) <= TOUCH_N and near(max(n for _, n, meant in z["about"]["table"] if meant), z["record"]["metrics"]["touch_N"]) and z["entry"]["options"].get("feel") is True
+
+
+@arm_rule(r"That touch ended a moment too late: its last ([\d.]+) N count as an accident, and the strict score allows none")
+def tail(z, force):
+    rows = z["about"]["table"]
+    late = [k for k, (_, _, meant) in enumerate(rows) if not meant]
+    return bool(late) and late == [*range(late[0], len(rows))] and late[0] > 0 and rows[-1][0] - rows[late[0] - 1][0] < .051 * len(late) and number(force, max(rows[k][1] for k in late)) and not z["record"]["strict"]
+
+
+@arm_rule(r"The hand also touched the table by accident, with ([\d.]+) N")
+def brushes(z, force):
+    return number(force, z["record"]["metrics"]["table_N"]) and float(force) > 0
+
+
+@arm_rule(r"Cause in the record: (\w+)")
+def arm_cause(z, why):
+    return not z["record"]["delivered"] and z["record"]["cause"] == why
+
+
+@arm_rule(r"(?:thermal|The fault): (.+)|(.+) at ([\d.]+) s, a fault that was put in on purpose")
+def injected_fault(z, now, was, at):
+    return (now or was) == ARM_FAULTS[fault(z)["kind"]][not now] and (at is None or number(at, z["about"]["bridge"]["injected"])) and same(z["record"]["metrics"]["stop"], "overtemp", z["record"]["metrics"]["detail"], "servo 3 at 90 C")
+
+
+@arm_rule(r"(put in|torque off) at ([\d.]+) s")
+def moment(z, what, at):
+    return number(at, z["about"]["bridge"]["injected" if what == "put in" else "torque_off"])
+
+
+@arm_rule(r"(?:The program stopped, and torque was off ([\d.]+) ms later, at ([\d.]+) s|Torque is off, ([\d.]+) ms after the fault\. The arm has no brakes: it falls)")
+def cut(z, late, at, late2):
+    b, f = z["about"]["bridge"], fault(z)
+    return number(late or late2, f["to_torque_off_ms"]) and near(1e3 * (b["torque_off"] - b["injected"]) + f["applied_ms"], f["to_torque_off_ms"], .2) and (at is None or number(at, b["torque_off"])) and f["reported_cut"] is True and f["bus_torque_on"] is False
+
+
+@arm_rule(r"The arm has no brakes, so it fell, and the (\w+) fell (\d+) mm")
+def dropped(z, thing, mm):
+    return thing == z["test"]["object"] and number(mm, z["about"]["bridge"]["drop_mm"]) and float(mm) > 20.
+
+
+@arm_rule(r"Not bit-equal: the run went by the wall clock\. No joint is more than ([\d.]+) degrees off")
+def redrawn(z, x):
+    return mrad(x, z["replay"]["worst_mrad"]) and z["entry"]["final"] is None and z["same_final_state"] is None
+
+
+@arm_rule(r"(\d+) of (\d+) faults stopped the arm as they should|(\d+) of (\d+) faults of this list stopped the mock arm as they should: (\d+) kinds, each at (\d+) moments")
+def stopped(z, k, n, k2, n2, kinds, times):
+    return same(int(k or k2), z["of"]["ok"], int(n or n2), z["of"]["of"]) and (kinds is None or same(int(kinds), z["of"]["kinds"], int(times), z["of"]["moments"], int(kinds) * int(times), int(n2)))
+
+
+@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points")
+def again(z, batch, arm, k, n, commit, version, right, of):
+    e = z["entry"]
+    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"],
+                z["replay"]["final"], e["final"], e["final"], z["record"]["hashes"]["final"], z["replay"]["log"]["same"], True, z["same_final_state"], True)
+
+
+@arm_rule(r"Batch (\S+), commit (\w{9}), MuJoCo ([\d.]+)\. The run went by the wall clock and is redrawn from its log, so it can't be bit-equal\. Largest difference up to the stop: ([\d.]+) degrees \(([\d.]+) mrad\) in a joint, ([\d.]+) mm for the (\w+)\. "
+          r"The log ends at the stop: the fall is simulated again, up to ([\d.]+) mm off")
+def from_log(z, batch, commit, version, deg, raw, mm, thing, after):
+    b = z["about"]["bridge"]
+    return same(batch, z["entry"]["batch"], commit, z["entry"]["commit"][:9], z["commit"], z["entry"]["commit"], version, z["mujoco"], thing, z["test"]["object"]) and mrad(deg, z["replay"]["worst_mrad"]) and number(raw, z["replay"]["worst_mrad"]) and number(mm, b["held_mm"]) and number(after, b["fell_mm"])
+
+
+@arm_rule(r"(No real arm has moved yet|This is not the real arm)")
+def unmoved(z, text):
+    from . import match
+    return text.startswith("This") or not match.trials(match.folders())[0]
+
+
+ARM_NEAR = 20.
+
+
+def tried(z, said):
+    """What a clip of the mock arm would say wrongly, or leave out. z: its take, said: everything in film/mock.py's words"""
+    r, e, f = z["record"], z["entry"], fault(z)
+    good = f.get("ok") if f else r["delivered"]
+    texts = [(k, said[k]) for k in ("title", "arm", "asked", "end", "source", "count", *("prediction",) * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))]
+    texts += [(k, x) for k in ("errors", "reason", "counted") for x in said[k]] + [("told", x[2]) for x in said["told"]]
+    out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
+    word = ("STOPPED AS IT SHOULD" if good else "DID NOT STOP AS IT SHOULD") if f else "WORKED" if good else "DID NOT WORK"
+    out += [f"verdict: {said['verdict']}"] * (said["verdict"] != word)
+    out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
+    # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
+    c = e["scene"]["errors"]
+    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"])))
+    out += [f"errors: {len(said['errors'])} told, the arm had {many}"] * (len({*said["errors"]}) != many)
+    story = ". ".join(said["reason"])
+    if not f:
+        out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
+        out += ["the goal is not told"] * ("from the middle of its goal" not in story)
+    else:
+        out += ["the stop is not told"] * ("torque was off" not in story)
+    return out
+
+
 def main(batch, contacts=None, words=None):
     """Check all sentences and print how many are right. -> (sentences, wrong ones)"""
     from score import table

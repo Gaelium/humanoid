@@ -37,25 +37,28 @@ class Take(dict):
         r = records.check(self["record"])
         if r["source"] != "sim" or "values" not in self.get("compared", ()) or r["executed"] and self["same_final_state"] is not True or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO:
             raise SystemExit(f"{folder} is not a replay that was compared with its whole record and has its final state. Make it again: python -m film shoot")
+        z = self.load(folder)
+        self["touches"] = []
+        name = lambda k: self.m.geom(int(k)).name if k >= 0 else ""
+        self["touches"] = [(row[0], name(row[1]), name(row[2]), row[3:].tolist()) for row in z["touches"]]
+        self.moments = words.moments(self) if r["executed"] else []
+        self.steps = words.steps(self) if r["executed"] else []
+        self.first = next((z for z in self.moments if z["bad"]), None)
+        for z in self.moments:
+            z["at"] = [self.place(z["t"], x) for x in z["at"]]
+        self.marked = [z for z in self.moments if z["bad"] and z["at"]]
+
+    def load(self, folder):
+        """The model and the positions, if the files are those that the replay left. -> all that is in take.npz"""
         for name, digest in self["files"].items():
             if shoot.sha(folder / name) != digest:
                 raise SystemExit(f"{folder / name} was changed")
         self.m = mj.MjModel.from_binary_path(str(folder / "model.mjb"))
         self.m.vis.global_.offwidth, self.m.vis.global_.offheight, self.m.vis.quality.offsamples = W, H, 4
         self.m.vis.quality.shadowsize, self.m.vis.map.shadowclip = 8192, 4.5 / self.m.stat.extent       # sharp shadows, for the eye only
-        self.v = mj.MjData(self.m)
-        z = np.load(folder / "take.npz")
-        self.t, self.q, self["touches"] = z["t"], z["q"], []
-        name = lambda k: self.m.geom(int(k)).name if k >= 0 else ""
-        self["touches"] = [(row[0], name(row[1]), name(row[2]), row[3:].tolist()) for row in z["touches"]]
-        self.moments = words.moments(self) if r["executed"] else []
-        self.steps = words.steps(self) if r["executed"] else []
-        self.first = next((z for z in self.moments if z["bad"]), None)
-        self.end = float(self.t[-1])
-        self.shown = -1
-        for z in self.moments:
-            z["at"] = [self.place(z["t"], x) for x in z["at"]]
-        self.marked = [z for z in self.moments if z["bad"] and z["at"]]
+        self.v, z = mj.MjData(self.m), np.load(folder / "take.npz")
+        self.t, self.q, self.end, self.shown = z["t"], z["q"], float(z["t"][-1]), -1
+        return z
 
     def place(self, t, what):
         """-> (point, whose) of a place, of the article, or of a hand: there it is the point between the fingertips"""
@@ -131,13 +134,17 @@ class Eye:
         cam = self.camera(t)
         now = min(t, self.take.end)
         self.r.update_scene(self.take.at(now), camera=cam, scene_option=self.bare)
-        if self.ring is not None:
-            ring(self.r.scene, self.ring)
+        self.dress(self.r.scene)
         out = Image.fromarray(self.r.render())
         if event and 0 <= t + 1e-6 - event["t"] < long:
             for point, _ in self.spots(event, cam):
                 self.mark(out, view.project(point, cam, *self.size), f"{event['missed']} the robot had not seen" if event["missed"] and self.size[0] > W // 3 else "")
         return out
+
+    def dress(self, scene):
+        """What is drawn into the picture only."""
+        if self.ring is not None:
+            ring(scene, self.ring)
 
     def mark(self, picture, spot, label=""):
         draw, (x, y), r = ImageDraw.Draw(picture), spot, round(.055 * self.size[1])
@@ -189,9 +196,11 @@ def pill(draw, x, y, text, size, fill, color=INK, pad=14):
     return x + wide + 2 * pad
 
 
-def header(draw, title, second, right, below=""):
-    """The two lines on top of every frame."""
+def header(draw, title, second, right, below="", also=()):
+    """The two lines on top of every frame. also: more words like SIMULATED"""
     x = pill(draw, 24, 16, "SIMULATED", 38, AMBER)
+    for word in also:
+        x = pill(draw, x + 12, 16, word, 38, AMBER)
     wide = draw.textlength(right, font=face(36, True))
     put(draw, x + 26, 18, title, 40, bold=True, width=W - x - 26 - wide - 60)
     draw.text((W - 24, 20), right, font=face(36, True), fill=TEAL, anchor="ra")
@@ -552,6 +561,9 @@ KINDS = dict(single=(1, 1), pair=(2, 2), grid=(2, 40))
 
 
 def main(a):
+    if a.clip and pick.shots()["clips"].get(a.clip, {}).get("kind") == "arm":
+        from . import mock
+        return mock.main(a)
     want = dict(draw=None, grid="grid", pair="pair")[a.do]
     if a.clip and a.run or not (a.clip or a.run):
         raise SystemExit("Name a clip of film/shots.json, or runs with --run")

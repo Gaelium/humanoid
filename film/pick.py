@@ -143,8 +143,9 @@ def count(rs, first):
 def make(name, plan=None):
     plan = plan or shots()
     clip = plan["clips"][name]
-    if clip["kind"] == "arm":
-        raise Waits(plan["who"][clip["of"][0]].get("waits", "an entry that films a try of the mock arm"))
+    if clip["kind"] == "arm":                   # package 4's own list and rule
+        from . import mock
+        return mock.choose(name)
     commit, date = fixed(name)
     sides = {n: runs(plan["who"][n], clip["condition"]) for n in clip["of"]}
     chosen = choose(clip["rule"], sides)
