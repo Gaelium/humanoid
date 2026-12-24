@@ -5,6 +5,7 @@ camera.py   the camera on the hand behind Reading.look. Option look: the old mod
             of the scene as a real part would see it, with the hand eyed, which carries that part (control/eye.py says which). {"eye": {"model":
             "rays"}} sends places instead of pictures and stands in for them where drawing is too slow
 views.py    compares the places found in the pictures with the true ones and with rays. Development only
+returns.py  how far the believed height of a side return is from the true one, and what the planner does with it. Development only, no physics
 clear.py    scene variant in which the canister that blocks the goal can be moved, with its own request list and table
 
 ``control.make`` never imports anything from here. ``score.run`` asks ``robot`` for the simulated robot of every run it scores.
@@ -26,6 +27,8 @@ centre   two hands give way to the push of one finger (control/centre.py)  wide 
 steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
 camera alone, 150 jobs each:
 cabinet  the overhead cabinet from the same frame (control/see.py)         rears    cabinet, and the partitions beside the back wall
+tops     no list yet, a planner switch: the height of a side return from the rays that pass above it (control/see.py). plant/returns.py compares it with the true one
+board    no list yet, a planner switch: a shelf board has to stand out from the back wall
 second   rears, and a second depth camera on the left post: hardware the robot does not have, scored apart
 mug      a mug whose stem the robot does not find in its frame is fitted by its shape instead of refused. Changes mugs refused as not_seen alone
 steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart

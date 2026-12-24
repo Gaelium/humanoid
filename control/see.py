@@ -243,8 +243,9 @@ def tops(d, frames, flat=True):
     """The height of every side return from what the frames show above it (robot/side_view.py takes the highest point that it sees near the robot, and is
     satisfied with 18 points behind that. In 6 of 150 rooms those were its own upper edge farther back, and it seemed 97 to 239 mm too low).
     Lower than TALL only where rays pass: the lowest height that they prove, SPARE added, as far back as they prove it. Where nothing shows the top the return
-    counts as TALL, also when the estimate had it lower. A top that the rays confirm stays as it was. ``flat``: the return is as high near the robot as where its
-    top shows; without it a strip that no ray passes stays TALL.
+    counts as TALL, also when the estimate had it lower. A top that the rays confirm stays as it was.
+    ``flat``: the top is level. Beside the robot the picture ends below the top, so its first 40 to 440 mm are believed as high as the part that the rays pass. That holds for every
+    room of the generator, not for every kitchen. Without it a strip that no ray passes stays TALL, and none of the refusals that tops wins is won (plant/returns.py, strip).
     -> (estimate, note)"""
     p, new, note = cloud(frames), [], {}
     for w in d.get("observed_sides", ()):
