@@ -13,7 +13,7 @@ from simq import store
 from . import faults, predict, sweep, trial, watch
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, watch=10, horns=3, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, dayfirst=5, calnoise=1, watch=10, horns=3, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
 # Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it. The batches were
@@ -129,9 +129,9 @@ def tell(kind, z):
                     yield f"   {k}, {e} alone [value, worked, clean, tries]: {rows}"
         if kind == "sweep":
             yield from sweep.first_day(z)
-    elif kind == "cal":
+    elif kind in ("cal", "calnoise"):
         yield f"intervals held the truth: {z['held_the_truth']}, stopped {z['calibrations_that_stopped']}"
-    elif kind == "day":
+    elif kind in ("day", "dayfirst"):
         for r in z["rows"]:
             yield f"{r['how']}, arm {r['seed']}, joint check {r['joint_check']}, slow motion {r['slow_motion']}: " + ", ".join(f"{o} expected {x['expected_rate']}, worked {x['worked']} of {x['of']}{', told before' if x['warned'] else ''}" for o, x in r["objects"].items())
         yield str(z["tally"])
@@ -156,6 +156,7 @@ def tell(kind, z):
 def main(suffix, save=True, others={}):
     make = dict(fault=("faults", faults.table), replay=("replay", replays), named=("stock_fit", sweep.fits), cast=("forecast", lambda b: predict.gather([b])),
                 sweep=("sweep", sweep.table), sweepplain=("sweep_spoon_without_feeling", sweep.table), cal=("calibration", calibration), day=("rehearsal", days),
+                dayfirst=("rehearsal_slow_motion_first", days), calnoise=("calibration_load_noise", calibration),
                 watch=("watch", lambda b: watch.summary([b], store.results(b))), horns=("horns", horns), feel=("feeling", feeling), reg=("regression", regression))
     for kind, (name, table) in make.items():
         batch = f"pkg4-{kind}{others.get(kind, suffix)}"

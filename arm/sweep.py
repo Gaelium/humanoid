@@ -117,7 +117,8 @@ def first_day(z):
     """What the ranking says about the order of the owner's page. The touches always come first: without zeros no torque comes on. The slow motion comes
     before the tries of an object if one of the errors that only it shows loses more there than every other error, and at least 10 points. That rule was
     written before pkg4-sweep15 had a result. It forgot the grip of the bare fingers, which that batch then put first for the block; the same words now
-    hold for sheet K5."""
+    hold for sheet K5. In pkg4-sweep40, after the watches for quiet faults were built, the noise of the load readings came first, so the slow motion now comes before
+    the block."""
     for o, x in z["objects"].items():
         worst = x["order"][0] if x["effect"] else None
         if worst and x["effect"][worst]["loses"] >= max(.10, x["chance"]) and worst in (*MOTION, "mu_scale"):

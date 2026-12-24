@@ -50,9 +50,9 @@ READY = (
 )
 STOP = (
     "The arm can move while it only holds its pose. A part that fails can make it run off, in simulation by up to RUNS before the program stops it. So everybody, you too, stays out of its reach, 650 mm all round, "
-    "whenever it has torque, except in the moments when step 7 asks for your hand",
+    "whenever it has torque, except in the moments when steps 7, 8 and 10 ask for your hand",
     "Whenever you are not beside it, even for a minute: arm power off AND its USB cable out",
-    "Any key stops the arm at once, as long as the window with the run is in front. EVERY stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it",
+    "Any key stops the arm at once, as long as the window with the run is in front. EVERY stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program now and then stops a healthy arm for nothing too, in simulation NEEDLESS",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does anything you do not expect: switch off its power. Then it falls too, but no program can fail to do it",
     "Never close the bridge's window, close the laptop's lid or pull the USB cable while the arm has power",
     "Nothing heavier than 0.5 kg in the jaw. Move the arm only with the commands on this page, never with Simulo's own bridge from robot-sim: it has none of these guards",
@@ -62,7 +62,7 @@ STEPS = (
         "Stand the base flat on the table that the objects will lie on, nothing under it. Its front is the edge with the 40 mm wide notch, its back has the tall cover. The arm reaches forward, over the notch",
         "One clamp on each side wing, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them: it passes 2.1 mm above the plate",
         "A sheet of paper goes under no corner, and the base does not rock. Turning axis at least 70 mm from the table's rear edge; 650 mm free in front of it and to both sides")),
-    ("Grip and sizes, arm still unplugged", "In simulation the block's pick depends most on how well the bare fingers grip it: at half the grip that we expect it often slips. So this comes before the prediction.", (
+    ("Grip and sizes, arm still unplugged", "In simulation the block often slips at half the grip that we expect of the bare fingers. So this comes before the prediction.", (
         "Sheet K5: the finger as it is, without tape, pads or glue, because that is what grips. Object on the kitchen scale, finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides. "
         "Three times each; the block and one other object at least",
         "Sheet K3: the block's three sizes, and those of the spoon and the plate if you will use them")),
@@ -82,25 +82,27 @@ STEPS = (
         "`python -m arm.calibrate touch private/cal1 --owner-at-the-switch`: 18 touches. The touching point is the tip edge of the finger that stays still when the jaw opens, on the side where the other finger "
         "meets it, at mid width. The hand points along the blue arrow, tilted as printed. L and R are about the last centimetre only: L comes from the right, R from the left. Stop on the cross, never go back. "
         "q breaks off; the same command goes on where you were",
-        "`python -m arm.fit private/cal1`. It says whether the block is worth trying with these fingers. Then tell the agent \"cal1 is done\" and the numbers on sheets K5 and K3. It computes the prediction and commits it. Without that file no run starts")),
+        "`python -m arm.fit private/cal1`. It says NOT done if touches are missing. Give the agent the numbers on sheets K5 and K3")),
     ("Film every motion from here on, stopped and failed ones too", "Before the first one:", (
         "Phone on its stand, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
         "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, then start the arm. Never hold the phone while the arm "
         "can move. Stop the film after the arm has stopped and the result is entered. Wait twice the film's length before the next trial",
         "In the evening: copy the original files, not through a messenger, to /home/cap/Desktop/robotics/claude/work/films/real, each named by its id. Then `python -m film match`. "
         "A missing film does not void a trial; never hurry or repeat one for it")),
-    ("First pick: the block", "Pencil a mark at the middle of each lower edge of the block. These four go on the two lines through the cross.", (
-        "`python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch`, with the file name that the agent gives you. It says which cross and which way round",
-        "Torque is still off. Bring the arm by hand to the start pose: the screen says for each joint which way and how far, until it says THERE. The hand is then about START",
+    ("Slow motion in free air, 3 minutes", "The first time the arm moves by itself, with nothing near it. In simulation all three objects depend on how noisy the load readings are, and only this shows it. It also shows how late the joints follow and how stiff they are.", (
+        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Bring the arm by hand to the start pose: the screen says for each joint which way and how far, until it says THERE. The hand is then about START",
         "Go on holding it with one hand and press Enter with the other. Torque comes on and the arm holds itself, trembling by less than a degree: that shows it that its joints still report their "
-        "places. Let go now, because it drops when it is held fast. Both hands away, one at the power switch. The next Enter starts the motion. The arm goes slowly to its exact start, nods once to prove that its load readings work, and then picks",
-        "When it is done it holds still and says so. Take hold of it, then press any key. Answer the three questions; a failed try is a result too",
+        "places. Let go now, because it drops when it is held fast. Both hands away, one at the power switch. The next Enter starts the motion: slowly to its exact start, one nod to prove that its load readings work, and then the rest",
+        "When it is done it holds still and says so. Take hold of it, then press any key",
+        "`python -m arm.fit private/cal1` again. It says whether the load readings are steady enough and whether block and spoon are worth trying. Then tell the agent \"cal1 is done\". It computes the three predictions and commits them. "
+        "Without these files no try starts")),
+    ("First pick: the block", "Pencil a mark at the middle of each lower edge of the block. These four go on the two lines through the cross.", (
+        "`python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch`, with the file name that the agent gives you. It says which cross and which way round. Start pose, film and key as in step 7",
+        "Afterwards answer the three questions; a failed try is a result too",
         f"{TRIES} tries. Each Enter gives the next one; you may stop after any of them (power off, USB out) and go on another day with the same command")),
     ("Read the result", "", (
         "`python -m arm.run score --prediction arm/predictions/ID.json` compares the count with the prediction (aim: within 15 points)",)),
-    ("Slow motion in free air, 3 minutes", "The spoon depends most on what this shows: how stiff the joints are and how late they follow. The block hardly does, so it came first.", (
-        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`, filmed like a try. Then `python -m arm.fit private/cal1` again: it says whether the spoon is worth trying. Tell the agent, who makes the predictions of the other two objects from it",)),
-    ("The other two objects", "Each has a prediction with a name of its own; the agent gives you both after step 9.", (
+    ("The other two objects", "Each has a prediction with a name of its own; the agent gives you all three after step 7.", (
         f"Spoon, {TRIES} tries, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more: "
         "at 3 mm, like many steel spoons, the program refuses every place. A wooden spoon with a handle about 12 mm wide and 10 mm thick fits best",
         f"Plate, {TRIES} tries, `--object plate`: upright in a rack, the side one eats from towards the arm. The rack is two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, "
@@ -148,6 +150,14 @@ def runs_away():
     return f"{50 * int(np.ceil(max(x['tip_mm'][1] for k, m in z.items() if k.startswith('encoder') for x in m.values()) / 50))} mm"
 
 
+def needless():
+    """How often a healthy simulated arm was stopped: on made-up time (arm/watch.py, ordinary arms), and on the wall clock behind the bridge before any fault was put in (arm/faults.py)."""
+    good = json.loads((HERE / "results" / "watch.json").read_text())["good"]["ordinary"].values()
+    clock = json.loads((HERE / "results" / "faults.json").read_text())["rows"]
+    return (f"in {sum(x['needless'] for x in good)} of {sum(x['tries'] for x in good)} tries, and in {sum(r['injected_in'] is None for r in clock)} of {len(clock)} "
+            "tries at real speed. Say so to the agent if it happens more often")
+
+
 def forecast():
     """One sentence for the foot of the page: what the simulator expects now, and how it was made."""
     p = json.loads((HERE / "results" / "forecast.json").read_text())
@@ -161,7 +171,7 @@ def forecast():
 def checklist():
     items = lambda rows: "<ul>" + "".join(f"<li>{words(i)}</li>" for i in rows) + "</ul>"
     out = "<h1>Real arm: what only you can do</h1><p>In this order: the shortest way to a first calibrated pick. Leave a reading empty if you do not know it; it then counts as unknown.</p>"
-    out += f'<div class="stop"><b>Stop, and what falls</b>{items(s.replace("RUNS", runs_away()) for s in STOP)}</div><h2>Have ready</h2>{items(READY)}'
+    out += f'<div class="stop"><b>Stop, and what falls</b>{items(s.replace("RUNS", runs_away()).replace("NEEDLESS", needless()) for s in STOP)}</div><h2>Have ready</h2>{items(READY)}'
     for n, (title, lead, rows) in enumerate(STEPS, 1):
         rows = [r.replace("START", start_pose()) for r in rows]
         out += f'<div class="together"><h2>{n}. {html.escape(title)}</h2><p>{words(lead)}</p>{items(rows[:1])}</div>{items(rows[1:])}'

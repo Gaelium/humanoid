@@ -712,8 +712,8 @@ class Owner(unittest.TestCase):
     def test_the_owner_page(self):
         page = checklist.checklist()
         at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score",
-                                      "arm.calibrate excite", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
+                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. Slow motion", "arm.calibrate excite", "THERE", "trembling", "Then tell the agent",
+                                      "8. First pick", "--object block --owner", "20 tries. Each Enter", "9. Read the result", "arm.run score", "10. The other two", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
@@ -724,6 +724,8 @@ class Owner(unittest.TestCase):
         for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
             self.assertIn(there, box)
         self.assertNotIn("RUNS", box)
+        self.assertNotIn("NEEDLESS", box)
+        self.assertRegex(box, r"stops a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ tries at real speed")
         self.assertIn("Never change a number in a servo", page)
         self.assertNotIn("pip install", page)
 
@@ -948,8 +950,22 @@ class Numbers(unittest.TestCase):
         self.assertEqual(said(), "")
         real = " ".join(sweep.first_day(json.loads((checklist.HERE / "results" / "sweep.json").read_text())))
         page = checklist.checklist()
-        self.assertEqual("block: sheet K5" in real, page.index("Sheet K5") < page.index("--object block --owner"), real)
-        self.assertEqual("spoon: slow motion" in real, page.index("arm.calibrate excite") < page.index("--object spoon"), real)
+        first = {"sheet K5": page.index("Sheet K5"), "slow motion": page.index("arm.calibrate excite")}
+        for thing, tries in (("block", "--object block --owner"), ("spoon", "--object spoon"), ("plate", "--object plate")):
+            for what, at in first.items():
+                if f"{thing}: {what} before" in real:
+                    self.assertLess(at, page.index(tries), real)
+        self.assertIn("slow motion before", real)
+
+    def test_noisy_load_readings_are_measured_and_said(self):
+        """Since the watches for quiet faults, noise of the load readings costs more tries than any other error (pkg4-sweep40)."""
+        self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))
+        self.assertIn("NOT worth trying", fit.steady(dict(a=dict(load_noise=fit.value(.02, .001)), b=dict(load_noise=fit.value(.08, .001)))))
+        with tempfile.TemporaryDirectory() as tmp:
+            calibrate.hidden_arm(tmp, dict(load_noise=.03, play_mrad=6.), 81001)
+            f = fit.fit(tmp)
+        low, high = f["ranges"]["load_noise"]
+        self.assertTrue(low <= .03 <= high < .05, (low, high, {n: s["load_noise"] for n, s in f["measured"]["servo"].items()}))
 
     def test_whether_the_spoon_is_worth_trying(self):
         servo = lambda late, stiff: {n: dict(delay_s=fit.value(late, .01), friction_N_m=fit.value(stiff, .02)) for n in ("elbow_flex", "wrist_flex")}

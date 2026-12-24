@@ -202,8 +202,9 @@ def fit_excite(rows, jaw):
     """Delay, friction band, load scale and friction torque per arm joint, one mean per ramp so that errors are not
     counted once per reading."""
     model, full = K.ArmKinematics(jaw).model, K.servos()
-    by = {}
+    by, loud = {}, {}
     for j, v, lag, load, q, open_m in ramps(rows):
+        loud.setdefault(j, []).append(np.diff(load))
         at = K.jaw_map(jaw).to_joint(float(open_m.mean()))
         g = np.array([weight(model, x, at)[j] for x in q[::3]])
         half = len(q) // 2
@@ -222,6 +223,8 @@ def fit_excite(rows, jaw):
         o = dict(delay_s=interval(b[0], se[0], df), band_mrad=interval(1e3 * b[1], 1e3 * se[1], df))
         heavy = np.abs(g).mean() > .03              # the weight must stand out of the load reading's noise
         c, ce, df = regress(np.column_stack([g if heavy else one, s, v]), load)
+        d = np.concatenate(loud[j])                 # from one reading to the next: the weight and the friction hardly change in between
+        o.update(load_noise=interval(d.std() / np.sqrt(2.), d.std() / np.sqrt(4. * len(d)), len(d)))
         o.update(friction_N_m=interval(c[1] * full[name], ce[1] * full[name], df, STEPS[0]), viscous_N_m_s=interval(c[2] * full[name], ce[2] * full[name], df))
         if heavy:
             o.update(load_scale=interval(c[0], ce[0], df, STEPS[1]))
@@ -232,16 +235,24 @@ def fit_excite(rows, jaw):
 
 
 def spoon(servo):
-    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep15) it worked in 20 of 20 tries with 3 times the friction or 120 ms more delay than
-    drawn, in 0 of 20 with 5 times and in 8 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep40) it worked in 17 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
+    than drawn, in 0 of 20 with 5 times and in 1 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
     late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
     good = late <= .22 and stiff <= .30
     return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
 
 
+def steady(servo):
+    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 19, 18 and 19 of 20 tries on
+    the mock arm (pkg4-sweep40), with 0.10 in 9, 4 and 5: the watches of arm/robot.py take such readings for a fault and stop the arm."""
+    loud = max(s["load_noise"]["value"] for s in servo.values())
+    return (f"The load readings scatter by {loud:.3f} of full scale (up to 0.05 is fine)" +
+            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and drop the arm for nothing. Tell the agent."))
+
+
 def grip(mu):
-    """What sheet K5 says about the block. On the mock arm (pkg4-sweep15) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
-    in 16 with 0.55 and in 7 with 0.4. The spoon and the plate worked in all of them."""
+    """What sheet K5 says about the block. On the mock arm (pkg4-sweep40) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
+    in 17 with 0.55 and in 10 with 0.4. The spoon and the plate worked in all of them."""
     good = mu["value"] >= .6
     return (f"The block {'is' if good else 'is NOT'} worth trying as it is: bare fingers grip {mu['value']:.2f} times as well as the simulator believes (0.6 or more is fine)" +
             ("." if good else "; expect it to slip out."))
@@ -302,6 +313,8 @@ def fit(folder):
         nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
         ranges["delay_ms"] = [max(0., 1e3 * (late.min() - NO_DELAY_S) - 10.), max(20., 1e3 * (late.max() - NO_DELAY_S) + 10.)]
         ranges["friction_scale"] = [.7 * stiff.min() / nominal, 1.6 * stiff.max() / nominal]
+        loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
+        ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]
     mu = slip(hand.get("slip", []))
     if mu:
         seen["mu_scale"], ranges["mu_scale"] = mu, [mu["lo"], mu["hi"]]
@@ -364,8 +377,8 @@ if __name__ == "__main__":
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
     if "servo" in result["measured"]:
-        print("\n" + spoon(result["measured"]["servo"]))
+        print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"]))
     if "mu_scale" in result["measured"]:
         print("\n" + grip(result["measured"]["mu_scale"]))
-    print(f"\nDone. Now tell the agent: {folder.name} is done." if "touch" in result["measured"] and (folder / "profile.json").exists() else
+    print(("\nDone. Now tell the agent: " + folder.name + " is done." if "servo" in result["measured"] else "\nThe touches are done. Next: the slow motion, then this command again.") if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

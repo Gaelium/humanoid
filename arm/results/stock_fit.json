@@ -2,7 +2,7 @@
  "note": "Computed from CAD, not measured. An error is pos_mm (side) or low_mm (height) of the condition plus two standard deviations of what its joint zeros and play do at the frozen grasps. Friction pads on the fingers, if fitted, make every gap smaller.",
  "source": "arm/results/p4_hinge.json, arm/models/stock_jaw.json",
  "entry_clearance_mm": 2.0,
- "batch": "pkg4-named15",
+ "batch": "pkg4-named40",
  "mock_tries": "tries that worked, worked without an accidental touch, tries",
  "objects": {
   "block": {
@@ -29,14 +29,14 @@
      "fits": true
     },
     "tuned": {
-     "side_error_mm": 3.9,
-     "side_margin_mm": 14.1,
-     "height_error_mm": 2.8,
-     "height_margin_mm": 11.5,
+     "side_error_mm": 3.8,
+     "side_margin_mm": 14.2,
+     "height_error_mm": 2.7,
+     "height_margin_mm": 11.6,
      "mock_tries": [
       [
-       19,
-       19,
+       20,
+       20,
        20
       ]
      ],
@@ -44,14 +44,14 @@
      "fits": true
     },
     "mid": {
-     "side_error_mm": 11.0,
-     "side_margin_mm": 7.0,
-     "height_error_mm": 8.8,
-     "height_margin_mm": 5.5,
+     "side_error_mm": 10.3,
+     "side_margin_mm": 7.7,
+     "height_error_mm": 8.1,
+     "height_margin_mm": 6.2,
      "mock_tries": [
       [
-       19,
-       19,
+       20,
+       20,
        20
       ]
      ],
@@ -59,14 +59,14 @@
      "fits": true
     },
     "firstbuild": {
-     "side_error_mm": 16.0,
-     "side_margin_mm": 2.0,
-     "height_error_mm": 11.8,
-     "height_margin_mm": 2.5,
+     "side_error_mm": 15.3,
+     "side_margin_mm": 2.7,
+     "height_error_mm": 11.1,
+     "height_margin_mm": 3.2,
      "mock_tries": [
       [
-       16,
-       16,
+       18,
+       18,
        20
       ]
      ],
@@ -92,14 +92,14 @@
      "mock_tries": [
       [
        20,
-       19,
+       12,
        20
       ]
      ],
      "mock_tries_without_feeling": [
       [
-       20,
-       14,
+       19,
+       4,
        20
       ]
      ],
@@ -113,13 +113,13 @@
      "mock_tries": [
       [
        20,
-       17,
+       14,
        20
       ]
      ],
      "mock_tries_without_feeling": [
       [
-       7,
+       5,
        0,
        20
       ]
@@ -127,13 +127,13 @@
      "fits": false
     },
     "mid": {
-     "side_error_mm": 10.6,
-     "side_margin_mm": 3.4,
-     "height_error_mm": 8.2,
-     "height_margin_mm": -7.2,
+     "side_error_mm": 10.2,
+     "side_margin_mm": 3.8,
+     "height_error_mm": 7.8,
+     "height_margin_mm": -6.8,
      "mock_tries": [
       [
-       20,
+       19,
        12,
        20
       ]
@@ -148,14 +148,14 @@
      "fits": false
     },
     "firstbuild": {
-     "side_error_mm": 15.6,
-     "side_margin_mm": -1.6,
-     "height_error_mm": 11.2,
-     "height_margin_mm": -10.2,
+     "side_error_mm": 15.2,
+     "side_margin_mm": -1.2,
+     "height_error_mm": 10.8,
+     "height_margin_mm": -9.8,
      "mock_tries": [
       [
        20,
-       13,
+       10,
        20
       ]
      ],
@@ -187,14 +187,14 @@
      "mock_tries": [
       [
        20,
-       20,
+       19,
        20
       ]
      ],
      "mock_tries_without_feeling": [
       [
-       20,
-       20,
+       19,
+       19,
        20
       ]
      ],
@@ -208,34 +208,34 @@
      "mock_tries": [
       [
        20,
-       20,
+       19,
        20
       ]
      ],
      "mock_tries_without_feeling": [
       [
        20,
-       16,
+       11,
        20
       ]
      ],
      "fits": true
     },
     "mid": {
-     "side_error_mm": 10.6,
-     "side_margin_mm": 3.4,
-     "height_error_mm": 8.2,
-     "height_margin_mm": -4.9,
+     "side_error_mm": 10.2,
+     "side_margin_mm": 3.8,
+     "height_error_mm": 7.8,
+     "height_margin_mm": -4.5,
      "mock_tries": [
       [
        20,
-       20,
+       18,
        20
       ]
      ],
      "mock_tries_without_feeling": [
       [
-       2,
+       4,
        0,
        20
       ]
@@ -243,14 +243,14 @@
      "fits": false
     },
     "firstbuild": {
-     "side_error_mm": 15.6,
-     "side_margin_mm": -1.6,
-     "height_error_mm": 11.2,
-     "height_margin_mm": -7.9,
+     "side_error_mm": 15.2,
+     "side_margin_mm": -1.2,
+     "height_error_mm": 10.8,
+     "height_margin_mm": -7.5,
      "mock_tries": [
       [
        20,
-       20,
+       16,
        20
       ]
      ],
@@ -296,8 +296,8 @@
      "height_margin_mm": null,
      "mock_tries": [
       [
-       19,
-       19,
+       18,
+       18,
        20
       ]
      ],
@@ -305,14 +305,14 @@
      "fits": true
     },
     "mid": {
-     "side_error_mm": 10.8,
-     "side_margin_mm": 4.2,
+     "side_error_mm": 10.9,
+     "side_margin_mm": 4.1,
      "height_error_mm": 9.4,
      "height_margin_mm": null,
      "mock_tries": [
       [
-       17,
-       17,
+       16,
+       16,
        20
       ]
      ],
@@ -320,14 +320,14 @@
      "fits": true
     },
     "firstbuild": {
-     "side_error_mm": 15.8,
-     "side_margin_mm": -0.8,
+     "side_error_mm": 15.9,
+     "side_margin_mm": -0.9,
      "height_error_mm": 12.4,
      "height_margin_mm": null,
      "mock_tries": [
       [
-       2,
-       2,
+       3,
+       3,
        20
       ]
      ],

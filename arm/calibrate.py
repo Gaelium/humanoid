@@ -295,7 +295,7 @@ def job(p):
                 note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
-            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.)):      # what the forecast draws its arms from
+            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008)):      # what the forecast draws its arms from
                 if k in f["ranges"]:
                     inside.setdefault("range." + k, []).append(bool(f["ranges"][k][0] <= p["condition"].get(k, usual) <= f["ranges"][k][1]))
         rows.append(r)

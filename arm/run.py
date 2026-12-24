@@ -462,7 +462,7 @@ def paper(condition, seed):
 
 def day(p):
     """simq entry: the owner's first day as the page has it, on a hidden arm. p: seed, how (name in HARDER), arms (possible arms per forecast), objects.
-    Joint check, sheet K5, touches, fit, forecast and 20 tries of the block; then the slow motion, fit and forecast again, and 20 tries of each other object.
+    Joint check, sheet K5, touches, fit, the slow motion, fit again, and then forecast and 20 tries of each object. (Until pkg4-day40 the block came before the slow motion.)
     "warned": what was said before the first try of an object, by the joint check, arm.fit or the forecast (arm.run try prints that); fewer than 16 of 20 expected is a warning."""
     import tempfile
     from . import calibrate, fit
@@ -477,7 +477,7 @@ def day(p):
             return record.clean(out)
         out["zero_left_mrad"] = (1e3 * (calibrate.shifts(config.profile)[:6] - zero)).round(1).tolist()
         for n, kind in enumerate(p.get("objects", trial.OBJECTS)):
-            if n == 1:                                  # step 9, after the block
+            if n == 0:                                  # step 7, before the first try
                 world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, p["seed"], page)
                 arm, _ = trial.direct(config, dict(world, servos=setup.mock_profile()), player.home(trial.kin_for(robot.spec_for(config))))
                 try:
@@ -489,7 +489,8 @@ def day(p):
             job, = (j for j in predict.jobs(f, config.profile, hand, p["arms"]) if j["object"] == kind)
             told, seen = predict.job(job), f["measured"]
             k, tests = [a["worked"] for a in told["arms"]], told["tests"]
-            words = ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else []) + ([fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else [])
+            words = ([fit.steady(seen["servo"])] if "servo" in seen else []) + ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else [])
+            words += [fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else []
             words += [expects(kind, dict(expected_rate=np.mean(k) / TRIES, twenty_tries_90=[min(k), max(k)]))] if tests else []
             runs = [trial.run(t, config, condition, 1000 * p["seed"] + i, np.array(f["sheet"]), name="arm-day", index=i, true_sheet=page, options=told["options"], servos=setup.mock_profile()) for i, t in enumerate(tests)]
             out["objects"][kind] = dict(predict.counts(runs), expected_rate=round(float(np.mean(k)) / TRIES, 3) if tests else None, per_arm=k, places_refused=told["places_refused"], ranges=job["ranges"], assumed=job["assumed"],
