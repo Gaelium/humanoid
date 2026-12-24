@@ -19,6 +19,22 @@ from math import degrees, pi
 
 from robot.rack import EFFICIENCY, RADIUS, RATED, STALL
 
+# ============================== YOUR NUMBERS, for the owner ==============================
+# The printing page (order.py, step 2) sends you here. Change only what stands between = and #,
+# with a point and no comma, for example 6.3 or 1350. Then save the file.
+GEAR_PLAY = .15             # total lost motion cut into both flanks, mm; the gear coupon tries three values
+SEAT = 9.1                  # hole in the finger that holds a sleeve; the coupon tries 9.0 to 9.2
+CAP_CLEAR = 0.              # cap on the toe, per side
+SLIDE = .15                 # sliding clearance of the cartridge (the spring) in its pocket, per side
+THREAD3 = 2.5               # hole that an M3 screw cuts its own thread into. Not THREAD25
+E_PETG = 1500.              # MPa, printed, in plane. Not measured. Data sheets of high-flow PETG say up to 2050
+BORE = 6.2                  # bore of a sleeve; the coupon sleeves try 6.1 to 6.4. Not TUBE_BORE
+ROD_HOLE = 6.1              # hole of a rod in the frame
+CASE_CLEAR = .25            # servo case in its seat, per side
+HORN = 7.                   # bolt circle radius of the servo horn. Not HORN_HOLE
+# ============================== END OF YOUR NUMBERS ======================================
+# Everything below belongs to the design. The export says so when a line below was changed.
+
 
 @dataclass(frozen=True)
 class Hand:
@@ -35,7 +51,6 @@ HANDS = {h.name: h for h in (BROAD, SLIM)}
 
 # --- drive. The gear outline is robot/tooth.py: 20 teeth, 20 degree flanks, pitch radius 10, module 1.
 R_PITCH, R_TIP, R_ROOT, PITCH = 10., 11., 8.75, pi
-GEAR_PLAY = .15             # total lost motion cut into both flanks, mm; the gear coupon tries three values
 AXIS_Y = -9.                # the servo hangs off centre so that it fits between the two roll drives
 RACK_REACH = 5.             # rack beyond the mesh point at full travel, contact length and one half tooth
 RACK_BACK = 18.             # rack back plane from the pinion axis (z). Leaves two printed lines beside the screw heads
@@ -71,18 +86,15 @@ TIP = 184.
 # --- frame and rods
 SPAN = 26.                  # half width of the frame along z
 RODS = (20., 9.5)           # |z| of the four rods. The +y finger rides on +20 and -9.5, the other on -20 and +9.5
-ROD_D, ROD_HOLE = 6., 6.1   # rod, and its hole in the frame
-BORE = 6.2                  # bore of a sleeve; the coupon sleeves try 6.1 to 6.4
+ROD_D = 6.
 SLEEVE_D, SLEEVE = 9., 40.  # outside diameter and length of a sleeve
-SEAT = 9.1                  # hole in the finger that holds a sleeve; the coupon tries 9.0 to 9.2
 FLAT = .45                  # flat along a sleeve: it is printed lying down, so that bending does not pull layers apart
-LEDGE = 1.2                 # end wall of that hole. Friction while gripping pushes the sleeve against it
+LEDGE = 1.2                 # end wall of the hole SEAT. Friction while gripping pushes the sleeve against it
 CLEAR = .4                  # sleeve of one finger inside the hole of the other, per side
 KEEPER = 2.                 # plate over the open ends of the rods, two M3x6. Rods stay removable: glue would trap the servo
 KEEPER_AT = 109.8, 14.75    # its screws, x and |z|
 REST = .5                   # finger to side wall at full opening
-HORN = 7.                   # bolt circle radius of the servo horn
-HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass)
+HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass). The page means HORN, not this one
 
 # --- palm: takes the two roll drives of the simulated robot (robot/package.py servos(), gears 44/34, module 1) and the frame.
 # The wrist behind it is not designed by anybody yet. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
@@ -107,7 +119,6 @@ TOE_WIDTH = 64.
 TOE_THICK = 4.              # cap, core, cap
 CAP_T = 1.
 SIDE = 2.4                  # side wall of the cartridge pocket
-SLIDE = .15                 # sliding clearance of the cartridge, per side
 
 # --- sprung toe. Stiffness and travel were agreed with package 3. spring.py calculates the force of this shape and the height of its blades.
 K_TIP = 1.4                 # N/mm per finger
@@ -124,23 +135,20 @@ CROSSBAR = 162.5            # its back
 NECK = 157.5, 2.            # from here to the crossbar a rail is only this wide (five lines), on its inner side
 MU_PRINT = .25              # assumed: printed PETG on steel and on itself, dry. Not measured
 
-# --- materials. PETG and TPU from the data sheets quoted in bimanual-fold hardware/gripper/cad/params.py
-E_PETG = 1500.              # MPa, printed, in plane. Not measured. Data sheets of high-flow PETG say up to 2050
+# --- materials. PETG and TPU from the data sheets quoted in bimanual-fold hardware/gripper/cad/params.py. E_PETG stands above
 E_RANGE = 1200., 2050.      # what the page accepts as a good reading of the spring coupon
 E_TUBE = 110000.            # MPa, pultruded carbon tube, along the fibre
 BEND = 48., 64.             # MPa bending strength of printed PETG across and along the layers, see parts.csv
 DENSITY = dict(petg=1.27, tpu=1.22, steel=7.85, tube=1.6)
 LINE, WALLS, INFILL = .4, 4, .35    # print estimate: 4 lines of 0.4 mm around 35 % infill
 SERVO_G, BEARING_G = 55., .7
-TUBE_BORE = 4.              # rods are 6 x 4 mm carbon tube
+TUBE_BORE = 4.              # rods are 6 x 4 mm carbon tube. The page means BORE, not this one
 SCREWS_G = dict(finger=6., tip=2.2, fixed=5., palm=6.)       # estimate from the counts in parts.csv
 PALM_G = dict(pinion=8., axle=4., cable=15.)        # estimates: one roll pinion, the axle inside the boss with its screw, plugs and cables
 K_DRIVE = 50.               # N/mm per jaw between servo and finger tip, estimated in stiffness(). Not measured
 
-# --- fits settled by coupons, see order.py
-CASE_CLEAR = .25            # servo case in its seat, per side
-CAP_CLEAR = 0.              # cap on the toe, per side
-THREAD3, THREAD25 = 2.5, 2.1        # holes that M3 and M2.5 screws cut their own thread into
+# --- fits settled by coupons, see order.py. TRY and LIMITS follow YOUR NUMBERS by themselves: nothing is typed here
+THREAD25 = 2.1              # hole for the thread of an M2.5. The page means THREAD3, not this one
 TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, .25), CAP_CLEAR=(0., .1, .2))     # sizes on the coupon plates, see tries()
 LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
