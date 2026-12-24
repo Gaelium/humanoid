@@ -1,0 +1,609 @@
+{
+ "title": "Package 4: the stock hinge jaw of the AM-ARM200",
+ "status": "Computed from CAD meshes and simulated in MuJoCo 3.3.7. Nothing here was measured on the real arm.",
+ "source": {
+  "repo": "/home/cap/Desktop/robotics/claude/bimanual-fold",
+  "commit": "485dcd9",
+  "mujoco_version_used": "3.3.7",
+  "interpreter": "work/integration/.venv (Python 3.10.12)",
+  "scratch_scripts": "/tmp/claude-1000/s/671990601780/scratchpad/hinge (common, table, fit, spoon, plate, phys, more, base, emit)"
+ },
+ "left_right": "There is one arm: am-arm200-right is a renamed copy of am-arm200-left (bimanual-fold decision 002), so the table below holds for both names.",
+ "frames_and_terms": {
+  "frame": "Fixed_Jaw body frame: +z is the approach axis towards the fingertips, +x runs from the fixed finger to the moving finger, y is along the hinge.",
+  "joint7_sign": "A larger joint 7 angle closes the jaw.",
+  "grip_faces": "The raised 1 mm rims around the shallow pocket on each finger. The pockets look meant for upstream's optional friction pads. A pad that stands proud of its rim makes every gap smaller by that amount.",
+  "hinge_centre_x_z_mm": [
+   20.2,
+   21.6
+  ],
+  "fixed_tip_inner_edge_x_z_mm": [
+   -9.96,
+   103.44
+  ],
+  "fixed_tip_furthest_z_mm": 103.99,
+  "moving_tip_radius_from_hinge_mm": 86,
+  "fixed_face_lean_from_approach_axis_deg": 4.9
+ },
+ "opening_table": {
+  "method": "Exact grip-face planes and tip points from right_Fixed_Jaw.STL and right_Moving_Jaw.STL, moved by MuJoCo 3.3.7 kinematics of the compiled arm.",
+  "planning_range_rad": [
+   -1.986,
+   1.069
+  ],
+  "cad_stop_range_rad": [
+   -2.522,
+   1.1694
+  ],
+  "tips_meet_at_rad": 1.112,
+  "rows": [
+   {
+    "joint7_rad": -1.986,
+    "servo7_ticks_if_zero_is_2048": 753,
+    "tip_gap_ruler_mm": 173.2,
+    "tip_gap_along_closing_axis_mm": 63.9,
+    "gap_21mm_behind_along_closing_axis_mm": null,
+    "gap_21mm_behind_ruler_mm": 133.9,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 156.9,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -102.9
+   },
+   {
+    "joint7_rad": -1.5,
+    "servo7_ticks_if_zero_is_2048": 1070,
+    "tip_gap_ruler_mm": 167.1,
+    "tip_gap_along_closing_axis_mm": 97,
+    "gap_21mm_behind_along_closing_axis_mm": null,
+    "gap_21mm_behind_ruler_mm": 130.8,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 129,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -92.8
+   },
+   {
+    "joint7_rad": -1,
+    "servo7_ticks_if_zero_is_2048": 1396,
+    "tip_gap_ruler_mm": 150.5,
+    "tip_gap_along_closing_axis_mm": 114.8,
+    "gap_21mm_behind_along_closing_axis_mm": null,
+    "gap_21mm_behind_ruler_mm": 119.6,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 100.4,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -79.9
+   },
+   {
+    "joint7_rad": -0.5,
+    "servo7_ticks_if_zero_is_2048": 1722,
+    "tip_gap_ruler_mm": 124.6,
+    "tip_gap_along_closing_axis_mm": 111.9,
+    "gap_21mm_behind_along_closing_axis_mm": null,
+    "gap_21mm_behind_ruler_mm": 101,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 71.7,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -55.4
+   },
+   {
+    "joint7_rad": -0.25,
+    "servo7_ticks_if_zero_is_2048": 1885,
+    "tip_gap_ruler_mm": 108.7,
+    "tip_gap_along_closing_axis_mm": 102.7,
+    "gap_21mm_behind_along_closing_axis_mm": null,
+    "gap_21mm_behind_ruler_mm": 89.3,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 57.4,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -36.1
+   },
+   {
+    "joint7_rad": 0,
+    "servo7_ticks_if_zero_is_2048": 2048,
+    "tip_gap_ruler_mm": 91,
+    "tip_gap_along_closing_axis_mm": 89,
+    "gap_21mm_behind_along_closing_axis_mm": 89.1,
+    "gap_21mm_behind_ruler_mm": 76.1,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 43.1,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -19.6
+   },
+   {
+    "joint7_rad": 0.2,
+    "servo7_ticks_if_zero_is_2048": 2178,
+    "tip_gap_ruler_mm": 75.8,
+    "tip_gap_along_closing_axis_mm": 75.3,
+    "gap_21mm_behind_along_closing_axis_mm": 68.3,
+    "gap_21mm_behind_ruler_mm": 64.8,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 31.6,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -9.1
+   },
+   {
+    "joint7_rad": 0.4,
+    "servo7_ticks_if_zero_is_2048": 2309,
+    "tip_gap_ruler_mm": 59.9,
+    "tip_gap_along_closing_axis_mm": 59.9,
+    "gap_21mm_behind_along_closing_axis_mm": 52.6,
+    "gap_21mm_behind_ruler_mm": 52.8,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 20.2,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": -1.6
+   },
+   {
+    "joint7_rad": 0.5,
+    "servo7_ticks_if_zero_is_2048": 2374,
+    "tip_gap_ruler_mm": 51.7,
+    "tip_gap_along_closing_axis_mm": 51.7,
+    "gap_21mm_behind_along_closing_axis_mm": 45.7,
+    "gap_21mm_behind_ruler_mm": 46.6,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 14.4,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 0.9
+   },
+   {
+    "joint7_rad": 0.6,
+    "servo7_ticks_if_zero_is_2048": 2439,
+    "tip_gap_ruler_mm": 43.4,
+    "tip_gap_along_closing_axis_mm": 43.2,
+    "gap_21mm_behind_along_closing_axis_mm": 39.3,
+    "gap_21mm_behind_ruler_mm": 40.3,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 8.7,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 2.7
+   },
+   {
+    "joint7_rad": 0.752,
+    "servo7_ticks_if_zero_is_2048": 2538,
+    "tip_gap_ruler_mm": 30.5,
+    "tip_gap_along_closing_axis_mm": 30.2,
+    "gap_21mm_behind_along_closing_axis_mm": 29.8,
+    "gap_21mm_behind_ruler_mm": 30.5,
+    "angle_between_faces_deg_positive_is_wider_at_tips": 0,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 3.7
+   },
+   {
+    "joint7_rad": 0.9,
+    "servo7_ticks_if_zero_is_2048": 2635,
+    "tip_gap_ruler_mm": 17.8,
+    "tip_gap_along_closing_axis_mm": 17.5,
+    "gap_21mm_behind_along_closing_axis_mm": 20.8,
+    "gap_21mm_behind_ruler_mm": 20.9,
+    "angle_between_faces_deg_positive_is_wider_at_tips": -8.5,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 3.1
+   },
+   {
+    "joint7_rad": 1,
+    "servo7_ticks_if_zero_is_2048": 2700,
+    "tip_gap_ruler_mm": 9.2,
+    "tip_gap_along_closing_axis_mm": 9.1,
+    "gap_21mm_behind_along_closing_axis_mm": 14.5,
+    "gap_21mm_behind_ruler_mm": 14.4,
+    "angle_between_faces_deg_positive_is_wider_at_tips": -14.2,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 2.1
+   },
+   {
+    "joint7_rad": 1.069,
+    "servo7_ticks_if_zero_is_2048": 2745,
+    "tip_gap_ruler_mm": 3.4,
+    "tip_gap_along_closing_axis_mm": 3.4,
+    "gap_21mm_behind_along_closing_axis_mm": 9.9,
+    "gap_21mm_behind_ruler_mm": 10,
+    "angle_between_faces_deg_positive_is_wider_at_tips": -18.2,
+    "moving_tip_beyond_fixed_tip_along_approach_mm": 0.9
+   }
+  ],
+  "notes": [
+   "null means the moving tip has swung back behind the 21 mm mark, so there is no gap there.",
+   "The faces are parallel at 0.752 rad, 30.5 mm open. Wider than that they open towards the tips; narrower, the tips meet first.",
+   "The moving tip reaches furthest at about 0.75 rad, 3.7 mm beyond the fixed tip, and is beyond it for every tip gap from about 0 to 55 mm.",
+   "At the planning limit of 1.069 rad the tips are still 3.4 mm apart, so nothing thinner than about 3.4 mm can be gripped at the tips inside that limit.",
+   "The ticks column assumes the placeholder zero of 2048, which is uncalibrated."
+  ],
+  "largest_usable_gap": {
+   "geometric_mm": 89,
+   "geometric_rule": "tip gap at 0.0 rad, where the moving tip is level with the 21 mm mark on the fixed finger (20 mm short of its tip)",
+   "friction_limited_object_width_mm_gripped_25mm_deep": {
+    "0.63_x_0.85": 78,
+    "0.63_x_0.70": 73,
+    "0.40_x_0.85": 65,
+    "0.40_x_0.70": 58,
+    "0.30_x_0.85": 54,
+    "0.30_x_0.70": 49
+   },
+   "recommended_limit_mm": 55,
+   "recommended_limit_basis": "judgement: stays below the 0.40 x 0.70 limit"
+  },
+  "pkg4_present_map": "work/pkg4/arm/kin.py stock_map (bounding boxes) gives gaps about 2.5 to 3 mm smaller than the smallest mesh gap over the last 21 mm between 0.4 and 0.75 rad, and agrees within about 0.3 mm from 0.9 to 1.069 rad. Its boxes put the moving tip too low when nearly closed: 3.7 mm beyond the fixed tip at 1.0 rad (mesh 2.1) and 3.3 mm at 1.069 rad (mesh 0.9). That matters for the spoon and the plate rim."
+ },
+ "friction_used": {
+  "nominal": 0.63,
+  "nominal_source": "work/integration/robot/home_layout.py nominal(): mu=.63. Its random draws use 0.48 to 0.85 (dry) and 0.22 to 0.39 (slick).",
+  "second_set": "work/pkg4/arm/simbus.py OBJECTS: block 0.40, spoon 0.30, plate 0.30",
+  "multipliers": "0.85 and 0.70 are mu_scale in score/error_injection.py (tuned; mid and firstbuild)",
+  "assumed": true,
+  "note": "No friction of printed plastic, or of a fitted pad, against a real object has been measured. lowest_friction_that_holds does not depend on this assumption."
+ },
+ "fit": {
+  "definitions": {
+   "gap_needed_mm": "object width plus 2 mm entry clearance per side (2 mm is my choice)",
+   "gap_available_mm": "blocks: widest gap over the gripped depth with the moving tip at least 10 mm below the object's top. Spoon and plate: see their own rule.",
+   "margin": "(gap available - object width) / 2 - 2 mm - error, with the whole error taken along the closing direction and the hand centred on the object. Turn (yaw) error is not included.",
+   "table_clearance_mm": "4 for blocks (package 4's CLEAR), 1 for the spoon and plate"
+  },
+  "object_sizes_source": {
+   "file": "/home/cap/Desktop/robotics/claude/work/integration/robot/home_layout.py (DIMS) with shapes in robot/home_room.py (article, vessel)",
+   "block_mm": [
+    43,
+    34,
+    52
+   ],
+   "spoon_mm": [
+    175,
+    21,
+    5
+   ],
+   "spoon_stem_mm": [
+    140,
+    12.6,
+    5
+   ],
+   "plate_mm": {
+    "diameter": 210,
+    "height": 25,
+    "wall": 8
+   },
+   "note": "The home scenes have no 30 mm or 40 mm block. Those two are taken as cubes; the scene block is added. Package 4 uses a different plate: 160 mm, 14 mm deep, 5 mm wall, standing on edge in a rack."
+  },
+  "block_30mm_cube": {
+   "object_width_mm": 30,
+   "object_height_mm": 30,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 34,
+   "gap_available_mm": 78.3,
+   "joint7_at_that_gap_rad": 0.05,
+   "margin_per_side_at_3mm_error_mm": 19.1,
+   "margin_per_side_at_5mm_error_mm": 17.1,
+   "margin_per_side_at_10mm_error_mm": 12.1,
+   "joint7_at_grip_rad": 0.733,
+   "angle_between_faces_at_grip_deg": 1.1,
+   "lowest_friction_that_holds": 0.03,
+   "pushed_out_at": {
+    "0.63_x_0.85": false,
+    "0.63_x_0.70": false,
+    "0.40_x_0.85": false,
+    "0.40_x_0.70": false
+   },
+   "hand_tilt_that_makes_fixed_face_vertical_deg": 4.9,
+   "fixed_tip_height_above_table_at_grip_mm": 11.1,
+   "lowest_moving_tip_height_during_close_mm": "4.0 or more",
+   "fits": true
+  },
+  "block_40mm_cube": {
+   "object_width_mm": 40,
+   "object_height_mm": 40,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 44,
+   "gap_available_mm": 83.9,
+   "joint7_at_that_gap_rad": -0.065,
+   "margin_per_side_at_3mm_error_mm": 16.9,
+   "margin_per_side_at_5mm_error_mm": 14.9,
+   "margin_per_side_at_10mm_error_mm": 9.9,
+   "joint7_at_grip_rad": 0.542,
+   "angle_between_faces_at_grip_deg": 12.1,
+   "lowest_friction_that_holds": 0.13,
+   "pushed_out_at": {
+    "0.63_x_0.85": false,
+    "0.63_x_0.70": false,
+    "0.40_x_0.85": false,
+    "0.40_x_0.70": false
+   },
+   "hand_tilt_that_makes_fixed_face_vertical_deg": 4.9,
+   "fixed_tip_height_above_table_at_grip_mm": 15,
+   "lowest_moving_tip_height_during_close_mm": "4.0 or more",
+   "fits": true
+  },
+  "home_scene_block_across_34mm": {
+   "object_width_mm": 34,
+   "object_height_mm": 52,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 38,
+   "gap_available_mm": 83.9,
+   "joint7_at_that_gap_rad": -0.065,
+   "margin_per_side_at_3mm_error_mm": 19.9,
+   "margin_per_side_at_5mm_error_mm": 17.9,
+   "margin_per_side_at_10mm_error_mm": 12.9,
+   "joint7_at_grip_rad": 0.653,
+   "angle_between_faces_at_grip_deg": 5.7,
+   "lowest_friction_that_holds": 0.07,
+   "pushed_out_at": {
+    "0.63_x_0.85": false,
+    "0.63_x_0.70": false,
+    "0.40_x_0.85": false,
+    "0.40_x_0.70": false
+   },
+   "hand_tilt_that_makes_fixed_face_vertical_deg": 4.9,
+   "fixed_tip_height_above_table_at_grip_mm": 27,
+   "lowest_moving_tip_height_during_close_mm": "4.0 or more",
+   "fits": true
+  },
+  "home_scene_block_across_43mm": {
+   "object_width_mm": 43,
+   "object_height_mm": 52,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 47,
+   "gap_available_mm": 83.9,
+   "joint7_at_that_gap_rad": -0.065,
+   "margin_per_side_at_3mm_error_mm": 15.4,
+   "margin_per_side_at_5mm_error_mm": 13.4,
+   "margin_per_side_at_10mm_error_mm": 8.4,
+   "joint7_at_grip_rad": 0.487,
+   "angle_between_faces_at_grip_deg": 15.2,
+   "lowest_friction_that_holds": 0.15,
+   "pushed_out_at": {
+    "0.63_x_0.85": false,
+    "0.63_x_0.70": false,
+    "0.40_x_0.85": false,
+    "0.40_x_0.70": false
+   },
+   "hand_tilt_that_makes_fixed_face_vertical_deg": 4.9,
+   "fixed_tip_height_above_table_at_grip_mm": 27,
+   "lowest_moving_tip_height_during_close_mm": "4.0 or more",
+   "fits": true
+  },
+  "spoon_handle_flat_on_table": {
+   "object_width_mm": 12.6,
+   "object_height_mm": 5,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 16.6,
+   "gap_available_mm": 41.3,
+   "gap_available_rule": "moving tip at least 1 mm below the top of the handle, hand held still",
+   "margin_per_side_at_3mm_error_mm": 9.4,
+   "margin_per_side_at_5mm_error_mm": 7.4,
+   "margin_per_side_at_10mm_error_mm": 2.4,
+   "pushed_out": "no: at this width the tips meet first, and it held in simulation at friction 0.21 to 0.63",
+   "best_hand_tilt": "fingers tilted 7 deg from straight down, towards the moving-finger side",
+   "fixed_tip_height_mm": 1,
+   "moving_tip_height_at_grip_mm": 1.56,
+   "overlap_with_handle_fixed_finger_mm": 2.61,
+   "overlap_with_handle_moving_finger_mm": 3.44,
+   "vertical_window_mm": {
+    "too_low": 1,
+    "too_high": 1.6,
+    "rule": "no table contact, and at least 1 mm of the fixed finger still on the handle"
+   },
+   "straight_down_result": "does not work with 1 mm table clearance: the fixed tip ends up level with or above the top of the handle",
+   "fits": "sideways yes, in height only just",
+   "verdict": "Do not rely on it without feeling for the table. The brief already records failures at 2 mm low and 3 mm high.",
+   "thinner_real_handle": {
+    "assumed_mm": [
+     15,
+     2.5
+    ],
+    "overlap_fixed_finger_mm_at_half_mm_clearance": 0.61,
+    "verdict": "does not fit when lying flat; no solution at 1 mm clearance"
+   },
+   "object_that_does_fit": {
+    "name": "wooden spoon with a handle about 12 mm wide and 10 mm thick (assumed size)",
+    "fixed_tip_height_mm": 3,
+    "overlap_fixed_finger_mm": 5.61,
+    "vertical_window_mm": {
+     "too_low": 3,
+     "too_high": 4.6
+    },
+    "gap_available_mm": 50.8,
+    "margin_per_side_at_3mm_error_mm": 14.4,
+    "margin_per_side_at_5mm_error_mm": 12.4,
+    "margin_per_side_at_10mm_error_mm": 7.4
+   }
+  },
+  "plate_rim_home_scene_flat_on_table": {
+   "wall_thickness_mm": 8,
+   "wall_lean_from_vertical_deg": 38.7,
+   "gap_needed_with_2mm_entry_clearance_per_side_mm": 12,
+   "grasp": "approach down along the wall, fixed finger outside and under the rim, moving finger inside the plate",
+   "gap_available_mm_at_12mm_bite": 31.9,
+   "gap_available_rule": "fixed finger stays at least 1 mm above the table while the hand enters",
+   "margin_per_side_at_3mm_error_mm": 6.9,
+   "margin_per_side_at_5mm_error_mm": 4.9,
+   "margin_per_side_at_10mm_error_mm": -0.1,
+   "at_8mm_bite": {
+    "gap_available_mm": 41.9,
+    "margin_per_side_at_3mm_error_mm": 11.9,
+    "margin_per_side_at_5mm_error_mm": 9.9,
+    "margin_per_side_at_10mm_error_mm": 4.9
+   },
+   "bite_change_from_horizontal_error_mm": {
+    "3mm_error": 1.9,
+    "5mm_error": 3.1,
+    "10mm_error": 6.2
+   },
+   "joint7_at_grip_rad": 1.01,
+   "angle_between_faces_at_grip_deg": -14.9,
+   "pushed_out": "no wedge pushing it out. The two contacts are 2 mm out of line across 8 mm, so below friction of about 0.25 the rim turns in the jaw until they line up. By this estimate 0.30 x 0.85 = 0.255 is on the limit and 0.30 x 0.70 = 0.21 is below it. Not simulated.",
+   "fits": "the gap fits; at 10 mm error the margin is about zero at 12 mm bite",
+   "holding_strength_estimate": {
+    "assumption": "plate 0.38 kg, held level by one hand, 12 mm bite, friction ignored",
+    "jaw_torque_needed_Nm": 2.2,
+    "jaw_torque_cap_Nm": 1.765,
+    "servo_rated_torque_Nm": 0.98,
+    "conclusion": "One hand probably cannot hold this plate level. Raise the rim and turn the plate to hang below the jaw, or use a lighter plate."
+   },
+   "flatter_plates": "A 160 mm plate 14 mm deep, lying flat, does not work: the finger under the rim has no room. As a rough rule the underside of the rim should be at least 10 mm above the table, 12 mm in from the edge; more for a flat rim."
+  },
+  "package4_plate_on_edge_in_rack": {
+   "wall_thickness_mm": 5,
+   "joint7_at_grip_rad": 1.05,
+   "note": "The gap fits and the table is not involved. The planning limit is only 0.02 rad past the grip angle, so check that the command still squeezes."
+  }
+ },
+ "wedge_check_in_simulation": {
+  "setup": "Hand fixed in space, fingers as convex hulls of the CAD, joint 7 position drive limited to 1.765 N m (0.6 of datasheet stall), gravity switched on after closing, 1.4 s hold. MuJoCo 3.3.7, stiff contact. One run per case. Every block is 30 mm along the finger width.",
+  "grip_force_simulated_N": "about 24 to 36",
+  "grip_force_from_torque_over_radius_N": 20.5,
+  "held_down_to_friction": {
+   "block_30mm": 0.28,
+   "block_40mm": 0.28,
+   "block_43x52mm": 0.28,
+   "block_60mm": 0.28,
+   "block_70mm": 0.441,
+   "block_80mm": 0.63
+  },
+  "dropped_at_friction": {
+   "block_70mm": [
+    0.4,
+    0.34,
+    0.28
+   ],
+   "block_80mm": [
+    0.536,
+    0.441,
+    0.4,
+    0.34,
+    0.28
+   ]
+  },
+  "lowest_friction_tested": 0.28,
+  "settling": "Held is not the same as still. At friction 0.441 and below the 40 mm block slid 3 to 5 mm towards the tips and turned about 11 deg. The 43 mm block did the same at 0.40 and below, turning up to 13 deg.",
+  "agreement": "The geometric limit predicts 0.38 for 70 mm and 0.57 for 80 mm, consistent with these runs."
+ },
+ "moving_finger_and_table": {
+  "plate_rim_flat_on_table": {
+   "fixed_finger_under_rim": "works: the moving finger stays 16.5 mm above the table at 12 mm bite; the fixed finger is the low part, 5.3 mm up with 5 mm entry clearance",
+   "moving_finger_under_rim": "does not work: at 12 mm bite it is 1.9 mm above the table with 2 mm entry clearance and would go 2.6 mm into it with 5 mm"
+  },
+  "spoon_flat_on_table": {
+   "hand_straight_down": "does not work: the moving tip sweeps up to 3.7 mm lower than the fixed tip, which leaves the fixed finger almost off a 5 mm handle",
+   "tilted_7_deg": "works with 1 mm clearance and no wrist motion",
+   "raising_hand_while_closing": "adds only about 0.12 mm of overlap once tilted, so it is not worth the complexity"
+  },
+  "blocks": "With the fixed face vertical (fingers tilted 4.9 deg towards the fixed-finger side) the moving tip dips up to about 7 mm below the fixed tip while closing. Keep the fixed tip at least 11 mm above the table for a 30 mm block."
+ },
+ "owner_ruler_check_for_the_jaw": {
+  "power": "Position the jaw however the owner chooses; no servo zero is needed for the ruler part.",
+  "measurement": "Open the jaw until the inner edges of the two fingertips are 50 mm apart. Measure the gap between the faces again 21 mm back from each tip.",
+  "expected_mm": 45.3,
+  "tolerance_mm": 1.5,
+  "tolerance_basis": "judgement: ruler reading plus print error",
+  "by_eye": "At about 30 mm open the two faces look parallel and the moving tip sticks out nearly 4 mm further than the fixed one.",
+  "other_openings": [
+   {
+    "tip_gap_ruler_mm": 10,
+    "expected_gap_21mm_behind_ruler_mm": 15,
+    "expected_moving_tip_beyond_fixed_tip_mm": 2.2,
+    "joint7_rad": 0.991
+   },
+   {
+    "tip_gap_ruler_mm": 20,
+    "expected_gap_21mm_behind_ruler_mm": 22.5,
+    "expected_moving_tip_beyond_fixed_tip_mm": 3.3,
+    "joint7_rad": 0.875
+   },
+   {
+    "tip_gap_ruler_mm": 30.5,
+    "expected_gap_21mm_behind_ruler_mm": 30.5,
+    "expected_moving_tip_beyond_fixed_tip_mm": 3.7,
+    "joint7_rad": 0.752
+   },
+   {
+    "tip_gap_ruler_mm": 40,
+    "expected_gap_21mm_behind_ruler_mm": 37.7,
+    "expected_moving_tip_beyond_fixed_tip_mm": 3.1,
+    "joint7_rad": 0.64
+   },
+   {
+    "tip_gap_ruler_mm": 50,
+    "expected_gap_21mm_behind_ruler_mm": 45.3,
+    "expected_moving_tip_beyond_fixed_tip_mm": 1.3,
+    "joint7_rad": 0.52
+   },
+   {
+    "tip_gap_ruler_mm": 60,
+    "expected_gap_21mm_behind_ruler_mm": 52.9,
+    "expected_moving_tip_beyond_fixed_tip_mm": -1.7,
+    "joint7_rad": 0.399
+   },
+   {
+    "tip_gap_ruler_mm": 70,
+    "expected_gap_21mm_behind_ruler_mm": 60.4,
+    "expected_moving_tip_beyond_fixed_tip_mm": -6,
+    "joint7_rad": 0.274
+   }
+  ],
+  "second_number": "Hinge centre to the inner tip edge of the moving finger: 86 mm.",
+  "servo_zero_check": "With joint 7 reading 0.0 rad the tips should be 91 mm apart. About 18 mm instead would mean the servo zero follows an old drawing that was turned by 0.9 rad (comment in the arm's URDF).",
+  "if_it_differs": "Look first for friction pads on the finger faces, then remeasure the table on the real jaw."
+ },
+ "base_mounting": {
+  "facing": {
+   "text": "At joint zero the arm points along -y of its base: over the edge that has the 40 mm wide notch, away from the tall cover housing at the back.",
+   "basis": "CAD"
+  },
+  "footprint_from_pan_axis_mm": {
+   "front": 45.4,
+   "bottom_face_rear": 66.2,
+   "rear_with_cover_overhang": 81.1,
+   "each_side": 69.3,
+   "basis": "CAD (left_Base.STL, placement.json base_footprint)"
+  },
+  "seating": {
+   "text": "The base stands directly on the same flat table as the objects, with nothing under it. calibration.md: a base 3 mm too high puts the tip 3.9 mm off while the fit residual stays at 0.6 to 0.7 mm, so the calibration does not reveal it.",
+   "basis": "bimanual-fold calibration.md (synthetic study)"
+  },
+  "no_official_method": "Upstream does not say how the base is fixed; 01-build.md says a clamp that does not lift the base works.",
+  "plate_top_height_mm": 15.1,
+  "pan_link_underside_height_mm": 17.2,
+  "free_height_over_plate_where_pan_link_passes_mm": 2.1,
+  "heights_basis": "CAD",
+  "clamps": {
+   "where": "Two clamps, one on each side wing, on the rear part: 30 to 69 mm out from the centre line and 24 to 47 mm behind the pan axis.",
+   "why": "The turning link passes 2.1 mm above the plate, so a clamp on the front or middle of a wing will be hit. Clear of the link at the rear part while pan stays within +-90 deg; the free height there is about 80 mm.",
+   "where_basis": "computed from the CAD in steps of 4 mm and 2 deg",
+   "pan_limit_needed_rad": 1.5,
+   "pan_limit_basis": "judgement, just inside the +-90 deg that was checked. The present planning limits are -2.133 and 2.151 rad and do not protect the clamps.",
+   "narrower_pan": "With pan kept within +-45 deg the wings are free from the pan axis backwards.",
+   "clamp_height_above_table_max_mm": 60,
+   "clamp_height_basis": "judgement; the CAD leaves about 95 mm, and the upper arm comes down to 112 mm behind the base",
+   "how": "Wood or card under the clamp pads, tighten by hand, then check that a sheet of paper cannot slide under any corner and that the base does not rock.",
+   "how_basis": "judgement"
+  },
+  "screws_instead": {
+   "holes_mm": "four 5.0 mm through holes at x +-40.1 and y -14.4 and +45.6 from the pan axis; three have a 9.7 mm recess about 3 mm deep, the one at (+40.1, -14.4) has none",
+   "holes_basis": "CAD, placement.json",
+   "advice": "Low-head screws that sit inside the three recesses leave pan free. Leave the fourth hole empty: a head there would be struck. A flat board that carries both the arm and the objects counts as the table and moves the clamps away from the arm.",
+   "advice_basis": "judgement; try the screw in the recess first"
+  },
+  "distance_from_table_edge": {
+   "pan_axis_to_rear_edge_min_mm": 70,
+   "pan_axis_to_side_edge_min_mm": 75,
+   "clamp_throat_min_mm": 60,
+   "basis": "judgement from the CAD outline: the whole bottom face must be on the table"
+  },
+  "clear_table": {
+   "reach_bound_any_pose_from_pan_axis_mm": 606,
+   "reach_bound_basis": "bimanual-fold decision 008, stock jaws; arm up to 697 mm high",
+   "recommended_front_from_pan_axis_mm": 650,
+   "recommended_each_side_from_pan_axis_mm": 650,
+   "recommended_basis": "judgement: the bound plus about 40 mm",
+   "smaller_option": "about 550 mm to each side if pan is kept within +-45 deg (judgement)",
+   "useful_grasp_ring_from_pan_axis_mm": {
+    "straight_down": [
+     120,
+     340
+    ],
+    "tilted_45_deg": [
+     130,
+     500
+    ]
+   },
+   "ring_basis": "bimanual-fold decision 007 reach maps",
+   "calibration_sheet_centre_in_front_of_pan_axis_mm": 300
+  },
+  "why_it_must_be_fixed": {
+   "gravity_tipping_moment_worst_stretch_empty_hand_Nm": 2.6,
+   "basis": "computed from the model's masses, which are priors; about the front edge of the base",
+   "text": "Unclamped, the arm can tip over its front edge when stretched out. Fix it before torque goes on."
+  }
+ },
+ "assumptions": [
+  "The printed jaw matches the CAD and is rigid: no print error, finger bending, servo play or hinge wobble.",
+  "All friction values, the 2 mm entry clearance, and the 1 mm and 4 mm table clearances.",
+  "Jaw torque 1.765 N m is 0.6 of the datasheet stall torque; all link masses are priors.",
+  "The 30 and 40 mm blocks are cubes; the thin tablespoon and wooden spoon sizes are typical guesses.",
+  "Object fits were worked out in the plane of the finger motion; finger width and object turn are not included."
+ ],
+ "not_determined": [
+  "Whether the built jaw has friction pads, and how thick they are.",
+  "Servo 7's real zero, so the angle and ticks columns are not yet usable on the arm.",
+  "Whether the arm can reach these hand poses. No inverse kinematics was run.",
+  "The plate rim's turning in the jaw and the holding strength: estimates only, not simulated.",
+  "Closing on a block or spoon that slides on the table: the holding tests started with the object already between the fingers, touching nothing else.",
+  "The shape of a real tablespoon. Handles are usually curved, and the middle may sit higher than a flat one.",
+  "Whether the camera bracket, cables or controller board get in the way of the clamps."
+ ],
+ "requests_for_package_4": [
+  "Limit pan to +-1.5 rad while the base is clamped on its wings.",
+  "Take tip height from this table or the meshes; the boxes in stock.xml put the moving tip 1.6 to 2.4 mm too low from 1.0 to 1.069 rad.",
+  "Tilt the hand per object: 4.9 deg towards the fixed finger for blocks, 7 deg towards the moving finger for the spoon."
+ ]
+}

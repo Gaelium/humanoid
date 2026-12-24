@@ -27,7 +27,7 @@ from typing import Mapping, Optional
 import numpy as np
 
 STOPS = ("done", "lost_messages", "deadman", "disconnect", "overload", "overtemp", "joint_limit",
-         "owner_key", "bus_error", "bus_hang", "solver", "internal")
+         "owner_key", "bus_error", "bus_hang", "solver", "internal", "low_voltage", "servo_restart")
 
 
 class Stopped(Exception):

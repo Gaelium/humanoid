@@ -1,0 +1,236 @@
+{
+ "batch": "pkg4-feel12",
+ "source": "mock",
+ "simulated": true,
+ "limit_N": 10.0,
+ "ways": {
+  "player": {
+   "worked": 155,
+   "soft": 151,
+   "of": 160,
+   "over_10_N": 5,
+   "highest_N": 13.8
+  },
+  "control": {
+   "worked": 120,
+   "soft": 110,
+   "of": 160,
+   "over_10_N": 43,
+   "highest_N": 21.5
+  },
+  "none": {
+   "worked": 62,
+   "soft": 56,
+   "of": 160,
+   "over_10_N": 92,
+   "highest_N": 29.1
+  }
+ },
+ "keep": "player",
+ "rows": [
+  {
+   "way": "player",
+   "noise": 0.005,
+   "delay_ms": 0.0,
+   "worked": 40,
+   "soft": 40,
+   "clean": 24,
+   "of": 40,
+   "why": {
+    "worked": 40
+   },
+   "highest_N": 8.8,
+   "median_N": 4.1,
+   "over_10_N": 0
+  },
+  {
+   "way": "player",
+   "noise": 0.005,
+   "delay_ms": 80.0,
+   "worked": 40,
+   "soft": 40,
+   "clean": 2,
+   "of": 40,
+   "why": {
+    "worked": 40
+   },
+   "highest_N": 8.8,
+   "median_N": 5.9,
+   "over_10_N": 0
+  },
+  {
+   "way": "player",
+   "noise": 0.06,
+   "delay_ms": 0.0,
+   "worked": 39,
+   "soft": 38,
+   "clean": 20,
+   "of": 40,
+   "why": {
+    "worked": 39,
+    "gripping:missed": 1
+   },
+   "highest_N": 11.4,
+   "median_N": 5.5,
+   "over_10_N": 1
+  },
+  {
+   "way": "player",
+   "noise": 0.06,
+   "delay_ms": 80.0,
+   "worked": 36,
+   "soft": 33,
+   "clean": 0,
+   "of": 40,
+   "why": {
+    "worked": 36,
+    "gripping:missed": 3,
+    "releasing:overload": 1
+   },
+   "highest_N": 13.8,
+   "median_N": 6.3,
+   "over_10_N": 4
+  },
+  {
+   "way": "control",
+   "noise": 0.005,
+   "delay_ms": 0.0,
+   "worked": 40,
+   "soft": 40,
+   "clean": 38,
+   "of": 40,
+   "why": {
+    "worked": 40
+   },
+   "highest_N": 4.3,
+   "median_N": 2.5,
+   "over_10_N": 0
+  },
+  {
+   "way": "control",
+   "noise": 0.005,
+   "delay_ms": 80.0,
+   "worked": 39,
+   "soft": 39,
+   "clean": 36,
+   "of": 40,
+   "why": {
+    "worked": 39,
+    "gripping:missed": 1
+   },
+   "highest_N": 8.5,
+   "median_N": 2.7,
+   "over_10_N": 0
+  },
+  {
+   "way": "control",
+   "noise": 0.06,
+   "delay_ms": 0.0,
+   "worked": 19,
+   "soft": 14,
+   "clean": 1,
+   "of": 40,
+   "why": {
+    "worked": 19,
+    "gripping:overload": 20,
+    "releasing:overload": 1
+   },
+   "highest_N": 21.5,
+   "median_N": 10.4,
+   "over_10_N": 23
+  },
+  {
+   "way": "control",
+   "noise": 0.06,
+   "delay_ms": 80.0,
+   "worked": 22,
+   "soft": 17,
+   "clean": 0,
+   "of": 40,
+   "why": {
+    "gripping:overload": 18,
+    "worked": 22
+   },
+   "highest_N": 15.6,
+   "median_N": 10.0,
+   "over_10_N": 20
+  },
+  {
+   "way": "none",
+   "noise": 0.005,
+   "delay_ms": 0.0,
+   "worked": 18,
+   "soft": 17,
+   "clean": 10,
+   "of": 40,
+   "why": {
+    "worked": 18,
+    "gripping:missed": 2,
+    "reaching:overload": 15,
+    "releasing:overload": 4,
+    "carrying:overload": 1
+   },
+   "highest_N": 28.5,
+   "median_N": 11.0,
+   "over_10_N": 21
+  },
+  {
+   "way": "none",
+   "noise": 0.005,
+   "delay_ms": 80.0,
+   "worked": 13,
+   "soft": 11,
+   "clean": 4,
+   "of": 40,
+   "why": {
+    "worked": 13,
+    "gripping:missed": 3,
+    "carrying:overload": 3,
+    "reaching:overload": 14,
+    "releasing:overload": 7
+   },
+   "highest_N": 29.1,
+   "median_N": 12.9,
+   "over_10_N": 25
+  },
+  {
+   "way": "none",
+   "noise": 0.06,
+   "delay_ms": 0.0,
+   "worked": 18,
+   "soft": 17,
+   "clean": 10,
+   "of": 40,
+   "why": {
+    "worked": 18,
+    "gripping:missed": 2,
+    "reaching:overload": 15,
+    "releasing:overload": 4,
+    "carrying:overload": 1
+   },
+   "highest_N": 28.5,
+   "median_N": 10.8,
+   "over_10_N": 21
+  },
+  {
+   "way": "none",
+   "noise": 0.06,
+   "delay_ms": 80.0,
+   "worked": 13,
+   "soft": 11,
+   "clean": 4,
+   "of": 40,
+   "why": {
+    "worked": 13,
+    "gripping:missed": 3,
+    "gripping:overload": 1,
+    "reaching:overload": 14,
+    "releasing:overload": 7,
+    "carrying:overload": 2
+   },
+   "highest_N": 29.1,
+   "median_N": 12.8,
+   "over_10_N": 25
+  }
+ ]
+}

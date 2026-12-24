@@ -1,2 +1,6 @@
-# Extra package for the arm bridge and its mock (package 4), into the same work/venv.
+# Extra packages for the arm bridge and its mock (package 4), into the same work/venv:
+#   python -m pip install --no-deps --require-hashes -r requirements-arm.txt
+# feetech-servo-sdk (Unlicense) talks to the servos over pyserial (BSD). Only arm/bridge/drivers/feetech.py uses it, behind the owner's guard.
 websockets==15.0.1 --hash=sha256:ac1e5c9054fe23226fb11e05a6e630837f074174c4c2f0fe442996112a6de4fb
+feetech-servo-sdk==1.0.0 --hash=sha256:d4d3832e4b1b22a8222133a414db9f868224c2fb639426a1b11d96ddfe84e69c
+pyserial==3.5 --hash=sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0

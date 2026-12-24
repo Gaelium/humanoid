@@ -1,0 +1,820 @@
+{
+ "batch": "pkg4-mile16",
+ "source": "mock",
+ "simulated": true,
+ "rows": [
+  {
+   "object": "block",
+   "seed": 214,
+   "condition": {
+    "delay_ms": 30,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": 8,
+    "low_mm": 0.5,
+    "mu_scale": 0.85,
+    "play_mrad": 6,
+    "pos_mm": 2,
+    "zero_mrad": 8
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     4.832288271948645
+    ],
+    "low_mm": [
+     -0.7581696016405209,
+     1.0907096305748765
+    ],
+    "zero_mrad": [
+     0.0,
+     9.545056754760054
+    ],
+    "play_mrad": [
+     5.7371922283717645,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.993,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    18,
+    20
+   ],
+   "worked": 19,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "spoon",
+   "seed": 214,
+   "condition": {
+    "delay_ms": 30,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": 8,
+    "low_mm": 0.5,
+    "mu_scale": 0.85,
+    "play_mrad": 6,
+    "pos_mm": 2,
+    "zero_mrad": 8
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     4.832288271948645
+    ],
+    "low_mm": [
+     -0.7581696016405209,
+     1.0907096305748765
+    ],
+    "zero_mrad": [
+     0.0,
+     9.545056754760054
+    ],
+    "play_mrad": [
+     5.7371922283717645,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.988,
+   "per_arm": [
+    19,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "plate",
+   "seed": 214,
+   "condition": {
+    "delay_ms": 30,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": 8,
+    "low_mm": 0.5,
+    "mu_scale": 0.85,
+    "play_mrad": 6,
+    "pos_mm": 2,
+    "zero_mrad": 8
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     4.832288271948645
+    ],
+    "low_mm": [
+     -0.7581696016405209,
+     1.0907096305748765
+    ],
+    "zero_mrad": [
+     0.0,
+     9.545056754760054
+    ],
+    "play_mrad": [
+     5.7371922283717645,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.99,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    18,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "block",
+   "seed": 215,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.157570842791227
+    ],
+    "low_mm": [
+     -0.7632723049347423,
+     0.6621323386110073
+    ],
+    "zero_mrad": [
+     0.0,
+     7.047459226520388
+    ],
+    "play_mrad": [
+     11.119967899429911,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.99,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    17,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "spoon",
+   "seed": 215,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.157570842791227
+    ],
+    "low_mm": [
+     -0.7632723049347423,
+     0.6621323386110073
+    ],
+    "zero_mrad": [
+     0.0,
+     7.047459226520388
+    ],
+    "play_mrad": [
+     11.119967899429911,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.99,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    18,
+    20,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "plate",
+   "seed": 215,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.157570842791227
+    ],
+    "low_mm": [
+     -0.7632723049347423,
+     0.6621323386110073
+    ],
+    "zero_mrad": [
+     0.0,
+     7.047459226520388
+    ],
+    "play_mrad": [
+     11.119967899429911,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.995,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "block",
+   "seed": 216,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "lean": "weight",
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.110240422851417
+    ],
+    "low_mm": [
+     -0.7702256150617537,
+     0.6694563135620196
+    ],
+    "zero_mrad": [
+     0.0,
+     12.407490733034711
+    ],
+    "play_mrad": [
+     0.0,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.972,
+   "per_arm": [
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    18,
+    20,
+    20,
+    20,
+    20,
+    20,
+    18,
+    20,
+    17,
+    20,
+    20,
+    17,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "spoon",
+   "seed": 216,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "lean": "weight",
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.110240422851417
+    ],
+    "low_mm": [
+     -0.7702256150617537,
+     0.6694563135620196
+    ],
+    "zero_mrad": [
+     0.0,
+     12.407490733034711
+    ],
+    "play_mrad": [
+     0.0,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.993,
+   "per_arm": [
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    19,
+    20,
+    20
+   ],
+   "worked": 19,
+   "tries": 20,
+   "within_15_points": true
+  },
+  {
+   "object": "plate",
+   "seed": 216,
+   "condition": {
+    "delay_ms": 15,
+    "friction_scale": 1.5,
+    "jaw_zero_mrad": -10,
+    "lean": "weight",
+    "low_mm": -1,
+    "mu_scale": 0.75,
+    "play_mrad": 12,
+    "pos_mm": 3,
+    "zero_mrad": 15
+   },
+   "ranges": {
+    "pos_mm": [
+     0.0,
+     5.110240422851417
+    ],
+    "low_mm": [
+     -0.7702256150617537,
+     0.6694563135620196
+    ],
+    "zero_mrad": [
+     0.0,
+     12.407490733034711
+    ],
+    "play_mrad": [
+     0.0,
+     15.0
+    ],
+    "mu_scale": [
+     0.7,
+     1.0
+    ],
+    "delay_ms": [
+     0.0,
+     60.0
+    ],
+    "load_noise": [
+     0.005,
+     0.03
+    ],
+    "friction_scale": [
+     0.5,
+     2.0
+    ],
+    "jaw_zero_mrad": [
+     -20.0,
+     20.0
+    ],
+    "roll_mrad": [
+     -30.0,
+     30.0
+    ]
+   },
+   "assumed": [
+    "mu_scale",
+    "delay_ms",
+    "load_noise",
+    "friction_scale",
+    "jaw_zero_mrad",
+    "roll_mrad"
+   ],
+   "expected_rate": 0.943,
+   "per_arm": [
+    20,
+    20,
+    20,
+    20,
+    20,
+    15,
+    20,
+    19,
+    13,
+    20,
+    18,
+    20,
+    20,
+    20,
+    20,
+    18,
+    20,
+    20,
+    14,
+    20
+   ],
+   "worked": 20,
+   "tries": 20,
+   "within_15_points": true
+  }
+ ]
+}
