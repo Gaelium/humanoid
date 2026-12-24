@@ -1,0 +1,16 @@
+{"set":"dev150","index":5,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":12,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":15,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":20,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":42,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":50,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":74,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":75,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":90,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":117,"controller":"known","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true}}
+{"set":"dev150","index":1,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
+{"set":"dev150","index":45,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
+{"set":"dev150","index":66,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
+{"set":"dev150","index":76,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
+{"set":"dev150","index":105,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
+{"set":"dev150","index":140,"controller":"camera","conditions":["none","firstbuild","firstbuild-high"],"options":{"centre":{"one":true},"feel":{"beside":0.015}},"planner":{"roomy":true,"wide":true,"cabinet":true,"rears":true}}
