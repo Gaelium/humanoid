@@ -145,11 +145,14 @@ class Reading(unittest.TestCase):
 
     def test_the_parts_of_a_run(self):
         p = press.Press()
-        p.robot = SimpleNamespace(task=SimpleNamespace(lift=0.))
+        p.robot = SimpleNamespace(task=SimpleNamespace(lift=0., k="scrubber"))
         for phase, lift, part in (("Enter", 0., "grasp"), ("Grip", .002, "grasp"), ("Lift", .009, "grasp"), ("Lift", .012, "way"), ("Transfer", .1, "way"), ("Place", .1, "place"),
                                   ("Lower", .1, "place"), ("Release", .1, "place"), ("Press", .1, "work"), ("Wipe", .1, "work"), ("+Probe", 0., "grasp"), ("Place", 0., "place"), ("Lower", 0., "grasp")):
             p.phase, p.robot.task.lift = phase, lift
             self.assertEqual(p.part(), part, phase)
+        p.robot.task.k, p.robot.task.lift = "bowl", .1          # a bowl has no such work: the name of a phase hides no press
+        for p.phase in press.WORK:
+            self.assertEqual(p.part(), "place")
         parts = dict(grasp=dict(peak_N=3., push_N=2., over_ms=0., t=1., phase="Grip", thing="table", hands_N=3., touching_ms=9.), work=dict(peak_N=40., push_N=40., over_ms=70.),
                      place=dict(peak_N=12., push_N=6., over_ms=5., t=2., phase="Place", thing="rack", hands_N=12., touching_ms=9.), way=dict(peak_N=11., push_N=9., over_ms=1., t=1.5, phase="Lift", thing="lip", hands_N=11., touching_ms=1.))
         self.assertEqual(press.whole(parts), dict(peak_N=12., push_N=9., over_ms=6., t=2., phase="Place", thing="rack", hands_N=12., part="place"))      # without the work

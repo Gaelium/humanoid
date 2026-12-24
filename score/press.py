@@ -20,8 +20,8 @@ the time above the limit, and the same in ``parts``
     grasp   until the article has been LIFTED once (after a second attempt began: once more)
     way     carried: a carried article that meets something
     place   everything after that: lowering, setting down, letting go. The phases that belong to it alone (DOWN) count here even if the article never came up
-    work    the phases Press and Wipe, in which the task itself asks for pressing (robot/home.py has a gate of its own for it). Not in the
-            figures for the whole run
+    work    the phases Press and Wipe of scrubber and palmbrush, in which the task itself asks for pressing (robot/home.py has a gate of its own for it).
+            Not in the figures for the whole run; the table names its peak apart. In any other task these names change nothing
 and metrics.closing_mm, how far the article went sideways while the jaws closed. How far it had been moved before (prior_mm), how far it slid in the hand
 between grip and release (drift_mm) and its heading in the end (heading_deg) have always been in the records; ``heading`` says what the last is worth.
 
@@ -43,7 +43,7 @@ import numpy as np
 from . import verdict
 
 LIFTED = .010           # m that the article must have risen above its first place to count as picked up
-WORK = ("Press", "Wipe")
+WORK, WIPED = ("Press", "Wipe"), ("scrubber", "palmbrush")      # phases, and the only tasks in which they are work
 DOWN = ("Place", "Land", "Release", "Clear", "Withdraw", "Settle")
 WAY = ("Lift", "Transfer", "Show", "Present", "Ready", "Receive", "Share", "Yield", "Separate")
 PARTS = ("grasp", "way", "place")
@@ -94,7 +94,7 @@ class Press:
         self.phase = phase
 
     def part(self):
-        return "work" if self.phase in WORK else "place" if self.phase in DOWN else "grasp" if self.robot.task.lift < LIFTED else "way" if self.phase in WAY else "place"
+        return "work" if self.phase in WORK and self.robot.task.k in WIPED else "place" if self.phase in DOWN else "grasp" if self.robot.task.lift < LIFTED else "way" if self.phase in WAY else "place"
 
     def take(self):
         h = self.hold
