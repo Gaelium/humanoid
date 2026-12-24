@@ -54,14 +54,15 @@ class Settings:
 
 
 def edges(w):
-    """[(axis, x or y of the edge, direction to the inside, range along it, height)] of the boxes that a fingertip may touch."""
-    out = []
+    """[(axis, x or y of the edge, direction to the inside, range along it, height)] of the boxes that a fingertip may touch. The ends of the worktop only
+    in a room without side panels: beside a panel there is no room for the hand, and the frame of the camera doesn't show where the worktop ends."""
+    out, panels = [], w.d.get("skirt") or w.d.get("observed_sides")
     for name in SUPPORTS:
         if name == "basin" or name not in w.names:
             continue
         p, h = w.m.geom_pos[w.m.geom(name).id], w.m.geom_size[w.m.geom(name).id]
         low, high = p - h, p + h
-        for axis, at, into in ((0, low[0], 1), (1, low[1], 1), (1, high[1], -1)):
+        for axis, at, into in ((0, low[0], 1), *(() if panels and name == "surface" else ((1, low[1], 1), (1, high[1], -1)))):
             out.append((axis, float(at), into, (float(low[1 - axis]), float(high[1 - axis])), float(high[2])))
     return out
 
