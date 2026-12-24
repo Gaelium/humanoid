@@ -86,6 +86,19 @@ class Landing(unittest.TestCase):
             self.assertIn(why, ctl.log["gentle"]["bad"][world.tag])
             self.assertLess(world.peak, 10., why)
 
+    def test_a_cell_that_dies_on_the_way_down_is_not_taken_for_the_support(self):
+        for low in (-.0005, .0005):
+            died = []
+
+            def cell(f):                            # reads 0 from 25 mm above the support on: that looks like a push of 12 N
+                died.append(1)
+                return 0. if len(died) > 940 else f
+            world, ctl, _ = self.run_on(low, cell)
+            felt = ctl.log["gentle"]["felt_mm"]
+            self.assertIn("does not move", ctl.log["gentle"]["bad"][world.tag])
+            self.assertLess(world.peak, 10.)
+            self.assertLess(abs(felt[world.tag] + 1e3 * low), .6, (low, felt))
+
     def test_off_by_default(self):
         world = Support(self.plain, 0.)
         a = world.play(control.make(copy.deepcopy(self.plain), world.robot.spec, world.robot.kin, centre=True))
@@ -103,13 +116,14 @@ class Rim(unittest.TestCase):
             ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, gentle=True)
             enter, grip = (next(s for s in ctl.prog.segments if s.name == n) for n in ("Enter", "Grip"))
             ctl.k = round((enter.t1 - .3) / .005)
-            r, jaw, trims, asked = robot.connect(), .052, [], []
+            r, jaw, trims, asked, late = robot.connect(), .052, [], [], [False] * 8
             while ctl.k < round(grip.t1 / .005) - 1:
                 c = ctl.step(r)
                 asked.append(c.jaw["a"])
                 goal = c.jaw["a"].open_m if c.jaw["a"].force_N is None else .016
                 jaw += float(np.clip(goal - jaw, -.030, .030)) * .1 if abs(goal - jaw) < .0015 else np.sign(goal - jaw) * .030 * .005
-                on = c.phase == "Grip" and jaw < .032 and np.linalg.norm(ctl.trim["a"][:2]) < .005
+                late.append(c.phase == "Grip" and jaw < .032 and np.linalg.norm(ctl.trim["a"][:2]) < .005)
+                on = late.pop(0)                    # the readings come 40 ms late
                 noise = .1 * np.sin(1e3 * ctl.k)
                 r = replace(r, t=r.t + .005, fresh=True, q=c.q, jaw={"a": jaw, "b": .016}, wrist_N={"a": -9. + push * on + noise, "b": -9. + noise})
                 trims.append(ctl.trim["a"].copy())
