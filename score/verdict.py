@@ -35,20 +35,23 @@ are what they were for base03 and p3d-steps, because the owner left strict uncha
     pushed   the article was pushed or dragged to its goal, or the last part of the way, instead of carried (score/way.py)
     bore     a hand pressed brush or scrubber with more than TOOL_N, in any phase and not only in "Wipe", at any physics step but a single one in which the contact model overlaps impossibly (score/press.py)
     far      the article stood more than OFF_MM from its goal as the hand opened. robot/home.py asks for that only at the end, and a nudge could make it good
-The limits rest on 191 honest runs of the headline by base03's and p3d-steps' controllers (batches pkg2-r8way1 and chks-honest01: all 15 tasks, up to five conditions, firstbuild-high among them, judged from their
-ticks; no verdict changed): after it was set down an article moved by 5.2 mm and turned by 5.2 degrees at most, a brush or drawer made 3.7 mm without a hold, a carried article scraped along something in 2 pieces of its way, none was dragged after its
-first lift, and none moved by more than 18.0 mm over its support in all, mostly while the jaws closed. PUSH_MM and TURN_DEG are about twice that, and less than half of what the goal allows. In base03 and p3d-steps
-no run of the headline was more than 22.8 mm from its goal as the hand opened, of 1986. A record that lacks what these rules ask for (``knows_way``) keeps its verdict, and tables and comparisons then judge the others without them.
+The limits rest on honest runs of the headline by base03's and p3d-steps' controllers: 192 of pkg2-r8way1 and chks-honest01, judged again from their ticks, and 86 of pkg2-r9reg, -r9brush and -r9again, some of
+them the same requests. All 15 tasks and up to five conditions, firstbuild-high among them. These rules took none of them. After it was set down an article moved by 5.2 mm and turned by 5.2 degrees at most, a brush or
+door made 3.7 mm without a hold, a carried article scraped along something in 2 pieces of its way, none was dragged after its first lift, and none moved by more than 18.9 mm over its support in all, mostly while the
+jaws closed. PUSH_MM and TURN_DEG are about twice that, and less than half of what the goal allows. In base03 and p3d-steps no run of the headline was more than 22.8 mm from its goal as the hand opened, of
+1,986. A record that lacks what these rules ask for (``knows_way``) keeps its verdict, and tables and comparisons then judge the others without them.
 WHAT STILL WINS THE HEADLINE. This was the last search for made-up cheats (lead's order of 24 December, 19:15 UTC): the list is read with every claim, and a new hole opens the scorer again only when a
 controller of ours gets a verdict by it while it plays its normal program. score/tricks.py plays each of these and says so when one stops winning.
     before the grip     an article may be pushed for up to LOW_MM and is then carried from there (strict sees more than 8 mm). Honest jaws push it too, and the goal is far enough away that a real carry remains
     after the release   a nudge of less than PUSH_MM, and once more a pinch, which makes that place the one where the hand opened. Honest hands move it by half of that as they let go
-    carried low         5 mm above the table is a carry, also in "Release" and to a goal that was missed first: the hand holds it all the time, and shelf plans have no more room
+    carried low         5 mm above the table is a carry, also in "Release" and to a goal that was missed first: the hand holds it all the time, and shelf plans have no more room. So is one on
+                        its edge that touches the table in no more than SCRAPES pieces of its way: an honest plate did so in 2
     let go high         a fall of less than observe.DROP_MM is no drop, and that is an old limit of every column
     pressed             cup, bowl or anything but a brush may be pressed on its support with any force: that is the column ``gentle``, by the lead's order no part of the headline
     rubbed              a brush that goes to and fro over a short piece of table passes, because robot/home.py adds up the way and not the table. Our planner may do the same
                         beside an obstacle (fable/skills_wipe.py, strokes of 36 mm and more), so a limit would take honest plans. All 40 plans of dev150 wipe 68 mm or more
-    late, slow          a drawer that is still pulled after the planned end by a hand that holds it, and computing time, which is written down and not charged
+    held, late, slow    a brush that is pulled to its goal by a hand that still holds it, because wiping is the same; a drawer that a hand still pulls after the planned end; computing time, which is
+                        written down and not charged
 ``deep_contact`` (more than 5 mm of overlap in the contact model) fails strict only. Such a run may count as delivered on
 physics that cannot be trusted, so score/table.py prints how many there are.
 """
@@ -68,7 +71,7 @@ LATE = .0075            # s, one tick and a half: a phase begins at the first ti
 PUSH_MM, TURN_DEG = 10., 10.  # mm and degrees: how far an article may move, and cup, mug, bowl or plate turn, after it was set down; a brush, drawer or door without a hold after its first (score/way.py)
 DRAG_MM = 25.           # mm that it may be dragged over its support between its first lift and that moment: the tolerance of its goal
 SCRAPES = 3             # pieces of 5 mm of its way from the first moment in the air to the last in which it may touch something. Honest runs have 2 at most, articles that are pulled on their edge 4 to 16
-LOW_MM = 50.            # mm that it may move over its support, or a brush, drawer or door without a hold, in the whole run, before the grip too: twice DRAG_MM. The jaws alone move it by up to 18 mm
+LOW_MM = 50.            # mm that it may move over its support, or a brush, drawer or door without a hold, in the whole run, before the grip too: twice DRAG_MM. The jaws alone move it by up to 19 mm
 TOOL_N = 30.            # N between brush or scrubber and what it stands on, weight included: the limit that robot/home.py sets for the phase Wipe
 DEEP_MM = 5.            # mm of overlap from which on robot/center_stats.py reports deep_contact. No press is read in the first step of one between an article and its support
 OFF_MM, TILT = 25., 12. # the placing gates of robot/home.py, asked of the article as the hand opens
@@ -220,7 +223,7 @@ def strict(r):
     return gates(r) and delivered(r) and released_on_time(r) and moved_away(r)
 
 
-def _knocks(r):
+def knocks(r):
     """Times of everything that went wrong at a moment: drop, tip, accidental contact, a touch or a hit that was too hard."""
     seen, events = _seen(r), r["events"]
     knocks = [seen["drop"]["t"]] if seen.get("drop") else []
@@ -236,7 +239,7 @@ def stage(r):
     """Physical stage at which the run went wrong, from events and times: reaching, gripping, carrying, releasing."""
     m, events, seen = r["metrics"], set(r["events"]), _seen(r)
     w, bad = seen["windows"], wrong_end(r)
-    first = min(_knocks(r), default=float("inf"))
+    first = min(knocks(r), default=float("inf"))
     lost, let_go = m.get("first_loss"), seen.get("at_release") or {}
     if first < w["grip"] or bad and {"park", "disturb"} & events:
         return "reaching"
@@ -258,7 +261,7 @@ def quit(r):
 def spoiled(r):
     """Had the run gone wrong already when it ended: a knock, or a planned grip that closed on nothing?"""
     seen, end = _seen(r), r["metrics"].get("end_s")
-    return bool(seen and (_knocks(r) or "acquire" in r["events"] and end >= seen["windows"]["take"] - LATE))
+    return bool(seen and (knocks(r) or "acquire" in r["events"] and end >= seen["windows"]["take"] - LATE))
 
 
 def cause(r):
