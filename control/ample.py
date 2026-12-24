@@ -7,6 +7,7 @@ other grasps, stops and end places are asked for in the order of what the hand's
 skill's own check of a whole action, and the program with the smallest risk is taken; the usual one when nothing beats it.
 
 One arm and a free article only. New among the grasps: jaws that open as wide as they can, where the usual ones leave 13 mm on each side of the article.
+For a wiping tool that is the only thing tried.
 Nothing is sensed and no error is known here. The sizes of the shifts come from error_injection.py's text, as those of control/roomy.py, and the robot stands
 still for as long as the search takes (control.core.Think).
 """
@@ -25,7 +26,6 @@ from .core import CHECK, search_s
 FAR, HALF, HIGH = .014, .007, .008      # m sideways: 10 and 4 for the arm; half of it; in height, where nobody feels for the table: 6 and 2 for a level hand
 ROUND = 8                               # directions
 OPEN = .104                             # m, the widest jaws
-CLOSING = .030                          # m/s, both fingers together, for jaws that close further
 STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
 FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
@@ -33,6 +33,7 @@ LOOK = .00005                           # s of robot time per look: many of them
 LEAST, GAIN = 2, 4                      # of 24 offsets: with fewer the usual plan stays, and another one must stand so many more
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
+WIPES = ("palmbrush", "scrubber")       # another skill plans them, and only their way to the grip is rated
 SAME = ("cup", "shelf", "sink", "rack") # round and without a handle: any heading at the goal is the same
 
 
@@ -99,8 +100,9 @@ class Shifted:
         i, names = "ab".index(tag), [n for n, _, _ in ways]
         grip, free = names.index("Grip"), names.index("Release")
         right = names.index(felt) - 1 if felt else len(names)       # one earlier: on the way there it is held higher, above any table
-        wide, shut = ((g, .092) if i == 0 else (.092, g) for g in (prog.gap, prog.width))
-        order = [*range(grip - 1, -1, -1), *range(grip + 1, len(names))]        # where it is narrow first
+        width = getattr(prog, "width", None)    # a program that wipes has none: there only the way to the grip is looked at
+        wide, shut = ((g, .092) if i == 0 else (.092, g) for g in (prog.gap, width))
+        order = [*range(grip - 1, -1, -1), *(range(grip + 1, len(names)) if width else ())]     # where it is narrow first
         for n in order:
             name, q, bases = ways[n]
             if q is None or n == free:
@@ -131,6 +133,29 @@ class Shifted:
                 if n > most:
                     break
         return n, where
+
+
+def wider(case, room, prog, prepare, rule, **options):
+    """-> (program, note, Shifted) for a wiping tool: the skill's own plan again with jaws as wide as they go, if that risks less."""
+    a, calls = Shifted(case, room, prepare), 0
+    n, where = a.risk(prog, felt=rule(prog))
+    note = dict(usual=n, where=where, risk=n, of=len(trials()))
+    for extra in (.008, 0.) if n > LEAST else ():
+        s = skills.make(case, room, **{**options, "extra": extra, "checks": FULL})
+        if prepare:
+            prepare(s)
+        usual = s.tiers
+        s.tiers = lambda origin: [[replace(g, label="w" + g.label, open=OPEN) for g in group if g.gap < OPEN - .002] for group in usual(origin)]
+        other = s.plan()
+        calls += s.p.calls
+        if other is not None and other.check["feasible"]:
+            m, there = a.risk(other, n - GAIN, rule(other))
+            if m <= n - GAIN:
+                prog = other
+                note.update(risk=m, there=there)
+                break
+    note["checks"] = calls
+    return prog, note, a
 
 
 def shares(shifted, prog, rule=None):
@@ -237,7 +262,7 @@ class Choice:
     def quick(self, tag, g, q, base, article, most):
         """In how many shifts does the still hand touch something, beside the article where it stands (None) or where it goes? None: in more than ``most``, or
         it doesn't even fit where it is believed."""
-        a, i, gap = self.a, "ab".index(tag), g.open or min(.104, g.width + .026)
+        a, i, gap = self.a, "ab".index(tag), g.gap
         rows, n = np.stack([[a.w.stow["a"], a.w.stow["b"]]]), 0
         rows[0, i] = q
         c = Context(gaps=(gap, .092) if i == 0 else (.092, gap), held=tag, graze=a.thin)
@@ -250,10 +275,9 @@ class Choice:
                     return None
         return n
 
-    def best(self, prog, least=LEAST, feels=True):
-        """-> (program, note). ``prog``: the usual one."""
+    def best(self, prog, rule, least=LEAST):
+        """-> (program, note). ``prog``: the usual one. ``rule``: program -> segment from which on its height is felt, or None."""
         s, a, note, d = self.s, self.a, self.log, self.room
-        rule = (lambda p: felt(p, d)) if feels else (lambda p: None)
         n, where = a.risk(prog, felt=rule(prog))
         note.update(usual=n, where=where, risk=n, of=len(trials()))
         if n > least:
@@ -269,7 +293,7 @@ class Choice:
                     continue
                 theta = skills.goal_pose(d)[1] + turn
                 note["whole"] += 1
-                gap = g.open or min(.104, g.width + .026)
+                gap = g.gap
                 self.now = tag, (gap, .092) if tag == "a" else (.092, gap), skills.article_pose_at(a.w, goal, theta)
                 c, parts = s.candidate(tag, branch, stop, g, origin, goal, theta)
                 if c is None:
@@ -290,16 +314,20 @@ class Choice:
 def plan(case, room, prog, prepare=None, choose=True, least=LEAST, feels=True, **options):
     """-> (program, note). ``choose``: look for one that risks less, else only say what the given one risks. ``prepare``: as in control.roomy.plan.
     The risk stands in the notes of the program for control/edge.py."""
-    if room["item"] not in skills.SINGLE:
+    if room["item"] not in (*skills.SINGLE, *WIPES):
         return prog, dict(why="two hands or furniture")
-    if choose:
-        c = Choice(case, room, prepare, **options)
-        prog, note = c.best(prog, least, feels)
-        a = c.a
-    else:
+    def rule(p):
+        return felt(p, room) if feels else None
+    if not choose:
         a, note = Shifted(case, room, prepare), dict(checks=0)
+    elif room["item"] in WIPES:
+        prog, note, a = wider(case, room, prog, prepare, rule, **options)
+    else:
+        c = Choice(case, room, prepare, **options)
+        prog, note = c.best(prog, rule, least)
+        a = c.a
     how = a.how
-    prog.notes["risk"] = note["left"] = shares(a, prog, felt(prog, room) if feels else None)
+    prog.notes["risk"] = note["left"] = shares(a, prog, rule(prog))
     note["looks"] = a.p.calls
     note["think_s"] = round(search_s(note["checks"], how, room["item"]) + note["looks"] * (LOOK if how == "c" else CHECK), 2)
     return prog, note

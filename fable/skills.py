@@ -45,6 +45,16 @@ class Grasp:
     family: str = ""     # grasps of one family share hand-to-article geometry
     open: float = 0.     # jaw opening on the way in, 0: 26 mm more than the width (control/ample.py)
 
+    @property
+    def gap(self):
+        """Opening on the way in, m."""
+        return self.open or min(.104, self.width + .026)
+
+    @property
+    def longer(self):
+        """Seconds that jaws open wider than usual need more to close, both fingers together at 30 mm/s."""
+        return max(0., self.open - self.width - .026) / .030 if self.open else 0.
+
 
 def squeeze(d, least):
     """Jaw force (N per jaw) that holds the article against its weight with a margin.
@@ -448,7 +458,7 @@ class PickPlace:
         aways = self.offsets(arm, put, where, branch, least=.066)
         if not pres or not aways:
             return self.reject("reach")
-        gap = g.open or min(.104, g.width + .026)
+        gap = g.gap
         if not self.fits(tag, g, gap):
             return self.reject("fit")
         gaps_open = (gap, .092) if tag == "a" else (.092, gap)
@@ -693,7 +703,7 @@ class PickPlace:
         if z.get("far") is not None:
             prog.add("Reach", 1.3, cart={tag: (z["pre"], branch)})
         prog.add("Enter", 1.5, cart={tag: (z["grip"], branch)})
-        prog.add("Grip", 1.70 + (max(0., z["gap"] - z["grasp"].width - .026) / .030 if z["grasp"].open else 0.), grip=tag)
+        prog.add("Grip", 1.70 + z["grasp"].longer, grip=tag)
         prog.add("Lift", 1.55, cart={tag: (z["legs"][0], branch)}, grip=tag)
         for pose in z["legs"][1:]:
             prog.add("Transfer", 2.27 if len(z["legs"]) == 2 else 1.3, cart={tag: (pose, branch)}, grip=tag)
