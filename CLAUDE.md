@@ -295,7 +295,71 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Retry doesn't count yet.** Its extra time can hide a push, a press or a lost grip. Package 3 closes that in `plant/attempts.py`.
 - **Package 3 may change** `score/closed.py`, `score/inside.py` and `score/run.py` for the search of `Reading.look`, and `fable/skills_handoff.py` and
   `fable/skills_wipe.py` for clearances that are off by default.
-- **Heat.** The CPU package was seen at 95 to 99 °C with a CAD export beside the queue. CAD exports run with `taskset -c 0-3 nice -n 15`.
+- **Heat.** The CPU package was seen at 95 to 99 °C, and it throttles, when tests or CAD exports run on the fast cores beside the queue. Run every test, build and
+  CAD export with `taskset -c 18,22,26,30 nice -n 15` (slow cores).
+- **Films.** Clips 2 and 5 show `p3d-steps` with `known`, whatever the single lists deliver. The fixed half of clip 4 shows cabinet and rears together,
+  without injected errors.
+
+**Added 23 December, 19:30 UTC, after package 5 was merged (`03d7b61`).** Merge `integration`, rebuild.
+- **Hands.** `control/sprung.py` now only imports the printed toe from `hardware/hand/sprung.py`. The hook into the simulator is `hardware/hand/onrobot.py`;
+  nothing that a controller loads may import it. Run `tests.test_score_leaks` before you hand anything over: it caught this one.
+- **Sprung lists still wait.** At full travel the printed spring is about 60% stiffer than the model (6.5 N per finger, not 4.2). Package 5 changes the
+  part, not the model: 1,400 N/m stays the agreed value.
+- **Nobody prints yet.** The page changes once more.
+
+**Added 23 December, 23:20 UTC, after round 4 of package 5 was merged (`a58ea7f`).** Merge `integration`, rebuild.
+- **Package 3's claim.** `p3d-steps` is finished: known, `firstbuild`, 124 of 150 against 70; camera 105 against 57. Two separate agents test it now
+  (`chk5-*`, `chk6-*`). It is no gain before they have reported, so quote it only as not verified.
+- **Sprung lists may run.** The new spring gives 4.1 to 4.2 N at 3 mm by three calculations, one of them by the separate checker, so it matches the model's
+  1,400 N/m. Package 3 writes the list, for 60 requests at first, against the same options with the rigid hand.
+- **Hand, decided by the lead.** Servo numbers 11 to 13 and 21 to 23. The wrist joint that fails at nylon screws stays a proposal until `pkg5-wrist03` is read.
+
+**Added 24 December, 03:00 UTC, after the printing page was merged (`d107f7d`).** Merge `integration`.
+- **Printing.** The coupon plates may be printed once the owner is back, no whole hand before `pkg5-wrist03` and `pkg5-dev75` are read. The owner types
+  numbers into `hardware/hand/params.py` of this checkout: commit them the same day, and never overwrite them with a merge.
+- **`python -m hardware.hand.export`** refuses to begin when a number outside the block YOUR NUMBERS was changed. Agents who change the design use `--design`.
+
+**Added 24 December, 04:00 UTC, after round 2 of package 4 was merged (`1039d7b`).** Merge `integration`.
+- **The arm must not be plugged in or powered yet.** The merge is not leave to do so. Round 3 of package 4 closes the points of the last check first.
+- **The servo kit** (`feetech-servo-sdk`, `pyserial`) was taken out of the shared `work/venv`, because any script or queue job could have moved a plugged-in arm
+  with it. Nobody installs it there again. It gets a folder of its own that only the guarded driver opens, after `setup.guard` has passed.
+- **`control/arm.py` is gone** (lead's decision, after the comparison 151 against 110 of 160 on the mock arm). Feeling on the arm lives in `arm/player.py`.
+- **Forecast.** A change to a file covered by `trial.plays_hash()` makes the arm's forecast out of date: run `pkg4-cast` again.
+- **Package 3's claim is verified, with limits** (24 December, 05:40 UTC; two separate agents, `chk5-*` and `chk6-*`). `p3d-steps` against `base03`, `firstbuild`: known 124
+  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 112 against 70 and 96 against 54 if pressing
+  an object on its support above 10 N counted as a failure on both sides.
+- **`plant/tuned.json` is wrong.** All 81 requests it lists as untouched had been run at `firstbuild` with the prototype (`chk4-room01`, `chk4-best01`), and the 1.5 mm in
+  `ABOVE` came from two of them (78, 93). Package 3 corrects the file. Nobody quotes the 81 as unseen.
+- **A fresh set for every new claim (lead's decision).** Package 2 builds `once` sets: 150 new requests from a random salt, outside the repo, opened once for one frozen
+  commit, then demoted to development. `work/final` stays shut until the owner says when it may be opened.
+- **Pressing gets a column of its own** (package 2): the force between a held object and its support, peak and time above 10 N. The headline doesn't change.
+- **Package 3, next, in this order.** (1) Set down gently: 12 of the 16 known bowl and plate gains press with 10 to 48 N. (2) The feeling descent gets a force stop of its
+  own and an upper bound on its threshold, which once rose to 29.7 N; when the load reading is dead or poor it must stop, not press (103 to 195 N in 8 of 8 runs with motor
+  loads). (3) The sideways error: about 10 of the 17 known failures that errors cause. (4) `wide` plans an end place up to 20 mm off the goal, limit 25: spend that only when nothing
+  nearer plans. Every margin that was set from the assumed error sizes is tried at larger and smaller errors too.
+
+**Added 24 December, 13:30 UTC, after round 6 of package 2 and clip 6 of the film were merged (`588b725`).** Merge `integration`, then `bash native/build.sh --strict`.
+- **Press.** `score.table` prints `gentle` beside the headline, `python -m score.press BATCH` lists the presses, `score.table compare ... --by gentle` compares by it. It counts every loose
+  object, so expect fewer than 112 and 96. `press-base` and `press-steps` are queued. A bump that the hands didn't push counts too, and is named apart.
+- **Package 3.** Setting down gently also concerns handoff, bin and sink (sink 102: 54 N; camera mug 1: 122 N from a fingertip on the mug), some of them without injected errors. `python -m score.why
+  BATCH` says what went wrong first. New conditions, never in a headline: `rough`, `rough-high`, `slippery`, `side`, `low`, `high`.
+- **`once01` is drawn and shut.** It is for the next claim of package 3: freeze one commit that has it in its index, write the job list, and the lead claims it. Nobody unpacks it.
+- **Two arm tests fail** until round 3 of package 4 is merged, because the servo kit is gone from the shared environment. That is expected.
+
+**Added 24 December, 15:00 UTC, after round 3 of package 4 was merged.** Merge `integration`.
+- **The arm still must not be plugged in or powered.** This merge is no leave. Round 4 of package 4 comes first, then a separate check, then the lead says so in STATUS.md.
+- **Why healthy arms stop.** `arm/robot.py` averages the last 20 load readings, not a fixed time. At 27 ms per cycle it stopped 48 of 60 good tries, between 32 and 56 ms none. Any rule
+  that watches a reading over time counts seconds, not readings, and is tried at several cycle times.
+- **The servo kit** lies in `work/servokit`. Only `arm.kit` opens it, after `setup.guard`. No agent puts that folder on a path, writes to a serial port or types the owner's flag.
+  Nothing in the repo can stop a script that ignores this, so the owner pauses the queue and closes every agent session before the cable goes in.
+- **Forecast.** Hash `20cde527` is the one of `pkg4-cast40`. Round 4 changes it and runs the lists again.
+
+**Added 24 December, 16:30 UTC, after the film fixes were merged (`a3d159e`).** Merge `integration`.
+- **Films.** `python -m film check` says which finished clips are still true. Run it after the first real trial. Before the first real film, `film beside` must refuse a film from
+  `work/films/real` whose log isn't exactly `real`: today it would label a real film as a test film. The next film round closes this, and hashes the events beside a fault log.
+- **Queue.** Agents add jobs faster than four workers finish them. Before a list, say what decision it serves. Use the fewest requests and conditions that can decide it, and cancel your
+  own lists that no longer matter. Order now: pressing and wrist lists 31, body comparison 32 and 33, single steps of package 3 34 to 36.
+- **Package 3.** The honest wrist camera and the second grip changed almost nothing (writer's numbers: `firstbuild`, known 50 to 51 of 58, camera 43 to 43 of 60). Their 300-job lists are not submitted.
 
 ## Standing limits
 

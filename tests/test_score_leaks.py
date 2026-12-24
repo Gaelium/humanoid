@@ -288,6 +288,45 @@ class Between(unittest.TestCase):
         self.assertGreater(len(orders), 1)
 
 
+class Rougher(unittest.TestCase):
+    """rough, rough-high, slippery, side, low and high: the controller can read none of it before it moves."""
+    names = ["rough", "rough-high", "slippery", "side", "low", "high"]
+
+    def test_the_runner_finds_nothing(self):
+        """Both checks run inside score.run before every run: the search for hidden values, and the comparison with the decoy world."""
+        ran, seen = [], []
+        same = leaks.same
+        with dry(seen), patch.object(leaks, "same", lambda *a: ran.append(1) or same(*a)):
+            for i, who in ((1, "known"), (2, "known"), (10, "known"), (13, "known"), (1, "camera")):       # mug, bowl, two hands, rack
+                rs = run.one(dict(set=sets.DEV, index=i, controller=who, conditions=self.names))["runs"]
+                self.assertEqual([r["condition"]["name"] for r in rs], self.names)
+        self.assertEqual((len(ran), len(seen)), (30, 30))
+
+    def test_the_first_reading_is_that_of_no_error(self):
+        for task in ("mug", "sink"):
+            r, prog = planned(task)
+            seed, first, given = (lambda stream: conditions.hidden("salt", r, stream)), [], []
+            for n in ("none", *self.names):
+                z = run.Built(controllers.Plan(prog=prog), r["room"], conditions.Errors(conditions.CONDITIONS[n], seed("errors")), seed, {})
+                first.append(leaks.Trace(z.robot.connect()))            # every field, to the bit
+                given.append(z.trace)
+            for x, g in zip(first[1:], given[1:]):
+                leaks.same(x, first[0])
+                leaks.same(g, given[0])
+            self.assertGreater(len(first[0].values), 25)
+
+    def test_what_is_planted_is_found(self):
+        r, prog = planned("mug")
+        for n in self.names:
+            bot, hidden, world = robot(r, prog, n)
+            e = conditions.Errors(conditions.CONDITIONS[n], SEEDS[0])
+            for fact in ([world["y"]] if e.condition.pos_mm else [world["mu"]] if e.condition.mu_scale != 1. else [world["surface"]] if "surface" in world else []):
+                bad = copy.deepcopy(prog)
+                bad.notes["hint"] = fact
+                with self.assertRaisesRegex(leaks.Leak, "hint", msg=n):
+                    leaks.check(dict(prog=bad), hidden)
+
+
 HEAD = """
 from rig.play import HookPlayer
 SEEN = []

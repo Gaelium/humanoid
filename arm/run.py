@@ -1,0 +1,565 @@
+"""The trial runner: 20 tries per object, in the frozen order, only with a committed prediction.
+
+    python -m arm.run setup                                                     asks for the arm's serial port and the base; opens nothing
+    python -m arm.run bridge --owner-at-the-switch                              the arm's bridge, in its own terminal
+    python -m arm.run rehearse --object block                                   a whole try on a mock arm: same questions, keys and bridge code
+    python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch
+    python -m arm.run try --prediction ... --object block --hidden-arm 7        the tries on a mock arm, no owner needed
+    python -m arm.run score --prediction arm/predictions/ID.json
+
+Each try is logged as robot-run/1 and appended to private/tries/tries.jsonl as run/1, with the hash of the prediction it was made for.
+The next try is always the first one without a line there: a bad try cannot be left out or repeated, and a real try goes nowhere else.
+Any key stops the arm while it has torque, and a stop lets it fall. After a stop the program ends; nothing reconnects by itself.
+
+Every motion of the real arm has an id, PREDICTION-OBJECT-NN, which is also its log's file name and stands in both records with
+the time it started, so that ``python -m film match`` can tie the owner's film to it. A motion that broke off before it had a
+result keeps its log; the next one is NNb. ``score`` lists these. A run that stopped before the motion began is no try: its log goes to
+the folder not-started and its id stays free.
+"""
+import argparse
+from contextlib import contextmanager
+import datetime
+import getpass
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+import numpy as np
+
+from rig import api, play, record
+from . import link, player, predict, robot, setup, trial
+from .kin import HERE, WAYS
+from .robot import TAG
+from .stopkey import StopKey
+
+QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the object rest within 2 cm of its goal mark?",
+             "Does it stand or lie as it did at the start, with the jaws off it?")
+SLOT = " For the plate: upright between its rails, on whichever of them it leans."
+OUT = HERE.parent / "private" / "tries"
+ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
+NOD, NOD_RAD_S, PROOF = .06, .1, .02    # rad, rad/s, share of full scale: a joint that lifts the arm must report at least this much load. A guess
+
+
+def hold(arm):
+    """After the motion's last command: keep the arm up until the owner has a hand on it."""
+    arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, then press any key: its torque goes off and it falls into your "
+             "hand. It may let go by itself as soon as you hold it firmly.")
+    open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
+    c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
+    try:
+        while True:
+            arm.step(c)
+    except api.Stopped:
+        pass
+
+
+CODE = []                       # the pairing code, once typed, for the next try of the same program. It is never written down
+
+
+@contextmanager
+def owner_arm(url, flag):
+    """The real arm, guarded. Its bridge must be running already."""
+    config = setup.owner_config()
+    setup.guard(config, flag)
+    if not CODE:
+        CODE.append(getpass.getpass("Pairing code from the bridge's terminal: ").strip())
+    try:
+        wire = link.Link(url, CODE[0])
+    except (link.BridgeError, link.LinkError, OSError) as e:
+        CODE.clear()
+        raise setup.Refused(f"No connection to the arm's bridge: {e}") from None
+    arm = robot.ArmRobot(config, wire, trial.kin_for(robot.spec_for(config)), owner=flag, hold=hold)
+    try:
+        yield arm
+    finally:
+        arm.close()
+
+
+@contextmanager
+def mock_arm(world, q0, folder):
+    """A mock arm behind the bridge's own code in its own process. Somebody holds it up whenever it is limp, as the owner should."""
+    from .mockbridge import MockBridge
+    config = setup.mock_config()
+    with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True)) as b:
+        arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kin_for(robot.spec_for(config)), hold=hold)
+        try:
+            yield arm
+        finally:
+            arm.close()
+
+
+def guide(arm, q0, keys, tell=print):
+    """Torque off. The owner brings the arm to the start pose by hand; the screen says which way each joint still has to go. Enter, once
+    it is there, brings torque on."""
+    hand, said = player.Hand(arm.kin[TAG]), None
+    keys.wait()
+    while True:
+        q = arm.look().q[TAG]
+        off = q0 - q
+        todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" for j, x in zip(arm.spec.arms[TAG], off) if abs(x) > ROUGHLY]
+        if not todo and min(hand.low(q + s * off, .04) for s in np.linspace(0., 1., 6)) < ABOVE:
+            todo = ["lift the hand a little higher above the table"]
+        text = "; ".join(todo) or "THERE. Go on holding the arm up with one hand and press Enter with the other: torque comes on"
+        if text != said:
+            tell("  " + text)
+            said = text
+        if arm.key_at is not None:
+            arm.fail("owner_key", "stop key")
+        if keys.enter.is_set():
+            if not todo:
+                return
+            keys.wait()                             # too early
+        arm.sleep(.2)
+
+
+class Held:
+    """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
+    they have let go and press Enter. Then it moves slowly to the exact start pose and nods with the joint that carries most, which has to
+    show in that joint's load reading: every load stop and every feeling for the table rests on it. The rest at the top of the nod also tells how much
+    load goes with how much lag, which arm.robot compares from then on."""
+
+    def __init__(self, inner, arm, keys, q0):
+        self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
+        self.went = False                           # has the controller itself begun?
+        self.stage, self.q, self.loads, self.top, self.proved = "hold", None, [], [], None
+        weigh = arm.kin[TAG].gravity(q0) / [j.effort for j in arm.spec.arms[TAG]]
+        self.joint = int(np.argmax(np.abs(weigh)))
+        self.weigh = float(weigh[self.joint])
+        self.up = float(np.sign(self.weigh))
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
+
+    def step(self, r):
+        if self.stage == "go":
+            return self.inner.step(r)
+        if self.q is None:
+            self.q, self.t = r.q[TAG].copy(), r.t
+            self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
+            self.keys.wait()
+            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
+                          "  If you hold it fast now, it lets go by itself.\n"
+                          "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
+            return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
+        dt, self.t = min(r.t - self.t, .1), r.t
+        top = self.q0 + NOD * self.up * np.eye(6)[self.joint]
+        if self.stage == "hold" and self.keys.enter.is_set():
+            self.stage = "to start"
+        elif self.stage == "to start" and self.near(self.q0):
+            self.stage = "nod"
+        elif self.stage == "nod":
+            if r.fresh and np.abs(self.q - top).max() < .6 * NOD:       # past the first part, where the gears take up their play
+                self.loads.append(self.up * r.load[TAG][self.joint])
+            if self.near(top):
+                self.proof()
+                self.stage, self.rest = "top", r.t
+        elif self.stage == "top":
+            if r.fresh and r.t - self.rest > .3:
+                self.top.append((self.arm.put[self.joint] - r.q[TAG][self.joint], r.load[TAG][self.joint]))
+            if r.t - self.rest > .8:
+                self.pace()
+                self.stage = "nod back"
+        elif self.stage == "nod back" and self.near(self.q0):
+            self.stage, self.went = "go", True
+            return self.inner.step(r)
+        goal = {"hold": self.q, "nod": top, "top": top}.get(self.stage, self.q0)
+        self.q = self.q + np.clip(goal - self.q, -NOD_RAD_S * dt, NOD_RAD_S * dt)
+        return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
+
+    def near(self, q):
+        return np.abs(self.q - q).max() < 1e-9
+
+    def proof(self):
+        load, servo = float(np.median(self.loads)) if self.loads else 0., self.arm.ids[self.joint]
+        self.proved = dict(servo=servo, load=round(load, 4), weight=round(abs(self.weigh), 4))
+        feels = any(s.phase.startswith("+feel") for s in getattr(self.inner, "segs", ()))
+        if abs(load) < PROOF:
+            self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}: its load reading is dead, and no load stop would work")
+        if load < 0. and feels:
+            self.arm.fail("internal", f"servo {servo} lifts the arm and reports a load of {load:+.3f}, the wrong way round: feeling for the table would not work")
+
+    def pace(self):
+        """Load per lag of the joint that carries most, against the model's: taken for all servos, since they run the same firmware with the same gains. An
+        assumption until the slow motion is in. Below two ticks of lag the model's number stays."""
+        lag, load = np.mean(self.top, axis=0) if self.top else (0., 0.)
+        if abs(lag) > 2. / 651.9 and load / lag > 0.:
+            ratio = float(load / lag / self.arm.stiff[self.joint])
+            self.arm.stiff = self.arm.stiff * ratio
+            self.proved["load_per_lag"] = round(ratio, 3)
+            if not .6 < ratio < 1.7:
+                self.arm.tell(f"  The load readings are {ratio:.1f} times what the model expects for this lag. The arm goes on; tell the agent before the next try.")
+
+
+def fingerprint(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def tries(out, prediction, kind):
+    path = Path(out) / "tries.jsonl"
+    done = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+    key = (Path(prediction).stem, kind)
+    return path, [r for r in done if (r["request"]["set"], r["request"]["task"]) == key]
+
+
+def same_prediction(out, prediction):
+    """Refuses a prediction file that is not the one the earlier tries of any object were made for."""
+    path, name = Path(out) / "tries.jsonl", Path(prediction).stem
+    done = [json.loads(x) for x in path.read_text().splitlines()] if path.exists() else []
+    old = {r["hashes"].get("prediction") for r in done if r["request"]["set"] == name} - {fingerprint(prediction)}
+    if old:
+        raise setup.Refused(f"{prediction} is not the file that the earlier tries in {path} were made for. A new prediction needs a new name.")
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="milliseconds")
+
+
+def free_id(folder, name):
+    """An id is used once: after 03 broke off comes 03b, then 03c."""
+    return next(name + s for s in ("", *"bcdefghijklmnopqrstuvwxyz") if not (Path(folder) / f"{name}{s}.jsonl").exists())
+
+
+def filmed(trial, ask):
+    """-> the film's name for the record, or why there is none"""
+    print(f"  This trial's id. Write it on the card and give the film this name:\n{trial}", flush=True)
+    why = ask("  Phone on its stand, card in view, film running, one take? Enter for yes, or type why there is no film ").strip()
+    return f"skipped: {why}" if why else f"{trial}.mp4"
+
+
+def watched(arm, c, q0, folder, trial, ask=input, **head):
+    """Every motion of the real arm. The film runs before anybody touches the arm; then the owner brings the limp arm to the start pose,
+    torque comes on while they hold it, they let go, Enter starts, and any key stops it. The stop key works from the first to the last
+    moment with torque, whatever else goes wrong. -> (reason, what the record says of the trial, did the motion itself begin)"""
+    film = filmed(trial, ask)
+    told = dict(trial=trial, film=film, started_at=now())
+    if arm.state == "disconnected":
+        arm.connect_only()
+    path = Path(folder) / f"{trial}.jsonl"
+    log, held, broke = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None
+    print("  Take the arm with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
+    with StopKey(sys.stdin.fileno(), arm.key) as held.keys:
+        try:
+            guide(arm, q0, held.keys, arm.tell)
+            why = play.run(arm, held, log)
+        except api.Stopped as stop:
+            why = stop.reason
+        except BaseException as e:                  # a mistake in the code, a full disk. play.run has stopped the arm already
+            broke = e
+            arm.stop("internal", f"the program broke off: {type(e).__name__}: {e}")
+            why = arm.why[0]
+        cut = arm.why[2] is True or arm.keep_cutting(20.)       # with the key still alive
+    arm.tell(f"Stopped: {why}{', ' + arm.why[1] if arm.why[1] else ''}. " + ("Torque off is confirmed." if cut else robot.CUT_POWER))
+    try:
+        log.end(arm.reading.t if arm.reading else 0., outcome=c.outcome, stop=why, began=held.went)
+    except (OSError, ValueError) as e:
+        arm.tell(f"The log could not be finished: {e}")
+    if not held.went:
+        aside = path.parent / "not-started" / f"{trial}-{datetime.datetime.now():%H%M%S%f}.jsonl"
+        aside.parent.mkdir(exist_ok=True)
+        path.rename(aside)
+    if broke:
+        raise broke
+    return why, dict(told, ended_at=now(), proof=held.proved), held.went
+
+
+def trial_log(arm, path, controller, **head):
+    return trial.ArmStream(path, trial.header(arm, controller, **head), arm)
+
+
+def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
+    c = player.make(at, arm.spec, arm.kin, **(options or {}))
+    why, told, went = watched(arm, c, c.segs[0].path[0], folder, name, ask, controller="arm.player", test=test, sheet=sheet)
+    return why, c, told, went
+
+
+def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=input):
+    """One try the way the owner does it, on the real arm or in a rehearsal -> its run/1 record. Raises Refused if the motion never began."""
+    ask("  Place the object, clear the table, no hand under the arm, one hand at the power switch. Enter ")
+    with open_arm() as arm:
+        why, c, told, went = real_try(arm, test, sheet, trial.place(test, sheet), folder, name, ask, options)
+    if not went:
+        raise setup.Refused(f"The motion never began ({why}: {arm.why[1]}), so this is no try and {name} stays free.")
+    said = [ask(f"  {q}{SLOT * (kind == 'plate' and q is QUESTIONS[2])} y/n ").strip().lower() == "y" for q in QUESTIONS]
+    worked = why == "done" and c.outcome == "finished" and all(said)
+    phase = c.segs[min(c.k, len(c.segs) - 1)].phase
+    r = dict(format=record.RUN, source=arm.config.source, request=dict(set=stem, index=n, task=kind, cell="sheet", familiar=True, test=test),
+             controller="arm.player", options=options, body=arm.spec.name, hand=arm.config.jaw, stepper="none", executed=True, delivered=worked, strict=worked,
+             condition=dict.fromkeys(record.CONDITION), cause=trial.cause_of(why, c.outcome, phase, worked), refusal=None,
+             events=[] if worked else [why if why != "done" else c.outcome], event_s={}, plan_s=0., sim_s=0., duration_s=arm.reading.t,
+             metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], outcome=c.outcome, phase=phase),
+             hashes=dict(code=trial.plays_hash()), **told)
+    return record.check(record.clean(r))
+
+
+def next_try(a, config, p, ask=input):
+    """One try -> its run/1 record, or None when all are done."""
+    todo, options = p["objects"][a.object]["tests"], p["objects"][a.object]["options"]
+    same_prediction(a.out, a.prediction)
+    path, done = tries(a.out, a.prediction, a.object)
+    n = len(done)
+    if n >= len(todo):
+        return None
+    test, sheet = todo[n], trial.nominal_sheet() if p["sheet"] is None else np.array(p["sheet"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    name = free_id(path.parent, f"{Path(a.prediction).stem}-{a.object}-{n:02d}")
+    if n == 0:
+        print(expects(a.object, p["objects"][a.object]))
+    print(f"Try {n + 1} of {len(todo)}: {placing(test)}", flush=True)
+    if config.source == "mock":
+        condition, told = predict.draw(p["ranges"], a.hidden_arm), dict(trial=name, film="skipped: mock arm", started_at=now())
+        r = trial.run(test, config, dict(condition, name="hidden"), 1000 * a.hidden_arm + n, sheet, a.hidden_arm, Path(a.prediction).stem, n,
+                      path.parent / f"{name}.jsonl", None if a.fast else path.parent / name, options=options, head=dict(trial=name, started_at=told["started_at"]))
+        r.update(told, ended_at=now())
+    else:
+        r = owner_try(lambda: owner_arm(a.url, a.owner_at_the_switch), Path(a.prediction).stem, a.object, n, test, sheet, options, path.parent, name, ask)
+    r["hashes"]["prediction"] = fingerprint(a.prediction)
+    with open(path, "a") as f:
+        f.write(json.dumps(r) + "\n")
+    return r
+
+
+def placing(test):
+    """Where the object goes, in words that need no knowledge of the code."""
+    how = {"block": "standing up, its long side " + ("up" if test["turn"] else "across") + " the page",
+           "spoon": "lying, its handle's middle on the cross and the handle " + ("up" if test["turn"] else "across") + " the page, the bowl " + ("away from the arm" if test["turn"] else "to the right"),
+           "plate": "upright in the rack, the side one eats from towards the arm"}[test["object"]]
+    return f"{test['object']} on {test['pick']}, {how}; goal {test['goal']}"
+
+
+def rehearse(kind, ask=input):
+    """The owner's whole try without the arm: the same questions, keys and records, on a mock arm behind the same bridge code. Kept apart, in private/rehearsal."""
+    import tempfile
+    test = {"block": dict(object="block", pick="P4", goal="P6", turn=90), "spoon": dict(object="spoon", pick="P5", goal="P8", turn=90),
+            "plate": dict(object="plate", pick="P4", goal="P4", turn=0)}[kind]
+    folder, options = HERE.parent / "private" / "rehearsal", predict.OPTIONS.get(kind, {})
+    folder.mkdir(parents=True, exist_ok=True)
+    config, sheet = setup.mock_config(), trial.nominal_sheet()
+    world, _ = trial.scene(test, {}, 1, sheet)
+    print(f"REHEARSAL on a mock arm. Nothing real moves.\n{placing(test)}", flush=True)
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        r = owner_try(lambda: mock_arm(world, player.home(trial.kinematics(config.jaw)), tmp), "rehearsal", kind, 0, test, sheet, options, folder, free_id(folder, f"rehearsal-{kind}-00"), ask)
+    print(json.dumps(r["metrics"]))
+    return r
+
+
+def ports():
+    """Names of the serial ports that Linux shows now. Nothing is opened."""
+    found = [p for pattern in ("ttyACM*", "ttyUSB*") for p in sorted(Path("/dev").glob(pattern))]
+    for p in found:
+        same = [q for q in Path("/dev/serial/by-id").glob("*") if q.resolve() == p] if Path("/dev/serial/by-id").exists() else []
+        print(p, "  may be opened" if os.access(p, os.R_OK | os.W_OK) else "  no permission", *(q.name for q in same))
+    if not found:
+        print("No USB serial port. Plug the arm's USB cable in and run this again.\nIf it stays like this with the cable in: Ubuntu's brltty, a service for Braille displays, takes "
+              "adapters with a CH340 chip for itself. sudo apt remove brltty frees them, if you do not need it.")
+    return found
+
+
+def first_words(ask=input):
+    """The two things that only the owner can say, into private/arm.json. The rest of that file is written by arm.calibrate and arm.fit."""
+    agent = setup.agent_near(os.environ)
+    if agent:
+        raise setup.Refused(f"This is for the owner, in a terminal of their own ({agent}).")
+    found = ports()
+    if not found:
+        return
+    names = [str(next((q for q in Path("/dev/serial/by-id").glob("*") if q.resolve() == p), p)) for p in found]
+    port = names[0]
+    if len(names) > 1:
+        print("More than one. Pull the arm's USB cable, run this again, and see which one is missing.")
+        port = names[int(ask("Number of the arm's port, counted from 1: ")) - 1]
+    if ask(f"The arm is on {port}. Is its base {setup.ASK['base_fixed'].removeprefix('true once the base ')}? Type yes: ").strip().lower() != "yes":
+        raise setup.Refused("Nothing was written. Fix the base first.")
+    old = json.loads(setup.OWNER.read_text()) if setup.OWNER.exists() else dict(profile="new")
+    setup.OWNER.parent.mkdir(exist_ok=True)
+    setup.OWNER.write_text(json.dumps(dict(old, base_fixed=True, port=port), indent=1) + "\n")
+    print(f"Written to {setup.OWNER}.")
+
+
+def score(prediction, out, p):
+    """Tries against the frozen numbers. Says "real" only for real tries."""
+    rows = []
+    for kind, o in p["objects"].items():
+        path, done = tries(out, prediction, kind)
+        with_result = {r.get("trial") for r in done}
+        broken = sorted(x.stem for x in path.parent.glob(f"{Path(prediction).stem}-{kind}-*.jsonl") if x.stem not in with_result)
+        if done or broken:
+            k, n = sum(r["delivered"] for r in done), len(done)
+            rows.append(dict(object=kind, source=sorted({r["source"] for r in done}), worked=k, tries=n, of=len(o["tests"]), broke_off_without_result=broken, expected_rate=o["expected_rate"],
+                             within_15_points=abs(k / n - o["expected_rate"]) <= predict.MARGIN if n == len(o["tests"]) else None,
+                             inside_twenty_tries_90=o["twenty_tries_90"][0] <= k <= o["twenty_tries_90"][1] if n == len(o["tests"]) else None,
+                             prediction=p["status"], predictions_used=len({r["hashes"].get("prediction") for r in done}), of_this_file=all(r["hashes"].get("prediction") == fingerprint(prediction) for r in done)))
+    return rows
+
+
+def job(p):
+    """simq entry: a rehearsal. A hidden mock arm does all tries of one object through the same runner, on made-up time."""
+    import tempfile
+    config = setup.mock_config()
+    path = Path(p["prediction"])
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        a = argparse.Namespace(prediction=str(path), object=p["object"], out=tmp, hidden_arm=p["hidden_arm"], fast=True)
+        pred = json.loads(path.read_text())
+        if pred["code"] != trial.plays_hash():
+            raise ValueError("prediction made with other code")
+        runs = []
+        while (r := next_try(a, config, pred)) is not None:
+            runs.append(r)
+        return dict(runs=runs, score=score(a.prediction, tmp, pred), hidden=runs[0]["condition"])
+
+
+def milestone(p):
+    """simq entry: the owner's step 5 played out on a hidden mock arm. p: object, seed, condition, arms.
+    Calibrate it by the touches, correct its zeros, predict from the fit, then let it do the 20 tries and compare. The log of the first try is kept for film clip 6."""
+    import tempfile
+    from . import calibrate, fit
+    from .bf.grid import recommended_placement
+    place = np.random.default_rng([p["seed"], 9]).uniform(-1., 1., 3) * [.01, .01, .05]
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        why, zero = calibrate.hidden_arm(tmp, p["condition"], p["seed"], place_error=place, moves=False)
+        f = fit.fit(tmp)
+    if why != ("done", "finished"):
+        return dict(p, stopped=why)
+    jobs = [j for j in predict.jobs(f, None, arms=p["arms"]) if j["object"] == p["object"]]
+    told = predict.job(jobs[0])
+    if not told["tests"]:
+        return dict(p, ranges=jobs[0]["ranges"], refused=told["places_refused"])
+    left = [z - f["measured"]["touch"]["zero"].get(n, dict(value=0.))["value"] * (f"zero_mrad.{n}" not in f["unknown"]) for n, z in zip(robot.K.JOINTS, zero)]
+    true, sheet = calibrate.frames.planar(*place, 0.) @ recommended_placement("left")["T_base_S"], np.array(f["sheet"])
+    condition, runs, kept = dict(p["condition"], name="hidden", zero=left), [], None
+    for i, t in enumerate(told["tests"]):
+        log = Path(os.environ["SIMQ_OUT"]) / f"{p['object']}-{p['seed']}-00.jsonl" if i == 0 and "SIMQ_OUT" in os.environ else None
+        if log:
+            log.unlink(missing_ok=True)             # half a log from an attempt the queue stopped
+        runs.append(trial.run(t, setup.mock_config(), condition, 1000 * p["seed"] + i, sheet, name="arm-milestone", index=i, true_sheet=true, options=told["options"], stream=log))
+        if log:
+            kept = dict(log=str(log), sha256=fingerprint(log), scene=record.clean(trial.scene(t, condition, 1000 * p["seed"] + i, true)[0]), final=runs[0]["hashes"]["final"])
+    k, per = sum(r["delivered"] for r in runs), [a["worked"] for a in told["arms"]]
+    rate = float(np.mean(per)) / len(runs)
+    return dict(p, runs=runs, first_try=kept, ranges=jobs[0]["ranges"], assumed=jobs[0]["assumed"], zero_left_mrad=(1e3 * np.array(left)).round(2).tolist(), expected_rate=round(rate, 3),
+                per_arm=per, worked=k, tries=len(runs), within_15_points=abs(k / len(runs) - rate) <= predict.MARGIN)
+
+
+HARDER = {                  # than anything the forecast believes in
+    "ordinary": dict(), "slippery fingers": dict(mu_scale=.5), "stiff joints": dict(friction_scale=3.5), "zeros far off": dict(deg=15.),
+    "all three": dict(mu_scale=.5, friction_scale=3.5, deg=15.)}
+
+
+def paper(condition, seed):
+    """Sheets K3 and K5 as the owner might fill them in for this arm: about 1 kg of press, both readings to 10 g, and 6% of scatter (a guess)."""
+    from . import checklist, player
+    from .simbus import OBJECTS
+    r, out = np.random.default_rng([seed, 5]), checklist.blanks()
+    b = [1e3 * x for x in player.SIZES["block"]]
+    out["sizes_mm"].update(block_long=b[0], block_short=b[1], block_height=b[2])
+    for row in out["slip"]:
+        if row["object"] in ("block", "spoon"):         # the page asks for the block and one other at least
+            press = 10. * round(100. + 10. * r.uniform(-1., 1.))
+            row.update(press_g=press, pull_g=10. * round(.1 * press * condition["mu_scale"] * OBJECTS[row["object"]]["mu"] * (1. + .06 * r.normal())))
+    return out
+
+
+def day(p):
+    """simq entry: the owner's first day as the page has it, on a hidden arm. p: seed, how (name in HARDER), arms (possible arms per forecast), objects.
+    Joint check, sheet K5, touches, fit, the slow motion, fit again, and then forecast and 20 tries of each object. (Until pkg4-day40 the block came before the slow motion.)
+    "warned": what was said before the first try of an object, by the joint check, arm.fit or the forecast (arm.run try prints that); fewer than 16 of 20 expected is a warning."""
+    import tempfile
+    from . import calibrate, fit
+    more, r = dict(HARDER[p["how"]]), np.random.default_rng([p["seed"], 11])
+    zero, condition = r.normal(0., np.radians(more.pop("deg", 5.)), 6), dict(predict.draw(predict.ASSUMED, p["seed"]), **more)
+    condition.update(name="hidden", zero=zero.tolist(), pos_mm=0., low_mm=0.)          # the page's place is what the touches measure; it is off by itself
+    out, hand = dict(p, condition=condition, objects={}, code=trial.plays_hash()), paper(condition, p["seed"])
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+        found, said, f, config, page = calibrate.set_up(tmp, condition, p["seed"], hand)
+        out.update(joint_check=found["ok"], said=said)
+        if not f:
+            return record.clean(out)
+        out["zero_left_mrad"] = (1e3 * (calibrate.shifts(config.profile)[:6] - zero)).round(1).tolist()
+        for n, kind in enumerate(p.get("objects", trial.OBJECTS)):
+            if n == 0:                                  # step 7, before the first try
+                world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), condition, p["seed"], page)
+                arm, _ = trial.direct(config, dict(world, servos=setup.mock_profile()), player.home(trial.kin_for(robot.spec_for(config))))
+                try:
+                    out["slow_motion"] = calibrate.excite(arm, player.home(arm.kin[TAG]), Path(tmp) / "x-excite-00.jsonl")
+                    out["slow_motion_said"] = arm.why[1]
+                finally:
+                    arm.close()
+                f = fit.joint_check(tmp, fit.fit(tmp))
+            job, = (j for j in predict.jobs(f, config.profile, hand, p["arms"]) if j["object"] == kind)
+            told, seen = predict.job(job), f["measured"]
+            k, tests = [a["worked"] for a in told["arms"]], told["tests"]
+            words = ([fit.steady(seen["servo"])] if "servo" in seen else []) + ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else [])
+            words += [fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else []
+            words += [expects(kind, dict(expected_rate=np.mean(k) / TRIES, twenty_tries_90=[min(k), max(k)]))] if tests else []
+            runs = [trial.run(t, config, condition, 1000 * p["seed"] + i, np.array(f["sheet"]), name="arm-day", index=i, true_sheet=page, options=told["options"], servos=setup.mock_profile()) for i, t in enumerate(tests)]
+            out["objects"][kind] = dict(predict.counts(runs), expected_rate=round(float(np.mean(k)) / TRIES, 3) if tests else None, per_arm=k, places_refused=told["places_refused"], ranges=job["ranges"], assumed=job["assumed"],
+                                        said=words, warned=not tests or any("NOT worth" in w or "WARNING" in w for w in words), details=sorted({r["metrics"].get("detail", "") for r in runs if not r["delivered"]}))
+    return record.clean(out)
+
+
+TRIES = predict.TRIES
+
+
+def expects(kind, o):
+    """What the owner reads before the first try of an object."""
+    n = o["expected_rate"] * TRIES
+    return (f"The simulator expects about {n:.0f} of {TRIES} tries with the {kind} to work, {o['twenty_tries_90'][0]} to {o['twenty_tries_90'][1]} are likely." +
+            (" WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time." if n < 16. else ""))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("do", choices=("setup", "bridge", "rehearse", "try", "score"))
+    ap.add_argument("--prediction")
+    ap.add_argument("--object", choices=trial.OBJECTS)
+    ap.add_argument("--out", help="for tries on a mock arm only; the real ones go to private/tries")
+    ap.add_argument("--url", default="ws://127.0.0.1:8765")
+    ap.add_argument("--owner-at-the-switch", action="store_true")
+    ap.add_argument("--hidden-arm", type=int, help="use a mock arm with errors drawn by this seed")
+    ap.add_argument("--fast", action="store_true", help="mock arm only: made-up time, no bridge process")
+    a = ap.parse_args()
+    if a.do == "setup":
+        first_words()
+        return None
+    if a.do == "bridge":
+        setup.owner_present = a.owner_at_the_switch
+        setup.guard(setup.owner_config(), setup.owner_present)
+        from .bridge.__main__ import main as bridge
+        b = link.BRIDGE
+        sys.argv = ["arm.bridge", "--ws-port", a.url.rsplit(":", 1)[1], "--watchdog-ms", str(b["watchdogMs"]), "--max-load", str(b["maxLoad"]), "--torque-limit", str(b["limit"]),
+                    "--speed", str(b["speed"]), "--accel", str(b["acceleration"]), "--min-voltage", str(b["minVoltage"])]
+        print("Keep this terminal open while the arm has power. Closing it or Ctrl-C cuts the torque, and the arm falls.", flush=True)
+        return bridge()
+    if a.do == "rehearse":
+        rehearse(a.object or "block")
+        return None
+    if a.out and a.hidden_arm is None:
+        raise setup.Refused(f"Real tries go to {OUT} and nowhere else, so that none can be left out.")
+    a.out = a.out or OUT
+    if a.do == "score":
+        for r in score(a.prediction, a.out, json.loads(Path(a.prediction).read_text())):
+            print(json.dumps(r))
+        return None
+    if a.hidden_arm is not None:
+        config = setup.mock_config()
+        if Path(a.out).resolve() == OUT.resolve():
+            raise setup.Refused("Tries of a mock arm need a folder of their own: --out FOLDER")
+    else:
+        config = setup.owner_config()
+        setup.guard(config, a.owner_at_the_switch)
+    p = predict.check(a.prediction, config, a.object)
+    while True:
+        try:
+            r = next_try(a, config, p)
+        except api.Stopped as stop:                     # no connection, or not the right bridge: nothing had torque
+            raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+        print("All tries are done; see score." if r is None else f"  {'worked' if r['delivered'] else 'did not work: ' + r['cause']} {r['metrics']}")
+        if r is None or r["metrics"]["stop"] != "done" or config.source == "mock":
+            return None
+        if input("  Stop the film. Enter for the next try, anything else ends the program ").strip():
+            return None
+
+
+if __name__ == "__main__":
+    main()

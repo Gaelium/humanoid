@@ -49,6 +49,22 @@ DECOY = Condition("decoy", 7.1, 4.3, 3.7, 11., .83)      # shares no figure with
 # are for tests of a controller; no headline uses them and MAIN does not name them.
 CONDITIONS.update({f"{n}-high": replace(CONDITIONS[n], name=f"{n}-high", low_mm=-CONDITIONS[n].low_mm) for n in ("mid", "firstbuild")})
 
+# Rougher or simpler than the named ones, to see where a controller breaks. Nobody quotes them as a headline and MAIN does not name them.
+# What is wrong in each, and nothing else; the directions and joint-zero errors are drawn from the same hidden seed as in firstbuild:
+#   rough       the scene 15 mm sideways and the hands 9 mm too low (firstbuild: 10 and 6), joint zeros within 5 mrad, 15 mrad of play, the friction of the article 0.7
+#               of what is believed
+#   rough-high  the same with the hands 9 mm too high
+#   slippery    firstbuild with the friction of the article 0.5 of what is believed, not 0.7: half, not half of 0.7. The article's friction holds for its contacts with
+#               the pads and with walls and cabinets. Worktop, draining board, basin and rack have their own, which stays
+#   side        the scene 10 mm sideways, and no other error
+#   low, high   the hands 6 mm too low or too high, and no other error. The same as low+6 and low-6, by a name that says so
+CONDITIONS.update({c.name: c for c in (replace(CONDITIONS["firstbuild"], name="rough", pos_mm=15., low_mm=9.),
+                                       replace(CONDITIONS["firstbuild"], name="rough-high", pos_mm=15., low_mm=-9.),
+                                       replace(CONDITIONS["firstbuild"], name="slippery", mu_scale=.5),
+                                       Condition("side", pos_mm=CONDITIONS["firstbuild"].pos_mm),
+                                       Condition("low", low_mm=CONDITIONS["firstbuild"].low_mm),
+                                       Condition("high", low_mm=-CONDITIONS["firstbuild"].low_mm))})
+
 
 def hidden(salt, request, stream):
     """Seed of one hidden random stream. The salt is held by the runner; see score/leaks.py for the check."""

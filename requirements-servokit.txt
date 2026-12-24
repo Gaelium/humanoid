@@ -1,0 +1,6 @@
+# The servo kit, for nobody but the guarded driver arm/bridge/drivers/feetech.py. It gets a folder of its own beside the worktrees, on no path:
+#   python -m pip install --no-deps --require-hashes --target ../servokit -r requirements-servokit.txt
+# Never into work/venv: there any script, queue job or other bridge could move a plugged-in arm with it.
+# feetech-servo-sdk (Unlicense) talks to the servos over pyserial (BSD). arm/kit.py says what the driver does before it opens this folder.
+feetech-servo-sdk==1.0.0 --hash=sha256:d4d3832e4b1b22a8222133a414db9f868224c2fb639426a1b11d96ddfe84e69c
+pyserial==3.5 --hash=sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0

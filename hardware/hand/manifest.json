@@ -1,0 +1,2357 @@
+{
+ "format": "hand/1",
+ "params_sha256": "6c1daba5c489deb0444b7f7899a1dc1f32e9bbbac29c688773aa6c8b0d5f9209",
+ "numbers": {
+  "EFFICIENCY": "0.82",
+  "RADIUS": "0.01",
+  "RATED": "0.980665",
+  "STALL": "2.941995",
+  "GEAR_PLAY": "0.15",
+  "SEAT": "9.1",
+  "CAP_CLEAR": "0.0",
+  "SLIDE": "0.15",
+  "THREAD3": "2.5",
+  "E_PETG": "1500.0",
+  "BORE": "6.2",
+  "ROD_HOLE": "6.1",
+  "CASE_CLEAR": "0.25",
+  "HORN": "7.0",
+  "R_PITCH": "10.0",
+  "R_TIP": "11.0",
+  "R_ROOT": "8.75",
+  "PITCH": "3.141592653589793",
+  "AXIS_Y": "-9.0",
+  "RACK_REACH": "5.0",
+  "RACK_BACK": "18.0",
+  "BEARING": "[7.0, 3.0, 3.0]",
+  "BEARING_GAP": "0.1",
+  "INSERT": "[80.0, 100.0]",
+  "FIRST": "\"l\"",
+  "MARK": "14",
+  "FORCE_SHARE": "0.6",
+  "PLATE": "[94.5, 100.5]",
+  "SERVO_FACE": "95.5",
+  "SERVO_REAR": "63.5",
+  "SERVO_BACK": "60.9",
+  "SERVO_HOLES": "[[29.0, 10.25], [29.0, -10.25], [8.3, 10.25]]",
+  "SOCKETS": "[11.6, 16.2, 9.6]",
+  "PLUG_ROOM": "9.0",
+  "GEAR": "[98.7, 100.9, 105.7]",
+  "RACK": "[101.5, 106.2]",
+  "LEG": "[106.2, 111.0]",
+  "ROD_X": "116.5",
+  "FRONT": "121.4",
+  "SLAB": "121.9",
+  "HEEL": "126.0",
+  "CAVITY": "136.0",
+  "HEEL_END": "163.5",
+  "CAP": "167.0",
+  "TOE": "170.0",
+  "FLAT_END": "182.0",
+  "TIP": "184.0",
+  "SPAN": "26.0",
+  "RODS": "[20.0, 9.5]",
+  "ROD_D": "6.0",
+  "SLEEVE_D": "9.0",
+  "SLEEVE": "40.0",
+  "FLAT": "0.45",
+  "LEDGE": "1.2",
+  "CLEAR": "0.4",
+  "KEEPER": "2.0",
+  "KEEPER_AT": "[109.8, 14.75]",
+  "REST": "0.5",
+  "HORN_HOLE": "23.0",
+  "ROLL_Y": "39.0",
+  "ROLL_FACE": "52.2",
+  "ROLL_GEAR": "[41.7, 46.7]",
+  "ROLL_TIP": "[23.0, 18.0]",
+  "PALM": "[47.2, 53.2, 88.0, 94.5]",
+  "PALM_Y": "79.5",
+  "PALM_Z": "[-24.8, 22.8]",
+  "PALM_WALL": "4.0",
+  "AXLE": "[6.0, 14.0, 54.1, 50.6]",
+  "AXLE_CLEAR": "13.0",
+  "FRAME_SCREW": "[4.0, 21.5]",
+  "NUT": "[89.0, 91.6]",
+  "SKIN": "1.0",
+  "FACE": "2.0",
+  "TOE_WIDTH": "64.0",
+  "TOE_THICK": "4.0",
+  "CAP_T": "1.0",
+  "SIDE": "2.4",
+  "K_TIP": "1.4",
+  "GIVE": "3.0",
+  "OUT": "0.4",
+  "BLADE_T": "0.8",
+  "LAYER": "0.2",
+  "BLADE_B": "6.0",
+  "BLADE_L": "21.2",
+  "BLADE_X": "[146.2, 149.8]",
+  "LEAN": "0.9",
+  "SPINE": "3.35",
+  "CROSSBAR": "162.5",
+  "NECK": "[157.5, 2.0]",
+  "MU_PRINT": "0.25",
+  "E_RANGE": "[1200.0, 2050.0]",
+  "E_TUBE": "110000.0",
+  "BEND": "[48.0, 64.0]",
+  "DENSITY": "{\"petg\": 1.27, \"tpu\": 1.22, \"steel\": 7.85, \"tube\": 1.6}",
+  "LINE": "0.4",
+  "WALLS": "4",
+  "INFILL": "0.35",
+  "SERVO_G": "55.0",
+  "BEARING_G": "0.7",
+  "TUBE_BORE": "4.0",
+  "SCREWS_G": "{\"finger\": 6.0, \"tip\": 2.2, \"fixed\": 5.0, \"palm\": 6.0}",
+  "PALM_G": "{\"pinion\": 8.0, \"axle\": 4.0, \"cable\": 15.0}",
+  "K_DRIVE": "50.0",
+  "THREAD25": "2.1",
+  "TRY": "{\"SEAT\": [9.0, 9.1, 9.2], \"BORE\": [6.1, 6.2, 6.3, 6.4], \"GEAR_PLAY\": [0.1, 0.15, 0.25], \"CAP_CLEAR\": [0.0, 0.1, 0.2]}",
+  "LIMITS": "{\"GEAR_PLAY\": [0.05, 0.35], \"SEAT\": [9.0, 9.3], \"CAP_CLEAR\": [0.0, 0.3], \"SLIDE\": [0.1, 0.2], \"THREAD3\": [2.4, 2.6], \"BORE\": [6.0, 6.5], \"ROD_HOLE\": [6.0, 6.2], \"CASE_CLEAR\": [0.15, 0.35], \"HORN\": [6.8, 7.2], \"E_PETG\": [1200.0, 2050.0]}",
+  "KEYS": "{\"set3\": \"1.5 mm\", \"button25\": \"1.5 mm\", \"button3\": \"2 mm\", \"flat3\": \"2 mm\", \"socket3\": \"2.5 mm\", \"flat5\": \"3 mm\", \"tap2\": \"Phillips PH0 or PH1, shaft at most 3 mm thick\"}",
+  "FACE_SCREWS": "[[131.0, 8.0], [139.0, 12.0]]",
+  "ENCODER": "[4096, 2048]"
+ },
+ "source_sha256": "7b8922adeb0bd74bd797ba15a6ba451dbbd3bf830a843914b05e72725480fd73",
+ "cadquery": "2.6.1",
+ "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
+ "print_settings": {
+  "printer": "Bambu Lab X1, 0.4 mm hardened nozzle",
+  "layer_mm": 0.2,
+  "walls": 4,
+  "infill": 0.35,
+  "infill_pattern": "gyroid",
+  "petg": "Bambu PETG HF on the textured plate, dried",
+  "tpu": "Bambu TPU 95A HF from the outside spool, solid (100 % infill)",
+  "supports": "only where a part says supports: from the build plate only",
+  "brim": "only where a part gives brim_mm"
+ },
+ "hands": {
+  "broad": {
+   "measured": {
+    "stem": [
+     106.2,
+     126.0,
+     1.0,
+     16.0,
+     -25.5,
+     25.5
+    ],
+    "pad": [
+     126.0,
+     163.5,
+     0.0,
+     16.0,
+     -52.0,
+     52.0
+    ],
+    "strip": [
+     167.0,
+     182.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "palm": [
+     47.2,
+     88.0,
+     -79.5,
+     79.5,
+     -24.8,
+     22.8
+    ],
+    "nose": [
+     182.0,
+     184.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "frame": [
+     94.5,
+     121.4,
+     -75.0,
+     77.0,
+     -26.0,
+     26.0
+    ],
+    "sleeve_front": 121.0,
+    "servo": [
+     60.9,
+     98.7,
+     -19.11,
+     26.12,
+     -12.37,
+     12.37
+    ]
+   },
+   "bodies": {
+    "palm": {
+     "g": 250.978,
+     "mm": [
+      66.79,
+      -0.0,
+      0.298
+     ],
+     "g_mm2": [
+      [
+       630962.9,
+       -0.0,
+       -3417.7
+      ],
+      [
+       -0.0,
+       101776.6,
+       -60.6
+      ],
+      [
+       -3417.7,
+       -60.6,
+       642311.0
+      ]
+     ]
+    },
+    "fixed": {
+     "g": 128.933,
+     "mm": [
+      93.641,
+      2.496,
+      -0.005
+     ],
+     "g_mm2": [
+      [
+       212525.9,
+       204.1,
+       3.2
+      ],
+      [
+       204.1,
+       52350.7,
+       -2.0
+      ],
+      [
+       3.2,
+       -2.0,
+       221790.0
+      ]
+     ]
+    },
+    "l": {
+     "g": 70.632,
+     "mm": [
+      138.041,
+      5.207,
+      1.429
+     ],
+     "g_mm2": [
+      [
+       64974.5,
+       -5689.8,
+       3017.8
+      ],
+      [
+       -5689.8,
+       74448.5,
+       1928.5
+      ],
+      [
+       3017.8,
+       1928.5,
+       27661.6
+      ]
+     ]
+    },
+    "r": {
+     "g": 69.779,
+     "mm": [
+      138.498,
+      -6.037,
+      -1.261
+     ],
+     "g_mm2": [
+      [
+       61195.5,
+       3690.3,
+       -2615.4
+      ],
+      [
+       3690.3,
+       73271.5,
+       1192.2
+      ],
+      [
+       -2615.4,
+       1192.2,
+       22887.1
+      ]
+     ]
+    },
+    "ltip": {
+     "g": 12.31,
+     "mm": [
+      165.778,
+      4.179,
+      0.0
+     ],
+     "g_mm2": [
+      [
+       4119.4,
+       241.4,
+       -0.0
+      ],
+      [
+       241.4,
+       6206.2,
+       0.0
+      ],
+      [
+       -0.0,
+       0.0,
+       2268.1
+      ]
+     ]
+    },
+    "rtip": {
+     "g": 12.31,
+     "mm": [
+      165.778,
+      -4.179,
+      -0.0
+     ],
+     "g_mm2": [
+      [
+       4119.4,
+       -241.4,
+       0.0
+      ],
+      [
+       -241.4,
+       6206.2,
+       -0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       2268.1
+      ]
+     ]
+    }
+   },
+   "overlaps": [],
+   "gaps_mm": {
+    "rack to bearing": 0.1,
+    "rack to gear": 0.07,
+    "finger in front of the gear": 0.5,
+    "sleeve to the other finger": 0.4,
+    "finger to side wall when open": 0.5,
+    "screw heads to moving parts": 0.55,
+    "jaw servo to palm and roll servos": 2.77,
+    "servo plugs to palm and frame": 0.4,
+    "roll gears to palm": 0.5
+   },
+   "assembly": [],
+   "first_finger": {
+    "l": {
+     "80": 0.0,
+     "88": 0.0,
+     "100": 0.0
+    },
+    "r": {
+     "80": 78.411,
+     "88": 24.493,
+     "100": 0.0
+    }
+   },
+   "parts": {
+    "palm": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 89283.32,
+     "solid_g": 113.39,
+     "print_g": 99.98,
+     "print_box_mm": [
+      52.0,
+      159.0,
+      47.3
+     ],
+     "hanging_mm2": 1030.6,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "964ae25ce1eb5ed35a30b78eafdcb8c96db45879623e2102b0623be66cc80202"
+    },
+    "frame": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 44474.25,
+     "solid_g": 56.48,
+     "print_g": 48.52,
+     "print_box_mm": [
+      52.0,
+      150.0,
+      26.9
+     ],
+     "hanging_mm2": 949.4,
+     "supports": true,
+     "brim_mm": 0,
+     "stl_sha256": "a907c6a59e1c6a4d2a24638fb73260648e875eaa9ec506be9afd966f76b70165"
+    },
+    "keeper": {
+     "material": "petg",
+     "count": 1,
+     "down": "y-",
+     "volume_mm3": 1355.68,
+     "solid_g": 1.72,
+     "print_g": 1.72,
+     "print_box_mm": [
+      14.5,
+      48.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "3f0f721eb9bbd95cf94da808b1bd9eac541ac975c98cc8294eb8e58fee934981"
+    },
+    "finger": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 50767.76,
+     "solid_g": 64.48,
+     "print_g": 43.4,
+     "print_box_mm": [
+      57.3,
+      104.0,
+      15.0
+     ],
+     "hanging_mm2": 15.6,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "cc6cae6f842f11375ba8377c547c14c7336ac701e95eba5b8830376b5741324e"
+    },
+    "face": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 4670.79,
+     "solid_g": 5.93,
+     "print_g": 5.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "d68717a5797272096b0fed1d7a23cb6a1223c0150b00573e861f35e8e737b088"
+    },
+    "skin": {
+     "material": "tpu",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 3900.0,
+     "solid_g": 4.76,
+     "print_g": 4.76,
+     "print_box_mm": [
+      37.5,
+      104.0,
+      1.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "4e295274a3b3bd103e6a4d4774b68fe2a9c9128dcb0fabe895e4bea58846dcb5"
+    },
+    "cartridge": {
+     "material": "petg",
+     "count": 2,
+     "down": "y-",
+     "volume_mm3": 5549.65,
+     "solid_g": 7.05,
+     "print_g": 7.05,
+     "print_box_mm": [
+      30.85,
+      58.9,
+      6.0
+     ],
+     "hanging_mm2": 10.2,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c"
+    },
+    "toe": {
+     "material": "petg",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 3345.9,
+     "solid_g": 4.25,
+     "print_g": 4.25,
+     "print_box_mm": [
+      16.0,
+      9.4,
+      64.0
+     ],
+     "hanging_mm2": 15.3,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "4ff5df00dca7bfce00e44efc10d2d8d67c2197a3c5526bdeab40456e847bba56"
+    },
+    "cap": {
+     "material": "tpu",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 1915.67,
+     "solid_g": 2.34,
+     "print_g": 2.34,
+     "print_box_mm": [
+      17.0,
+      4.0,
+      64.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "ded74cdaae2b9dfe12f892829a2efce6afdeae94a819476c503f9675923b804c"
+    },
+    "rack_l": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2945.58,
+     "solid_g": 3.74,
+     "print_g": 3.74,
+     "print_box_mm": [
+      9.0,
+      82.5,
+      4.7
+     ],
+     "hanging_mm2": 3.1,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "3c632d974122ac2f37d6b243b284889222401eff6911e2cfe7269b814b49b713"
+    },
+    "rack_r": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2273.85,
+     "solid_g": 2.89,
+     "print_g": 2.89,
+     "print_box_mm": [
+      9.0,
+      64.5,
+      4.7
+     ],
+     "hanging_mm2": 3.1,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "ad95ef9ace82038cacfbb6ab5c5a98fbd210cd7ab88b1da902deb6dbcaaacd7e"
+    },
+    "pinion": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1901.39,
+     "solid_g": 2.41,
+     "print_g": 2.41,
+     "print_box_mm": [
+      22.0,
+      22.0,
+      7.0
+     ],
+     "hanging_mm2": 62.3,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "2b4a21227ecece57168127feff2509f02e16f0b524b369bc022d6105a3c48d63"
+    },
+    "sleeve": {
+     "material": "petg",
+     "count": 4,
+     "down": "z-",
+     "volume_mm3": 1289.49,
+     "solid_g": 1.64,
+     "print_g": 1.64,
+     "print_box_mm": [
+      9.0,
+      40.0,
+      8.55
+     ],
+     "hanging_mm2": 266.2,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "47979696f241f5268b3120aade467480e61d90b152c7bc040689d0a14084f18d"
+    }
+   }
+  },
+  "slim": {
+   "measured": {
+    "stem": [
+     106.2,
+     126.0,
+     1.0,
+     12.0,
+     -25.5,
+     25.5
+    ],
+    "pad": [
+     126.0,
+     163.5,
+     0.0,
+     12.0,
+     -32.0,
+     32.0
+    ],
+    "strip": [
+     167.0,
+     182.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "palm": [
+     47.2,
+     88.0,
+     -79.5,
+     79.5,
+     -24.8,
+     22.8
+    ],
+    "nose": [
+     182.0,
+     184.0,
+     0.0,
+     4.0,
+     -32.0,
+     32.0
+    ],
+    "frame": [
+     94.5,
+     121.4,
+     -70.0,
+     72.0,
+     -26.0,
+     26.0
+    ],
+    "sleeve_front": 121.0,
+    "servo": [
+     60.9,
+     98.7,
+     -19.11,
+     26.12,
+     -12.37,
+     12.37
+    ]
+   },
+   "bodies": {
+    "palm": {
+     "g": 249.712,
+     "mm": [
+      66.627,
+      -0.0,
+      0.317
+     ],
+     "g_mm2": [
+      [
+       622551.6,
+       -0.0,
+       -3520.6
+      ],
+      [
+       -0.0,
+       100368.3,
+       -60.9
+      ],
+      [
+       -3520.6,
+       -60.9,
+       633714.4
+      ]
+     ]
+    },
+    "fixed": {
+     "g": 124.685,
+     "mm": [
+      93.103,
+      2.536,
+      -0.005
+     ],
+     "g_mm2": [
+      [
+       172406.2,
+       198.5,
+       3.7
+      ],
+      [
+       198.5,
+       50042.3,
+       -2.2
+      ],
+      [
+       3.7,
+       -2.2,
+       181534.3
+      ]
+     ]
+    },
+    "l": {
+     "g": 45.677,
+     "mm": [
+      133.342,
+      1.707,
+      2.284
+     ],
+     "g_mm2": [
+      [
+       21761.1,
+       -5018.0,
+       2610.2
+      ],
+      [
+       -5018.0,
+       27441.4,
+       1821.0
+      ],
+      [
+       2610.2,
+       1821.0,
+       21483.0
+      ]
+     ]
+    },
+    "r": {
+     "g": 44.926,
+     "mm": [
+      133.911,
+      -3.019,
+      -2.057
+     ],
+     "g_mm2": [
+      [
+       18191.7,
+       3259.0,
+       -2311.1
+      ],
+      [
+       3259.0,
+       26614.3,
+       1121.0
+      ],
+      [
+       -2311.1,
+       1121.0,
+       17269.1
+      ]
+     ]
+    },
+    "ltip": {
+     "g": 12.31,
+     "mm": [
+      165.778,
+      4.179,
+      0.0
+     ],
+     "g_mm2": [
+      [
+       4119.4,
+       241.4,
+       -0.0
+      ],
+      [
+       241.4,
+       6206.2,
+       0.0
+      ],
+      [
+       -0.0,
+       0.0,
+       2268.1
+      ]
+     ]
+    },
+    "rtip": {
+     "g": 12.31,
+     "mm": [
+      165.778,
+      -4.179,
+      -0.0
+     ],
+     "g_mm2": [
+      [
+       4119.4,
+       -241.4,
+       0.0
+      ],
+      [
+       -241.4,
+       6206.2,
+       -0.0
+      ],
+      [
+       0.0,
+       -0.0,
+       2268.1
+      ]
+     ]
+    }
+   },
+   "overlaps": [],
+   "gaps_mm": {
+    "rack to bearing": 0.1,
+    "rack to gear": 0.07,
+    "finger in front of the gear": 0.5,
+    "sleeve to the other finger": 0.4,
+    "finger to side wall when open": 0.5,
+    "screw heads to moving parts": 0.55,
+    "jaw servo to palm and roll servos": 2.77,
+    "servo plugs to palm and frame": 0.4,
+    "roll gears to palm": 0.5
+   },
+   "assembly": [],
+   "first_finger": {
+    "l": {
+     "80": 0.0,
+     "88": 0.0,
+     "100": 0.0
+    },
+    "r": {
+     "80": 107.16,
+     "88": 50.572,
+     "100": 0.0
+    }
+   },
+   "parts": {
+    "palm": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 87713.32,
+     "solid_g": 111.4,
+     "print_g": 98.71,
+     "print_box_mm": [
+      52.0,
+      159.0,
+      47.3
+     ],
+     "hanging_mm2": 1030.6,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "d3cb86bd3d2527da53c75bb732c812286ec9da56fe192577ce4acc28e1bd02dd"
+    },
+    "frame": {
+     "material": "petg",
+     "count": 1,
+     "down": "x-",
+     "volume_mm3": 39724.26,
+     "solid_g": 50.45,
+     "print_g": 45.28,
+     "print_box_mm": [
+      52.0,
+      140.0,
+      26.9
+     ],
+     "hanging_mm2": 1109.1,
+     "supports": true,
+     "brim_mm": 0,
+     "stl_sha256": "22d69011931ee84f5118faad29d30dd1bf0645eb03ff2bed5989e23105a7a40b"
+    },
+    "keeper": {
+     "material": "petg",
+     "count": 1,
+     "down": "y-",
+     "volume_mm3": 1355.68,
+     "solid_g": 1.72,
+     "print_g": 1.72,
+     "print_box_mm": [
+      14.5,
+      48.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "3f0f721eb9bbd95cf94da808b1bd9eac541ac975c98cc8294eb8e58fee934981"
+    },
+    "finger": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 16721.86,
+     "solid_g": 21.24,
+     "print_g": 20.48,
+     "print_box_mm": [
+      57.3,
+      64.0,
+      11.0
+     ],
+     "hanging_mm2": 15.6,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "c4be485b5527c74b5d1a1f1ab0c71a40263f8b04ce88ac805b133b8dc872db4e"
+    },
+    "face": {
+     "material": "petg",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 4670.79,
+     "solid_g": 5.93,
+     "print_g": 5.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      2.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "d68717a5797272096b0fed1d7a23cb6a1223c0150b00573e861f35e8e737b088"
+    },
+    "skin": {
+     "material": "tpu",
+     "count": 2,
+     "down": "y+",
+     "volume_mm3": 2400.0,
+     "solid_g": 2.93,
+     "print_g": 2.93,
+     "print_box_mm": [
+      37.5,
+      64.0,
+      1.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "e0714784a074a77809b8cedc67d1f3d2765c65625cfc7d894dd42ed8eb661df4"
+    },
+    "cartridge": {
+     "material": "petg",
+     "count": 2,
+     "down": "y-",
+     "volume_mm3": 5549.65,
+     "solid_g": 7.05,
+     "print_g": 7.05,
+     "print_box_mm": [
+      30.85,
+      58.9,
+      6.0
+     ],
+     "hanging_mm2": 10.2,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c"
+    },
+    "toe": {
+     "material": "petg",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 3345.9,
+     "solid_g": 4.25,
+     "print_g": 4.25,
+     "print_box_mm": [
+      16.0,
+      9.4,
+      64.0
+     ],
+     "hanging_mm2": 15.3,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "4ff5df00dca7bfce00e44efc10d2d8d67c2197a3c5526bdeab40456e847bba56"
+    },
+    "cap": {
+     "material": "tpu",
+     "count": 2,
+     "down": "z-",
+     "volume_mm3": 1915.67,
+     "solid_g": 2.34,
+     "print_g": 2.34,
+     "print_box_mm": [
+      17.0,
+      4.0,
+      64.0
+     ],
+     "hanging_mm2": 0.0,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "ded74cdaae2b9dfe12f892829a2efce6afdeae94a819476c503f9675923b804c"
+    },
+    "rack_l": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2785.12,
+     "solid_g": 3.54,
+     "print_g": 3.54,
+     "print_box_mm": [
+      9.0,
+      78.5,
+      4.7
+     ],
+     "hanging_mm2": 3.1,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "ec9b442a0d9daf3e7d8e1602dd764a8bf1704902b32689470ac7b9fc25e21988"
+    },
+    "rack_r": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 2193.62,
+     "solid_g": 2.79,
+     "print_g": 2.79,
+     "print_box_mm": [
+      9.0,
+      62.5,
+      4.7
+     ],
+     "hanging_mm2": 3.1,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "bcf33e0253f65511281ba5a8319ffab4489f0916b3fd8142d5ed794c5ad956e9"
+    },
+    "pinion": {
+     "material": "petg",
+     "count": 1,
+     "down": "x+",
+     "volume_mm3": 1901.39,
+     "solid_g": 2.41,
+     "print_g": 2.41,
+     "print_box_mm": [
+      22.0,
+      22.0,
+      7.0
+     ],
+     "hanging_mm2": 62.3,
+     "supports": false,
+     "brim_mm": 0,
+     "stl_sha256": "2b4a21227ecece57168127feff2509f02e16f0b524b369bc022d6105a3c48d63"
+    },
+    "sleeve": {
+     "material": "petg",
+     "count": 4,
+     "down": "z-",
+     "volume_mm3": 1289.49,
+     "solid_g": 1.64,
+     "print_g": 1.64,
+     "print_box_mm": [
+      9.0,
+      40.0,
+      8.55
+     ],
+     "hanging_mm2": 266.2,
+     "supports": false,
+     "brim_mm": 5.0,
+     "stl_sha256": "47979696f241f5268b3120aade467480e61d90b152c7bc040689d0a14084f18d"
+    }
+   }
+  }
+ },
+ "coupons": {
+  "coupon_frame": {
+   "material": "petg",
+   "count": 1,
+   "down": "x-",
+   "volume_mm3": 10794.18,
+   "solid_g": 13.71,
+   "print_g": 13.65,
+   "print_box_mm": [
+    40.5,
+    55.99,
+    26.9
+   ],
+   "hanging_mm2": 840.3,
+   "supports": true,
+   "brim_mm": 0,
+   "stl_sha256": "3d11386a1767469619850deb4371e98ef40e24b41324eed9539a88d94b48000c",
+   "try": "the servo drops into its seat and three of its own screws bite; both rods push in and out by hand; the bearing turns; with coupon_pinion on the servo, the rack of the present GEAR_PLAY slides on the two ledges between the bearing and the gear",
+   "needs": "servo with horn, 6 mm tube, 683ZZ, M3x10"
+  },
+  "coupon_pinion": {
+   "material": "petg",
+   "count": 1,
+   "down": "x+",
+   "volume_mm3": 1901.39,
+   "solid_g": 2.41,
+   "print_g": 2.41,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    7.0
+   ],
+   "hanging_mm2": 62.3,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "2b4a21227ecece57168127feff2509f02e16f0b524b369bc022d6105a3c48d63",
+   "try": "the real gear. Four M3x4 set screws, turned through the horn until 1.5 mm stand out, enter all four holes: HORN. Then it drives a rack coupon in coupon_frame",
+   "needs": "servo horn, M3x4 set screws, M3x8"
+  },
+  "coupon_mesh": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 5490.31,
+   "solid_g": 6.97,
+   "print_g": 6.97,
+   "print_box_mm": [
+    44.0,
+    35.1,
+    9.0
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "a301ee4f5257f31dd61a365c779ffa07ee2eaf2d6c2737d1d5ffd371a3b75d38",
+   "try": "post and ledge for the gear and rack coupons",
+   "needs": ""
+  },
+  "coupon_seats": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 7016.49,
+   "solid_g": 8.91,
+   "print_g": 8.44,
+   "print_box_mm": [
+    46.0,
+    15.0,
+    14.59
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "8d9c78eb4e329163744d194f0aea7e3f7b22e2b07148f1f12717ff0d0a10f09d",
+   "try": "a coupon sleeve pushes in by hand and stays: SEAT, dots count the sizes on the page",
+   "needs": ""
+  },
+  "coupon_sleeve1": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 663.14,
+   "solid_g": 0.84,
+   "print_g": 0.84,
+   "print_box_mm": [
+    9.0,
+    20.0,
+    8.55
+   ],
+   "hanging_mm2": 134.0,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "46ecde95e33aa33ccf115a87963ce336c0a739df6ba209d6a317cbb016129065",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
+   "needs": "6 mm tube"
+  },
+  "coupon_sleeve2": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 642.95,
+   "solid_g": 0.82,
+   "print_g": 0.82,
+   "print_box_mm": [
+    9.0,
+    20.0,
+    8.55
+   ],
+   "hanging_mm2": 138.9,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "85c9e484a454690de54218fdcbd6ec82d2e5f34fd8e276cebc66add3e05a5875",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
+   "needs": "6 mm tube"
+  },
+  "coupon_sleeve3": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 622.52,
+   "solid_g": 0.79,
+   "print_g": 0.79,
+   "print_box_mm": [
+    9.0,
+    20.0,
+    8.55
+   ],
+   "hanging_mm2": 142.4,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "7aab3e870ce4fbf688647c47b5d8803f1dec5dd282b11aa8d304359dbeb1c794",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
+   "needs": "6 mm tube"
+  },
+  "coupon_sleeve4": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 601.83,
+   "solid_g": 0.76,
+   "print_g": 0.76,
+   "print_box_mm": [
+    9.0,
+    20.0,
+    8.55
+   ],
+   "hanging_mm2": 142.6,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "5a746f44c16630b2ebf04af0028194f015fde74d52ef9bf5146a3d49ab0166b3",
+   "try": "slides along the tube without rattling. Smallest that runs free: BORE, notches count the sizes on the page",
+   "needs": "6 mm tube"
+  },
+  "coupon_gear1": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1326.15,
+   "solid_g": 1.68,
+   "print_g": 1.68,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.39
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "478813f1974adced2948ce666d81158c25f9601a4c5804ed91729d50ade909e2",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_rack1": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1180.8,
+   "solid_g": 1.5,
+   "print_g": 1.5,
+   "print_box_mm": [
+    31.8,
+    9.0,
+    5.29
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "40662a6c250e2083af23a72babe58e729d57bc3316bb9249a86bf88734716a7e",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_gear2": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1322.32,
+   "solid_g": 1.68,
+   "print_g": 1.68,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.39
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "690aaedf604346018e43166b4a8e53415f07bc3125ce941274acc35c40cb7790",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_rack2": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1179.66,
+   "solid_g": 1.5,
+   "print_g": 1.5,
+   "print_box_mm": [
+    31.8,
+    9.0,
+    5.29
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "a2efc68b97bac1c68a8b097d4a4db54f51366141b791fae4334bd31840546731",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_gear3": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1313.15,
+   "solid_g": 1.67,
+   "print_g": 1.67,
+   "print_box_mm": [
+    22.0,
+    22.0,
+    5.39
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "c30b8b1e278015084b7254d596a5df3d89f25713d2ae86f495698925a8eb26f4",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_rack3": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1175.87,
+   "solid_g": 1.49,
+   "print_g": 1.49,
+   "print_box_mm": [
+    31.8,
+    9.0,
+    5.29
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "e942ac9fa0bcf5c65a22e4063eaa5f0e9a71ba54275be040077d1ce715f81c66",
+   "try": "gear n turns on the post of coupon_mesh with rack n between it and the ledge. Take the smallest n that runs free: GEAR_PLAY, sizes on the page",
+   "needs": ""
+  },
+  "coupon_toe": {
+   "material": "petg",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 1062.62,
+   "solid_g": 1.35,
+   "print_g": 1.35,
+   "print_box_mm": [
+    16.0,
+    9.4,
+    20.0
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "67dee1f08d607dbf99db3228237336dd699195b55345c381a9e92385de8fdca3",
+   "try": "carries the cap coupons",
+   "needs": ""
+  },
+  "coupon_cap1": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 536.52,
+   "solid_g": 0.65,
+   "print_g": 0.65,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    18.0
+   ],
+   "hanging_mm2": 0.9,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "35a0e5d69bd9398e3871413d630c06d697eadfb68e3f78b4fd45141b80d128f4",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
+   "needs": ""
+  },
+  "coupon_cap2": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 429.89,
+   "solid_g": 0.52,
+   "print_g": 0.52,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    16.0
+   ],
+   "hanging_mm2": 1.6,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "4cc46ab49ea1a380f9d91b0a292944f4d3e2321db20a50cecd0b88f3e342e893",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
+   "needs": ""
+  },
+  "coupon_cap3": {
+   "material": "tpu",
+   "count": 1,
+   "down": "z-",
+   "volume_mm3": 334.51,
+   "solid_g": 0.41,
+   "print_g": 0.41,
+   "print_box_mm": [
+    17.0,
+    4.0,
+    14.0
+   ],
+   "hanging_mm2": 2.2,
+   "supports": false,
+   "brim_mm": 5.0,
+   "stl_sha256": "8db5f20aa8c87780ccfb6093ef21f592be3bfc3508779c659daeda257ef7ab57",
+   "try": "slides onto coupon_toe by hand and stays in its groove: CAP_CLEAR, notches count the sizes on the page",
+   "needs": ""
+  },
+  "coupon_spring": {
+   "material": "petg",
+   "count": 1,
+   "down": "y-",
+   "volume_mm3": 5549.65,
+   "solid_g": 7.05,
+   "print_g": 7.05,
+   "print_box_mm": [
+    30.85,
+    58.9,
+    6.0
+   ],
+   "hanging_mm2": 10.2,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "35535d5c83e777b8956c1bb169916de0924304da1921b75f7e497f63ea51504c",
+   "try": "the spring of the hand itself. Pressed on kitchen scales until its rails touch the base: E_PETG, grams on the page",
+   "needs": "kitchen scales"
+  },
+  "coupon_pocket": {
+   "material": "petg",
+   "count": 1,
+   "down": "y+",
+   "volume_mm3": 10091.46,
+   "solid_g": 12.82,
+   "print_g": 12.82,
+   "print_box_mm": [
+    35.5,
+    64.0,
+    9.0
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "1ee13881ce081019740240305767403c40f64399148751ac0dfaab74259b5149",
+   "try": "with coupon_face screwed on, coupon_spring slides freely and without tilting: SLIDE. An M3 screw bites in its holes",
+   "needs": "M3x8 and M3x12 countersunk"
+  },
+  "coupon_face": {
+   "material": "petg",
+   "count": 1,
+   "down": "y+",
+   "volume_mm3": 4670.79,
+   "solid_g": 5.93,
+   "print_g": 5.93,
+   "print_box_mm": [
+    37.5,
+    64.0,
+    2.0
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "stl_sha256": "d68717a5797272096b0fed1d7a23cb6a1223c0150b00573e861f35e8e737b088",
+   "try": "covers coupon_pocket; four countersunk heads end flush",
+   "needs": ""
+  }
+ },
+ "coupon_fit": {
+  "overlaps": [],
+  "rack_to_bearing": 0.1,
+  "rack_to_gear": 0.071
+ },
+ "bed": {
+  "size_mm": [
+   256.0,
+   256.0
+  ],
+  "corner_mm": [
+   18.0,
+   28.0
+  ],
+  "front_mm": 15.0
+ },
+ "plates": {
+  "coupons_petg_1": {
+   "pieces": [
+    {
+     "name": "coupon_frame",
+     "x_mm": [
+      23.0,
+      78.99
+     ],
+     "y_mm": [
+      15.0,
+      55.5
+     ],
+     "brim_mm": 0.0,
+     "supports": true
+    },
+    {
+     "name": "coupon_face",
+     "x_mm": [
+      83.99,
+      147.99
+     ],
+     "y_mm": [
+      15.0,
+      52.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_pocket",
+     "x_mm": [
+      152.99,
+      216.99
+     ],
+     "y_mm": [
+      15.0,
+      50.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_mesh",
+     "x_mm": [
+      5.0,
+      49.0
+     ],
+     "y_mm": [
+      60.5,
+      95.6
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_spring",
+     "x_mm": [
+      54.0,
+      112.9
+     ],
+     "y_mm": [
+      60.5,
+      91.35
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_gear1",
+     "x_mm": [
+      117.9,
+      139.9
+     ],
+     "y_mm": [
+      60.5,
+      82.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_gear2",
+     "x_mm": [
+      144.9,
+      166.9
+     ],
+     "y_mm": [
+      60.5,
+      82.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_gear3",
+     "x_mm": [
+      171.9,
+      193.9
+     ],
+     "y_mm": [
+      60.5,
+      82.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_pinion",
+     "x_mm": [
+      198.9,
+      220.9
+     ],
+     "y_mm": [
+      60.5,
+      82.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_toe",
+     "x_mm": [
+      10.0,
+      26.0
+     ],
+     "y_mm": [
+      105.6,
+      115.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_sleeve1",
+     "x_mm": [
+      41.0,
+      61.0
+     ],
+     "y_mm": [
+      105.6,
+      114.6
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_sleeve2",
+     "x_mm": [
+      76.0,
+      96.0
+     ],
+     "y_mm": [
+      105.6,
+      114.6
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_sleeve3",
+     "x_mm": [
+      111.0,
+      131.0
+     ],
+     "y_mm": [
+      105.6,
+      114.6
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_sleeve4",
+     "x_mm": [
+      146.0,
+      166.0
+     ],
+     "y_mm": [
+      105.6,
+      114.6
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_seats",
+     "x_mm": [
+      176.0,
+      222.0
+     ],
+     "y_mm": [
+      100.6,
+      115.6
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_rack1",
+     "x_mm": [
+      5.0,
+      36.8
+     ],
+     "y_mm": [
+      125.0,
+      134.0
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_rack2",
+     "x_mm": [
+      41.8,
+      73.6
+     ],
+     "y_mm": [
+      125.0,
+      134.0
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_rack3",
+     "x_mm": [
+      78.6,
+      110.4
+     ],
+     "y_mm": [
+      125.0,
+      134.0
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "de8774eb4f933b27dd2d9dd384f1a4a1056ca96446aef1647f656958aad00054"
+  },
+  "coupons_tpu_1": {
+   "pieces": [
+    {
+     "name": "coupon_cap1",
+     "x_mm": [
+      28.0,
+      45.0
+     ],
+     "y_mm": [
+      20.0,
+      24.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_cap2",
+     "x_mm": [
+      60.0,
+      77.0
+     ],
+     "y_mm": [
+      20.0,
+      24.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "coupon_cap3",
+     "x_mm": [
+      92.0,
+      109.0
+     ],
+     "y_mm": [
+      20.0,
+      24.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "6922fc832a90082bc77188f11bc55b51113579676c36d956c28def26c3f419f7"
+  },
+  "broad_petg_1": {
+   "pieces": [
+    {
+     "name": "finger",
+     "x_mm": [
+      23.0,
+      127.0
+     ],
+     "y_mm": [
+      15.0,
+      72.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "finger",
+     "x_mm": [
+      132.0,
+      236.0
+     ],
+     "y_mm": [
+      15.0,
+      72.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "palm",
+     "x_mm": [
+      5.0,
+      164.0
+     ],
+     "y_mm": [
+      77.3,
+      129.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "frame",
+     "x_mm": [
+      5.0,
+      155.0
+     ],
+     "y_mm": [
+      134.3,
+      186.3
+     ],
+     "brim_mm": 0.0,
+     "supports": true
+    },
+    {
+     "name": "face",
+     "x_mm": [
+      160.0,
+      224.0
+     ],
+     "y_mm": [
+      134.3,
+      171.8
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "face",
+     "x_mm": [
+      5.0,
+      69.0
+     ],
+     "y_mm": [
+      191.3,
+      228.8
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cartridge",
+     "x_mm": [
+      74.0,
+      132.9
+     ],
+     "y_mm": [
+      191.3,
+      222.15
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cartridge",
+     "x_mm": [
+      137.9,
+      196.8
+     ],
+     "y_mm": [
+      191.3,
+      222.15
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "pinion",
+     "x_mm": [
+      201.8,
+      223.8
+     ],
+     "y_mm": [
+      191.3,
+      213.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "8428ff0e3e6e96bcde9e123b501e6b739b339599434b5f0f96b8c1eea388fd61"
+  },
+  "broad_petg_2": {
+   "pieces": [
+    {
+     "name": "toe",
+     "x_mm": [
+      28.0,
+      44.0
+     ],
+     "y_mm": [
+      20.0,
+      29.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "toe",
+     "x_mm": [
+      59.0,
+      75.0
+     ],
+     "y_mm": [
+      20.0,
+      29.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      90.0,
+      130.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      145.0,
+      185.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      200.0,
+      240.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      10.0,
+      50.0
+     ],
+     "y_mm": [
+      44.4,
+      53.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "keeper",
+     "x_mm": [
+      60.0,
+      108.0
+     ],
+     "y_mm": [
+      39.4,
+      53.9
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "rack_l",
+     "x_mm": [
+      113.0,
+      195.5
+     ],
+     "y_mm": [
+      39.4,
+      48.4
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "rack_r",
+     "x_mm": [
+      5.0,
+      69.5
+     ],
+     "y_mm": [
+      63.4,
+      72.4
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "b010e49c60b0bb4f923b10f1793732a9efca1f5b81343db659c28c3ab4f028cc"
+  },
+  "broad_tpu_1": {
+   "pieces": [
+    {
+     "name": "skin",
+     "x_mm": [
+      23.0,
+      127.0
+     ],
+     "y_mm": [
+      15.0,
+      52.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "skin",
+     "x_mm": [
+      132.0,
+      236.0
+     ],
+     "y_mm": [
+      15.0,
+      52.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cap",
+     "x_mm": [
+      10.0,
+      27.0
+     ],
+     "y_mm": [
+      62.5,
+      66.5
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "cap",
+     "x_mm": [
+      42.0,
+      59.0
+     ],
+     "y_mm": [
+      62.5,
+      66.5
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "8bee238a3b484fbe1bf9b944407ba33c29760ecddd94ca6521fbf522e328ff5d"
+  },
+  "slim_petg_1": {
+   "pieces": [
+    {
+     "name": "finger",
+     "x_mm": [
+      23.0,
+      87.0
+     ],
+     "y_mm": [
+      15.0,
+      72.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "finger",
+     "x_mm": [
+      92.0,
+      156.0
+     ],
+     "y_mm": [
+      15.0,
+      72.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "palm",
+     "x_mm": [
+      5.0,
+      164.0
+     ],
+     "y_mm": [
+      77.3,
+      129.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "frame",
+     "x_mm": [
+      5.0,
+      145.0
+     ],
+     "y_mm": [
+      134.3,
+      186.3
+     ],
+     "brim_mm": 0.0,
+     "supports": true
+    },
+    {
+     "name": "face",
+     "x_mm": [
+      150.0,
+      214.0
+     ],
+     "y_mm": [
+      134.3,
+      171.8
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "face",
+     "x_mm": [
+      5.0,
+      69.0
+     ],
+     "y_mm": [
+      191.3,
+      228.8
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cartridge",
+     "x_mm": [
+      74.0,
+      132.9
+     ],
+     "y_mm": [
+      191.3,
+      222.15
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cartridge",
+     "x_mm": [
+      137.9,
+      196.8
+     ],
+     "y_mm": [
+      191.3,
+      222.15
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "pinion",
+     "x_mm": [
+      201.8,
+      223.8
+     ],
+     "y_mm": [
+      191.3,
+      213.3
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "64aefdd332c5f594d33b894fb9675a7b7861527707460b3047a4d4d50a2cd063"
+  },
+  "slim_petg_2": {
+   "pieces": [
+    {
+     "name": "toe",
+     "x_mm": [
+      28.0,
+      44.0
+     ],
+     "y_mm": [
+      20.0,
+      29.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "toe",
+     "x_mm": [
+      59.0,
+      75.0
+     ],
+     "y_mm": [
+      20.0,
+      29.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      90.0,
+      130.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      145.0,
+      185.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      200.0,
+      240.0
+     ],
+     "y_mm": [
+      20.0,
+      29.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "sleeve",
+     "x_mm": [
+      10.0,
+      50.0
+     ],
+     "y_mm": [
+      44.4,
+      53.4
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "keeper",
+     "x_mm": [
+      60.0,
+      108.0
+     ],
+     "y_mm": [
+      39.4,
+      53.9
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "rack_l",
+     "x_mm": [
+      113.0,
+      191.5
+     ],
+     "y_mm": [
+      39.4,
+      48.4
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "rack_r",
+     "x_mm": [
+      5.0,
+      67.5
+     ],
+     "y_mm": [
+      63.4,
+      72.4
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "d907079783eae95b68e04ece92bc33f01b1d5e9073fc3c051d9cbea6f71fd5c4"
+  },
+  "slim_tpu_1": {
+   "pieces": [
+    {
+     "name": "skin",
+     "x_mm": [
+      23.0,
+      87.0
+     ],
+     "y_mm": [
+      15.0,
+      52.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "skin",
+     "x_mm": [
+      92.0,
+      156.0
+     ],
+     "y_mm": [
+      15.0,
+      52.5
+     ],
+     "brim_mm": 0.0,
+     "supports": false
+    },
+    {
+     "name": "cap",
+     "x_mm": [
+      166.0,
+      183.0
+     ],
+     "y_mm": [
+      20.0,
+      24.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    },
+    {
+     "name": "cap",
+     "x_mm": [
+      198.0,
+      215.0
+     ],
+     "y_mm": [
+      20.0,
+      24.0
+     ],
+     "brim_mm": 5.0,
+     "supports": false
+    }
+   ],
+   "stl_sha256": "a18f35ec397a19f4d5f8a0fa9ec660bc12c30eb0a0b0281841c18e097ada0b32"
+  }
+ }
+}

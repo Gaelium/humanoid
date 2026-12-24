@@ -1,2 +1,4 @@
-# Extra package for the arm bridge and its mock (package 4), into the same work/venv.
+# Extra package for the arm bridge and its mock (package 4), into the shared work/venv:
+#   python -m pip install --no-deps --require-hashes -r requirements-arm.txt
+# What talks to servos is NOT in here and must never be installed there: see requirements-servokit.txt.
 websockets==15.0.1 --hash=sha256:ac1e5c9054fe23226fb11e05a6e630837f074174c4c2f0fe442996112a6de4fb

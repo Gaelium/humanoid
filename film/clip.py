@@ -54,6 +54,13 @@ def put(draw, x, y, text, size, color=WHITE, bold=False, width=None, most=1, anc
     return y
 
 
+def free(path, replace=False):
+    """The path, if a film may be drawn there: a finished one is written over only when that was said."""
+    if Path(path).exists() and not replace:
+        raise SystemExit(f"{path} is a finished film. --name NAME puts the new one beside it, --replace writes over it")
+    return safe(path)
+
+
 class Writer:
     def __init__(self, path, size=(W, H), watch=None):
         self.path, self.size, self.n, self.watch = safe(path), size, 0, watch

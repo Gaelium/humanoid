@@ -40,6 +40,7 @@ python for the reference; the record says which one ran).
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes; metrics.hits is there without it.
+metrics.press says how hard the article was pressed on what supports it (score/press.py). No verdict asks for it.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
 """
@@ -68,6 +69,7 @@ from simq import parts
 from . import closed, conditions, controllers, inside, leaks, looks, sets, verdict
 from .grazes import Grazes
 from .observe import Observer
+from .press import NOTHING
 
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
@@ -118,6 +120,7 @@ def _planner(name, box, back):
 
 
 def _one(p, box):
+    sets.admit(p)
     request = sets.request(p["set"], p["index"], p.get("claim"))
     salt, back = sets.salt(p["set"], p.get("claim")), bool(p.get("legacy"))
 
@@ -237,7 +240,7 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
             player = box.controller(errors.condition.name, z.sealed(), z.options)
         except closed.Broken as error:
             r.update(events=["error"], event_s=dict(error=0.))
-            r["metrics"].update(broke="controller", error=str(error), end_s=0., hits=[], hit_count=0)
+            r["metrics"].update(broke="controller", error=str(error), end_s=0., hits=[], hit_count=0, press=NOTHING)
             return
         played.append(player)
         if getattr(robot, "camera", None):          # every frame of the camera on the hand is searched before the controller gets it
@@ -263,7 +266,9 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
     r["metrics"].update({k: m[k] for k in KEEP if k in m}, end_s=row["end_s"], early=row.get("early"))
     if m.get("support_audit"):
         r["metrics"].update(peak_N=m["support_audit"]["peak_N"])
-    r["metrics"].update(dict(z.grazes.found(), observed=watch.report(z.grazes.spans())) if watch.robot is not None else dict(hits=[], hit_count=0))
+    r["metrics"].update(dict(z.grazes.found(), **z.grazes.press.found(z.grazes.unread()), observed=watch.report(z.grazes.spans())) if watch.robot is not None else dict(hits=[], hit_count=0, press=NOTHING))
+    if watch.robot is not None:
+        r["metrics"]["accident"] = z.grazes.at(r["metrics"]["observed"]["accident_s"])
     if p.get("contacts") == "all" and watch.robot is not None:
         r["metrics"]["grazes"] = z.grazes.report()
     if isinstance(getattr(player, "log", None), dict):

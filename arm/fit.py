@@ -1,0 +1,384 @@
+"""What the logs of one arm say about its errors, with 95% intervals, and "unknown" where they say nothing.
+
+    python -m arm.fit FOLDER      -> FOLDER/fit.json, and FOLDER/profile.json: the profile-0.json of the joint check with the zeros put right.
+                                  For the real arm private/arm.json then names it.
+
+FOLDER holds touches.jsonl and ...excite....jsonl from arm/calibrate.py and a filled measurements.json, whichever exist.
+The error ranges come out under the keys the simulator injects (rig.record.CONDITION): pos_mm, low_mm, zero_mrad,
+play_mrad, mu_scale. A key that the data cannot give is null in ``ranges`` with the reason in ``unknown``;
+arm/predict.py then uses its assumption for that key and says so. A joints.json in the folder gives servo 7's zero.
+
+touches   the grip-face edge of the fixed finger on nine printed crosses, torque off, each reached once moving
+          left and once moving right, so that the play leans both ways. Model:
+              FK(reading - zero + play / 2 * sign(J' d)) = sheet pose * cross + touch error
+          with one play for all joints and d the direction of approach. The intervals also hold for joints whose
+          weight decides instead (PLAY). Sheet, touch noise and the Jacobian are
+          bimanual-fold's (arm/bf/grid.py). The pan zero cannot be seen: turning the arm equals turning the sheet.
+excite    slow ramps up and down at three speeds per joint, in free air. Lag against speed gives the delay, its
+          sign change the friction band; load against the modelled weight gives the load scale (servos and model
+          masses together), its sign change the friction torque. A joint that carries no weight keeps an unknown scale.
+"""
+import json
+from pathlib import Path
+import sys
+
+import mujoco as mj
+import numpy as np
+from scipy.optimize import least_squares
+from scipy.stats import t as student
+
+from rig import record
+from . import kin as K
+from .bf import frames
+from .bf.arm import ArmKinematics as TouchArm, TouchTool, offsets_to_zero_ticks
+from .bf.capture import load_touches
+from .bf.grid import GRID_LABELS, SHEET_Z_M, TOUCH_NOISE_PRIOR_M, fit_grid, grid_points_S
+from .bf.servo_log import ticks_to_rad
+from .simbus import OBJECTS
+
+TOOL = TouchTool("grip_edge", (-.010, 0., .104), "tip edge of the fixed finger's grip face, mid-width; the same in both jaw models")
+SIDES = {"L": -1., "R": 1.}
+SEEN = .040                         # rad; a zero known less well than this is reported as unknown and stays as somebody set it by eye, which is about 50 mrad
+                                    # (predict.BY_EYE). Of 300 mock arms the least known wrist flex had 21 mrad, and the best known roll 105
+ODD = 1.8                           # misfit, in touch noises, above which the touch that fits worst is left out, three at most. On a mock arm with 12 mrad of play
+                                    # the play of one joint can settle on the other side at a cross, and that one touch moved the wrist's zero by up to 73 mrad
+PLAY = .015                         # rad: a joint whose own weight, not the hand, chooses the side hides its play from the touches, and up to 0.8 of it
+                                    # looks like a zero error (mock arms, 30 for each play). So at least this much stays possible. Upper end of
+                                    # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
+STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
+                                    # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
+NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up
+PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
+
+
+def value(x, half):
+    return dict(value=float(x), lo=float(x - half), hi=float(x + half))
+
+
+def interval(x, se, df, least=0.):
+    return value(x, max(least * abs(x), float(student.ppf(.975, max(1, df)) * se)))
+
+
+# --- touches ---------------------------------------------------------------------------------
+def fit_touches(q, labels):
+    """q (N, 6) readings; labels like "P4L": cross and direction of approach along the page's x."""
+    arm, w = TouchArm("left", TOOL), 1. / np.asarray(TOUCH_NOISE_PRIOR_M)
+    crosses = dict(zip(GRID_LABELS, grid_points_S()))
+    s = np.array([crosses[n[:2]] for n in labels])
+    way = np.array([[SIDES[n[2]], 0., 0.] for n in labels])
+    first = fit_grid(arm, q, points_S=s)
+
+    def pose(x):
+        return frames.planar(x[6], x[7], x[8], SHEET_Z_M)
+
+    def links(x):
+        T = pose(x)
+        base = q - np.r_[0., x[:5]]
+        lean = np.array([np.sign(arm.jacobian(b).T @ (T[:3, :3] @ d)) for b, d in zip(base, way)])
+        return base + .5 * x[5] * lean
+
+    def miss(x):
+        return arm.points(links(x)) - frames.apply(pose(x), s)
+    yaw = frames.yaw_of(first.T_base_S[:3, :3])
+    start = np.r_[-first.offsets_rad[1:], .005, first.T_base_S[0, 3], first.T_base_S[1, 3], yaw]
+
+    def solve(use, x0=start):
+        return least_squares(lambda x: (miss(x)[use] * w).ravel(), x0, x_scale=np.r_[np.full(6, .005), .005, .005, .01])
+
+    def off(r):
+        return float(np.sqrt(r.fun @ r.fun / (r.fun.size - r.x.size)))
+    use = np.ones(len(q), bool)
+    r = solve(use)
+    while off(r) > ODD and use.sum() > max(12, len(q) - 3):
+        without = {k: solve(use & (np.arange(len(q)) != k)) for k in np.flatnonzero(use)}
+        k = min(without, key=lambda k: off(without[k]))
+        use[k], r = False, without[k]
+    df = r.fun.size - r.x.size
+    scale = max(1., off(r) ** 2)                    # never tighter than the touch noise assumed
+    se = np.sqrt(np.diag(np.linalg.pinv(r.jac.T @ r.jac)) * scale)
+    # Tip error at a cross that did not take part: leave both touches of a cross out in turn.
+    out = np.zeros((0, 3))
+    for n in sorted({x[:2] for x, u in zip(labels, use) if u}):
+        here = np.array([x[:2] == n for x in labels])
+        if (use & ~here).sum() * 3 > r.x.size + 3:
+            out = np.vstack([out, miss(solve(use & ~here, r.x).x)[use & here]])
+    play = interval(r.x[5], se[5], df)
+    zero = {n: interval(x, e, df) for n, x, e in zip(K.JOINTS[1:], r.x[:5], se[:5])}
+    # lo and hi hold the true zero even then. Such an error is shared by the joints and by the sheet's pose, so most of it cancels at the fingertip: that is left_out_m.
+    # A forecast draws the joints one by one, where nothing cancels, so it takes the narrower ``alone``.
+    hidden, shy = max(PLAY - r.x[5], .5 * r.x[5], 0.), .5 * max(0., PLAY - r.x[5])
+    return dict(zero={n: dict(z, lo=z["lo"] - hidden, hi=z["hi"] + hidden, alone=.5 * (z["hi"] - z["lo"]) + shy) for n, z in zero.items()}, play=dict(play, lo=max(0., play["lo"]), hi=max(PLAY, play["hi"])),
+                sheet=pose(r.x), touches=int(use.sum()), odd=[x for x, u in zip(labels, use) if not u], misfit=off(r), left_out_m=out)
+
+
+# --- the joint check's poses ---------------------------------------------------------------------
+EYE, STAND, BUILD = np.radians(3.), 1., np.radians(15.)     # one standard deviation: rad by which two links look in line; mm of a fingertip on the
+                                                            # table; rad by which a servo horn may sit on another tooth than the drawing says
+
+
+def slopes(f, h=1e-5):
+    """The Jacobian of f by differences of a fixed size. scipy takes steps in proportion to x, and a joint that is read as zero then gets a step of nothing."""
+    return lambda x: np.array([(f(x + d) - f(x - d)) / (2. * h) for d in h * np.eye(len(x))]).T
+
+
+def first_zeros(table, straight, kin):
+    """Zeros good enough to begin with, from the poses that arm.calibrate.check_joints asks for. table: [(q, jaw opening, both tips down?)] and
+    straight: q, all read with the drawing's zeros. -> {joint: interval of what its reading is too high by}, mm by which the worst fingertip misses the table"""
+    from .player import Hand
+    hand, line = Hand(kin), [0, 3, 4, 5]            # in the straight pose these four joints are at 0
+    table = [(np.array(q[:6]), a, both) for q, a, both in table]
+
+    def heights(x):
+        return np.concatenate([(lambda t: t if both else [min(t)])(hand.tips(q - x, a)) for q, a, both in table])
+
+    def miss(x):
+        return np.r_[(np.array(straight)[line] - x[line]) / EYE, x[1:3] / BUILD, 1e3 * heights(x) / STAND]
+    first = np.zeros(6)
+    first[line] = np.array(straight)[line]
+    best = min((least_squares(miss, first + [0., a, b, 0., 0., 0.], jac=slopes(miss)) for a in np.radians((-15., 0., 15.)) for b in np.radians((-15., 0., 15.))), key=lambda r: r.cost)
+    se = np.sqrt(np.diag(np.linalg.inv(best.jac.T @ best.jac)) * max(1., 2. * best.cost / 4.))
+    return {n: value(x, 2. * e) for n, x, e in zip(K.JOINTS, best.x, se)}, float(1e3 * np.abs(heights(best.x)).max())
+
+
+def roll(table, straight, kin):
+    """The wrist roll's zero from the poses with both tips down, once the other joints are right: then only the roll makes one tip higher than the other."""
+    from .player import Hand
+    hand, pairs = Hand(kin), [(np.array(q[:6]), a) for q, a, both in table if both]
+
+    def miss(x):
+        apart = [np.subtract(*hand.tips(q - x[0] * np.eye(6)[5], a)) for q, a in pairs]
+        return np.r_[1e3 * np.array(apart) / (np.sqrt(2.) * STAND), (straight[5] - x[0]) / EYE]
+    r = least_squares(miss, [straight[5]], jac=slopes(miss))
+    return value(r.x[0], 2. * np.sqrt(max(1., 2. * r.cost / len(pairs)) / float((r.jac ** 2).sum())))
+
+
+# --- excitation --------------------------------------------------------------------------------
+def weight(model, q, jaw):
+    """Gravity torque of the six arm joints, N m."""
+    d = mj.MjData(model)
+    d.qpos[[model.joint(n).qposadr[0] for n in K.JOINTS]] = q
+    d.qpos[model.joint("gripper").qposadr[0]] = jaw
+    mj.mj_forward(model, d)
+    return d.qfrc_bias[[model.joint(n).dofadr[0] for n in K.JOINTS]].copy()
+
+
+def ramps(rows):
+    """Per ramp of the excitation log: joint number, speed, then per reading lag (rad), load and pose."""
+    head = rows[0]["robot"]
+    decode = lambda raw: np.array([float(ticks_to_rad(x, m)) for x, m in zip(raw, head["mapping"])])
+    sent_t, sent, out, now = [], [], [], None
+    for r in rows:
+        if r["kind"] == "cmd" and r["raw"]:
+            sent_t.append(r["t"])
+            sent.append(decode(r["raw"]))
+            now = r["phase"]
+        elif r["kind"] == "read" and r["fresh"] and now and now.startswith("ramp"):
+            out.append((now, r["t"] - r["age"], decode(r["raw"]), np.array(r["load"]["a"]), r["jaw"]["a"]))
+    sent_t, sent = np.array(sent_t), np.array(sent)
+    done = {}
+    for phase, t, q, load, jaw in out:
+        done.setdefault(phase, []).append((t, q, load, jaw))
+    for phase, x in done.items():
+        _, joint, speed, _ = phase.split(":")
+        j, v = int(joint), float(speed)
+        t = np.array([a[0] for a in x])
+        goal = np.interp(t, sent_t, sent[:, j])
+        rate = (np.interp(t + .05, sent_t, sent[:, j]) - np.interp(t - .05, sent_t, sent[:, j])) / .1
+        early = (np.interp(t - .15, sent_t, sent[:, j]) - np.interp(t - .25, sent_t, sent[:, j])) / .1
+        steady = (np.abs(rate - v) < .1 * abs(v)) & (np.abs(early - v) < .1 * abs(v))
+        if steady.sum() >= 4:
+            q = np.array([a[1][:6] for a in x])[steady]
+            yield j, v, goal[steady] - q[:, j], np.array([a[2][j] for a in x])[steady], q, np.array([a[3] for a in x])[steady]
+
+
+def regress(X, y):
+    b, *_ = np.linalg.lstsq(X, y, rcond=None)
+    df = len(y) - X.shape[1]
+    e = y - X @ b
+    return b, np.sqrt(np.diag(np.linalg.pinv(X.T @ X)) * (e @ e) / max(1, df)), df
+
+
+def fit_excite(rows, jaw):
+    """Delay, friction band, load scale and friction torque per arm joint, one mean per ramp so that errors are not
+    counted once per reading."""
+    model, full = K.ArmKinematics(jaw).model, K.servos()
+    by, loud = {}, {}
+    for j, v, lag, load, q, open_m in ramps(rows):
+        loud.setdefault(j, []).append(np.diff(load))
+        at = K.jaw_map(jaw).to_joint(float(open_m.mean()))
+        g = np.array([weight(model, x, at)[j] for x in q[::3]])
+        half = len(q) // 2
+        for part, gp in ((slice(None, half), g[:len(g) // 2 or 1]), (slice(half, None), g[len(g) // 2:])):
+            by.setdefault(j, []).append((v, lag[part].mean(), load[part].mean(), gp.mean() / full[K.JOINTS[j]]))
+    out, unknown = {}, {}
+    for j, name in enumerate(K.JOINTS):
+        a = np.array(by.get(j, np.zeros((0, 4))))
+        if len(a) < 12:
+            unknown[f"servo.{name}"] = f"only {len(a) // 2} usable ramps"
+            continue
+        v, lag, load, g = a.T
+        s, one = np.sign(v), np.ones(len(a))
+        # A set point with limited acceleration trails a ramp by v^2 / 2a, so three speeds are needed to tell it from the delay.
+        b, se, df = regress(np.column_stack([v, s, v * np.abs(v), one]), lag)
+        o = dict(delay_s=interval(b[0], se[0], df), band_mrad=interval(1e3 * b[1], 1e3 * se[1], df))
+        heavy = np.abs(g).mean() > .03              # the weight must stand out of the load reading's noise
+        c, ce, df = regress(np.column_stack([g if heavy else one, s, v]), load)
+        d = np.concatenate(loud[j])                 # from one reading to the next: the weight and the friction hardly change in between
+        o.update(load_noise=interval(d.std() / np.sqrt(2.), d.std() / np.sqrt(4. * len(d)), len(d)))
+        o.update(friction_N_m=interval(c[1] * full[name], ce[1] * full[name], df, STEPS[0]), viscous_N_m_s=interval(c[2] * full[name], ce[2] * full[name], df))
+        if heavy:
+            o.update(load_scale=interval(c[0], ce[0], df, STEPS[1]))
+        else:
+            unknown[f"load_scale.{name}"] = f"the arm's weight is only {100 * np.abs(g).mean():.1f}% of this joint's full scale"
+        out[name] = o
+    return out, unknown
+
+
+def spoon(servo):
+    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep40) it worked in 17 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
+    than drawn, in 0 of 20 with 5 times and in 1 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
+    good = late <= .22 and stiff <= .30
+    return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
+
+
+def steady(servo):
+    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 19, 18 and 19 of 20 tries on
+    the mock arm (pkg4-sweep40), with 0.10 in 9, 4 and 5: the watches of arm/robot.py take such readings for a fault and stop the arm."""
+    loud = max(s["load_noise"]["value"] for s in servo.values())
+    return (f"The load readings scatter by {loud:.3f} of full scale (up to 0.05 is fine)" +
+            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and drop the arm for nothing. Tell the agent."))
+
+
+def grip(mu):
+    """What sheet K5 says about the block. On the mock arm (pkg4-sweep40) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
+    in 17 with 0.55 and in 10 with 0.4. The spoon and the plate worked in all of them."""
+    good = mu["value"] >= .6
+    return (f"The block {'is' if good else 'is NOT'} worth trying as it is: bare fingers grip {mu['value']:.2f} times as well as the simulator believes (0.6 or more is fine)" +
+            ("." if good else "; expect it to slip out."))
+
+
+# --- readings by hand ----------------------------------------------------------------------------
+def slip(readings):
+    """Rows of sheet K5: object, press and sideways pull of one bare finger as it slides. -> ratio to the friction the
+    simulator believes."""
+    rows = [(r["object"], r["pull_g"] / r["press_g"] / OBJECTS[r["object"]]["mu"]) for r in readings if r["press_g"] and r["pull_g"]]
+    x = [v for _, v in rows]
+    return None if len(x) < 6 or len({o for o, _ in rows}) < 2 else dict(value=float(np.median(x)), lo=min(x), hi=max(x))
+
+
+def fit(folder):
+    folder = Path(folder)
+    ranges, unknown, seen = dict.fromkeys(("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale", "roll_mrad")), {}, {}
+    hand = json.loads((folder / "measurements.json").read_text()) if (folder / "measurements.json").exists() else {}
+    out = dict(format="arm-fit/1", source=None, zero_ticks=None, sheet=None)
+    if (folder / "touches.jsonl").exists() and (folder / "touches.jsonl").stat().st_size:      # an empty file is no log
+        got = load_touches(folder / "touches.jsonl")
+        labels = [n for n in got["q"] if n[:2] in GRID_LABELS and n[2:] in SIDES]
+        out["source"] = "real" if got["header"]["bridge"].get("driver", "mock") != "mock" else "mock"
+        if len(labels) >= 12 and {n[2] for n in labels} == set("LR"):
+            f = fit_touches(np.array([got["q"][n] for n in labels]), labels)
+            lost = f.pop("left_out_m")
+            seen["touch"] = dict(f, left_out_mm=(1e3 * lost).round(2))
+            side = got["header"]["arm"]
+            prof = got["header"]["profile"]
+            width = {n: z["alone"] for n, z in f["zero"].items()}
+            known = [n for n in width if width[n] <= SEEN]
+            for n in sorted(width.keys() - set(known)):
+                unknown[f"zero_mrad.{n}"] = f"touches give it only within {1e3 * width[n]:.0f} mrad: the touch point lies near its axis"
+            out["zero_ticks"] = offsets_to_zero_ticks(prof, [f"{side}_{n}" for n in known], np.array([-f["zero"][n]["value"] for n in known]))
+            out["sheet"] = f["sheet"]
+            half = float(np.sqrt(np.mean([width[n] ** 2 for n in known]))) if known else SEEN      # one number for all joints, with the same uncertainty in total
+            place = hand.get("place_mm", PLACE_MM)
+            plane, up = 1e3 * np.hypot(*lost[:, :2].T), 1e3 * lost[:, 2]
+            # What is left once the fitted zeros are in the profile.
+            ranges.update(zero_mrad=[0., 1e3 * half], play_mrad=[max(0., 1e3 * f["play"]["lo"]), 1e3 * f["play"]["hi"]],
+                          pos_mm=[0., float(np.quantile(plane, .95) + place)], low_mm=[float(-up.max()), float(-up.min())])
+            if "place_mm" not in hand:
+                unknown["place_mm"] = f"placing by hand not measured; {PLACE_MM:.0f} mm assumed inside pos_mm"
+        else:
+            for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad"):
+                unknown[k] = f"{len(labels)} touches; needs 12 or more, from both sides"
+        unknown["zero_mrad.shoulder_pan"] = "turning the arm equals turning the sheet; it does not matter for objects placed on the sheet"
+    else:
+        unknown.update({k: "no touches" for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")})
+    if rows := finished(folder):
+        out["source"] = rows[0]["source"]
+        seen["servo"], more = fit_excite(rows, "parallel48" if "parallel48" in rows[0]["robot"]["name"] else "stock")
+        unknown.update(more)
+    else:
+        unknown["servo"] = "no excitation log"
+    if len(seen.get("servo", {})) >= 4:             # then the forecast is made of arms that follow as late and as stiffly as this one
+        late, stiff = (np.array([s[k]["value"] for s in seen["servo"].values()]) for k in ("delay_s", "friction_N_m"))
+        nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
+        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - NO_DELAY_S) - 10.), max(20., 1e3 * (late.max() - NO_DELAY_S) + 10.)]
+        ranges["friction_scale"] = [.7 * stiff.min() / nominal, 1.6 * stiff.max() / nominal]
+        loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
+        ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]
+    mu = slip(hand.get("slip", []))
+    if mu:
+        seen["mu_scale"], ranges["mu_scale"] = mu, [mu["lo"], mu["hi"]]
+    else:
+        unknown["mu_scale"] = f"{sum(bool(r['press_g'] and r['pull_g']) for r in hand.get('slip', []))} slip readings; needs 6 on two objects"
+    return record.clean(dict(out, ranges=ranges, unknown=unknown, measured=seen))
+
+
+def finished(folder):
+    """The last excitation log that ran to its end, or None."""
+    for path in sorted(folder.glob("*excite*.jsonl"), reverse=True):
+        try:
+            rows = record.read_stream(path)
+        except ValueError:                          # cut off
+            continue
+        if rows[-1]["kind"] == "end" and (rows[-1]["stop"], rows[-1]["outcome"]) == ("done", "finished"):
+            return rows
+    return None
+
+
+def joint_check(folder, out):
+    """What ``arm.calibrate joints`` adds: servo 7's zero, and that of the wrist roll, which the touches can hardly show."""
+    path = Path(folder) / "joints.json"
+    j = json.loads(path.read_text()) if path.exists() else dict(ok=False)
+    if not j["ok"]:
+        out["unknown"]["jaw_zero"] = "no passed joint check in this folder"
+        return out
+    out["zero_ticks"] = dict(out["zero_ticks"] or {}, gripper=j["jaw"]["zero_ticks"])
+    first = Path(folder) / "profile-0.json"
+    if "zero_mrad.wrist_roll" in out["unknown"] and "touch" in out["measured"] and first.exists():
+        profile, kin = corrected(json.loads(first.read_text()), out["zero_ticks"]), K.ArmKinematics("stock")
+        angles = lambda raw: np.array([float(ticks_to_rad(x, m)) for x, m in zip(raw, profile["joints"])])
+        table = [(q, max(0., kin.jaw.to_open(q[6])), both) for q, both in ((angles(raw), both) for raw, both in j["poses"]["table"])]
+        z = out["measured"]["roll"] = roll(table, angles(j["poses"]["straight"]), kin)
+        out["zero_ticks"].update(offsets_to_zero_ticks(profile, [profile["joints"][5]["jointName"]], [-z["value"]]))
+        half = 500. * (z["hi"] - z["lo"])
+        out["ranges"]["roll_mrad"] = [-half, half]
+        out["unknown"]["zero_mrad.wrist_roll"] = f"the touches do not show it; both fingertips on the table give it within {half:.0f} mrad"
+    return out
+
+
+def corrected(profile, ticks):
+    """The servo profile with the fitted zeros."""
+    for j in profile["joints"]:
+        j["zeroOffsetTicks"] = ticks.get(j["jointName"], ticks.get(j["jointName"].split("_", 1)[1], j["zeroOffsetTicks"]))
+    return dict(profile, zerosFrom="touches")
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1])
+    from .calibrate import passed
+    passed(folder)                      # Refused is a SystemExit: nothing is written
+    result = joint_check(folder, fit(folder))
+    (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
+    first = folder / "profile-0.json"
+    if first.exists() and "touch" in result["measured"]:
+        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"]), indent=1) + "\n")
+        if result["source"] == "real":
+            from . import setup
+            setup.remember(profile=folder / "profile.json")
+    print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
+    if "servo" in result["measured"]:
+        print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"]))
+    if "mu_scale" in result["measured"]:
+        print("\n" + grip(result["measured"]["mu_scale"]))
+    print(("\nDone. Now tell the agent: " + folder.name + " is done." if "servo" in result["measured"] else "\nThe touches are done. Next: the slow motion, then this command again.") if "touch" in result["measured"] and (folder / "profile.json").exists() else
+          f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")

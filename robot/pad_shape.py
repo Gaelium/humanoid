@@ -85,8 +85,9 @@ def aliases(model):
     for i in range(model.ngeom):
         name=model.geom(i).name
         if name[:2] in ("al","ar","bl","br") and name[2:] in ("nose","strip"):
-            ref=model.geom(name[:2]+"pad").id
-            if model.geom_bodyid[ref]!=model.geom_bodyid[i]:
+            ref,body=model.geom(name[:2]+"pad").id,model.geom_bodyid[i]
+            # A sprung toe rides on a body of its own, a child of the finger.
+            if model.geom_bodyid[ref] not in (body,model.body_parentid[body]):
                 raise ValueError("A tip collision must belong to its finger")
             ids[i]=ref
     return ids

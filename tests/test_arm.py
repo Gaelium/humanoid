@@ -1,0 +1,1076 @@
+"""The arm behind the shared interface, on made-up time: limits, stops, the guard, the stop key, the fit and the gate.
+Faults on the wall clock behind the real bridge code are arm/faults.py's job, through the queue."""
+import argparse
+import contextlib
+import datetime
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import mujoco
+import numpy as np
+
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep
+from arm import kin as K
+from arm.bridge import drivers
+from rig import api, play, record
+
+CONFIG = setup.mock_config()
+TEST = dict(object="block", pick="P4", goal="P6", turn=90)
+AT = trial.place(TEST, trial.nominal_sheet())
+
+
+def arm(**kw):
+    q0 = player.home(trial.kinematics("stock"))
+    scene, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+    a, bus = trial.direct(CONFIG, scene, q0, **kw)
+    return a, bus, q0
+
+
+def ready():
+    a, bus, q0 = arm()
+    a.connect()
+    a.enable()
+    return a, bus, q0
+
+
+def command(a, q0, open_m=.04, force=None):
+    return api.Command(t=a.reading.t, q={"a": np.array(q0)}, jaw={"a": api.Grip(open_m, force)})
+
+
+class Owner_s_hands:
+    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when torque is on, a key at the end.
+    keys: other answers to these sentences."""
+
+    def __init__(self, a, **keys):
+        self.a, self.said = a, []
+        self.keys = {**{"THERE": b"\n", "Torque is on": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
+        a.tell, a.hold = self.tell, run.hold
+
+    def press(self, key):
+        os.write(self.master, key)
+
+    def tell(self, s):
+        self.said.append(s)
+        for start, key in self.keys.items():
+            if s.strip().startswith(start) and key:
+                self.press(key)
+                time.sleep(.12)                     # the clock of the arm is made up, that of the key's thread is not
+
+    def __enter__(self):
+        self.master, self.slave = os.openpty()
+        self.tty = open(self.slave, closefd=False)
+        self.patch = mock.patch("sys.stdin", self.tty)
+        self.patch.start()
+        return self
+
+    def __exit__(self, *_):
+        self.patch.stop()
+        self.tty.close()
+        os.close(self.master), os.close(self.slave)
+
+
+class Loop(unittest.TestCase):
+    def stops(self, a, reason, act, cut=True):
+        with self.assertRaises(api.Stopped) as s:
+            act()
+        self.assertEqual((s.exception.reason, s.exception.torque_cut), (reason, cut), s.exception)
+        self.assertEqual(a.state, "stopped")
+        return s.exception
+
+    def test_block_is_moved_through_the_one_loop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r = trial.run(TEST, CONFIG, {}, 1, stream=Path(tmp) / "run.jsonl")
+            rows = record.read_stream(Path(tmp) / "run.jsonl")
+        self.assertTrue(r["delivered"], r["metrics"])
+        self.assertEqual({x["kind"] for x in rows}, {"header", "mark", "cmd", "read", "end"})
+        self.assertTrue(all(len(x["raw"]) == 7 for x in rows if x["kind"] in ("cmd", "read")))
+        self.assertNotIn("errors", json.dumps(rows[0]))
+        from arm.replay import replay
+        self.assertLess(max(replay(rows)["rms_mrad"]), 3.)
+
+    def test_command_outside_limits_is_never_sent(self):
+        for joint, value in ((3, 2.), (0, np.nan), (5, np.inf)):
+            a, bus, q0 = ready()
+            n, bad = a.writes, np.array(q0)
+            bad[joint] = value
+            self.stops(a, "joint_limit", lambda: a.step(command(a, bad)))
+            self.assertEqual(a.writes, n)
+            self.assertFalse(bus.on)
+        a, bus, q0 = ready()
+        self.stops(a, "joint_limit", lambda: a.step(command(a, q0, open_m=.2)))
+
+    def test_every_servo_is_checked_every_cycle(self):
+        for kind, reason in (("thermal", "overtemp"), ("overload", "overload")):
+            for servo in range(1, 8):
+                a, bus, q0 = ready()
+                bus.inject_fault(kind, [servo])
+                a.step(command(a, q0))                      # one bad reading may be a bad byte
+                self.assertIn(f"servo {servo}", str(self.stops(a, reason, lambda: a.step(command(a, q0)))))
+
+    def test_heat_is_seen_while_another_servo_is_silent(self):
+        a, bus, q0 = ready()
+        bus.mute = {3}
+        bus.inject_fault("thermal", [6])
+        a.step(command(a, q0))
+        self.stops(a, "overtemp", lambda: a.step(command(a, q0)), cut=None)     # and nobody knows whether servo 3 let go
+
+    def test_one_bad_reading_does_not_stop(self):
+        a, bus, q0 = ready()
+        for fault in ("overload", "thermal", "overload"):
+            bus.inject_fault(fault, [2])
+            a.step(command(a, q0))
+            bus.clear_faults()
+            for _ in range(4):
+                a.step(command(a, q0))
+        self.assertEqual(a.state, "enabled")
+
+    def test_a_fault_in_every_second_or_third_reading_adds_up(self):
+        """Round 2 forgave every bad reading at the next good one, so such a fault never stopped the arm."""
+        for name, reason, spoil in (("overload", "overload", lambda b: b.inject_fault("overload", [2])), ("heat", "overtemp", lambda b: b.inject_fault("thermal", [3])),
+                                    ("cold", "overtemp", lambda b: setattr(b, "cold", {3})), ("volts", "low_voltage", lambda b: setattr(b, "volts", 7.)),
+                                    ("silent", "lost_messages", lambda b: setattr(b, "mute", {2})), ("restart", "servo_restart", lambda b: b.restart(5))):
+            for every, most in ((1, 4), (2, 12), (3, 32)):
+                with self.subTest(name, every=every):
+                    a, bus, q0 = ready()
+                    a.step(command(a, q0))
+                    bus.every, n = every, []
+                    spoil(bus)
+                    with self.assertRaises(api.Stopped) as s:
+                        for _ in range(60):
+                            n.append(1)
+                            a.step(command(a, q0))
+                    self.assertEqual(s.exception.reason, reason)
+                    self.assertLessEqual(len(n), most)
+
+    def test_silent_servo_and_failed_bus(self):
+        a, bus, q0 = ready()
+        bus.mute = {3}
+        self.assertFalse(a.step(command(a, q0)).fresh)
+        a.step(command(a, q0)), a.step(command(a, q0))
+        self.stops(a, "lost_messages", lambda: a.step(command(a, q0)), cut=None)       # a servo that says nothing does not confirm its torque-off either
+        self.assertFalse(bus.on)
+        a, bus, q0 = ready()
+        bus.inject_fault("buserror")
+        self.stops(a, "bus_error", lambda: a.step(command(a, q0)), cut=False)
+        self.assertTrue(bus.on)                             # and the arm says so instead of claiming a cut
+        self.assertFalse(a.keep_cutting(.3))
+        bus.clear_faults()
+        self.assertTrue(a.keep_cutting(.3))
+        self.assertFalse(bus.on)
+
+    def test_an_encoder_that_freezes_while_the_arm_holds_still(self):
+        """Its servo then runs away and nothing shows: the reading is right where it should be. So every resting goal trembles, and the reading must too."""
+        for servo in range(1, 7):
+            a, bus, q0 = ready()
+            for _ in range(60):
+                a.step(command(a, q0))
+            self.assertTrue((a.follows >= 3).all(), a.follows)
+            t = a.clock()
+            bus.stick([servo])
+
+            def go():
+                for _ in range(60):
+                    a.step(command(a, q0))
+            self.assertIn(f"servo {servo}", str(self.stops(a, "overload", go)))
+            self.assertLess(a.stopped_at - t, .8)
+
+    def test_an_arm_held_fast_before_it_trembled_is_not_stopped(self):
+        """Whether a real servo follows 0.7 degrees is not known. One that never does is not watched this way."""
+        a, bus, q0 = ready()
+        a.step(command(a, q0))
+        a.gate = np.ones(6)
+        for _ in range(100):
+            a._moves(.04)
+        self.assertEqual(a.state, "enabled")
+        a.follows = np.array([0, 0, 3, 0, 0, 0])            # and one that followed in this rest is
+        self.assertIn("servo 3", str(self.stops(a, "overload", lambda: a._moves(.04))))
+
+    def test_the_trembling_leaves_the_fingertips_where_they_are(self):
+        a, bus, q0 = ready()
+        k, off, wide = trial.kinematics("stock"), [], []
+
+        def tip(q):
+            p, R = k.fk(q)
+            return 1e3 * (p + k.finger[1] * R[:, 0])
+        for _ in range(80):
+            a.step(command(a, q0))
+            off.append(tip(np.array(q0) + a.shook) - tip(q0))
+            wide.append(np.abs(a.shook))
+        self.assertLess(np.abs(off)[:, 2].max(), .4)        # mm, in height: every joint moves by at least 0.7 degrees, and alone the shoulder would move it by 2.8
+        self.assertLess(np.linalg.norm(off, axis=1).max(), 1.5)
+        self.assertTrue((np.max(wide, axis=0) > .011).all())
+        a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
+        for _ in range(6):
+            a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
+        self.assertEqual(np.abs(a.shook).max(), 0.)         # not while it listens to its loads
+
+    def test_sag_is_corrected_while_the_arm_trembles(self):
+        """The trembling begins before the goals have been trimmed. When the trim then stood still, the hand came down 3 mm lower than planned and pressed the spoon on the table with 15 to 19 N."""
+        a, bus, q0 = ready()
+        seen = []
+        for i in range(140):
+            a.step(command(a, q0))
+            seen.append(a.reading.q["a"] - q0)
+        self.assertTrue((a.gate == 1.).all())
+        mean = np.abs(np.mean(seen[-28:], axis=0))
+        self.assertLess(mean.max(), .0035, mean)            # rad; one tick is 0.0015
+
+    def test_load_readings_that_die_stick_or_halve(self):
+        for name, spoil, most in (("dead", lambda b: setattr(b, "unloaded", True), 1.2), ("stuck", lambda b: setattr(b, "same", True), 2.), ("halved", lambda b: setattr(b, "scaled", .5), 1.6)):
+            with self.subTest(name):
+                a, bus, q0 = ready()
+                for _ in range(60):
+                    a.step(command(a, q0))
+                t = a.clock()
+                spoil(bus)
+
+                def go():
+                    for _ in range(120):
+                        a.step(command(a, q0))
+                self.assertIn("load", str(self.stops(a, "overload", go)))
+                self.assertLess(a.stopped_at - t, most)
+
+    def test_a_laptop_that_slept_and_a_dead_thermometer(self):
+        a, bus, q0 = ready()
+        a.step(command(a, q0))
+        a.asleep = lambda: .15                              # clocks set right by a little are no sleep
+        a.step(command(a, q0))
+        a.asleep = lambda: 40.
+        n = a.writes
+        self.assertIn("slept for 40 s", str(self.stops(a, "deadman", lambda: a.step(command(a, q0)))))
+        self.assertEqual(a.writes, n)                       # not one goal more
+        a, bus, q0 = ready()
+        bus.cold = {3}
+        a.step(command(a, q0))
+        self.assertIn("servos [3]", str(self.stops(a, "overtemp", lambda: a.step(command(a, q0)))))
+        a, bus, q0 = arm()                                  # and with torque still off
+        bus.cold = {3}
+        self.stops(a, "overtemp", lambda: (a.connect(), a.enable()))
+
+    def test_a_joint_that_does_not_follow(self):
+        """Seen without any load reading: a deaf servo, or one that reports no load."""
+        a, bus, q0 = ready()
+        bus.deaf = True
+        far = np.array(q0) + [.08, 0., 0., 0., 0., 0.]
+
+        def go():
+            for _ in range(60):
+                a.step(command(a, far))
+        self.assertIn("servo 1 reads the same place while its goal moved 0.08 rad", str(self.stops(a, "overload", go)))
+
+    def test_no_goal_can_follow_the_stop_key(self):
+        a, bus, q0 = ready()
+        a.key()
+        self.assertFalse(bus.on)
+        n = a.writes
+        self.stops(a, "owner_key", lambda: a.step(command(a, q0)))
+        with self.assertRaises(link.LinkError):
+            a.link.write_targets([])
+        self.assertEqual(a.writes, n)
+
+    def test_late_controller_is_a_dead_man(self):
+        a, bus, q0 = ready()
+        a.clock.t += .5
+        self.stops(a, "deadman", lambda: a.step(command(a, q0)))
+
+    def test_a_stop_is_latched_and_nothing_reconnects(self):
+        a, bus, q0 = ready()
+        asked = []
+        a.link.request, ask = lambda op, **kw: asked.append(op) or ask(op, **kw), a.link.request
+        a.stop("overload", "test")
+        for act in (lambda: a.step(command(a, q0)), a.enable, a.connect, a.connect_only):
+            self.stops(a, "overload", act)
+        a.stop("done")
+        self.assertEqual(a.why[0], "overload")
+        self.assertEqual(asked, ["estop"])
+
+    def test_goals_move_no_faster_than_the_cap(self):
+        a, bus, q0 = ready()
+        far = np.array(q0) + [.5, 0., 0., 0., 0., 0.]
+        first, before = a.goal[0], a.clock()
+        for _ in range(10):
+            a.step(command(a, far))
+        self.assertLessEqual(a.goal[0] - first, a.limits.max_speed * (a.clock() - before) + 1e-9)
+
+    def test_load_limit_must_be_under_the_torque_limit(self):
+        with self.assertRaises(ValueError):
+            arm(limits=robot.Limits(max_load=.7))
+
+    def test_a_slow_bus_still_works(self):
+        """Seven servos may take 0.11 s to read on the real USB adapter."""
+        c = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
+        a, bus, _ = arm()
+        a.link.t.cost = lambda op: .11 if op == "read_state" else .005
+        self.assertEqual(play.run(a, c), "done", a.why)
+        bus.advance()
+        self.assertTrue(trial.judge("block", list(bus.rows), AT["goal"])[0])
+
+
+    def test_a_late_servo_still_closes_the_jaw(self):
+        """It closes slowly, but a slow jaw is not a stopped one, and it does not hit a hard rim beyond the load limit."""
+        for test in (TEST, dict(object="plate", pick="P4", goal="P4", turn=0)):
+            for c in ({}, dict(delay_ms=120.)):
+                r = trial.run(test, CONFIG, c, 1)
+                self.assertTrue(r["delivered"], (test, c, r["metrics"]))
+
+    def test_a_jaw_still_open_is_not_a_grip(self):
+        p = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
+        shut = next(s for s in p.segs if s.phase == "close")
+        q0 = player.home(trial.kinematics("stock"))
+        for mm, outcome in ((shut.width * 1e3 + 1., None), (shut.width * 1e3 + 20., "missed"), (2., "missed")):
+            p.k, p.outcome = p.segs.index(shut), None
+            p.finished(shut, mock.Mock(jaw={"a": 1e-3 * mm}, q={"a": q0}))
+            self.assertEqual(p.outcome, outcome)
+
+    def test_the_owner_s_try_holds_the_arm_until_a_key(self):
+        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, nod, the motion, hold at the end, log."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()) as out:
+            why, c, told, went = run.real_try(a, TEST, trial.nominal_sheet(), AT, tmp, "p1-block-03", ask=lambda s: "phone empty" if "film" in s else "")
+            rows = record.read_stream(Path(tmp) / "p1-block-03.jsonl")
+            self.assertEqual(run.free_id(tmp, "p1-block-03"), "p1-block-03b")       # had it broken off, the next one has its own id
+        said = owner.said
+        self.assertTrue(went)
+        self.assertIn("\np1-block-03\n", out.getvalue())
+        self.assertEqual((told["trial"], told["film"]), ("p1-block-03", "skipped: phone empty"))
+        self.assertEqual({k: rows[0][k] for k in ("trial", "film", "started_at")}, {k: told[k] for k in ("trial", "film", "started_at")})
+        self.assertLess(datetime.datetime.fromisoformat(told["started_at"]), datetime.datetime.fromisoformat(told["ended_at"]))
+        self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
+        self.assertEqual((rows[-1]["kind"], rows[-1]["began"]), ("end", True))
+        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "nod", "top", "nod back"])
+        self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
+        self.assertFalse(bus.on)
+        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
+
+    def test_the_calibration_motion_has_the_stop_key_too(self):
+        """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        step, n = calibrate.Excite.step, []
+
+        def press(self, reading):
+            n.append(1)
+            if len(n) == 100:
+                owner.press(b" ")
+                time.sleep(.15)
+            return step(self, reading)
+
+        @contextlib.contextmanager
+        def owner_arm(url, flag):
+            yield a
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, \
+                mock.patch.object(run, "owner_arm", owner_arm), mock.patch.object(calibrate.Excite, "step", press), mock.patch("sys.argv", ["", "excite", tmp]), \
+                mock.patch("builtins.input", lambda s: ""), contextlib.redirect_stdout(io.StringIO()) as said:
+            calibrate.main()
+            log = next(Path(tmp).glob("*-excite-00.jsonl"))
+            self.assertEqual(record.read_stream(log)[0]["film"], f"{log.stem}.mp4")
+            self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
+        self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
+        self.assertIn("Run it again", said.getvalue())
+
+
+class Wire:
+    """A transport with prepared answers."""
+
+    def __init__(self, *answers):
+        self.answers, self.sent = list(answers), []
+
+    def send(self, text):
+        self.sent.append(json.loads(text))
+
+    def recv(self, timeout):
+        x = self.answers.pop(0) if self.answers else TimeoutError()
+        if isinstance(x, Exception):
+            raise x
+        return json.dumps(dict(dict(reqId=self.sent[-1]["reqId"], bridge=dict(protocolVersion=4)), **x))
+
+    def close(self):
+        pass
+
+
+class Answers(unittest.TestCase):
+    def test_reasons(self):
+        for answer, reason, refused in ((TimeoutError(), "bus_hang", False), (ConnectionResetError(), "disconnect", False), (EOFError(), "disconnect", False),
+                                        (dict(ok=False, error="mock bus error"), "bus_error", True),
+                                        (dict(ok=False, error="safety tripped: overheat: servo 3"), "overtemp", False),
+                                        (dict(event="safety_estop", reason="command watchdog: no targets for 460ms"), "deadman", False),
+                                        (dict(event="safety_estop", reason="overload: servo 2 load 0.95"), "overload", False)):
+            wire = link.Link("", "", transport=Wire(dict(ok=True), answer))
+            with self.assertRaises(link.LinkError) as e:
+                wire.read_state([1])
+            self.assertEqual((e.exception.reason, e.exception.refused), (reason, refused))
+
+    def test_a_pushed_stop_is_not_taken_for_the_answer_to_our_own(self):
+        wire = link.Link("", "", transport=Wire(dict(ok=True), dict(event="safety_estop", reason="overload: x"), dict(ok=False, error="bus failed")))
+        with self.assertRaises(link.LinkError) as e:
+            wire.request("estop")
+        self.assertTrue(e.exception.refused)
+
+
+class Owner(unittest.TestCase):
+    def real(self, **kw):
+        return setup.check(dict(dict(port="/dev/ttyACM0", base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)), **kw))
+
+    def test_nothing_about_the_built_arm_has_a_default(self):
+        for k in setup.ASK:
+            c = dict(port="x", base_fixed=True, profile={})
+            del c[k]
+            with self.assertRaisesRegex(setup.Refused, k):
+                setup.check(c)
+        with self.assertRaises(setup.Refused):
+            setup.owner_config("/nonexistent/arm.json")
+        with self.assertRaisesRegex(setup.Refused, "base"):     # and it stays off until the owner has said the base is fixed
+            self.real(base_fixed=False)
+        self.assertEqual({setup.mock_config().jaw, self.real().jaw}, {"stock"})
+
+    def checked(self, tmp, **wrong):
+        """The joint check of a mock arm whose servos were mounted off by up to 5 degrees, with a person's answers. wrong: joint that turns the other way, gap."""
+        answers, said = iter(["forty", str(wrong.get("gap", "45,3"))]), []
+        with calibrate.mock_owner(dict(zero_mrad=90.), clock=link.Clock()) as (a, hands):
+            hands.ask = lambda text: next(answers) if "in mm" in text or "In mm" in text else "n" if "do this joint again" in text else ""
+            hands.backwards = wrong.get("backwards")
+            a.connect_only()
+            out = calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append)
+            return out, said, hands.bus.zero
+
+    def test_the_config_grows_without_an_editor(self):
+        """setup asks for port and base, the joint check and the fit add their files, and torque waits for all of them. Nothing is opened."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            own, ports = tmp / "private" / "arm.json", [Path("/dev/ttyACM98"), Path("/dev/ttyACM99")]
+            quiet, asked = contextlib.redirect_stdout(io.StringIO()), []
+            with mock.patch.object(setup, "OWNER", own), mock.patch.object(run, "ports", lambda: ports), quiet:
+                with mock.patch.object(setup, "agent_near", lambda env: "an agent above it"), self.assertRaisesRegex(setup.Refused, "for the owner"):
+                    run.first_words(ask=lambda s: self.fail("asked an agent"))
+                with mock.patch.object(setup, "agent_near", lambda env: None):
+                    with self.assertRaisesRegex(setup.Refused, "Fix the base first"):
+                        run.first_words(ask=lambda s: "2" if "Number" in s else "no")
+                    self.assertFalse(own.exists())
+                    run.first_words(ask=lambda s: asked.append(s) or ("2" if "Number" in s else "yes"))
+                    self.assertIn("ttyACM99", asked[-1])
+                    self.assertEqual(json.loads(own.read_text()), dict(profile="new", base_fixed=True, port="/dev/ttyACM99"))
+                    new = setup.owner_config(own)
+                    with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+                        setup.guard_motion(new)
+                    (tmp / "cal1").mkdir()
+                    good, *_ = self.checked(tmp / "cal1")
+                    setup.remember(profile=tmp / "cal1" / "profile-0.json", joints=tmp / "cal1" / "joints.json")
+                    with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+                        setup.guard_motion(setup.owner_config(own))
+                    (tmp / "cal1" / "profile.json").write_text(json.dumps(fit.corrected(json.loads((tmp / "cal1" / "profile-0.json").read_text()), {})))
+                    setup.remember(profile=tmp / "cal1" / "profile.json")
+                    setup.guard_motion(setup.owner_config(own))
+                    del ports[1]
+                    run.first_words(ask=lambda s: "yes")                    # another day, another port: the calibration stays
+                    self.assertEqual(setup.owner_config(own).port, "/dev/ttyACM98")
+                    self.assertTrue(setup.owner_config(own).joints["ok"])
+
+    def test_no_torque_before_every_joint_was_seen_to_turn_right(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good, _, zero = self.checked(tmp)                       # "forty" is asked again, "45,3" is a number
+            self.assertTrue(good["ok"], good)
+            self.assertEqual(json.loads((Path(tmp) / "joints.json").read_text()), good)
+            first = json.loads((Path(tmp) / "profile-0.json").read_text())
+            for j, z in zip(first["joints"], zero):                 # the zeros nobody knew, found by the known poses
+                self.assertAlmostEqual((j["zeroOffsetTicks"] - 2048) * j["sign"] / 651.9, z, delta=.012)
+            self.assertEqual(fit.joint_check(tmp, dict(zero_ticks=None, unknown={}, measured={}))["zero_ticks"], dict(gripper=good["jaw"]["zero_ticks"]))
+            bad, said, _ = self.checked(tmp, backwards=3)
+            self.assertEqual([r["ok"] for r in bad["rows"]], [True] * 3 + [False] + [True] * 3)
+            self.assertIn("servo 4", " ".join(said))
+            self.assertFalse(self.checked(tmp, gap=48.3)[0]["ok"])
+        with self.assertRaisesRegex(setup.Refused, "only set by eye"):
+            setup.guard_motion(self.real(profile=first, joints=good))
+        done = fit.corrected(first, {})
+        for joints in (None, bad, dict(good, ok=False), dict(good, turns=[]), dict(good, format="arm-joints/1")):
+            with self.assertRaisesRegex(setup.Refused, "joint check"):
+                setup.guard_motion(self.real(profile=done, joints=joints))
+        setup.guard_motion(self.real(profile=done, joints=good))
+
+    def horns(self, tmp, deg):
+        """The joint check of a mock arm whose horns sit so far from the drawing's place."""
+        said = []
+        with calibrate.mock_owner(dict(zero=np.radians(deg).tolist()), clock=link.Clock()) as (a, hands):
+            hands.ask = lambda text: "45.3" if "in mm" in text else ""
+            a.connect_only()
+            return calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append), " ".join(said), json.loads((Path(tmp) / "profile-0.json").read_text())
+
+    def test_a_scale_that_ends_early_narrows_the_range(self):
+        """Horns 27 and 28 degrees off: servos 2 and 6 end their scales inside the drawing's range. This arm gets a narrower one, and its plans keep to it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            out, said, profile = self.horns(tmp, [8.7, -27., 2.8, 10.9, -1.1, -28.1])
+        self.assertTrue(out["ok"], out)
+        self.assertEqual((out["ends_of_scale"], sorted(out["own_range_deg"])), ({}, ["2", "6"]))
+        self.assertIn("nothing to do", said)
+        config = setup.check(dict(port="mock", base_fixed=True, profile=profile))
+        spec = robot.spec_for(config)
+        own = np.array([[j.lower, j.upper] for j in spec.arms["a"]])
+        self.assertTrue((own[:, 0] >= K.limits()[:, 0]).all() and (own[:, 1] <= K.limits()[:, 1]).all())
+        self.assertGreater(own[1, 0] - K.limits()[1, 0], .3)
+        m = calibrate.mapping_from_profile(profile)
+        for t in (TEST, dict(object="spoon", pick="P5", goal="P8", turn=90), predict.frozen("spoon")[0][1], predict.frozen("block")[0][3]):
+            segs = player.plan(trial.place(t, trial.nominal_sheet()), spec, trial.kin_for(spec), feel=t["object"] == "spoon")
+            for s in segs:
+                self.assertTrue((s.path >= own[:, 0] - 1e-9).all() and (s.path <= own[:, 1] + 1e-9).all())
+                ticks = np.array([[calibrate.robot.rad_to_ticks(x, k) for x, k in zip(q, m)] for q in s.path])
+                self.assertTrue((ticks > 0).all() and (ticks < 4095).all())     # never across the end of a scale
+
+    def test_the_wrist_turns_the_way_its_scale_allows(self):
+        """The same grasp exists with the hand the other way round. Which one is taken follows from where this arm's servo 6 ends."""
+        t = dict(object="spoon", pick="P5", goal="P8", turn=90)
+        turned = {}
+        for deg in (-60., 0., 60.):
+            zeros = {str(i): 2048 for i in range(1, 8)}
+            profile = setup.mock_profile()
+            j = next(x for x in profile["joints"] if x["servoId"] == 6)
+            j["zeroOffsetTicks"] = round(2048 + j["sign"] * np.radians(deg) * j["ticksPerRadian"])
+            spec = robot.spec_for(setup.check(dict(port="mock", base_fixed=True, profile=profile)))
+            own = [spec.arms["a"][5].lower, spec.arms["a"][5].upper]
+            roll = np.concatenate([s.path[:, 5] for s in player.plan(trial.place(t, trial.nominal_sheet()), spec, trial.kin_for(spec))])
+            self.assertTrue(own[0] <= roll.min() and roll.max() <= own[1], (deg, own))
+            turned[deg] = own
+        self.assertLess(turned[60.][1], turned[0.][1] - .8)
+        self.assertGreater(turned[-60.][0], turned[0.][0] + .8)
+
+    def test_the_tests_stay_inside_what_the_joint_check_asks_for(self):
+        """An arm with nothing but the ranges of kin.NEED can still do its tests: every place of the block, and as many of the spoon as any arm."""
+        need = np.radians([K.NEED[n] for n in K.JOINTS])
+        profile = setup.mock_profile()
+        spec, k = robot.spec_for(CONFIG), trial.kinematics("stock", tuple(map(tuple, need)))
+        for kind in ("block", "spoon", "plate"):
+            for t in predict.frozen(kind)[0][::4]:
+                segs = player.plan(trial.place(t, trial.nominal_sheet()), spec, k, **({"feel": True} if kind == "spoon" else {}))
+                self.assertTrue(all((s.path >= need[:, 0] - 1e-9).all() and (s.path <= need[:, 1] + 1e-9).all() for s in segs), t)
+        self.assertEqual(K.short(profile), {})
+        np.testing.assert_allclose(K.span(profile), K.limits())
+        for where in ([.3], [.4]):
+            with calibrate.mock_owner(dict(zero_mrad=0.), clock=link.Clock()) as (a, hands):
+                for both in (False, True):
+                    q = hands.on_table(where[0], both)
+                    self.assertTrue((q[:6] >= need[:, 0]).all() and (q[:6] <= need[:, 1]).all(), np.degrees(q))
+
+    def test_an_arm_that_cannot_do_the_tests_is_refused_with_words_that_help(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, said, profile = self.horns(tmp, [0., 0., 0., 0., 0., -70.])
+        self.assertFalse(out["ok"])
+        self.assertEqual(list(out["ends_of_scale"]), ["6"])
+        for words in ("Servo 6 ends its scale", "degrees inside the range", "once more in a new folder", "Change no number in a servo"):
+            self.assertIn(words, said)
+        with self.assertRaisesRegex(setup.Refused, "ends? (its|their) scale|scale"):
+            setup.guard_motion(self.real(profile=dict(profile, zerosFrom="fit"), joints=dict(out, ok=True)))
+
+    def test_nothing_is_built_on_a_failed_joint_check(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(calibrate, "mock_owner", side_effect=AssertionError("connected")):
+            for what, why in ((None, "No joint check"), (dict(ok=False), "did not pass")):
+                if what:
+                    (Path(tmp) / "joints.json").write_text(json.dumps(what))
+                    (Path(tmp) / "MOCK").write_text("")
+                with mock.patch("sys.argv", ["", "touch", tmp, "--mock"]), contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(setup.Refused, why):
+                    calibrate.main()
+                with self.assertRaisesRegex(setup.Refused, why):
+                    calibrate.passed(tmp)
+            r = subprocess.run([sys.executable, "-m", "arm.fit", tmp], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            self.assertIn("did not pass", r.stderr)
+            self.assertFalse((Path(tmp) / "fit.json").exists())
+
+    def test_an_empty_log_is_no_log(self):
+        """A program that broke off at once left an empty file, and the next start then died on it."""
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            tmp = Path(tmp)
+            (tmp / "touches.jsonl").write_text("")
+            (tmp / "cal-excite-00.jsonl").write_text("")
+            self.assertIsNone(fit.finished(tmp))
+            fit.fit(tmp)
+            self.assertIsNone(calibrate.kind_of(tmp / "cal-excite-00.jsonl"))
+            with calibrate.mock_owner(clock=link.Clock()) as (a, hands):
+                hands.ask = lambda s: "q" if s.strip().startswith("P2") else ""
+                a.connect_only()
+                n = calibrate.touches(a, tmp / "touches.jsonl", ask=hands, tell=lambda s: None)
+                self.assertGreater(n, 0)
+                self.assertEqual(calibrate.touches(a, tmp / "touches.jsonl", ask=lambda s: "q", tell=lambda s: None), n)
+                calibrate.note_connection(a, tmp, "touch")
+            said = json.loads((tmp / "connections.jsonl").read_text())
+            self.assertEqual((said["torque"], said["reading"], said["source"], len(said["offsets"])), (False, "simulated", "mock", 7))
+            a, bus, q0 = arm()                                      # and the first line of a log is on the disk before anything moves
+            log = trial.ArmStream(tmp / "x.jsonl", trial.header(a, "none"), a)
+            self.assertEqual(json.loads((tmp / "x.jsonl").read_text().splitlines()[0])["source"], "mock")
+            log.f.close()
+
+    def test_a_wrong_zero_of_any_joint_keeps_torque_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            good, *_ = self.checked(tmp)
+            first = json.loads((Path(tmp) / "profile-0.json").read_text())
+        for k in range(7):
+            for degrees in (-30., -10., 10., 30.):
+                profile = fit.corrected(json.loads(json.dumps(first)), {})
+                profile["joints"][k]["zeroOffsetTicks"] += round(degrees * 11.38)
+                with self.subTest(joint=k, degrees=degrees), self.assertRaisesRegex(setup.Refused, "wrong zero"):
+                    setup.guard_motion(self.real(profile=profile, joints=good))
+        profile = fit.corrected(first, {})                          # and a servo whose own zero was moved since
+        profile["joints"][2]["homingOffsetRef"] = 340
+        with self.assertRaisesRegex(setup.Refused, "new zeros"):
+            setup.guard_motion(self.real(profile=profile, joints=good))
+
+    def test_poses_that_do_not_fit_together(self):
+        """One pose read while the arm was not as the text said."""
+        with tempfile.TemporaryDirectory() as tmp:
+            good, *_ = self.checked(tmp)
+        kin, m = trial.kinematics("stock"), CONFIG.profile["joints"]
+        angles = lambda raw: [(x - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"]) for x, j in zip(raw, m)]
+        table = [(angles(raw), .080 if both else 0., both) for raw, both in good["poses"]["table"]]
+        self.assertLess(fit.first_zeros(table, angles(good["poses"]["straight"]), kin)[1], 1.)
+        table[1][0][1] += .15
+        self.assertGreater(fit.first_zeros(table, angles(good["poses"]["straight"]), kin)[1], calibrate.MISS_MM)
+
+    def test_the_calibration_from_the_first_question_to_the_last(self):
+        """Joint check, touches broken off and taken up again, fit: an arm built up to 5 degrees off ends within its own intervals, with no file edited by hand."""
+        with tempfile.TemporaryDirectory() as tmp, calibrate.mock_owner(dict(zero_mrad=90., play_mrad=6.), clock=link.Clock()) as (a, hands), contextlib.redirect_stdout(io.StringIO()):
+            tmp, asked = Path(tmp), []
+            hands.ask = lambda text: "45.3" if "in mm" in text else ""
+            a.connect_only()
+            calibrate.check_joints(a, tmp / "joints.json", hands, lambda s: None)
+            first = json.loads((tmp / "profile-0.json").read_text())
+            a.config, a.mapping = setup.check(dict(port="mock", base_fixed=True, profile=first)), calibrate.mapping_from_profile(first)
+            self.assertEqual(calibrate.touches(a, tmp / "touches.jsonl", ask=lambda s: asked.append(s) or ("q" if len(asked) == 6 else hands(s)), tell=lambda s: None), 5)
+            self.assertEqual(calibrate.touches(a, tmp / "touches.jsonl", ask=lambda s: asked.append(s) or hands(s), tell=lambda s: None), 18)
+            self.assertEqual(len(asked), 6 + 13)
+            f = fit.joint_check(tmp, fit.fit(tmp))
+            done = fit.corrected(first, f["zero_ticks"])
+            left = [abs((j["zeroOffsetTicks"] - 2048) * j["sign"] / .6519 - 1e3 * z) for j, z in zip(done["joints"], hands.bus.zero)]
+        self.assertLess(max(left[1:5]), f["ranges"]["zero_mrad"][1])
+        self.assertLess(left[5], f["ranges"]["roll_mrad"][1])
+        self.assertLess(f["ranges"]["roll_mrad"][1], 45.)
+        self.assertEqual([k for k in predict.jobs(f, done)[0]["assumed"] if k.startswith(("zero", "play", "roll"))], [])
+
+    def test_the_words_of_the_joint_check_are_the_model_s(self):
+        k = trial.kinematics("stock")
+        q = player.home(k)                                      # reaches along -y: right is -x, up is +z
+        p, R = k.fk(q)
+        tip = lambda x: k.fk(x)[0] - p
+        d = [tip(q + .1 * e) for e in np.eye(6)]
+        self.assertTrue(d[0][0] < -.01 and d[1][2] > .01 and d[2][2] > .01 and d[3][2] < -.005 and d[4][0] < -.005, d)
+        turned = k.fk(q + .1 * np.eye(6)[5])[1]
+        self.assertGreater(float(np.cross(R[:, 1], turned[:, 1]) @ R[:, 0]), .09)       # about the way it points: clockwise from behind
+        self.assertLess(k.jaw.to_open(1.), k.jaw.to_open(.5))
+        k.fk([0., -.6, 1.2, 0., 0., 0.])                        # straight ahead, seen from behind: the finger that moves is on one side, the other stays on calibrate.STILL
+        d = k.solver.data
+        x = {b: np.mean([d.geom_xpos[g][0] for g in range(k.model.ngeom) if k.model.geom_bodyid[g] == k.model.body(b).id]) for b in ("Fixed_Jaw", "Moving_Jaw")}
+        self.assertEqual("right" if x["Fixed_Jaw"] < x["Moving_Jaw"] else "left", calibrate.STILL)
+
+    def test_the_real_arm_needs_the_owner(self):
+        class Tty:
+            isatty = staticmethod(lambda: True)
+
+        class Pipe:
+            isatty = staticmethod(lambda: False)
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), self.assertRaisesRegex(setup.Refused, "agent"):
+            setup.guard(self.real(), True, {"CLAUDECODE": "1"}, Tty)
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("node codex", set())]), \
+                self.assertRaisesRegex(setup.Refused, "agent"):
+            setup.guard(self.real(), True, {}, Tty)         # an emptied environment does not hide who started it
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]):
+            setup.guard(self.real(), True, {}, Tty)         # the only combination that passes
+            for config, flag, env, stdin in ((self.real(), False, {}, Tty), (self.real(), True, {"SIMQ_HOME": "x"}, Tty), (self.real(), True, {"SIMQ_SMOKE": "1"}, Tty),
+                                             (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {"CODEX_CI": "1"}, Tty), (self.real(), True, {"CURSOR_TRACE_ID": "1"}, Tty),
+                                             (self.real(), True, {"CLAUDE_CODE_CHILD_SESSION": "1"}, Tty), (self.real(), True, {}, Pipe)):
+                with self.assertRaises(setup.Refused):
+                    setup.guard(config, flag, env, stdin)
+        with self.assertRaises(setup.Refused):
+            setup.guard(self.real(port="COM"), True, {}, Tty)
+
+    def test_a_real_robot_cannot_even_be_built_here(self):
+        with self.assertRaises(setup.Refused):
+            robot.ArmRobot(self.real(), None, None, owner=False)
+        with mock.patch.dict(os.environ, SIMQ_HOME="x"), self.assertRaises(setup.Refused):
+            robot.ArmRobot(self.real(), None, None, owner=True)
+        for protocol in (n for n in drivers.available() if n != "mock"):    # nor the bridge's own driver, however it is started
+            with self.assertRaises(PermissionError), mock.patch.object(setup, "owner_config", self.real):
+                drivers.create(protocol)
+        self.assertGreater(len(drivers.available()), 1)
+        drivers.create("mock")
+
+    def test_stop_key_runs_in_its_own_thread(self):
+        master, slave = os.openpty()
+        hit = []
+        with stopkey.StopKey(slave, lambda: hit.append(time.monotonic())) as k:
+            t = time.monotonic()
+            os.write(master, b"x")
+            time.sleep(.15)                                 # the loop is busy
+            self.assertTrue(hit and hit[0] - t < .1 and k.pressed)
+        os.close(master), os.close(slave)
+        with open(os.devnull) as f, self.assertRaises(RuntimeError):
+            stopkey.StopKey(f.fileno()).__enter__()
+
+    def test_the_owner_page(self):
+        page = checklist.checklist()
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. Slow motion", "arm.calibrate excite", "THERE", "trembling", "Then tell the agent",
+                                      "8. First pick", "--object block --owner", "20 tries. Each Enter", "9. Read the result", "arm.run score", "10. The other two", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
+        self.assertEqual(at, sorted(at))
+        for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
+            self.assertNotIn(gone, page)
+        for there in (checklist.HOME, "0.5 kg", "100 mm", "robot-sim", "scripts/env.sh"):
+            self.assertIn(there, page)
+        self.assertEqual(len(checklist.blanks()["depth"]), 15)
+        box = page[page.index('class="stop"'):page.index("Have ready")]
+        for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
+            self.assertIn(there, box)
+        self.assertNotIn("RUNS", box)
+        self.assertNotIn("NEEDLESS", box)
+        self.assertRegex(box, r"stops a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ tries at real speed")
+        self.assertIn("Never change a number in a servo", page)
+        self.assertNotIn("pip install", page)
+
+    def test_every_command_on_the_page_exists(self):
+        """The program it names knows its verb and its options."""
+        import re
+        import sys
+        commands = {" ".join(x.split()) for x in re.findall("`(python -m .+?)`", str(checklist.STEPS))}
+        self.assertGreater(len(commands), 9)
+        for module in sorted({c.split()[2] for c in commands}):
+            told = subprocess.run([sys.executable, "-m", module, "--help"], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            told = told.stdout + told.stderr
+            for c in (c.split()[3:] for c in commands if c.split()[2] == module):
+                for word in [c[0]] * (module != "arm.fit") + [x for x in c if x.startswith("--")]:
+                    self.assertIn(word, told, (module, c))
+
+    def test_measured_sizes(self):
+        """What sheet K3 asks for, on a plate and a block of the player's own sizes, gives those sizes back."""
+        blank = checklist.blanks()
+        self.assertEqual(predict.measured_sizes(blank), {})
+        d, h, foot, wall = (1e3 * x for x in player.SIZES["plate"])
+        a, b, c = (1e3 * x for x in player.SIZES["block"])
+        blank["sizes_mm"].update(plate_diameter=d, plate_height=h + wall, plate_base=foot, plate_rim=[wall, wall], block_long=a, block_short=b, block_height=c, home_plate_diameter=270.)
+        got = predict.measured_sizes(blank)
+        self.assertEqual(set(got), {"block", "plate"})
+        for k, size in got.items():
+            np.testing.assert_allclose(size, player.SIZES[k], atol=1e-9)
+
+    def test_the_words_for_placing_match_the_scene(self):
+        """The plate's rim is nearer the arm than its foot, so the side one eats from faces the arm; the spoon's bowl is further away than its handle;
+        the rack stands where the page says. The arm's axis is at 0, and what is further off has the smaller y."""
+        def at(test):
+            m = mujoco.MjModel.from_xml_string(simbus.scene_xml("stock", trial.scene(test, {}, 1, trial.nominal_sheet())[0]))
+            d = mujoco.MjData(m)
+            mujoco.mj_forward(m, d)
+            return {m.geom(g).name: d.geom_xpos[g] for g in range(m.ngeom)}, trial.place(test, trial.nominal_sheet())["pick"][1]
+        plate, line = at(dict(object="plate", pick="P5", goal="P5", turn=0))
+        self.assertGreater(plate["o1"][1], plate["o0"][1] + .005)
+        self.assertIn("one eats from towards the arm", run.placing(dict(object="plate", pick="P5", goal="P5", turn=0)))
+        faces = plate["rack1"][1] + .004 - line, plate["rack0"][1] - .004 - line
+        self.assertAlmostEqual(faces[0], -.003, delta=.0005)
+        self.assertAlmostEqual(faces[1] - faces[0], player.SIZES["plate"][1] + player.SIZES["plate"][3] + .0015, delta=1e-6)
+        spoon, line = at(dict(object="spoon", pick="P5", goal="P8", turn=90))
+        self.assertLess(spoon["o1"][1], spoon["o0"][1] - .05)
+        self.assertAlmostEqual(spoon["o0"][1], line, delta=1e-6)
+        self.assertIn("bowl away from the arm", run.placing(dict(object="spoon", pick="P5", goal="P8", turn=90)))
+
+    def test_the_sheet_of_crosses_has_true_size(self):
+        """Its bar, and the crosses' distances, read back from the PDF's own drawing commands."""
+        import re
+        import zlib
+        with tempfile.TemporaryDirectory() as tmp:
+            for paper, (w, h) in checklist.PAPER.items():
+                checklist.crosses(Path(tmp) / "x.pdf", paper)
+                raw = (Path(tmp) / "x.pdf").read_bytes()
+                box = [float(x) for x in re.search(rb"/MediaBox \[(.+?)\]", raw).group(1).split()]
+                np.testing.assert_allclose(np.array(box[2:]) * 25.4 / 72., (w, h), atol=.01)
+                drawn = b""
+                for part in re.findall(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.S):
+                    try:
+                        drawn += zlib.decompress(part) + b"\n"
+                    except zlib.error:
+                        pass
+                lines = np.array([[float(x) for x in m] for m in re.findall(rb"([\d.]+) ([\d.]+) m\n([\d.]+) ([\d.]+) l\n", drawn)]) * 25.4 / 72.
+                up = lines[(abs(lines[:, 0] - lines[:, 2]) < 1e-3) & (abs(abs(lines[:, 1] - lines[:, 3]) - 12.) < .01)]        # the crosses' own upright strokes
+                self.assertEqual(len(up), 9)
+                np.testing.assert_allclose(np.unique(up[:, 0].round(2)), w / 2 + np.array([-80., 0., 80.]), atol=.02)
+                np.testing.assert_allclose(np.unique(((up[:, 1] + up[:, 3]) / 2).round(2)), h / 2 + 2. + np.array([-85., 0., 85.]), atol=.02)
+
+
+class Feel(unittest.TestCase):
+    def test_only_where_the_search_can_reach_the_table(self):
+        k, spec = trial.kinematics("stock"), robot.spec_for(CONFIG)
+        phases = lambda test: [s.phase for s in player.plan(trial.place(test, trial.nominal_sheet()), spec, k, feel=True)]
+        self.assertNotIn("+feel table", phases(TEST))               # the hand holds a block 14 mm up
+        self.assertIn("+feel table", phases(dict(object="spoon", pick="P5", goal="P8", turn=90)))
+
+    def test_the_spoon_is_found_on_a_table_3_mm_too_high(self):
+        test = dict(object="spoon", pick="P5", goal="P8", turn=90)
+        r = trial.run(test, CONFIG, dict(low_mm=3.), 1, options=dict(feel=True))
+        self.assertTrue(r["delivered"], r["metrics"])
+        self.assertAlmostEqual(r["metrics"]["felt_mm"], 3., delta=.6)
+        self.assertTrue(0. < r["metrics"]["touch_N"] <= trial.TOUCH_N)
+        self.assertFalse(trial.run(test, CONFIG, dict(low_mm=3.), 1)["delivered"])
+
+
+class Again(unittest.TestCase):
+    """A film shows the scored try only if that try can be repeated to the last digit."""
+    C = dict(delay_ms=30., play_mrad=6., pos_mm=2., zero_mrad=8., low_mm=.5, mu_scale=.85)
+    SPOON = dict(object="spoon", pick="P5", goal="P8", turn=90)
+
+    def test_a_try_does_not_depend_on_what_ran_before(self):
+        one = lambda t, **k: trial.run(t, CONFIG, self.C, 998000, **k)["hashes"]["final"]
+        first = one(TEST)
+        one(self.SPOON, options=dict(feel=True))
+        self.assertEqual(one(TEST), first)
+
+    def test_the_log_and_the_scene_give_the_try_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            t, log = self.SPOON, Path(tmp) / "x.jsonl"
+            r = trial.run(t, CONFIG, self.C, 998000, options=dict(feel=True), stream=log)
+            clip = json.loads(json.dumps(dict(log=str(log), scene=record.clean(trial.scene(t, self.C, 998000, trial.nominal_sheet())[0]), final=r["hashes"]["final"], options=r["options"])))
+            self.assertTrue(replay.job(dict(clip=clip))["same"])
+            other = json.loads(json.dumps(clip))
+            other["scene"]["errors"]["play"] += .002
+            self.assertFalse(replay.job(dict(clip=other))["same"])
+            far = replay.job(dict(clip=dict(clip, final=None)))         # as for the fault, whose run was on the wall clock
+            self.assertTrue(far["worked"], far)
+            self.assertLess(max(far["rms_mrad"]), 3.)
+
+    def test_clip_6_is_picked_by_its_rule(self):
+        """The lowest seed and the first fault while carrying, in whatever order the queue returns them, and whether the try worked or not. A run that stopped
+        before its fault was injected shows no fault."""
+        row = lambda o, seed, ok: dict(commit="c", record=dict(object=o, seed=seed, first_try=dict(log=f"{o}{seed}", sha256="", scene={}, final="f"), runs=[dict(options={}, delivered=ok, cause="none" if ok else "gripping")]))
+        hit = lambda kind, moment, came="carry": dict(options={}, metrics=dict(stop="x", fault=dict(kind=kind, moment=moment, injected_in=came, to_stop_ms=1., ok=True, film=dict(log=kind + moment, sha256="", scene={}))))
+        kinds = list(faults.KINDS)
+        said = dict(mile=[row("spoon", 212, True), row("block", 212, True), row("block", 211, False), row("spoon", 211, True)],
+                    fault=[dict(commit="c", record=dict(runs=[hit(kinds[4], "carrying"), hit(kinds[1], "carrying")])), dict(commit="c", record=dict(runs=[hit(kinds[0], "before_grasp"), hit(kinds[0], "carrying", None), hit(kinds[2], "carrying")]))])
+        with mock.patch.object(collect.store, "results", said.__getitem__):
+            z = collect.clip6("mile", "fault")["clips"]
+        self.assertEqual({k: v["log"] for k, v in z.items()}, {"6-mock-block": "block211", "6-mock-spoon": "spoon211", "6-mock-fault": kinds[1] + "carrying"})
+        self.assertFalse(z["6-mock-block"]["worked"])
+
+    def test_the_way_to_feel_is_kept_by_its_rule(self):
+        row = lambda way, soft, worked, touch: dict(record=dict(way=way, noise=0., delay_ms=0., soft=soft, worked=worked, clean=0, of=2, why={}, touch_N=touch, table_N=[0., 0.]))
+        for rows, best in (([row("player", 1, 2, [4., 12.]), row("control", 2, 2, [5., 6.]), row("none", 2, 2, [0., 0.])], "control"),
+                           ([row("player", 1, 1, [4., 5.]), row("control", 1, 2, [4., 14.])], "player")):
+            with mock.patch.object(collect.store, "results", lambda b: rows):
+                z = collect.feeling("feel")
+            self.assertEqual(z["keep"], best)
+        self.assertEqual(z["ways"]["control"], dict(worked=2, soft=1, of=2, over_10_N=1, highest_N=14.))
+
+
+class Judge(unittest.TestCase):
+    """The simulated answers are no kinder than the owner's three questions."""
+    def said(self, kind="block", end=(.1, 0., .026), lean=0., slides=0., **last):
+        up = [0., float(np.sin(np.radians(lean))), float(np.cos(np.radians(lean)))]
+        row = lambda t, p, up=(0., 0., 1.): dict(t=t, p=list(p), up=list(up), x=[1., 0., 0.], on=True, fixed=0., moving=0., support=0., table=0.)
+        rows = [row(0., (0., 0., .026)), row(1., (0., 0., .080))] + [row(2. + .05 * i, (end[0] + slides * (i - 12), end[1], end[2]), up) for i in range(13)]
+        rows[-1].update(last)
+        return trial.judge(kind, rows, (.1, 0.))[0]
+
+    def test_what_counts_as_worked(self):
+        self.assertTrue(self.said())
+        self.assertFalse(self.said(slides=.0005))                       # 10 mm/s when the arm has gone home
+        self.assertFalse(self.said("spoon", end=(.1, 0., .031)))        # lies on something
+        self.assertFalse(self.said("spoon", lean=3.))                   # one end raised
+        self.assertFalse(self.said(lean=5.))
+        self.assertFalse(self.said(end=(.121, 0., .026)))
+        self.assertFalse(self.said(moving=.5))
+        self.assertTrue(self.said("plate", lean=8.))                    # leans on a rail of its rack
+        self.assertFalse(self.said("plate", lean=12.))                  # tips out of it
+
+    def test_a_short_knock_is_kept_until_the_next_row(self):
+        a, bus, _ = arm()
+        bus.power(True)
+        bus.clock.t += .3
+        bus.advance()
+        bus.knock = 14.
+        bus.rows.clear()
+        bus.clock.t += .1
+        bus.advance()
+        self.assertEqual([r["table"] for r in list(bus.rows)[:2]], [14., 0.])
+
+
+class Numbers(unittest.TestCase):
+    def test_play_that_the_arm_s_own_weight_hides_stays_possible(self):
+        for seed in (1, 2, 3):
+            q, zero = calibrate.hidden_touches(dict(zero_mrad=8., play_mrad=12., lean="weight"), seed)
+            f = fit.fit_touches(np.array(list(q.values())), list(q))
+            self.assertLessEqual(f["play"]["lo"], .012)
+            self.assertGreaterEqual(f["play"]["hi"], .012)
+            for n, z in zip(("shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw_joint"), zero[1:]):
+                self.assertTrue(f["zero"][n]["lo"] <= z <= f["zero"][n]["hi"], (seed, n, z, f["zero"][n]))
+
+    def test_a_joint_that_reads_exactly_zero_is_measured_too(self):
+        """Hidden arm 46017 of pkg4-horns31: its hand pointed straight ahead at a reading of almost nothing, the step for the slope was as small, and the fit divided by zero."""
+        kin, q = trial.kinematics("stock"), player.home(trial.kinematics("stock"))
+        table = [(np.r_[q[:5], x], .06, True) for x in (.02, .021)]
+        for straight in (0., 1e-13, .03):
+            z = fit.roll(table, np.r_[np.zeros(5), straight, 0.], kin)
+            self.assertTrue(z["lo"] <= z["value"] <= z["hi"] and .001 < z["hi"] - z["lo"] < .2, z)
+        found, _ = fit.first_zeros([(q, 0., False)] * 4, np.zeros(7), kin)
+        self.assertTrue(all(np.isfinite([z["lo"], z["hi"]]).all() for z in found.values()))
+
+    def test_one_odd_touch_does_not_spoil_a_zero(self):
+        """Hidden arm 212 of pkg4-mile15: three touches at two crosses did not fit the rest, so its wrist flex was thrown away, and the forecast then
+        expected 65% where the arm did 20 of 20."""
+        c = dict(delay_ms=15, friction_scale=1.5, jaw_zero_mrad=-10, low_mm=-1, mu_scale=.75, play_mrad=12, pos_mm=3, zero_mrad=15)
+        with tempfile.TemporaryDirectory() as tmp:
+            calibrate.hidden_arm(tmp, c, 212, place_error=np.random.default_rng([212, 9]).uniform(-1., 1., 3) * [.01, .01, .05], moves=False)
+            f = fit.fit(tmp)
+        touch = f["measured"]["touch"]
+        self.assertTrue(1 <= len(touch["odd"]) <= 3, touch["odd"])
+        self.assertEqual(touch["touches"], 18 - len(touch["odd"]))
+        self.assertLess(touch["misfit"], fit.ODD)
+        self.assertLess(touch["zero"]["wrist_flex"]["alone"], .020)
+        self.assertNotIn("zero_mrad.wrist_flex", f["unknown"])
+        self.assertIn("zero_mrad.wrist_roll", f["unknown"])
+        self.assertLess(f["ranges"]["zero_mrad"][1], 20.)
+        self.assertFalse([k for k in predict.jobs(f)[0]["assumed"] if k.startswith("zero")])
+
+    def test_a_ranking_of_nothing_is_not_named(self):
+        """Ten errors that do nothing still have a first and a last. Only what stands out from results dealt out at random is named."""
+        r = np.random.default_rng(3)
+        rows = [dict(arm=i, condition={k: float(r.uniform(*v)) for k, v in sweep.WIDE.items()}, clean=0, of=10, why={}) for i in range(200)]
+        got = lambda worked: sweep.table_of("b", [dict(status="done", commit="c", record=dict(object="block", code="k", rows=[dict(x, worked=int(worked(x))) for x in rows]))])["objects"]["block"]
+        none = got(lambda x: r.binomial(10, .7))
+        self.assertGreater(none["effect"][none["order"][0]]["loses"], .02)
+        self.assertEqual(none["matters"], [])
+        some = got(lambda x: r.binomial(10, .9 if x["condition"]["mu_scale"] > .67 else .4))
+        self.assertEqual(some["matters"], ["mu_scale"])
+
+    def test_the_page_follows_the_ranking(self):
+        z = lambda **loses: dict(objects=dict(block=dict(chance=0., order=sorted(loses, key=lambda k: -loses[k]), effect={k: dict(loses=v) for k, v in loses.items()})))
+        said = lambda **loses: "".join(sweep.first_day(z(**loses)))
+        self.assertIn("slow motion before", said(delay_ms=.3, zero_mrad=.2))
+        self.assertIn("touches are enough", said(delay_ms=.2, zero_mrad=.3))
+        self.assertIn("touches are enough", said(delay_ms=.05, zero_mrad=.02))
+        self.assertIn("K5 before", said(mu_scale=.4, low_mm=.3))
+        self.assertIn("touches are enough", "".join(sweep.first_day(dict(objects=dict(block=dict(chance=.5, order=["mu_scale"], effect=dict(mu_scale=dict(loses=.4))))))))
+        self.assertEqual(said(), "")
+        real = " ".join(sweep.first_day(json.loads((checklist.HERE / "results" / "sweep.json").read_text())))
+        page = checklist.checklist()
+        first = {"sheet K5": page.index("Sheet K5"), "slow motion": page.index("arm.calibrate excite")}
+        for thing, tries in (("block", "--object block --owner"), ("spoon", "--object spoon"), ("plate", "--object plate")):
+            for what, at in first.items():
+                if f"{thing}: {what} before" in real:
+                    self.assertLess(at, page.index(tries), real)
+        self.assertIn("slow motion before", real)
+
+    def test_noisy_load_readings_are_measured_and_said(self):
+        """Since the watches for quiet faults, noise of the load readings costs more tries than any other error (pkg4-sweep40)."""
+        self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))
+        self.assertIn("NOT worth trying", fit.steady(dict(a=dict(load_noise=fit.value(.02, .001)), b=dict(load_noise=fit.value(.08, .001)))))
+        with tempfile.TemporaryDirectory() as tmp:
+            calibrate.hidden_arm(tmp, dict(load_noise=.03, play_mrad=6.), 81001)
+            f = fit.fit(tmp)
+        low, high = f["ranges"]["load_noise"]
+        self.assertTrue(low <= .03 <= high < .05, (low, high, {n: s["load_noise"] for n, s in f["measured"]["servo"].items()}))
+
+    def test_whether_the_spoon_is_worth_trying(self):
+        servo = lambda late, stiff: {n: dict(delay_s=fit.value(late, .01), friction_N_m=fit.value(stiff, .02)) for n in ("elbow_flex", "wrist_flex")}
+        self.assertIn("is worth trying", fit.spoon(servo(.10, .13)))
+        self.assertIn("NOT worth trying", fit.spoon(servo(.10, .45)))
+        self.assertIn("NOT worth trying", fit.spoon(servo(.26, .13)))
+
+    def test_the_forecast_s_tries_were_not_used_for_tuning(self):
+        arms = {a for j in predict.jobs() for a in j["arms"]}
+        self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))
+        self.assertNotEqual(predict.SEED, 20261222)
+        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "none of these tries was used", checklist.checklist())
+
+    def test_the_joint_check_can_be_practised_without_the_arm(self):
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            answers = "\n" * 16 + "45,3\n" + "\n" * 5
+            r = subprocess.run([sys.executable, "-m", "arm.calibrate", "joints", tmp, "--mock"], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            self.assertIn("The touches come next", r.stdout, r.stderr[-800:])
+            self.assertIn("REHEARSAL on a mock arm", r.stdout)
+            self.assertEqual(json.loads((Path(tmp) / "joints.json").read_text())["source"], "mock")
+            self.assertEqual(json.loads((Path(tmp) / "measurements.json").read_text()), checklist.blanks())
+            r = subprocess.run([sys.executable, "-m", "arm.calibrate", "joints", tmp, "--owner-at-the-switch"], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            self.assertIn("Use another folder", r.stderr)               # and what was practised can't be taken for a measurement
+
+    def test_touches_give_zeros_and_play(self):
+        q, zero = calibrate.hidden_touches(dict(zero_mrad=10., play_mrad=8.), 1, noise=False)
+        f = fit.fit_touches(np.array(list(q.values())), list(q))
+        for n, z in zip(("shoulder_lift", "elbow_flex", "wrist_flex", "wrist_yaw_joint"), zero[1:]):
+            self.assertAlmostEqual(f["zero"][n]["value"], z, delta=.003)
+        self.assertAlmostEqual(f["play"]["value"], .008, delta=.001)
+
+    def test_what_was_not_measured_is_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            f = fit.fit(tmp)
+            self.assertEqual(set(f["ranges"].values()), {None})
+            self.assertLessEqual({*simbus.KEYS, "servo"}, set(f["unknown"]))
+            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad"})
+            (Path(tmp) / "measurements.json").write_text(json.dumps(dict(checklist.blanks(), slip=[
+                dict(object=o, press_g=1000., pull_g=p) for o, p in (("block", 400.), ("block", 360.), ("block", 440.), ("spoon", 270.), ("spoon", 300.), ("spoon", 330.))])))
+            f = fit.fit(tmp)
+            np.testing.assert_allclose(f["ranges"]["mu_scale"], [.9, 1.1])
+        used = predict.jobs(f, None)[0]
+        self.assertEqual(used["ranges"]["pos_mm"], predict.ASSUMED["pos_mm"])
+        self.assertNotIn("mu_scale", used["assumed"])
+        self.assertFalse(used["calibrated"])
+
+    def test_the_gate(self):
+        with self.assertRaisesRegex(setup.Refused, "No prediction"):
+            predict.check("/tmp/none.json", CONFIG, "block")
+        predict.FOLDER.mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", dir=predict.FOLDER, suffix=".json") as f:
+            f.write("{}")
+            f.flush()
+            with self.assertRaisesRegex(setup.Refused, "not committed"):
+                predict.check(f.name, CONFIG, "block")
+        for path in predict.FOLDER.glob("*.json"):          # nothing is frozen before the arm is calibrated
+            self.assertEqual(json.loads(path.read_text())["status"], "calibrated")
+
+    def test_a_committed_prediction_opens_the_gate_and_the_runner_plays_it(self):
+        """The whole way of a try, with a folder of its own as the repository: refused, committed, played in order, scored."""
+        p = dict(status="uncalibrated", jaw="stock", profile="mock", code=trial.plays_hash(), sheet=None, margin=.15, ranges=predict.ASSUMED, objects=dict(
+            block=dict(expected_rate=1., twenty_tries_90=[2, 2], options={}, tests=[TEST, dict(TEST, pick="P5", goal="P8")])))
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(predict, "HERE", Path(tmp).resolve() / "arm"), \
+                mock.patch.object(predict, "FOLDER", Path(tmp).resolve() / "arm" / "predictions"):
+            git = lambda *a: subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            path = predict.FOLDER / "p.json"
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps(p))
+            git("init")
+            with self.assertRaisesRegex(setup.Refused, "not committed"):
+                predict.check(path, CONFIG, "block")
+            git("add", "-A"), git("commit", "-m", "prediction")
+            self.assertEqual(predict.check(path, CONFIG, "block"), p)
+            with self.assertRaisesRegex(setup.Refused, "own calibration"):
+                predict.check(path, setup.check(dict(port="/dev/ttyACM0", base_fixed=True, profile=setup.mock_profile())), "block")
+            a = argparse.Namespace(prediction=str(path), object="block", out=tmp + "/tries", hidden_arm=3, fast=True)
+            got = [run.next_try(a, CONFIG, p) for _ in range(3)]
+            self.assertEqual([r and r["request"]["test"]["pick"] for r in got], ["P4", "P5", None])
+            self.assertEqual([(r["trial"], r["film"]) for r in got[:2]], [("p-block-00", "skipped: mock arm"), ("p-block-01", "skipped: mock arm")])
+            self.assertTrue(all(record.read_stream(Path(a.out) / f"{r['trial']}.jsonl")[0]["started_at"] == r["started_at"] < r["ended_at"] for r in got[:2]))
+            (Path(a.out) / "p-block-02.jsonl").write_text("")               # the program died during a try
+            s = run.score(a.prediction, a.out, p)[0]
+            self.assertEqual((s["source"], s["tries"], s["of"], s["broke_off_without_result"]), (["mock"], 2, 2, ["p-block-02"]))
+            path.write_text(json.dumps(dict(p, margin=.9)))
+            with self.assertRaisesRegex(setup.Refused, "not committed"):
+                predict.check(path, CONFIG, "block")
+
+    def test_tries_are_taken_in_order_and_kept(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p.json").write_text("{}")
+            r = dict(delivered=True, source="mock", request=dict(set="p", task="block"), hashes=dict(prediction=run.fingerprint(Path(tmp) / "p.json")))
+            (Path(tmp) / "tries.jsonl").write_text(json.dumps(r) + "\n")
+            self.assertEqual(len(run.tries(tmp, "x/p.json", "block")[1]), 1)
+            self.assertEqual(len(run.tries(tmp, "x/p.json", "spoon")[1]), 0)
+            run.same_prediction(tmp, Path(tmp) / "p.json")
+            (Path(tmp) / "p.json").write_text("{ }")
+            with self.assertRaisesRegex(setup.Refused, "new name"):         # changed after a try, committed or not
+                run.same_prediction(tmp, Path(tmp) / "p.json")
+            s = run.score(Path(tmp) / "p.json", tmp, dict(margin=.15, status="uncalibrated", objects=dict(block=dict(expected_rate=.8, tests=[0] * 20, twenty_tries_90=[10, 20]))))
+            self.assertEqual((s[0]["worked"], s[0]["tries"], s[0]["within_15_points"], s[0]["of_this_file"]), (1, 1, None, False))
+        with mock.patch("sys.argv", ["", "try", "--prediction", "p.json", "--object", "block", "--out", "/tmp/elsewhere", "--owner-at-the-switch"]), \
+                self.assertRaisesRegex(setup.Refused, "nowhere else"):
+            run.main()
+
+
+if __name__ == "__main__":
+    unittest.main()

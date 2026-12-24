@@ -238,6 +238,11 @@ def tie(films, known, confirmed=()):
     return films
 
 
+def folders():
+    """Where package 4 keeps the tries of the real arm, in every worktree."""
+    return sorted(p for p in WORK.glob("*/private/*") if p.is_dir())
+
+
 def stamp(t):
     return t and t.astimezone(UTC).isoformat(timespec="seconds")
 
@@ -312,7 +317,7 @@ def main(films=None, tries=(), out=None, confirm=None, ask=input):
         raise SystemExit(f"{out} is the index of {before['films_folder']}, not of {films}. It is not written over: name another file with --out")
     if confirm and not tries:
         tries = [Path(t) for t in before.get("tries_folders", ())]
-    tries = tries or sorted(p for p in WORK.glob("*/private/*") if p.is_dir())
+    tries = tries or folders()
     z = index(films, tries, before.get("confirmed", ()))
     if confirm:
         z = index(films, tries, [*z["confirmed"], decision(z, *confirm, ask)])
