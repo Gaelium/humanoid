@@ -224,9 +224,9 @@ is the piece called cartridge.
     Tape round the cut, saw slowly and wet, 1 mm too long, sand to length and round the ends. Wipe the dust up wet,
     don't blow it away. Try each in a sleeve.
  2. Each finger. A drop of glue in both seats, never on a rod; push the sleeves in to the ledge, flats up or down.
-    Spring into the pocket, face on top, screws as in coupon_pocket: M3x{far:.0f} through the round holes of the spring, M3x{near:.0f}
-    into the two others. On the slim hand the M3x{far:.0f} stand out {proud:.0f} mm. Rack behind the leg with two M2.5x8 low button
-    heads: long and short, see above. Stick the soft skin on.
+    Spring into the pocket, face on top, countersunk screws as in coupon_pocket: M3x{far:.0f} through the round holes of the
+    spring, M3x{near:.0f} into the two others. On the slim hand the M3x{far:.0f} stand out {proud:.0f} mm. Rack behind the leg with two M2.5x8
+    low button heads: long and short, see above. Stick the soft skin on.
  3. Slide each finger alone, when the glue is hard and before any gear is in the frame. Bare frame, one finger in
     front of it, its two tubes from the open side. It must run the whole way when you only tilt the frame. A tight
     spot now comes from sleeve, tube or frame: find it here, because later the geared servo brakes the fingers and
@@ -335,7 +335,7 @@ def table():
               either("SEAT", "All too tight", "All too loose") + ", the glue fills it."),
         CAP_CLEAR=(f"Caps {count('CAP_CLEAR')} on coupon_toe = {size('CAP_CLEAR')}.", "Good: slides on by hand, the bead clicks in.",
                    either("CAP_CLEAR", "All too tight", "All too loose") + ", and glue it on."),
-        SLIDE=(f"The spring in coupon_pocket, coupon_face on top. M3x{long:.0f} through the two round holes of the spring, M3x{short:.0f} into the two others: "
+        SLIDE=(f"The spring in coupon_pocket, coupon_face on top. Countersunk M3x{long:.0f} through the two round holes of the spring, M3x{short:.0f} into the two others: "
                f"those end {short + 2.5 - P.FACE - P.SKIN:g} mm deep.", f"Good: the toe end moves {P.GIVE:g} mm and comes back, no tilt.", either("SLIDE", "Sticks", "Tilts") + "."),
         THREAD3=("The same four screws.", "Good: they bite and hold, the plastic stays whole.", either("THREAD3") + "."),
         E_PETG=("The spring on the scales, see below.", f"Good: {fine()[0]} to {fine()[1]} g. If not, see the gram table."),
