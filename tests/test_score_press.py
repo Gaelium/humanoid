@@ -23,12 +23,12 @@ from tests.test_score_verdict import run as made
 G = 9.81
 
 
-def scene(world, *hands):
+def scene(world, *hands, up=0.):
     """A box of 1 kg, 10 cm wide, on a table, and hands: balls on three slides without weight, each pushed with a known force (N, xyz) from a place (m)."""
     balls = "".join(f'<body name="hand{i}" pos="{x} {y} {z}" gravcomp="1"><joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/>'
                     f'<geom name="finger{i}" type="sphere" size=".01" mass=".2" friction="2 .01 .01" condim="4"/></body>' for i, ((x, y, z), _) in enumerate(hands))
     m = mj.MjModel.from_xml_string(f'<mujoco><option timestep=".00025" cone="elliptic" impratio="10"/><default><geom friction=".02 .001 .0001"/></default><worldbody><geom name="table" type="box" size="1 1 .1" pos="0 0 -.1"/>{world}'
-                                   f'<body name="article" pos="0 0 .05"><freejoint/><geom name="box" type="box" size=".05 .05 .05" mass="1"/></body>{balls}</worldbody></mujoco>')
+                                   f'<body name="article" pos="0 0 {.05 + up}"><freejoint/><geom name="box" type="box" size=".05 .05 .05" mass="1"/></body>{balls}</worldbody></mujoco>')
     v = mj.MjData(m)
     for i, (_, force) in enumerate(hands):
         v.xfrc_applied[m.body(f"hand{i}").id, :3] = force
@@ -71,8 +71,8 @@ class Scenes(unittest.TestCase):
         """The floor and the side of a sink: both forces count, and the weight comes off the floor alone."""
         wall = '<geom name="side" type="box" size=".01 .3 .3" pos=".0601 0 .3"/>'
         z = self.both(wall, ((-.03, 0, .111), (0, 0, -8.)), ((-.061, 0, .05), (12., 0, 0)))
-        self.assertAlmostEqual(z["peak_N"], np.hypot(8., 12.), delta=.6)    # 8 + 12 N of contact, but the hands push with no more than this
-        self.assertAlmostEqual(z["parts"]["grasp"]["bump_N"], 20., delta=.8)
+        self.assertAlmostEqual(z["peak_N"], 8. + 12., delta=.8)
+        self.assertAlmostEqual(z["push_N"], np.hypot(8., 12.), delta=.6)    # all that the two hands do to the box
         self.assertEqual(z["thing"], "table")                               # it carries the weight as well
 
     def test_a_wall_alone(self):
@@ -83,6 +83,14 @@ class Scenes(unittest.TestCase):
         z = self.both("", ((-.061, 0, .05), (30., 0, 0)), ((.061, 0, .05), (-30., 0, 0)))
         self.assertLess(z["peak_N"], .5)
         self.assertEqual(z["over_ms"], 0.)
+
+    def test_a_bump(self):
+        """The box comes down 10 mm with a finger on it that pushes with 3 N."""
+        a, b = (read(*scene("", ((0, 0, .1205), (0, 0, -3.)), up=.01), 300, compiled) for compiled in (True, False))
+        self.assertEqual(a, b)
+        self.assertGreater(a["peak_N"], 15.)
+        self.assertLess(a["push_N"], .5 * a["peak_N"])
+        self.assertLess(a["over_ms"], 25.)
 
     def test_two_hands(self):
         z = self.both("", ((-.03, 0, .111), (0, 0, -7.)), ((.03, 0, .111), (0, 0, -6.)))
@@ -97,7 +105,7 @@ class Scenes(unittest.TestCase):
 
     def test_nobody_holds_it(self):
         """A box that falls and lies there, with a hand that only hovers."""
-        self.assertEqual(self.both("", ((.5, 0, .5), (0, 0, 0))), dict(limit_N=10., weight_N=G, peak_N=0., over_ms=0., parts={}))
+        self.assertEqual(self.both("", ((.5, 0, .5), (0, 0, 0))), dict(press.NOTHING, limit_N=10., weight_N=G))
 
 
 class Reading(unittest.TestCase):
@@ -142,20 +150,20 @@ class Reading(unittest.TestCase):
                                   ("Lower", .1, "place"), ("Release", .1, "place"), ("Press", .1, "work"), ("Wipe", .1, "work"), ("+Probe", 0., "grasp"), ("Place", 0., "place"), ("Lower", 0., "grasp")):
             p.phase, p.robot.task.lift = phase, lift
             self.assertEqual(p.part(), part, phase)
-        parts = dict(grasp=dict(peak_N=3., over_ms=0., t=1., phase="Grip", thing="table", hands_N=3., touching_ms=9.), work=dict(peak_N=40., over_ms=70.),
-                     place=dict(peak_N=12., over_ms=5., t=2., phase="Place", thing="rack", hands_N=12., touching_ms=9.), way=dict(peak_N=11., over_ms=1., t=1.5, phase="Lift", thing="lip", hands_N=11., touching_ms=1.))
-        self.assertEqual(press.whole(parts), dict(peak_N=12., over_ms=6., t=2., phase="Place", thing="rack", hands_N=12., part="place"))      # without the work
-        self.assertEqual(press.whole(dict(work=parts["work"])), dict(peak_N=0., over_ms=0.))
+        parts = dict(grasp=dict(peak_N=3., push_N=2., over_ms=0., t=1., phase="Grip", thing="table", hands_N=3., touching_ms=9.), work=dict(peak_N=40., push_N=40., over_ms=70.),
+                     place=dict(peak_N=12., push_N=6., over_ms=5., t=2., phase="Place", thing="rack", hands_N=12., touching_ms=9.), way=dict(peak_N=11., push_N=9., over_ms=1., t=1.5, phase="Lift", thing="lip", hands_N=11., touching_ms=1.))
+        self.assertEqual(press.whole(parts), dict(peak_N=12., push_N=9., over_ms=6., t=2., phase="Place", thing="rack", hands_N=12., part="place"))      # without the work
+        self.assertEqual(press.whole(dict(work=parts["work"])), dict(peak_N=0., push_N=0., over_ms=0.))
 
     def test_heading(self):
         got = [press.heading(t, d) for t, d in (("cup", 170.), ("block", 170.), ("block", 93.), ("bin", 5.), ("rack", 40.), ("drawer", 0.), ("cup", None), ("handoff", 100.))]
         self.assertEqual(got, [170., 10., 87., 5., None, None, None, None])
 
 
-def pressed(r, n=None, part="grasp"):
-    """The record with a press of n N; None: nobody has looked."""
+def pressed(r, n=None, part="grasp", push=None):
+    """The record with a press of n N, of which the hands did ``push`` or all; None: nobody has looked."""
     if n is not None and r["executed"]:
-        z = dict(peak_N=n, over_ms=5. * (n > 10.), t=5.1, phase="Grip", thing="surface", hands_N=n)
+        z = dict(peak_N=n, over_ms=5. * (n > 10.), t=5.1, phase="Grip", thing="surface", hands_N=n, push_N=n if push is None else push)
         r["metrics"]["press"] = dict(limit_N=10., weight_N=3., **z, part=part, parts={part: dict(z, touching_ms=20.)})
     return r
 
@@ -179,6 +187,10 @@ class Columns(unittest.TestCase):
                     self.assertEqual(verdict.gentle(got), got["delivered_with_touch"] and n <= 10.)
 
     def test_not_recorded_is_not_zero(self):
+        other = pressed(made(), 3.)
+        del other["metrics"]["press"]["push_N"]
+        self.assertFalse(verdict.knows_press(other))            # the measure of the first trials
+        self.assertTrue(verdict.knows_press(made(press=dict(furniture=True), task="drawer")))
         self.assertEqual([verdict.press_N(r) for r in (made(), pressed(made(), 0.), pressed(made(), 7.), made(refusal="no_path"))], [None, 0., 7., 0.])
         self.assertEqual([verdict.gentle(r) for r in (made(), pressed(made(), 7.), made(refusal="no_path"), made([("place", 16.)]))], [None, True, False, False])
 
@@ -189,10 +201,10 @@ class Columns(unittest.TestCase):
         return rows[-1], table.text(rows, got, bad)
 
     def test_table(self):
-        z, text = self.table([pressed(made(), 3.), pressed(made(), 31.), pressed(made([("place", 16.)]), 50., "place"), made(refusal="no_path")])
+        z, text = self.table([pressed(made(), 3.), pressed(made(), 31., push=4.), pressed(made([("place", 16.)]), 50., "place"), made(refusal="no_path")])
         self.assertEqual([z[k] for k in ("n", "with_touch", "gentle", "delivered")], [4, 2, 1, 2])
         self.assertIn("press limit 10 N", text)
-        self.assertIn("2 of 3 runs with a loose article went over it (while gripping 1, on the way 0, setting down 1), hardest press 50.0 N (known, none, mug 2: Grip on surface, above the limit for 5 ms)", text)
+        self.assertIn("2 of 3 runs with a loose article went over it (while gripping 1, on the way 0, setting down 1; in 1 of them it only bumped, and the hands never pushed that hard), hardest press 50.0 N (known, none, mug 2: Grip on surface, above the limit for 5 ms)", text)
         self.assertIn('"gentle" leaves out 1 runs of the headline (known, none: 1)', text)
         z, text = self.table([made(), pressed(made(), 31.)])
         self.assertEqual((z["with_touch"], z["gentle"]), (2, None))
@@ -220,11 +232,11 @@ class Columns(unittest.TestCase):
 
     def test_the_list(self):
         with tempfile.TemporaryDirectory() as d:
-            name, out = batch(d, "a", named([pressed(made(), 3.), pressed(made(), 31.), made(task="plate", peak_N=22.)])), io.StringIO()
+            name, out = batch(d, "a", named([pressed(made(), 3.), pressed(made(), 31., push=4.), made(task="plate", peak_N=22.)])), io.StringIO()
             with patch("sys.argv", ["press", name]), contextlib.redirect_stdout(out):
                 press.main()
         self.assertIn("3 simulated runs, press recorded in 2", out.getvalue())
-        self.assertIn("mug 1: grasp 31.0 N on surface at 5.100 s in Grip, 5 ms above 10 N", out.getvalue())
+        self.assertIn("mug 1: grasp 31.0 N on surface at 5.100 s in Grip, 5 ms above 10 N, the hands pushed with 4.0 N at most", out.getvalue())
         self.assertRegex(out.getvalue(), r"not recorded in 1\. The old audit.*in 1 of them:\n.*plate 2: 22\.0 N")
 
 

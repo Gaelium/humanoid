@@ -85,8 +85,10 @@ def hard_hits(r):
 
 
 def knows_press(r):
-    """Is it known how hard the article was pressed on its support? Of a run in which no robot moved, yes."""
-    return not r["executed"] or r["metrics"].get("press") is not None
+    """Is it known how hard the article was pressed on its support? Of a run in which no robot moved, yes. The first trials (pkg2-r7reg, -r7steps, -r7base,
+    -r7cond) held another measure, without push_N: they don't know it."""
+    z = r["metrics"].get("press")
+    return not r["executed"] or z is not None and ("push_N" in z or "furniture" in z)
 
 
 def press_N(r):

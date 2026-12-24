@@ -27,7 +27,7 @@ enum {THINGS = 32};                                     /* supports of the artic
 typedef struct {
     const unsigned char *kind;                          /* per geom: 1 of the article, 2 of the robot, 0 of anything else */
     double weight, limit;                               /* N */
-    double peak, hand, bump;                            /* N, of the hardest step: the press, and all that the hands do to the article; the most without that bound */
+    double peak, hand, push;                            /* N: the hardest press, all that the hands did to the article in that step, and the most that was their doing */
     long long at, over, held;                           /* that step; steps with a press above the limit; steps with a hand on the article while it touches something */
     int thing, blank;                                   /* what it was pressed on most in that step */
 } Hold;
@@ -49,7 +49,7 @@ typedef struct Eye {
 static Eye *eyes;                                       /* one for each robot that is watched */
 
 /* The press of one step, see score/press.py: the normal forces of everything that touches the article and is no robot, without the part of its weight that
-   they carry, and never more than the force with which the hands act on it. */
+   they carry, while a hand is on it. */
 static void press(const Eye *e, Hold *h, long long s) {
     const mjData *d = e->d;
     int hands = 0, others = 0, n = 0, thing[THINGS];
@@ -94,11 +94,11 @@ static void press(const Eye *e, Hold *h, long long s) {
     double hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2]);
     if (!(hand > 0.) || !n)
         return;
-    double borne = up > h->weight ? h->weight : up > 0. ? up : 0., f = sum - borne < hand ? sum - borne : hand;
+    double borne = up > h->weight ? h->weight : up > 0. ? up : 0., f = sum - borne;
     h->held++;
     h->over += f > h->limit;
-    if (sum - borne > h->bump)
-        h->bump = sum - borne;
+    if ((f < hand ? f : hand) > h->push)
+        h->push = f < hand ? f : hand;
     if (f > h->peak) {
         int k = 0;
         for (int i = 1; i < n; i++)

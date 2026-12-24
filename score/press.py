@@ -1,19 +1,21 @@
 """How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column, no part of any verdict: the
 headline, delivered and strict never look at it. score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
 
-    press = (normal forces of everything that touches the article and is not the robot) - (what they carry of its weight), but at most the
-            force that the hands put on the article in that step
+    press = (normal forces of everything that touches the article and is not the robot) - (what they carry of its weight), in every
+            step in which a hand presses on the article as well
 
 What belongs to it. Every contact of the article with something that is no robot: worktop, draining board, basin, but also the lip of a sink, a wire
 or a tine of a rack, the side of a shelf, a canister and any other object. A bowl on a rack touches several tines and a block in the corner
 of a sink a floor and a wall: their forces are added up as numbers, so two walls that push against each other don't cancel out. Of the weight only
 what the contacts carry upwards is taken off, so a wall that is pushed sideways counts in full. Both hands count together, and so does a finger that
-comes down on an article it doesn't hold. The squeeze of a hand is no press: its two fingers cancel out in the force of the hands. Nor is the bump of an
-article that lands by its own weight, for no hand pushes then: that is what "at most" is for. It also bounds what an article that is wedged between two
-walls does to them, and what it does to a corner: pushed with 8 N on the floor and 12 N on the wall it is pressed with 14.4 N, not 20. ``bump_N``
-of each part is the highest force on the supports without that bound, only without the weight. Drawer and cupboard are fixed to their frame and have no press at all.
+comes down on an article it doesn't hold. The squeeze of a hand is no press, for it is no contact with a support. Drawer and cupboard are fixed to their
+frame and have no press at all.
+As with touches and hits a peak counts however short it is, so an article that rocks or lands while a finger is still on it can go over the limit without
+being pushed that hard. ``push_N`` tells the two apart: the most that was surely the doing of the hands, that is of the press of each step no more than the
+force with which they act on the article then. The table says in how many runs only the bump went over. An article that no hand touches any more, one that is
+dropped for example, has no press: score/observe.py measures drops.
 
-A run keeps metrics.press: weight and limit, for the whole run the highest press with its time, phase, support (``thing``), the force of the hands then, and
+A run keeps metrics.press: weight and limit, for the whole run the highest press with its time, phase, support (``thing``), the force of the hands then, push_N, and
 the time above the limit, and the same in ``parts``
     grasp   until the article has been LIFTED once (after a second attempt began: once more)
     way     carried: a carried article that meets something
@@ -50,7 +52,7 @@ PARTS = ("grasp", "way", "place")
 # by about 100 degrees between the hands in every run, also without errors.
 TURN = dict(cup=360., mug=360., bowl=360., plate=360., spoon=360., bin=180., block=180., scrubber=180.)
 OFF_DEG, SLID_MM, MOVED_MM = 10., 8., 8.        # the gates of robot/home.py: heading of a dish, drift in the hand, moved before the grip
-NOTHING = dict(peak_N=0., over_ms=0., parts={})     # a run without a single step
+NOTHING = dict(peak_N=0., push_N=0., over_ms=0., parts={})     # a run without a single step
 
 
 def heading(task, degrees):
@@ -60,7 +62,7 @@ def heading(task, degrees):
 
 
 class Hold(ct.Structure):
-    _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "peak", "hand", "bump")] + [(n, ct.c_longlong) for n in ("at", "over", "held")] \
+    _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "peak", "hand", "push")] + [(n, ct.c_longlong) for n in ("at", "over", "held")] \
         + [(n, ct.c_int) for n in ("thing", "blank")]
 
 
@@ -98,11 +100,11 @@ class Press:
         h = self.hold
         if not h.held:
             return
-        z = self.parts.setdefault(self.part(), dict(peak_N=0., bump_N=0., steps=0, over=0))
-        z["steps"], z["over"], z["bump_N"] = z["steps"] + h.held, z["over"] + h.over, max(z["bump_N"], h.bump)
+        z = self.parts.setdefault(self.part(), dict(peak_N=0., push_N=0., steps=0, over=0))
+        z["steps"], z["over"], z["push_N"] = z["steps"] + h.held, z["over"] + h.over, max(z["push_N"], h.push)
         if h.peak > z["peak_N"]:
             z.update(peak_N=h.peak, at=h.at, phase=self.phase, thing=h.thing, hands_N=h.hand)
-        h.peak, h.bump, h.held, h.over = -1., 0., 0, 0
+        h.peak, h.push, h.held, h.over = -1., 0., 0, 0
 
     def watch(self, step):
         """``press`` of rig/contacts.c in Python, for the step that has just been made: the same sums in the same order."""
@@ -133,9 +135,8 @@ class Press:
         hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2])
         if not hand > 0. or not on:
             return
-        rest = total - min(max(up, 0.), h.weight)
-        f = min(rest, hand)
-        h.bump = max(h.bump, rest)
+        f = total - min(max(up, 0.), h.weight)
+        h.push = max(h.push, min(f, hand))
         h.held += 1
         h.over += f > h.limit
         if f > h.peak:
@@ -151,7 +152,7 @@ class Press:
         dt, name = self.robot.dt, lambda i: self.robot.m.geom(i).name
 
         def told(z):
-            return dict(peak_N=round(max(0., z["peak_N"]), 2), over_ms=round(1e3 * dt * z["over"], 2), touching_ms=round(1e3 * dt * z["steps"], 2), bump_N=round(z["bump_N"], 2),
+            return dict(peak_N=round(max(0., z["peak_N"]), 2), over_ms=round(1e3 * dt * z["over"], 2), touching_ms=round(1e3 * dt * z["steps"], 2), push_N=round(z["push_N"], 2),
                         **(dict(t=round(z["at"] * dt, 5), phase=z["phase"], thing=name(z["thing"]), hands_N=round(z["hands_N"], 2)) if "at" in z else {}))
         parts = {k: told(z) for k, z in self.parts.items()}
         return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), **whole(parts), parts=parts), closing_mm=self.closing)
@@ -161,9 +162,9 @@ def whole(parts):
     """The figures of a run from those of its parts, without ``work``."""
     mine = {k: parts[k] for k in PARTS if k in parts}
     if not mine:
-        return dict(peak_N=0., over_ms=0.)
+        return dict(peak_N=0., push_N=0., over_ms=0.)
     k = max(mine, key=lambda k: mine[k]["peak_N"])
-    return dict({n: v for n, v in mine[k].items() if n not in ("touching_ms", "bump_N")}, over_ms=round(sum(z["over_ms"] for z in mine.values()), 2), part=k)
+    return dict({n: v for n, v in mine[k].items() if n != "touching_ms"}, push_N=max(z["push_N"] for z in mine.values()), over_ms=round(sum(z["over_ms"] for z in mine.values()), 2), part=k)
 
 
 def main():
@@ -185,7 +186,7 @@ def main():
     words = lambda r: f"  {table.who(r)}, {r['condition']['name']}, {r['request']['task']} {r['request']['index']}{'' if r['delivered_with_touch'] else ' (not delivered)'}: "
     for r in sorted(known, key=verdict.press_N, reverse=True):
         if verdict.press_N(r) > a.over:
-            print(words(r) + "; ".join(f"{k} {z['peak_N']:.1f} N on {z['thing']} at {z['t']:.3f} s in {z['phase']}, {z['over_ms']:g} ms above {verdict.PRESS_N:g} N"
+            print(words(r) + "; ".join(f"{k} {z['peak_N']:.1f} N on {z['thing']} at {z['t']:.3f} s in {z['phase']}, {z['over_ms']:g} ms above {verdict.PRESS_N:g} N" + f", the hands pushed with {z['push_N']:.1f} N at most" * (z["push_N"] <= verdict.PRESS_N < z["peak_N"])
                                        for k, z in r["metrics"]["press"]["parts"].items() if k in PARTS and z["peak_N"] > a.over))
     if len(known) < len(runs):
         print(f"not recorded in {len(runs) - len(known)}. The old audit, once per 5 ms, saw bowl, plate and spoon on worktop, draining board and basin, held or not, in {len(old)} of them:")

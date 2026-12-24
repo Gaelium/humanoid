@@ -25,8 +25,8 @@ seen in 2.5% of the draws if only 78% of such tasks worked. "<=22%" is the same 
 Hard hits (verdict.HIT_N) count in the headline since 23 December 2026, 13:00 UTC, and the table says how many runs that rule took from it. When
 some of the runs are older and hold no list of hits, all are judged by the rule before, and the table says so. score/grazes.py can scan an old batch.
 
-"gentle" beside the headline is no headline: how many of its runs would remain if a press above verdict.PRESS_N failed them, that is a hand that presses
-the article harder than that on whatever supports it, as it grips it, carries it or sets it down (score/press.py). "not rec." means that a run of the row does
+"gentle" beside the headline is no headline: how many of its runs would remain if a press above verdict.PRESS_N failed them, that is more
+force than that between a held article and whatever supports it, as a hand grips it, carries it or sets it down (score/press.py). "not rec." means that a run of the row does
 not know it, as in every batch before 24 December 2026; that is no zero. The lines above the table say where the presses were, and in how many runs of the
 headline the article was moved, slid or stands turned. Only strict asks for the first two. The heading of cup, mug, bowl and plate every verdict asks for, that
 of spoon, bin, block and scrubber none.
@@ -212,7 +212,7 @@ def presses(runs):
         if r["delivered_with_touch"]:
             taken[f"{who(r)}, {r['condition']['name']}"].append(r["request"]["index"])
     top = max(mine, key=lambda x: x[1]["peak_N"], default=None)
-    return dict(limit_N=verdict.PRESS_N, runs=len(ran), known=len(seen), furniture=len(seen) - len(mine), over_limit=len(over),
+    return dict(limit_N=verdict.PRESS_N, runs=len(ran), known=len(seen), furniture=len(seen) - len(mine), over_limit=len(over), bump_only=sum(p["push_N"] <= verdict.PRESS_N for _, p in over),
                 parts={k: sum(p["parts"].get(k, {}).get("peak_N", 0.) > verdict.PRESS_N for _, p in mine) for k in press.PARTS},
                 peak_N=top and top[1]["peak_N"], hardest=top and dict(run=f"{who(top[0])}, {top[0]['condition']['name']}, {top[0]['request']['task']} {top[0]['request']['index']}",
                                                                      **{k: top[1].get(k) for k in ("phase", "thing", "t", "over_ms")}),
@@ -225,11 +225,11 @@ def pressing(p):
         if not p["known"]:
             return head
     else:
-        head = f"press limit {p['limit_N']:g} N, a hand that presses the article on its support, without its weight, at any physics step"
+        head = f"press limit {p['limit_N']:g} N, force between a held article and what supports it, without its weight, at any physics step, however short"
     where = "; ".join(f"{k}: {', '.join(map(str, v))}" for k, v in p["taken_from"].items())
     top = p["hardest"]
     return (head + f": {p['over_limit']} of {p['known'] - p['furniture']} runs with a loose article went over it"
-            + f" (while gripping {p['parts']['grasp']}, on the way {p['parts']['way']}, setting down {p['parts']['place']})" * bool(p["over_limit"])
+            + f" (while gripping {p['parts']['grasp']}, on the way {p['parts']['way']}, setting down {p['parts']['place']}; in {p['bump_only']} of them it only bumped, and the hands never pushed that hard)" * bool(p["over_limit"])
             + (f", hardest press {p['peak_N']:.1f} N" + f" ({top['run']}: {top['phase']} on {top['thing']}, above the limit for {top['over_ms']:g} ms)" * (top["phase"] is not None) if top else "")
             + f"\n\"gentle\" leaves out {p['taken']} runs of the headline" + f" ({where})" * bool(where) + ". It is a column, no verdict")
 
