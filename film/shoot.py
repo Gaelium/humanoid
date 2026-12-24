@@ -4,6 +4,7 @@ A run is named BATCH/CONTROLLER/INDEX/CONDITION, for example base02/known/3/firs
 with the model, the joint positions at every tick and take.json: the record, what was compared and the hashes of the files. The
 work is CPU work for the queue; ``job`` is its entry. The drawing (film/draw.py) reads the take and simulates nothing.
 """
+import contextlib
 from functools import lru_cache
 import hashlib
 import json
@@ -137,22 +138,13 @@ def only_a_take(out):
         raise SystemExit(f"{out} is there already and is not a take, so it is not replaced")
 
 
-def job(p):
-    """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
-    out = safe(p["out"])
-    only_a_take(out)
-    if kept(p):
-        return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
+@contextlib.contextmanager
+def placed(out):
+    """An empty folder to put a take into. It takes the place of ``out``, and of an older take there, only when nothing was raised."""
     tmp, old = (safe(out.with_name(f"{out.name}.{word}{os.getpid()}")) for word in ("part", "old"))
     tmp.mkdir(parents=True)
     try:
-        said = replay("scored", p, tmp)
-        wrong, n = compare(p["record"], said["record"])
-        if wrong:
-            raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {listed(wrong)}: no take is kept")
-        take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
-                    compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
-        (tmp / "take.json").write_text(json.dumps(take, indent=1))
+        yield tmp
         only_a_take(out)                        # once more: the replay took a while
         if out.exists():                        # the older take of this record, see kept
             out.rename(old)
@@ -160,6 +152,22 @@ def job(p):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.rmtree(old, ignore_errors=True)
+
+
+def job(p):
+    """simq entry. Leaves the take in p["out"], or raises Differs and leaves nothing."""
+    out = safe(p["out"])
+    only_a_take(out)
+    if kept(p):
+        return dict(out=str(out), already=True, same_final_state=True, final=p["record"]["hashes"].get("final"))
+    with placed(out) as tmp:
+        said = replay("scored", p, tmp)
+        wrong, n = compare(p["record"], said["record"])
+        if wrong:
+            raise Differs(f"The replay of {p['ref']} at {p['commit'][:9]} differs from the record in {listed(wrong)}: no take is kept")
+        take = dict(format="film-take/1", simulated=True, ref=p["ref"], commit=p["commit"], mujoco=MUJOCO, same_final_state=p["record"]["executed"] or None,
+                    compared=dict(values=n, hashes=len(p["record"]["hashes"])), about=said["about"], record=p["record"], files={f: sha(tmp / f) for f in ("model.mjb", "take.npz")})
+        (tmp / "take.json").write_text(json.dumps(take, indent=1))
     return dict(out=str(out), already=False, same_final_state=take["same_final_state"], final=p["record"]["hashes"].get("final"), compared=take["compared"],
                 bytes=sum(f.stat().st_size for f in out.iterdir()))
 
@@ -181,15 +189,21 @@ def submit(batch, entry, orders, note):
 
 def shoot(refs, batch=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
-    orders = [o for o in map(order, refs) if not kept(o)]
-    print(f"{len(refs)} runs, {len(refs) - len(orders)} takes are there already")
+    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")))
+
+
+def make(orders, entry, batch, called, there=kept):
+    """The takes of these orders that are missing. called: the name of an order in the list that is printed. there: is its take there and still good?"""
+    n = len(orders)
+    orders = [o for o in orders if not there(o)]
+    print(f"{n} runs, {n - len(orders)} takes are there already")
     if batch and orders:
-        return submit(batch, "film.shoot:job", orders, "replays for films")
+        return submit(batch, entry, orders, "replays for films")
     for o in orders:
-        done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", "film.shoot:job", "--params", json.dumps(o)],
+        done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", entry, "--params", json.dumps(o)],
                               capture_output=True, text=True, cwd=ROOT)
         said = done.stdout.strip().splitlines()[-1:] if not done.returncode else [done.stderr.strip()[-1500:]]
-        print("/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")), *said, flush=True)
+        print(called(o), *said, flush=True)
         if done.returncode:
             raise SystemExit(1)
 

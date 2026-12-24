@@ -36,6 +36,7 @@ PLACES = (("about 300 mm in front of the turning axis, the hand steep", False), 
           ("about 400 mm in front of the turning axis, the hand steep", False), ("at the same place, the hand as flat as it goes", True))      # True: both tips, the jaw wide open, which shows the roll of the hand
 WIDE_MM = 80.
 MISS_MM = 6.                                    # that a fingertip may miss the table by in the best explanation of all poses
+STILL = "left"                                  # where the finger that does not move is then, seen from behind the base. tests/test_arm.py holds it against the model
 SPEEDS, SPAN, REPEATS = (.1, .25, .5), .14, 2   # rad/s, rad to each side; below the 1 rad/s goal limit
 
 
@@ -92,13 +93,14 @@ def check_joints(arm, path, ask=input, tell=print):
     arm was. -> what was found"""
     pose = lambda: np.r_[arm.look().q[robot.TAG], arm._joint7(arm.raw)]
     rows = []
+    tell(f"  The bridge reads the servos in its {arm.link.bridge.get('reading')} way.")
     for k, name in enumerate((*K.JOINTS, "gripper")):
         way = K.WAYS[name][0]
         while True:
             ask(f"  {k + 1} of 7. Hold the arm still, then press Enter ")
             a = pose()
             ask(f"     Now {way}, about 15 degrees, only that. Press Enter ")
-            d = pose() - a
+            d = (pose() - a + np.pi) % (2. * np.pi) - np.pi      # a servo whose scale ends here goes on at its other end
             ok = bool(d[k] > TURNED and np.abs(np.delete(d, k)).max() < .7 * d[k])
             tell("     right" if ok else f"     WRONG: servo {arm.ids[k]} read {np.degrees(d[k]):+.0f} degrees; the others {np.degrees(np.delete(d, k)).round().tolist()}")
             if ok or ask("     Enter to do this joint again, n if it really turns the other way ").strip().lower() == "n":
@@ -121,7 +123,8 @@ def check_joints(arm, path, ask=input, tell=print):
          f"{TIPS_MM:.0f} mm servo 7 turned as for {tips:.1f} mm. Friction pads on the fingers? Then the opening table must be redone")
     poses = dict(table=[[ticks((f"  Open the jaw wide, about {WIDE_MM:.0f} mm, and stand BOTH fingertips on the bare table, {p}" if both else f"  Close the jaw and stand the fingertips on the bare table, {p}")
                                + ". Hold still, press Enter "), both] for p, both in PLACES],
-                 straight=ticks("  Point the arm straight ahead over the middle of its base, forearm and hand in one straight line, both fingers level side by side. Hold still, press Enter "),
+                 straight=ticks(f"  Point the arm straight ahead over the middle of its base, forearm and hand in one straight line, both fingers level side by side, the one that stays still on your {STILL}. "
+                                "Hold still, press Enter "),
                  touching=touching)
     angles = lambda raw: [float(ticks_to_rad(x, k)) for x, k in zip(raw, arm.mapping)]
     zeroed = lambda raw: K.jaw_map("stock").to_open(m["sign"] * (raw[6] - zero) / m["ticksPerRadian"])
@@ -129,19 +132,26 @@ def check_joints(arm, path, ask=input, tell=print):
     profile = json.loads(json.dumps(arm.config.profile))
     names = [j["jointName"] for j in profile["joints"]]
     put = dict(offsets_to_zero_ticks(profile, names[:6], [-found[n]["value"] for n in K.JOINTS]), **{names[6]: zero})
-    ends = []
-    for j, lo, hi in zip(profile["joints"], [*K.limits()[:, 0], 0.], [*K.limits()[:, 1], K.CLOSED]):
+    for j in profile["joints"]:
         j.update(zeroOffsetTicks=put[j["jointName"]], homingOffsetRef=arm.offsets.get(j["servoId"]))
-        if not all(0 <= j["zeroOffsetTicks"] + j["sign"] * x * j["ticksPerRadian"] <= 4095 for x in (lo, hi)):
-            ends.append(j["servoId"])
     profile.update(calibrated=True, zerosFrom="joint check")
+    # A horn that sits elsewhere than in the drawing moves the end of its servo's scale. Where that end comes to lie inside the drawing's range, this arm gets a
+    # narrower one: robot.spec_for and the planner take it from the profile. Only an end inside what the tests need is a reason to stop.
+    ends, own = K.short(profile), {}
+    for k, name in enumerate(K.JOINTS):
+        if np.abs(K.span(profile)[k] - K.limits()[k]).max() > 1e-9:
+            own[str(arm.ids[k])] = np.degrees(K.span(profile)[k]).round(1).tolist()
+            if arm.ids[k] not in ends and np.degrees(np.abs(K.span(profile)[k] - K.limits()[k]).max()) > 1.:
+                tell(f"     Servo {arm.ids[k]} ends its scale a little early: on this arm {name.replace('_joint', '').replace('_', ' ')} goes from {own[str(arm.ids[k])][0]:.0f} to {own[str(arm.ids[k])][1]:.0f} "
+                     f"degrees instead of {' to '.join(f'{x:.0f}' for x in np.degrees(K.limits()[k]))}. The plans keep to that; nothing to do.")
     fits = miss <= MISS_MM and not ends
     out = dict(format="arm-joints/3", source=arm.config.source, turns=setup.turns(profile), zeros=setup.zeros(profile), rows=rows, jaw=jaw, poses=poses, zero=found, worst_tip_mm=round(miss, 1),
-               ends_of_scale=ends, ok=bool(fits and jaw["ok"] and all(r["ok"] for r in rows)))
+               ends_of_scale={str(k): v for k, v in ends.items()}, own_range_deg=own, bridge=arm.link.bridge, ok=bool(fits and jaw["ok"] and all(r["ok"] for r in rows)))
     if miss > MISS_MM:
         tell(f"     These poses do not fit together: some fingertip would be {miss:.0f} mm off the table. One of them was read while the arm was not as the text says. Do this step again.")
-    if ends:
-        tell(f"     Servos {ends} would pass the end of their scale inside the joint's range. Their stored offset has to be changed first: show the agent joints.json.")
+    for i, miss_deg in ends.items():
+        tell(f"     Servo {i} ends its scale {miss_deg:.0f} degrees inside the range that the tests need: its horn sits too far from where the drawing has it" + (", or the hand was held half a turn round" if i == 6 else "") +
+             ". Do this step once more in a new folder. If it says so again, leave the arm off and show the agent both joints.json. Change no number in a servo.")
     Path(path).with_name("profile-0.json").write_text(json.dumps(profile, indent=1) + "\n")
     Path(path).write_text(json.dumps(out, indent=1) + "\n")
     return out
@@ -152,14 +162,14 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
     path, ids, client = Path(path), arm.ids, arm.link
     client.set_torque(False)
     have = {}
-    if path.exists():
+    if path.exists() and path.stat().st_size:       # an empty file is no log: a program that broke off at once left it
         old = load_touches(path)
         if old["header"]["profile"]["joints"] != mapping_from_profile(arm.config.profile):
             raise setup.Refused(f"{path} was begun with another servo profile. Use a new folder.")
         have = old["q"]
         tell(f"  {len(have)} of {len(labels)} are there already.")
     else:
-        with path.open("x") as fh:
+        with path.open("w") as fh:
             write_touch_header(fh, arm=arm.config.side, sheet="grid", profile=arm.config.profile, tool=TOOL.name, created=datetime.datetime.now().isoformat(timespec="seconds"), bridge=client.bridge)
     todo, k, t0 = [n for n in labels if n not in have], 0, time.monotonic()
     with path.open("a") as fh:
@@ -181,6 +191,32 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
             else:
                 tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
     return len(have)
+
+
+def kind_of(path):
+    """"mock" or "real", from the first line of a log; None if the log is empty or its first line was cut off."""
+    try:
+        return json.loads(path.read_text().split("\n", 1)[0]).get("source")
+    except json.JSONDecodeError:
+        return None
+
+
+def passed(folder):
+    """The joint check comes before everything else in a folder, and all of it has to be right.
+
+    :raises Refused: if it is missing or failed"""
+    path = Path(folder) / "joints.json"
+    if not path.exists():
+        raise setup.Refused(f"No joint check in {folder} yet. First: python -m arm.calibrate joints {folder}")
+    if not json.loads(path.read_text()).get("ok"):
+        raise setup.Refused(f"The joint check in {folder} did not pass, so touches would measure nonsense. Do it again in a new folder; if it fails twice, show the agent both joints.json.")
+
+
+def note_connection(arm, folder, what):
+    """The first connections are the first news of the real servos: which way of reading the driver chose, what the bridge holds, each servo's own offset."""
+    with open(Path(folder) / "connections.jsonl", "a") as f:
+        f.write(json.dumps(dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), what=what, torque=False, source=arm.config.source, reading=arm.link.bridge.get("reading"),
+                                bridge=arm.link.bridge, offsets=arm.offsets)) + "\n")
 
 
 def hidden_touches(condition, seed, sheet=None, noise=True):
@@ -259,8 +295,72 @@ def job(p):
                 note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
+            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008)):      # what the forecast draws its arms from
+                if k in f["ranges"]:
+                    inside.setdefault("range." + k, []).append(bool(f["ranges"][k][0] <= p["condition"].get(k, usual) <= f["ranges"][k][1]))
         rows.append(r)
     return dict(inside={k: [sum(v), len(v)] for k, v in inside.items()}, rows=rows, condition=p["condition"])
+
+
+def set_up(folder, condition, seed, hand=None):
+    """The owner's way through steps 4 and 5 on a hidden mock arm: joint check, sheet of crosses taped down a little off, touches, fit. condition: with "zero",
+    six rad, the places of its horns. hand: what they wrote on the paper sheets. -> what the joint check found, what it said, and if it passed: fit, config, true page"""
+    import contextlib
+    import io
+    from .fit import corrected, fit, joint_check
+    said, folder = [], Path(folder)
+    with contextlib.redirect_stdout(io.StringIO()), mock_owner(condition, link.Clock()) as (arm, ghost):
+        arm.connect_only()
+        ghost.ask = lambda text: str(BACK_MM) if "in mm" in text else ""
+        found = check_joints(arm, folder / "joints.json", ghost, tell=said.append)
+    said = [x.strip() for x in said if "Servo" in x or "NOT" in x or "do not fit" in x]
+    if not found["ok"]:
+        return found, said, None, None, None
+    if hand:
+        (folder / "measurements.json").write_text(json.dumps(hand))
+    first = json.loads((folder / "profile-0.json").read_text())
+    page = frames.planar(*np.random.default_rng([seed, 9]).uniform(-1., 1., 3) * [.01, .01, .05], 0.) @ recommended_placement("left")["T_base_S"]
+    q, _ = hidden_touches(dict(condition, zero=(np.array(condition["zero"]) - shifts(first)[:6]).tolist()), seed, page)
+    write_touch_log(folder / "touches.jsonl", q, first, arm="left", sheet="grid", tool=TOOL.name)
+    f = joint_check(folder, fit(folder))
+    return found, said, f, setup.check(dict(base_fixed=True, port="mock", profile=corrected(first, f["zero_ticks"]))), page
+
+
+def shifts(profile):
+    """rad by which each zero of a profile lies beside the drawing's"""
+    return np.array([(a["zeroOffsetTicks"] - 2048) * a["sign"] / a["ticksPerRadian"] for a in profile["joints"]])
+
+
+def built(p):
+    """simq entry: hidden mock arms whose horns were screwed on by hand. p: seeds, deg (one standard deviation of every joint's zero), objects.
+    Each goes the owner's way (set_up), then one try of each object at a place its planner accepts, on servos whose scales end where they really do."""
+    import tempfile
+    from . import player, predict
+    rows = []
+    for seed in p["seeds"]:
+        r = np.random.default_rng([seed, 11])
+        zero, jaw = r.normal(0., np.radians(p["deg"]), 6), float(r.normal(0., np.radians(p["deg"])))
+        condition = dict(zero=zero.tolist(), jaw_zero_mrad=1e3 * jaw, play_mrad=float(r.uniform(3., 12.)))
+        with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+            found, said, f, config, page = set_up(tmp, condition, seed)
+        row = dict(seed=seed, horns_deg=np.degrees([*zero, jaw]).round(1).tolist(), ok=found["ok"], ends_of_scale=found["ends_of_scale"], own_range_deg=found["own_range_deg"], worst_tip_mm=found["worst_tip_mm"],
+                   turned=all(x["ok"] for x in found["rows"]), jaw=found["jaw"]["ok"], left_after_check_deg=np.degrees([found["zero"][n]["value"] - z for n, z in zip(K.JOINTS, zero)]).round(1).tolist(), said=said)
+        if f:
+            row.update(left_after_touches_mrad=(1e3 * (shifts(config.profile) - [*zero, jaw])).round(1).tolist(), short=K.short(config.profile), tries=[])
+            spec, sheet = robot.spec_for(config), np.array(f["sheet"])
+            for o in p.get("objects", ()):
+                options = predict.OPTIONS.get(o, {})
+                places = [dict(object=o, pick=a, goal=b, turn=t, size=None) for t in trial.TURNS[o] for a in GRID_LABELS for b in GRID_LABELS if (a == b) == (o == "plate")]
+                for n, k in enumerate(r.permutation(len(places))):
+                    try:
+                        player.plan(trial.place(places[k], sheet), spec, trial.kin_for(spec), **options)
+                        break
+                    except player.Refusal:
+                        pass
+                got = trial.run(places[k], config, dict(condition, name="built"), seed, sheet, name="arm-built", true_sheet=page, options=options, servos=setup.mock_profile())
+                row["tries"].append(dict(object=o, places_asked=n + 1, worked=got["delivered"], stop=got["metrics"].get("stop"), detail=got["metrics"].get("detail"), outcome=got["metrics"].get("outcome"), refusal=got["refusal"]))
+        rows.append(row)
+    return json.loads(json.dumps(dict(p, code=trial.plays_hash(), rows=rows, passed=sum(x["ok"] for x in rows), of=len(rows)), default=float))
 
 
 class Wall:
@@ -342,7 +442,7 @@ def main():
     a = ap.parse_args()
     from . import run
     a.folder.mkdir(parents=True, exist_ok=True)
-    marks = {json.loads(p.read_text().split("\n", 1)[0]).get("source") for p in a.folder.glob("*excite*.jsonl")}
+    marks = {kind_of(p) for p in a.folder.glob("*excite*.jsonl")}
     if a.mock and "real" in marks or not a.mock and "mock" in marks or (a.folder / "MOCK").exists() != a.mock and any(a.folder.iterdir()):
         raise setup.Refused(f"{a.folder} holds readings of {'the real' if a.mock else 'a mock'} arm. Use another folder.")
     if a.mock:
@@ -351,6 +451,8 @@ def main():
     if not (a.folder / "measurements.json").exists():
         from . import checklist
         (a.folder / "measurements.json").write_text(json.dumps(checklist.blanks(), indent=1) + "\n")     # for the readings on paper
+    if a.what == "touch":
+        passed(a.folder)
     try:
         if a.what == "excite":
             excited(run.mock_arm(trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), {}, 1, trial.nominal_sheet())[0], _home(), a.folder / "bridge") if a.mock
@@ -359,10 +461,11 @@ def main():
         with (mock_owner() if a.mock else _real(run, a)) as (arm, ask):
             arm.connect_only()
             arm.link.set_torque(False)
+            note_connection(arm, a.folder, a.what)
             if a.what == "joints":
                 print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
                 found = check_joints(arm, a.folder / "joints.json", ask)
-                print("All as in the model. The touches come next." if found["ok"] else "Not as in the model: the arm stays off. Show the agent joints.json.")
+                print("All as in the model. The touches come next." if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
                 if found["ok"] and not a.mock:
                     setup.remember(profile=a.folder / "profile-0.json", joints=a.folder / "joints.json")
             else:

@@ -470,7 +470,7 @@ class Scored(unittest.TestCase):
             self.assertNotIn("schedule", r["events"])
             self.assertAlmostEqual(r["metrics"]["extra_s"], sum(x.get("extra_s", 0.) for x in log.values()) + .4, places=2)    # and the failed grip
             self.assertTrue(log["look"]["on"])
-        self.assertEqual({f"low{z:+d}" for z in range(-6, 7) if z}, {n for n in conditions.CONDITIONS if n.startswith("low")})
+        self.assertEqual({f"low{z:+d}" for z in range(-6, 7) if z}, {n for n in conditions.CONDITIONS if n.startswith(("low+", "low-"))})
         import plant
         self.assertFalse(hasattr(plant, "one"))     # there is no other entry for these runs
 

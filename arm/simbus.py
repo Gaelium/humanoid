@@ -12,6 +12,10 @@ not depend on how often anyone reads. These faults are added to the four of Mock
     {"unloaded": true}          every servo reports load 0
     {"volts": 7.0}              the supply sags
     {"restart": [2]}            servo 2 has restarted: no torque, and torque limit, acceleration and speed cap forgotten
+    {"scaled": 0.5}             every load reading is half of what it should be
+    {"same": true}              every load reading stays at the value it has now
+    {"cold": [3]}               servo 3 says 0 degrees Celsius
+    {"every": 3}                whatever else is wrong with the readings shows in every third one only
 
 ``hand``: a person who holds the arm where it is while it has no torque. Without one it falls, as the real arm does.
 
@@ -276,6 +280,7 @@ class SimBus(MockBus):
             self.shift = {int(k): v for k, v in extra.get("readback", {}).items()}
             self.mute, self.deaf = set(extra.get("mute", ())), bool(extra.get("deaf"))
             self.unloaded, self.volts = bool(extra.get("unloaded")), extra.get("volts")
+            self.scaled, self.same, self.cold, self.every = extra.get("scaled", 1.), bool(extra.get("same")), set(extra.get("cold", ())), extra.get("every", 1)
             self.stick(extra.get("stuck", ()))
             for sid in extra.get("restart", ()):
                 self.restart(sid)
@@ -283,6 +288,7 @@ class SimBus(MockBus):
                 self._log("fault", faults=extra)
 
     mute, shift, deaf, unloaded, volts, stuck = frozenset(), {}, False, False, None, {}
+    scaled, same, cold, every, asked, kept = 1., False, frozenset(), 1, 0, None
 
     def stick(self, ids):
         q = self.angles()
@@ -305,15 +311,18 @@ class SimBus(MockBus):
         self._bus_call("read_positions")
         q = self.angles()
         load = self.d.actuator_force[self.act] / self.full + self.noise.normal(0., self.loud, 7)
-        out = []
+        self.kept = (load if self.kept is None else self.kept) if self.same else None
+        self.asked += len(ids or self._ids) > 1             # the bridge's own watch asks one servo at a time
+        wrong, out = self.asked % self.every == 0, []
         for sid in ids or self._ids:
-            if sid in self.mute:
+            if wrong and sid in self.mute:
                 continue
             k, j = self.map[sid]
-            ticks = int(np.clip(round(j["zeroOffsetTicks"] + j["sign"] * self.stuck.get(k, q[k]) * j["ticksPerRadian"]) + self.shift.get(sid, 0), 0, 4095))
-            out.append(ServoReading(id=sid, ticks=ticks, load=1. if self._faulted("overload", sid) else 0. if self.unloaded else round(float(load[k]) * j["sign"], 3),
-                                    temperature=90 if self._faulted("thermal", sid) else int(round(self.heat[k])),
-                                    voltage=round(12. - .6 * float(np.abs(load).sum()), 1) if self.volts is None else self.volts,
+            ticks = (round(j["zeroOffsetTicks"] + j["sign"] * self.stuck.get(k, q[k]) * j["ticksPerRadian"]) + self.shift.get(sid, 0)) % 4096       # one turn, then from 0 again
+            said = 0. if wrong and self.unloaded else (load if self.kept is None else self.kept)[k] * (self.scaled if wrong else 1.)
+            out.append(ServoReading(id=sid, ticks=ticks, load=1. if wrong and self._faulted("overload", sid) else round(float(said) * j["sign"], 3),
+                                    temperature=0 if wrong and sid in self.cold else 90 if wrong and self._faulted("thermal", sid) else int(round(self.heat[k])),
+                                    voltage=round(12. - .6 * float(np.abs(load).sum()), 1) if self.volts is None or not wrong else self.volts,
                                     torque=bool(self.on and self.live[k]), limit=round(float(self.limit[k]), 3), acceleration=int(self.ramp[k]), speed=int(self.cap[k])))
         return out
 

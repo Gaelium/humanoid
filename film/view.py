@@ -112,15 +112,15 @@ def choose(takes, aspect, wide=False, least=.75, low=0.):
     return best_of(takes, [sights(z, wide) for z in takes], (57, -18) if wide else PREFERRED.get(task, (49, -34)), aspect, least, low)
 
 
-def best_of(takes, looks, first, aspect, least, low=0., tilts=TILTS, highest=-6, fits=lambda cam: True):
-    """The best direction by the rule above, or None when none fits."""
+def best_of(takes, looks, first, aspect, least, low=0., tilts=TILTS, highest=-6, fits=lambda cam: True, share=seen):
+    """The best direction by the rule above, or None when none fits. share: how much of a take can be seen from a place"""
     points, tried = np.concatenate([c for _, c in looks]), []
     for n, (dt, de) in enumerate((a, e) for e in tilts for a in TURNS):
         direction = first[0] + dt, max(-75, min(highest, first[1] + de))
         at, distance = fit(points, direction, aspect, least, low)
         cam = camera(at, distance, direction)
         if fits(cam):
-            tried.append((np.mean([seen(z, k, at, distance, direction) for z, (k, _) in zip(takes, looks)]), -n, cam))
+            tried.append((np.mean([share(z, k, at, distance, direction) for z, (k, _) in zip(takes, looks)]), -n, cam))
             if tried[-1][0] > .995:
                 break
     if not tried:

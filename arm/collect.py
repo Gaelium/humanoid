@@ -1,7 +1,7 @@
 """Finished queue batches -> the data files in arm/results/ and a short text.
 
-    python -m arm.collect 15 fault=16 replay=16 cal=16 mile=16 feel=12 reg=12        batches pkg4-cast15, ..., pkg4-cal16, ... Unfinished ones are named and leave their file alone.
-    python -m arm.collect 15 fault=16 replay=16 cal=16 mile=16 feel=12 reg=12 --print   text only
+    python -m arm.collect 30 feel=12 reg=12              batches pkg4-cast30, ..., pkg4-feel12, ... Unfinished ones are named and leave their file alone.
+    python -m arm.collect 30 feel=12 reg=12 --print      text only
 """
 import json
 import sys
@@ -10,13 +10,14 @@ import numpy as np
 
 from simq import store
 
-from . import faults, predict, sweep, trial
+from . import faults, predict, sweep, trial, watch
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=21, sweepplain=1, cal=6, mile=9, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, dayfirst=5, calnoise=1, watch=10, horns=3, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
-# Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it.
+# Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it. The batches were
+# pkg4-mile15 and pkg4-fault16. arm/results/clip6.json stays as it is: its clips are replayed from the commits of their own runs, so later batches change no clip.
 
 
 def calibration(batch):
@@ -30,10 +31,39 @@ def calibration(batch):
     return dict(batch=batch, source="mock", simulated=True, held_the_truth=inside, calibrations_that_stopped=stops)
 
 
-def milestone(batch):
-    """Calibrate a hidden mock arm, predict from the fit, play 20 tries, compare."""
-    keep = "object seed condition ranges assumed expected_rate per_arm worked tries within_15_points stopped refused".split()
-    return dict(batch=batch, source="mock", simulated=True, rows=[{k: r["record"][k] for k in keep if k in r["record"]} for r in store.results(batch)])
+def days(batch):
+    """The owner's first day on hidden arms (arm.run:day). A miss: fewer than 16 of 20 tries worked. Was the owner told before the first try that few would?"""
+    rows, tally = [], dict(objects=0, misses=0, misses_told_before=0, told_but_worked=0, within_15_points=0)
+    for r in (g["record"] for g in store.results(batch) if g["status"] == "done"):
+        row = {k: r.get(k) for k in ("seed", "how", "condition", "joint_check", "said", "zero_left_mrad", "slow_motion", "slow_motion_said")}
+        row["objects"] = {}
+        for o, x in r["objects"].items():
+            row["objects"][o] = z = {k: x[k] for k in ("worked", "of", "expected_rate", "per_arm", "warned", "said", "why", "details", "ranges", "assumed", "places_refused")}
+            if x["of"]:
+                miss = x["worked"] < 16
+                z["within_15_points"] = abs(x["worked"] / x["of"] - x["expected_rate"]) <= predict.MARGIN + 1e-9
+                for k, v in dict(objects=1, misses=miss, misses_told_before=miss and x["warned"], told_but_worked=not miss and x["warned"], within_15_points=z["within_15_points"]).items():
+                    tally[k] += bool(v)
+        rows.append(row)
+    return dict(batch=batch, source="mock", simulated=True, tally=tally, rows=rows)
+
+
+def horns(batch):
+    """Hidden arms whose horns were screwed on by hand (arm.calibrate:built): how many the joint check lets through, and what these did afterwards."""
+    out = {}
+    for r in (g["record"] for g in store.results(batch) if g["status"] == "done"):
+        o = out.setdefault(str(r["deg"]), dict(arms=0, passed=0, narrower=0, tries={}, stops={}, refused=[]))
+        for x in r["rows"]:
+            o["arms"], o["passed"], o["narrower"] = o["arms"] + 1, o["passed"] + x["ok"], o["narrower"] + bool(x["own_range_deg"] and x["ok"])
+            if not x["ok"]:
+                o["refused"].append({k: x[k] for k in ("seed", "horns_deg", "ends_of_scale", "said")})
+            for t in x.get("tries", ()):
+                z = o["tries"].setdefault(t["object"], [0, 0])
+                z[0], z[1] = z[0] + t["worked"], z[1] + 1
+                if t["refusal"] or t["stop"] != "done":
+                    why = t["refusal"] or t["detail"]
+                    o["stops"][why] = o["stops"].get(why, 0) + 1
+    return dict(batch=batch, source="mock", simulated=True, note="By standard deviation of the horns in degrees. narrower: passed with a range of its own for at least one joint. tries: worked, tries.", degrees=dict(sorted(out.items(), key=lambda x: -float(x[0]))))
 
 
 def replays(batch):
@@ -93,19 +123,26 @@ def tell(kind, z):
     elif kind in ("sweep", "sweepplain"):
         for k, o in z["objects"].items():
             if o["effect"]:
-                yield f"{k}: {o['worked']} of {o['of']} worked over {o['arms']} arms, {o['clean']} clean. Loses most to: " + ", ".join(f"{e} {o['effect'][e]['loses']:.2f} {o['effect'][e]['loses_95']}" for e in o["order"][:5])
+                yield f"{k}: {o['worked']} of {o['of']} worked over {o['arms']} arms, {o['clean']} clean. By chance an error seems to lose up to {o['chance']:.2f}. More than that: " + (", ".join(f"{e} {o['effect'][e]['loses']:.2f} {o['effect'][e]['loses_95']}" for e in o["matters"]) or "none")
             for e, rows in o["lines"].items():
                 if rows:
                     yield f"   {k}, {e} alone [value, worked, clean, tries]: {rows}"
         if kind == "sweep":
             yield from sweep.first_day(z)
-    elif kind == "cal":
+    elif kind in ("cal", "calnoise"):
         yield f"intervals held the truth: {z['held_the_truth']}, stopped {z['calibrations_that_stopped']}"
-    elif kind == "mile":
+    elif kind in ("day", "dayfirst"):
         for r in z["rows"]:
-            yield f"{r['object']}, hidden arm {r['seed']}: expected {r.get('expected_rate')}, worked {r.get('worked')} of {r.get('tries')}, within 15 points: {r.get('within_15_points')}"
-
-
+            yield f"{r['how']}, arm {r['seed']}, joint check {r['joint_check']}, slow motion {r['slow_motion']}: " + ", ".join(f"{o} expected {x['expected_rate']}, worked {x['worked']} of {x['of']}{', told before' if x['warned'] else ''}" for o, x in r["objects"].items())
+        yield str(z["tally"])
+    elif kind == "horns":
+        for d, x in z["degrees"].items():
+            yield f"horns {d} degrees off: {x['passed']} of {x['arms']} arms pass the joint check, {x['narrower']} with a narrower range; tries {x['tries']}, stops {x['stops']}"
+    elif kind == "watch":
+        for k, o in z["good"].items():
+            yield f"good tries, {k}: " + ", ".join(f"{n} worked {x['worked']} of {x['tries']}, stopped {x['needless']} {x['why'] or ''}" for n, x in o.items())
+        for k, o in z["quiet"].items():
+            yield f"{k}: " + ", ".join(f"{m} {x['noticed']} of {x['came']} in {x['to_stop_ms']} ms, tip {x['tip_mm']} mm, {x['table_N']} N" for m, x in o.items())
     elif kind == "feel":
         for way, w in z["ways"].items():
             yield f"{way}: {w['soft']} of {w['of']} worked with no press above 10 N, {w['worked']} worked, {w['over_10_N']} pressed harder, at most {w['highest_N']} N"
@@ -118,22 +155,20 @@ def tell(kind, z):
 
 def main(suffix, save=True, others={}):
     make = dict(fault=("faults", faults.table), replay=("replay", replays), named=("stock_fit", sweep.fits), cast=("forecast", lambda b: predict.gather([b])),
-                sweep=("sweep", sweep.table), sweepplain=("sweep_spoon_without_feeling", sweep.table), cal=("calibration", calibration), mile=("rehearsal", milestone), feel=("feeling", feeling), reg=("regression", regression))
-    ready = set()
+                sweep=("sweep", sweep.table), sweepplain=("sweep_spoon_without_feeling", sweep.table), cal=("calibration", calibration), day=("rehearsal", days),
+                dayfirst=("rehearsal_slow_motion_first", days), calnoise=("calibration_load_noise", calibration),
+                watch=("watch", lambda b: watch.summary([b], store.results(b))), horns=("horns", horns), feel=("feeling", feeling), reg=("regression", regression))
     for kind, (name, table) in make.items():
         batch = f"pkg4-{kind}{others.get(kind, suffix)}"
         got = [r["status"] for r in store.results(batch)]
         print(f"{batch}: {got.count('done')} of {JOBS[kind]} jobs done")
         if got.count("done") < JOBS[kind]:
             continue
-        ready.add(kind)
         z = table(batch)
         if save:
             (HERE / "results" / f"{name}.json").write_text(json.dumps(z, indent=1) + "\n")
         for line in tell(kind, z):
             print("  " + line)
-    if save and {"mile", "fault"} <= ready:          # the first rehearsal, pkg4-mile15: the rule was written for it, so a later one with a better fit changes no clip
-        (HERE / "results" / "clip6.json").write_text(json.dumps(clip6(f"pkg4-mile{suffix}", f"pkg4-fault{others.get('fault', suffix)}"), indent=1) + "\n")
 
 
 if __name__ == "__main__":

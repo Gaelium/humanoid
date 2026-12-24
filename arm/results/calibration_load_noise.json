@@ -1,0 +1,76 @@
+{
+ "batch": "pkg4-calnoise41",
+ "source": "mock",
+ "simulated": true,
+ "held_the_truth": {
+  "zero.shoulder_lift": [
+   12,
+   12
+  ],
+  "zero.elbow_flex": [
+   12,
+   12
+  ],
+  "zero.wrist_flex": [
+   12,
+   12
+  ],
+  "zero.wrist_yaw_joint": [
+   12,
+   12
+  ],
+  "zero.wrist_roll": [
+   11,
+   12
+  ],
+  "play": [
+   12,
+   12
+  ],
+  "friction.shoulder_pan": [
+   11,
+   12
+  ],
+  "friction.shoulder_lift": [
+   12,
+   12
+  ],
+  "friction.elbow_flex": [
+   11,
+   12
+  ],
+  "load_scale.elbow_flex": [
+   12,
+   12
+  ],
+  "friction.wrist_flex": [
+   12,
+   12
+  ],
+  "load_scale.wrist_flex": [
+   12,
+   12
+  ],
+  "friction.wrist_yaw_joint": [
+   12,
+   12
+  ],
+  "friction.wrist_roll": [
+   12,
+   12
+  ],
+  "range.delay_ms": [
+   12,
+   12
+  ],
+  "range.friction_scale": [
+   12,
+   12
+  ],
+  "range.load_noise": [
+   12,
+   12
+  ]
+ },
+ "calibrations_that_stopped": 0
+}

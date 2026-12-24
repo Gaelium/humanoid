@@ -214,6 +214,7 @@ def presses(runs):
     top = max(mine, key=lambda x: x[1]["peak_N"], default=None)
     return dict(limit_N=verdict.PRESS_N, runs=len(ran), known=len(seen), furniture=len(seen) - len(mine), over_limit=len(over), bump_only=sum(p["push_N"] <= verdict.PRESS_N for _, p in over),
                 parts={k: sum(p["parts"].get(k, {}).get("peak_N", 0.) > verdict.PRESS_N for _, p in mine) for k in press.PARTS},
+                work_N=max((p["parts"]["work"]["peak_N"] for _, p in mine if "work" in p["parts"]), default=None),
                 peak_N=top and top[1]["peak_N"], hardest=top and dict(run=f"{who(top[0])}, {top[0]['condition']['name']}, {top[0]['request']['task']} {top[0]['request']['index']}",
                                                                      **{k: top[1].get(k) for k in ("phase", "thing", "t", "over_ms")}),
                 taken=sum(map(len, taken.values())), taken_from={k: sorted(v) for k, v in taken.items()})
@@ -231,6 +232,7 @@ def pressing(p):
     return (head + f": {p['over_limit']} of {p['known'] - p['furniture']} runs with a loose article went over it"
             + f" (while gripping {p['parts']['grasp']}, on the way {p['parts']['way']}, setting down {p['parts']['place']}; in {p['bump_only']} of them it only bumped, and the hands never pushed that hard)" * bool(p["over_limit"])
             + (f", hardest press {p['peak_N']:.1f} N" + f" ({top['run']}: {top['phase']} on {top['thing']}, above the limit for {top['over_ms']:g} ms)" * (top["phase"] is not None) if top else "")
+            + (f"; apart from that up to {p['work_N']:.1f} N while pressing and wiping, which scrubber and palmbrush ask for" if p.get("work_N") is not None else "")
             + f"\n\"gentle\" leaves out {p['taken']} runs of the headline" + f" ({where})" * bool(where) + ". It is a column, no verdict")
 
 

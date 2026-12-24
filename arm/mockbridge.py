@@ -21,7 +21,7 @@ from . import link
 
 FILE_FAULTS = {"thermal": {"thermal": [3]}, "overload": {"overload": [2]}, "buserror": {"buserror": True}, "hang": {"hang": True},
                "mute": {"mute": [3]}, "deaf": {"deaf": True}, "readback": {"readback": {"5": 1500}}, "stuck": {"stuck": [1, 2, 3, 4]}, "volts": {"volts": 7.},
-               "restart": {"restart": [2]}}
+               "restart": {"restart": [2]}, "encoder": {"stuck": [2]}, "loads_dead": {"unloaded": True}, "cold": {"cold": [3]}, "overload_every_third": {"overload": [2], "every": 3}}
 
 
 def limits():

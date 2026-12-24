@@ -140,12 +140,9 @@ def count(rs, first):
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
 
 
-def make(name, plan=None):
-    plan = plan or shots()
+def answer(name, plan):
+    """What the rule of a clip gives today. -> [[run, ...], ...], every run with its final state and its count"""
     clip = plan["clips"][name]
-    if clip["kind"] == "arm":
-        raise Waits(plan["who"][clip["of"][0]].get("waits", "an entry that films a try of the mock arm"))
-    commit, date = fixed(name)
     sides = {n: runs(plan["who"][n], clip["condition"]) for n in clip["of"]}
     chosen = choose(clip["rule"], sides)
     if not chosen:
@@ -155,10 +152,21 @@ def make(name, plan=None):
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
                             count=count(counted[n], clip["count_first"]))
+    return [[ref(n, i) for n in clip["of"]] for i in chosen]
+
+
+def make(name, plan=None):
+    plan = plan or shots()
+    clip = plan["clips"][name]
+    if clip["kind"] == "arm":                   # package 4's own list and rule
+        from . import mock
+        return mock.choose(name)
+    commit, date = fixed(name)
+    chosen, batches = answer(name, plan), sorted({plan["who"][n]["batch"] for n in clip["of"]})
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
     return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
                 rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in ages(date, batches).items()}, results={b: source(b) for b in batches},
-                runs=[[ref(n, i) for n in clip["of"]] for i in chosen])
+                runs=chosen)
 
 
 def table_path(batch):

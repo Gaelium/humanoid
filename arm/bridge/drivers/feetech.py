@@ -11,11 +11,14 @@ Driver-native (non-portable) passthroughs, per the base contract:
   * gains — registers 21/22/23 (P/D/I), EEPROM, factory 32/32/0; this copy only reads them
 
 Changed in this copy (arm/sources.json):
-  * the owner's guard (``allowed``) stands in front of the serial port and of torque;
+  * the owner's guard (``allowed``) stands in front of the serial port and of torque, and only then is the servo kit opened, which
+    lies in a folder that is on no path (arm/kit.py);
   * nothing that matters for safety is taken for done before the servo's register was read back. Torque goes off in one
     packet for all servos, then every servo is asked, and whoever still has torque or does not answer is written to again;
   * every reading also brings torque, torque limit, acceleration and goal speed, which a servo loses when it restarts.
-    That is one read of registers 40 to 63. UNTESTED on a real servo: if one refuses it, a second, shorter read is used.
+    That is one read of registers 40 to 63. UNTESTED on a real servo: if one refuses it, "short" reading is used. It brings 56 to 63 of every
+    servo and 40 to 49 of one servo at a time, the one that was asked longest ago, or again the one that just said something new. ``mode``
+    says which reading was chosen, and the reply to ``connect`` passes it on.
 
 ``protocol_end`` selects the wire variant: 0 = STS (tested on STS3215/3095),
 1 = SCS (same control table; UNTESTED against real SCS hardware).
@@ -72,7 +75,7 @@ def allowed(protocol: str, port: str | None = None, torque: bool = False) -> Non
 
 
 class FeetechBus:
-    """Real Feetech bus via ``scservo_sdk`` (``pip install feetech-servo-sdk``)."""
+    """Real Feetech bus via ``scservo_sdk``, from the folder of arm/kit.py."""
 
     def __init__(self, protocol_end: int = 0, name: str = "feetech-sts") -> None:
         self._protocol_end = protocol_end
@@ -81,7 +84,9 @@ class FeetechBus:
         self._packet = None
         self._ids: list[int] = []
         self._wide = True
-        self._turn = 0
+        self._calls = 0
+        self._asked: dict[int, int] = {}  # short reading: when each servo's settings were last asked for, in calls
+        self._said: dict[int, dict[str, object]] = {}  # and what it said then
 
     def spec(self) -> DriverSpec:
         return DriverSpec(name=self._name, safety=_FEETECH_SAFETY)
@@ -135,7 +140,10 @@ class FeetechBus:
 
     def open(self, port: str, baud: int, ids: list[int]) -> list[ServoInfo]:
         allowed(self._name, port)
-        from scservo_sdk import PacketHandler, PortHandler  # lazy import
+        from ...kit import load  # asks the same guard once more, whoever calls it
+
+        load(self._name, port)
+        from scservo_sdk import PacketHandler, PortHandler
 
         self._port = PortHandler(port)
         self._packet = PacketHandler(self._protocol_end)
@@ -152,7 +160,13 @@ class FeetechBus:
             if self._get(sid, _ADDR_OPERATING_MODE, 1) != [0]:
                 self._keep("position mode", _ADDR_OPERATING_MODE, 0, 1, [sid])
         self._wide = all(self._get(sid, _ADDR_TORQUE_ENABLE, _WIDE) is not None for sid in ids)
+        self._asked, self._said = {}, {}
         return self.ping(ids)
+
+    @property
+    def mode(self) -> str:
+        """How servos are read: "wide", or "short" if one of them refused the wide read."""
+        return "wide" if self._wide else "short"
 
     def close(self) -> None:
         if self._port is not None:
@@ -178,6 +192,8 @@ class FeetechBus:
         from scservo_sdk import COMM_SUCCESS
 
         out: list[ServoReading] = []
+        self._calls += 1
+        turn = min(ids or self._ids, key=lambda sid: self._asked.get(sid, 0))
         for sid in (ids or self._ids):
             # One block read (position..temperature, addr 56-63) per servo
             # instead of four register round trips — each round trip can cost
@@ -193,9 +209,12 @@ class FeetechBus:
             settings = {}
             if self._wide:
                 settings, data = _settings(data), data[-_PRESENT:]
-            elif sid == self._ids[self._turn % len(self._ids)]:  # one servo per call, so that no call takes twice as long
+            elif sid == turn:  # one servo per call, so that no call takes twice as long
                 more = self._get(sid, _ADDR_TORQUE_ENABLE, _SETTINGS, 1)
                 settings = {} if more is None else _settings(more)
+                # Something new, or no answer: the same servo once more in the next call, so that a restart does not wait for a whole round.
+                new, self._said[sid] = settings != self._said.get(sid), settings
+                self._asked[sid] = 0 if new and self._asked.get(sid) else self._calls
             out.append(
                 ServoReading(
                     id=sid,
@@ -206,7 +225,6 @@ class FeetechBus:
                     **settings,
                 )
             )
-        self._turn += 1
         return out
 
     def write_positions(self, targets: dict[int, int]) -> None:
@@ -239,6 +257,10 @@ class FeetechBus:
             allowed(self._name, torque=True)
             for sid in ids:
                 self._no_jump(sid)
+                if not self._wide:  # what it holds before the first reading with torque, or a restart just after would not look new
+                    more = self._get(sid, _ADDR_TORQUE_ENABLE, _SETTINGS)
+                    if more is not None:
+                        self._said[sid], self._asked[sid] = _settings(more), max(1, self._calls)
         group = GroupSyncWrite(self._port, self._packet, _ADDR_TORQUE_ENABLE, 1)
         for sid in ids:
             group.addParam(sid, [value])
@@ -252,6 +274,7 @@ class FeetechBus:
             self.set_torque(False, ids)  # half an arm would fall over its own strong half
         if left:
             raise Unconfirmed(f"torque {'on' if enable else 'off'} not confirmed by servos {left}")
+        self._said = {sid: {**said, "torque": enable} if said else said for sid, said in self._said.items()}
 
     def _no_jump(self, sid: int) -> None:
         """Goals travel in packets that no servo answers. A lost one would leave an old goal, and the joint would jump there."""

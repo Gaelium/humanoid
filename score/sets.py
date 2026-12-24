@@ -22,6 +22,7 @@ Once sets: 150 requests that nobody has seen, built like dev150, for ONE claim. 
   4. python -m score.sets claim once01 --commit REV --jobs jobs.jsonl --say "With these options known delivers more at firstbuild than without" --out claimed.jsonl
      The sentence says what is claimed, for which condition and column. It goes to work/once/opened.jsonl with the commit and the hash of every job, before there
      is any result. claimed.jsonl holds the same jobs with the number of the claim. There is no way back: a second claim on this set is refused.
+     The claim also stands in score/scenes/index.json from now on: commit that, so that a lost log doesn't make the set look unseen.
   5. python -m simq submit --batch NAME --track pkg2 --commit REV --entry score.run:one --jobs claimed.jsonl, then score.table and score.table compare. The separate
      agent who checks the claim submits the same list again under another batch name.
   6. python -m score.sets retire once01   when the result has been read and checked. It writes the rooms to score/scenes/once01.json: commit them. From then on
@@ -181,14 +182,14 @@ def claim(name, rev, jobs, say):
     entry = listed().get(name, {})
     if entry.get("kind") != "once":
         raise ValueError(f"{name} is no once set" + (", it is open to everybody" if name in listed() else " of this checkout"))
-    if name in claims():
-        raise PermissionError(spent(name, claims()[name]))
+    if name in claims() or "claim" in entry:
+        raise PermissionError(spent(name, claims().get(name) or entry))
     if len(say.strip()) < 20:
         raise ValueError("Say in a sentence what is claimed: which options, against what, which condition")
     git = lambda *a: subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True)
     commit = git("rev-parse", "--verify", rev + "^{commit}").stdout.strip()
     there = git("show", f"{commit}:{INDEX.relative_to(ROOT)}").stdout if commit else ""
-    if not commit or json.loads(there or "{}").get(name) != entry:
+    if not commit or json.loads(there or "{}").get(name) != entry or "claim" in entry:
         raise ValueError(f"{rev} is no commit that has {name} in its index. Commit score/scenes/index.json before you freeze the controller")
     if hashlib.sha256((home() / f"{name}.once").read_bytes()).hexdigest() != entry["sha256"]:
         raise ValueError(f"{name}.once is not the frozen set")
@@ -203,6 +204,7 @@ def claim(name, rev, jobs, say):
         if name in claims():
             raise PermissionError(spent(name, claims()[name]))
         f.write(json.dumps(dict(set=name, claim=number, commit=commit, say=say, at=datetime.datetime.now().isoformat(timespec="seconds"), jobs=prints)) + "\n")
+    enter(name, dict(entry, claim=number, commit=commit, say=say, at=claims()[name]["at"]))     # to be committed: a lost log doesn't make the set unseen again
     return [dict(p, claim=number) for p in jobs]
 
 
