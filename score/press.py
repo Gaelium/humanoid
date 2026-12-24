@@ -1,0 +1,198 @@
+"""How hard a hand presses the article on whatever supports it, at every physics step (0.25 ms). A record and a column, no part of any verdict: the
+headline, delivered and strict never look at it. score/verdict.py (``gentle``) says what would remain of the headline if a press above PRESS_N failed it.
+
+    press = (normal forces of everything that touches the article and is not the robot) - (what they carry of its weight), but at most the
+            force that the hands put on the article in that step
+
+What belongs to it. Every contact of the article with something that is no robot: worktop, draining board, basin, but also the lip of a sink, a wire
+or a tine of a rack, the side of a shelf, a canister and any other object. A bowl on a rack touches several tines and a block in the corner
+of a sink a floor and a wall: their forces are added up as numbers, so two walls that push against each other don't cancel out. Of the weight only
+what the contacts carry upwards is taken off, so a wall that is pushed sideways counts in full. Both hands count together, and so does a finger that
+comes down on an article it doesn't hold. The squeeze of a hand is no press: its two fingers cancel out in the force of the hands. Nor is the bump of an
+article that lands by its own weight, for no hand pushes then: that is what "at most" is for. It also bounds what an article that is wedged between two
+walls does to them, and what it does to a corner: pushed with 8 N on the floor and 12 N on the wall it is pressed with 14.4 N, not 20. ``bump_N``
+of each part is the highest force on the supports without that bound, only without the weight. Drawer and cupboard are fixed to their frame and have no press at all.
+
+A run keeps metrics.press: weight and limit, for the whole run the highest press with its time, phase, support (``thing``), the force of the hands then, and
+the time above the limit, and the same in ``parts``
+    grasp   until the article has been LIFTED once (after a second attempt began: once more)
+    way     carried: a carried article that meets something
+    place   everything after that: lowering, setting down, letting go. The phases that belong to it alone (DOWN) count here even if the article never came up
+    work    the phases Press and Wipe, in which the task itself asks for pressing (robot/home.py has a gate of its own for it). Not in the
+            figures for the whole run
+and metrics.closing_mm, how far the article went sideways while the jaws closed. How far it had been moved before (prior_mm), how far it slid in the hand
+between grip and release (drift_mm) and its heading in the end (heading_deg) have always been in the records; ``heading`` says what the last is worth.
+
+For the compiled stepper rig/contacts.c adds the forces up behind score.grazes.Grazes, whose look it shares; ``watch`` is the same in numpy.
+A record that lacks metrics.press was made before 24 December 2026 or missed a step. It is "not recorded", never zero.
+
+    python -m score.press BATCH [BATCH ...]     the hardest presses of a batch, one line per run. For a batch from before, what the old audit of bowl,
+                                                plate and spoon saw at every 5 ms, without phase
+    score/jobs/press-base.jsonl, press-steps.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
+                                                score.table compare BASE STEPS --by gentle shows both sides by the press.
+"""
+import argparse
+import ctypes as ct
+from math import hypot, sqrt
+
+import mujoco as mj
+import numpy as np
+
+from . import verdict
+
+LIFTED = .010           # m that the article must have risen above its first place to count as picked up
+WORK = ("Press", "Wipe")
+DOWN = ("Place", "Land", "Release", "Clear", "Withdraw", "Settle")
+WAY = ("Lift", "Transfer", "Show", "Present", "Ready", "Receive", "Share", "Yield", "Separate")
+PARTS = ("grasp", "way", "place")
+# Goals with a heading, and after how many degrees the article looks the same again: a block that is turned by half a turn stands as before. Only cup, mug,
+# bowl and plate have a gate for it. In the rest of the tasks the goal says nothing: the round and hidden ones, furniture, and the handoff, which turns the box
+# by about 100 degrees between the hands in every run, also without errors.
+TURN = dict(cup=360., mug=360., bowl=360., plate=360., spoon=360., bin=180., block=180., scrubber=180.)
+OFF_DEG, SLID_MM, MOVED_MM = 10., 8., 8.        # the gates of robot/home.py: heading of a dish, drift in the hand, moved before the grip
+NOTHING = dict(peak_N=0., over_ms=0., parts={})     # a run without a single step
+
+
+def heading(task, degrees):
+    """Final heading error of the article in degrees, or None where the goal has no heading. ``degrees``: metrics.heading_deg, 0 to 180."""
+    turn = TURN.get(task)
+    return None if turn is None or degrees is None else min(degrees % turn, turn - degrees % turn)
+
+
+class Hold(ct.Structure):
+    _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "peak", "hand", "bump")] + [(n, ct.c_longlong) for n in ("at", "over", "held")] \
+        + [(n, ct.c_int) for n in ("thing", "blank")]
+
+
+class Press:
+    """Belongs to one Grazes, which calls it."""
+
+    def __init__(self):
+        self.robot, self.parts, self.phase, self.closing, self.began = None, {}, "", None, None
+
+    def start(self, robot, eye=None):
+        self.robot, m, task = robot, robot.m, robot.task
+        self.kind = np.zeros(m.ngeom, np.uint8)
+        self.kind[list(robot.mon.robot)] = 2
+        self.kind[list(task.object)] = 1
+        self.wrench, self.on = np.zeros(6), not task.furniture
+        self.hold = Hold(kind=self.kind.ctypes.data, weight=-m.opt.gravity[2] * m.body_subtreemass[task.item.id], limit=verdict.PRESS_N, peak=-1.)
+        if self.on and eye is not None:
+            eye.hold = ct.addressof(self.hold)      # Grazes keeps this object, and lets the eye go before it
+
+    def tick(self, phase):
+        """Before the step of a new tick is looked at: what the steps until now saw belongs to the phase of then."""
+        self.take()
+        if self.on:
+            x, y = self.robot.task.item.xpos[:2].tolist()
+            if phase == "Grip":
+                if self.phase != phase:
+                    self.began = x, y
+                self.closing = 1e3 * hypot(x - self.began[0], y - self.began[1])
+        self.phase = phase
+
+    def part(self):
+        return "work" if self.phase in WORK else "place" if self.phase in DOWN else "grasp" if self.robot.task.lift < LIFTED else "way" if self.phase in WAY else "place"
+
+    def take(self):
+        h = self.hold
+        if not h.held:
+            return
+        z = self.parts.setdefault(self.part(), dict(peak_N=0., bump_N=0., steps=0, over=0))
+        z["steps"], z["over"], z["bump_N"] = z["steps"] + h.held, z["over"] + h.over, max(z["bump_N"], h.bump)
+        if h.peak > z["peak_N"]:
+            z.update(peak_N=h.peak, at=h.at, phase=self.phase, thing=h.thing, hands_N=h.hand)
+        h.peak, h.bump, h.held, h.over = -1., 0., 0, 0
+
+    def watch(self, step):
+        """``press`` of rig/contacts.c in Python, for the step that has just been made: the same sums in the same order."""
+        v, kind, h = self.robot.v, self.kind, self.hold
+        if not self.on:
+            return
+        pairs = v.contact.geom
+        kinds = kind[pairs]
+        mine = np.flatnonzero((kinds[:, 0] == 1) != (kinds[:, 1] == 1)) if len(pairs) else ()
+        if not len(mine) or len({int(kinds[j].sum()) == 3 for j in mine}) < 2:
+            return
+        total, up, push, on = 0., 0., [0., 0., 0.], {}
+        for j in mine:
+            mj.mj_contactForce(self.robot.m, v, j, self.wrench)
+            w, frame = self.wrench.tolist(), v.contact.frame[j].tolist()
+            if not w[0] > 0.:
+                continue
+            first = kinds[j, 1] == 1
+            sign = 1. if first else -1.
+            if kinds[j].sum() == 3:
+                for i in range(3):
+                    push[i] += sign * (frame[i] * w[0] + frame[3 + i] * w[1] + frame[6 + i] * w[2])
+                continue
+            other = int(pairs[j, 0] if first else pairs[j, 1])
+            total += w[0]
+            up += sign * frame[2] * w[0]
+            on[other] = on.get(other, 0.) + w[0]
+        hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2])
+        if not hand > 0. or not on:
+            return
+        rest = total - min(max(up, 0.), h.weight)
+        f = min(rest, hand)
+        h.bump = max(h.bump, rest)
+        h.held += 1
+        h.over += f > h.limit
+        if f > h.peak:
+            h.peak, h.hand, h.at, h.thing = f, hand, step, max(on, key=on.get)
+
+    def found(self, unread=0):
+        """For metrics. ``unread``: steps that nobody looked at."""
+        if self.robot is None or unread:
+            return dict(press=None)
+        self.take()
+        if not self.on:
+            return dict(press=dict(furniture=True))
+        dt, name = self.robot.dt, lambda i: self.robot.m.geom(i).name
+
+        def told(z):
+            return dict(peak_N=round(max(0., z["peak_N"]), 2), over_ms=round(1e3 * dt * z["over"], 2), touching_ms=round(1e3 * dt * z["steps"], 2), bump_N=round(z["bump_N"], 2),
+                        **(dict(t=round(z["at"] * dt, 5), phase=z["phase"], thing=name(z["thing"]), hands_N=round(z["hands_N"], 2)) if "at" in z else {}))
+        parts = {k: told(z) for k, z in self.parts.items()}
+        return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), **whole(parts), parts=parts), closing_mm=self.closing)
+
+
+def whole(parts):
+    """The figures of a run from those of its parts, without ``work``."""
+    mine = {k: parts[k] for k in PARTS if k in parts}
+    if not mine:
+        return dict(peak_N=0., over_ms=0.)
+    k = max(mine, key=lambda k: mine[k]["peak_N"])
+    return dict({n: v for n, v in mine[k].items() if n not in ("touching_ms", "bump_N")}, over_ms=round(sum(z["over_ms"] for z in mine.values()), 2), part=k)
+
+
+def main():
+    from . import table
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("batches", nargs="+")
+    ap.add_argument("--condition", help="only this one")
+    ap.add_argument("--over", type=float, default=verdict.PRESS_N, help="only runs with a press above so many N")
+    ap.add_argument("--delivered", action="store_true", help="only runs that the headline counts as delivered")
+    a = ap.parse_args()
+    try:
+        runs, _ = table.load(a.batches, table.ODD)
+    except ValueError as error:
+        raise SystemExit(str(error))
+    runs = [r for r in runs if r["executed"] and a.condition in (None, r["condition"]["name"]) and (r["delivered_with_touch"] or not a.delivered)]
+    known = [r for r in runs if verdict.knows_press(r)]
+    old = [(r["metrics"]["peak_N"], r) for r in runs if not verdict.knows_press(r) and r["metrics"].get("peak_N") is not None]
+    print(f"{len(runs)} simulated runs, press recorded in {len(known)}")
+    words = lambda r: f"  {table.who(r)}, {r['condition']['name']}, {r['request']['task']} {r['request']['index']}{'' if r['delivered_with_touch'] else ' (not delivered)'}: "
+    for r in sorted(known, key=verdict.press_N, reverse=True):
+        if verdict.press_N(r) > a.over:
+            print(words(r) + "; ".join(f"{k} {z['peak_N']:.1f} N on {z['thing']} at {z['t']:.3f} s in {z['phase']}, {z['over_ms']:g} ms above {verdict.PRESS_N:g} N"
+                                       for k, z in r["metrics"]["press"]["parts"].items() if k in PARTS and z["peak_N"] > a.over))
+    if len(known) < len(runs):
+        print(f"not recorded in {len(runs) - len(known)}. The old audit, once per 5 ms, saw bowl, plate and spoon on worktop, draining board and basin, held or not, in {len(old)} of them:")
+        for n, r in sorted(old, key=lambda x: -x[0]):
+            if n > a.over:
+                print(words(r) + f"{n:.1f} N")
+
+
+if __name__ == "__main__":
+    main()

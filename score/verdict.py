@@ -39,6 +39,7 @@ END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
+PRESS_N = 10.           # N, a held article on whatever supports it (score/press.py). For a column of its own and for ``gentle``: no verdict asks for it
 HIT_N = 10.             # N per pair of parts, at every physics step: lead's decision, the same figure as TOUCH_N. What it leaves out: a force that
                         # several pairs share, such as two fingers on one cabinet or a hand on two things, passes while each pair stays under it
 JUST = .15              # s after the grip closes: a hold lost this early was never a hold
@@ -81,6 +82,21 @@ def knows_hits(r):
 
 def hard_hits(r):
     return [z for z in r["metrics"].get("hits") or () if z["peak_N"] > HIT_N]
+
+
+def knows_press(r):
+    """Is it known how hard the article was pressed on its support? Of a run in which no robot moved, yes."""
+    return not r["executed"] or r["metrics"].get("press") is not None
+
+
+def press_N(r):
+    """The hardest press of the run, 0 for furniture and without a robot that moved. None when it was not recorded."""
+    return None if not knows_press(r) else (r["metrics"].get("press") or {}).get("peak_N", 0.)
+
+
+def gentle(r):
+    """What the headline would be if a press above PRESS_N failed it: no verdict, a column. None when the press was not recorded."""
+    return r["delivered_with_touch"] and (None if not knows_press(r) else press_N(r) <= PRESS_N)
 
 
 def delivered_with_touch(r, hits=True):

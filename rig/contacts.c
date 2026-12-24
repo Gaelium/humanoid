@@ -1,10 +1,13 @@
-/* Forbidden contacts at every physics step of the compiled stepper, for score/grazes.py. Read only.
+/* What touches what at every physics step of the compiled stepper, for score/grazes.py (forbidden contacts) and score/press.py (how
+   hard a hand presses the article on whatever supports it). Read only.
 
    rig/kernel.c reaches mj_step through a pointer. The ``step`` below takes its place there, calls the mj_step that stood there
    before and then looks at the contacts. So the kernel is not changed by a byte, and nothing is written into the simulation.
    Between two looks of Python a row for each pair of geoms adds up what it did: at most 5 ms, so no pause that matters is lost.
-   Which pairs are forbidden comes from Python, and score.grazes.Grazes.watch does the same as ``look`` in numpy.
-   Structures are mirrored in score/grazes.py. Built by native/build.sh. */
+   Which pairs are forbidden comes from Python. score.grazes.Grazes.watch does the same as ``look`` in numpy, and
+   score.press.Press.watch the same as ``press``, to the bit.
+   Structures are mirrored in score/grazes.py and score/press.py. Built by native/build.sh. */
+#include <math.h>
 #include <mujoco/mujoco.h>
 
 #include "fatal.h"
@@ -19,6 +22,16 @@ typedef struct {
     double now, peak, sum;                              /* N, over all contact points of the pair */
 } Row;
 
+enum {THINGS = 32};                                     /* supports of the article that are told apart within one step */
+
+typedef struct {
+    const unsigned char *kind;                          /* per geom: 1 of the article, 2 of the robot, 0 of anything else */
+    double weight, limit;                               /* N */
+    double peak, hand, bump;                            /* N, of the hardest step: the press, and all that the hands do to the article; the most without that bound */
+    long long at, over, held;                           /* that step; steps with a press above the limit; steps with a hand on the article while it touches something */
+    int thing, blank;                                   /* what it was pressed on most in that step */
+} Hold;
+
 typedef struct Eye {
     const mjModel *m;
     const mjData *d;
@@ -30,13 +43,78 @@ typedef struct Eye {
     long long at, tick, looked;                         /* the next step, the one that Python looks at itself, steps looked at */
     int n, room, lost, blank;                           /* lost: contacts for which there was no row */
     struct Eye *next;
+    Hold *hold;                                         /* or 0 */
 } Eye;
 
 static Eye *eyes;                                       /* one for each robot that is watched */
 
+/* The press of one step, see score/press.py: the normal forces of everything that touches the article and is no robot, without the part of its weight that
+   they carry, and never more than the force with which the hands act on it. */
+static void press(const Eye *e, Hold *h, long long s) {
+    const mjData *d = e->d;
+    int hands = 0, others = 0, n = 0, thing[THINGS];
+    double sum = 0., up = 0., push[3] = {0., 0., 0.}, on[THINGS];
+    for (int c = 0; c < d->ncon; c++) {
+        int a = d->contact[c].geom[0], b = d->contact[c].geom[1];
+        if (a < 0 || b < 0 || (h->kind[a] == 1) == (h->kind[b] == 1))
+            continue;
+        if (h->kind[a] + h->kind[b] == 3)
+            hands++;
+        else
+            others++;
+    }
+    if (!hands || !others)
+        return;
+    for (int c = 0; c < d->ncon; c++) {
+        const mjContact *x = d->contact + c;
+        int a = x->geom[0], b = x->geom[1], k = 0;
+        if (a < 0 || b < 0 || (h->kind[a] == 1) == (h->kind[b] == 1))
+            continue;
+        double wrench[6], sign = h->kind[b] == 1 ? 1. : -1.;        /* MuJoCo gives the force on the second geom */
+        e->force(e->m, d, c, wrench);
+        if (!(wrench[0] > 0.))
+            continue;
+        if (h->kind[a] + h->kind[b] == 3) {
+            for (int i = 0; i < 3; i++)
+                push[i] += sign * (x->frame[i] * wrench[0] + x->frame[3 + i] * wrench[1] + x->frame[6 + i] * wrench[2]);
+            continue;
+        }
+        int other = h->kind[b] == 1 ? a : b;
+        sum += wrench[0];
+        up += sign * x->frame[2] * wrench[0];
+        while (k < n && thing[k] != other)
+            k++;
+        if (k == n && n < THINGS) {
+            thing[n] = other;
+            on[n++] = 0.;
+        }
+        if (k < THINGS)
+            on[k] += wrench[0];
+    }
+    double hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2]);
+    if (!(hand > 0.) || !n)
+        return;
+    double borne = up > h->weight ? h->weight : up > 0. ? up : 0., f = sum - borne < hand ? sum - borne : hand;
+    h->held++;
+    h->over += f > h->limit;
+    if (sum - borne > h->bump)
+        h->bump = sum - borne;
+    if (f > h->peak) {
+        int k = 0;
+        for (int i = 1; i < n; i++)
+            k = on[i] > on[k] ? i : k;
+        h->peak = f;
+        h->hand = hand;
+        h->at = s;
+        h->thing = thing[k];
+    }
+}
+
 void look(Eye *e, long long s) {
     const mjData *d = e->d;
     e->looked++;
+    if (e->hold)
+        press(e, e->hold, s);
     for (int c = 0; c < d->ncon; c++) {
         int a = d->contact[c].geom[0], b = d->contact[c].geom[1], k = 0;
         if (a < 0 || b < 0 || !e->bad[(size_t)a * e->m->ngeom + b])
@@ -97,4 +175,4 @@ void drop(Eye *e) {
 
 Fatal unused(void) { return fatal_caught; }              /* nothing here can fail inside MuJoCo; rig/native.py wants the names of fatal.h */
 const char *source(void) { return KERNEL_SOURCE; }
-int layout(int n) { return n == 0 ? mjVERSION_HEADER : n == 1 ? (int)sizeof(Eye) : (int)sizeof(Row); }
+int layout(int n) { return n == 0 ? mjVERSION_HEADER : n == 1 ? (int)sizeof(Eye) : n == 2 ? (int)sizeof(Row) : (int)sizeof(Hold); }
