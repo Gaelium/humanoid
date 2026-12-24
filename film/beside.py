@@ -44,6 +44,14 @@ def job(p):
     return dict(json.loads((out / "take.json").read_text())["replay"], out=str(out))
 
 
+def paint(m):
+    """Colours for the eye: package 4's models have none."""
+    body = m.body("object").id
+    for g in range(m.ngeom):
+        name = m.geom(g).name
+        m.geom_rgba[g] = (.95, .55, .15, 1.) if m.geom_bodyid[g] == body else (.80, .72, .58, 1.) if name == "table" else (.45, .5, .55, 1.) if name.startswith("rack") else (.25, .45, .62, 1.)
+
+
 class Arm:
     """The arm's saved positions, with a colour for the object and a camera that keeps arm and object in view."""
 
@@ -57,10 +65,7 @@ class Arm:
         self.t, self.q = z["t"], z["q"]
         m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = W, H, 4
         m.vis.headlight.ambient[:], m.vis.headlight.diffuse[:] = .45, .6
-        body = m.body("object").id
-        for g in range(m.ngeom):
-            name = m.geom(g).name
-            m.geom_rgba[g] = (.95, .55, .15, 1.) if m.geom_bodyid[g] == body else (.80, .72, .58, 1.) if name == "table" else (.45, .5, .55, 1.) if name.startswith("rack") else (.25, .45, .62, 1.)
+        paint(m)
         from .draw import bare
         self.bare = bare()
         self.goal = None if self.said.get("goal") is None else np.array([*self.said["goal"], 0.])

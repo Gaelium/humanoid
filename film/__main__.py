@@ -5,7 +5,8 @@
   python -m film pick [CLIP ...]                       apply the rules of film/shots.json to finished batches
   python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
   python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
-  python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP
+  python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP. The clips 6-mock-* show tries of the
+                                                      mock arm (film/mock.py): pick, shoot and draw take them by name like the others
   python -m film draw|grid|pair --run ... [--name N]   the same for runs of your choice; the clip then says it was picked by hand
   python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
   python -m film look FILE                             stills of a clip: start, middle, event, end
@@ -68,6 +69,9 @@ def main():
         return pick.main(a.clips)
     if a.do == "shoot":
         from . import pick, shoot
+        if a.clip and pick.shots()["clips"].get(a.clip, {}).get("kind") == "arm":
+            from . import mock
+            return shoot.make([mock.order(a.clip)], "film.mock:job", a.batch, lambda o: o["clip"])
         refs = [shoot.parse(x) for x in a.run] or [r for row in pick.picked(a.clip)["runs"] for r in row]
         return shoot.shoot(refs, a.batch)
     if a.do in ("draw", "grid", "pair"):
