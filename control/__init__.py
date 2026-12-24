@@ -10,11 +10,10 @@ retry   True, or a dict of control.retry.Settings: check the grip and try a miss
         feels for the surface when ``feel`` is off. Otherwise the height is known by then
 clear   True: first move the canister that control.clear.plan put into the program
 centre  True, or a dict of control.centre.Settings: two hands on a dish or bin give way sideways while the jaws close
-edge    True, or a dict of control.edge.Settings: feel for the edges of the supporting surface first and correct the hand by them, where the
-        planner says that the plan does not stand a first build's sideways error (planner switch ``ample``)
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
-still for that time first. The planner switches themselves are in score.controllers.
+still for that time first. One whose planner says where to feel for the edges of the supporting surface (``prog.notes["edge"]``, control/edge.py) makes it do that
+before it reaches for the article. The planner switches themselves are in score.controllers.
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -27,10 +26,10 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, edge=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
-    thought = getattr(prog, "notes", {}).get("think_s")
+    thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
     if not (look or feel or retry or clear or centre or edge or thought):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
@@ -47,8 +46,8 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         from .clear import Clear
         ctl.parts.append(Clear(ctl))
     if edge:
-        from . import edge as e
-        ctl.parts.append(e.Edge(ctl, _settings(e.Settings, edge)))
+        from .edge import Edge
+        ctl.parts.append(Edge(ctl))
     if look:
         from . import look as l
         s = _settings(l.Settings, look)

@@ -10,11 +10,12 @@ included, and it is kept as a correction of the hands to the end of the run.
 Before each descent the joints come to rest from the same side as they do at the grasp, so that the play of the gears lies the same way there and here.
 
 It takes 15 to 45 s, so it is done only where it is worth it: ``prog.notes["risk"]`` (control/ample.py) says how many of the offsets of a first build the plan does
-not stand when nothing is known, the height, or the height and one axis. Everything here is planned in the believed room. No contact with anything but
-the supporting surface is meant.
+not stand when nothing is known, the height, or the height and one axis. ``plan`` decides that before the start and finds the places in the believed room; the
+part ``Edge`` goes there. No contact with anything but the supporting surface is meant.
 """
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from math import pi
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -23,7 +24,7 @@ from fable.plan import Context, Planner
 from fable.skills_bimanual import SUPPORTS
 from fable.world import World
 
-from .core import Part
+from .core import Part, search_s
 from .feel import TIP, Settings as Touch, lowest, rise, touch
 
 HALF = TIP[0][2]                # m, from the TCP to the side of the fingertips
@@ -47,8 +48,7 @@ class Settings:
     below: float = .0010        # m below it where it ends
     use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
-    tried: int = 60             # places that are looked at
-    checks: int = 4000          # collision checks after which no further place is looked at
+    checks: int = 12000         # collision checks after which no further place is looked at
     turns: int = 7              # joint goals on the way to a place at most
     limit: float = 100.         # s, more than this can never come together: the scorer's bound (plant/attempts.py)
 
@@ -80,10 +80,12 @@ class Places:
     """Looks for places in the believed room. A place is dict(tag, axis, into, q, way): joint goals ``q`` of one arm with the side of its fingertips exactly over
     the believed edge and the tips on the surface, and the ``way`` from where the arm stands to ``over`` above the inside."""
 
-    def __init__(self, prog, s, start):
+    def __init__(self, prog, s, start, prepare=None):
         self.s, self.prog = s, prog
         self.w = w = World(prog.c, s.room + .006)
         self.p = Planner(w, need=s.room)
+        self.how = prepare(SimpleNamespace(p=self.p, w=w)) if prepare else None
+        self.blocked = set()
         _, q0, base, _, _ = prog.at(start.t0)
         self.q0 = np.array(q0)
         self.free = Context(base=base, gaps=(prog.gap,) * 2)
@@ -110,7 +112,7 @@ class Places:
                                 turn = np.abs(np.cumsum(q[1:3]) - self.around).sum() if i == self.mine else 2.
                                 turn += .3 * abs(along - (0. if axis else self.grip_y)) + (.3 * float(np.abs(q[1:4] - near["q"][1:4]).max()) if near else 0.)
                                 out.append((turn, len(out), tag, i, branch, pose, into))
-        for _, _, tag, i, branch, pose, into in sorted(out, key=lambda x: x[:2])[:self.s.tried]:
+        for _, _, tag, i, branch, pose, into in sorted(out, key=lambda x: x[:2]):
             if self.p.calls > self.s.checks:
                 break
             place = self.look(axis, tag, i, branch, pose, into)
@@ -136,9 +138,13 @@ class Places:
                 q, ok = at(u, z, play)
                 if not ok or not p.ok(ctx, q, min(need, s.room)):
                     return None
+        kind = axis, tag, branch, round(float(pose[3]), 1), round(float(pose[1 - axis]) / .12)
+        if kind in self.blocked:                    # no way to a place close by: that costs most of the checks
+            return None
         over, _ = at(s.inside, s.over)
         way = p.connect(free, q0, over, tags=tag, budget=600, need=s.room) if p.ok(free, q0, s.room) else None
         if way is None or len(way) - 1 > s.turns:
+            self.blocked.add(kind)
             return None
         return dict(tag=tag, axis="xy"[axis], into=into, way=[x[i].tolist() for x in way[1:]], over=over, q=at(0., 0.)[0][i].tolist(), back=back.tolist())
 
@@ -158,39 +164,48 @@ def worth(risk, s, there):
     return min(cost, key=lambda k: cost[k] + s.worth * left[k])
 
 
+def plan(prog, prepare=None, **settings):
+    """Decides before the start whether to measure, what and where, and writes it into the notes of the program for the part below. -> note for the
+    record. ``prepare``: as in control.roomy.plan."""
+    s, risk, checks = Settings(**settings), prog.notes.get("risk"), 0
+    names, arms = [x.name for x in prog.segments], next(x.grip for x in prog.segments if x.name == "Grip")
+    why = "the program has no way to the article" if "Reach" not in names else "two hands" if len(arms) > 1 else \
+        "nobody said how much the plan stands" if risk is None and s.worth else \
+        "the plan stands enough" if s.worth and not worth(risk, s, s.axes) else None
+    if why:
+        return dict(on=False, why=why, risk=risk)
+    look, places = Places(prog, s, prog.segments[names.index("Reach")], prepare), []
+    for axis in ("xy".index(x) for x in s.axes):    # the second with the same arm if there is a place
+        place = (look.find(axis, places[0]["tag"], places[0]) if places else None) or look.find(axis)
+        places += [place] if place else []
+    there = "".join(x["axis"] for x in places)
+    want = worth(risk, s, there) if there else ""
+    places = [x for x in places if x["axis"] in want] or places[:bool(want)]
+    link = look.between(*places) if len(places) == 2 else None
+    note = dict(on=bool(want), why=None if want else "what can be measured helps too little" if there else "no free edge within reach", want=want,
+                places=[x["tag"] + x["axis"] for x in places], risk=risk, checks=look.p.calls, think_s=search_s(look.p.calls, look.how, prog.c["room"]["item"]))
+    if want:
+        prog.notes["edge"] = dict(want=want, link=link, settings=asdict(s), places=[{k: v for k, v in x.items() if k != "over"} for x in places])
+    return note
+
+
 class Edge(Part):
-    def __init__(self, ctl, settings=Settings()):
+    """Goes where ``plan`` said. It is there in every run whose program has such a note."""
+
+    def __init__(self, ctl):
         super().__init__(ctl)
-        self.s = s = settings
-        prog = ctl.prog
-        names = [x.name for x in prog.segments]
-        risk = prog.notes.get("risk")
-        self.at = prog.segments[names.index("Reach")] if "Reach" in names else None
-        self.places, self.checks, self.want, self.link = [], 0, "", None
-        why = "the program has no way to the article" if self.at is None else "two hands" if len(ctl.arms) > 1 else \
-            "nobody said how much the plan stands" if risk is None and s.worth else \
-            "the plan stands enough" if s.worth and not worth(risk, s, s.axes) else None
-        if why is None:
-            look = Places(prog, s, self.at)
-            for axis in s.axes:                     # the second with the same arm if there is one
-                place = (look.find("xy".index(axis), self.places[0]["tag"], self.places[0]) if self.places else None) or look.find("xy".index(axis))
-                self.places += [place] if place else []
-            there = "".join(x["axis"] for x in self.places)
-            self.want = worth(risk, s, there) if there else ""
-            why = None if self.want else "no free edge within reach" if not there else "what can be measured helps too little"
-            self.places = [x for x in self.places if x["axis"] in self.want] or self.places[:bool(self.want)]
-            self.link = look.between(*self.places) if len(self.places) == 2 else None
-            self.checks = look.p.calls
-        self.log = ctl.log["edge"] = dict(on=bool(self.want), why=why, want=self.want, places=[x["tag"] + x["axis"] for x in self.places], risk=risk, checks=self.checks)
+        todo = ctl.prog.notes["edge"]
+        self.s, self.want, self.places, self.link = Settings(**todo["settings"]), todo["want"], todo["places"], todo["link"]
+        self.at = next(x for x in ctl.prog.segments if x.name == "Reach")
+        self.log = ctl.log["edge"] = dict(on=True, want=self.want)
 
     def before(self, name):
-        ctl, log = self.ctl, self.log
-        if not self.checks or ctl.segment() is not self.at:
+        ctl, log, places = self.ctl, self.log, self.places
+        if not places or ctl.segment() is not self.at:
             return
-        log["search_s"] = yield from ctl.think("Edge", self.checks)
-        self.checks = 0
+        self.places = []
         found, z = {}, None
-        for n, place in enumerate(self.places):
+        for n, place in enumerate(places):
             tag = place["tag"]
             if n and self.link:
                 way = self.link

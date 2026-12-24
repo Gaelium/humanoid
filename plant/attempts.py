@@ -25,7 +25,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from control import core, edge, feel, look, retry
+from control import core, feel, look, retry
 from rig import g7
 from robot.home import Task
 
@@ -51,15 +51,14 @@ def allowance(prog, options):
     down = s.hover + s.depth + (0. if two else float(np.clip(feel.clearance(prog, grip.grip, "Grip")[0], 0., s.near)))
     seconds = dict(feel=down / s.speed + down / s.away + GLIDE + ASIDE * two, look=settings(look, "look").patience + GLIDE)
     thought = getattr(prog, "notes", {}).get("think_s", 0.)         # what the planner itself says; the record shows it
-    if options.get("edge"):
-        seconds["edge"] = settings(edge, "edge").limit
     if options.get("clear") and hasattr(prog, "clear"):
         seconds["clear"] = prog.clear.duration
     r, way = settings(retry, "retry"), enter.t1 - enter.t0
     search = core.SETUP + core.CHECK * sum(retry.POSES) * len(r.along)
     again = grip.t1 - grip.t0 + way + search + seconds["feel"] * (not options.get("feel")) + seconds["look"] * bool(options.get("look"))
     seconds["retry"] = r.tries * again + (r.tries + 1) * (way + LEAVE)      # the last failure is left as well
-    return {**{k: v for k, v in seconds.items() if options.get(k)}, **({"think": thought} if thought else {})}
+    edge = getattr(prog, "notes", {}).get("edge")
+    return {**{k: v for k, v in seconds.items() if options.get(k)}, **({"think": thought} if thought else {}), **({"edge": edge["settings"]["limit"]} if edge else {})}
 
 
 class Robot(g7.G7Robot):

@@ -5,8 +5,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy, wide and ample (both controllers), cabinet, rears and second (camera only). Package 3
-writes them. ample is True or a dict of the arguments of control.ample.plan. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+Switches of the planning step ("planner" in a job, all off): roomy, wide, ample and edge (both controllers), cabinet, rears and second (camera only). Package 3
+writes them. ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of control.edge.Settings and needs ample. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
@@ -52,7 +52,8 @@ def _plan(case, room, options, think_s=0.):
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
-    fast, wide, ample, extra = options.pop("fast", True), options.pop("wide", False), options.pop("ample", False), {}
+    fast, wide, extra = options.pop("fast", True), options.pop("wide", False), {}
+    ample, edge = options.pop("ample", False), options.pop("edge", False)
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
@@ -77,6 +78,10 @@ def _plan(case, room, options, think_s=0.):
         from control import ample as a
         prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, **{**options, **(ample if isinstance(ample, dict) else {})})
         think_s += info["ample"].get("think_s", 0.)
+    if prog is not None and edge:               # package 3: where to feel for the edges of the supporting surface, if the plan stands too little
+        from control import edge as e
+        info["edge"] = e.plan(prog, accelerate if fast else None, **(edge if isinstance(edge, dict) else {}))
+        think_s += info["edge"].get("think_s", 0.)
     if prog is not None and think_s:
         prog.notes["think_s"] = round(think_s, 2)
     if skill is None:

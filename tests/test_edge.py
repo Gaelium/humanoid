@@ -6,6 +6,7 @@ import numpy as np
 
 import control
 from control import ample, edge, feel
+from fable.world import World
 from plant import attempts
 from rig import play
 from score import controllers, sets
@@ -66,11 +67,14 @@ class Table:
 
 
 class Felt(unittest.TestCase):
-    def play(self, shift, z, **settings):
-        case, plan = planned("homesone", 5, ample=dict(choose=False))
-        prog, options = plan.prog, dict(edge=dict(worth=0., **settings))
-        robot = attempts.Robot(prog.c, prog, options)
-        ctl = control.make(prog, robot.spec, robot.kin, **options)
+    @classmethod
+    def setUpClass(cls):
+        cls.case, cls.plan = planned("homesone", 5, ample=dict(choose=False), edge=dict(worth=0.))
+
+    def play(self, shift, z):
+        prog = self.plan.prog
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(prog, robot.spec, robot.kin)
         ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Reach") / .005) - 2
         ctl.parts = [p for p in ctl.parts if isinstance(p, edge.Edge)]
         table, r, way = Table(prog, shift, z), robot.connect(), []
@@ -87,6 +91,7 @@ class Felt(unittest.TestCase):
             ctl, robot, way = self.play(np.array(shift), z)
             log = ctl.log["edge"]
             self.assertEqual(log["want"], "xy")
+            self.assertEqual(self.plan.info["edge"]["places"], ["ax", "ay"])
             np.testing.assert_allclose(ctl.trim["a"][:3], [*shift, z], atol=edge.Settings().fine + 1e-4)
             self.assertLess(abs(ctl.trim["a"][2] - z), 1e-4)
             self.assertLessEqual(log["extra_s"], robot.allowed["edge"])
@@ -106,12 +111,18 @@ class Felt(unittest.TestCase):
         self.assertFalse(ctl.trim["a"].any())
 
     def test_off_by_default_and_says_why_when_it_does_nothing(self):
-        case, plan = planned("homesone", 5)
+        _, plan = planned("homesone", 5)
         robot = attempts.Robot(plan.prog.c, plan.prog)
         self.assertNotIn("edge", robot.allowed)
         self.assertIs(type(control.make(plan.prog, robot.spec, robot.kin)), play.HookPlayer)
-        ctl = control.make(plan.prog, robot.spec, robot.kin, edge=True)
-        self.assertEqual(ctl.log["edge"]["why"], "nobody said how much the plan stands")
+        self.assertEqual(edge.plan(plan.prog)["why"], "nobody said how much the plan stands")
+        self.assertNotIn("edge", plan.prog.notes)
+
+    def test_beside_a_side_panel_only_the_front_edge_and_the_draining_board_count(self):
+        room, rack = (sets.request("homesone", i)["room"] for i in (6, 54))
+        self.assertTrue(room["skirt"] and rack["skirt"] and rack["item"] == "rack")
+        axes = [sorted(x[0] for x in edge.edges(World(dict(self.plan.prog.c, room=r), .01))) for r in (room, rack)]
+        self.assertEqual(axes, [[0], [0, 0, 1, 1]])
 
 
 if __name__ == "__main__":
