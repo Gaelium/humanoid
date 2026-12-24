@@ -333,6 +333,8 @@ def corrected(profile, ticks):
 
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
+    from .calibrate import passed
+    passed(folder)                      # Refused is a SystemExit: nothing is written
     result = joint_check(folder, fit(folder))
     (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     first = folder / "profile-0.json"

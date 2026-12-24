@@ -27,6 +27,7 @@ BAD, GOOD = 4, 1        # what a bad reading counts and what a good one takes ba
                         # shows in only every second, third or (servo silent: every third) fourth reading adds up and stops too
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
 TAG = "a"
+WAYS = np.array([[1. if n >> k & 1 else -1. for k in range(6)] for n in range(64)])     # every combination of directions of six joints
 
 
 @dataclass(frozen=True)
@@ -45,7 +46,9 @@ class Limits:
     stuck: tuple = (.06, .2)    # rad and s that a goal may run ahead of a reading that does not change at all. Good mock arms came to .021, late ones to .057
     lying: float = .2           # share of full scale by which a servo's lag may say more than its load reading does. Good mock arms came to .13
     same: int = 20              # readings, all loads unchanged to the last digit while the arm moves
-    jump: tuple = (.09, .28)    # share of full scale by which a load may change while every goal rests, for the large and the small servos
+    halved: tuple = (.06, .10, .35)     # share of full scale (large servos, small ones), and of what the lag says, by which the load reading of a resting joint may fall short of it
+    shake: tuple = (.012, .12)  # rad, rad/s: a goal that rests goes to and fro by so much, see _shake. Zero switches it off
+    frozen_s: float = .5        # that the reading of a joint may then stand still
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
@@ -91,7 +94,7 @@ class ArmRobot(api.Robot):
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
         m, act = kinematics.model, [kinematics.model.actuator(n).id for n in K.JOINTS]
         self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model
-        self.jump = np.array([limits.jump[K.servos()[n] < 5.] for n in K.JOINTS])
+        self.halved = np.array([limits.halved[K.servos()[n] < 5.] for n in K.JOINTS])
         self.asleep, self.slept = asleep if clock is time.monotonic else lambda: 0., 0.
         self.key_at = self.reading = None
         self.sent = self.raw = None                 # ticks of the last write and read, in servo order
@@ -104,6 +107,9 @@ class ArmRobot(api.Robot):
         self.seen = None                            # per joint: reading when it last changed, goal then, time since when the goal is away from it
         self.past, self.lags, self.calm = [], [], []
         self.was, self.still = None, 0
+        self.shook = np.zeros(6)                    # rad, on top of the goals now
+        self.wave, self.gate, self.way = 0., np.zeros(6), np.zeros(6)
+        self.felt, self.follows, self.stood = None, np.zeros(6, int), np.zeros(6)      # per joint: last reading that differed, how often it has in this rest, and for how long it has not
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -166,7 +172,7 @@ class ArmRobot(api.Robot):
         self.at = self.clock()
         self.slept = self.asleep()
         self.moved, self.anchor = np.full(7, self.at), self.goal.copy()
-        self.rests = self.at                        # since when every goal of the arm rests
+        self.rests = [(self.at, self.goal[:6].copy())]
         self.seen = self.goal.copy(), self.goal.copy(), np.full(7, self.at)
         self.state = "enabled"
 
@@ -249,17 +255,16 @@ class ArmRobot(api.Robot):
         most, was = self.limits.max_speed * min(dt, .1), self.goal.copy()
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
-            # A position servo sags under load. While the command rests, trim the goals until the reading is there.
-            self.trim = np.clip(self.trim + 4. * min(dt, .1) * (self.asked - self.reading.q[TAG]), -self.limits.trim, self.limits.trim)
+            # A position servo sags under load. While the command rests, trim the goals until the reading is there. It has done so when the shaking begins.
+            self.trim = np.clip(self.trim + 4. * min(dt, .1) * np.where(self.gate > 0., 0., self.asked - self.reading.q[TAG]), -self.limits.trim, self.limits.trim)
         self.asked = np.array(command.q[TAG], dtype=float)
         self.goal[6] = self._jaw(grip, min(dt, .1))
+        self._shake(now, min(dt, .1), command.phase)
         try:
-            self._write(np.r_[np.clip(self.goal[:6] + self.trim, *self.span), self.goal[6]])
+            self.put = np.clip(self.goal[:6] + self.trim + self.shook, *self.span)
+            self._write(np.r_[self.put, self.goal[6]])
             self.at = now
-            went, far = np.abs(self.goal - was) > 1e-4, np.abs(self.goal - self.anchor) > .02
-            self.moved[far], self.anchor[far] = now, self.goal[far]     # a goal that only trembles rests
-            if went[:6].any() or grip.force_N is None and went[6]:
-                self.rests = now
+            self.moved[np.abs(self.goal - was) > 1e-4] = now
             self.sleep(max(0., self.spec.period_s - (self.clock() - now)))
             self.reading = self._read()
         except LinkError as e:
@@ -268,8 +273,48 @@ class ArmRobot(api.Robot):
             self.fail("owner_key", "stop key")
         self._awake()
         self._follow(grip.force_N is None)
-        self._weigh(command.phase)
+        self._weigh()
         return self.reading
+
+    def _shake(self, now, dt, phase):
+        """A joint whose goal rests shows nothing of an encoder that froze, and then its servo runs away with it. So every goal that has rested for 0.4 s goes to and
+        fro a little, and the reading has to follow (_moves). Not in a phase that begins with "+", which listens to the loads. The joints swing together,
+        each beginning in the direction that leaves the fingertips where they are, best in height. That is chosen when the first of them begins, and again when others
+        have joined or left and it is no longer good."""
+        most, rate = self.limits.shake
+        if not most:
+            return
+        self.rests = [x for x in self.rests if now - x[0] < .4] + [(now, self.goal[:6].copy())]
+        still = np.ptp([g for _, g in self.rests], axis=0) < .015 if now - self.rests[0][0] > .3 and phase[:1] != "+" else np.zeros(6, bool)
+        after = self.wave + .5 * rate * dt / most
+        if not self.gate.any() or int(after) > int(self.wave):          # the swing passes its middle
+            q, dx = self.reading.q[TAG], self.spec.notes["finger"][1]
+
+            def tip(x):
+                p, R = self.kin[TAG].fk(x)
+                return p + dx * R[:, 0]
+            J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]).T / 1e-4 * [[1.], [1.], [2.]] * still
+            far = np.linalg.norm(J @ WAYS.T, axis=0)
+            if not self.gate.any() or np.linalg.norm(J @ self.way) > 1.5 * far.min():
+                new = WAYS[int(np.argmin(far))]
+                self.stood[new != self.way] = 0.                        # half a swing twice: that joint stands still for longer
+                self.way = new
+        self.wave = after if self.gate.any() else 0.
+        self.gate = np.clip(self.gate + np.where(still, 1., -1.) * dt / .1, 0., 1.)
+        self.shook = most * 2. / np.pi * np.arcsin(np.sin(np.pi * self.wave)) * self.gate * self.way
+
+    def _moves(self, dt):
+        """Does every joint that is shaken follow? It is watched from the moment it has followed three times in this rest: whether a real servo follows so small a goal
+        in every pose is not known, and one that does not must not make the arm fall. What freezes before that shows when the arm next moves."""
+        q, on = self.reading.q[TAG], self.gate >= 1.
+        self.felt = q.copy() if self.felt is None else self.felt
+        went = np.abs(q - self.felt) > 2.5 / 651.9
+        self.felt[went] = q[went]
+        self.follows = np.where(on, self.follows + went, 0)
+        self.stood = np.where(went | ~on, 0., self.stood + dt)
+        late = (self.stood > max(self.limits.frozen_s, 4. * dt)) & (self.follows >= 3)
+        if late.any():
+            self.fail("overload", f"servo {self.ids[int(np.argmax(late))]} reads the same place while its goal goes to and fro: held fast, or its encoder is stuck")
 
     def _awake(self):
         gap = self.asleep() - self.slept
@@ -295,25 +340,25 @@ class ArmRobot(api.Robot):
         k = int(np.argmax(still))
         self._strike("stuck", bool(still[k]), "overload", f"servo {self.ids[k]} reads the same place while its goal moved {away[k]:.2f} rad: blocked, or its encoder is stuck")
 
-    def _weigh(self, phase):
-        """Are the load readings true, and does the arm really stand still? Three signs, none of which needs a reading of force:
+    def _weigh(self):
+        """Are the load readings true? A position servo pushes in proportion to how far it is behind its goal, so the lag says what the load must be. If it says much
+        more than the load reading, that is dead, too small or stuck, and no load stop would work. Three signs:
 
-        lag     a position servo pushes in proportion to how far it is behind its goal. If the lag says much more than the load reading, the
-                reading is dead, too small or stuck, and no load stop would work. The lag counts only as far as no goal of the last 0.4 s explains it
-        same    no load changes in its last digit while the arm moves
-        jump    while every goal rests, a load changes at once: something pushes, or an encoder froze and its joint runs away. Not in the
-                phase "hold", when people put their hands on the arm"""
+        moving  the lag counts only as far as no goal of the last 0.4 s explains it
+        resting the mean lag of the last 20 readings against the mean load, weighted so that the shaking cancels out: less is enough
+        same    no load changes in its last digit while the arm moves"""
         r = self.reading
         if not r.fresh:
             return
         t, q, load = self.clock(), r.q[TAG], r.load[TAG]
-        self.past.append((t, np.clip(self.goal[:6] + self.trim, *self.span)))
+        self._moves(t - self.past[-1][0] if self.past else 0.)
+        self.past.append((t, self.put))
         while len(self.past) > 4 and t - self.past[0][0] > .4:
             self.past.pop(0)
         goals = np.array([g for _, g in self.past])
         lo, hi = goals.min(0), goals.max(0)
         self.lags = [*self.lags[-2:], (self.stiff * (np.where(q < lo, lo - q, 0.) - np.where(q > hi, q - hi, 0.)), load)]
-        claim, says = np.mean(self.lags, axis=0)
+        claim, says = np.median(self.lags, axis=0)      # of three, so that one bad byte counts for nothing
         less = np.abs(claim) - np.sign(claim) * says
         k = int(np.argmax(less))
         self._strike("lying", len(self.lags) == 3 and less[k] > self.limits.lying, "overload",
@@ -326,17 +371,14 @@ class ArmRobot(api.Robot):
         self.was = now
         if self.still >= self.limits.same:
             self.fail("overload", f"no load reading has changed in {self.still} readings while the arm moved: they are stuck")
-        if t - self.rests < .3 or phase == "hold":
-            self.calm = []
+        self.calm = [*self.calm[-27:], (self.stiff * (self.put - q), load, self.goal[:6].copy())]
+        if len(self.calm) < 28:
             return
-        self.calm.append(load)
-        if len(self.calm) < 11:
-            return
-        base = np.array(self.calm[:-3])
-        off = np.abs(np.mean(self.calm[-3:], axis=0) - base.mean(0))
-        over = off / np.maximum(self.jump, 6. * base.std(0) * np.sqrt(1. / 3. + 1. / len(base)))
+        claim, says = np.tensordot(np.hanning(22)[1:-1] / 10.5, [c[:2] for c in self.calm[-20:]], 1)
+        less = np.abs(claim) - np.sign(claim) * says
+        over = np.where(np.ptp([c[2] for c in self.calm], axis=0) < .002, less / np.maximum(self.halved, self.limits.halved[2] * np.abs(claim)), 0.)
         k = int(np.argmax(over))
-        self._strike("jump", over[k] > 1., "overload", f"the load of servo {self.ids[k]} changed by {off[k]:.2f} while the arm stood still: something pushes, or its encoder is stuck and it runs")
+        self._strike("resting", over[k] > 1., "overload", f"servo {self.ids[k]} rests as far behind its goal as at load {claim[k]:+.2f} but reports {says[k]:+.2f}: its load reading is not to be trusted")
 
     def _jaw(self, grip, dt):
         """Next goal of servo 7. An opening is a position. A force is a position servo pushed past the contact:
