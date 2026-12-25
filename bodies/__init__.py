@@ -17,7 +17,7 @@ The cad_ hands are those of package 5 (hardware/hand), sprung puts the toe of pa
 import contextlib
 
 BODIES = {"outboard155": {}}
-HANDS = {"broad": {}, "sprung": {"variant": "sprung"}}
+HANDS = {"broad": {}, "sprung": {"variant": "sprung"}, "eyed": {"variant": "eyed"}}
 
 
 def settings(body="outboard155", hand="broad"):
@@ -26,6 +26,9 @@ def settings(body="outboard155", hand="broad"):
     if hand == "sprung":                        # its model must be there before the planner asks for it
         from control import sprung
         sprung.install()
+    if hand == "eyed":                          # the broad hand with a depth camera on it
+        from control import eye
+        eye.install()
     return {**BODIES[body], **HANDS[hand]}
 
 

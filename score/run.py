@@ -11,6 +11,9 @@ What the leak checks cover
     What is handed over is searched before every run (score/leaks.py): for values that are hidden, for facts that are the same in
     all conditions (unscaled zeros, direction of the offset, numbers near a seed, the salt turned or shifted), and by comparing it
     bit for bit with what is handed over in a world with other errors.
+    What cameras hand over is searched too. For the planner (leaks.camera, leaks.borrowed): the calibration must be the nominal one with nothing
+    tied to it, and no exact number of the true room may stand in the room that the planner worked out. For the controller, every frame of a camera on
+    the hand before it is delivered (score/looks.py): fields, time, uncertainty, hidden numbers, places or pixels too good to be true.
     After the last run a second controller gets the recorded readings and must send the same bits, or something else than the
     readings decided: the clock, a random draw, an address in memory.
 What they cannot cover
@@ -34,6 +37,8 @@ What they cannot cover
 Parameters: set, index, controller (known, camera), conditions (names of score.conditions), and if wanted options
 (switches of control.make), planner (switches of the planning step), body, hand, claim (final set only), stepper (c, or
 python for the reference; the record says which one ran).
+``study`` true: this run is a study and no score. Its record says so and score.table never counts it in a headline. The options retry, look and eye
+are refused without it, and score/verdict.py says why.
 ``legacy`` reproduces rows of error_test_runs.csv: hidden seeds equal to the request seed, only the article offset
 sideways (``offset`` "scene" shifts everything), and the old feedback player with raw forces. Never use it for a score.
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes, and the article's way at every tick in metrics.track (score/way.py);
@@ -66,7 +71,7 @@ from rig import g7 as sim, legacy as old, planner, play, record    # planner: be
 
 from simq import parts
 
-from . import closed, conditions, controllers, inside, leaks, sets, verdict
+from . import closed, conditions, controllers, inside, leaks, looks, sets, verdict
 from .grazes import Grazes
 from .observe import Observer
 from .press import NOTHING
@@ -75,7 +80,7 @@ from .way import NOTHING as UNMOVED, Way
 KEEP = ("dock_mm dock_deg prior_mm acquired_ms carry_fraction first_loss drift_mm overlap_ms clear_s rise_mm open_result "
         "stroke_mm peak_scrub_N end_mm heading_deg tilt_deg peak_tilt_deg free retreat_mm speed_m_s supported_s reach_min_mm "
         "duty_ratio wrist_Nm wrist_N tip_mm wheel_slip_mm interference saturated_fraction delay_ms frames_lost deepest attempts "
-        "extra_s extra allowed").split()       # the last two: seconds beyond the program by option, and the most each option may use
+        "extra_s extra allowed tool_N").split()       # extra and allowed: seconds beyond the program by option, and the most each option may use
 
 
 def sha(x):
@@ -94,8 +99,18 @@ def build(prog, c, options, **kw):
     return maker(scored, options, **kw)
 
 
+def scored(p):
+    """Raises unless the job is a run that may be scored, or says that it is a study."""
+    if p.get("study", False) not in (True, False):
+        raise ValueError("study is true or false")
+    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)]
+    if mine and not p.get("study"):
+        raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
+
+
 def one(p):
     """Returns {"runs": [...]}, one checked run/1 record per condition."""
+    scored(p)
     using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
     body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
     camera = ("scipy.ndimage", "scipy.optimize", "scipy.spatial.transform") * (p["controller"] == "camera")
@@ -136,6 +151,11 @@ def _one(p, box):
         case["camera_mount"] = controllers.MOUNT
         frames = controllers.picture(case, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
         image = frames[1]
+        from robot import home_view
+        leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)
+        if len(frames) > 2:
+            from control import see
+            leaks.camera(frames[2], see.second(), frames[3])
     broken, plan_s = {}, 0.
     planner_, how = _planner(name, box, back)
     try:
@@ -152,7 +172,7 @@ def _one(p, box):
                 plan_s=round(plan_s, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
     base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"),
-                           offset=p.get("offset", "article" if back else "scene"))
+                           offset=p.get("offset", "article" if back else "scene"), **({"study": True} if p.get("study") else {}))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
     metrics = dict(plan.info, closed=how, **broken)
     if image is not None:
@@ -161,6 +181,8 @@ def _one(p, box):
         hashes["image"] = digest(image.astype("<u2").tobytes())
         if len(frames) > 2:
             hashes["image2"] = digest(frames[3].astype("<u2").tobytes())
+        if plan.believed and not back:
+            leaks.borrowed([plan.believed, plan.prog.notes if plan.prog is not None else None], room)
         if plan.believed:                       # scoring only, after the program is fixed
             metrics["pose"] = pose_score(room, plan.believed)
             metrics["unseen"] = [n for n in ("upper_unit",) if n in conditions.fixtures(room) and n not in conditions.fixtures(plan.believed)]
@@ -226,8 +248,9 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
     if z.back:
         player = z.player
     else:
-        leaks.check(z.trace, leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
-                                           plan.believed if r["controller"] == "camera" else None, r["request"]))
+        secret = leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
+                               plan.believed if r["controller"] == "camera" else None, r["request"])
+        leaks.check(z.trace, secret)
         leaks.same(z.trace, decoy)
         try:
             player = box.controller(errors.condition.name, z.sealed(), z.options)
@@ -236,9 +259,13 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
             r["metrics"].update(broke="controller", error=str(error), end_s=0., hits=[], hit_count=0, press=NOTHING, way=UNMOVED)
             return
         played.append(player)
+        if getattr(robot, "camera", None):          # every frame of the camera on the hand is searched before the controller gets it
+            player = looks.Watch(player, robot, secret)
     try:
         r["metrics"]["ended"] = play.run(robot, player)
         row = robot.score() if robot.i else dict(events=[], event_s={}, metrics={}, end_s=0.)
+    except leaks.Leak:
+        raise
     except Exception:                           # the harness broke: counted, never hidden
         row = dict(events=["error"], event_s={"error": robot.i * robot.dt}, metrics={}, end_s=robot.i * robot.dt)
         r["metrics"].update(broke="run", error=traceback.format_exc()[-1500:])
