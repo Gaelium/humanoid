@@ -4,7 +4,7 @@ one      entry for simq: a job of score.run:one that keeps, per run, every comma
          controller got it. ``steps``: [[side, first x, last x, top], ...], boxes that stand on a side return of the true room, 42 mm thick like it. The planner knows of
          them what its picture shows, and nothing says that they are there
 most     python -m plant.guard most BATCH [--tasks 15]: the most that the delivered runs of the first so many jobs show, by phase and by kind of phase. The table MOST of the guard
-play     python -m plant.guard play BATCH [...] [--guard '{...}'] [--every N]: gives the guard the kept readings and commands of every run of those batches and says when it stops.
+play     python -m plant.guard play BATCH [...] [--guard '{...}'] [--every N] [--only KIND] [--noise '{...}']: gives the guard the kept readings and commands of every run of those batches and says when it stops.
          Until a stop they are those of a run with the guard, so this says exactly whether and when it stops, without physics. What happens after a stop only a run with the guard
          can show. --every N: only each N-th reading, as a slower robot would have them
 hits     python -m plant.guard hits BEFORE AFTER: force and time of every forbidden contact, without and with it
@@ -117,11 +117,20 @@ def loaded(file):
     return z["read"], z["sent"], z["names"][z["phase"]], inside.unpack(more["given"]), more["options"]
 
 
-def lived(file, settings=None, every=1):
-    """Generator over a kept run: (guard, reading, phase of the command that was in force). The guard has been told every command before."""
+def lived(file, settings=None, every=1, only=None, noise=None):
+    """Generator over a kept run: (guard, reading, phase of the command that was in force). The guard has been told every command before. ``only``: the one kind of reading that it
+    looks at. ``noise``: more noise on the readings, {"load": share of full scale, "cell": N, "joint": rad, a tenth of it as m on the lift}, drawn anew for every reading."""
     from control import guard
+    rng = np.random.default_rng(zlib.crc32(str(file).encode()))
     read, commands, phase, (_, spec, kin), _ = loaded(file)
     g = guard.Guard(spec, kin, settings or guard.Settings())
+    for name in {"lag", "load", "cell", "turn"} - {only} if only else ():
+        setattr(g, name, {k: v * np.inf for k, v in getattr(g, name).items()})
+    if noise:
+        read = read.copy()
+        read[:, 3:15] += rng.normal(size=(len(read), 12)) * noise.get("joint", 0.) * np.tile([.1, 1., 1., 1., 1., 1.], 2)
+        read[:, 15:27] += rng.normal(size=(len(read), 12)) * noise.get("load", 0.)
+        read[:, 31:33] += rng.normal(size=(len(read), 2)) * noise.get("cell", 0.)
     for n in range(min(len(read), len(commands) + 1)):
         if n % every == 0:
             yield g, reading(read[n]), str(phase[n - 1]) if n else ""
@@ -142,7 +151,7 @@ def most(batches, first):
                 lag, load, cell, turn = g.measure(x)
                 spec = g.spec
                 a = out.setdefault(phase, [np.zeros(len(lag)), np.zeros(len(lag)), 0., 0.])
-                a[:] = np.maximum(a[0], lag), np.maximum(a[1], load), max([a[2], *map(abs, cell.values())]), max(a[3], turn)
+                a[:] = np.maximum(a[0], np.abs(lag)), np.maximum(a[1], load), max([a[2], *map(abs, cell.values())]), max(a[3], turn)
     return out, spec
 
 
@@ -161,19 +170,21 @@ def words(row):
     return "lag " + " ".join(f"{1e3 * x:5.1f}" for x in lag) + "  load " + " ".join(f"{x:.2f}" for x in load[3:]) + f"  cell {cell:4.1f}  turn {1e3 * turn:4.1f}"
 
 
-def play(batches, settings, every=1):
-    """Prints a line for each run that the guard stops or that was not delivered, and the count of delivered runs that it stops."""
+def play(batches, settings, every=1, only=None, noise=None):
+    """Prints a line for each run that the guard stops or that was not delivered, how soon after the first hit it stops, and how many delivered runs it stops."""
     from control import guard
-    good, stopped, near = 0, 0, []
+    good, stopped, near, late = 0, 0, [], []
     for p, r, file in kept(batches):
         met = [h for h in r["metrics"].get("hits") or [] if h["peak_N"] > 10. and {h["part"][1:], h["thing"][1:]} != {"lpad", "rpad"}]
         why = at = None
-        for g, x, _ in lived(file, settings, every):
+        for g, x, _ in lived(file, settings, every, only, noise):
             if why := g.check(x):
                 at = x.t
                 break
         if r["delivered_with_touch"]:
             near.append((round(g.near, 2), r["request"]["task"], r["request"]["index"], r["condition"]["name"]))
+        elif met:
+            late.append(at - met[0]["start"] if why else np.inf)
         good += r["delivered_with_touch"]
         stopped += bool(r["delivered_with_touch"] and why)
         if why or not r["delivered_with_touch"]:
@@ -181,6 +192,9 @@ def play(batches, settings, every=1):
             print(f"  {p['controller']} {r['request']['task']} {r['request']['index']} of {p['set']}{' with a step' if p.get('steps') else ''}, {r['condition']['name']}: "
                   + ("delivered" if r["delivered_with_touch"] else f"not delivered, {first}") + (f"; stops at {at:.2f} s: {why}" if why else "; does not stop"))
     print(f"{good} delivered runs, {stopped} of them stopped for nothing. {settings}" + f", every {every}th reading ({5 * every} ms)" * (every > 1))
+    if late:
+        print(f"{len(late)} runs with a hit: stopped within 0.35 s of its beginning in {sum(0. <= x < .35 for x in late)}, before it in {sum(x < 0. for x in late)}, later in {sum(.35 <= x < np.inf for x in late)}, never in {sum(x == np.inf for x in late)}; "
+              f"s after it: {' '.join(f'{x:.2f}' for x in sorted(late))}")
     print("the nearest that delivered runs came to a limit (1 is at it, for a single reading):", sorted(near, reverse=True)[:5])
     return good, stopped
 
@@ -207,12 +221,14 @@ def main():
     ap.add_argument("--tasks", type=int, default=15)
     ap.add_argument("--guard", type=json.loads, default={})
     ap.add_argument("--every", type=int, default=1)
+    ap.add_argument("--only", choices=("lag", "load", "cell", "turn"), help="play: the guard looks at this kind of reading alone")
+    ap.add_argument("--noise", type=json.loads, help='play: more noise on the readings, e.g. {"load": .1}')
     a = ap.parse_args()
     if a.do == "hits":
         return hits(*a.batches)
     from control import guard
     if a.do == "play":
-        return play(a.batches, guard.Settings(**a.guard), a.every)
+        return play(a.batches, guard.Settings(**a.guard), a.every, a.only, a.noise)
     found, spec = most(a.batches, a.tasks)
     print("lift in mm, shoulder, elbow, yaw, pitch and roll in mrad, the larger of the two arms; load of yaw, pitch and roll; load cell in N; turn of the robot in mrad")
     for name in sorted(found, key=guard.kind):

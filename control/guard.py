@@ -1,8 +1,8 @@
 """Stop when the readings show a load that the program does not expect in this phase. An option of control.make, off by default.
 
 It stands around the finished controller and changes no command until it stops. Then the joints stay where they were measured, the wheels stand, and the jaws keep their last command
-and so what they hold. After ``rest`` seconds it ends the run with rig.api.Stopped("overload", which joint, how far, in which phase). Such a run is a failure and stays one: nothing
-here tries again.
+and so what they hold. Joints that the push holds back go back by as much, a few millimetres, and give way if something still presses once the arm is calm. After ``rest`` seconds it
+ends the run with rig.api.Stopped("overload", which joint, how far, in which phase). Such a run is a failure and stays one: nothing here tries again.
 
 Four readings, each against the most that good runs show in phases of the same kind (MOST), times ``spare``:
 
@@ -29,11 +29,12 @@ from rig import api
 KIND = {**dict.fromkeys(("+Think", "+Probe", "+Look", "Stand by", "Approach", "Advance", "Park", "Tuck", "Reach", "Enter", "Descend", "Clear", "Withdraw", "Settle"), "air"),
         **dict.fromkeys(("+feel", "+Back", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold")}
 # m or rad, shares of full scale, N, rad. The most in the delivered runs of 15 requests of dev150, one of each task, simulated, each without errors, as firstbuild, firstbuild-high and
-# rough: python -m plant.guard most p3g-honest01. 0.0004 m in the lift is what the encoder and the play leave; the joints of the wrist turn by 0.045 when a door is pulled.
+# rough: python -m plant.guard most p3g-honest01. 0.0004 m in the lift is what the encoder and the play leave; the wrist yields by 0.045 when a door is pulled. No kind is stricter than
+# the one before it. Another robot needs a table of its own, from its own good runs.
 MOST = dict(
     air=dict(lag=dict(lift=.0004, shoulder=.0090, elbow=.0089, wrist_yaw=.0106, wrist_pitch=.0123, wrist_roll=.0111), load=dict(wrist_yaw=.27, wrist_pitch=.32, wrist_roll=.23), cell=2.9, turn=.0016),
-    hold=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0085), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.21), cell=5.7, turn=.0016),
-    touch=dict(lag=dict(lift=.0022, shoulder=.0151, elbow=.0131, wrist_yaw=.0455, wrist_pitch=.0321, wrist_roll=.0097), load=dict(wrist_yaw=1.02, wrist_pitch=.84, wrist_roll=.22), cell=23.3, turn=.0153))
+    hold=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0016),
+    touch=dict(lag=dict(lift=.0022, shoulder=.0155, elbow=.0131, wrist_yaw=.0455, wrist_pitch=.0321, wrist_roll=.0111), load=dict(wrist_yaw=1.02, wrist_pitch=.84, wrist_roll=.23), cell=23.3, turn=.0153))
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,8 @@ class Settings:
     follow: float = .10     # s that a joint may be late, beside the age of the reading
     hold: float = .04       # s that a limit must be passed
     rest: float = 1.        # s that the robot stands still before the run ends
+    calm: float = .25       # s after the stop until the arm has stopped swinging. From then on a joint that is still pushed gives way
+    back: float = 1.        # a joint that was held back goes so many times as far back as it stops: robot and arm are bent by the push as the drive is
 
 
 def kind(phase):
@@ -86,18 +89,19 @@ class Guard:
         return out
 
     def measure(self, r):
-        """-> (how far each joint is behind its goals, size of each load, {tag: N on the cell}, rad that the robot has turned), signs left out except for the cell"""
+        """-> (how far each joint is past the highest of its goals, below zero under the lowest; size of each load; {tag: N on the cell}; rad that the robot has turned)"""
         while len(self.goals) > 1 and self.goals[1][0] <= r.t - r.age - self.s.follow:
             self.goals.pop(0)
         goals = np.array([g for _, g in self.goals])
         q, load = (np.concatenate([x[tag] for tag in self.spec.arms]) for x in (r.q, r.load))
-        return np.maximum(np.maximum(goals.min(0) - q, q - goals.max(0)), 0.), np.nan_to_num(np.abs(load)), self.heavy(r), abs(r.base[1]) if r.base else 0.
+        return np.maximum(q - goals.max(0), 0.) - np.maximum(goals.min(0) - q, 0.), np.nan_to_num(np.abs(load)), self.heavy(r), abs(r.base[1]) if r.base else 0.
 
     def check(self, r):
         """-> None, or what is wrong in plain words"""
         if self.why or not r.fresh or not self.goals:
             return None
-        (behind, load, cells, turn), name, found = self.measure(r), kind(self.phase), {}
+        (lag, load, cells, turn), name, found = self.measure(r), kind(self.phase), {}
+        behind = np.abs(lag)
         self.near = max(self.near, float((behind / self.lag[name]).max()), float((load / self.load[name]).max()), turn / self.turn[name], *(abs(n) / self.cell[name] for n in cells.values()))
         for k in np.flatnonzero(behind > self.lag[name]):
             tag, _, j = self.roles[k]
@@ -120,7 +124,7 @@ class Guarded:
     def __init__(self, ctl, spec, kin, settings=Settings()):
         self.ctl, self.spec, self.guard = ctl, spec, Guard(spec, kin, settings)
         self.note = dict(on=self.guard.why is None, **({"why": self.guard.why} if self.guard.why else {}))
-        self.last = self.held = None
+        self.last = self.held = self.most = None    # the last command; (since when, why, the command that holds the robot); the lag that good runs show in the phase of the stop
 
     @property
     def log(self):
@@ -130,8 +134,12 @@ class Guarded:
         why = None if self.held else self.guard.check(reading)
         if why:
             t, base = reading.t, self.last.base
-            self.held = t, why, replace(self.last, q={tag: np.array(reading.q[tag], float) for tag in self.spec.arms},
-                                        base=base and (reading.base[0] if reading.base else base[0], 0.))
+            self.most = self.guard.lag[kind(self.guard.phase)] / self.guard.s.spare
+            goal = {tag: np.array(reading.q[tag], float) for tag in self.spec.arms}
+            for tag, k, lag in self.pushed(reading):
+                j = self.spec.arms[tag][k]
+                goal[tag][k] = np.clip(goal[tag][k] + self.guard.s.back * lag, j.lower, j.upper)
+            self.held = t, why, replace(self.last, q=goal, base=base and (reading.base[0] if reading.base else base[0], 0.))
             self.note.update(stopped=why, t=round(t, 4))
         if self.held and reading.t - self.held[0] >= self.guard.s.rest:
             raise api.Stopped("overload", self.held[1])
@@ -144,8 +152,16 @@ class Guarded:
         if self.held:                               # the program goes on for its clock and the names of its phases alone, so that the record stays in step
             if c is None:
                 raise api.Stopped("overload", self.held[1])
-            return replace(self.held[2], t=c.t, phase=c.phase)
+            if reading.fresh and reading.t - self.held[0] > self.guard.s.calm:      # what the push had bent springs back and may press once more: 82 N for 0.9 s on a counter
+                for tag, k, _ in self.pushed(reading):
+                    self.held[2].q[tag][k] = reading.q[tag][k]
+            c = replace(self.held[2], t=c.t, phase=c.phase, q={tag: q.copy() for tag, q in self.held[2].q.items()})
         if c is not None:
             self.guard.sent(reading.t, c)
             self.last = c
         return c
+
+    def pushed(self, reading):
+        """[(tag, joint, m or rad)] of the joints that are further from their goals than good runs ever show"""
+        lag, *_ = self.guard.measure(reading)
+        return [(tag, k, lag[n]) for n, (tag, k, _) in enumerate(self.guard.roles) if abs(lag[n]) > self.most[n]]
