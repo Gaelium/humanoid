@@ -709,7 +709,7 @@ def foretold(z, x, k, n, arms):
     return predicted(z, x) and same(int(k), sum(per), int(n), z["of"]["tries"] * len(per), int(arms), len(per))
 
 
-@arm_rule(r"The (\w+) was lifted (\d+) mm and ended ([\d.]+) mm from the middle of its goal, (\d+) mm is allowed")
+@arm_rule(r"The (\w+) was lifted ([\d.]+) mm and ended ([\d.]+) mm from the middle of its goal, (\d+) mm is allowed")
 def went(z, thing, up, off, most):
     m, n = z["record"]["metrics"], z["replay"]["numbers"]
     return thing == z["test"]["object"] and number(up, m["lift_mm"]) and number(off, m["off_mm"]) and same(m["lift_mm"], n["lift_mm"], m["off_mm"], n["off_mm"], float(most), ARM_NEAR) and (float(off) <= float(most) or not z["record"]["delivered"])

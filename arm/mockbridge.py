@@ -129,11 +129,38 @@ def bus(spec, **files):
     return b
 
 
+LIES = (-.9, -.7, .2, -.3, .4, .5)          # rad from the start pose: where the arm is before the made-up owner takes it, its hand well above the table
+
+
+def carried(b, after=1., seconds=4.):
+    """Before the torque comes on for the first time, somebody brings the limp arm from LIES to where it stands now: every joint at the same pace, after a moment. (arm/run.py gives no torque to an arm that nobody has moved.)"""
+    import mujoco
+    import numpy as np
+    there, advance, began = b.d.qpos[b.qa].copy(), b.advance, b.clock()
+    low, high = b.m.jnt_range[b.m.dof_jntid[b.dof]].T
+    b.d.qpos[b.qa] = np.clip(there + [*LIES, 0.], np.minimum(low, there), np.maximum(high, there))
+    off = b.d.qpos[b.qa] - there
+    b.d.qvel[:] = 0.
+    mujoco.mj_forward(b.m, b.d)
+
+    def on():
+        nonlocal off
+        if b.on:
+            off = None
+        if off is not None:
+            b.held_at = there + off * (1. - np.clip((b.clock() - began - after) / seconds, 0., 1.))
+        advance()
+    b.advance = on
+    b.power(b.on)
+    return b
+
+
 async def serve(folder):
     from .bridge import drivers
     from .bridge.server import BridgeServer
     spec = json.loads((folder / "spec.json").read_text())
-    drivers.register("mock", lambda: bus(spec, fault_file=str(folder / "faults.json"), event_log=str(folder / "events.jsonl"), truth=str(folder / "truth.jsonl")))
+    moved = carried if spec.pop("lies", False) else lambda b: b
+    drivers.register("mock", lambda: moved(bus(spec, fault_file=str(folder / "faults.json"), event_log=str(folder / "events.jsonl"), truth=str(folder / "truth.jsonl"))))
     server = BridgeServer(mock=True, pairing_token=os.environ.pop("ARM_MOCK_TOKEN"), **limits())
     parent = os.getppid()
     async with server.listen("127.0.0.1", 0) as ws:

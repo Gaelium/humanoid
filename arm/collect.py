@@ -13,7 +13,7 @@ from simq import store
 from . import faults, predict, sweep, trial, watch
 from .kin import HERE
 
-JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, dayfirst=5, calnoise=1, watch=10, horns=3, feel=12, reg=30)       # how many each batch of the last order has
+JOBS = dict(fault=3, replay=1, named=1, cast=3, sweep=9, sweepplain=1, cal=6, day=10, dayfirst=5, calnoise=1, watch=12, pace=18, horns=3, feel=12, reg=30)       # how many each batch of the last order has
 BEFORE = "int-h5reg2"           # the lead's 30 requests, two conditions each, before this track changed rig/play.py and rig/api.py
 CLIPS = "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\"."
 # Fixed on 23 December 2026, before any run of these batches had begun, for clip 6 of the film plan. Whether the try worked plays no part in it. The batches were
@@ -35,7 +35,7 @@ def days(batch):
     """The owner's first day on hidden arms (arm.run:day). A miss: fewer than 16 of 20 tries worked. Was the owner told before the first try that few would?"""
     rows, tally = [], dict(objects=0, misses=0, misses_told_before=0, told_but_worked=0, within_15_points=0)
     for r in (g["record"] for g in store.results(batch) if g["status"] == "done"):
-        row = {k: r.get(k) for k in ("seed", "how", "condition", "joint_check", "said", "zero_left_mrad", "slow_motion", "slow_motion_said")}
+        row = {k: r.get(k) for k in ("seed", "how", "condition", "joint_check", "said", "zero_left_mrad", "slow_motion", "slow_motion_said", "weighed")}
         row["objects"] = {}
         for o, x in r["objects"].items():
             row["objects"][o] = z = {k: x[k] for k in ("worked", "of", "expected_rate", "per_arm", "warned", "said", "why", "details", "ranges", "assumed", "places_refused")}
@@ -139,8 +139,10 @@ def tell(kind, z):
         for d, x in z["degrees"].items():
             yield f"horns {d} degrees off: {x['passed']} of {x['arms']} arms pass the joint check, {x['narrower']} with a narrower range; tries {x['tries']}, stops {x['stops']}"
     elif kind == "watch":
-        for k, o in z["good"].items():
-            yield f"good tries, {k}: " + ", ".join(f"{n} worked {x['worked']} of {x['tries']}, stopped {x['needless']} {x['why'] or ''}" for n, x in o.items())
+        for k, o in [*((f"good tries, {k}", o) for k, o in z["good"].items()), *((f"good tries at {k} ms per cycle", o) for k, o in z["pace"].items()), (f"good tries on the wall clock, {z.get('clock_cycle_ms')}", z["clock"])]:
+            yield f"{k}: " + ", ".join(f"{n} worked {x['worked']} of {x['tries']}, stopped for nothing {x['needless']}, against something {x['hit']} {x['why'] or ''}" for n, x in o.items())
+        for k, o in z["rules"].items():
+            yield f"rule {k}, {o['does']}: " + ", ".join(f"{m} {x['came']} times, by {x['stopped_by']}, held {x['held']}, sinks {x['holds_mm']} mm, falls {x['falls_mm']} mm" for m, x in o.items() if m != "does")
         for k, o in z["quiet"].items():
             yield f"{k}: " + ", ".join(f"{m} {x['noticed']} of {x['came']} in {x['to_stop_ms']} ms, tip {x['tip_mm']} mm, {x['table_N']} N" for m, x in o.items())
     elif kind == "feel":
@@ -157,12 +159,12 @@ def main(suffix, save=True, others={}):
     make = dict(fault=("faults", faults.table), replay=("replay", replays), named=("stock_fit", sweep.fits), cast=("forecast", lambda b: predict.gather([b])),
                 sweep=("sweep", sweep.table), sweepplain=("sweep_spoon_without_feeling", sweep.table), cal=("calibration", calibration), day=("rehearsal", days),
                 dayfirst=("rehearsal_slow_motion_first", days), calnoise=("calibration_load_noise", calibration),
-                watch=("watch", lambda b: watch.summary([b], store.results(b))), horns=("horns", horns), feel=("feeling", feeling), reg=("regression", regression))
+                watch=("watch", lambda b: watch.summary([b, b.replace("watch", "pace")], [*store.results(b), *store.results(b.replace("watch", "pace"))])), horns=("horns", horns), feel=("feeling", feeling), reg=("regression", regression))
     for kind, (name, table) in make.items():
         batch = f"pkg4-{kind}{others.get(kind, suffix)}"
         got = [r["status"] for r in store.results(batch)]
         print(f"{batch}: {got.count('done')} of {JOBS[kind]} jobs done")
-        if got.count("done") < JOBS[kind]:
+        if got.count("done") < JOBS[kind] or kind == "watch" and sum(r["status"] == "done" for r in store.results(batch.replace("watch", "pace"))) < JOBS["pace"]:
             continue
         z = table(batch)
         if save:

@@ -14,8 +14,8 @@ and is the same code for all three robots. Rules:
 * SI units. Joint order is the order of ``spec.arms[tag]``. Jaw opening is the TOTAL gap between
   the finger faces in metres; jaw force is newtons per jaw. Ticks exist only inside a driver.
 * Noise, coarseness, delay and lost readings are applied by the robot, never by the controller.
-* Use ``reading.t``, not a tick count: the simulated robot runs at 5 ms, the arm nominally at 25 ms
-  with recorded gaps of 68-74 ms.
+* Use ``reading.t``, not a tick count: the simulated robot runs at 5 ms, the arm at 40 ms or as fast as its servos
+  answer.
 * ``stop`` is latched. Only an explicit ``clear`` leaves the stopped state and nothing reconnects by
   itself. ``Stopped.torque_cut`` is True, False or None (unknown): on a hung or dead bridge the arm
   stays powered and only the owner's power switch removes torque.
@@ -27,7 +27,7 @@ from typing import Mapping, Optional
 import numpy as np
 
 STOPS = ("done", "lost_messages", "deadman", "disconnect", "overload", "overtemp", "joint_limit",
-         "owner_key", "bus_error", "bus_hang", "solver", "internal", "low_voltage", "servo_restart")
+         "owner_key", "bus_error", "bus_hang", "solver", "internal", "low_voltage", "servo_restart", "bad_reading")
 
 
 class Stopped(Exception):

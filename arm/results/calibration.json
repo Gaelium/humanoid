@@ -1,5 +1,5 @@
 {
- "batch": "pkg4-cal40",
+ "batch": "pkg4-cal50",
  "source": "mock",
  "simulated": true,
  "held_the_truth": {
@@ -20,7 +20,7 @@
    92
   ],
   "zero.wrist_roll": [
-   87,
+   89,
    92
   ],
   "play": [
@@ -40,7 +40,7 @@
    12
   ],
   "load_scale.elbow_flex": [
-   12,
+   11,
    12
   ],
   "friction.wrist_flex": [
@@ -64,6 +64,14 @@
    12
   ],
   "range.friction_scale": [
+   12,
+   12
+  ],
+  "range.load_noise": [
+   12,
+   12
+  ],
+  "range.read_ms": [
    12,
    12
   ]

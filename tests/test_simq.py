@@ -14,6 +14,7 @@ import threading
 import time
 import unittest
 from unittest import mock
+from unittest.mock import patch
 
 from simq import memory, store, worker
 
@@ -153,6 +154,40 @@ class Queue(Home):
             self.assertRegex(text, "^NOT BUILT: kernel, .*kernel.c.*error.*missing")
         self.assertEqual((self.rows("bad")[0]["status"], self.rows("good")[0]["native"]), ("done", "ok"))
         self.assertNotIn("native", json.loads(self.call("status", "good")))
+
+    def test_pause_and_resume(self):
+        """Also with a queue that knows nothing of a pause: it only looks at batches.held, as every queue since the first one does."""
+        from simq import store
+        self.submit("first", "nap", [dict(s=1.5, i=i) for i in range(4)])
+        self.submit("broken", "echo", [dict(i=1)])
+        with patch.object(store, "HOME", self.home):
+            db = store.connect()
+            db.execute("update batches set held=1 where name='broken'")
+            self.assertEqual(store.at_work(), [])
+            p = subprocess.Popen([sys.executable, "-m", "simq", "run"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
+            try:
+                while json.loads(self.call("status", "first"))["running"] < 2:
+                    time.sleep(.05)
+                self.assertEqual(store.at_work(), ["2 of its jobs still run", "it is not paused"])
+                said = self.call("pause")
+                self.assertIn("2 of its jobs still run", said)
+                self.assertIn("at rest", said)
+                self.assertEqual(store.at_work(), [])
+                self.submit("later", "echo", [dict(i=2)])
+                (self.home / "paused").rename(self.home / "aside")          # as an older queue sees it
+                time.sleep(2.5)
+                (self.home / "aside").rename(self.home / "paused")
+                at = {n: json.loads(self.call("status", n)) for n in ("first", "later", "broken")}
+                self.assertEqual([(at[n]["done"], at[n]["queued"], at[n]["held"]) for n in at], [(2, 2, 2), (0, 1, 2), (0, 1, 1)])
+                r = subprocess.run([sys.executable, "-m", "simq", "smoke", "--entry", "simq.testing:echo", "--params", "{}"], cwd=ROOT, env=self.env, capture_output=True, text=True)
+                self.assertIn("paused", r.stderr)
+                self.call("resume")
+                self.call("wait", "first", "--timeout", "60")
+                self.call("wait", "later", "--timeout", "60")
+                self.assertEqual(json.loads(self.call("status", "broken"))["held"], 1)
+            finally:
+                p.terminate()
+                p.wait()
 
     def test_priority_and_fixed_commit(self):
         self.submit("late", "echo", [dict(i=0)], "pkg6")

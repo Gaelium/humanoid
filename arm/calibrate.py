@@ -3,9 +3,10 @@
     python -m arm.calibrate joints FOLDER --owner-at-the-switch     each joint turned by hand, and known poses that give the first zeros
     python -m arm.calibrate touch  FOLDER --owner-at-the-switch     18 touches on the grid sheet, by hand
     python -m arm.fit FOLDER                                        error ranges and the final servo zeros
-    python -m arm.calibrate excite FOLDER --owner-at-the-switch     about 3 minutes of slow motion in free air, after the first pick
+    python -m arm.calibrate excite FOLDER --owner-at-the-switch     the weighing and about 4 minutes of slow motion in free air, before the forecast
 
-Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew.
+Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew. The slow motion only after
+a stop by the owner's own key: after any other stop its last line says to switch the arm off and to ask the agent.
 With --mock the same questions are asked about a mock arm that somebody seems to move as told. Nothing real is needed for that.
 """
 import argparse
@@ -18,7 +19,7 @@ import time
 import numpy as np
 from scipy.optimize import least_squares
 
-from rig import api, play
+from rig import api, play, record
 from . import kin as K, link, robot, setup, simbus, trial
 from .bf import frames
 from .bf.arm import ArmKinematics as TouchArm, offsets_to_zero_ticks
@@ -162,7 +163,12 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
     path, ids, client = Path(path), arm.ids, arm.link
     client.set_torque(False)
     have = {}
-    if path.exists() and path.stat().st_size:       # an empty file is no log: a program that broke off at once left it
+    if path.exists() and kind_of(path) is None:     # the program or the power went before the first line was whole, so no touch is in there either
+        if path.stat().st_size:
+            aside = path.with_name(f"touches-broken-{datetime.datetime.now():%H%M%S%f}.txt")
+            path.rename(aside)
+            tell(f"  {path.name} broke off in its first line, before any touch. It is now {aside.name}, and a new one begins.")
+    if path.exists() and path.stat().st_size:
         old = load_touches(path)
         if old["header"]["profile"]["joints"] != mapping_from_profile(arm.config.profile):
             raise setup.Refused(f"{path} was begun with another servo profile. Use a new folder.")
@@ -172,32 +178,31 @@ def touches(arm, path, labels=LABELS, ask=input, tell=print):
         with path.open("w") as fh:
             write_touch_header(fh, arm=arm.config.side, sheet="grid", profile=arm.config.profile, tool=TOOL.name, created=datetime.datetime.now().isoformat(timespec="seconds"), bridge=client.bridge)
     todo, k, t0 = [n for n in labels if n not in have], 0, time.monotonic()
-    with path.open("a") as fh:
-        while k < len(todo):
-            n = todo[k]
-            way = "from the RIGHT, moving LEFT" if n[2] == "L" else "from the LEFT, moving RIGHT"
-            said = ask(f"  {n[:2]}, {way}. Stop on the cross without backing up, hold still, press Enter (b = the one before again, s = skip, q = go on another time) ").strip().lower()
-            if said == "q":
-                break
-            if said in ("s", "b"):
-                k = k + 1 if said == "s" else max(0, k - 1)
-                continue
-            r = capture_touch(client, ids, sleep=arm.sleep)
-            fh.write(json.dumps({"kind": "touch", "label": n, "t": round(time.monotonic() - t0, 3), **r}, separators=(",", ":")) + "\n")
-            fh.flush()
-            if r["still"]:
-                have[n] = True
-                k += 1
-            else:
-                tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
+    while k < len(todo):
+        n = todo[k]
+        way = "from the RIGHT, moving LEFT" if n[2] == "L" else "from the LEFT, moving RIGHT"
+        said = ask(f"  {n[:2]}, {way}. Stop on the cross without backing up, hold still, press Enter (b = the one before again, s = skip, q = go on another time) ").strip().lower()
+        if said == "q":
+            break
+        if said in ("s", "b"):
+            k = k + 1 if said == "s" else max(0, k - 1)
+            continue
+        r = capture_touch(client, ids, sleep=arm.sleep)
+        record.append(path, {"kind": "touch", "label": n, "t": round(time.monotonic() - t0, 3), **r})
+        if r["still"]:
+            have[n] = True
+            k += 1
+        else:
+            tell(f"     it moved (up to {max(r['spread'].values())} ticks): once more")
     return len(have)
 
 
 def kind_of(path):
-    """"mock" or "real", from the first line of a log; None if the log is empty or its first line was cut off."""
+    """"mock" or "real", from the first line of a log, or what stands there instead; None if the log is empty or its first line was cut off."""
+    first = next((x for x in path.read_text(errors="replace").split("\n") if x.strip()), "")
     try:
-        return json.loads(path.read_text().split("\n", 1)[0]).get("source")
-    except json.JSONDecodeError:
+        return json.loads(first).get("source", "unknown")
+    except (json.JSONDecodeError, AttributeError):
         return None
 
 
@@ -214,9 +219,9 @@ def passed(folder):
 
 def note_connection(arm, folder, what):
     """The first connections are the first news of the real servos: which way of reading the driver chose, what the bridge holds, each servo's own offset."""
-    with open(Path(folder) / "connections.jsonl", "a") as f:
-        f.write(json.dumps(dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), what=what, torque=False, source=arm.config.source, reading=arm.link.bridge.get("reading"),
-                                bridge=arm.link.bridge, offsets=arm.offsets)) + "\n")
+    record.append(Path(folder) / "connections.jsonl", dict(at=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), what=what, torque=False, source=arm.config.source,
+                                                           reading=arm.link.bridge.get("reading"), cycle=arm.cycle, bridge=arm.link.bridge, offsets=arm.offsets))
+    print(f"One reading of all seven servos takes {arm.cycle['read_ms']:.0f} ms, so a round of the program lasts {arm.cycle['cycle_ms']:.0f} ms ({1e3 * arm.limits.cycle_s[0]:.0f} to {1e3 * arm.limits.cycle_s[1]:.0f} is what it was tried with).")
 
 
 def hidden_touches(condition, seed, sheet=None, noise=True):
@@ -236,9 +241,12 @@ def hidden_touches(condition, seed, sheet=None, noise=True):
 
 
 def excite(arm, home, path):
+    """The slow motion of a mock arm, and before it the weighing, as the owner starts them"""
+    from . import run, watch
+    arm.connect_only()                  # so that the log's head says how long a reading takes
     log = trial.ArmStream(path, trial.header(arm, "arm.calibrate.Excite"), arm)
     c = Excite(arm.spec, home)
-    why = play.run(arm, c, log)
+    why = play.run(arm, run.Held(c, arm, watch.Hands(arm), np.array(home)), log)
     log.end(arm.reading.t, outcome=c.outcome, stop=why)
     return why, c.outcome
 
@@ -286,7 +294,7 @@ def job(p):
                 write_touch_log(Path(tmp) / "touches.jsonl", q, setup.mock_profile(), arm="left", sheet="grid", tool=TOOL.name)
             f = fit(tmp)
         m = f["measured"]
-        r = dict(seed=seed, stop=why, ranges=f["ranges"], unknown=f["unknown"], misfit=m["touch"]["misfit"],
+        r = dict(seed=seed, stop=why, ranges=f["ranges"], unknown=f["unknown"], misfit=m["touch"]["misfit"], weighed=m.get("weighed"),
                  zero={n: note("zero." + n, zero[k + 1], m["touch"]["zero"][n]) for k, n in enumerate(m["touch"]["zero"])},
                  play=note("play", 1e-3 * p["condition"].get("play_mrad", 0.), m["touch"]["play"]))
         if "servo" in m:
@@ -295,7 +303,7 @@ def job(p):
                 note("friction." + n, FRICTION * p["condition"].get("friction_scale", 1.), s["friction_N_m"])
                 if "load_scale" in s:
                     note("load_scale." + n, 1., s["load_scale"])
-            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008)):      # what the forecast draws its arms from
+            for k, usual in (("delay_ms", 0.), ("friction_scale", 1.), ("load_noise", .008), ("read_ms", 18.)):      # what the forecast draws its arms from
                 if k in f["ranges"]:
                     inside.setdefault("range." + k, []).append(bool(f["ranges"][k][0] <= p["condition"].get(k, usual) <= f["ranges"][k][1]))
         rows.append(r)
@@ -463,18 +471,24 @@ def main():
             arm.link.set_torque(False)
             note_connection(arm, a.folder, a.what)
             if a.what == "joints":
-                print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
+                print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm. Later, once it has torque, nobody stands there.")
                 found = check_joints(arm, a.folder / "joints.json", ask)
-                print("All as in the model. The touches come next." if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
+                print("All as in the model. The touches come next:\n  " + after("arm.calibrate touch", a) if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
                 if found["ok"] and not a.mock:
                     setup.remember(profile=a.folder / "profile-0.json", joints=a.folder / "joints.json")
             else:
                 print("Torque stays off. The touching point is the tip edge of the FIXED finger, on the side where it meets the moving one, at mid width.\n"
                       "Come to each cross from the side that is named and stop on it. L and R are as you see the page with its lower edge towards the arm.")
                 n = touches(arm, a.folder / "touches.jsonl", ask=ask)
-                print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + ("" if n == len(LABELS) else " Run it again to go on."))
+                print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + (" Next:\n  " + after("arm.fit", a) if n == len(LABELS) else " Run it again to go on."))
     except api.Stopped as stop:
-        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+        show = "\n" + run.SHOW if a.what == "excite" or stop.reason == "bad_reading" else ""       # the two other steps never bring torque on: a loose plug may be put right there
+        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}.{run.later(str(stop)) or show}") from None
+
+
+def after(command, a):
+    """The next line to type, with the folder and the flag of this one, so that nobody has to think of either"""
+    return f"python -m {command} {a.folder}" + ("" if command == "arm.fit" else " --mock" if a.mock else " --owner-at-the-switch")
 
 
 def _home():
@@ -489,11 +503,20 @@ def _real(run, a):
 
 
 def excited(open_arm, folder, watched):
+    """The slow motion as the owner starts it. "Run it again" stands only after a stop by their own key; every other stop may mean that a reading is wrong, and then nobody goes back to the arm before an agent has seen why."""
+    from . import run
     with open_arm as arm:
         q0 = _home()
         c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
-        why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
-        print("The motion never began." if not went else f"{why}, {c.outcome}." + ("" if (why, c.outcome) == ("done", "finished") else " Run it again."))
+        with run.plain_end():
+            why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
+        ended = "The motion never began" if not went else "The motion broke off" if why != "done" else "The motion is complete"
+        if not run.again(arm, why):
+            print(f"{ended}. Stopped by {run.sentence(arm)}.\n{run.SHOW}")
+        elif why == "owner_key":
+            print(f"{ended}. Run it again.")
+        else:
+            print(f"{ended}. Next:\n  python -m arm.fit {folder}")
 
 
 if __name__ == "__main__":

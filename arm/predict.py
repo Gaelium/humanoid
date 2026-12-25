@@ -25,15 +25,16 @@ from . import robot, setup, trial
 from .kin import HERE
 
 FOLDER = HERE / "predictions"
-TRIES, SEED, ARM_SEED = 20, 20261226, 71000
-# Drawn anew on 24 December 2026, once the watches of arm/robot.py had been set. The numbers there and in the player were set by watching other tries, on the
-# arms below 70000 and on the places that SEED 20261225 and those before it chose. No forecast since then uses those arms.
+TRIES, SEED, ARM_SEED = 20, 20261227, 91000
+# Drawn anew on 24 December 2026, once the watches of arm/robot.py had been set for the fourth round. The numbers there and in the player were set by watching other
+# tries, on the arms below 91000 and on the places that SEED 20261226 and those before it chose. No forecast since then uses those arms.
 MARGIN = .15                        # the brief: within 15 points of the prediction
 OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle leaves 1 mm for errors in height
 # Not measured. Upper ends are the "mid" condition of score/error_injection.py.
 BY_EYE = 50.                        # mrad, 3 degrees: how well somebody sees that two links are in line
 ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=[0., 15.], mu_scale=[.7, 1.],
-               delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.], roll_mrad=[-30., 30.])     # guesses
+               delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.], roll_mrad=[-30., 30.],
+               read_ms=[5., 58.])       # guesses. read_ms: one reading of all seven servos, so that a cycle of the program lasts 40 to 62 ms
 
 
 def frozen(kind, jaw="stock", sheet=None, size=None, zeros=None):

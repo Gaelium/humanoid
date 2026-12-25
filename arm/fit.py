@@ -47,7 +47,9 @@ PLAY = .015                         # rad: a joint whose own weight, not the han
                                     # arm/predict.py's assumption. Play that does show still shifts the wrist by up to half of itself
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
-NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up
+NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up. At 43 ms per cycle; half of a longer one adds to it
+LOADS = (.65, 1.6)                  # what the load readings may say, times what the arm's weight asks for: a guess about how well the data sheet's torques hold. Mock arms came to 0.73 to 1.22. Servo 4 has
+#                                   no word in this: it carries as little as its own friction, and the scale of mock arms came to 0.58
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
 
 
@@ -235,24 +237,32 @@ def fit_excite(rows, jaw):
 
 
 def spoon(servo):
-    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep40) it worked in 17 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
-    than drawn, in 0 of 20 with 5 times and in 1 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    """What the slow motion says about the spoon. On the mock arm (pkg4-sweep50) it worked in 15 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
+    than drawn, in 1 of 20 with 5 times and in 9 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
     late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
     good = late <= .22 and stiff <= .30
     return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
 
 
 def steady(servo):
-    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 19, 18 and 19 of 20 tries on
-    the mock arm (pkg4-sweep40), with 0.10 in 9, 4 and 5: the watches of arm/robot.py take such readings for a fault and stop the arm."""
+    """What the slow motion says about the load readings. With noise of 0.05 of full scale the block, the spoon and the plate worked in 20, 19 and 19 of 20 tries on
+    the mock arm (pkg4-sweep50), with 0.10 in 20, 15 and 16, with 0.15 in 8, 1 and 0: the watches of arm/robot.py take such readings for a fault and stop the arm. How often they stop a good one was counted up to 0.05."""
     loud = max(s["load_noise"]["value"] for s in servo.values())
     return (f"The load readings scatter by {loud:.3f} of full scale (up to 0.05 is fine)" +
-            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and drop the arm for nothing. Tell the agent."))
+            ("." if loud <= .05 else ": NOT worth trying anything yet. The program would take them for a fault and stop the arm for nothing. Tell the agent."))
+
+
+def loads(weighed):
+    """What the weighing before the slow motion says. Later motions compare theirs with it (arm.run.Held), so one that is wrong now would go unnoticed for ever."""
+    weighed = {i: x for i, x in weighed.items() if i != "4"}
+    good = all(LOADS[0] <= x <= LOADS[1] for x in weighed.values())
+    return ("The load readings of servos " + ", ".join(weighed) + " are " + ", ".join(f"{x:.2f}" for x in weighed.values()) + f" times what the arm's weight asks for ({LOADS[0]} to {LOADS[1]} is fine)" +
+            ("." if good else ": NOT worth trying anything yet, because the load stops would come too early or too late. Tell the agent."))
 
 
 def grip(mu):
-    """What sheet K5 says about the block. On the mock arm (pkg4-sweep40) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
-    in 17 with 0.55 and in 10 with 0.4. The spoon and the plate worked in all of them."""
+    """What sheet K5 says about the block. On the mock arm (pkg4-sweep50) it worked in 20 of 20 tries with 0.7 of the friction that the simulator believes,
+    in 14 with 0.55 and in 12 with 0.4. The spoon worked in all of them, the plate in 20, 20 and 18."""
     good = mu["value"] >= .6
     return (f"The block {'is' if good else 'is NOT'} worth trying as it is: bare fingers grip {mu['value']:.2f} times as well as the simulator believes (0.6 or more is fine)" +
             ("." if good else "; expect it to slip out."))
@@ -302,8 +312,14 @@ def fit(folder):
         unknown["zero_mrad.shoulder_pan"] = "turning the arm equals turning the sheet; it does not matter for objects placed on the sheet"
     else:
         unknown.update({k: "no touches" for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")})
+    ranges["read_ms"] = None
     if rows := finished(folder):
         out["source"] = rows[0]["source"]
+        if read := (rows[0].get("cycle") or {}).get("read_ms"):         # then the forecast's arms answer as slowly as this one
+            ranges["read_ms"] = [.9 * read, 1.1 * read + 1.]
+        said = next((r for r in rows if r["kind"] == "event" and r["name"] == "weighed"), None)
+        if said:
+            seen["weighed"] = {i: x["scale"] for i, x in said["scales"].items()}
         seen["servo"], more = fit_excite(rows, "parallel48" if "parallel48" in rows[0]["robot"]["name"] else "stock")
         unknown.update(more)
     else:
@@ -311,8 +327,11 @@ def fit(folder):
     if len(seen.get("servo", {})) >= 4:             # then the forecast is made of arms that follow as late and as stiffly as this one
         late, stiff = (np.array([s[k]["value"] for s in seen["servo"].values()]) for k in ("delay_s", "friction_N_m"))
         nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
-        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - NO_DELAY_S) - 10.), max(20., 1e3 * (late.max() - NO_DELAY_S) + 10.)]
-        ranges["friction_scale"] = [.7 * stiff.min() / nominal, 1.6 * stiff.max() / nominal]
+        own = NO_DELAY_S + .5 * (float(np.median(np.diff([r["t"] for r in rows if r["kind"] == "cmd"]))) - .043)
+        ranges["delay_ms"] = [max(0., 1e3 * (late.min() - own) - 10.), max(20., 1e3 * (late.max() - own) + 10.)]
+        # One number for all six in the simulator. The middle one of them came to 1.04 to 1.37 times the truth on 24 mock arms (pkg4-cal40, pkg4-cal50), the largest to 1.11 to 1.64 times. Until pkg4-day50 this went from 0.7 of the
+        # smallest to 1.6 of the largest: half the arms of a forecast were then stiffer than any the arm at hand could be, and 12 of 12 forecasts for stiff arms were more than 15 points too low (14 of all 30 were near enough). Since then 25 of 30 are (pkg4-day51, new arms), 10 of 15 for stiff ones.
+        ranges["friction_scale"] = [.7 * float(np.median(stiff)) / nominal, 1.25 * stiff.max() / nominal]
         loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
         ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]
     mu = slip(hand.get("slip", []))
@@ -333,6 +352,20 @@ def finished(folder):
         if rows[-1]["kind"] == "end" and (rows[-1]["stop"], rows[-1]["outcome"]) == ("done", "finished"):
             return rows
     return None
+
+
+def stopped(folder):
+    """What stopped the last slow motion that was started in this folder, if an agent has to read that before anybody starts the arm again (arm.run.again). Else None. A log that breaks off says nothing."""
+    ends = []
+    for path in [*folder.glob("*excite*.jsonl"), *folder.glob("not-started/*excite*.jsonl")]:
+        try:
+            rows = record.read_stream(path, lambda s: None)
+        except ValueError:
+            continue
+        if rows[-1]["kind"] == "end":
+            ends.append((rows[0].get("started_at", ""), rows[-1]))
+    last = max(ends, key=lambda x: x[0])[1] if ends else {}
+    return last["sentence"] if last.get("again") is False else None
 
 
 def joint_check(folder, out):
@@ -356,11 +389,21 @@ def joint_check(folder, out):
     return out
 
 
-def corrected(profile, ticks):
-    """The servo profile with the fitted zeros."""
+def corrected(profile, ticks, weighed=None):
+    """The servo profile with the fitted zeros, and with what the load readings said when the arm weighed itself."""
     for j in profile["joints"]:
         j["zeroOffsetTicks"] = ticks.get(j["jointName"], ticks.get(j["jointName"].split("_", 1)[1], j["zeroOffsetTicks"]))
-    return dict(profile, zerosFrom="touches")
+    return dict(profile, zerosFrom="touches", **(dict(loadScale=weighed) if weighed else {}))
+
+
+def for_the_agent(folder):
+    """How the forecast is made of this calibration. A job of 420 tries took 12 to more than 50 minutes on the busy queue of 24 December 2026, and simq ends one after 15 if nobody says otherwise."""
+    name = Path(folder).name
+    return [f"type the readings of sheets K3 and K5 into {folder}/measurements.json, then python -m arm.fit {folder} once more",
+            f"python -m arm.predict jobs --fit {folder}/fit.json --profile {folder}/profile.json --sizes {folder}/measurements.json > {folder}/jobs.jsonl",
+            f"python -m simq submit --batch pkg4-{name} --track pkg4 --entry arm.predict:job --jobs {folder}/jobs.jsonl --priority 1 --timeout 7200",
+            f"python -m simq wait pkg4-{name} --timeout 540, again until all three are done. If none starts, the queue itself does not run since the laptop's restart: the lead starts it with python -m simq run",
+            f"python -m arm.predict freeze pkg4-{name} arm/predictions/{name}.json, then commit that file and tell the owner its name"]
 
 
 if __name__ == "__main__":
@@ -368,17 +411,26 @@ if __name__ == "__main__":
     from .calibrate import passed
     passed(folder)                      # Refused is a SystemExit: nothing is written
     result = joint_check(folder, fit(folder))
+    if "servo" in result["measured"] and result["source"] == "real":
+        result["for_the_agent"] = for_the_agent(folder)
     (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     first = folder / "profile-0.json"
     if first.exists() and "touch" in result["measured"]:
-        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"]), indent=1) + "\n")
+        (folder / "profile.json").write_text(json.dumps(corrected(json.loads(first.read_text()), result["zero_ticks"], result["measured"].get("weighed")), indent=1) + "\n")
         if result["source"] == "real":
             from . import setup
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
     if "servo" in result["measured"]:
         print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"]))
+        if "weighed" in result["measured"]:
+            print(loads(result["measured"]["weighed"]))
     if "mu_scale" in result["measured"]:
         print("\n" + grip(result["measured"]["mu_scale"]))
-    print(("\nDone. Now tell the agent: " + folder.name + " is done." if "servo" in result["measured"] else "\nThe touches are done. Next: the slow motion, then this command again.") if "touch" in result["measured"] and (folder / "profile.json").exists() else
+    from . import run
+    next_, fault = f"python -m arm.calibrate excite {folder} " + ("--owner-at-the-switch" if result["source"] == "real" else "--mock"), stopped(folder)
+    print((f"\nDone. Tell the agent, once the arm's power is off and its USB cable out: {folder.name} is done." if "servo" in result["measured"] else
+           f"\nThe touches are done, but the last slow motion was stopped by {fault}.\n{run.SHOW}" if fault else f"\nThe touches are done. Next the slow motion, and then this command again:\n  {next_}") if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")
+    if "for_the_agent" in result:
+        print(f"\nFor the agent, not for you (it is in {folder}/fit.json too):\n  " + "\n  ".join(result["for_the_agent"]))

@@ -15,8 +15,11 @@ import sys
 from .bf.safety import looks_like_serial_port
 from .kin import HERE, MODELS
 
+FREE_MM, FREE_UP_MM = 650, 750     # nothing but the table and the object is so near the turning axis, on all sides, or so little above the table; people neither. In simulation (arm/results/room.json) the arm
+#   reaches 594 mm and falls up to 424 mm behind its axis (472 in the separate check of 25 December 2026), and up to 554 if a plate was left in its jaw
 ASK = {
-    "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, and is clamped as step 1 says",
+    "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, clamped as step 1 says, and whenever it has torque nobody and nothing "
+                  f"is within {FREE_MM} mm of its turning axis on any side, BEHIND it too",
     "port": "the arm's serial port on the machine that runs the bridge",
     "profile": "\"new\" until arm.calibrate joints has written one; arm.calibrate and arm.fit then put their file's name here",
 }
@@ -122,16 +125,76 @@ def programs_above():
     return out
 
 
+def marked(names):
+    """Those names of environment variables that only an agent's shell carries"""
+    return sorted(n for n in names if n.upper().startswith(AGENTS))
+
+
 def agent_near(env):
     """What shows that an agent started this program, or None. It stops a mistake, not a program that means to deceive: against
     that only the arm's own power switch helps."""
-    marked = lambda names: sorted(n for n in names if n.upper().startswith(AGENTS))
     if marked(env):
         return marked(env)[0]
     for name, held in programs_above():
         if marked(held) or any(a.lower() in name.lower().split("/")[-1] for a in AGENTS[:3]):
             return f"{name.strip()} above it"
     return None
+
+
+def _program(folder):
+    """(words of its command, number of the program that started it) of a program that runs; no words if it has ended or is the kernel's own"""
+    try:
+        return [w for w in (folder / "cmdline").read_bytes().decode(errors="replace").split("\0") if w], int((folder / "stat").read_text().rsplit(")", 1)[1].split()[1])
+    except (OSError, ValueError, IndexError):
+        return [], 0
+
+
+def queue_programs():
+    """Numbers of the queue's own programs that stay when it rests: the one that hands the jobs out and the empty hosts of its workers. An agent started them, so they carry an agent's marks. Whether the
+    queue rests is queue_at_work's question. A job, and whatever a job left behind, is not among them."""
+    from simq import store
+    from simq.gpu import held
+    try:
+        first = int((store.HOME / "run.pid").read_text())
+    except (OSError, ValueError):
+        return set()
+    if not held([store.HOME / "run.lock"]) or not {"simq", "run"} <= set(_program(Path(f"/proc/{first}"))[0]):
+        return set()                    # it has ended, and another program may have its number by now
+    host = lambda words, above: above == first and any(Path(w).parts[-2:] == ("simq", "child.py") for w in words)
+    return {first} | {int(p.name) for p in Path("/proc").glob("[0-9]*") if host(*_program(p))}
+
+
+def agents_running():
+    """["claude (4711)", "python3 (4712), started by an agent", ...]: every program on this computer that is an agent by its name, or that carries the marks of an agent's session in its environment: what
+    a session started goes on when the session is closed. Linux shows the environment of the owner's own programs only."""
+    out, queue = [], queue_programs()
+    for folder in Path("/proc").glob("[0-9]*"):
+        words, _ = _program(folder)
+        name = next((Path(w).name for w in words[:2] if Path(w).name.lower().replace("-", "_").startswith(tuple(a.lower() for a in AGENTS))), None)
+        if name:
+            out.append(f"{name} ({folder.name})")
+        elif words and int(folder.name) not in queue:
+            try:
+                held = {x.split("=", 1)[0] for x in (folder / "environ").read_bytes().decode(errors="replace").split("\0")}
+            except OSError:
+                continue
+            if marked(held):
+                out.append(f"{Path(words[0]).name} ({folder.name}), started by an agent")
+    return sorted(out)
+
+
+def few(names, most=8):
+    """For the screen"""
+    return "; ".join(names[:most]) + (f" and {len(names) - most} more" if len(names) > most else "")
+
+
+def queue_at_work():
+    """Why the simulation queue is not at rest. Its jobs run programs of many commits, and any of them could write to a port that is there."""
+    from simq import store
+    return store.at_work()
+
+
+warned = []                     # what was said about running agents, once per program
 
 
 def guard(config, owner_flag, env=None, stdin=None):
@@ -151,8 +214,16 @@ def guard(config, owner_flag, env=None, stdin=None):
         why.append("--owner-at-the-switch was not given")
     if not looks_like_serial_port(config.port):
         why.append(f"port {config.port!r} is not a serial port on this machine")
+    busy = queue_at_work()
+    if busy:
+        why.append(f"the simulation queue is not at rest ({' and '.join(busy)}). Type python -m simq pause and wait until it says so")
     if why:
         raise Refused("The real arm stays off: " + "; ".join(why) + ".")
+    agents = agents_running()
+    if agents and not warned:
+        warned.append(agents)
+        print("*** WARNING: programs of an agent run on this computer: " + few(agents) + ". Switch the arm's power off, pull its USB cable, and do step 4 of the page again: close them all, also in editors, and "
+              "restart the laptop. Nothing here can keep another program away from the arm's port. ***", flush=True)
 
 
 def guard_bus(protocol, port=None, torque=False):
