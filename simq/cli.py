@@ -18,9 +18,9 @@ start hold the batch. Files a job wants to keep go to the folder in $SIMQ_OUT (o
 Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
 A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
-A job and everything it starts may use 3072 MiB together, or what --mem says. Above that it is stopped, and its row is an error that names
-the limit and the peak. "peak_mib" in status is the largest peak of the batch, and in every result line that of the job.
-No job starts while the machine has less than 6 GiB of memory available; "waiting" in status then says so.
+A job and everything it starts share one memory limit, submit --mem. Above it the job is stopped, and its row is an error that names the
+limit and the peak. "peak_mib" in status is the largest peak of the batch, and in every result line that of the job.
+No job starts while the machine itself is short of memory; "waiting" in status then says so (limits and reasons: simq/memory.py).
 "native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
 A batch name is never reused after a code change.
 """
