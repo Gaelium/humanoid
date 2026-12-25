@@ -424,6 +424,18 @@ in this phase unless you are package 1; if one would help, describe it under req
   requests nobody used. The guard joins only if, watching without acting, it would have stopped none of the delivered runs of that list.
 - **Then one claim on `once01`**, from one frozen commit, run by a separate agent. Until then no number of this round is a gain.
 
+**Track orders, 25 December 2026, 20:00 UTC (lead), after round 4 of package 4 and the memory limit of package 1 were merged.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **The arm.** A separate agent allows plugging in and torque by the printed page, for the owner alone. Nothing changes for agents: no serial port, no owner flag, no
+  `work/servokit` on a path. Whoever edits `arm/run.py`, `arm/calibrate.py` or the page needs a reader who did not write the edit, before the owner's next torque.
+- **Forecast.** Hash `1892f55d`. Lists of `arm/predict.py` are submitted with `--timeout 7200`.
+- **Queue, memory.** On 25 December four hung jobs grew to about 8 GB each and the kernel closed a VS Code window and browser processes of the owner. Every job now has a limit of
+  3,072 MiB (`submit --mem`), a new job starts only if 6,144 MiB would stay free with all jobs at their limits, and queue processes are the first that the kernel would take.
+  Rows carry `peak_mib`. Jobs you run outside the queue have no limit: every loop ends by itself, and look at their memory in the first minutes.
+- **Starting the queue** is the lead's step, always with the cap: `systemd-run --user --scope --collect --unit=simq-TIME -p MemoryMax=14G -p MemorySwapMax=0 python -m simq run` from the exported
+  source folder (`simq.store.export`). After the owner's restart in step 4 of the page it has to be started again. Never put `mem_floor_mib` into `machine.json` for it.
+- **`base04` is the baseline of new claims.** Same headline as `base03` in every cell; the new rules took 0 runs.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

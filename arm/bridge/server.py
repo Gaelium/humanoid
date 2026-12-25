@@ -197,6 +197,7 @@ class BridgeServer:
         self._safety = SafetyDefaults()
         self._bus_open = False
         self._torque_on = False
+        self._off_at: float | None = None  # when every servo had confirmed torque off, on this machine's monotonic clock
         self._watchdog_armed = False
         self._last_write = 0.0
         self._safety_tripped: str | None = None
@@ -440,7 +441,7 @@ class BridgeServer:
                 sag = _first_under_voltage(readings, self._min_voltage)
                 low = _strikes(low, sag is not None)
                 if sag is not None:
-                    say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V): check supply and wiring")
+                    say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V). Stay away from the arm; once its power is off, check supply and wiring")
                     if low >= _SAFETY_STRIKES:
                         await self._trip(websocket, f"low voltage: servo {sag.id} at {sag.voltage:.1f} V (sustained)")
                         continue
@@ -496,6 +497,7 @@ class BridgeServer:
                 if bus is None:
                     return True
                 await self._run_bus(lambda: bus.set_torque(False, []))
+                self._off_at = self._off_at or time.monotonic()
                 if told:
                     say("torque off confirmed now")
                 return True
@@ -616,12 +618,14 @@ class BridgeServer:
                 raise
             self._torque_on = self._watchdog_armed = enable  # goals have to follow at once
             self._last_write = time.monotonic()
+            self._off_at = None if enable else self._off_at or time.monotonic()
             return {}
         if op == "estop":
             self._torque_on = False
             self._watchdog_armed = False
             await self._run_bus(lambda: self._bus.set_torque(False, []))
-            return {}
+            self._off_at = self._off_at or time.monotonic()
+            return {"torqueOffAt": self._off_at}
         raise ValueError(f"unknown op: {op!r}")
 
     def _track_stream_stats(self, now: float) -> None:

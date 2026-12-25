@@ -1,20 +1,29 @@
-"""The queue: commit pinning, resume after a kill, timeouts, holds and priorities."""
+"""The queue: commit pinning, resume after a kill, timeouts, holds, priorities and memory."""
 import contextlib
+import io
 import json
 import os
 from pathlib import Path
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+from unittest import mock
+from unittest.mock import patch
+
+from simq import memory, store, worker
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Queue(unittest.TestCase):
+class Home(unittest.TestCase):
+    """A queue of its own."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.home = Path(self.tmp.name) / "simq"
@@ -48,6 +57,8 @@ class Queue(unittest.TestCase):
     def rows(self, name):
         return [json.loads(x) for x in self.call("results", name).splitlines()]
 
+
+class Queue(Home):
     def test_runs_exported_commit(self):
         self.submit("a", "echo", [dict(i=i) for i in range(6)])
         self.assertIn("0 jobs added", self.submit("a", "echo", [dict(i=2)]))
@@ -144,6 +155,40 @@ class Queue(unittest.TestCase):
         self.assertEqual((self.rows("bad")[0]["status"], self.rows("good")[0]["native"]), ("done", "ok"))
         self.assertNotIn("native", json.loads(self.call("status", "good")))
 
+    def test_pause_and_resume(self):
+        """Also with a queue that knows nothing of a pause: it only looks at batches.held, as every queue since the first one does."""
+        from simq import store
+        self.submit("first", "nap", [dict(s=1.5, i=i) for i in range(4)])
+        self.submit("broken", "echo", [dict(i=1)])
+        with patch.object(store, "HOME", self.home):
+            db = store.connect()
+            db.execute("update batches set held=1 where name='broken'")
+            self.assertEqual(store.at_work(), [])
+            p = subprocess.Popen([sys.executable, "-m", "simq", "run"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
+            try:
+                while json.loads(self.call("status", "first"))["running"] < 2:
+                    time.sleep(.05)
+                self.assertEqual(store.at_work(), ["2 of its jobs still run", "it is not paused"])
+                said = self.call("pause")
+                self.assertIn("2 of its jobs still run", said)
+                self.assertIn("at rest", said)
+                self.assertEqual(store.at_work(), [])
+                self.submit("later", "echo", [dict(i=2)])
+                (self.home / "paused").rename(self.home / "aside")          # as an older queue sees it
+                time.sleep(2.5)
+                (self.home / "aside").rename(self.home / "paused")
+                at = {n: json.loads(self.call("status", n)) for n in ("first", "later", "broken")}
+                self.assertEqual([(at[n]["done"], at[n]["queued"], at[n]["held"]) for n in at], [(2, 2, 2), (0, 1, 2), (0, 1, 1)])
+                r = subprocess.run([sys.executable, "-m", "simq", "smoke", "--entry", "simq.testing:echo", "--params", "{}"], cwd=ROOT, env=self.env, capture_output=True, text=True)
+                self.assertIn("paused", r.stderr)
+                self.call("resume")
+                self.call("wait", "first", "--timeout", "60")
+                self.call("wait", "later", "--timeout", "60")
+                self.assertEqual(json.loads(self.call("status", "broken"))["held"], 1)
+            finally:
+                p.terminate()
+                p.wait()
+
     def test_priority_and_fixed_commit(self):
         self.submit("late", "echo", [dict(i=0)], "pkg6")
         self.submit("early", "echo", [dict(i=0)], "pkg2")
@@ -169,6 +214,202 @@ class Queue(unittest.TestCase):
         self.assertIn("jobs without a result: 0 and 1", text)
         self.assertIn("same verdict 1 of 1 (100.0%", self.call("compare", str(c), str(a)))
         self.call("compare", str(a), str(a))
+
+
+class Memory(Home):
+    """Nothing here takes more than 650 MiB."""
+
+    def test_a_hungry_job_is_stopped_and_its_neighbour_finishes(self):
+        self.submit("hungry", "eat", [dict(mib=600, s=60)], "pkg1", "--mem", "200")
+        self.submit("fine", "eat", [dict(mib=60, s=4), dict(mib=60, s=0)], "pkg2", "--mem", "200")
+        self.call("run", "--until-empty")
+        bad, = self.rows("hungry")
+        self.assertEqual((bad["status"], bad["record"], bad["parts"]), ("error", None, []))
+        self.assertLess(bad["wall_s"], 59)
+        self.assertRegex(bad["error"], fr"^memory limit: the job had {bad['peak_mib']} MiB at its peak in 1 process, and its limit is 200 MiB")
+        self.assertTrue(200 < bad["peak_mib"] <= 640, bad["peak_mib"])
+        for x in self.rows("fine"):
+            self.assertEqual((x["status"], x["record"]["adj"]), ("done", memory.ADJ))
+            self.assertTrue(60 <= x["peak_mib"] < 200, x["peak_mib"])
+        s = json.loads(self.call("status", "hungry"))
+        self.assertEqual((s["error"], s["mem_mib"], s["peak_mib"]), (1, 200, bad["peak_mib"]))
+
+    def test_the_limit_of_a_batch_can_be_raised(self):
+        job = [dict(mib=300, s=1)]
+        self.submit("b", "eat", job, "pkg1", "--mem", "200")
+        self.call("run", "--until-empty")
+        self.assertIn("0 jobs added", self.submit("b", "eat", job, "pkg1", "--mem", "600"))
+        self.assertIn("1 requeued", self.call("retry", "b"))
+        self.call("run", "--until-empty")
+        self.assertEqual([(x["status"], x["attempt"], x["peak_mib"] >= 300) for x in self.rows("b")], [("done", 2, True)])
+        self.submit("small", "eat", [dict(mib=400, s=0), dict(mib=20, s=0)])         # one process: each job has a peak of its own
+        self.call("run", "--until-empty", "--workers", "1")
+        a, b = self.rows("small")
+        self.assertEqual((a["record"]["pid"] == b["record"]["pid"], a["peak_mib"] >= 400, b["peak_mib"] < 100), (True, True, True), (a["peak_mib"], b["peak_mib"]))
+        self.call("submit", "--batch", "c", "--track", "pkg1", "--entry", "simq.testing:eat", "--jobs", "-", "--mem", str(memory.MOST + 1), code=1)
+
+    def test_what_a_job_starts_counts_and_ends_with_it(self):
+        self.submit("child", "eat", [dict(mib=600, s=60, child=True)], "pkg1", "--mem", "200")
+        self.call("run", "--until-empty", "--workers", "1")
+        x, = self.rows("child")
+        self.assertLess(x["wall_s"], 59)
+        self.assertRegex(x["error"], r"^memory limit: the job had \d+ MiB at its peak in 2 processes, and its limit is 200 MiB")
+        eaters = lambda: [int(x.split()[0]) for x in (self.home / "logs/worker0.log").read_text().split("eater ")[1:]]
+        self.assertFalse(Path(f"/proc/{eaters()[0]}").exists())
+        # A job that ends without its child: the next one doesn't pay for that when it is much.
+        self.submit("left", "eat", [dict(mib=150, s=60, child=True, leave=True)], "pkg1", "--mem", "300", "--priority", "1")
+        self.submit("next", "nap", [dict(s=2)], "pkg1", "--mem", "2000", "--priority", "2")
+        self.submit("last", "eat", [dict(mib=20, s=0)], "pkg1", "--mem", "300", "--priority", "3")
+        self.call("run", "--until-empty", "--workers", "1")
+        (a,), (b,), (c,) = map(self.rows, ("left", "next", "last"))
+        self.assertEqual([x["status"] for x in (a, b, c)], ["done"] * 3)
+        self.assertTrue(b["peak_mib"] >= 150 and c["peak_mib"] < 100 and a["record"]["pid"] != c["record"]["pid"], (b["peak_mib"], c["peak_mib"]))
+        self.assertFalse(Path(f"/proc/{eaters()[1]}").exists())
+
+    def test_an_idle_worker_holds_nothing_and_no_job_runs_on_without_its_worker(self):
+        def until(there, s=180.):
+            end = time.monotonic() + s
+            while bool(jobs := self.jobs(p.pid)) != there and time.monotonic() < end:
+                time.sleep(.1)
+            return jobs
+        self.submit("e", "nap", [dict(s=1)])
+        p = subprocess.Popen([sys.executable, "-m", "simq", "run", "--workers", "1"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
+        try:
+            self.assertEqual(len(until(True)), 1)
+            self.assertEqual(until(False, 20.), [])
+            self.assertEqual(self.rows("e")[0]["status"], "done")
+            self.submit("n", "nap", [dict(s=60)])
+            jobs = until(True)
+            time.sleep(1.)
+        finally:
+            p.kill()
+            p.wait()
+        time.sleep(1.)
+        self.assertEqual((len(jobs), [x for x in jobs if Path(f"/proc/{x}").exists()]), (1, []))
+
+    def test_pages_that_forks_share_count_once(self):
+        held, pids = b"x" * (100 * 2**20), [os.getpid()]
+        for _ in range(3):
+            if not (pid := os.fork()):
+                time.sleep(20)
+                os._exit(0)
+            pids.append(pid)
+        try:
+            self.assertEqual(sorted(memory.tree(os.getpid())), sorted(pids))
+            one = memory.used(pids[:1])
+            self.assertGreater(memory.used(pids), 400)
+            self.assertLess(memory.used(pids, shared=True), one + 60)
+            self.assertIsNone(memory.Watch(os.getpid(), one + 60).look())
+        finally:
+            for pid in pids[1:]:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+            del held
+
+    def here(self, free, beside, workers=None):
+        """Run the queue in this process until it is empty, on a machine with ``free()`` MiB available, and ``beside`` in a thread. -> its log"""
+        out, before = io.StringIO(), [(s, signal.getsignal(s)) for s in (signal.SIGTERM, signal.SIGINT)]
+        self.addCleanup(lambda: [signal.signal(*x) for x in before])
+        t = threading.Thread(target=beside)
+        with mock.patch.object(store, "HOME", self.home), mock.patch.object(memory, "available", free), contextlib.redirect_stdout(out):
+            t.start()
+            worker.run(workers, until_empty=True)
+        t.join()
+        return out.getvalue()
+
+    def test_the_floor_holds_back_a_start_and_lets_go(self):
+        self.submit("f", "echo", [dict(i=i) for i in range(3)])
+        enough = memory.FLOOR + memory.LIMIT            # for one job, and not for two
+        free, seen = [enough - 1], []
+
+        def later():
+            time.sleep(4.)
+            seen.append(json.loads(self.call("status", "f")))
+            free[0] = enough
+        text = self.here(lambda: free[0], later)
+        self.assertEqual((seen[0]["queued"], seen[0]["running"]), (3, 0))
+        self.assertRegex(seen[0]["waiting"], f"^{enough - 1} MiB of memory available .* still take 0 and the next one {memory.LIMIT}, and {memory.FLOOR} MiB must remain, since ")
+        self.assertNotIn("waiting", json.loads(self.call("status", "f")))
+        self.assertEqual((text.count("waiting: "), text.count("jobs start again")), (1, 1), text)
+        self.assertEqual([x["status"] for x in self.rows("f")], ["done"] * 3)
+        self.assertFalse((self.home / "memory.json").exists())
+
+    def test_jobs_that_start_together_leave_room_for_each_other(self):
+        """Four workers and memory for two and a half jobs: at the start none of them has taken anything yet."""
+        self.submit("g", "eat", [dict(mib=60, s=2, i=i) for i in range(6)], "pkg1", "--mem", "1000")
+        most, seen = [0], []
+
+        def look():
+            db = sqlite3.connect(self.home / "queue.sqlite", timeout=60)
+            end = time.monotonic() + 180.
+            while time.monotonic() < end:
+                n, left = db.execute("select sum(status='running'), sum(status in ('running','queued')) from jobs").fetchone()
+                if not left:
+                    break
+                most[0] = max(most[0], n)
+                if n == 2 and not seen:
+                    time.sleep(1.)
+                    seen.append(json.loads(self.call("status", "g")))
+                time.sleep(.02)
+            db.close()
+        text = self.here(lambda: memory.FLOOR + 2500, look, 4)
+        self.assertEqual(([x["status"] for x in self.rows("g")], most[0]), (["done"] * 6, 2))
+        self.assertIn("MiB must remain", seen[0]["waiting"])
+        self.assertEqual((text.count("waiting: "), text.count("jobs start again")), (1, 1), text)      # not once for every job
+
+    def test_every_running_job_counts_up_to_its_own_limit(self):
+        def needs(mib, gpu=False, pid=None):
+            """The next job starts with so much above the floor and not with less."""
+            for free in (mib - 1, mib):
+                with mock.patch.object(memory, "available", lambda: 1000 + free):
+                    if free < mib:
+                        self.assertRaises(memory.Short, store.claim, db, "test", 0, gpu, 1000, pid)
+                    else:
+                        return store.claim(db, "test", 0, gpu, 1000, pid)
+        with mock.patch.object(store, "HOME", self.home), mock.patch.object(memory, "used", lambda pids, shared=False: {7: 1500, 8: 9000, 9: 200}[pids[0]]):
+            db = store.connect()
+            self.addCleanup(db.close)
+            for i, (name, mem, gpu) in enumerate((("a", 2000, 0), ("b", None, 0), ("g", 4000, 3328), ("c", 8000, 0), ("d", 100, 0))):
+                store.submit(db, name, "pkg1", "HEAD", "simq.testing:echo", [dict(i=0)], priority=i, gpu=gpu, mem=mem)
+            a = needs(2000)
+            self.assertEqual((a["batch"], a["mem_mib"]), ("a", 2000))
+            store.runs_in(db, a, 7)                                         # has taken 1500 of its 2000
+            b = needs(500 + memory.LIMIT)                                   # no process is known of this one yet
+            g = needs(500 + memory.LIMIT + 4000, gpu=True)                  # the GPU lane counts the CPU jobs
+            store.runs_in(db, b, 8)                                         # over its limit, about to be stopped
+            store.runs_in(db, g, 9)
+            c = needs(500 + 3800 + 7800, pid=9)                             # and the CPU workers count the GPU job. 200 are left from the job before
+            self.assertEqual((b["batch"], g["batch"], c["batch"]), ("b", "g", "c"))
+            self.assertRaises(SystemExit, store.submit, db, "c", "pkg1", "HEAD", "simq.testing:echo", [], mem=7999)
+            store.submit(db, "c", "pkg1", "HEAD", "simq.testing:echo", [], mem=8100)
+            db.execute("update jobs set status='done' where batch!='d'")
+            self.assertEqual(needs(100)["batch"], "d")
+            self.assertIsNone(store.claim(db, "test", 0, floor=10**6))      # nothing is queued, so nothing waits
+
+    def test_the_file_of_an_older_queue(self):
+        """Only the queue itself changes it. Until then everything else works on it as it is, and says so where it can't."""
+        def columns():
+            return [[r[1] for r in db.execute(f"pragma table_info({t})")] for t in ("batches", "jobs")]
+
+        def add(name, i):               # as an old worktree writes it
+            db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) "
+                       "values(?,'pkg1',?,'simq.testing:echo',10,60,1,'',0,0)", (name, store.commit("HEAD")))
+            db.execute("insert into jobs(batch,key,params,status) values(?,'k',?,'queued')", (name, json.dumps(dict(i=i))))
+        db = sqlite3.connect(self.home / "queue.sqlite", isolation_level=None)
+        self.addCleanup(db.close)
+        db.executescript(store.SCHEMA)
+        db.execute("alter table batches add column gpu int default 0")
+        add("old", 7)
+        before = columns()
+        self.submit("plain", "echo", [dict(i=8)])
+        self.assertEqual(json.loads(self.call("status", "old"))["queued"], 1)
+        self.call("submit", "--batch", "limited", "--track", "pkg1", "--entry", "simq.testing:echo", "--jobs", "-", "--mem", "500", code=1)
+        self.assertEqual(columns(), before)
+        self.call("run", "--until-empty")
+        self.assertEqual(columns(), [before[0] + ["mem_mib"], before[1] + ["peak_mib", "pid"]])
+        add("later", 9)
+        self.call("run", "--until-empty")
+        self.assertEqual([self.rows(n)[0]["record"]["i"] for n in ("old", "plain", "later")], [7, 8, 9])
 
 
 if __name__ == "__main__":

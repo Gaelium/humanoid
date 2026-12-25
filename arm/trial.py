@@ -103,6 +103,7 @@ class ArmStream(record.Stream):
         super().__init__(path, header)
         self.f.flush()                              # a log that breaks off at once still says whose it is
         self.arm, self.waiting = arm, None
+        arm.listener = self                         # what happens while the arm holds still and waits belongs in here too
 
     def command(self, c, raw=None):
         self.waiting = (c, self.arm.writes)
@@ -122,13 +123,16 @@ class ArmStream(record.Stream):
         super().event(t, name, **detail)
 
     def end(self, t, **outcome):
+        """t: of the last reading. The arm kept its last goal for a moment longer: torque_off is when it let go, null if nobody knows. held_still: since when it had
+        waited for a hand."""
         self.flush()
-        super().end(t, **outcome)
+        on = lambda x: None if x is None else round(x - self.arm.t0, 4)
+        super().end(t, torque_off=on(self.arm.off_at), asked=on(self.arm.stopped_at), held_still=on(self.arm.held_at), **outcome)
 
 
 def header(arm, controller, **more):
     return dict(source=arm.spec.source, robot=robot.record_spec(arm), controller=controller, commit=commit(),
-                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, reading=arm.link.bridge.get("reading"), **more)
+                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, reading=arm.link.bridge.get("reading"), cycle=arm.cycle, **more)
 
 
 def judge(kind, truth, goal, touches=()):
@@ -163,14 +167,14 @@ def bus_spec(config, scene, q0):
     start, servos = [*map(float, q0), kinematics(config.jaw).jaw.to_joint(.040)], scene.get("servos", config.profile)
     if servos is not config.profile:
         start = [float(ticks_to_rad(rad_to_ticks(x, a), b)) for x, a, b in zip(start, mapping_from_profile(config.profile), mapping_from_profile(servos))]
-    return dict(jaw=config.jaw, scene=scene, profile=servos, start=start)
+    return dict(jaw=config.jaw, scene=scene, profile=servos, start=start, hand="start")        # somebody holds it until torque comes on
 
 
 def direct(config, scene, q0, limits=robot.Limits()):
     """A mock arm in this process on made-up time: about 30 times faster than real time, and repeatable."""
     clock = link.Clock()
     bus = simbus.bus_from(bus_spec(config, scene, q0), clock=clock)
-    cost = dict(read_state=.018, write_targets=.003)            # s per request; bimanual-fold logs: 11 to 45 ms per read
+    cost = dict(read_state=scene["errors"].get("read", .018), write_targets=.003)       # s per request; bimanual-fold logs: 11 to 45 ms per read
     wire = link.Link("", "", transport=link.Direct(bus, clock, lambda op: cost.get(op, .002)), clock=clock)
     return robot.ArmRobot(config, wire, kin_for(robot.spec_for(config)), limits, clock=clock, sleep=clock.sleep, tell=lambda s: None), bus
 
@@ -246,7 +250,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     if why == "done" and c.outcome != "finished":
         events = [c.outcome.split(":")[0]]
     rec.update(delivered=worked, strict=worked and not events and numbers["table_N"] == 0. and numbers["touch_N"] <= TOUCH_N, cause=cause_of(why, c.outcome, phase, worked), events=events, sim_s=time.time() - t1, duration_s=a.reading.t,
-               metrics=dict(numbers, stop=why, detail=a.why[1], torque_cut=a.why[2], outcome=c.outcome, phase=phase, felt_mm=None if c.felt is None else round(1e3 * c.felt, 2)))
+               metrics=dict(numbers, stop=why, detail=a.why[1], torque_cut=a.why[2], held_still=a.held_at is not None, cycle_ms=a.beat_ms(), outcome=c.outcome, phase=phase, felt_mm=None if c.felt is None else round(1e3 * c.felt, 2)))
     if log:
         log.end(a.reading.t, outcome=c.outcome, stop=why)
     return record.check(record.clean(rec))

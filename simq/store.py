@@ -10,6 +10,7 @@ import subprocess
 import sys
 import time
 
+from . import memory
 from .parts import kept
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,19 +28,78 @@ create table if not exists jobs(id integer primary key, batch text, key text, pa
   attempts int default 0, machine text, worker int, started real, ended real, unique(batch, key));
 create index if not exists open_jobs on jobs(status, batch);
 """
+# Columns since 25 December: MiB a job may use (null: memory.LIMIT), and the peak and the process of its last attempt.
+ADDED = (("batches", "mem_mib"), ("jobs", "peak_mib"), ("jobs", "pid"))
 
 
 def connect():
     HOME.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(HOME / "queue.sqlite", timeout=60, isolation_level=None)
     db.row_factory = sqlite3.Row
+    new = not db.execute("select 1 from sqlite_master where name='jobs'").fetchone()
     db.executescript(SCHEMA)
     try:                # MiB of free VRAM a GPU batch needs at its start; 0 is a CPU batch. Queues made before 22 Dec lack it
         db.execute("select gpu from batches limit 1")
     except sqlite3.OperationalError:
         with contextlib.suppress(sqlite3.OperationalError):     # another process may have added it just now
             db.execute("alter table batches add column gpu int default 0")
+    if new:
+        upgrade(db)
     return db
+
+
+def has(db, table, column):
+    return any(r["name"] == column for r in db.execute(f"pragma table_info({table})"))
+
+
+def upgrade(db):
+    """Add the newer columns to the file of an older queue. Only the queue itself does this, at its start. Every other command works without
+    them, so that a worktree with newer code never changes the file under a queue that still runs older code."""
+    for table, column in ADDED:
+        if not has(db, table, column):
+            with contextlib.suppress(sqlite3.OperationalError):     # another process may have added it just now
+                db.execute(f"alter table {table} add column {column} int")
+
+
+def limit(row):
+    """MiB that a claimed job and everything it starts may use together."""
+    return ("mem_mib" in row.keys() and row["mem_mib"]) or memory.LIMIT
+
+
+PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start
+
+
+def paused():
+    return (HOME / "paused").exists()
+
+
+def pause(db):
+    """No job starts from now on, in this queue or in one that was started from an older commit: every batch with open jobs is held in a way that resume can
+    tell from a real hold. Jobs that run go on to their end. -> batches held"""
+    HOME.joinpath("paused").write_text(f"{time.time()}\n")
+    return db.execute("update batches set held=? where held=0 and exists(select 1 from jobs j where j.batch=batches.name and j.status in ('queued','queued-gpu','running'))", (PAUSED,)).rowcount
+
+
+def resume(db):
+    """-> batches let go. What was held for its failures before the pause stays held."""
+    n = db.execute("update batches set held=0 where held=?", (PAUSED,)).rowcount
+    (HOME / "paused").unlink(missing_ok=True)
+    return n
+
+
+def at_work():
+    """Why this queue is not at rest, in plain words; an empty list if nothing runs and nothing can start. Looks only: arm/setup.py asks before it lets anybody near a servo."""
+    from .gpu import held
+    if not (HOME / "queue.sqlite").exists():
+        return []
+    db = sqlite3.connect(f"file:{HOME / 'queue.sqlite'}?mode=ro", uri=True, timeout=10)
+    try:
+        n = db.execute("select count(*) from jobs where status='running'").fetchone()[0]
+        new = db.execute("select count(*) from jobs j join batches b on b.name=j.batch where j.status in ('queued','queued-gpu') and b.held=0").fetchone()[0]
+    finally:
+        db.close()
+    alive = held([HOME / "run.lock", HOME / "gpu.lock"])
+    return [f"{n} of its jobs still run"] * bool(n and alive) + ["it is not paused"] * bool(alive and not paused()) + [f"{new} jobs were added past the pause"] * bool(alive and paused() and new) + ["a smoke run is going on"] * held([HOME / "smoke.lock"])
 
 
 @contextlib.contextmanager
@@ -132,8 +192,13 @@ def key_of(params):
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False, gpu=0):
-    """Add jobs. The same name may be submitted again with the same commit: only new jobs are added."""
+def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False, gpu=0, mem=None):
+    """Add jobs. The same name may be submitted again with the same commit: only new jobs are added, and a ``mem`` given then is the limit
+    of every job of the batch that starts from now on."""
+    if mem is not None and not 0 < mem <= memory.MOST:
+        raise SystemExit(f"A job may use at most {memory.MOST} MiB")
+    if mem is not None and not has(db, "batches", "mem_mib"):
+        raise SystemExit("The running queue is older than --mem and has no memory limit. The lead starts it again with newer code")
     sha = commit(rev)
     old = db.execute("select * from batches where name=?", (name,)).fetchone()
     if old and (old["commit_sha"], old["entry"], bool(old["gpu"])) != (sha, entry, bool(gpu)):
@@ -141,8 +206,13 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
                          f"{'the GPU' if old['gpu'] else 'the CPU'}. Use a new name.")
     db.execute("begin immediate")
     if not old:
-        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?)",
-                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive, gpu))
+        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,held,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?,?)",
+                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, PAUSED * paused(), exclusive, gpu))
+    if mem is not None:
+        if old and mem < limit(old) and db.execute("select 1 from jobs where batch=? and status='running' limit 1", (name,)).fetchone():
+            db.execute("rollback")          # they keep the limit they started with, and claim counts on the one of the batch
+            raise SystemExit(f"Jobs of {name} are running with a limit of {limit(old)} MiB. It can be raised now, and lowered when they have ended")
+        db.execute("update batches set mem_mib=? where name=?", (mem, name))
     n = 0
     for p in jobs:
         n += db.execute("insert or ignore into jobs(batch,key,params,status) values(?,?,?,?)",
@@ -158,36 +228,54 @@ def next_gpu(db):
     return row and row["gpu"]
 
 
-def claim(db, who, slot, gpu=False):
-    """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added."""
+def claim(db, who, slot, gpu=False, floor=None, pid=None):
+    """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added. ``pid`` is the process that
+    will run it, if there is one already. Raises memory.Short when the job, beside those that run on the CPU and the GPU, could take the
+    memory of the machine below ``floor``. All of it is one transaction, so that no two workers count on the same free memory."""
+    if paused():
+        return None
     db.execute("begin immediate")
-    row = db.execute("select j.*, b.commit_sha, b.entry, b.timeout, b.exclusive from jobs j join batches b on b.name=j.batch "
-                     "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
-                     ("queued-gpu" if gpu else "queued",)).fetchone()
-    busy = db.execute("select count(*) n, coalesce(max(b.exclusive),0) alone from jobs j join batches b on b.name=j.batch "
-                      "where j.status='running' and j.machine in (?,?)", (who, who + GPU)).fetchone()
-    if row and (busy["alone"] or (row["exclusive"] and busy["n"])):
-        row = None              # an exclusive job (timing, wall-clock faults) runs with no other job beside it
-    if row:
-        db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
-                   (who + GPU if gpu else who, slot, time.time(), row["id"]))
-    db.execute("commit")
-    return row
+    try:
+        row = db.execute("select b.*, j.* from jobs j join batches b on b.name=j.batch "
+                         "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
+                         ("queued-gpu" if gpu else "queued",)).fetchone()
+        running = db.execute("select b.*, j.* from jobs j join batches b on b.name=j.batch "
+                             "where j.status='running' and j.machine in (?,?)", (who, who + GPU)).fetchall()
+        if row and running and (row["exclusive"] or any(r["exclusive"] for r in running)):
+            row = None          # an exclusive job (timing, wall-clock faults) runs with no other job beside it
+        if row and floor is not None:
+            others = sum(memory.growth(r["pid"] if "pid" in r.keys() else None, limit(r)) for r in running)
+            memory.room(floor, memory.growth(pid, limit(row)), others)
+        if row:
+            db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
+                       (who + GPU if gpu else who, slot, time.time(), row["id"]))
+            runs_in(db, row, pid)
+        return row
+    finally:
+        db.execute("commit")
 
 
-def finish(db, row, who, slot, status, wall, answer):
-    """Append the result line first, then mark the job, so a crash can only repeat work, not lose it."""
+def runs_in(db, row, pid):
+    """Note the process of a claimed job: whoever claims the next one looks there how much of its limit this one has taken."""
+    if "pid" in row.keys():
+        db.execute("update jobs set pid=? where id=?", (pid, row["id"]))
+
+
+def finish(db, row, who, slot, status, wall, answer, peak=None):
+    """Append the result line first, then mark the job, so a crash can only repeat work, not lose it. ``peak``: MiB, see memory.Watch."""
     if status != "done":
         answer = dict(answer, parts=kept(HOME / "runs" / row["batch"] / row["key"]))
     line = dict(v=1, batch=row["batch"], key=row["key"], job=row["id"], attempt=row["attempts"] + 1, status=status,
                 commit=row["commit_sha"], entry=row["entry"], machine=who, worker=slot, ended=round(time.time(), 1),
-                wall_s=wall, params=json.loads(row["params"]), native=native(row["commit_sha"]), **answer)
+                wall_s=wall, peak_mib=peak, params=json.loads(row["params"]), native=native(row["commit_sha"]), **answer)
     folder = HOME / "results"
     folder.mkdir(exist_ok=True)
     with open(folder / (row["batch"] + ".jsonl"), "a") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         f.write(json.dumps(line) + "\n")
     db.execute("update jobs set status=?, ended=? where id=?", (status, time.time(), row["id"]))
+    if "peak_mib" in row.keys():
+        db.execute("update jobs set peak_mib=? where id=?", (peak, row["id"]))
     # A batch whose first five results are all failures is broken: hold it instead of burning the queue.
     c = db.execute("select sum(status='done') ok, sum(status in ('error','timeout')) bad from jobs where batch=?",
                    (row["batch"],)).fetchone()

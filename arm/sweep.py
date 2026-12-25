@@ -17,9 +17,10 @@ from . import player, predict, robot, setup, trial
 
 # Wider than any arm should be after its calibration. A sign means a direction; zero_mrad draws each joint's sign itself, and roll_mrad comes on top of it at the wrist roll.
 WIDE = dict(pos_mm=[0., 15.], low_mm=[-6., 6.], zero_mrad=[0., 20.], play_mrad=[0., 30.], delay_ms=[0., 120.], load_noise=[.005, .10],
-            friction_scale=[.3, 3.], mu_scale=[.4, 1.2], jaw_zero_mrad=[-40., 40.], roll_mrad=[-70., 70.])
+            friction_scale=[.3, 3.], mu_scale=[.4, 1.2], jaw_zero_mrad=[-40., 40.], roll_mrad=[-70., 70.],
+            read_ms=[5., 58.])      # as wide as arm.robot gives torque at all: a cycle of 40 to 62 ms
 LINES = dict(pos_mm=(3, 6, 10, 15), low_mm=(-6, -3, -1.5, 1.5, 3, 6), zero_mrad=(3, 6, 12, 20), play_mrad=(5, 10, 20, 30), delay_ms=(30, 60, 120, 200),
-             load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40), roll_mrad=(-70, -35, 35, 70))
+             load_noise=(.02, .05, .10, .15), friction_scale=(.3, 2, 3, 5), mu_scale=(.4, .55, .7, .85, 1.2), jaw_zero_mrad=(-40, -20, 20, 40), roll_mrad=(-70, -35, 35, 70), read_ms=(18, 36, 50, 58))
 ARMS, TRIES, PER_JOB = 200, 10, 100
 NAMED = "none", "tuned", "mid", "firstbuild"        # of score/conditions.py
 WOODEN = (.200, .012, .010)     # m, assumed: a wooden spoon to use instead if the owner agrees; length, handle width and thickness
@@ -79,7 +80,7 @@ def thirds(rows, key):
 
 def by_chance(rows, rounds=2000):
     """What the errors would seem to lose if none of them mattered: the arms' results are dealt out to the arms at random, again and again. -> the 95th percentile
-    of the largest of the ten losses. The best third minus the worst is never negative, so ten errors that do nothing still give a ranking."""
+    of the largest of all losses. The best third minus the worst is never negative, so errors that do nothing still give a ranking."""
     y, r = np.array([x["worked"] / x["of"] for x in rows]), np.random.default_rng(1)
     parts = [np.clip(((np.array([x["condition"][k] for x in rows]) - lo) / (hi - lo) * 3).astype(int), 0, 2) for k, (lo, hi) in WIDE.items()]
     member = np.array([[(p == i) / max(1, (p == i).sum()) for i in range(3)] for p in parts])
@@ -107,10 +108,10 @@ def table_of(batch, got):
                       lines={k: [[r["value"], r["worked"], r["clean"], r["of"]] for r in rows if r.get("line") == k] for k in LINES})
     return dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["record"]["code"] for g in done}),
                 jobs=[len(done), len(got)], options={g["record"]["object"]: g["record"].get("options", {}) for g in done}, ranges=WIDE,
-                note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third. chance: what the largest of ten errors that do nothing would seem to lose, in 95 of 100 cases. Only the errors in matters are above it; the rest of order is not a ranking.", objects=out)
+                note="Mock arm only. lines: value, tries that worked, worked without touching the table, tries. loses: best minus worst third. chance: what the largest of as many errors that do nothing would seem to lose, in 95 of 100 cases. Only the errors in matters are above it; the rest of order is not a ranking.", objects=out)
 
 
-MOTION = "delay_ms", "load_noise", "friction_scale"      # only the slow motion shows these. The touches show all others but mu_scale, which sheet K5 gives
+MOTION = "delay_ms", "load_noise", "friction_scale"      # only the slow motion shows these; read_ms is known at the first connection. The touches show all others but mu_scale, which sheet K5 gives
 
 
 def first_day(z):
@@ -118,7 +119,7 @@ def first_day(z):
     before the tries of an object if one of the errors that only it shows loses more there than every other error, and at least 10 points. That rule was
     written before pkg4-sweep15 had a result. It forgot the grip of the bare fingers, which that batch then put first for the block; the same words now
     hold for sheet K5. In pkg4-sweep40, after the watches for quiet faults were built, the noise of the load readings came first, so the slow motion now comes before
-    the block."""
+    the block. In pkg4-sweep50 the block depended most on the grip again and the spoon on the delay, which asks for the same order."""
     for o, x in z["objects"].items():
         worst = x["order"][0] if x["effect"] else None
         if worst and x["effect"][worst]["loses"] >= max(.10, x["chance"]) and worst in (*MOTION, "mu_scale"):

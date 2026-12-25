@@ -9,6 +9,8 @@
   python -m simq compare A B               verdict agreement and every disagreement; a batch, a JSONL or a CSV each
   python -m simq submit --gpu [MIB] ...    the same on the GPU lane, one job at a time (rules: simq/gpu.py)
   python -m simq gpu [--until-empty]       the GPU lane, beside the queue; started by the lead only
+  python -m simq pause [--timeout S]       no job starts any more; waits until those that run have ended. For the owner, before the arm's cable goes in
+  python -m simq resume                    goes on where it was
   python -m simq smoke --entry M:F --params JSON   ONE run from the working tree, one at a time machine-wide
   python -m simq run [--workers N] [--cpus 16-31] [--until-empty] the queue itself; started by the lead only
 
@@ -18,6 +20,10 @@ start hold the batch. Files a job wants to keep go to the folder in $SIMQ_OUT (o
 Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
 A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
+A job and everything it starts share one memory limit, submit --mem. Above it the job is stopped, and its row is an error that names the
+limit and the peak. "peak_mib" in status is the largest peak of the batch, and in every result line that of the job.
+A job starts only if the rest of the machine keeps enough memory even when all jobs take what they may, so a batch with a large --mem may wait
+until others have ended; "waiting" in status then says so (limits and reasons: simq/memory.py).
 "native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
 A batch name is never reused after a code change.
 """
@@ -29,17 +35,25 @@ import subprocess
 import sys
 import time
 
-from . import gpu, store
+from . import gpu, memory, store
 from .worker import cpu_list
 
 
 def counts(db, name=None):
     q = ("select b.name, b.track, b.commit_sha, b.priority, b.held, b.gpu, sum(j.status in ('queued','queued-gpu')) queued, sum(j.status='running') running, "
          "sum(j.status='done') done, sum(j.status='error') error, sum(j.status='timeout') timeout, sum(j.status='cancelled') cancelled, "
-         "min(j.started) first, max(j.ended) last from batches b left join jobs j on j.batch=b.name")
+         "min(j.started) first, max(j.ended) last")
+    q += ", b.mem_mib, max(j.peak_mib) peak_mib" if store.has(db, "batches", "mem_mib") and store.has(db, "jobs", "peak_mib") else ""
+    q += " from batches b left join jobs j on j.batch=b.name"
     q += " where b.name=?" if name else ""
     out = [dict(r) for r in db.execute(q + " group by b.name order by b.priority, b.created", (name,) if name else ())]
+    waiting = memory.waiting(store.HOME)
     for c in out:
+        for k in ("mem_mib", "peak_mib"):           # only where there is something to say
+            if c.get(k, 0) is None:
+                del c[k]
+        if waiting and c["queued"]:
+            c["waiting"] = f"{waiting['why']}, since {waiting['since']}"
         native = store.native(c["commit_sha"])
         if native not in (None, "ok"):
             c["native"] = native
@@ -63,12 +77,17 @@ def main():
     s.add_argument("--note", default="")
     s.add_argument("--gpu", nargs="?", type=int, const=3328, default=0, metavar="MIB",
                    help="run on the GPU lane, under its Python 3.12 and MuJoCo 4.1.0; free VRAM needed at the start, at least 3328")
+    s.add_argument("--mem", type=int, metavar="MIB", help=f"memory limit of a job and everything it starts, default {memory.LIMIT}, at most {memory.MOST}. "
+                   "For a batch that exists: of the jobs that start from now on; then retry those that were stopped")
     s.add_argument("--exclusive", action="store_true", help="run these jobs with no other job beside them (timing)")
     for name in ("status", "wait", "results", "cancel", "retry"):
         p = sub.add_parser(name)
         p.add_argument("batch", nargs="?" if name == "status" else None)
         if name == "wait":
             p.add_argument("--timeout", type=float, default=0.)
+    z = sub.add_parser("pause")
+    z.add_argument("--timeout", type=float, default=3600.)
+    sub.add_parser("resume")
     c = sub.add_parser("compare")
     c.add_argument("a")
     c.add_argument("b")
@@ -94,6 +113,9 @@ def main():
         from .compare import main as compare
         return compare(a.a, a.b, a.verdict, a.need)
     if a.do == "smoke":
+        if store.paused():
+            raise SystemExit("The queue is paused, and so are smoke runs: the owner may be at the arm. Only the owner resumes it.")
+        memory.yield_first()
         with store.lock("smoke.lock", wait=True):
             env = store.environment(store.ROOT)
             if not os.environ.get("SIMQ_SMOKE"):
@@ -111,7 +133,7 @@ def main():
     if a.do == "submit":
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
-                              a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0)
+                              a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0, a.mem)
         print(f"{a.batch}: {n} jobs added at {sha[:9]}")
     elif a.do == "status":
         for c in counts(db, a.batch):
@@ -122,7 +144,7 @@ def main():
             c = counts(db, a.batch)
             if not c:
                 raise SystemExit("No such batch")
-            if c[0]["held"]:
+            if c[0]["held"] and c[0]["held"] != store.PAUSED:
                 print(json.dumps(c[0]))
                 sys.exit(4)
             if not (c[0]["queued"] or c[0]["running"]):
@@ -142,5 +164,19 @@ def main():
         lane = db.execute("select gpu from batches where name=?", (a.batch,)).fetchone()
         n = db.execute("update jobs set status=? where batch=? and status in ('error','timeout','cancelled')",
                        ("queued-gpu" if lane and lane["gpu"] else "queued", a.batch)).rowcount
-        db.execute("update batches set held=0 where name=?", (a.batch,))
+        db.execute("update batches set held=? where name=?", (store.PAUSED * store.paused(), a.batch))
         print(n, "requeued")
+    elif a.do == "pause":
+        store.pause(db)
+        end, told = time.time() + a.timeout, None
+        while why := store.at_work():
+            if why != told:
+                print(f"Paused: nothing new starts. Not at rest yet: {' and '.join(why)}. Waiting; you may leave this window and ask again with the same command.", flush=True)
+                told = why
+            if time.time() > end:
+                sys.exit(3)
+            time.sleep(1)
+        print("The queue is at rest and stays so until: python -m simq resume")
+    elif a.do == "resume":
+        store.resume(db)
+        print("The queue goes on.")
