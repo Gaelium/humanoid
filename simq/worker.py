@@ -104,10 +104,14 @@ def slot(n, conf, stop, until_empty, floor):
             if hot is not None and hot >= conf.get("hold_c", 90):
                 time.sleep(2)
                 continue
-            low = store.waits(db) and floor.low()
-            row = None if low else store.claim(db, conf["name"], n)
+            row = why = None
+            try:
+                row = store.claim(db, conf["name"], n, floor=floor.floor, pid=child and child.p.pid)
+            except memory.Short as short:
+                why = str(short)
+            floor.hold(n, why)
             if row is None:
-                if until_empty and not low:
+                if until_empty and not why:
                     break
                 if child:                           # an idle one keeps the memory of its last job
                     child.close()
@@ -122,6 +126,7 @@ def slot(n, conf, stop, until_empty, floor):
                     child = None
                 if child is None:
                     child = Child(row["commit_sha"], cpu, log)
+                    store.runs_in(db, row, child.p.pid)
                 child.jobs += 1
                 watch = memory.Watch(child.p.pid, limit)
                 child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]),
@@ -183,8 +188,9 @@ def run(workers=None, until_empty=False, cpus=None):
         for t in slots:
             t.start()
         print(f"simq: {conf['workers']} workers on {conf['name']}, CPUs {cpus[:conf['workers']] or 'any'}, home {store.HOME}", flush=True)
-        print(f"simq: {memory.LIMIT} MiB for a job unless its batch says otherwise, no job starts below {floor.floor} MiB available", flush=True)
+        print(f"simq: {memory.LIMIT} MiB for a job unless its batch says otherwise; {floor.floor} MiB stay available when all jobs are at their limits", flush=True)
         for t in slots:
             while t.is_alive():
                 t.join(.5)
+                floor.settle()
         floor.close()

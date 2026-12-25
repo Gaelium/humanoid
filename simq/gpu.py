@@ -9,7 +9,8 @@ enough free VRAM, no other compute process and no project GPU lock held in eithe
 and "simq status BATCH" says why. A running job ends at 85 C, below 1332 MiB free, when another compute process or lock
 appears, when the monitor misses a second, or at its timeout. While the CPU package is at hold_c of machine.json (90 C) or
 more, the processes of the job are stopped, until it is 5 C cooler; that time doesn't count towards the timeout, and 120 s of it
-in one go end the job. The memory limit and the memory floor of the CPU jobs hold here too (simq/memory.py). Every result line
+in one go end the job. The memory limit and the memory floor of the CPU jobs hold here too, and both sides count each other's jobs
+(simq/memory.py). Every result line
 carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the job, if a limit did; the samples are in gpu.csv
 in the folder of the job.
 
@@ -236,6 +237,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
         command = ["/usr/bin/taskset", "-c", str(cpu), "/usr/bin/nice", "-n", "15", python(), "-u", "-B", "-s"]
         watch = Watch(key, conf.get("hold_c", 90))
         child = Child(sha, None, log, command=command, env=environment(cwd), wrap=watched)      # ends with this process
+        store.runs_in(db, row, child.p.pid)
         ram = memory.Watch(child.p.pid, store.limit(row))
         child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]), out=str(key))) + "\n")
         child.p.stdin.flush()
@@ -284,8 +286,12 @@ def run(until_empty=False, cpus=None):
                         say("idle")
                         stop.wait(2)
                         continue
-                    why = ready(board.read(), need, conf.get("hold_c", 90)) or memory.short(conf.get("mem_floor_mib", memory.FLOOR))
-                    row = None if why else store.claim(db, conf["name"], 0, gpu=True)
+                    why, row = ready(board.read(), need, conf.get("hold_c", 90)), None
+                    if not why:
+                        try:
+                            row = store.claim(db, conf["name"], 0, gpu=True, floor=conf.get("mem_floor_mib", memory.FLOOR))
+                        except memory.Short as short:
+                            why = str(short)
                     if row is None:
                         say("waiting", why=why or "an exclusive CPU job is running, or this job must run alone")
                         stop.wait(2)

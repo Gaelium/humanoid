@@ -4,7 +4,7 @@ On 25 December 2026 four hung jobs of 5 to 8 GB filled the machine, and the kern
 before it took one of the jobs. Since then
   yield_first  everything the queue starts offers itself to the kernel before anything else,
   Watch        a job that passes the limit of its batch is stopped, together with everything it started,
-  Floor        no job starts while the machine itself is short of memory.
+  room         no job starts unless the rest of the machine keeps its share, even when all jobs then take everything they may.
 Linux only: all of it reads /proc. Sizes are MiB.
 """
 import contextlib
@@ -19,8 +19,8 @@ ADJ = 900           # oom_score_adj. VS Code gives its windows 300 and Firefox i
 LIMIT = 3072        # of a job whose batch names none. Peaks on 25 December 2026: score.run 1366 in a new process and 1556 in one that had run many jobs, other
                     # scored lists 1019, bodies.trial 532, arm lists 120 to 240. Four such jobs at the limit take 12 of the 32 GB
 MOST = 8192         # that a batch may ask for
-FLOOR = 6144        # available on the machine, or no job starts; "mem_floor_mib" of machine.json
-ROOM = 512          # above the floor again before a wait ends, so that it does not begin anew with the next job
+FLOOR = 6144        # that stay available to everything else when all jobs are at their limits; "mem_floor_mib" of machine.json
+QUIET = 60.         # s without a job that has to wait, before the log says that the wait is over
 EVERY = .25         # s between two looks at a job. A job can fill 1 to 2 GB in a second
 
 
@@ -104,35 +104,58 @@ class Watch:
         return self.peak
 
 
-def short(floor):
-    """Why no job may start now, or None."""
+class Short(Exception):
+    """The next job has to wait for memory."""
+
+
+def growth(pid, limit):
+    """What a job may still take before it is stopped. That is its whole limit as long as nobody has noted its process."""
+    return max(0, limit - used(tree(pid), shared=True)) if pid else limit
+
+
+def room(floor, job, others):
+    """Raises Short unless the floor stays available after the next job and the running ones have taken all they may. What is free at the moment
+    says too little: four jobs that start together have taken nothing yet."""
     mib = available()
-    if mib < floor:
-        return f"{mib} MiB of memory available on this machine, no job starts below {floor} MiB"
+    if mib - others - job < floor:
+        raise Short(f"{mib} MiB of memory available on this machine; the running jobs may still take {others} and the next one {job}, and {floor} MiB must remain")
 
 
 class Floor:
-    """Shared by the workers of one queue. Says once when a wait begins and when it ends, and keeps the reason in memory.json for simq status."""
+    """Shared by the workers of one queue. While one of them has to wait for memory, the reason is in memory.json for simq status. The log says
+    once that waiting began, and once that it is over. That takes QUIET: when only three of four jobs fit, each job that ends lets another worker
+    go on and holds a new one back."""
 
     def __init__(self, home, floor):
-        self.file, self.floor, self.waiting, self.lock = Path(home) / "memory.json", floor, False, threading.Lock()
+        self.file, self.floor, self.held, self.said, self.last, self.lock = Path(home) / "memory.json", floor, set(), False, 0., threading.Lock()
         self.close()
 
-    def low(self):
+    def hold(self, worker, why):
+        """``why`` this worker cannot start the next job now, or None."""
         with self.lock:
-            why, now = short(self.floor + ROOM * self.waiting), time.strftime("%Y-%m-%d %H:%M:%S")
-            if why and not self.waiting:
-                print(f"simq: {now}, waiting: {why}", flush=True)
+            if not why:
+                self.held.discard(worker)
+                if not self.held:
+                    self.file.unlink(missing_ok=True)
+                return
+            now = time.strftime("%Y-%m-%d %H:%M:%S")
+            if not self.held:
                 tmp = self.file.with_suffix(".part")
                 tmp.write_text(json.dumps(dict(why=why, since=now, pid=os.getpid())))
                 tmp.rename(self.file)
-            elif self.waiting and not why:
-                print(f"simq: {now}, jobs start again", flush=True)
-                self.close()
-            self.waiting = bool(why)
-            return self.waiting
+            if not self.said:
+                print(f"simq: {now}, waiting: {why}", flush=True)
+            self.held.add(worker)
+            self.said, self.last = True, time.monotonic()
+
+    def settle(self, quiet=QUIET):
+        with self.lock:
+            if self.said and not self.held and time.monotonic() - self.last >= quiet:
+                print(f"simq: {time.strftime('%Y-%m-%d %H:%M:%S')}, jobs start again", flush=True)
+                self.said = False
 
     def close(self):
+        self.settle(0.)
         self.file.unlink(missing_ok=True)
 
 

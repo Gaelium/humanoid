@@ -20,7 +20,8 @@ Jobs always run from an export of a COMMIT, never from a working tree. Commit fi
 A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
 A job and everything it starts share one memory limit, submit --mem. Above it the job is stopped, and its row is an error that names the
 limit and the peak. "peak_mib" in status is the largest peak of the batch, and in every result line that of the job.
-No job starts while the machine itself is short of memory; "waiting" in status then says so (limits and reasons: simq/memory.py).
+A job starts only if the rest of the machine keeps enough memory even when all jobs take what they may, so a batch with a large --mem may wait
+until others have ended; "waiting" in status then says so (limits and reasons: simq/memory.py).
 "native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
 A batch name is never reused after a code change.
 """

@@ -157,8 +157,8 @@ class Lane(unittest.TestCase):
         """The limit and the floor of the CPU jobs hold in the lane too."""
         self.submit("m", "eat", [dict(mib=600, s=30)], mem=200)
         self.submit("n", "eat", [dict(mib=60, s=1)], mem=200)
-        free, said = iter([memory.FLOOR - 1]), []
-        with mock.patch.object(memory, "available", lambda: next(free, memory.FLOOR)), mock.patch.object(gpu, "say", lambda state, **more: said.append((state, more.get("why")))):
+        free, said = iter([memory.FLOOR + 199]), []
+        with mock.patch.object(memory, "available", lambda: next(free, memory.FLOOR + 200)), mock.patch.object(gpu, "say", lambda state, **more: said.append((state, more.get("why")))):
             gpu.run(until_empty=True, cpus=self.pin)
         self.assertEqual([s for s, _ in said], ["waiting", "running", "running"])
         self.assertIn("MiB of memory available", said[0][1])

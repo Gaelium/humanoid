@@ -28,8 +28,8 @@ create table if not exists jobs(id integer primary key, batch text, key text, pa
   attempts int default 0, machine text, worker int, started real, ended real, unique(batch, key));
 create index if not exists open_jobs on jobs(status, batch);
 """
-# Columns since 25 December: MiB a job may use (null: memory.LIMIT), and the peak of its last attempt.
-ADDED = (("batches", "mem_mib"), ("jobs", "peak_mib"))
+# Columns since 25 December: MiB a job may use (null: memory.LIMIT), and the peak and the process of its last attempt.
+ADDED = (("batches", "mem_mib"), ("jobs", "peak_mib"), ("jobs", "pid"))
 
 
 def connect():
@@ -173,6 +173,9 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
         db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?)",
                    (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, exclusive, gpu))
     if mem is not None:
+        if old and mem < limit(old) and db.execute("select 1 from jobs where batch=? and status='running' limit 1", (name,)).fetchone():
+            db.execute("rollback")          # they keep the limit they started with, and claim counts on the one of the batch
+            raise SystemExit(f"Jobs of {name} are running with a limit of {limit(old)} MiB. It can be raised now, and lowered when they have ended")
         db.execute("update batches set mem_mib=? where name=?", (mem, name))
     n = 0
     for p in jobs:
@@ -182,11 +185,6 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
     return n, sha
 
 
-def waits(db):
-    """Is there a job for a CPU worker?"""
-    return bool(db.execute("select 1 from jobs j join batches b on b.name=j.batch where j.status='queued' and b.held=0 limit 1").fetchone())
-
-
 def next_gpu(db):
     """MiB of free VRAM the next GPU job needs, or None when none is queued."""
     row = db.execute("select b.gpu from jobs j join batches b on b.name=j.batch where j.status='queued-gpu' and b.held=0 "
@@ -194,21 +192,35 @@ def next_gpu(db):
     return row and row["gpu"]
 
 
-def claim(db, who, slot, gpu=False):
-    """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added."""
+def claim(db, who, slot, gpu=False, floor=None, pid=None):
+    """Next job for a CPU worker, or for the GPU lane. ``who`` is the machine; the lane's own name gets GPU added. ``pid`` is the process that
+    will run it, if there is one already. Raises memory.Short when the job, beside those that run on the CPU and the GPU, could take the
+    memory of the machine below ``floor``. All of it is one transaction, so that no two workers count on the same free memory."""
     db.execute("begin immediate")
-    row = db.execute("select b.*, j.* from jobs j join batches b on b.name=j.batch "
-                     "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
-                     ("queued-gpu" if gpu else "queued",)).fetchone()
-    busy = db.execute("select count(*) n, coalesce(max(b.exclusive),0) alone from jobs j join batches b on b.name=j.batch "
-                      "where j.status='running' and j.machine in (?,?)", (who, who + GPU)).fetchone()
-    if row and (busy["alone"] or (row["exclusive"] and busy["n"])):
-        row = None              # an exclusive job (timing, wall-clock faults) runs with no other job beside it
-    if row:
-        db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
-                   (who + GPU if gpu else who, slot, time.time(), row["id"]))
-    db.execute("commit")
-    return row
+    try:
+        row = db.execute("select b.*, j.* from jobs j join batches b on b.name=j.batch "
+                         "where j.status=? and b.held=0 order by b.priority, b.created, j.id limit 1",
+                         ("queued-gpu" if gpu else "queued",)).fetchone()
+        running = db.execute("select b.*, j.* from jobs j join batches b on b.name=j.batch "
+                             "where j.status='running' and j.machine in (?,?)", (who, who + GPU)).fetchall()
+        if row and running and (row["exclusive"] or any(r["exclusive"] for r in running)):
+            row = None          # an exclusive job (timing, wall-clock faults) runs with no other job beside it
+        if row and floor is not None:
+            others = sum(memory.growth(r["pid"] if "pid" in r.keys() else None, limit(r)) for r in running)
+            memory.room(floor, memory.growth(pid, limit(row)), others)
+        if row:
+            db.execute("update jobs set status='running', attempts=attempts+1, machine=?, worker=?, started=?, ended=null where id=?",
+                       (who + GPU if gpu else who, slot, time.time(), row["id"]))
+            runs_in(db, row, pid)
+        return row
+    finally:
+        db.execute("commit")
+
+
+def runs_in(db, row, pid):
+    """Note the process of a claimed job: whoever claims the next one looks there how much of its limit this one has taken."""
+    if "pid" in row.keys():
+        db.execute("update jobs set pid=? where id=?", (pid, row["id"]))
 
 
 def finish(db, row, who, slot, status, wall, answer, peak=None):
