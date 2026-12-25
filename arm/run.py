@@ -50,9 +50,11 @@ CARRIES = .04                           # share of full scale that a joint must 
 SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
 
+LET_GO_S = 5.                           # s with torque, and again after every Enter that came too early, in which Enter starts nothing: a key pressed twice must not start an arm that somebody still holds
 WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and waits for a hand before it lets go by itself, and between two beeps. With no thermometer in one servo nobody knows its heat: one
 #   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
 LATER = " Wait ten seconds and type the same command again."
+HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason is for a pose that a hand may come to, see in_words
 
 
 def later(text):
@@ -60,9 +62,22 @@ def later(text):
     return LATER if "another program controls" in text else ""
 
 
+def in_words(text, folded):
+    """What the screen says when the arm holds still in doubt. arm/robot.py belongs to the code hash and sends the owner to the arm "from the side", whatever its pose. But folded back over its base it falls
+    mostly backwards and to the left, so then nobody goes to it, and in any other pose they come from the right, where they already are. Every other text stays as it is."""
+    if not text.startswith(HOLDS):
+        return text
+    why = text.removeprefix(HOLDS).partition(".\n")[0]
+    if folded:
+        return (f"\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OVER ITS BASE: {why}.\n    It keeps its torque. Do not go to it and do not take hold of it. Stay at YOUR PLACE and press any key: the torque goes off and "
+                "it falls, mostly BACKWARDS over the rear edge of the table. If anything looks wrong, switch the power off instead: it falls the same way. ***")
+    return (f"{HOLDS}{why}.\n    It keeps its torque. Come to it from its RIGHT side only, never from behind and never leaning over it. Take hold of it, carry its weight, then press any key: the torque goes off and it "
+            "falls into your hand. What the jaw held may slip out. If anything looks wrong, stay away and switch the power off instead. ***")
+
+
 def hold(arm):
     """After the motion's last command: keep the arm up until the owner has a hand on it."""
-    arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, then press any key: its torque goes off and it falls into your "
+    arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, from its RIGHT side only, then press any key: its torque goes off and it falls into your "
              "hand. It may let go by itself as soon as you hold it firmly.")
     open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
     c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
@@ -136,7 +151,7 @@ def guide(arm, q0, keys, tell=print):
 
 class Held:
     """Around a controller of the real arm. Torque comes on while the owner still holds the arm up, and the arm keeps that pose until
-    they have let go and press Enter. Then it moves slowly to the exact start pose and weighs itself against its model, there and once more folded back with the
+    they have let go and press Enter, which counts only once the screen has said so, LET_GO_S later. Then it moves slowly to the exact start pose and weighs itself against its model, there and once more folded back with the
     hand swung to one side: servos 3 and 4 carry the most in the first pose, servos 2 and 5 in the second; 1 and 6 carry nothing in any. Every load stop and every feeling for
     the table rests on these readings, and one that is wrong is wrong from the start. The trembling goes on meanwhile, so the mean of whole swings holds hardly any friction.
     It also tells how much load goes with how much lag, which arm.robot compares from then on."""
@@ -145,6 +160,7 @@ class Held:
         self.inner, self.arm, self.keys, self.q0 = inner, arm, keys, np.array(q0)
         self.went = False                           # has the controller itself begun?
         self.stage, self.q, self.rows, self.rest, self.proved, self.speed = "hold", None, [], None, None, 0.
+        self.since, self.early, self.counts = None, False, False        # since when nobody has pressed Enter; has it come too early once? does it count by now?
         self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
         self.trim = None                            # what the goals lead the command by at the start pose. Folded back the sag is another one, and with that the hand came down up to 10 mm beside the plate
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
@@ -160,17 +176,25 @@ class Held:
             self.q, self.t = r.q[TAG].copy(), r.t
             self.goal = self.q
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
+            self.since = r.t
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
                           "  If you hold it fast now, it lets go by itself.\n"
-                          f"  Look BEHIND the base: nobody and nothing may be there, {setup.FREE_MM} mm from the turning axis. In its first 20 seconds every motion folds the arm back over its own base, hand to the left, to weigh "
-                          "itself, and a stop then drops it BACKWARDS.\n"
-                          "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
+                          f"  Enter does nothing for the first {LET_GO_S:.0f} seconds; the screen says when it counts. ANY other key cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
         if self.stage == "hold":
             if self.keys.enter.is_set():
-                self.turn(r)
+                if self.counts:
+                    self.turn(r)
+                else:
+                    if not self.early or r.t - self.since > .5:       # said once while the key is held down
+                        self.arm.tell(f"  Too early: let go first, go back to YOUR PLACE, then press Enter. It counts again in {LET_GO_S:.0f} seconds; the screen says when.")
+                    self.since, self.early = r.t, True
+                    self.keys.wait()
+            elif not self.counts and r.t - self.since >= LET_GO_S:
+                self.counts = True
+                self.arm.tell("  Enter starts the motion now. Press it only at YOUR PLACE, both hands off the arm. After it any key at all cuts the torque: the arm falls.")
         elif np.abs(self.q - self.goal).max() < 1e-9:
             if not self.resting:
                 self.turn(r)
@@ -187,6 +211,10 @@ class Held:
             self.arm.trim = self.arm.trim + np.clip(self.trim - self.arm.trim, -.04 * dt, .04 * dt)
         self.q = self.q + np.clip(self.goal - self.q, -self.speed * dt, self.speed * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
+
+    def folded(self):
+        """Is the arm on its way back over its base, there, or not yet back? If its torque goes now, no hand belongs near it"""
+        return self.stage in ("lean back", "weigh again", "back") and float(np.abs(self.q - self.q0).max()) > .05
 
     def turn(self, r):
         """On to the next stage."""
@@ -283,8 +311,11 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     if arm.state == "disconnected":
         arm.connect_only()
     path = Path(folder) / f"{trial}.jsonl"
-    log, held, broke = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None
-    print("  Stand beside the arm, not behind it. Take it with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
+    log, held, broke, say = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None, arm.tell
+    log.held, arm.tell = held, lambda text: say(in_words(text, held.folded()))
+    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {setup.FREE_MM} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
+          "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
+          "  Then stand at its right side, not behind it. Take it with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
     with StopKey(sys.stdin.fileno(), arm.key) as held.keys:
         try:
             guide(arm, q0, held.keys, arm.tell)
@@ -297,7 +328,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
             why = arm.why[0]
         cut = arm.why[2] is True or arm.keep_cutting(20.)       # with the key still alive
     arm.tell(f"Stopped: {why}{', ' + arm.why[1] if arm.why[1] else ''}. " + ("Torque off is confirmed." if cut else robot.CUT_POWER) +
-             (f" Nobody came for {arm.comes:.0f} seconds, so it let go by itself." if None not in (arm.held_at, arm.stopped_at, arm.comes) and arm.stopped_at - arm.held_at > arm.comes else ""))
+             (f" No key came for {arm.comes:.0f} seconds, so it let go by itself." if None not in (arm.held_at, arm.stopped_at, arm.comes) and arm.stopped_at - arm.held_at > arm.comes else ""))
     if late := slow(arm.beat_ms()):
         arm.tell(late)
     try:
@@ -321,8 +352,9 @@ def slow(beat):
 
 
 class Log(trial.ArmStream):
-    """While the arm holds still in doubt it also says, with a beep every AGAIN_S, for how long the arm will still wait. (arm/robot.py beeps once and waits for ``comes`` seconds.)"""
-    said = None
+    """While the arm holds still in doubt it also says, with a beep every AGAIN_S, for how long the arm will still wait. (arm/robot.py beeps once and waits for ``comes`` seconds.)
+    held: the Held around the controller, which knows whether the arm is folded back"""
+    said = held = None
 
     def command(self, c, raw=None):
         super().command(c, raw)
@@ -330,7 +362,11 @@ class Log(trial.ArmStream):
             return
         left = self.arm.comes - (self.arm.clock() - self.arm.held_at)
         n = int(np.ceil(left / AGAIN_S))
-        if n != self.said and n > 0:
+        if n != self.said and n > 0 and self.held is not None and self.held.folded():
+            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Press a key now, from where you are: a servo that grows hot may not be noticed." if self.said is None else
+                          f"\a    STAY AWAY and press any key. {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ", then it lets go by itself and falls."))
+            self.said = n
+        elif n != self.said and n > 0:
             self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Go to it now, within half a minute: a servo that grows hot may not be noticed." if self.said is None else
                           f"\a    Still waiting for your hand: {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ". If you do not have hold of it now, stay away: it lets go by itself, and it falls."))
             self.said = n

@@ -49,12 +49,12 @@ def command(a, q0, open_m=.04, force=None):
 
 
 class Owner_s_hands:
-    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when torque is on, a key at the end.
+    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when that starts the motion, a key at the end.
     keys: other answers to these sentences."""
 
     def __init__(self, a, **keys):
         self.a, self.said = a, []
-        self.keys = {**{"THERE": b"\n", "Torque is on": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
+        self.keys = {**{"THERE": b"\n", "Enter starts the motion now": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
         a.tell, a.hold = self.tell, run.hold
 
     def press(self, key):
@@ -454,7 +454,7 @@ class Loop(unittest.TestCase):
         self.assertEqual(set(told["proof"]["scales"]), {"2", "3", "4", "5"})
         self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
         self.assertFalse(bus.on)
-        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
+        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
 
     def test_the_calibration_motion_has_the_stop_key_too(self):
         """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
@@ -990,15 +990,15 @@ class Owner(unittest.TestCase):
             self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
-        for there in ("can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
-                      "Within half a minute", f"After {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
+        for there in ("STAY AWAY, the arm is folded back over its base: do not go to it", "Stay at YOUR PLACE and press any key: it falls backwards", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
         a, _, q0 = ready(tell=(said := []).append)
         with self.assertRaises(api.Stopped):
             a.wait_for_hand("same", "a test")
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
-        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "START", "CYCLE", "FORECAST"}, set())
+        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "START", "CYCLE", "FORECAST"}, set())
         self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
@@ -1009,7 +1009,13 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12300)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12560)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free on each
+        eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
+        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
+                                          f"not in the first {run.LET_GO_S:.0f} seconds", "from its RIGHT side only")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotRegex(eight[eight.index("Torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
+        self.assertNotIn("from the side", page)
         self.assertNotIn("pip install", page)
 
     def test_the_free_zone_holds_what_the_model_found(self):

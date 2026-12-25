@@ -614,7 +614,7 @@ class Terminal(unittest.TestCase):
         a, bus, q0 = arm()
         bus.hand = True
         c = player.make(AT, a.spec, a.kin)
-        with Owner_s_hands(a, Torque_is_on=b"") as owner, stopkey(a) as keys:
+        with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
             a.connect()
             h = run.Held(c, a, keys, q0)
             a.enable()
@@ -631,6 +631,126 @@ class Terminal(unittest.TestCase):
                     break
             self.assertTrue(h.went)
             a.stop("owner_key")
+
+    def test_an_enter_too_early_starts_nothing(self):
+        """Two Enters after the one that brought the torque on, 0.15 s and 1 s later, while the hand is still on the arm. (The separate check of 25 December 2026 started a whole try with either.)"""
+        for early in ((.15,), (1.,), (.15, 1.), (4.9, 9.)):
+            with self.subTest(early):
+                a, bus, q0 = arm()
+                bus.hand = True
+                c = player.make(AT, a.spec, a.kin)
+                with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+                    a.connect()
+                    h = run.Held(c, a, keys, q0)
+                    a.enable()
+                    r = a.step(h.step(a.reading))
+                    on, began, todo, cue = a.clock(), r.q["a"].copy(), list(early), None
+                    while cue is None:
+                        if todo and a.clock() - on >= todo[0]:
+                            todo.pop(0), owner.press(b"\n"), time.sleep(.12)
+                        r = a.step(h.step(r))
+                        self.assertEqual((h.stage, a.state), ("hold", "enabled"))
+                        cue = a.clock() - on if owner.said[-1].strip().startswith("Enter starts the motion now") else None
+                    self.assertEqual(sum("Too early: let go first, go back to YOUR PLACE, then press Enter" in x for x in owner.said), len(early))
+                    self.assertTrue(early[-1] + run.LET_GO_S <= cue < early[-1] + run.LET_GO_S + .2, cue)          # it counts from the last Enter that came too early
+                    self.assertLess(float(np.abs(r.q["a"] - began).max()), .02)
+                    owner.press(b"\n"), time.sleep(.12)
+                    for _ in range(3):
+                        r = a.step(h.step(r))
+                    self.assertIn(h.stage, ("to start", "weigh"))       # it was put down exactly there
+                    owner.press(b"\n"), time.sleep(.12)            # from now on Enter is a key like any other
+                    with self.assertRaises(api.Stopped) as s:
+                        a.step(h.step(r))
+                self.assertEqual((s.exception.reason, s.exception.torque_cut, bus.on), ("owner_key", True, False))
+
+    def test_any_other_key_before_enter_counts(self):
+        """Also after an Enter that came too early"""
+        r = self.run_with(keys={"Torque_is_on": b"\n", "Too_early": b"q"})
+        self.assertEqual((r.why, r.went, r.steps), ("owner_key", False, 0))
+        self.assertEqual(sum("Too early" in x for x in r.said), 1)
+
+    def test_enter_held_down_never_starts_the_motion(self):
+        """A key held down comes about 30 times per second. The arm holds itself for as long as that lasts, the screen says so once, and Enter counts LET_GO_S after the key was let go. Two in one round of the program
+        are no Enter alone and stop the arm: it falls into the hand that is still on it."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        c = player.make(AT, a.spec, a.kin)
+        with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+            a.connect()
+            h = run.Held(c, a, keys, q0)
+            a.enable()
+            r = a.step(h.step(a.reading))
+            for _ in range(160):                                # 6.4 s, longer than LET_GO_S
+                owner.press(b"\n"), time.sleep(.06)
+                r = a.step(h.step(r))
+                self.assertEqual((h.stage, a.state), ("hold", "enabled"))
+            self.assertEqual([sum(x.strip().startswith(y) for x in owner.said) for y in ("Too early", "Enter starts")], [1, 0])
+            t = a.clock()
+            while not h.counts:
+                r = a.step(h.step(r))
+            self.assertTrue(run.LET_GO_S - .1 < a.clock() - t < run.LET_GO_S + .1)
+            owner.press(b"\n\n"), time.sleep(.12)
+            with self.assertRaises(api.Stopped) as s:
+                a.step(h.step(r))
+        self.assertEqual((s.exception.reason, s.exception.torque_cut, h.stage), ("owner_key", True, "hold"))
+
+    def test_the_look_behind_the_base_comes_before_the_torque(self):
+        """What the screen says, in this order: look from YOUR PLACE, take the arm, torque, let go. Nothing with torque on sends anybody's eyes or hands over the arm."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        out = []
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, Enter_starts_the_motion_now=b"q") as owner, mock.patch("builtins.print", lambda *x, **_: owner.said.append(" ".join(map(str, x)))):
+            run.watched(a, player.make(AT, a.spec, a.kin), q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+        text = "\n".join(owner.said)
+        order = [text.index(x) for x in ("look from YOUR PLACE: is anybody or anything BEHIND the base", "never lean over it or walk round it to look", "Take it with one hand", "THERE", "Torque is on", "go back to YOUR PLACE", "Enter starts the motion now")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotRegex(text[text.index("Torque is on"):], r"(?i)\blook|behind")
+
+    def test_where_the_hand_goes_when_the_arm_holds_still(self):
+        """A thermometer dies at every stage of a try. Folded back, on the way there or not yet back, the owner stays away; everywhere else they come from the right."""
+        for stage, s, away in (("hold", .5, False), ("to start", .1, False), ("weigh", 1., False), ("lean back", .6, True), ("lean back", 2., True), ("weigh again", 1., True), ("back", .5, True), ("back", 2., True), ("go", 1., False)):
+            with self.subTest(f"{stage} {s}"):
+                a, bus, q0 = arm()
+                bus.hand = True
+                bus.d.qpos[bus.qa[:6]] += .1                        # so that "to start" takes a while
+                c, seen = player.make(AT, a.spec, a.kin), dict(t=None, tip=None)
+                step = run.Held.step
+
+                def one(h, r):
+                    out = step(h, r)
+                    if h.stage == stage:
+                        seen["t"] = r.t if seen["t"] is None else seen["t"]
+                        if r.t - seen["t"] >= s:
+                            bus.cold = {3}
+                    seen["far"] = float(np.abs(r.q["a"] - q0).max())
+                    return out
+                with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, mock.patch.object(run.Held, "step", one), contextlib.redirect_stdout(io.StringIO()):
+                    a.comes = 21.
+                    why, _, _ = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+                self.assertEqual((why, a.rule, a.why[2], bus.on), ("bad_reading", "thermometer", True, False))
+                said = "\n".join(owner.said[next(i for i, x in enumerate(owner.said) if "HOLDS STILL" in x):])
+                self.assertIn("servos [3] say they are colder than 5 C", said)
+                self.assertEqual("STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OVER ITS BASE" in said, away)
+                self.assertEqual("THE ARM HOLDS STILL AND WAITS FOR YOU" in said, not away)
+                for there in (("Do not go to it", "Stay at YOUR PLACE and press any key", "BACKWARDS", "It waits for 21 seconds. Press a key now, from where you are", "STAY AWAY and press any key. 20 seconds left.", "10 seconds left, then it lets go by itself and falls") if away else
+                              ("from its RIGHT side only", "never leaning over it", "It waits for 21 seconds. Go to it now, within half a minute", "Still waiting for your hand: 20 seconds left.")):
+                    self.assertIn(there, said)
+                for gone in (("Take hold", "Go to it now", "waiting for your hand", "into your hand") if away else ("STAY AWAY", "from the side")):
+                    self.assertNotIn(gone, said)
+                if stage not in ("hold", "go"):
+                    self.assertEqual(seen["far"] > .15, away, seen)     # the words fit the pose
+                self.assertIn("No key came for 21 seconds, so it let go by itself", said)
+
+    def test_the_words_of_the_robot_that_are_replaced(self):
+        """arm/robot.py says them in one piece. If they change there, this fails before an owner reads two orders that disagree."""
+        a, bus, q0 = arm()
+        said = []
+        a.tell, a.comes = said.append, 0.
+        a.connect(), a.enable()
+        with self.assertRaises(api.Stopped):
+            a.wait_for_hand("same", "a test")
+        self.assertTrue(said[0].startswith(run.HOLDS + "a test.\n    It keeps its torque. Take hold of it from the side"), said[0])
+        self.assertEqual(run.in_words("Torque is on", True), "Torque is on")
 
     def test_a_roughly_right_start_pose_is_enough(self):
         """Nobody holds six joints to a degree with one hand. The powered arm goes the rest of the way slowly."""

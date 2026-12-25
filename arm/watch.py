@@ -77,9 +77,9 @@ NOISE = [.005, .05]                                     # share of full scale
 
 
 class Hands:
-    """The owner lets go, and presses Enter a second or two later."""
+    """The owner lets go, and presses Enter two seconds after it counts. (All of arm/results was made before 25 December 2026, when Enter counted at once: 2 s after torque came on.)"""
 
-    def __init__(self, arm, wait=2.):
+    def __init__(self, arm, wait=run.LET_GO_S + 2.):
         self.arm, self.wait_s, self.enter = arm, wait, self
         self.t = None
 
