@@ -2,7 +2,7 @@
 nothing and writes nothing into their folder: the index is work/films/real.json.
 
 A trial is a line of package 4's tries.jsonl (run/1, source real) with its log ID.jsonl (robot-run/1) beside it, or a log of the
-real arm that has no line, because the program broke off. A film belongs to a trial, in this order,
+real arm that has no line, because the program broke off. Where both are there, both have to say exactly "real": a rehearsal on the mock arm is no trial, whatever one of them says. A film belongs to a trial, in this order,
   confirmed  when the owner has said so: python -m film confirm FILM TRIAL. The decision stands in the index and follows the film's content
   id         when the trial's id stands in its file name; capitals, spaces and other separators do not matter
   record     when the trial's record names the file
@@ -27,6 +27,7 @@ from rig import record
 from . import FILMS, REAL, WORK, clip, safe
 from .shoot import sha
 
+NO_TRIAL = re.compile(r"-(rehears\w*|mock)-")                  # in the name of a film: its maker calls it no real trial
 KINDS = tuple(".mp4 .mov .m4v .3gp .3g2 .mts .m2ts .hevc .h265 .h264 .avi .mkv .webm .mpg .mpeg .wmv".split())
 SLACK = datetime.timedelta(seconds=10)
 UTC = datetime.timezone.utc
@@ -75,15 +76,15 @@ def lines(path):
                 good.append((str(r.get("trial") or f"{q['set']}-{q['task']}-{q['index']:02d}"), r, r["source"] == "real", r["delivered"]))
                 break
             except (ValueError, KeyError, TypeError, AttributeError):
-                bad += [f"{path}, line {n}: cut off or damaged"] * (not start)
+                bad += [f"{path}, line {n}: cut off or damaged; its trial counts only if its log is there"] * (not start)
     return good, bad
 
 
 def trials(folders):
-    """-> ({id: trial} for every motion of the real arm that these folders know of, [files that are no log], [damaged lines])"""
+    """-> ({id: trial} for every motion of the real arm that these folders know of, [files that are no log], [damaged lines, and records that contradict their logs])"""
     out, unread, broken = {}, [], []
     for folder in map(Path, folders):
-        rows = {}
+        rows, other = {}, {}
         if (folder / "tries.jsonl").exists():
             good, bad = lines(folder / "tries.jsonl")
             broken += bad
@@ -91,6 +92,8 @@ def trials(folders):
                 if real:
                     broken += [f"{folder / 'tries.jsonl'}: two lines for {name}, the last one counts"] * (name in rows)
                     rows[name] = r
+                else:
+                    other[name] = r["source"]
         logs, called = {}, {}                                   # called: the id that the run printed, which a repeat may share with an earlier try
         for p in (*sorted(folder.glob("*.jsonl")), *sorted(folder.glob("*.old"))):          # .old, from arm/run.py: an earlier motion of that name
             if p.name != "tries.jsonl":
@@ -106,7 +109,11 @@ def trials(folders):
                         unread.append(str(p))
         for name in sorted({*rows, *logs}):
             r, (path, head, length, stop) = rows.get(name), logs.get(name, (None, {}, None, None))
-            if not r and head.get("source") != "real":
+            sources = [("record", s) for s in [r and r["source"], other.get(name)] if s is not None] + [("log", head.get("source"))] * bool(path)
+            if "real" not in [s for _, s in sources]:
+                continue
+            if any(s != "real" for _, s in sources):
+                broken.append(f"{folder}: {name} is not counted as a real trial, because " + " and ".join(f"its {what} says {s!r}" for what, s in sources) + ". Look at it by hand")
                 continue
             start, from_file = when((r or {}).get("started_at") or head.get("started_at")), False
             if start is None and path:                          # the log was closed when the arm had stopped
@@ -211,7 +218,10 @@ def tie(films, known, confirmed=()):
         if f["trial"] and f["tied_by"] in ("id", "record"):
             t, gap, named = known[f["trial"]], apart(f, known[f["trial"]]), f.pop("named", [f["trial"]])
             over = [n for n in f["fits"] if n != f["trial"]]
-            f["sure"] = f["trial"] in f["fits"] and not over and f["trial"] in named and said in ([], [f["trial"]])
+            another = (ID.search(plain(Path(f["file"]).stem)) or [None, None])[1] if f["tied_by"] == "record" else None      # the name says something else than the record
+            no_trial = NO_TRIAL.search(plain(Path(f["file"]).stem))
+            f["sure"] = f["trial"] in f["fits"] and not over and f["trial"] in named and said in ([], [f["trial"]]) and not another and not no_trial
+            f["notes"] += [f"its name says {no_trial[1]}, so it may show no real trial"] if no_trial else []
             what = "its name says" if f["tied_by"] == "id" else "a record names it for"
             if f["trial"] not in named:
                 f["notes"].append(f"{what} {t['id']}, an id that several tries have, and it was recorded during {f['trial']}")
@@ -277,7 +287,7 @@ def report(z):
     out += [f"  no trial: {n}" for n in z["films_without_trial"]]
     out += [f"  {f['file']}: {note}" for f in z["films"] for note in f["notes"]]
     out += [f"  {r['trial']}: several films, {', '.join(r['films'])}" for r in z["trials"] if len(r["films"]) > 1]
-    out += [f"  {line}; its trial counts only if its log is there" for line in z["damaged_lines"]]
+    out += [f"  {line}" for line in z["damaged_lines"]]
     out += [f"  not a log that can be read, look at it by hand: {n}" for n in z["unread_logs"]]
     out += [f"  other files in the folder: {', '.join(z['other_files'])}"] * bool(z["other_files"])
     return "\n".join(out)
@@ -346,6 +356,25 @@ def decision(z, name, trial, ask):
     return dict(file=f["file"], sha256=f["sha256"], trial=t and trial, started_at=t and t["started_at"], confirmed_at=stamp(datetime.datetime.now(UTC)))
 
 
+def of_real(film):
+    """Why this file is a film of a real trial, or "": it lies among the real films, by its name, through a link or as a second name, or it is a copy of a film that lies there or
+    stands in the index. The owner's folder counts also when FILM_HOME names another."""
+    film = Path(film)
+    size, digest = film.stat().st_size, None
+    for real in dict.fromkeys((REAL, WORK / "films" / "real")):
+        for place in (film.absolute(), film.resolve()):
+            if {real.absolute(), real.resolve()} & {*place.parents}:
+                return f"it lies in {real}"
+        for p in sorted(real.rglob("*")) if real.is_dir() else ():
+            if p.is_file() and p.stat().st_size == size and (p.samefile(film) or sha(p) == (digest := digest or sha(film))):
+                return f"it is {p} once more"
+        if (index_ := real.parent / "real.json").is_file():
+            f = next((f for f in old(index_).get("films", ()) if f["bytes"] == size and f["sha256"] == (digest := digest or sha(film))), None)
+            if f:
+                return f"it is {f['file']} in the index {index_}"
+    return ""
+
+
 def certain(film, log):
     """-> (film, trial) as they stand in the index, if this film lies in the folder of the real films, and match has tied it to the trial of this
     very log for certain, in the index of that folder. film/beside.py asks before it calls a film real."""
@@ -363,4 +392,7 @@ def certain(film, log):
         raise SystemExit(f"{film} is tied to {f['trial'] or 'no trial'}, and this log is that of {t['trial']}")
     if not f["sure"] or not f["readable"]:
         raise SystemExit(f"That {film} shows {t['trial']} is only a guess: {'; '.join(f['notes'])}. Look at it, then python -m film confirm {f['file']!r} {t['trial']}")
+    now, _, broken = trials([Path(log).absolute().parent])                          # a record may have come since the index was made, and say that it was a mock
+    if t["log_sha256"] not in [n["log_sha256"] for n in now.values()]:
+        raise SystemExit(f"{log} is not the log of a real trial today{': ' * bool(broken)}{'; '.join(broken)}. Run python -m film match again")
     return f, t

@@ -658,6 +658,12 @@ def noisy(z, x):
     return number(x, 100 * z["entry"]["scene"]["errors"]["noise"])
 
 
+@arm_rule(r"one look at all servos takes (\d+) ms")
+def slow_reading(z, x):
+    asked = z["record"]["condition"].get("read_ms", 18.)
+    return number(x, asked) and near(1e3 * z["entry"]["scene"]["errors"]["read"], asked) and abs(asked - 18.) > 1e-6
+
+
 @arm_rule(r"AM-ARM200 model with the stock hinge jaw")
 def which_arm(z):
     return same(z["record"]["body"], "am-arm200", z["record"]["hand"], "stock", z["record"]["source"], "mock", z["log"]["source"], "mock")
@@ -824,7 +830,7 @@ def tried(z, said):
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
     c = e["scene"]["errors"]
-    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"])))
+    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
     out += [f"errors: {len(said['errors'])} told, the arm had {many}"] * (len({*said["errors"]}) != many)
     story = ". ".join(said["reason"])
     if not f:

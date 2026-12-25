@@ -4,7 +4,8 @@ The right half is package 4's own replay (arm/replay.py): the ticks that were se
 in a simulated arm without errors. It shows what the simulator says these commands do. It is not a measurement of the arm.
 The film's start has to be given: the second of the film at which the arm's program starts. The left half says REAL ARM only when the
 log comes from the real arm and python -m film match has tied this very film to this very trial for certain: by its name and the time of
-recording, or because the owner confirmed it. A real log with any other film gives no clip. With the log of a mock arm the film is called a test film.
+recording, or because the owner confirmed it. A real log with any other film gives no clip, and a film of the real arm with any other log gives none either.
+With the log of a mock arm, any film that is no real one is called a test film, on every picture, in its title and in its note. See whose.
 """
 import hashlib
 import json
@@ -16,7 +17,7 @@ import types
 from rig import record
 from simq import store
 
-from . import MUJOCO, SIM, clip, named, safe
+from . import MUJOCO, SIM, clip, named, no_real, safe
 from .clip import AMBER, FPS, GREY, H, INK, RED, W, WHITE, put
 
 HALF = (948, 700)
@@ -97,6 +98,20 @@ class Arm:
         return out
 
 
+def whose(film, log):
+    """Is this the film of a real trial, beside the log of that very trial? -> (match's entry of the film, its entry of the trial), or (None, None) for a film that is not real
+    beside the log of a mock arm. Every mixture of the two raises: a real film is never called a test, and nothing else is called real."""
+    from . import match
+    source = record.read_stream(log)[0].get("source")
+    if source == "real":
+        return match.certain(film, log)
+    if why := match.of_real(film):
+        raise SystemExit(f"{film} is a film of the real arm, because {why}, and {log} is not the log of a real trial: its source is {source!r}. Only the log of the very trial that the film shows goes beside it")
+    if source != "mock":
+        raise SystemExit(f"{log} says that its source is {source!r}, neither real nor mock, so nobody can say what this film would show")
+    return None, None
+
+
 def facts(log):
     """What the log says of itself: source, trial, phases, first and last time, how it ended. tied: what match knows about the film, see main"""
     rows = record.read_stream(log)
@@ -115,7 +130,7 @@ def frame(z, left, right, t):
     from PIL import Image
     from .draw import pill
     picture, draw = clip.canvas()
-    put(draw, 24, 14, f"Trial {z.trial}" + f": {z.test['object']}, {z.test['pick']} to {z.test['goal']}" * bool(z.test), 40, bold=True, width=1500)
+    put(draw, 24, 14, f"{'Trial' if z.real else 'Mock trial'} {z.trial}" + f": {z.test['object']}, {z.test['pick']} to {z.test['goal']}" * bool(z.test), 40, bold=True, width=1500)
     draw.text((W - 24, 16), "real time", font=clip.face(36, True), fill=clip.TEAL, anchor="ra")
     draw.text((W - 24, 70), f"{t:.1f} s", font=clip.face(32), fill=GREY, anchor="ra")
     phase = next((n for at, n in reversed(z.marks) if at <= t + 1e-6), "")
@@ -141,12 +156,12 @@ def main(a):
     import sys
     from . import ROOT, pick
     from .board import drawing
+    tied, trial = whose(a.film, a.log)
     z, length = facts(a.log), clip.probe(a.film)["seconds"]
+    z.tied, z.trial = tied, trial["trial"] if trial else z.trial
     name = named(a.name or f"beside-{z.trial}")
-    if z.real:
-        from . import match
-        z.tied, trial = match.certain(a.film, a.log)
-        z.trial = trial["trial"]
+    if not z.real:
+        no_real(name)
     if length is None or not 0. <= a.start < length:
         raise SystemExit(f"{a.film} is {length} s long: --start does not lie in it")
     out = clip.free(SIM / f"{name}.mp4", getattr(a, "replace", False))

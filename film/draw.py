@@ -18,7 +18,7 @@ import numpy as np
 
 from rig import record as records
 
-from . import MUJOCO, SIM, clip, named, pick, proof, safe, shoot, view, words
+from . import MUJOCO, SIM, clip, named, no_real, pick, proof, safe, shoot, view, words
 from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
@@ -568,8 +568,7 @@ def place(name, own, a):
     plan, out = pick.shots(), SIM / f"{named(name)}.mp4"
     if name != own and name in (*plan["clips"], plan.get("reel", {}).get("name")):
         raise SystemExit(f"{name} is the name of a clip in film/shots.json: choose another --name")
-    if re.search(r"(?<![a-z])real(?![a-z])", name.lower()):
-        raise SystemExit(f"{name!r}: this film is simulated, so its name does not say real")
+    no_real(name)
     return safe(out) if a.stills else clip.free(out, a.replace)
 
 

@@ -1070,7 +1070,7 @@ class Mock(unittest.TestCase):
             (folder / f"{name}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in z))
         f = dict(kind="thermal", moment="carrying", injected_in="carry", to_stop_ms=54.3, to_torque_off_ms=54.6, applied_ms=.6, reported_cut=True, bus_torque_on=False, ok=True)
         r = dict(order["record"], delivered=False, strict=False, cause="carrying", hashes={}, metrics=dict(order["record"]["metrics"], stop="overtemp", detail="servo 3 at 90 C", fault=f))
-        entry = {k: v for k, v in dict(order["entry"], log=str(folder / "run.jsonl"), sha256=shoot.sha(folder / "run.jsonl"), final=None, batch="b2", fault="thermal", moment="carrying").items() if k not in ("worked", "cause", "hidden_arm")}
+        entry = {k: v for k, v in dict(order["entry"], log=str(folder / "run.jsonl"), sha256=shoot.sha(folder / "run.jsonl"), final=None, batch="b2", fault="thermal", moment="carrying", beside=mock.beside_log(folder / "run.jsonl")).items() if k not in ("worked", "cause", "hidden_arm")}
         cls.when = at, off
         return json.loads(json.dumps(dict(order, clip="6-mock-fault", entry=entry, record=r, of=dict(ok=53, of=54, kinds=18, moments=3), out=str(folder.parent / "takes" / "fault"))))
 
@@ -1225,8 +1225,12 @@ class Mock(unittest.TestCase):
                 with self.assertRaises(pick.Waits):
                     mock.found("6-mock-block")
             runs = [dict(status="done", commit="c", record=dict(runs=[hit(b, "carrying"), hit(a, "before_grasp"), hit(a, "carrying")]))]
-            fine = dict(log=a + "carrying", sha256="", scene={}, final=None, fault=a, moment="carrying", stopped_after_ms=1., stop="x", ok=True, batch="b", commit="c", options={})
+            fine = dict(log=a + "carrying", sha256="", scene={}, final=None, fault=a, moment="carrying", stopped_after_ms=1., stop="x", ok=True, batch="b", commit="c", options={}, beside={"events.jsonl": "1", "truth.jsonl": "2"})
             with patch.object(mock.table, "lines", lambda b: runs):
+                for bare in (None, {}, {"events.jsonl": "1"}):                              # a list from before the notes were hashed
+                    keep(dict(fine, beside=bare), "6-mock-fault")
+                    with self.assertRaisesRegex(SystemExit, "no hashes of events.jsonl and truth.jsonl"):
+                        mock.found("6-mock-fault")
                 keep(fine, "6-mock-fault")
                 self.assertEqual(mock.found("6-mock-fault")[2], dict(ok=3, of=3, kinds=2, moments=2))
                 keep(dict(fine, fault=b, log=b + "carrying"), "6-mock-fault")
@@ -1296,6 +1300,79 @@ class Mock(unittest.TestCase):
             self.assertFalse(Path(q["out"]).exists())
         fine = self.rewritten(self.orders["fault"], lambda rows: None)              # the same way, with nothing changed, gives a take
         self.assertIsNone(mock.job(fine)["same_final_state"])
+
+    def test_a_slow_look_at_the_servos_is_told(self):
+        """Round 4 of package 4 draws how long one reading takes. The usual 18 ms are no error of an arm."""
+        z = self.takes["block"]
+        e = z["entry"]["scene"]["errors"]
+        self.assertFalse([x for x in mock.errors(e) if "look at all servos" in x])
+        slow = copy.deepcopy({k: z[k] for k in ("entry", "record")})
+        slow["entry"]["scene"]["errors"]["read"], slow["record"]["condition"]["read_ms"] = .0414, 41.4
+        told = mock.errors(slow["entry"]["scene"]["errors"])
+        self.assertIn("one look at all servos takes 41 ms", told)
+        rule = next(g for p, g in proof.TRIED if p.fullmatch("one look at all servos takes 41 ms"))
+        self.assertTrue(rule(slow, "41"))
+        self.assertFalse(rule(slow, "40") or rule(z, "18") or rule(dict(slow, record=z["record"]), "41"))
+
+    def test_a_changed_note_beside_the_log_of_a_fault_is_found(self):
+        """events.jsonl and truth.jsonl say when the torque went and how far the object fell. No record holds their hashes, so the list does."""
+        order = self.orders["fault"]
+        self.assertEqual({*order["entry"]["beside"]}, {*mock.NOTES})
+        for name in mock.NOTES:
+            for how, change in (("changed", lambda p: p.write_text(p.read_text().replace('"t": 100', '"t": 100.0', 1) + "\n")), ("missing", Path.unlink)):
+                q = self.rewritten(order, lambda rows: None, name=how)
+                shutil.copytree(order["out"], q["out"])                             # the take was good when it was made
+                change(Path(q["entry"]["log"]).with_name(name))
+                for _ in range(2):                                                  # neither the finished take is used nor a new one made
+                    with self.assertRaisesRegex(shoot.Differs, f"^{name} beside .* is missing or not what the list was made from"):
+                        mock.job(q)
+                    shutil.rmtree(q["out"], ignore_errors=True)
+                note = dict(clip="6-mock-fault", words=self.takes["fault"].said, runs=[dict(q["entry"], log_sha256=q["entry"]["sha256"], count=q["of"])])
+                with patch.object(mock, "found", lambda n: (q["entry"], q["record"], q["of"])), patch.object(mock, "folder", lambda *a: Path(order["out"])):
+                    self.assertIn(f"{name} beside", " ".join(check.tried(note)[1]))
+                    note["runs"][0]["beside"] = dict(q["entry"]["beside"], **{name: "0"})
+                    self.assertIn("the film says beside", " ".join(check.tried(note)[1]))
+        both = self.rewritten(order, lambda rows: None)
+        for name in mock.NOTES:
+            Path(both["entry"]["log"]).with_name(name).unlink()
+        with self.assertRaisesRegex(shoot.Differs, "events.jsonl and truth.jsonl beside .* are missing"):
+            mock.job(both)
+        q = self.rewritten(order, lambda rows: None)                                # and one that is changed while the replay runs
+
+        def meanwhile(kind, job, tmp):
+            Path(q["entry"]["log"]).with_name("truth.jsonl").write_text("")
+            return {}
+        with patch.object(shoot, "replay", meanwhile), self.assertRaisesRegex(shoot.Differs, "truth.jsonl"):
+            mock.job(q)
+
+    def test_the_list_is_written_by_the_rule_of_package_4(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "clip6.json"), patch.object(mock.table, "unfinished", lambda b: 0), contextlib.redirect_stdout(io.StringIO()):
+            entry = {k: v for k, v in self.orders["fault"]["entry"].items() if k != "beside"}
+            listed = dict(rule="r", clips={"6-mock-block": self.orders["block"]["entry"], "6-mock-fault": entry})
+            with patch("arm.collect.clip6", lambda a, b: copy.deepcopy(listed)):
+                mock.collect("b1", "b2")
+            z = json.loads(mock.LIST.read_text())["clips"]
+            self.assertEqual((z["6-mock-fault"]["beside"], z["6-mock-block"].get("beside")), (self.orders["fault"]["entry"]["beside"], None))
+            with patch.object(mock.table, "unfinished", lambda b: 1), self.assertRaisesRegex(SystemExit, "not finished"):
+                mock.collect("b1", "b2")
+
+    def test_films_are_put_aside_and_never_written_over(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(clip, "SIM", Path(d)), contextlib.redirect_stdout(io.StringIO()):
+            d = Path(d)
+            for n in (1, 2):
+                (d / "x.mp4").write_text(f"film {n}"), (d / "x.json").write_text(json.dumps(dict(made=f"2026-12-23T22:0{n}:00-06:00")))
+                clip.away(["x"])
+            (d / "bare.mp4").write_text("film 3")
+            clip.away(["bare"])
+            self.assertEqual(sorted(p.name.split("-20")[0] + p.suffix for p in (d / "older").iterdir()), ["bare.mp4", "x.json", "x.json", "x.mp4", "x.mp4"])
+            self.assertEqual({p.read_text() for p in (d / "older").glob("*.mp4")}, {"film 1", "film 2", "film 3"})
+            (d / "x.mp4").write_text("film 4"), (d / "x.json").write_text(json.dumps(dict(made="2026-12-23T22:01:00-06:00")))
+            for name, why in (("x", "is there already"), ("gone", "No finished film")):
+                with self.assertRaisesRegex(SystemExit, why):
+                    clip.away([name])
+            self.assertEqual(((d / "x.mp4").read_text(), (d / "x.json").is_file()), ("film 4", True))
+            with self.assertRaises(SystemExit):
+                clip.away(["../x"])
 
     def test_no_mock_clip_takes_a_record_or_a_log_of_the_real_arm(self):
         """In any mixture, for each clip, when a take is made, when a finished one lies there already, and when it is drawn."""
@@ -2066,10 +2143,90 @@ class Real(unittest.TestCase):
                     if gap > 2 * (lead + 18 + tail) + 20:
                         self.assertTrue(all(f["sure"] for f in films(0)), (gap, lead, tail, end))
 
+    def beside(self, path, log, name=None):
+        """The command, up to the point where it would ask for the replay."""
+        with patch.object(beside, "SIM", self.d), patch.object(beside, "folder", side_effect=RuntimeError("went on")):
+            beside.main(SimpleNamespace(film=path, log=log, root=ROOT, start=0., name=name))
+
+    def test_a_film_of_the_real_arm_is_never_called_a_test(self):
+        """beside had looked at the log alone: a film out of the owner's folder with a log of the mock arm came out as TEST FILM, NOT A REAL TRIAL."""
+        trial(self.tries, "p1-block-01", self.at(0))
+        for n, source in enumerate(("mock", "sim", "Real", "real ", None)):
+            trial(self.d / "other", f"m-block-{n:02d}", self.at(60), source=source, result=False)
+        mock_ = self.d / "other" / "m-block-00.jsonl"
+        good, holiday = film(self.films / "p1-block-01.mp4", 3, at="2027-01-02T12:00:00Z"), film(self.d / "holiday.mp4", 4)
+        self.main()
+        (self.films / "sub").mkdir()
+        deep = film(self.films / "sub" / "x.mp4", 2)
+        (self.d / "link.mp4").symlink_to(good), os.link(good, self.d / "second.mp4"), shutil.copy(good, self.d / "copy.mp4")
+        (self.films / "door.mp4").symlink_to(holiday), (self.d / "way").symlink_to(self.films)
+        for path in (good, deep, self.d / "link.mp4", self.d / "second.mp4", self.d / "copy.mp4", self.films / "door.mp4", self.d / "way" / "p1-block-01.mp4", self.d / "other" / ".." / "real" / "p1-block-01.mp4"):
+            for log in sorted((self.d / "other").glob("*.jsonl")):
+                with self.assertRaisesRegex(SystemExit, "is a film of the real arm, because", msg=(path, log)):
+                    self.beside(path, log)
+        with patch.object(match, "REAL", self.d / "elsewhere"), patch.object(match, "WORK", self.d / "w"):
+            (self.d / "w" / "films").mkdir(parents=True), self.films.rename(self.d / "w" / "films" / "real")               # FILM_HOME names another folder: the owner's counts all the same
+            with self.assertRaisesRegex(SystemExit, "it lies in"):
+                self.beside(self.d / "w" / "films" / "real" / "sub" / "x.mp4", mock_)
+        (self.d / "w" / "films" / "real").rename(self.films)
+        good.rename(self.d / "gone.mp4")                                            # moved out of the folder: the index still knows it
+        (self.d / "second.mp4").unlink(), (self.d / "copy.mp4").unlink(), (self.films / "door.mp4").unlink()
+        with self.assertRaisesRegex(SystemExit, "in the index"):
+            self.beside(self.d / "gone.mp4", mock_)
+        for log in sorted((self.d / "other").glob("*.jsonl")):                      # any other film: a test beside a log of the mock arm, and nothing beside one that is neither
+            with self.assertRaisesRegex(*(RuntimeError, "went on") if log == mock_ else (SystemExit, "neither real nor mock"), msg=log):
+                self.beside(holiday, log)
+        with self.assertRaisesRegex(SystemExit, "does not lie in"):
+            self.beside(holiday, self.tries / "p1-block-01.jsonl")
+
+    def test_a_mock_or_a_rehearsal_never_gets_the_label_real(self):
+        trial(self.tries, "rehearsal-block-01", self.at(0), source="mock")          # as arm.run rehearse writes it
+        mine = film(self.films / "rehearsal-block-01.mp4", 3, at="2027-01-02T12:00:00Z")
+        z, said = self.main()
+        self.assertEqual((z["counts"]["trials"], z["films"][0]["trial"], z["films"][0]["sure"]), (0, None, False))
+        with self.assertRaisesRegex(SystemExit, "film of the real arm"):            # nobody knows what it is, so it gets no label at all
+            self.beside(mine, self.tries / "rehearsal-block-01.jsonl")
+        mine.unlink()
+        for n, (rec, log) in enumerate((("mock", "real"), ("real", "mock"), ("real", None), ("sim", "real")), 1):          # record and log contradict each other: no trial, and it is said
+            trial(self.tries, f"p1-block-0{n}", self.at(10 * n), source=log)
+            rows = [json.loads(x) for x in (self.tries / "tries.jsonl").read_text().splitlines()]
+            (self.tries / "tries.jsonl").write_text("".join(json.dumps(r) + "\n" for r in [*rows[:-1], dict(rows[-1], source=rec)]))
+            path = film(self.films / f"p1-block-0{n}.mp4", 3, at=self.at(10 * n).isoformat())
+            z, said = self.main()
+            self.assertEqual((z["counts"]["trials"], [f["trial"] for f in z["films"]]), (0, [None] * n))
+            self.assertIn(f"p1-block-0{n} is not counted as a real trial, because its record says {rec!r} and its log says {log!r}", said)
+            with self.assertRaises(SystemExit):
+                self.beside(path, self.tries / f"p1-block-0{n}.jsonl")
+        trial(self.tries, "p1-block-07", self.at(100), result=False)                # the index was made before the record said mock
+        path = film(self.films / "p1-block-07.mp4", 3, at=self.at(100).isoformat())
+        self.main()
+        self.assertEqual(match.certain(path, self.tries / "p1-block-07.jsonl")[1]["trial"], "p1-block-07")
+        r = json.loads((self.tries / "tries.jsonl").read_text().splitlines()[-1])
+        with open(self.tries / "tries.jsonl", "a") as f:
+            f.write(json.dumps(dict(r, source="mock", request=dict(r["request"], index=7))) + "\n")
+        with self.assertRaisesRegex(SystemExit, "not the log of a real trial today"):
+            self.beside(path, self.tries / "p1-block-07.jsonl")
+
+    def test_a_name_that_says_mock_or_another_trial_is_no_proof(self):
+        trial(self.tries, "p1-block-01", self.at(0), film="p1-block-02.mp4")        # the record names a film whose name says something else
+        trial(self.tries, "p1-block-05", self.at(60), film="IMG_5.mp4")
+        for name, minute in (("p1-block-02", 0), ("IMG_5", 60)):
+            film(self.films / f"{name}.mp4", 3, at=self.at(minute).isoformat())
+        self.assertEqual({f["file"]: (f["trial"], f["sure"]) for f in self.index()["films"]}, {"p1-block-02.mp4": ("p1-block-01", False), "IMG_5.mp4": ("p1-block-05", True)})
+        for p in self.films.iterdir():
+            p.unlink()
+        trial(self.tries, "p1-spoon-01", self.at(120))
+        for name in ("rehearsal p1-spoon-01", "p1-spoon-01 mock", "rehearsed_p1-spoon-01"):
+            path = film(self.films / f"{name}.mp4", 3, at=self.at(120).isoformat())
+            f = self.index()["films"][0]
+            self.assertEqual((f["trial"], f["sure"]), ("p1-spoon-01", False), name)
+            self.assertIn("so it may show no real trial", " ".join(f["notes"]))
+            path.unlink()
+
     def test_a_whole_film_beside_its_replay(self):
         """The arm's picture is made up here; film/replay.py arm was tried by hand on a log of the mock arm."""
         trial(self.tries, "mock-block-01", self.at(0), source="mock", seconds=1.)
-        log, phone = self.tries / "mock-block-01.jsonl", film(self.films / "phone.MOV", 3)
+        log, phone = self.tries / "mock-block-01.jsonl", film(self.d / "phone.MOV", 3)
 
         class Arm:
             said = dict(replay=dict(worked=True))
@@ -2087,7 +2244,16 @@ class Real(unittest.TestCase):
                 beside.main(a)
             with self.assertRaisesRegex(SystemExit, "does not lie in it"):
                 beside.main(SimpleNamespace(**dict(vars(a), start=5.)))
+            for name in ("real", "real-block-01", "the Real arm", "beside_real"):
+                with self.assertRaisesRegex(SystemExit, "does not say real"):
+                    beside.main(SimpleNamespace(**dict(vars(a), name=name)))
         note = json.loads((self.d / "beside-mock-block-01.json").read_text())
+        with patch.object(check, "SIM", self.d), patch.object(check, "load", lambda p: {}):
+            self.assertEqual(check.pair(note), ([], []))
+            self.assertEqual(check.pair(dict(note, real=True))[1], ["it calls its film real, and today that is a test one"])
+            shutil.copy(phone, self.films / "p1-block-01.MOV")                      # the owner puts that very film among the real ones
+            self.assertIn("is a film of the real arm", check.pair(note)[1][0])
+            (self.films / "p1-block-01.MOV").unlink()
         self.assertEqual((note["real"], note["simulated"], note["right_half_simulated"]), (False, True, True))
         self.assertAlmostEqual(note["seconds"], 4., delta=.1)               # 1 s of trial and 3 s of the last picture
         self.assertEqual(note["film"]["sha256"], shoot.sha(phone))

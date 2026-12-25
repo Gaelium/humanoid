@@ -13,7 +13,7 @@ import subprocess
 from PIL import Image, ImageDraw
 import numpy as np
 
-from . import MOST, ROOT, SIM, encoder, safe
+from . import MOST, ROOT, SIM, encoder, named, safe
 
 ff = encoder()
 from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
@@ -186,6 +186,29 @@ def look(path, at=None):
         Image.fromarray(next(frames(path, max(0., t), .5))).save(name)
         out.append(name)
     return out
+
+
+def away(names):
+    """Put finished films aside, with their notes: into the folder older/, under their name and the time at which they were made. Nothing is deleted or written over."""
+    moves = []
+    for name in names:
+        film = SIM / f"{named(name)}.mp4"
+        if not film.is_file():
+            raise SystemExit(f"No finished film {name} in {SIM}")
+        note = film.with_suffix(".json")
+        try:
+            made = datetime.datetime.fromisoformat(json.loads(note.read_text())["made"])
+        except (OSError, ValueError, KeyError):
+            made = datetime.datetime.fromtimestamp(film.stat().st_mtime, datetime.timezone.utc)
+        for old in filter(Path.is_file, (note, film)):
+            new = SIM / "older" / f"{name}-{made:%Y%m%d-%H%M%S}{old.suffix}"
+            if new.exists():
+                raise SystemExit(f"{new} is there already")
+            moves.append((safe(old), safe(new)))
+    for old, new in moves:
+        new.parent.mkdir(exist_ok=True)
+        old.rename(new)
+        print(f"{old} -> {new}")
 
 
 def size():

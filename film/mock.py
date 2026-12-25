@@ -1,11 +1,12 @@
 """Clip 6: tries of the mock arm, package 4's simulated AM-ARM200 behind the program that will move the real one.
 
-The list is arm/results/clip6.json. Its rule was written into arm/collect.py before any run of its batches had begun; ``found`` applies it once more to the
-results and takes no other answer. Every replay runs the code of the commit of its record (film/replay.py, tried):
+The list is film/clip6.json, written by python -m film list REHEARSALS FAULTS. Its rule stands in arm/collect.py since before any run of these batches had begun (arm/results/clip6.json
+is the list of the first clips); ``found`` applies it once more to the results and takes no other answer. Every replay runs the code of the commit of its record (film/replay.py, tried):
 
     a try on made-up time    is done again. Its final state and its whole log have to be those of the record, or there is no clip
     an injected fault        ran on the wall clock, so it can only be redrawn from its log. Every frame says so, with the largest difference up to the stop.
-                             Whether it stopped as it should is worked out from what the log and the mock arm wrote down, see stopped
+                             Whether it stopped as it should is worked out from what the log and the mock arm wrote down, see stopped. These notes of the mock arm lie beside
+                             the log, and no record holds a hash of them, so the list does: a film is false when they change
 
 Every frame says MOCK ARM, so a try whose record or log says anything else gives no clip: logged looks each time a take is made, drawn or checked.
 
@@ -24,15 +25,17 @@ from simq import store
 from . import MUJOCO, REAL, ROOT, SIM, beside, clip, draw, match, named, pick, proof, safe, shoot, view
 from .clip import AMBER, FPS, GREEN, GREY, INK, RED, TEAL, W, WHITE, put
 
-LIST, RULE = ROOT / "arm" / "results" / "clip6.json", "arm/collect.py"
+LIST, RULE = ROOT / "film" / "clip6.json", "arm/collect.py"
+NOTES = ("events.jsonl", "truth.jsonl")         # what the mock arm writes beside the log of a fault: when it came, when the torque went, and where the object was
 NEAR_MM, TOUCH_N = 20., 10.                     # arm/trial.py: how far off its goal an object may end, and the limit for feeling the table
 WORST_MRAD, WORST_MM = 10., 2.                  # a log that is redrawn worse than this, up to the stop, gives no clip: the true one needed 6.1 mrad and 0.7 mm
-FORMAT = "film-try/2"                           # of a take. An older one is made again
+FORMAT = "film-try/3"                           # of a take. An older one is made again
 SLOW, SLOW_S = .1, .3                           # speed from the fault until this long after the torque went off
 STEPS = {"approach": "move over the object", "reach": "lower the open jaw", "+feel table": "feel for the table", "back off": "lift the jaw off the table", "close": "close the jaw",
          "lift": "lift", "carry": "carry", "lower": "set it down", "open": "open the jaw", "leave": "take the jaw away", "home": "go back to the start"}
 FAULTS = dict(thermal=("servo 3 reports 90 degrees C", "Servo 3 reported 90 degrees C"))        # what arm/mockbridge.py makes up. Another kind needs its words first
 STOPS = dict(thermal=(dict(thermal=[3]), "overtemp", "servo 3 at 90 C"))        # what is put in, and the reason that the program has to give in its log
+USUAL_READ_S = .018                             # arm/simbus.py: what one reading of all seven servos takes on a mock arm that nobody changed
 LATE_S = .7                                     # arm/faults.py: a fault has to switch the torque off within this
 OPTIONS = dict(feel="the jaw feels for the table before it grips")              # package 4's switches in words. Another one needs its words first
 READ_S = 2.5                                    # a caption about a short moment stays this long
@@ -40,6 +43,25 @@ BIG, SMALL = (1290, 822), (590, 330)
 
 
 # --- which tries ----------------------------------------------------------------------------------
+def beside_log(log):
+    """The hashes of the notes beside a log; None for one that is not there."""
+    return {n: shoot.sha(path) if (path := shoot.Path(log).with_name(n)).is_file() else None for n in NOTES}
+
+
+def collect(rehearsals, faults):
+    """Write the list for these two finished batches, by package 4's rule. The first film that shows a list fixes it: commit it before you draw."""
+    from arm import collect as package4
+    for batch in (rehearsals, faults):
+        if table.unfinished([batch]):
+            raise SystemExit(f"{batch} is not finished")
+    out = package4.clip6(rehearsals, faults)
+    for entry in out["clips"].values():
+        if entry["final"] is None:
+            entry["beside"] = beside_log(entry["log"])
+    safe(LIST).write_text(json.dumps(out, indent=1) + "\n")
+    print(f"{LIST}: {', '.join(e['log'] for e in out['clips'].values())}\nCommit it, then: python -m film pick {' '.join(out['clips'])}")
+
+
 def found(name):
     """One clip of the list. -> (its entry, the record of the try, the count that the try belongs to). The rule is applied here a second time."""
     listed = json.loads(LIST.read_text())
@@ -63,8 +85,10 @@ def found(name):
     own.update(batch=entry["batch"], commit=x["commit"], options=r["options"])
     if other := {z.get("source", "mock") for z in (listed, r)} - {"mock"}:
         raise SystemExit(f"{name}: {LIST.name} or the record says {', '.join(map(str, other))}, and this clip says MOCK ARM on every frame")
-    if own != entry:
-        raise SystemExit(f"{name}: the rule gives {own['log']} of {own['batch']}, and {LIST.name} says {entry['log']}, or they differ in {[k for k in {*own, *entry} if own.get(k) != entry.get(k)]}")
+    if not entry.get("final") and {*(entry.get("beside") or {})} != {*NOTES}:
+        raise SystemExit(f"{name}: {LIST.name} has no hashes of {' and '.join(NOTES)} beside the log. Write it again: python -m film list REHEARSALS FAULTS")
+    if own != (told := {k: v for k, v in entry.items() if k != "beside"}):        # logged looks after the notes
+        raise SystemExit(f"{name}: the rule gives {own['log']} of {own['batch']}, and {LIST.name} says {entry['log']}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
     return entry, r, of
 
 
@@ -93,12 +117,15 @@ def folder(name, entry):
 
 
 def logged(p):
-    """The rows of the log of a try, or Differs: when it is not the log of the record, or when record or log do not say that they are of the mock arm."""
+    """The rows of the log of a try, or Differs: when it is not the log of the record, when the notes of the mock arm beside a fault's log are not those of the list, or when record
+    or log do not say that they are of the mock arm."""
     entry, log = p["entry"], shoot.Path(p["entry"]["log"])
     if not log.is_file():
         raise shoot.Differs(f"{log} is gone")
     if shoot.sha(log) != entry["sha256"]:
         raise shoot.Differs(f"{log} is not the log of the record any more")
+    if entry["final"] is None and (lost := [n for n, digest in beside_log(log).items() if digest is None or digest != (entry.get("beside") or {}).get(n)]):
+        raise shoot.Differs(f"{' and '.join(lost)} beside {log} {'are' if len(lost) > 1 else 'is'} missing or not what the list was made from")
     rows = record.read_stream(log)
     if other := [f"the {what} says {z.get('source')!r}" for what, z in (("record", p["record"]), ("log", rows[0])) if z.get("source") != "mock"]:
         raise shoot.Differs(f"{p['clip']} says MOCK ARM on every frame, but {' and '.join(other)}: no clip")
@@ -157,6 +184,7 @@ def job(p):
     if not kept(p):
         with shoot.placed(out) as tmp:
             said = shoot.replay("tried", dict(root=p["root"], clip=entry), tmp)
+            logged(p)                           # nobody changed them meanwhile
             wrong, n = compare(p, said)
             if wrong:
                 raise shoot.Differs(f"The replay of {p['clip']} at {p['commit'][:9]} differs from the record in {shoot.listed(wrong)}: no take is kept")
@@ -196,7 +224,8 @@ def errors(e):
     out = [f"object {aside:.1f} mm beside its place"] * bool(aside) + [f"table {1e3 * abs(e['raise_m']):.1f} mm {'higher' if e['raise_m'] > 0 else 'lower'}"] * bool(e["raise_m"])
     out += [f"joints read up to {degrees(joints)} wrong after the calibration"] * bool(joints) + [f"jaw {degrees(abs(e['zero'][6]))}"] * bool(e["zero"][6]) + [f"slack {degrees(e['play'])}"] * bool(e["play"])
     out += [f"grip friction at {100 * e['mu']:.0f}%"] * (e["mu"] != 1) + [f"joint friction at {100 * e['friction']:.0f}%"] * (e["friction"] != 1) + [f"servos {1e3 * e['delay']:.0f} ms late"] * bool(e["delay"])
-    return out + [f"load readings noisy by {100 * e['noise']:.1f}%"] * bool(e["noise"])
+    out += [f"load readings noisy by {100 * e['noise']:.1f}%"] * bool(e["noise"])
+    return out + [f"one look at all servos takes {1e3 * e['read']:.0f} ms"] * (abs(e.get("read", USUAL_READ_S) - USUAL_READ_S) > 1e-9)
 
 
 def controller(r):
@@ -430,5 +459,5 @@ def main(a):
         return print(*done, json.dumps(dict(more, board=board)), sep="\n")
     e, r = take["entry"], take["record"]
     note = done.note(simulated=True, mock_arm=True, real=False, clip=a.clip, kind="arm", speed=1 if e["final"] else [1, SLOW], picked=pick.how(z), board=board, words={k: v for k, v in take.said.items() if k != "steps"},
-                     runs=[dict(batch=e["batch"], commit=e["commit"], controller=r["controller"], options=r["options"], source=r["source"], log=e["log"], log_sha256=e["sha256"], final=e["final"], same_final_state=take["same_final_state"], replay=take["replay"], bridge=take["about"].get("bridge"), count=take["of"])], **more)
+                     runs=[dict(batch=e["batch"], commit=e["commit"], controller=r["controller"], options=r["options"], source=r["source"], log=e["log"], log_sha256=e["sha256"], beside=e.get("beside"), final=e["final"], same_final_state=take["same_final_state"], replay=take["replay"], bridge=take["about"].get("bridge"), count=take["of"])], **more)
     return print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "event_at", "card_at", "board")}))
