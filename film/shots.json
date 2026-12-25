@@ -33,7 +33,7 @@
    "list": "p3d-steps"
   },
   "feel": {
-   "batch": null,
+   "batch": "film-feel01",
    "controller": "known",
    "steps": [
     "feel"
@@ -44,7 +44,7 @@
    "list": "film-feel01"
   },
   "cabinet": {
-   "batch": null,
+   "batch": "film-rears01",
    "controller": "camera",
    "steps": [
     "cabinet",
