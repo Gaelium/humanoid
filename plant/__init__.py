@@ -21,7 +21,7 @@ score.table compare wants the same requests on both sides, so cut a longer basel
     python -m simq results BASE | python -c 'import sys, json; [print(x, end="") for x in sys.stdin if json.loads(x)["params"]["index"] < 60]' > base60.jsonl
     python -m score.table compare base60.jsonl@known 'NAME@known feel=true'
 Lists for a claim, second round: all 150 requests of dev150, conditions none, tuned, mid, firstbuild and firstbuild-high (the table 6 mm the
-other way), to be compared with base03 and base03-high. Every switch is new and off by default. known and camera, 300 jobs each:
+other way), to be compared with base04; p3d-steps was compared with base03. Every switch is new and off by default. known and camera, 300 jobs each:
 roomy    planner asks for more clearance first (control/roomy.py)          feel15   feel with 15 mm to the dish alone
 centre   two hands give way to the push of one finger (control/centre.py)  wide     more grasps and routes after a refusal (control/wide.py)
 steps    roomy, wide, feel15 and centre, for the camera also cabinet and rears
@@ -36,7 +36,7 @@ steps-camera     steps, and with them mug=either, tops (the height of a side ret
 steps-eye        steps and the depth camera on the hand: jobs need "hand": "eyed" beside "eye". New hardware for the home robot, scored apart
 steps-eye-retry  the same, and a second attempt after a failed grip (control/retry.py). For the camera a grip counts as failed from 4 mm or 7 % under the
                  size that it saw: with the 1.5 mm of the known room it let go of a block that it held well (camera, block 5, 4 of 4 runs)
-Compare the last two with steps, not only with base03. centre can change bowl, plate and bin only, wide only what is refused today. rears
+Compare the last two with steps, not only with base04. centre can change bowl, plate and bin only, wide only what is refused today. rears
 builds on cabinet, so compare the two. tuned.json says which requests were looked at for which step. None of dev150 is untouched: all 150 were run with prototypes.
 unreachable.json names five requests that no pose of this body reaches; score.table names them beside the headline and counts them all the same.
 Seconds that a search or a further look takes are charged: the robot stands still in the phase "+Think". Planning in the usual way is not

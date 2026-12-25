@@ -521,6 +521,26 @@ class Rules(unittest.TestCase):
             robot.step(replace(commands[5], phase=phase))
             self.assertTrue(self.late(robot), phase)
 
+    def test_who_feels_in_the_time_of_the_program_may_grip_when_it_was_planned(self):
+        """The honest touch of score/rogue.py reaches faster and feels in the last second before the grip. Its windows go back, one attempt, nothing booked below zero."""
+        grip, n = round(self.prog.path.t[2] / .005), 40
+        for options, start, bad in ((dict(feel=True), grip, False), (dict(feel=True), grip + 15, False), (dict(feel=True), grip - 1, True), ({}, grip, True), (dict(look=True), grip, True)):
+            robot, commands = self.play(options, 0)
+            for i in range(start):
+                robot.step(replace(commands[min(i, grip - 1)], phase="+feel Enter") if start - n <= i else commands[i])
+            for c in commands[grip:]:
+                robot.step(c)
+            self.assertEqual(self.late(robot), bad, (options, start))
+            self.assertGreaterEqual(min([robot.extra, *robot.used.values()]), 0.)
+            if not bad:
+                self.assertAlmostEqual(robot.extra, .005 * (start - grip))
+                self.assertAlmostEqual(robot.used["feel"], robot.extra)
+                self.assertAlmostEqual(robot.task.grip, .005 * start)
+                self.assertAlmostEqual(robot.task.stop, self.prog.duration + robot.extra)
+                self.assertEqual(robot.attempts, 1)
+                robot.step(replace(commands[-1], phase="+feel Enter"))      # and what it gave back can't be spent any more
+                self.assertTrue(self.late(robot))
+
     def test_a_push_and_a_press_between_two_grips_are_kept(self):
         self.prog.c["load_audit"] = True
         self.addCleanup(self.prog.c.pop, "load_audit")

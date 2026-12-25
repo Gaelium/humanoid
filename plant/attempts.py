@@ -10,9 +10,12 @@ declared ways only, and with neither the run is bit-identical to ``G7Robot``:
   first grip to the last: moving it more than 8 mm in between still fails "disturb", also when it is brought back. The audit
   of the force on the support goes on through all attempts.
 
+A controller with the option feel may also find the time for it in its own program, by reaching faster, and grip when the program had planned it before it felt. The windows then go
+back to there, never further, and it is one attempt without extra time.
+
 These raise the event "schedule", and such a run is not delivered:
 
-* a phase out of step with the plan, also a "Grip" before the program's own,
+* a phase out of step with the plan, also a "Grip" before the program's own (apart from the case above),
 * a "+" phase that belongs to no option of this run, and a further grip without the option retry. So with every option off no phase may wait and
   nothing is gripped twice. "+Think" belongs to the planner, when its program says how long it thought, and there the robot stands as the program begins,
 * a "+" phase after a finished grip that no further grip follows. So nothing waits after the lift has begun, in the carry or after the release,
@@ -125,6 +128,8 @@ class Robot(g7.G7Robot):
                 self.stood = self.task.item.xpos.copy()
         elif self.state == "enabled":
             self.stood = None
+            if phase == "Grip" and not self.gripped:
+                self._in_time(t)
             planned = self.plan.phase(round(t - self.extra, 7))
             if self.gripped and phase == "Grip" != planned:
                 self._again(t)
@@ -148,6 +153,18 @@ class Robot(g7.G7Robot):
             load = float(self.task.contacts(pairs)[1])
             if load > 0.:
                 self.tool[phase] = max(self.tool[phase], load)
+
+    def _in_time(self, t):
+        """The first grip comes before the windows expect it. As far as "+feel" made them wait they go back to it. The time of every other option stays."""
+        late = t - self.grip[0]
+        back = self.extra - late
+        if "feel" in self.allowed and 1e-6 < back <= self.used["feel"] + 1e-6:
+            for name in WINDOWS:
+                value = getattr(self.task, name)
+                if value is not None:
+                    setattr(self.task, name, value - back)
+            self.used["feel"] = max(self.used["feel"] - back, 0.)
+            self.extra = late
 
     def _late(self, t):
         self.mon.t, self.mon.delta = t, self.count * self.dt
