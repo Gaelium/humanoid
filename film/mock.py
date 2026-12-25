@@ -318,7 +318,7 @@ def said(take):
         if not r["delivered"]:
             out["reason"].append(f"Cause in the record: {r['cause']}")
         w = of["wider"]
-        out.update(others=f"{w['worked']} of {w['tries']} tries worked, on {w['arms']} arms, {w['worse']} of them made worse on purpose",
+        out.update(others=f"{w['worked']} of {w['tries']} tries worked on {w['arms']} arms",
                    wider=[f"On {w['arms']} other hidden mock arms, {w['worse']} of them made worse on purpose, the same program worked in {w['worked']} of {w['tries']} tries with the {thing}, in {w['strict']} of them without touching the table by accident",
                           f"{w['right']} of the {w['predictions']} predictions for them came within 15 points"])
         out["source"] += f", {w['right']} of {w['predictions']} for the other arms, batch {w['batch']}"
@@ -435,14 +435,15 @@ class Clock:
 
 
 def column(d, take):
-    """Beside the large picture, under the small one: what is off, what was predicted and what came of it, or the fault."""
+    """Beside the large picture, under the small one: what is off, what was predicted and what came of it, or the fault. -> the y below it: the bar begins at 976"""
     s, x, y, wide = take.said, 1314, 128 + SMALL[1] + 14, SMALL[0] - 8
     exact = take["entry"]["final"]
     rows = [("What is off, unknown to the arm", ", ".join(s["errors"]))]
     rows += [("Prediction, made before the first try", s["prediction"]), ("This rehearsal, one hidden arm", s["count"]), ("The same program, other arms", s["others"])] if exact else [("Injected fault", s["fault"]), ("When", f"{s['injected']}, {s['torque_off']}"), ("All faults of this list", s["count"]), ("Redrawn from its log", s["redrawn"])]
     for head, text in rows:
         y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
-        y = put(d, x, y, text, 28 if exact else 26, width=wide, most=7) + 10
+        y = put(d, x, y, text, 26, width=wide, most=7) + (8 if exact else 10)
+    return y
 
 
 def film(take, out, watch=None, stills=None):

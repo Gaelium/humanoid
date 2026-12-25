@@ -640,7 +640,7 @@ def main(a):
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
         rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], z["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
+        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], r["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
         if kind == "grid" and refs[0]["aside"]:             # a limit of the whole count: the card gives both
             whole = pick.count(pick.by_one_rule({"": pick.runs(who[refs[0]["who"]], z["condition"])}, rule)[""], 10**6)
             refs = [dict(r, whole=whole) for r in refs]

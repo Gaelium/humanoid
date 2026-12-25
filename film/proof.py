@@ -719,11 +719,11 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
-@arm_rule(r"(\d+) of (\d+) tries worked, on (\d+) arms, (\d+) of them made worse on purpose|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
-def elsewhere(z, k, n, arms, worse, arms2, worse2, k2, n2, thing, clean):
+@arm_rule(r"(\d+) of (\d+) tries worked on (\d+) arms|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+def elsewhere(z, k, n, arms, arms2, worse, k2, n2, thing, clean):
     w = z["of"]["wider"]
-    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], int(worse or worse2), w["worse"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
-        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"])) and w["strict"] <= w["worked"] <= w["tries"]
+    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
+        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"], int(worse), w["worse"])) and w["strict"] <= w["worked"] <= w["tries"]
 
 
 @arm_rule(r"(\d+) of the (\d+) predictions for them came within 15 points")

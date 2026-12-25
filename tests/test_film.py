@@ -1509,7 +1509,8 @@ class Mock(unittest.TestCase):
             self.assertTrue(proof.tried(take, {k: v for k, v in take.said.items() if k not in ("wider", "others")}), name)
             self.assertTrue(proof.tried(dict(take, of=dict(take["of"], wider=dict(take["of"]["wider"], seeds=[211, *range(301, 310)]))), take.said), name)
             _, at, card, _ = self.frames(take)
-            self.assertIn("173 of 200 tries worked, on 10 arms, 7 of them made worse on purpose", at(0.))
+            self.assertIn("173 of 200 tries worked on 10 arms", at(0.))
+            self.assertLess(mock.column(clip.canvas()[1], take), 970)                  # the first drawing of this line ran into the bar
             for x in (f"the same program worked in 173 of 200 tries with the {name}, in 46 of them without touching the table by accident", "25 of the 30 predictions for them came within 15 points"):
                 self.assertIn(x, card)
 
