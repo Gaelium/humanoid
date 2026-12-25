@@ -10,9 +10,8 @@ and "simq status BATCH" says why. A running job ends at 85 C, below 1332 MiB fre
 appears, when the monitor misses a second, or at its timeout. While the CPU package is at hold_c of machine.json (90 C) or
 more, the processes of the job are stopped, until it is 5 C cooler; that time doesn't count towards the timeout, and 120 s of it
 in one go end the job. The memory limit and the memory floor of the CPU jobs hold here too, and both sides count each other's jobs
-(simq/memory.py). Every result line
-carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the job, if a limit did; the samples are in gpu.csv
-in the folder of the job.
+(simq/memory.py). Every result line carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the job, if a
+limit did; the samples are in gpu.csv in the folder of the job.
 
 The interpreter belongs to an owner checkout. It runs with -B and PYTHONDONTWRITEBYTECODE, and HOME and every cache point
 to work/gpu, so nothing is written there. Its locks are looked up in /proc/locks and never opened.
