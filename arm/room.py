@@ -221,11 +221,12 @@ def slip(bus, j, x):
     bus.zero[bus.map[j][0]] += x
 
 
+HANDLESS = ("object", "Rotation_Pitch", "Upper_Arm", "Lower_Arm")
 FAULTS = {**{f"encoder {j} freezes": (lambda b, r, j=j: b.stick([j])) for j in range(1, 7)}, **{f"encoder {j} slips": (lambda b, r, j=j: slip(b, j, float(r.choice([-1., 1.]) * r.uniform(.05, .8)))) for j in range(1, 7)},
           "thermometer dead": lambda b, r: setattr(b, "cold", {3}), "loads dead": lambda b, r: setattr(b, "unloaded", True), "loads stuck": lambda b, r: setattr(b, "same", True),
           "loads halved": lambda b, r: setattr(b, "scaled", .5)}
-WHEN = {"torque on": ("hold", 0., .6), "hold": ("hold", .6, 6.4), "to start": ("to start", 0., 1.5), "weigh": ("weigh", 0., 5.), "lean back": ("lean back", 0., 3.1), "weigh again": ("weigh again", 0., 5.),
-        "back": ("back", 0., 3.1), "go": ("go", 0., 30.), "end": ("end", 0., 2.5)}          # name: stage of arm.run.Held ("end": the hold after the motion), and s after its begin from and to
+WHEN = {"before": (None, 0., 0.), "torque on": ("hold", 0., .6), "hold": ("hold", .6, 6.4), "to start": ("to start", 0., 1.5), "weigh": ("weigh", 0., 5.), "lean back": ("lean back", 0., 3.1), "weigh again": ("weigh again", 0., 5.),
+        "back": ("back", 0., 3.1), "go": ("go", 0., 30.), "end": ("end", 0., 2.5)}          # name: stage of arm.run.Held ("end": the hold after the motion), and s after its begin from and to. "before": since the calibration, so the arm that the readings bring to the start pose stands elsewhere
 
 
 def words(p):
@@ -242,6 +243,8 @@ def words(p):
         q0, hand = player.home(kin), player.Hand(kin)
         for fault in p["faults"]:
             for when in p["when"]:
+                if when == "before" and not fault.endswith("slips"):
+                    continue
                 stage, lo, hi = WHEN[when]
                 moment = float(r.uniform(lo, hi))
                 while True:                                     # a start pose that the screen calls THERE
@@ -250,10 +253,15 @@ def words(p):
                         break
                 world, at = trial.scene(test, c, 1000 * a, trial.nominal_sheet(), a)
                 arm, bus = trial.direct(config, world, start)
-                reader, shown, got = Reader(arm), [], dict(born=None, stage=None, came=None)
+                reader, shown, got = Reader(arm), [], dict(born=None, stage=None, came=None, hand=-9e9)
                 arm.tell, arm.hold, arm.comes = reader.tell, run.hold, run.WAITS_S
-                cycle, watching, look = arm._cycle, bus.watch, Outline(bus.m, but=("object",))
+                cycle, watching, look, palm = arm._cycle, bus.watch, Outline(bus.m, but=("object",)), Outline(bus.m, but=HANDLESS)
                 worst = dict(waits=np.full(5, -9e9), falls=np.full(5, -9e9))
+                if stage is None:
+                    was, got["came"] = bus.zero.copy(), arm.clock()
+                    FAULTS[fault](bus, r)
+                    bus.d.qpos[bus.qa] -= bus.zero - was
+                    bus.power(False)                            # the hand holds it there
 
                 def cycled(command):
                     reader.look()
@@ -271,6 +279,7 @@ def words(p):
                     if arm.held_at is not None:
                         k = "waits" if bus.on else "falls"
                         worst[k] = np.maximum(worst[k], spread(look(bus.d)))
+                        got["hand"] = max(got["hand"], 1e3 * palm(bus.d)[:, 1].max()) if bus.on else got["hand"]
 
                 def held(*x):
                     shown.append(HELD(*x))
@@ -288,7 +297,7 @@ def words(p):
                 order = "come" if run.HOLDS in text else "away" if run.AWAY in text else None
                 row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop=why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None)
                 if order:
-                    row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1],
+                    row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1], hand=round(got["hand"]),
                                **{k: v.round().tolist() for k, v in worst.items()})
                 out.append(row)
     return out
@@ -378,6 +387,37 @@ def jobs():
         yield dict(do="away", arms=list(range(a, a + 4)), encoders=[1, 2, 3, 4, 5])
 
 
+def word_jobs():
+    """Every fault at every moment on 24 new arms, and 16 more for the encoders that freeze in the first 0.6 s with torque"""
+    for a in range(99101, 99125, 3):
+        yield dict(do="words", arms=list(range(a, a + 3)), faults=list(FAULTS), when=list(WHEN))
+    for a in (99201, 99209):
+        yield dict(do="words", arms=list(range(a, a + 8)), faults=[k for k in FAULTS if k.endswith("freezes")], when=["torque on"] * 5)
+
+
+def table(batch, got):
+    """What the screen said, and where the arm really was. hand_behind_mm: the hindmost corner of the hand while the arm waited, at most; below zero it is in front of the turning axis. waits, falls: how far any
+    part came behind the axis, the elbow included, while it waited and after the key"""
+    done = [g["record"] for g in got if g["status"] == "done"]
+    rows = [r for g in done for r in g["rows"] if r["came"]]
+    most = lambda x, k: max((r[k] if k == "hand" else r[k][0] for r in x), default=None)
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], arms=len({r["arm"] for r in rows}), faults=len(rows),
+               note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={})
+    for order in ("come", "away"):
+        x = [r for r in rows if r["order"] == order]
+        out["orders"][order] = dict(runs=len(x), called_back=sum(r["called_back"] for r in x), hand_behind_mm=most(x, "hand"), waits_mm=most(x, "waits"), falls_mm=most(x, "falls"), hand_really_behind=sum(r["hand"] > 0 for r in x))
+        for rule in sorted({r["rule"] if r["rule"] in robot.RULES and robot.RULES[r["rule"]][0] == "hold" else r["doubts"][0] for r in x}):
+            y = [r for r in x if r["doubts"][0] == rule]
+            out["by_rule"].setdefault(rule, {})[order] = dict(runs=len(y), hand_behind_mm=most(y, "hand"), falls_mm=most(y, "falls"), after={k: sum(r["fault"] == k for r in y) for k in FAULTS if any(r["fault"] == k for r in y)})
+    for fault in FAULTS:
+        for when in WHEN:
+            x = [r for r in rows if (r["fault"], r["when"]) == (fault, when)]
+            if x:
+                out["by_fault"].setdefault(fault, {})[when] = dict(came=len(x), cut=sum(r["order"] is None and r["stop"] != "done" for r in x), unnoticed=sum(r["stop"] == "done" for r in x),
+                                                                    **{o: sum(r["order"] == o for r in x) for o in ("come", "away")}, really_behind=sum(r["order"] is not None and r["hand"] > 0 for r in x))
+    return out
+
+
 NAMES = ("behind", "aside", "straight", "above", "below")
 
 
@@ -404,10 +444,11 @@ def summary(batch, got):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["jobs"]:
-        print("\n".join(json.dumps(j) for j in jobs()))
-    elif len(sys.argv) > 1:
+    if sys.argv[1:] in (["jobs"], ["words"]):
+        print("\n".join(json.dumps(j) for j in (jobs if sys.argv[1] == "jobs" else word_jobs)()))
+    elif len(sys.argv) > 1 and sys.argv[1:] != ["table"]:
         from simq import store
-        print(json.dumps(summary(sys.argv[1:], [g for b in sys.argv[1:] for g in store.results(b)]), indent=1))
+        what, names = (table, sys.argv[2:]) if sys.argv[1] == "table" else (summary, sys.argv[1:])
+        print(json.dumps(what(names, [g for b in names for g in store.results(b)]), indent=1))
     else:
         raise SystemExit(__doc__)
