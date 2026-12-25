@@ -19,7 +19,7 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep, watch
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, room, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
 from arm.bridge import drivers, server as bridge_server
 from arm.mockbridge import carried
@@ -1003,7 +1003,7 @@ class Owner(unittest.TestCase):
         box = page[page.index('class="stop"'):page.index("Have ready")]
         for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
                       "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"run off, in simulation by up to {checklist.runs_away()}", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
-                      "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
+                      "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself", "do not run it again: power off, USB out, show the agent the sentence"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
         a, _, q0 = ready(tell=(said := []).append)
@@ -1021,10 +1021,10 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, LEN of them filled two letter pages and left two lines free on the first and one on the second
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, 12679 of them filled two letter pages and left one line free on each
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
-                                          f"not in the first {run.LET_GO_S:.0f} seconds", "from its RIGHT side only")]
+                                          f"not in the first {run.LET_GO_S:.0f} seconds", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm, fingers out of the joints and the jaw", "When it says STAY AWAY, stay away")]
         self.assertEqual(order, sorted(order))
         self.assertNotRegex(eight[eight.index("Torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
         self.assertNotIn("from the side", page)
@@ -1048,7 +1048,8 @@ class Owner(unittest.TestCase):
         self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
 
     def test_the_screen_sends_nobody_to_an_arm_that_is_not_in_front(self):
-        """arm/results/words.json: 16 faults at 10 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis."""
+        """arm/results/words.json: 24 faults and pairs of faults at up to 11 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis.
+        Nobody was asked for in the first two seconds after the torque, when the encoders have not proved themselves yet."""
         z = checklist.said()
         self.assertEqual(z["code"], [trial.plays_hash()])
         come, away = z["orders"]["come"], z["orders"]["away"]
@@ -1059,6 +1060,22 @@ class Owner(unittest.TestCase):
         self.assertLessEqual(max(come["straight_mm"], away["straight_mm"]), setup.FREE_MM - 50)
         for k, x in z["by_fault"].items():
             self.assertEqual(sum(w["come"] for w in x.values()) > 0, k in ("thermometer dead", "loads dead", "loads stuck"), k)
+        self.assertEqual(z["lost"], [])
+        self.assertEqual(set(z["first_2_s"]), {"one encoder", "a whole servo", *room.PAIRS})
+        for k, x in z["first_2_s"].items():
+            self.assertGreaterEqual(x["cut"] + x["away"], 140, k)
+            self.assertEqual(x["come"], 0, k)
+
+    def test_a_healthy_arm_is_hardly_ever_asked_for_more(self):
+        """arm/results/starts.json: a made-up hand lifts healthy simulated arms from their rest to the start pose. If it does what the screen asks at first, every joint has moved on the way in at least 9 of 10 starts."""
+        z = json.loads((trial.HERE / "results" / "starts.json").read_text())
+        self.assertEqual((z["code"], z["moved_mrad"], z["simulated"]), ([trial.plays_hash()], 1e3 * run.MOVED, True))
+        self.assertEqual(len(z["ways"]), 8)
+        for x in z["ways"]:
+            self.assertGreaterEqual(x["starts"], 40)
+            self.assertEqual(x["there"], x["starts"], x["held"])            # it came to THERE every time
+            if x["held"] != "by the forearm, straight up":                  # there nothing turns the hand on the way: the screen has to ask
+                self.assertLessEqual(x["asked_for_more"], .1 * x["starts"], x["held"])
 
     def test_nobody_comes(self):
         """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""
@@ -1101,6 +1118,12 @@ class Owner(unittest.TestCase):
                                          (["arm.fit", str(folder)], "", "arm.calibrate excite {} --mock")):
                 r = subprocess.run([sys.executable, "-m", *words], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
                 self.assertIn(f"\n  python -m {then.format(folder)}\n", r.stdout, r.stderr[-800:])
+            (folder / "not-started").mkdir()                        # the slow motion stopped because a reading was in doubt: nobody is sent to it again
+            (folder / "not-started" / "cal7-excite-00-120000.jsonl").write_text("".join(json.dumps(x) + "\n" for x in (
+                dict(format=record.STREAM, kind="header", source="mock", started_at=run.now()), dict(kind="end", t=1., outcome=None, stop="bad_reading", began=False, again=False, sentence="bad_reading: servos [3] say they are colder"))))
+            r = subprocess.run([sys.executable, "-m", "arm.fit", str(folder)], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
+            self.assertEqual(r.stdout.strip().splitlines()[-2:], ["The touches are done, but the last slow motion was stopped by bad_reading: servos [3] say they are colder.", run.SHOW], r.stderr[-800:])
+            self.assertNotIn("arm.calibrate excite", r.stdout)
         self.assertEqual(calibrate.after("arm.calibrate touch", argparse.Namespace(folder=Path("private/cal2"), mock=False)), "python -m arm.calibrate touch private/cal2 --owner-at-the-switch")
 
     def test_score_without_its_file(self):

@@ -1,0 +1,223 @@
+{
+ "batch": [
+  "pkg4-starts01"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "ab634da1d38d76d87ce5e07fdcb1ee73de7e7b66"
+ ],
+ "code": [
+  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+ ],
+ "jobs": [
+  1,
+  1
+ ],
+ "moved_mrad": 12.0,
+ "note": "Healthy simulated arms that a made-up hand lifts from where they fell to the start pose: how often did arm.run.guide ask for a joint that had not moved yet, before it said THERE? sway: how much the hand sways, mm and degrees rms, an assumption. least_moved_mrad: per joint, the smallest way in all lifts",
+ "ways": [
+  {
+   "held": "by the hand, straight up",
+   "sway": [
+    1.0,
+    0.3
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 2,
+   "joints": {
+    "shoulder_pan": 1,
+    "wrist_roll": 1
+   },
+   "seconds": [
+    3.6,
+    9.6
+   ],
+   "least_moved_mrad": [
+    13,
+    316,
+    1,
+    198,
+    29,
+    2
+   ]
+  },
+  {
+   "held": "by the hand, as asked",
+   "sway": [
+    1.0,
+    0.3
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 1,
+   "joints": {
+    "shoulder_pan": 1
+   },
+   "seconds": [
+    3.6,
+    11.6
+   ],
+   "least_moved_mrad": [
+    174,
+    316,
+    1,
+    245,
+    174,
+    174
+   ]
+  },
+  {
+   "held": "by the forearm, straight up",
+   "sway": [
+    1.0,
+    0.3
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 47,
+   "joints": {
+    "shoulder_pan": 2,
+    "wrist_yaw_joint": 26,
+    "wrist_roll": 44
+   },
+   "seconds": [
+    9.1,
+    17.0
+   ],
+   "least_moved_mrad": [
+    9,
+    387,
+    538,
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "held": "by the forearm, as asked",
+   "sway": [
+    1.0,
+    0.3
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 2,
+   "joints": {
+    "wrist_yaw_joint": 2,
+    "wrist_roll": 2
+   },
+   "seconds": [
+    8.850000000000001,
+    13.2
+   ],
+   "least_moved_mrad": [
+    174,
+    387,
+    538,
+    174,
+    174,
+    174
+   ]
+  },
+  {
+   "held": "by the hand, straight up",
+   "sway": [
+    3.0,
+    1.0
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 0,
+   "joints": {},
+   "seconds": [
+    3.3,
+    9.6
+   ],
+   "least_moved_mrad": [
+    38,
+    345,
+    1,
+    218,
+    69,
+    43
+   ]
+  },
+  {
+   "held": "by the hand, as asked",
+   "sway": [
+    3.0,
+    1.0
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 0,
+   "joints": {},
+   "seconds": [
+    3.3,
+    11.6
+   ],
+   "least_moved_mrad": [
+    174,
+    345,
+    1,
+    256,
+    174,
+    174
+   ]
+  },
+  {
+   "held": "by the forearm, straight up",
+   "sway": [
+    3.0,
+    1.0
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 44,
+   "joints": {
+    "wrist_yaw_joint": 23,
+    "wrist_roll": 42
+   },
+   "seconds": [
+    9.1,
+    17.0
+   ],
+   "least_moved_mrad": [
+    54,
+    391,
+    543,
+    3,
+    0,
+    0
+   ]
+  },
+  {
+   "held": "by the forearm, as asked",
+   "sway": [
+    3.0,
+    1.0
+   ],
+   "starts": 48,
+   "there": 48,
+   "asked_for_more": 3,
+   "joints": {
+    "wrist_yaw_joint": 2,
+    "wrist_roll": 3
+   },
+   "seconds": [
+    8.75,
+    13.2
+   ],
+   "least_moved_mrad": [
+    174,
+    391,
+    543,
+    174,
+    174,
+    174
+   ]
+  }
+ ]
+}

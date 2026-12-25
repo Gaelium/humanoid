@@ -5,7 +5,8 @@
     python -m arm.fit FOLDER                                        error ranges and the final servo zeros
     python -m arm.calibrate excite FOLDER --owner-at-the-switch     the weighing and about 4 minutes of slow motion in free air, before the forecast
 
-Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew.
+Each step may be broken off and started again in the same folder: touches go on where they stopped, the other two begin anew. The slow motion only after
+a stop by the owner's own key: after any other stop its last line says to switch the arm off and to ask the agent.
 With --mock the same questions are asked about a mock arm that somebody seems to move as told. Nothing real is needed for that.
 """
 import argparse

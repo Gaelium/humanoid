@@ -567,7 +567,7 @@ def rehearse(kind, ask=input):
         r = owner_try(lambda: mock_arm(world, player.home(trial.kinematics(config.jaw)), tmp), "rehearsal", kind, 0, test, sheet, options, folder, free_id(folder, f"rehearsal-{kind}-00"), ask)
     print(json.dumps(r["metrics"]))
     if not r["metrics"]["again"]:
-        print(SHOW)
+        print(f"Stopped by {r['metrics']['sentence']}.\n{SHOW}")
     return r
 
 

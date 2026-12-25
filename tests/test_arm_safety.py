@@ -910,12 +910,13 @@ class Terminal(unittest.TestCase):
             def sleep(s):
                 n.append(1)
                 self.assertLess(len(n), 40)
-                if 3 <= len(n) < 9:                                 # one joint after the other
-                    bus.d.qpos[bus.qa[len(n) - 3]] += .03
+                if 10 <= len(n) < 16:                               # one joint after the other
+                    bus.d.qpos[bus.qa[len(n) - 10]] += .03
                     bus.power(False)
                 wait(s)
             a.sleep = sleep
             owner.unlifted(a, q0, keys, owner.tell)
+            self.assertGreaterEqual(len(n), 15)
         self.assertEqual(owner.said[0], "  move every joint of the arm a little and back")
         self.assertEqual([len(re.findall(r"a little and back", x)) for x in owner.said[1:]], [5, 4, 3, 2, 1, 0])
         self.assertRegex(owner.said[1], r"\(servo 2, 3, 4, 5 and 6 has not shown yet")
