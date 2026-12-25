@@ -1,5 +1,6 @@
 """Package 3: feeling for the edge of the supporting surface, and rating plans by the offsets that they stand."""
 from dataclasses import replace
+from types import SimpleNamespace
 import unittest
 
 import numpy as np
@@ -122,6 +123,26 @@ class Felt(unittest.TestCase):
         ctl, _, _ = self.play(np.zeros(2), -.05)
         self.assertIsNone(ctl.log["edge"]["z_mm"])
         self.assertFalse(ctl.trim["a"].any())
+
+    def test_where_the_arm_cannot_make_the_correction_it_fades(self):
+        prog = self.plan.prog
+        spans = {s.name: (s.t0, s.t1) for s in prog.segments}
+        way = spans["Transfer"]
+        bad = [prog.at(round(float(t), 7))[1][0] for t in np.arange(spans["Reach"][0], prog.segments[-1].t1, .1) if abs(t - np.mean(way)) < .15]
+        self.assertTrue(bad)
+
+        class Short:                                            # out of reach for a moment on the way to the goal
+            def nudge(self, q, d):
+                return q + 1e-3, not (d[:2].any() and any(np.array_equal(q, x) for x in bad))
+        ctl = SimpleNamespace(prog=prog, kin={"a": Short()}, step_s=.005, ticks=round(prog.segments[-1].t1 / .005), k=0, trim={"a": np.zeros(4)})
+        part = SimpleNamespace(ctl=ctl, goal=np.array([.009, -.006, .005, 0.]), at=next(s for s in prog.segments if s.name == "Reach"))
+        t, xy, z = edge.Edge.fit(part, "a").T
+        self.assertTrue((z == 1.).all())
+        self.assertEqual((xy.min(), xy[0], xy[-1]), (0., 1., 1.))
+        self.assertLessEqual(np.abs(np.diff(xy)).max() * np.hypot(.009, .006) / .1, edge.BEND + 1e-9)
+        for name in ("Grip", "Release"):
+            at = (t > spans[name][0]) & (t < spans[name][1])
+            self.assertEqual(np.ptp(xy[at]), 0.)
 
     def test_off_by_default_and_says_why_when_it_does_nothing(self):
         _, plan = planned("homesone", 5)

@@ -31,6 +31,12 @@ from .feel import TIP, Settings as Touch, lowest, rise, touch
 HALF = TIP[0][2]                # m, from the TCP to the side of the fingertips
 MARGIN = .004                   # of the arm to its limits, m or rad
 PLAY = .018                     # rad that the joints go back and forth again: more than the play of a first build
+FIRST = .00125                  # m inside of the believed edge, the first place. Not 0: where nothing is off, half of a fingertip would stand on the very edge,
+                                # and once in the simulator that gave a force of 116 kN for a moment (known 121, none, side-last01)
+SEEN, TALL = 10000, 1.65         # points on a side panel below which its height is a guess, and the height that it gets then: as robot/side_view.py gives to
+                                # one whose end it didn't see. With 1400 to 4100 points the height came out 0.17 to 0.24 m too low, with more it was right
+BEND = .02                      # m/s at most that the correction changes with, where the arm can't make all of it:
+BENT = .12                      # rad, more than this of a joint for a few mm is close to the end of its reach too
 SECONDS = dict(z=12., x=23., y=23., xy=38.)     # what knowing the height, and one axis or both, costs about
 
 
@@ -47,7 +53,8 @@ class Settings:
     hover: float = .010         # m above it where the first slow descent begins. It ends as far below
     high: float = .003          # m above the felt surface while the hand goes along
     above: float = .0008        # m above it where a further descent begins, and
-    below: float = .0010        # m below it where it ends. The height comes out the same within 0.3 mm all over the surface
+    below: float = .0007        # m below it where it ends. The height comes out the same within 0.3 mm all over the surface. With 0.0010 a tip that stood
+                                # just past the edge caught on it twice (camera 87, 14 and 18 N, side-last01), with this never in 195 runs
     use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
     checks: int = 20000         # collision checks after which no further place is looked at
@@ -69,6 +76,16 @@ def edges(w):
     return out
 
 
+def careful(d):
+    """The room as the hand should fear it on its way to an edge. The frame of the camera doesn't show how wide the aisle is: a partition may stand right
+    behind each end of the worktop. And a side panel that few points show goes on upwards. A room that is known stays as it is."""
+    if d.get("layout") != "observed":
+        return d
+    more = dict(observed_sides=[dict(x, high=max(x["high"], TALL), height=max(x["height"], TALL)) if x["points"] < SEEN else x
+                                for x in d["observed_sides"]]) if d.get("observed_sides") else {}
+    return dict(d, aisle=min(d["aisle"], 1.38), **more)
+
+
 def sides(prog, i):
     """Signs of the last motion of shoulder, elbow and wrist yaw of arm number i before the jaws close: there the play of each is taken up."""
     grip = next(x for x in prog.segments if x.name == "Grip")
@@ -84,7 +101,7 @@ class Places:
 
     def __init__(self, prog, s, start, prepare=None):
         self.s, self.prog = s, prog
-        self.w = w = World(prog.c, s.room + .006)
+        self.w = w = World(dict(prog.c, room=careful(prog.c["room"])), s.room + .006)
         self.p = Planner(w, need=s.room)
         self.how = prepare(SimpleNamespace(p=self.p, w=w)) if prepare else None
         self.lost = Counter()
@@ -200,6 +217,7 @@ class Edge(Part):
         self.s, self.want, self.places, self.link = Settings(**todo["settings"]), todo["want"], todo["places"], todo["link"]
         self.at = next(x for x in ctl.prog.segments if x.name == "Reach")
         self.log = ctl.log["edge"] = dict(on=True, want=self.want)
+        self.fits, self.now = {}, {}
 
     def before(self, name):
         ctl, log, places = self.ctl, self.log, self.places
@@ -226,8 +244,60 @@ class Edge(Part):
                 break
         log.update(found_mm={k: round(1e3 * v, 2) for k, v in found.items()}, z_mm=None if z is None else round(1e3 * z, 2))
         if z is not None:
-            goal = np.array([found.get("x", 0.), found.get("y", 0.), z, 0.])
-            yield from ctl.glide("Edge", {k: goal.copy() for k in ctl.arms})
+            self.goal = np.array([found.get("x", 0.), found.get("y", 0.), z, 0.])
+            self.fits = {k: self.fit(k) for k in ctl.arms}
+            self.now = {k: self.share(k) for k in ctl.arms}
+            log["least"] = {k: x[:, 1:].min(axis=0).round(2).tolist() for k, x in self.fits.items()}
+            yield from ctl.glide("Edge", {k: self.goal * self.now[k] for k in ctl.arms})
+
+    def during(self, name, u):
+        for k in self.fits:
+            new = self.share(k)
+            if (new != self.now[k]).any():
+                trim = self.ctl.trim[k] + self.goal * (new - self.now[k])
+                self.ctl.trim[k][:] = np.where(np.abs(trim) < 1e-9, 0., trim)       # with none at all sideways the arm never runs out of reach
+                self.now[k] = new
+
+    def share(self, tag):
+        t, xy, z = self.fits[tag].T
+        now = self.ctl.k * self.ctl.step_s
+        xy, z = np.interp(now, t, xy), np.interp(now, t, z)
+        return np.array([xy, xy, z, 0.])
+
+    def fit(self, tag):
+        """[time, share sideways, share in height]: how much of the correction this arm can make from here to the end. Near the end of its reach the player would
+        drop all of it in one tick. So it goes back slowly before that, and stays the same while the hand is at the article and at the goal."""
+        ctl, g, i, dt = self.ctl, self.goal[:3], "ab".index(tag), .1
+        t = np.arange(self.at.t0, ctl.ticks * ctl.step_s, dt)
+        out = np.ones((len(t), 2))
+        for n, x in enumerate(t):
+            q = np.array(ctl.prog.at(round(float(x), 7))[1][i])
+
+            def can(xy, z):
+                new, ok = ctl.kin[tag].nudge(q, g * [xy, xy, z])
+                return ok and np.abs(new[1:] - q[1:]).max() < BENT
+            out[n, 1] = next(z for z in (1., .5, 0.) if not z or can(0., z))
+            out[n, 0] = next(xy for xy in (1., .75, .5, .25, 0.) if not xy or can(xy, out[n, 1]))
+        elbow = np.array([ctl.prog.at(round(float(x), 7))[1][i][2] for x in t])
+        flips = np.flatnonzero(elbow[1:] * elbow[:-1] <= 0.)                        # the arm goes straight and bends to the other side
+        out[flips, 0] = out[flips + 1, 0] = 0.
+        near = out.copy()
+        out[1:] = np.minimum(out[1:], near[:-1])
+        out[:-1] = np.minimum(out[:-1], near[1:])
+        rate = dt * BEND / np.maximum(1e-9, [np.hypot(*g[:2]), abs(g[2])])
+        names = [ctl.prog.segments[ctl.prog.index(round(float(x), 7))].name for x in t]
+        still = [np.array([n in group for n in names]) for group in (("Enter", "Grip"), ("Place", "Release", "Withdraw"))]
+        for _ in range(9):
+            old = out.copy()
+            for way in (out, out[::-1]):
+                for n in range(1, len(t)):
+                    way[n] = np.minimum(way[n], way[n - 1] + rate)
+            for s in still:
+                if s.any():
+                    out[s] = out[s].min(axis=0)
+            if (old == out).all():
+                break
+        return np.column_stack([t, out])
 
     def feel(self, place, z):
         """Generator. -> (height of the surface or None, how far inside of the believed edge the real one is or None)"""
@@ -254,7 +324,7 @@ class Edge(Part):
         ctl.plain = replace(ctl.plain, q={**ctl.plain.q, tag: np.array(place["q"])})
         ctl.trim[tag][:] = goal(s.inside, s.over)
         yield ctl.wait("Edge")
-        inside, outside, u = None, None, 0.         # nearest places on either side
+        inside, outside, u = None, None, FIRST      # nearest places on either side
         if z is None:
             z = yield from down(s.inside, s.hover, -s.hover)
         here = z
@@ -268,7 +338,7 @@ class Edge(Part):
                 again = yield from down(s.inside, z + s.high, z - s.high)
                 if again is None:
                     break
-                here, inside, outside, u = again, s.inside, None, 0.        # what was not felt before says nothing
+                here, inside, outside, u = again, s.inside, None, FIRST        # what was not felt before says nothing
                 continue
             if inside is None or outside is None:
                 u += s.step if inside is None else -s.step
