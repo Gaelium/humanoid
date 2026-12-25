@@ -991,7 +991,7 @@ class Owner(unittest.TestCase):
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
         for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
-                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", "run off, in simulation by up to 600 mm", "up to 480 mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"run off, in simulation by up to {checklist.runs_away()}", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
                       "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
@@ -1035,6 +1035,19 @@ class Owner(unittest.TestCase):
         for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {checklist.drops()} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
             self.assertIn(there, page)
         self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
+
+    def test_the_screen_sends_nobody_to_an_arm_that_is_not_in_front(self):
+        """arm/results/words.json: 16 faults at 10 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis."""
+        z = checklist.said()
+        self.assertEqual(z["code"], [trial.plays_hash()])
+        come, away = z["orders"]["come"], z["orders"]["away"]
+        self.assertGreater(min(come["runs"], away["hand_really_behind"]), 200)      # else it shows nothing
+        self.assertEqual((come["hand_really_behind"], come["called_back"]), (0, 0))
+        self.assertLess(come["hand_behind_mm"], -45)                # in front of the base too
+        self.assertEqual({k for k, x in z["by_rule"].items() if "come" in x}, set(run.HAND))
+        self.assertLessEqual(max(come["straight_mm"], away["straight_mm"]), setup.FREE_MM - 50)
+        for k, x in z["by_fault"].items():
+            self.assertEqual(sum(w["come"] for w in x.values()) > 0, k in ("thermometer dead", "loads dead", "loads stuck"), k)
 
     def test_nobody_comes(self):
         """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""

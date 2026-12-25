@@ -441,7 +441,7 @@ class BridgeServer:
                 sag = _first_under_voltage(readings, self._min_voltage)
                 low = _strikes(low, sag is not None)
                 if sag is not None:
-                    say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V): check supply and wiring")
+                    say(f"VOLTAGE SAG: servo {sag.id} bus at {sag.voltage:.1f}V (< {self._min_voltage:.1f}V). Stay away from the arm; once its power is off, check supply and wiring")
                     if low >= _SAFETY_STRIKES:
                         await self._trip(websocket, f"low voltage: servo {sag.id} at {sag.voltage:.1f} V (sustained)")
                         continue

@@ -405,15 +405,18 @@ def word_jobs():
 
 def table(batch, got):
     """What the screen said, and where the arm really was. hand_behind_mm: the hindmost corner of the hand while the arm waited, at most; below zero it is in front of the turning axis. waits, falls: how far any
-    part came behind the axis, the elbow included, while it waited and after the key. ran_mm: how far the fingertip got from where the goals wanted it, at most, with torque on"""
+    part came behind the axis, the elbow included, while it waited and after the key. ran_mm: how far the fingertip got from where the goals wanted it, at most, with torque on.
+    straight, high: from the turning axis in any direction, and above the table.
+    unnoticed: the owner's key ended it, at the end of the motion"""
     done = [g["record"] for g in got if g["status"] == "done"]
     rows = [r for g in done for r in g["rows"] if r["came"]]
     most = lambda x, k: max((r[k] if k == "hand" else r[k][0] for r in x), default=None)
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], lost=[f"arms from {g['params']['arms'][0]}: {str(g.get('error')).strip()}" for g in got if g["status"] != "done"], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
                note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={})
     for order in ("come", "away"):
         x = [r for r in rows if r["order"] == order]
-        out["orders"][order] = dict(runs=len(x), called_back=sum(r["called_back"] for r in x), hand_behind_mm=most(x, "hand"), waits_mm=most(x, "waits"), falls_mm=most(x, "falls"), hand_really_behind=sum(r["hand"] > 0 for r in x))
+        out["orders"][order] = dict(runs=len(x), called_back=sum(r["called_back"] for r in x), hand_behind_mm=most(x, "hand"), waits_mm=most(x, "waits"), falls_mm=most(x, "falls"), straight_mm=max((r[k][2] for r in x for k in ("waits", "falls")), default=None),
+                                    high_mm=max((r[k][3] for r in x for k in ("waits", "falls")), default=None), hand_really_behind=sum(r["hand"] > 0 for r in x))
         for rule in sorted({r["rule"] if r["rule"] in robot.RULES and robot.RULES[r["rule"]][0] == "hold" else r["doubts"][0] for r in x}):
             y = [r for r in x if r["doubts"][0] == rule]
             out["by_rule"].setdefault(rule, {})[order] = dict(runs=len(y), hand_behind_mm=most(y, "hand"), falls_mm=most(y, "falls"), after={k: sum(r["fault"] == k for r in y) for k in FAULTS if any(r["fault"] == k for r in y)})
@@ -421,8 +424,8 @@ def table(batch, got):
         for when in WHEN:
             x = [r for r in rows if (r["fault"], r["when"]) == (fault, when)]
             if x:
-                out["by_fault"].setdefault(fault, {})[when] = dict(came=len(x), never_there=sum(r["stop"] == "never there" for r in x), cut=sum(r["order"] is None and r["stop"] not in ("done", "never there") for r in x), unnoticed=sum(r["stop"] == "done" for r in x),
-                                                                    **{o: sum(r["order"] == o for r in x) for o in ("come", "away")}, really_behind=sum(r["order"] is not None and r["hand"] > 0 for r in x))
+                out["by_fault"].setdefault(fault, {})[when] = dict(came=len(x), never_there=sum(r["stop"] == "never there" for r in x), cut=sum(r["order"] is None and r["rule"] not in (None, "key") for r in x), unnoticed=sum(r["order"] is None and r["rule"] in (None, "key") and r["stop"] != "never there" for r in x),
+                                                                  **{o: sum(r["order"] == o for r in x) for o in ("come", "away")}, really_behind=sum(r["order"] is not None and r["hand"] > 0 for r in x))
     return out
 
 
