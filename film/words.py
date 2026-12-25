@@ -153,8 +153,9 @@ def controller(r, short=False):
 
 
 def settings(r):
-    """Switches that run with numbers of their own, for the small print: feel with beside 0.015"""
-    return ", ".join(f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items()) for k, v in switches(r["options"]).items() if isinstance(v, dict))
+    """Switches that run with numbers of their own, for the small print"""
+    said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items())
+    return ", ".join(said(k, v) for k, v in switches(r["options"]).items() if isinstance(v, dict))
 
 
 def injected(c):
@@ -347,6 +348,8 @@ def moments(take):
     for z in seen["touches"]:
         if z["deliberate"] and z["peak_N"] <= verdict.TOUCH_N:
             add(z["start"], f"The {SIDE[z['hand']]} hand feels for the {ground(take, z)}: {z['peak_N']:.1f} N, {verdict.TOUCH_N:.0f} N is allowed", "feels for it", False)
+    if lost and "disturb" in r["events"] and seen.get("windows"):          # no contact is recorded for it, because fingertips may touch the object. Told at the grip, the latest it can have been
+        add(seen["windows"]["grip"], f"The {noun(r)} was moved {m['prior_mm']:.0f} mm before the fingers closed", "moved it too early", at=["article"])
     if lost:
         if seen.get("drop"):
             add(seen["drop"]["t"], f"The {noun(r)} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it", at=["article"], counts=True)
@@ -489,7 +492,7 @@ def asked(r):
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
     (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
-    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({ref['label']})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
+    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
 
 def ruled(r, ref):

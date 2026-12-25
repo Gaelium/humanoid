@@ -586,7 +586,7 @@ def main(a):
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
         rule = pick.rule(*z["results"])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), rule=rule) for row in z["runs"] for r in row]
+        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=who[r["who"]].get("aside", ""), rule=rule) for row in z["runs"] for r in row]
     else:
         refs = [dict(r, options=shoot.find(r)[1]["options"], count=[0, 0], label="") for r in map(shoot.parse, a.run)]
         rule = pick.rule(*{r["batch"] for r in refs})

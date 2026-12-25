@@ -295,6 +295,11 @@ def presses(z, t, side, thing, force):
     return bool(fits) and float(force) > TOUCH_N and (not on or any(z.is_it(thing, b) for b in on))
 
 
+@rule(r"The (.+) was moved (\d+) mm before the fingers closed")
+def shoved(z, t, thing, mm):
+    return "disturb" in z.r["events"] and thing == OBJECT[z.task] and z.m["prior_mm"] > 8. and number(mm, z.m["prior_mm"]) and (t is None or near(t, z.w["grip"]))
+
+
 @rule(r"The (.+) ended ([\d.]+) mm from its goal, 25 mm is allowed")
 def placed(z, t, thing, mm):
     return thing == OBJECT[z.task] and number(mm, z.m["end_mm"]) and (float(mm) > OFF_MM) == ("place" in z.r["events"])
@@ -440,7 +445,7 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
-       "ended too early": lambda z: bool(early(z, None)),
+       "ended too early": lambda z: bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
        "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}
@@ -573,6 +578,8 @@ def sentences(z, take, ref, words):
         h = z.hits[0]
         said = [x["text"] for x in s["moments"] if tells(z, h, x)]
         out.append(("tells of the hard hit", f"{h['part']} on {h['thing']} at {h['start']:.2f} s: {s['reason']}", any(x in s["reason"] for x in said)))
+    if r["executed"] and not r["delivered_with_touch"] and "disturb" in r["events"]:
+        out.append(("tells that it was moved before the grip", str(z.m["prior_mm"]), any(" before the fingers closed" in x["text"] for x in s["moments"])))
     first = z.m.get("interference") or z.hits and (z.hits[0]["part"], z.hits[0]["thing"])
     if r["executed"] and first and first[1] in z.unseen:
         out.append(("names what the robot had not seen", s["reason"], ", which the robot had not seen" in s["reason"]))

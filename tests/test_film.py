@@ -676,6 +676,26 @@ class Pictures(unittest.TestCase):
         take["record"]["metrics"]["end_mm"] = 60.
         self.assertEqual((words.reason(take["record"], z), proof.clip(take, self.ref)), ("The mug was pushed 35 mm after it was set down, 10 mm is allowed. The mug ended 60 mm from its goal, 25 mm is allowed.", []))
 
+    def test_an_object_that_was_moved_before_the_grip(self):
+        """Clip 5 said "lost its grip" and "it went wrong before the hand closed", and not that the hand had pushed the cup 25 mm aside."""
+        r = made(events=[("disturb", 5.), ("place", 12.), ("slip", 12.)], interference=None)
+        r["metrics"].update(prior_mm=24.96, end_mm=177., acquired_ms=120., carry_fraction=1., clear_s=1., overlap_ms=0.)
+        r["cause"] = "reaching"
+        take = self.take(r)
+        z = words.moments(take)[0]
+        self.assertEqual((z["t"], z["text"], z["short"], z["bad"], z["counts"], z["at"]), (r["metrics"]["observed"]["windows"]["grip"], "The mug was moved 25 mm before the fingers closed", "moved it too early", True, False, ["article"]))
+        self.assertIn("The mug was moved 25 mm before the fingers closed. ", words.reason(r, words.moments(take)))
+        self.assertEqual(proof.clip(take, self.ref), [])
+        run = proof.Run(r)
+        for wrong in ("The mug was moved 24 mm before the fingers closed", "The cup was moved 25 mm before the fingers closed"):
+            self.assertFalse(proof.judge(run, "", wrong))
+        self.assertFalse(proof.judge(run, "", z["text"], z["t"] - .1))
+        fine = proof.Run(dict(r, events=["place", "slip"]))
+        self.assertFalse(proof.judge(fine, "", z["text"]) or proof.few(fine, "moved it too early"))
+        with patch.object(words, "moments", lambda t: []):                          # and it may not be left out
+            self.assertIn("tells that it was moved before the grip", " ".join(map(str, proof.clip(take, self.ref))))
+        self.assertFalse([x for x in words.moments(self.take(dict(r, delivered_with_touch=True))) if "before the fingers" in x["text"]])
+
     def test_the_card_names_the_old_rule_for_hits(self):
         """A record without a list of hits, or a count that goes by such records. Else nothing is said."""
         case = ("abeltcase", "upper_unit", 4.58325, 1.5, 260.62)
@@ -703,7 +723,10 @@ class Pictures(unittest.TestCase):
         said = [text for _, text in words.steps(take)]
         self.assertEqual([said[k] for k in (0, 3, 5, 6, 7)], ["stand still and think longer", "look again from close by", "feel for the table", "lift the hand off the table", "close the fingers"])
         self.assertEqual(proof.clip(take, self.ref), [])
-        self.assertIn("feel with beside 0.015", words.source(take))
+        self.assertIn("feeling hand 15 mm clear of a dish", words.source(take))
+        take["record"]["options"]["feel"] = dict(beside=.015, other=2)
+        self.assertIn("feel with beside 0.015 and other 2", words.source(take))
+        take["record"]["options"]["feel"] = dict(beside=.015)
         dish = [["Reach", 0.], ["+Probe", 1.], ["+feel", 2.], ["+Back off", 3.], ["+Probe", 3.5], ["Enter", 4.], ["Grip", 5.], ["Release", 12.]]
         take = run(dish, ("feel", "centre"), dict(feel=True, centre=True), task="bowl")
         self.assertEqual([text for _, text in words.steps(take)][1:7], ["bring a hand over to feel for the table", "feel for the table", "lift the hand off the table", "take the hand back", "bring the fingers to it", "close the fingers and centre the hands"])

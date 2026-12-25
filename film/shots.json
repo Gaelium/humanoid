@@ -26,7 +26,8 @@
     "roomy",
     "wide"
    ],
-   "label": "added steps together",
+   "label": "four added steps, a load cell in each hand",
+   "aside": "112 if pressing an object down with more than 10 N failed a run",
    "waits": "p3d-steps, once it is finished and a separate agent has rerun it: python -m film fill all=p3d-steps",
    "which": "The controller of clips 2 and 5: the list of the claim in CLAUDE.md, 23 December 2026, 17:40 UTC, also if a list with one step alone delivers more. No look and no retry.",
    "list": "p3d-steps"
