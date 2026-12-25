@@ -336,7 +336,10 @@ class Edge(Part):
             yield from ctl.swing("Edge", tag, q - np.array([0., *place["back"], 0., 0.]), s.use)
             yield from ctl.swing("Edge", tag, q, s.use)
             yield from air(press.away, u, start)
-            at = yield from touch(ctl, tag, press, start, end, self.log.setdefault("touch", {}), label="feel edge", back="Edge")
+            said = {}
+            at = yield from touch(ctl, tag, press, start, end, said, label="feel edge", back="Edge")
+            most = self.log.setdefault("most", {})  # over all touches of this run: force felt, and what the net saw of the arm (its bounds: Settings.held and settle)
+            most.update({k: round(max(said[k], most.get(k, 0.)), 3) for k in ("felt_N", "held_mm", "early_mm")})
             tests.append((place["axis"], round(1e3 * u, 2), None if at is None else round(1e3 * at, 2)))
             yield from rise(ctl, tag, ctl.trim[tag][2] + s.high, press.away, label="Edge")
             return at

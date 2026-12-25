@@ -192,7 +192,7 @@ class Net:
     def __init__(self, ctl, tag, s):
         self.ctl, self.tag, self.s = ctl, tag, s
         self.planned = ctl.height(tag, ctl.plain.q[tag])
-        self.first, self.last, self.same, self.old, self.rest, self.held = None, None, 0, 0., [], 0.
+        self.first, self.last, self.same, self.old, self.rest, self.held, self.early = None, None, 0, 0., [], 0., 0.
 
     def __call__(self, t, z):
         r, s, axial = self.ctl.reading, self.s, self.s.source == "axial"
@@ -216,8 +216,13 @@ class Net:
             self.held = max(self.held, lag - (float(np.mean(self.rest)) if self.rest else 0.))
         elif t >= s.settle[0]:
             self.rest.append(lag)
-        if self.held > s.held or t < s.settle[1] and lag > s.settle[2]:
+        if s.tare[0] < t < s.settle[1]:             # before that the readings are still those of the way here, and the hand came down faster there
+            self.early = max(self.early, lag)
+        if self.held > s.held or self.early > s.settle[2]:
             return "something holds the arm up and the force reading does not show it"
+
+    def seen(self):
+        return dict(held_mm=round(1e3 * self.held, 3), early_mm=round(1e3 * self.early, 3))
 
     def leave(self, z, why, log, label="Back off"):
         """Generator: up to where the search began, then the end of the run. Going on would mean gripping at a height that nobody knows."""
@@ -288,9 +293,9 @@ def touch(ctl, tag, s, z, end, log, label="feel", back="Back off"):
             at = ctl.height(tag, ctl.reading.q[tag]) - planned
             if s.give:
                 at += (f - zero) / s.give * 1e-3
-            log.update(touch_mm=1e3 * at, felt_N=top, limit_N=limit, feel_s=t, **(dict(held_mm=round(1e3 * net.held, 3)) if net else {}))
+            log.update(touch_mm=1e3 * at, felt_N=top, limit_N=limit, feel_s=t, **(net.seen() if net else {}))
             return at
-    log.update(touch_mm=None, felt_N=top, limit_N=limit, feel_s=t, **(dict(held_mm=round(1e3 * net.held, 3)) if net else {}))
+    log.update(touch_mm=None, felt_N=top, limit_N=limit, feel_s=t, **(net.seen() if net else {}))
     return None
 
 
