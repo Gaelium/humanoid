@@ -56,9 +56,11 @@ STOP = (
     "Every motion begins with about 20 seconds in which the arm folds back over its own base, to weigh itself. A stop in that time drops it BACKWARDS over the rear edge of the table, in simulation up to DROPS mm behind the turning axis",
     "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm for "
     "nothing too, in simulation NEEDLESS",
-    "One stop is different: the program doubts a reading, beeps, and the arm holds still. If the screen says STAY AWAY, the arm is folded back over its base: do not go to it. Stay at YOUR PLACE and press any key: it falls backwards",
-    "If it says THE ARM HOLDS STILL AND WAITS FOR YOU: within half a minute take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand, and what "
-    "the jaw held may slip out. With a dead thermometer nothing notices a hot servo: one that warms by 1 degree a second goes from 30 to 60 by then (simulated). Both times: after LETSGO seconds, or sooner, it lets go by itself. Then power off, USB out, show the agent the sentence",
+    "One stop is different: the program doubts a reading, beeps, and the arm holds still. STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. "
+    "Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
+    "Only if the screen says THE ARM HOLDS STILL AND WAITS FOR YOU may a hand come. Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key. "
+    "Else, within half a minute, take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand, and what the jaw held may slip out. "
+    "Both times: after LETSGO seconds, or sooner, it lets go by itself. Then power off, USB out, show the agent the sentence",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does something unexpected: switch off its power. It falls then too",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",
@@ -161,10 +163,14 @@ def start_pose():
     return f"{-1e3 * y:.0f} mm in front of the turning axis and straight ahead, its fingertips {low:.0f} mm above the table, pointing forward and {tilt:.0f} degrees down, the fingers side by side"
 
 
+CHECK_MM = dict(RUNS=578, DROPS=472)        # what the two separate checks of 25 December 2026 saw at most, on other simulated arms: one of 3 runs with a frozen elbow encoder, and chk5b-second
+
+
 def runs_away():
-    """How far the fingertip got from its goal, at most, in the simulated tries in which an encoder stood still (arm/watch.py), rounded up to 50 mm."""
+    """How far the fingertip got from its goal, at most, in the simulated tries in which an encoder stood still (arm/watch.py, arm/room.py words, the separate checks), rounded up to 50 mm."""
     z = json.loads((HERE / "results" / "watch.json").read_text())["quiet"]
-    return f"{50 * int(np.ceil(max(x['tip_mm'][1] for k, m in z.items() if k.startswith('encoder') for x in m.values()) / 50))} mm"
+    seen = [x["tip_mm"][1] for k, m in z.items() if k.startswith("encoder") for x in m.values()] + [x for k, x in said()["ran_mm"].items() if k.endswith("freezes")]
+    return f"{50 * int(np.ceil(max(*seen, CHECK_MM['RUNS']) / 50))} mm"
 
 
 def needless():
@@ -179,7 +185,7 @@ def filled(text):
     """The words in capitals that stand for a number"""
     from . import run
     from .robot import Limits
-    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("DROPS", lambda: f"{10 * int(np.ceil(falls_back()[0] / 10))}"), ("LETSGO", lambda: f"{run.WAITS_S:.0f}"), ("LETGO", lambda: f"{run.LET_GO_S:.0f}"), ("START", start_pose),
+    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("DROPS", lambda: f"{drops()}"), ("LETSGO", lambda: f"{run.WAITS_S:.0f}"), ("LETGO", lambda: f"{run.LET_GO_S:.0f}"), ("START", start_pose),
                       ("CYCLE", lambda: "{:.0f} to {:.0f}".format(*(1e3 * x for x in Limits.cycle_s))), ("FORECAST", lambda: FORECAST_MIN)):
         text = re.sub(rf"\b{word}\b", lambda _: get(), text) if re.search(rf"\b{word}\b", text) else text
     return text
@@ -187,6 +193,16 @@ def filled(text):
 
 def room():
     return json.loads((HERE / "results" / "room.json").read_text())
+
+
+def said():
+    """What the screen said to an arm that held still in doubt, and where the arm was (arm/room.py, words)"""
+    return json.loads((HERE / "results" / "words.json").read_text())
+
+
+def drops():
+    """mm behind the turning axis to which a simulated arm fell at most, in all sweeps"""
+    return 10 * int(np.ceil(max(falls_back()[0], CHECK_MM["DROPS"], *(x["falls_mm"] or 0 for x in said()["orders"].values())) / 10))
 
 
 def falls_back():
@@ -199,6 +215,7 @@ def falls_back():
 def plan():
     """The table from above, the front up, in mm from the turning axis: what must be free, where the arm can fall, where the owner stands"""
     f, e, (_, side, far), red, ink = FREE_MM, EDGE_MM, falls_back(), "#a03020", "#172d3f"
+    far = max(far, drops())
     low = round((far ** 2 - side ** 2) ** .5)
     text = lambda x, y, *lines, color=ink, size=54, more="": "".join(f'<text x="{x}" y="{y + 1.08 * size * i:.0f}" font-size="{size}" fill="{color}" text-anchor="middle" {more}>{html.escape(s)}</text>' for i, s in enumerate(lines))
     rect = lambda x, y, w, h, fill, line=ink: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{line}" stroke-width="5"/>'

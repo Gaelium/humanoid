@@ -201,6 +201,8 @@ class Reader:
         self.due += [(self.arm.clock() + s, key) for words, s, key in self.KEYS if words in text]
 
     def look(self):
+        if self.waiting and self.arm.held_at is None and self.arm.clock() - self.begun > 10.:
+            self.arm.key()                      # the screen never says THERE: a horn that slipped before the torque may put the hand on the table where the readings have it in the air
         for x in [x for x in self.due if x[0] <= self.arm.clock()]:
             self.due.remove(x)
             if x[1] == "enter" and self.waiting:
@@ -209,7 +211,7 @@ class Reader:
                 self.arm.key()
 
     def wait(self):
-        self.on, self.waiting = False, True
+        self.on, self.waiting, self.begun = False, True, self.arm.clock()
 
     def is_set(self):
         self.look()
@@ -301,7 +303,7 @@ def words(p):
                     arm.close()
                 text = "\n".join(reader.said)
                 order = "come" if run.HOLDS in text else "away" if run.AWAY in text else None
-                row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop=why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None, ran=round(got["ran"]))
+                row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop="never there" if shown[0].q is None else why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None, ran=round(got["ran"]))
                 if order:
                     row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1], hand=round(got["hand"]),
                                **{k: v.round().tolist() for k, v in worst.items()})
@@ -394,11 +396,11 @@ def jobs():
 
 
 def word_jobs():
-    """Every fault at every moment on 24 new arms, and 16 more for the encoders that freeze in the first 0.6 s with torque"""
-    for a in range(99101, 99125, 3):
-        yield dict(do="words", arms=list(range(a, a + 3)), faults=list(FAULTS), when=list(WHEN))
-    for a in (99201, 99209):
-        yield dict(do="words", arms=list(range(a, a + 8)), faults=[k for k in FAULTS if k.endswith("freezes")], when=["torque on"] * 5)
+    """Every fault at every moment on 18 new arms, and 16 more for the encoders that freeze in the first 0.6 s with torque. (In pkg4-words01, at c7de257, three of the first six jobs hung in the made-up owner's
+    loop, on an arm that never got to the start pose; the three that ended are kept, the others are here once more.)"""
+    for arms in (range(99104, 99107), range(99107, 99110), range(99116, 99119), (*range(99101, 99104), *range(99110, 99116))):
+        yield dict(do="words", arms=list(arms), faults=list(FAULTS), when=list(WHEN))
+    yield dict(do="words", arms=list(range(99201, 99217)), faults=[k for k in FAULTS if k.endswith("freezes")], when=["torque on"] * 5)
 
 
 def table(batch, got):
@@ -419,7 +421,7 @@ def table(batch, got):
         for when in WHEN:
             x = [r for r in rows if (r["fault"], r["when"]) == (fault, when)]
             if x:
-                out["by_fault"].setdefault(fault, {})[when] = dict(came=len(x), cut=sum(r["order"] is None and r["stop"] != "done" for r in x), unnoticed=sum(r["stop"] == "done" for r in x),
+                out["by_fault"].setdefault(fault, {})[when] = dict(came=len(x), never_there=sum(r["stop"] == "never there" for r in x), cut=sum(r["order"] is None and r["stop"] not in ("done", "never there") for r in x), unnoticed=sum(r["stop"] == "done" for r in x),
                                                                     **{o: sum(r["order"] == o for r in x) for o in ("come", "away")}, really_behind=sum(r["order"] is not None and r["hand"] > 0 for r in x))
     return out
 

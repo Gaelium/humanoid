@@ -16,7 +16,7 @@ from .bf.safety import looks_like_serial_port
 from .kin import HERE, MODELS
 
 FREE_MM, FREE_UP_MM = 650, 750     # nothing but the table and the object is so near the turning axis, on all sides, or so little above the table; people neither. In simulation (arm/results/room.json) the arm
-#   reaches 594 mm, falls up to 424 mm behind its axis, and up to 554 if a plate was left in its jaw
+#   reaches 594 mm and falls up to 424 mm behind its axis (472 in the separate check of 25 December 2026), and up to 554 if a plate was left in its jaw
 ASK = {
     "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, clamped as step 1 says, and whenever it has torque nobody and nothing "
                   f"is within {FREE_MM} mm of its turning axis on any side, BEHIND it too",

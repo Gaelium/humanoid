@@ -379,6 +379,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
         path.rename(aside)
     if broke:
         raise broke
+    if not cut:                                     # what comes next sends the owner to the table, to look at the object or to place the next one
+        ask("  Do not go near the arm yet. Switch its power off, from YOUR PLACE: it falls. Enter once it is off ")
     return why, dict(told, ended_at=now(), proof=held.proved), held.went
 
 

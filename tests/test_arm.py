@@ -990,7 +990,8 @@ class Owner(unittest.TestCase):
             self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
-        for there in ("STAY AWAY, the arm is folded back over its base: do not go to it", "Stay at YOUR PLACE and press any key: it falls backwards", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+        for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
+                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", "run off, in simulation by up to 600 mm", "up to 480 mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
                       "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
@@ -1009,7 +1010,7 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12560)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free on each
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12640)         # printed from Firefox on 25 December 2026, with the drawing, 12626 of them filled two letter pages and left two lines free on the first and one on the second
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
                                           f"not in the first {run.LET_GO_S:.0f} seconds", "from its RIGHT side only")]
@@ -1029,8 +1030,9 @@ class Owner(unittest.TestCase):
         self.assertLessEqual(max([z["high_mm"]] + [x["above"] for x in there]), high - 50)
         self.assertGreater(z["horns"]["passed"], 50)
         self.assertLess(z["horns"]["start_differs_mrad"], 1.)       # wherever the horns sit, the arm starts and folds the same way
+        self.assertLessEqual(max(checklist.drops(), checklist.falls_back()[0]), free - 50)
         page = checklist.checklist()
-        for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {-(-checklist.falls_back()[0] // 10) * 10} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
+        for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {checklist.drops()} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
             self.assertIn(there, page)
         self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
 
@@ -1062,7 +1064,7 @@ class Owner(unittest.TestCase):
         self.assertIn(f"It waits for {run.WAITS_S:.0f} seconds", said[1])
         self.assertEqual([int(re.search(r"(\d+) seconds left", x)[1]) for x in said[2:]], [40, 30, 20, 10])
         self.assertTrue(all(x.startswith("\a") for x in said[2:]))
-        self.assertIn("stay away", said[-1])
+        self.assertTrue(all("STAY AWAY and press any key" in x for x in said[2:]))         # nobody here can show where the arm is
         at = lambda t: float(np.interp(t, *np.array(heat).T))
         self.assertTrue(58. < at(30.) < 62., at(30.))
         self.assertTrue(72. < at(run.WAITS_S) < 76., at(run.WAITS_S))
@@ -1076,6 +1078,18 @@ class Owner(unittest.TestCase):
                 r = subprocess.run([sys.executable, "-m", *words], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
                 self.assertIn(f"\n  python -m {then.format(folder)}\n", r.stdout, r.stderr[-800:])
         self.assertEqual(calibrate.after("arm.calibrate touch", argparse.Namespace(folder=Path("private/cal2"), mock=False)), "python -m arm.calibrate touch private/cal2 --owner-at-the-switch")
+
+    def test_score_without_its_file(self):
+        """A mistyped name, none at all, or some other file: a sentence that says what to type"""
+        with tempfile.TemporaryDirectory() as tmp:
+            other = Path(tmp) / "other.json"
+            other.write_text('{"kind": "touch"}\n{"kind": "touch"}\n')
+            for words, said in ((["--prediction", "arm/predictions/ID.json"], "There is no file arm/predictions/ID.json. Type --prediction arm/predictions/"), ([], "Which forecast"), (["--prediction", tmp], "There is no file"),
+                                (["--prediction", str(other)], "is no forecast")):
+                with mock.patch("sys.argv", ["", "score", *words]), self.assertRaises(setup.Refused) as e:
+                    run.main()
+                self.assertTrue(str(e.exception).startswith(said) or said in str(e.exception), e.exception)
+                self.assertIn("with the file name that the agent gave you", str(e.exception))
 
     def test_the_plate_comes_last(self):
         """On the real arm no plate before block and spoon each came within 15 points of their forecast."""
