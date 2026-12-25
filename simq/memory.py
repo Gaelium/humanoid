@@ -16,7 +16,8 @@ import threading
 import time
 
 ADJ = 900           # oom_score_adj. VS Code gives its windows 300 and Firefox its tabs 233; raising one's own needs no rights
-LIMIT = 3072        # of a job whose batch names none. Largest peaks measured on 25 December: see tests/test_simq_memory.py
+LIMIT = 3072        # of a job whose batch names none. Peaks on 25 December 2026: score.run 1366 in a new process and 1556 in one that had run many jobs, other
+                    # scored lists 1019, bodies.trial 532, arm lists 120 to 240. Four such jobs at the limit take 12 of the 32 GB
 MOST = 8192         # that a batch may ask for
 FLOOR = 6144        # available on the machine, or no job starts; "mem_floor_mib" of machine.json
 ROOM = 512          # above the floor again before a wait ends, so that it does not begin anew with the next job
