@@ -5,7 +5,8 @@ in a simulated arm without errors. It shows what the simulator says these comman
 The film's start has to be given: the second of the film at which the arm's program starts. The left half says REAL ARM only when the
 log comes from the real arm and python -m film match has tied this very film to this very trial for certain: by its name and the time of
 recording, or because the owner confirmed it. A real log with any other film gives no clip, and a film of the real arm with any other log gives none either.
-With the log of a mock arm, any film that is no real one is called a test film, on every picture, in its title and in its note. See whose.
+With the log of a mock arm the left half says NOT TIED TO A REAL TRIAL, on every picture and in the note, and no more than that: this program can't see what a film shows. It refuses what it knows
+as a film of the real arm, and any film whose name or time of recording fits a real trial. A copy of a real film that has lost both passes, and then what stands over it is still true. See whose.
 """
 import hashlib
 import json
@@ -21,6 +22,7 @@ from . import MUJOCO, SIM, clip, named, no_real, safe
 from .clip import AMBER, FPS, GREY, H, INK, RED, W, WHITE, put
 
 HALF = (948, 700)
+LABEL = {True: "REAL ARM", False: "NOT TIED TO A REAL TRIAL"}          # over the film: is it tied to a real trial?
 
 
 def folder(log):
@@ -100,13 +102,15 @@ class Arm:
 
 def whose(film, log):
     """Is this the film of a real trial, beside the log of that very trial? -> (match's entry of the film, its entry of the trial), or (None, None) for a film that is not real
-    beside the log of a mock arm. Every mixture of the two raises: a real film is never called a test, and nothing else is called real."""
+    beside the log of a mock arm. Every mixture of the two raises, and so does a film that may show a real trial: it waits until match has tied it to its trial."""
     from . import match
     source = record.read_stream(log)[0].get("source")
     if source == "real":
         return match.certain(film, log)
     if why := match.of_real(film):
         raise SystemExit(f"{film} is a film of the real arm, because {why}, and {log} is not the log of a real trial: its source is {source!r}. Only the log of the very trial that the film shows goes beside it")
+    if why := match.perhaps(film):
+        raise SystemExit(f"{film} may show a real trial, because {why}, and {log} is not the log of a real trial. If it does, copy it into {match.REAL} and run python -m film match: only the log of its own trial goes beside it")
     if source != "mock":
         raise SystemExit(f"{log} says that its source is {source!r}, neither real nor mock, so nobody can say what this film would show")
     return None, None
@@ -130,7 +134,7 @@ def frame(z, left, right, t):
     from PIL import Image
     from .draw import pill
     picture, draw = clip.canvas()
-    put(draw, 24, 14, f"{'Trial' if z.real else 'Mock trial'} {z.trial}" + f": {z.test['object']}, {z.test['pick']} to {z.test['goal']}" * bool(z.test), 40, bold=True, width=1500)
+    put(draw, 24, 14, f"{'Trial' if z.real else 'Replay of mock trial'} {z.trial}" + f": {z.test['object']}, {z.test['pick']} to {z.test['goal']}" * bool(z.test), 40, bold=True, width=1500)
     draw.text((W - 24, 16), "real time", font=clip.face(36, True), fill=clip.TEAL, anchor="ra")
     draw.text((W - 24, 70), f"{t:.1f} s", font=clip.face(32), fill=GREY, anchor="ra")
     phase = next((n for at, n in reversed(z.marks) if at <= t + 1e-6), "")
@@ -140,14 +144,14 @@ def frame(z, left, right, t):
             put(draw, x + 40, 420, "The film has ended", 44, GREY)
         else:
             picture.paste(Image.fromarray(image), (x, 128))
-    pill(draw, 16, 144, "REAL ARM" if z.real else "TEST FILM, NOT A REAL TRIAL", 38, WHITE if z.real else RED)
+    pill(draw, 16, 144, LABEL[z.real], 38, WHITE if z.real else RED)
     pill(draw, W - HALF[0] + 16, 144, "SIMULATED", 38, AMBER)
     y = 128 + HALF[1] + 20
-    put(draw, 24, y, "Filmed with a phone during the trial" if z.real else "A film made up to test this tool", 34, bold=True, width=HALF[0] - 40)
+    put(draw, 24, y, "Filmed with a phone during the trial" if z.real else "Nothing says what this film shows: it is no result", 34, bold=True, width=HALF[0] - 40)
     y = put(draw, W - HALF[0] + 20, y, "The same commands sent to a simulated arm with no errors", 34, bold=True, width=HALF[0] - 40, most=2)
     put(draw, W - HALF[0] + 20, y + 6, f"Replayed from the trial's log in MuJoCo {MUJOCO}. The green ring is the goal.", 28, GREY, width=HALF[0] - 40, most=2)
     if t >= z.last - 1e-6 and z.outcome:
-        put(draw, 24, y + 60, f"The log ends: {z.outcome}" + f", stop {z.stop}" * bool(z.stop and z.stop != 'done'), 36, bold=True, width=HALF[0] - 40, most=2)
+        put(draw, 24, y + 60, f"The {'log' if z.real else 'mock log'} ends: {z.outcome}" + f", stop {z.stop}" * bool(z.stop and z.stop != 'done'), 36, bold=True, width=HALF[0] - 40, most=2)
     return picture
 
 
@@ -186,7 +190,7 @@ def main(a):
         finally:
             real.close()
             arm.r.close()
-    note = film.note(clip=name, kind="beside", real=z.real, simulated=not z.real, right_half_simulated=True, picked="by hand", trial=z.trial, event_at=[],
+    note = film.note(clip=name, kind="beside", real=z.real, label=LABEL[z.real], simulated=not z.real, right_half_simulated=True, picked="by hand", trial=z.trial, event_at=[],
                      film=dict(file=str(a.film), sha256=sha(a.film), start_s=a.start, tied_by=z.tied and z.tied["tied_by"]),
                      log=dict(file=str(a.log), sha256=sha(a.log)), replay=arm.said["replay"])
     print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "real")}))

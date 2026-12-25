@@ -375,6 +375,25 @@ def of_real(film):
     return ""
 
 
+def perhaps(film):
+    """Why this file may be the film of a real trial, although it is no copy that of_real knows, or "": its name holds the id of one, or is the name that a record gives its film, or it was
+    recorded during one. The real trials are those of every worktree and those that stand in the index. A copy that was cut or sent on and has lost both its name and its time is not found."""
+    film, known = Path(film), {}
+    for real in dict.fromkeys((REAL, WORK / "films" / "real")):
+        if (index_ := real.parent / "real.json").is_file():
+            known.update({t["trial"]: dict(t, start=when(t["started_at"])) for t in old(index_).get("trials", ())})
+    known.update(trials(folders())[0])
+    names = {film.name, film.resolve().name}
+    for n, t in known.items():
+        if any(plain(i) in plain(Path(name).stem) for i in (n, t["id"]) for name in names):
+            return f"its name holds {t['id']}, the id of a real trial"
+        if t["said"] and Path(str(t["said"])).name.lower() in {name.lower() for name in names}:
+            return f"the record of the real trial {n} names a film of this name"
+    z = clip.probe(film)
+    during = fits(dict(recorded=z["recorded"], seconds=z["seconds"]), known)
+    return f"it was recorded during {' and '.join(during)}, by its own time" if during else ""
+
+
 def certain(film, log):
     """-> (film, trial) as they stand in the index, if this film lies in the folder of the real films, and match has tied it to the trial of this
     very log for certain, in the index of that folder. film/beside.py asks before it calls a film real."""

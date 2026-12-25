@@ -31,7 +31,7 @@ def shots():
 def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
-    c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "waits") + ("batch",) * ("steps" in who)
+    c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "pressed", "waits") + ("batch",) * ("steps" in who)
     return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
@@ -155,6 +155,23 @@ def count(rs, first, task=None):
     """[delivered, of] over the first requests of the set, or over those of one task among them, by the headline."""
     part = [r for i, r in rs.items() if i < first and task in (None, r["request"]["task"])]
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
+
+
+def aside(who, condition):
+    """The limit that a card names beside a count. "{gentle}" in it is worked out here and never typed in: how many of the delivered runs pressed no object on its support with more than
+    verdict.PRESS_N. A batch from before that measure takes it from the batches "pressed", which made the very same runs once more: same request and options, same final state. Waits while
+    the press of one delivered run is not known."""
+    said = who.get("aside", "")
+    if "{gentle}" not in said:
+        return said
+    good, press = {i: r for i, r in runs(who, condition).items() if r["delivered_with_touch"]}, {}
+    for r in (r for b in who["pressed"] for r in table.load([b])[0] if r["controller"] == who["controller"] and r["condition"]["name"] == condition):
+        i = r["request"]["index"]
+        if i in good and verdict.knows_press(r) and all(r[k] == good[i][k] for k in ("options", "executed")) and r["request"]["set"] == good[i]["request"]["set"] and r["hashes"]["final"] == good[i]["hashes"]["final"]:
+            press[i] = verdict.press_N(r)
+    if lost := sorted({*good} - {*press}):
+        raise Waits(f"{', '.join(who['pressed'])} do not say how hard the object was pressed in {len(lost)} of the {len(good)} delivered runs: requests {lost}")
+    return said.format(gentle=sum(n <= verdict.PRESS_N for n in press.values()))
 
 
 def answer(name, plan):

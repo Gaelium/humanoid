@@ -719,6 +719,18 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
+@arm_rule(r"(\d+) of (\d+) tries worked, on (\d+) arms, (\d+) of them made worse on purpose|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+def elsewhere(z, k, n, arms, worse, arms2, worse2, k2, n2, thing, clean):
+    w = z["of"]["wider"]
+    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], int(worse or worse2), w["worse"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
+        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"])) and w["strict"] <= w["worked"] <= w["tries"]
+
+
+@arm_rule(r"(\d+) of the (\d+) predictions for them came within 15 points")
+def told_before(z, k, n):
+    return same(int(k), z["of"]["wider"]["right"], int(n), z["of"]["wider"]["predictions"])
+
+
 @arm_rule(r"After its calibration and before its first try the simulator had predicted ([\d.]+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
 def foretold(z, x, k, n, arms):
     per = z["of"]["per_arm"]
@@ -784,10 +796,11 @@ def stopped(z, k, n, k2, n2, kinds, times):
     return same(int(k or k2), z["of"]["ok"], int(n or n2), z["of"]["of"]) and (kinds is None or same(int(kinds), z["of"]["kinds"], int(times), z["of"]["moments"], int(kinds) * int(times), int(n2)))
 
 
-@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points")
-def again(z, batch, arm, k, n, commit, version, right, of):
-    e = z["entry"]
-    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"],
+@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points, "
+          r"(\d+) of (\d+) for the other arms, batch (\S+)")
+def again(z, batch, arm, k, n, commit, version, right, of, right2, of2, batch2):
+    e, w = z["entry"], z["of"]["wider"]
+    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"], int(right2), w["right"], int(of2), w["predictions"], batch2, w["batch"],
                 z["replay"]["final"], e["final"], e["final"], z["record"]["hashes"]["final"], z["replay"]["log"]["same"], True, z["same_final_state"], True)
 
 
@@ -827,9 +840,9 @@ def tried(z, said):
     """What a clip of the mock arm would say wrongly, or leave out. z: its take, said: everything in film/mock.py's words"""
     r, e, f = z["record"], z["entry"], fault(z)
     good = halted(z) if f else r["delivered"]
-    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction",) * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
+    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
     texts = [(k, said.get(k, "nothing is said")) for k in places]
-    texts += [(k, x) for k in ("errors", "reason", "counted") for x in said[k]] + [("told", x[2]) for x in said["told"]]
+    texts += [(k, x) for k in ("errors", "reason", "counted", *("wider",) * (not f)) for x in said.get(k, ["nothing is said"])] + [("told", x[2]) for x in said["told"]]
     out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
     word = ("STOPPED AS IT SHOULD" if good else "DID NOT STOP AS IT SHOULD") if f else "WORKED" if good else "DID NOT WORK"
     out += [f"verdict: {said['verdict']}"] * (said["verdict"] != word) + [f"verdict: the record calls this stop {'good' if f.get('ok') else 'no good stop'}, and what was written down while it happened says otherwise"] * (bool(f) and bool(f.get("ok")) != good)
@@ -849,7 +862,7 @@ def tried(z, said):
     story = ". ".join(said["reason"])
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
-        out += ["the goal is not told"] * ("from the middle of its goal" not in story)
+        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the count over the other arms is not told"] * (len(said.get("wider", ())) != 2)
     else:
         out += ["the stop is not told"] * ("torque was off" not in story)
     return out

@@ -71,8 +71,9 @@ def chosen(note, plan):
         return [f"film/shots.json has no clip {note['clip']} any more"]
     now = [r for row in pick.answer(note["clip"], plan) for r in row]
     out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}"] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
-    for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now})):
-        old = {r["who"]: r[k] for r in note["runs"]}
+    for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now}),
+                   ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
+        old = {r["who"]: r.get(k, "") for r in note["runs"]}
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
     often = pick.common(plan["clips"][note["clip"]])
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
@@ -100,14 +101,15 @@ def tried(note):
 
 
 def pair(note):
-    """A phone's film beside its replay: is the log still the one, is the film, and are they still what they were called, a real film of this very trial or a test?"""
+    """A phone's film beside its replay: is the log still the one, is the film, and are they still what they were called, a real film of this very trial or one that nothing ties to a real trial?"""
     film, log = shoot.Path(note["film"]["file"]), shoot.Path(note["log"]["file"])
     gone = [f"{path} is gone or was changed" for path, digest in ((film, note["film"]["sha256"]), (log, note["log"]["sha256"])) if not path.is_file() or shoot.sha(path) != digest]
     where = SIM / "takes" / "arm" / f"{log.stem}-{note['log']['sha256'][:8]}"
 
     def called():
-        now = beside.whose(film, log)[0] is not None
-        return [f"it calls its film {'real' if note['real'] else 'a test'}, and today that is a {'real' if now else 'test'} one"] * (note["real"] != now)
+        now = beside.LABEL[beside.whose(film, log)[0] is not None]
+        says = note.get("label") if note["real"] == (note.get("label") == beside.LABEL[True]) else None          # an older version of the tool said TEST FILM
+        return [f"its left half says {says or 'what nobody had checked'!r}, and today that is {now!r}"] * (says != now)
     return [f"no take in {where}"] * (load(where) is None), gone or why_not(called)
 
 

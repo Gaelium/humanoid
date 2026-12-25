@@ -379,9 +379,9 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             eye.close()
 
 
-def reading(texts):
+def reading(texts, most=LONGEST):
     """How long an end card stays, by its words"""
-    return round(min(LONGEST, max(CARD, len(" ".join(texts).split()) / READ)), 1)
+    return round(min(most, max(CARD, len(" ".join(texts).split()) / READ)), 1)
 
 
 def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, **more):
@@ -498,6 +498,12 @@ def shape(n):
     return cols, -(-n // cols)
 
 
+def heading(r, label):
+    """The second line over a grid. What the controller is told stands there in every grid. The steps that a label calls "four added steps" are said in words below the pictures."""
+    short = words.errors(r["condition"], True)
+    return f"{words.controller(dict(r, options={}))} + {label}, {short}" if label and words.added(r) else f"{words.controller(r, True)}, {short}" + f", {label}" * bool(label)
+
+
 def grid(takes, refs, out, speed=1., watch=None, stills=None):
     """All start together. Each tile is drawn on its own and kept in memory as JPEG pictures, then the tiles are put together."""
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
@@ -538,8 +544,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
     good = sum(z["record"]["delivered_with_touch"] for z in takes)
     title = f"{len(takes)} household tasks at once, {where}"
-    added = words.added(r0)                             # what a label calls "four added steps" is said in words below the pictures
-    second = f"{r0['controller']} controller + {label}, {words.errors(r0['condition'], True)}" if label and added else f"{words.controller(r0, True)}, {words.errors(r0['condition'], True)}" + f", {label}" * bool(label)
+    added, second = words.added(r0), heading(r0, label)
 
     def frame(t, still):
         picture, draw = clip.canvas()
@@ -635,7 +640,7 @@ def main(a):
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
         rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=who[r["who"]].get("aside", ""), often=often, rule=rule) for row in z["runs"] for r in row]
+        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], z["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
         if kind == "grid" and refs[0]["aside"]:             # a limit of the whole count: the card gives both
             whole = pick.count(pick.by_one_rule({"": pick.runs(who[refs[0]["who"]], z["condition"])}, rule)[""], 10**6)
             refs = [dict(r, whole=whole) for r in refs]
