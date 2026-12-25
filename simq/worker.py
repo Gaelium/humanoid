@@ -116,8 +116,8 @@ def slot(n, conf, stop, until_empty, floor):
                 continue
             t0, start, limit, watch = time.time(), os.path.getsize(log.name), store.limit(row), None
             try:
-                # what the jobs before this one left behind may take at most half of its memory
-                if child and (child.sha != row["commit_sha"] or child.jobs >= RECYCLE or memory.used(memory.tree(child.p.pid)) > limit / 2):
+                # what the jobs before this one left behind may take at most a third of its memory
+                if child and (child.sha != row["commit_sha"] or child.jobs >= RECYCLE or memory.used(memory.tree(child.p.pid)) > limit / 3):
                     child.close()
                     child = None
                 if child is None:

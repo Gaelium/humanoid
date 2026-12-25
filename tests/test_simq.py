@@ -219,18 +219,36 @@ class Memory(Home):
         x, = self.rows("child")
         self.assertLess(x["wall_s"], 59)
         self.assertRegex(x["error"], r"^memory limit: the job had \d+ MiB at its peak in 2 processes, and its limit is 200 MiB")
-        eater = int((self.home / "logs/worker0.log").read_text().split("eater ")[1].split()[0])
-        self.assertFalse(Path(f"/proc/{eater}").exists())
+        eaters = lambda: [int(x.split()[0]) for x in (self.home / "logs/worker0.log").read_text().split("eater ")[1:]]
+        self.assertFalse(Path(f"/proc/{eaters()[0]}").exists())
+        # A job that ends without its child: the next one doesn't pay for that when it is much.
+        self.submit("left", "eat", [dict(mib=150, s=60, child=True, leave=True)], "pkg1", "--mem", "300", "--priority", "1")
+        self.submit("next", "nap", [dict(s=2)], "pkg1", "--mem", "2000", "--priority", "2")
+        self.submit("last", "eat", [dict(mib=20, s=0)], "pkg1", "--mem", "300", "--priority", "3")
+        self.call("run", "--until-empty", "--workers", "1")
+        (a,), (b,), (c,) = map(self.rows, ("left", "next", "last"))
+        self.assertEqual([x["status"] for x in (a, b, c)], ["done"] * 3)
+        self.assertTrue(b["peak_mib"] >= 150 and c["peak_mib"] < 100 and a["record"]["pid"] != c["record"]["pid"], (b["peak_mib"], c["peak_mib"]))
+        self.assertFalse(Path(f"/proc/{eaters()[1]}").exists())
 
-    def test_no_job_runs_on_without_its_worker(self):
-        self.submit("n", "nap", [dict(s=60)])
+    def test_an_idle_worker_holds_nothing_and_no_job_runs_on_without_its_worker(self):
+        def until(there, s=180.):
+            end = time.monotonic() + s
+            while bool(jobs := self.jobs(p.pid)) != there and time.monotonic() < end:
+                time.sleep(.1)
+            return jobs
+        self.submit("e", "nap", [dict(s=1)])
         p = subprocess.Popen([sys.executable, "-m", "simq", "run", "--workers", "1"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
-        end = time.monotonic() + 180.
-        while not (jobs := self.jobs(p.pid)) and time.monotonic() < end:
-            time.sleep(.1)
-        time.sleep(1.)
-        p.kill()
-        p.wait()
+        try:
+            self.assertEqual(len(until(True)), 1)
+            self.assertEqual(until(False, 20.), [])
+            self.assertEqual(self.rows("e")[0]["status"], "done")
+            self.submit("n", "nap", [dict(s=60)])
+            jobs = until(True)
+            time.sleep(1.)
+        finally:
+            p.kill()
+            p.wait()
         time.sleep(1.)
         self.assertEqual((len(jobs), [x for x in jobs if Path(f"/proc/{x}").exists()]), (1, []))
 

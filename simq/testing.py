@@ -32,13 +32,13 @@ def crash(p):
 
 def eat(p):
     """Fills p["mib"] MiB, at most 1000, in steps of 20 and holds them for p["s"] seconds. "child": a grandchild does it instead, in a session
-    of its own and after its parent has ended, which is the hardest one to find."""
+    of its own and after its parent has ended, which is the hardest one to find. "leave": and the job doesn't wait for it."""
     mib = min(p["mib"], 1000)
     if p.get("child"):
         inner = f"import time; held = [b'x' * 2**20 for _ in range({mib}) if not time.sleep(.002)]; time.sleep({p['s']})"
         subprocess.run([sys.executable, "-c", "import subprocess, sys; print('eater', subprocess.Popen([sys.executable, '-c', sys.argv[1]], "
                         "start_new_session=True).pid, flush=True)", inner], check=True)
-        time.sleep(p["s"])
+        time.sleep(0 if p.get("leave") else p["s"])
     else:
         held = []
         for _ in range(mib // 20):

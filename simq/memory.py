@@ -70,8 +70,8 @@ def stop(pid):
 
 
 class Watch:
-    """The memory of one job, looked at from the loop that waits for its answer. It includes what earlier jobs left in the process, at most half
-    of the limit (worker.slot). A spike shorter than EVERY is missed by the limit, but the peak has it if it was in the job's own process."""
+    """The memory of one job, looked at from the loop that waits for its answer. It includes what earlier jobs left in the process, at most a
+    third of the limit (worker.slot). A spike shorter than EVERY is missed by the limit, but the peak has it if it was in the job's own process."""
 
     def __init__(self, pid, limit):
         self.pid, self.limit, self.peak, self.next = pid, limit, 0, 0.
