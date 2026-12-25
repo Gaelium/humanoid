@@ -9,7 +9,7 @@ paces   healthy arms that nobody holds, at 8 to 55 ms per reading: when does Ent
 late    one encoder freezes as the torque comes on, after its joint has moved: how far does the arm get before the torque goes?
 known   one cause at a time, and what arm/why.py makes of the log alone
 
-How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and for half of the "firm" ones a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying
+How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and in about half of the runs a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying
 by 1 to 10 mm. All of that is assumed, so the counts are given by the force that came of it.
 """
 import contextlib
@@ -223,7 +223,7 @@ def happened(a, name):
 
 def known(p):
     from . import why
-    out = []
+    out = [x for q in p.get("also", ()) for x in known(q)]
     for a in p["arms"]:
         for name in p.get("names", KNOWN):
             x, rows = happened(a, name)
@@ -241,7 +241,8 @@ def job(p):
 
 
 def known_jobs():
-    yield dict(do=dict(known=dict(arms=list(range(99801, 99813)))))
+    """Other arms than those of pkg4-why01 (99801 to 99812), which found what was then mended in arm/why.py. The likeliest cause of the first day, a hand, is tried more often"""
+    yield dict(do=dict(known=dict(arms=list(range(99821, 99833)), also=[dict(arms=list(range(99841, 99873)), names=[k for k, x in KNOWN.items() if x[0] == "held"])])))
 
 
 def jobs():
@@ -264,6 +265,11 @@ def table(batch, got):
             out[k][f"{lo:.0f} to {hi:.0f} N"] = dict(runs=len(x), stopped_by=count(alone)) | (
                 dict(encoders_not_proved=sum("did not follow the trembling" in y["detail"] for y in alone), named=sum(y["named"] for y in x), enter_counts_s=spread([y["counts_s"] for y in x if y["counts_s"]])) if k == "start" else
                 dict(next_step=sum(y["again"] for y in x), next_step_without_load=sum(y["again"] and y["rule"] != "load" for y in x)))
+        for n, name in enumerate(("one hand, at the forearm", "a second one at the jaw"), 1):
+            x = [y for y in rows(k) if y["hand"]["hands"] == n]
+            out[k][name] = dict(runs=len(x), stopped_by=count([y for y in x if y["rule"] != "key"]))
+    held = [y["proved_s"] for y in rows("start") if y["proved_s"]]
+    out["start"]["proved_s"] = dict(runs=len(held), spread=spread(held))
     for read in sorted({y["read_ms"] for y in rows("paces")}):
         x = [y for y in rows("paces") if y["read_ms"] == read]
         out["paces"][f"{read:.0f} ms"] = dict(runs=len(x), stopped_by=count([y for y in x if y["rule"] != "key"]), proved_s=spread([y["proved_s"] for y in x if y["proved_s"]]), enter_counts_s=spread([y["counts_s"] for y in x if y["counts_s"]]))

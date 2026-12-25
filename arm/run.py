@@ -65,7 +65,8 @@ HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm
 CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
 AFTER = "after the motion"              # the event that holds the last seconds of the hold after a motion
 WARN_S = 3.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
-#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation every healthy joint had followed after 1.0 to 1.7 s, also held firmly (arm/results/firm.json)
+#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation every healthy joint had followed after 1.0 to 1.7 s, with a hand still on the arm after 2.6 at the latest
+#   (arm/results/firm.json). Whether real servos follow so small a trembling is not known: if they do not, every start ends here, with torque off and the joints named
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
 #   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s
 AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
@@ -87,7 +88,8 @@ def later(text):
 
 def again(arm, why):
     """May the owner start this arm again before an agent has read what the screen says? Only if their own key ended it, with no reading in doubt and the torque surely off. After a motion that came to its end
-    (why: "done") the arm may also have let go because a hand held it firmly: if an encoder is stuck after all, the next start finds that before there is torque (guide)."""
+    (why: "done") the arm may also have let go because a hand held it firmly: if an encoder is stuck after all, the next start finds that before there is torque (guide). The rule load is not left out of that, although
+    a horn that slips trips it too: 39 of 120 healthy simulated arms that a made-up hand took hold of there let go by that very rule (arm/results/firm.json), and would have lost their next step."""
     return arm.why[2] is True and not arm.doubt and arm.why[0] in (("owner_key", "overload") if why == "done" else ("owner_key",))
 
 
@@ -289,7 +291,7 @@ class Held:
             self.since = self.on = r.t
             self.keys.wait()
             self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
-                          "  If you hold it fast now, it lets go by itself.\n"
+                          "  If you go on holding it, and above all if you push or lift it, it may let go by itself.\n"
                           f"  Enter does nothing for the first {LET_GO_S:.0f} seconds. It counts only once every joint has followed the trembling, and the screen says when; if one has not by then, the torque goes and the arm falls.\n"
                           "  ANY other key cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
@@ -304,7 +306,7 @@ class Held:
                         self.arm.tell(f"  Too early: let go first, go back to YOUR PLACE, then press Enter. It counts again in {LET_GO_S:.0f} seconds; the screen says when.")
                     self.since, self.early = r.t, True
                     self.keys.wait()
-            elif not self.counts and r.t - self.since >= LET_GO_S:
+            elif not self.counts and r.t - self.since >= LET_GO_S and not self.dumb():
                 self.counts = True
                 self.arm.tell("  Enter starts the motion now. Press it only at YOUR PLACE, both hands off the arm. After it any key at all cuts the torque: the arm falls.")
         elif np.abs(self.q - self.goal).max() < 1e-9:
@@ -333,11 +335,11 @@ class Held:
         dumb = self.dumb() if on >= WARN_S and not self.counts else []
         if not dumb:
             return
-        a, pushes = self.arm, np.abs(np.mean([x[2] for x in self.arm.lately], axis=0)) / self.arm.touch
-        k = int(np.argmax(pushes))
-        still = not a.gate.any() and pushes[k] >= 1.    # arm/robot.py lets nothing tremble while a joint pushes so hard: then no joint had a chance to follow, and none may be blamed
+        a, load = self.arm, np.mean([x[2] for x in self.arm.lately], axis=0) if self.arm.lately else np.zeros(6)
+        k = int(np.argmax(np.abs(load) / a.touch))
+        still = not a.gate.any() and abs(load[k]) >= a.touch[k]      # arm/robot.py lets nothing tremble while a joint pushes so hard: then no joint had a chance to follow, and none may be blamed
         if on >= LET_GO_S:
-            a.trip("frozen", f"in the first {LET_GO_S:.0f} seconds with torque nothing could tremble, because {named([a.ids[k]])} pushed with load {np.mean([x[2][k] for x in a.lately]):+.2f} all the time: something leans on the arm, or its load readings are too large"
+            a.trip("frozen", f"in the first {LET_GO_S:.0f} seconds with torque nothing could tremble, because {named([a.ids[k]])} pushed with load {load[k]:+.2f} all the time: something leans on the arm, or its load readings are too large"
                    if still else f"{named(dumb)} did not follow the trembling in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff for so small a movement, or its encoder is stuck")
         if not self.named:
             self.named = True

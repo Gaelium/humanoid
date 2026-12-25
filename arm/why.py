@@ -164,9 +164,13 @@ def think(out):
     rests = [x for x in six if x["lag_asks"] is not None]
     pushed = [x for x in rests if abs(x["load"] - x["weight_asks"]) > APART and abs(x["load"] - x["lag_asks"]) < max(APART, .35 * abs(x["load"]))]
     of, by = out.get("load_per_weight"), out.get("lag_per_weight")
-    ratio = of / max(by, .1) if of is not None else out.get("load_per_lag")
-    odd = ratio is not None and not ODD[0] < ratio < ODD[1]                 # the loads miss what the lags say. A push shows in both alike
-    earlier = f"earlier in this log the loads were {of:.1f} times what the arm's weight asks for, and the lags {by:.1f} times" if of is not None else f"the loads are {ratio:.1f} times what the lags ask for" if ratio is not None else UNSURE
+    ratio = of / by if of is not None and abs(by) > .1 else None              # a push, or a hand that carries the arm, shows in both alike
+    odd = ratio is not None and not ODD[0] < ratio < ODD[1]
+    if of is None:                                  # a short log. The lag of a joint that moves or trembles is no load and hides one, so only loads that are too large can be told
+        ratio = out.get("load_per_lag")
+        odd = ratio is not None and ratio > ODD[1]
+    odd = odd and (ratio > 1. or rule not in ("load", "frozen", "stuck"))      # loads that read too small stop nobody for a push
+    earlier = f"earlier in this log the loads were {of:.1f} times what the arm's weight asks for, and the lags {by:.1f} times" if of is not None else f"the loads are {ratio:.1f} times what the lags ask for" if odd else UNSURE
     if of is not None and not odd and not .7 < of < 1.4:
         why["held"] = [f"earlier in this log the loads and the lags were both {of:.1f} times what the arm's weight asks for: something carried the arm or hung on it"]
     # cable
@@ -182,7 +186,7 @@ def think(out):
     else:
         say("cable", None, f"{out['silent']} of {out['readings']} readings were not whole" if out["silent"] else "every servo answered every time")
     # whole servo
-    dead = [x["servo"] for x in js if x["temp_c"] < 5. and x["dead"]]
+    dead = [x["servo"] for x in js if x["dead"] or x["temp_c"] < robot.Limits.min_temp_c and x["servo"] in named and rule in ("frozen", "stuck", "follow", "lying")]
     if dead:
         say("servo", fits, f"{of_(dead)}: 0 C and a place that never changes, both at once")
     # jump: a horn, a magnet or an encoder that skips
@@ -271,6 +275,8 @@ def scale(out, say, fits, possible, hand):
 def start(out, hand):
     """Is another start sensible? -> (yes or no, why)"""
     rule, fits = out["rule"], out["fits"]
+    if rule in (None, "key") and out["again"]:
+        return "yes", "no rule spoke, the owner ended it, and the screen allows it too"
     if rule in (None, "key"):
         return ("unknown", "the log names no fault. If the owner pressed a key, another start is fine") if out["finished"] else ("unknown", "the log breaks off, so nobody knows")
     if rule in OTHERS:

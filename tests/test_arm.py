@@ -19,7 +19,7 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, room, run, setup, simbus, stopkey, trial, sweep, watch
+from arm import calibrate, checklist, collect, faults, firm, fit, link, player, predict, replay, robot, room, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
 from arm.bridge import drivers, server as bridge_server
 from arm.mockbridge import carried
@@ -1079,6 +1079,38 @@ class Owner(unittest.TestCase):
             self.assertEqual(x["there"], x["starts"], x["held"])            # it came to THERE every time
             if x["held"] != "by the forearm, straight up":                  # there nothing turns the hand on the way: the screen has to ask
                 self.assertLessEqual(x["asked_for_more"], .1 * x["starts"], x["held"])
+
+    def test_no_healthy_arm_waits_longer_for_its_enter(self):
+        """arm/results/firm.json. Enter counts only once every encoder has followed the trembling. On healthy simulated arms at 8 to 55 ms per reading that is long before LET_GO_S is over; a made-up hand that holds on for
+        1 to 12 s never kept a joint from it; and an encoder that froze as the torque came on never got as far as the motion."""
+        z = json.loads((trial.HERE / "results" / "firm.json").read_text())
+        self.assertEqual((z["code"], z["simulated"], z["jobs"][0]), ([trial.plays_hash()], True, z["jobs"][1]))
+        self.assertEqual(set(z["paces"]), {"8 ms", "18 ms", "36 ms", "55 ms"})
+        for k, x in z["paces"].items():
+            self.assertGreaterEqual(x["runs"], 32)
+            self.assertEqual(x["stopped_by"], {}, k)
+            self.assertLess(x["proved_s"][2], run.WARN_S, k)
+            self.assertLess(x["enter_counts_s"][2], run.LET_GO_S + .06, k)       # one reading at most
+        held = [x for k, x in z["start"].items() if k.endswith(" N")]
+        self.assertGreater(sum(x["runs"] for x in held), 90)
+        self.assertEqual(sum(x["encoders_not_proved"] for x in held), 0)
+        for k, x in z["late"].items():
+            self.assertGreaterEqual(x["runs"], 16)
+            self.assertEqual((x["motion_began"], x["asked_for_a_hand"]), (0, 0), k)
+            self.assertLess(x["hand_behind_mm"], -45, k)
+            self.assertLess(x["fingertip_ran_mm"], 200, k)
+
+    def test_what_the_agent_is_told_after_a_stop(self):
+        """arm/results/firm.json: stops with one known cause on simulated arms that were not used to write arm/why.py. The true cause is nearly always among those that it says fit, and another start is advised only
+        where a hand is among them."""
+        z = json.loads((trial.HERE / "results" / "firm.json").read_text())["known"]
+        self.assertEqual(set(z), set(firm.KNOWN))
+        stopped = lambda x: sum(x["stopped_by"].values())
+        self.assertGreater(sum(map(stopped, z.values())), 150)
+        for name, x in z.items():
+            self.assertGreaterEqual(x["at_least_possible"], .9 * stopped(x), name)
+            if x["cause"] not in ("held", "encoder"):
+                self.assertEqual(x["another_start"], 0, name)
 
     def test_nobody_comes(self):
         """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""
