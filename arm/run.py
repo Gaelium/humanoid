@@ -40,6 +40,7 @@ QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the o
 SLOT = " For the plate: upright between its rails, on whichever of them it leans."
 OUT = HERE.parent / "private" / "tries"
 ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
+INSIDE = .03                            # rad inside its limits that every joint must be too, or enable() refuses torque after all: a hand moves a little until then
 LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. There servo 2 carries 0.20 of its full scale and servo 5 0.06, near the most it ever does. The arm
 #   folds up over its own base and the hand swings aside: no part of it comes further forward or lower on the way than at the start, so it meets nothing that stands on the crosses
 SLOWLY, FOLDING = .12, .4               # rad/s to the exact start pose, and to that weighing and back
@@ -54,7 +55,17 @@ LET_GO_S = 5.                           # s with torque, and again after every E
 WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and waits for a hand before it lets go by itself, and between two beeps. With no thermometer in one servo nobody knows its heat: one
 #   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
 LATER = " Wait ten seconds and type the same command again."
-HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason is for a pose that a hand may come to, see in_words
+HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason sends a hand to the arm, whatever its pose, see in_words
+AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
+# An arm that holds still in doubt gets a hand only if the program can show that it knows where the arm is (Held.hand_may_come). Staying away is the default: these are the doubts and the stages
+# that allow a hand, and whatever is not named here keeps everybody away, a rule too that somebody adds to arm/robot.py one day.
+HAND = {                                # rule of arm/robot.py: why the places of the joints are still certain
+    "thermometer": "a servo that does not know its heat still tells its place",
+    "same": "the rule speaks only of a joint whose place goes on changing while its load reading stands still"}
+#   not "lying": a servo far behind its goal may have lost its encoder and folded the arm back over its base while its reading stood still (separate check of 25 December 2026)
+#   not "weighed": the load does not fit the pose, and it may be the pose that is wrong (arm/results/words.json)
+STAGES = ("hold", "to start", "weigh", "go")            # "go" lasts to the end of the motion, the last hold included. Not on the way back over the base, there, or on the way from there
+FRONT_M = .060                          # m that every part of the hand must be in front of the turning axis. The base ends 45 mm in front of it; in the roughest start pose that ``guide`` accepts the wrist is at 65
 
 
 def later(text):
@@ -62,23 +73,36 @@ def later(text):
     return LATER if "another program controls" in text else ""
 
 
-def in_words(text, folded):
-    """What the screen says when the arm holds still in doubt. arm/robot.py belongs to the code hash and sends the owner to the arm "from the side", whatever its pose. But folded back over its base it falls
-    mostly backwards and to the left, so then nobody goes to it, and in any other pose they come from the right, where they already are. Every other text stays as it is."""
+def in_front(arm, q):
+    """Is all of the hand, from the wrist on, in front of the base at these joint angles? Without angles nobody can say so."""
+    if q is None:
+        return False
+    kin = arm.kin[TAG]
+    p, R = kin.fk(q)
+    y = [p[1], p[1] + kin.finger[1] * R[1, 0], *(kin.solver.data.xpos[kin.model.body(n).id][1] for n in ("Wrist_Pitch_Roll", "wrist_yaw", "Fixed_Jaw", "Moving_Jaw"))]
+    return bool(max(y) <= -FRONT_M)
+
+
+def in_words(text, held):
+    """What the screen says when the arm holds still in doubt. arm/robot.py belongs to the code hash and sends the owner to the arm "from the side", whatever its pose and whatever is in doubt. But folded back
+    over its base it falls mostly backwards, and with an encoder that froze it may be anywhere. So nobody goes to it, unless ``held`` can show where it is; then they come from the right, where they already are.
+    Every other text stays as it is."""
     if not text.startswith(HOLDS):
         return text
     why = text.removeprefix(HOLDS).partition(".\n")[0]
-    if folded:
-        return (f"\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OVER ITS BASE: {why}.\n    It keeps its torque. Do not go to it and do not take hold of it. Stay at YOUR PLACE and press any key: the torque goes off and "
-                "it falls, mostly BACKWARDS over the rear edge of the table. If anything looks wrong, switch the power off instead: it falls the same way. ***")
-    return (f"{HOLDS}{why}.\n    It keeps its torque. Come to it from its RIGHT side only, never from behind and never leaning over it. Take hold of it, carry its weight, then press any key: the torque goes off and it "
-            "falls into your hand. What the jaw held may slip out. If anything looks wrong, stay away and switch the power off instead. ***")
+    if not held.hand_may_come():
+        return (f"{AWAY}{why}.\n    It keeps its torque. Do not go to it and do not take hold of it, wherever it seems to be. If you are near it, hands off and step back. From YOUR PLACE press any key: the torque goes "
+                "off and it falls, perhaps BACKWARDS over the rear edge of the table. If anything looks wrong, switch the power off instead: it falls the same way. ***")
+    return (f"{HOLDS}{why}.\n    It keeps its torque. Look first, from YOUR PLACE: if its hand is not in front of the base, or it jumped, stay away and press any key. Else come to it from its RIGHT side only, never "
+            "from behind and never leaning over it. Take hold of it, carry its weight, then press any key: the torque goes off and it falls into your hand. What the jaw held may slip out. If anything looks wrong, stay "
+            "away and switch the power off instead. ***")
 
 
 def hold(arm):
     """After the motion's last command: keep the arm up until the owner has a hand on it."""
     arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, from its RIGHT side only, then press any key: its torque goes off and it falls into your "
-             "hand. It may let go by itself as soon as you hold it firmly.")
+             "hand. It may let go by itself as soon as you hold it firmly." if in_front(arm, arm.reading.q[TAG]) else
+             "The motion is over and the arm holds its pose, but its hand is not in front of the base. STAY AWAY. From YOUR PLACE press any key: its torque goes off and it falls, perhaps BACKWARDS.")
     open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
     c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
     try:
@@ -129,11 +153,13 @@ def guide(arm, q0, keys, tell=print):
     """Torque off. The owner brings the arm to the start pose by hand; the screen says which way each joint still has to go. Enter, once
     it is there, brings torque on."""
     hand, said = player.Hand(arm.kin[TAG]), None
+    least, most = np.minimum(arm.span[0] + INSIDE, q0), np.maximum(arm.span[1] - INSIDE, q0)         # the start pose itself always counts
     keys.wait()
     while True:
         q = arm.look().q[TAG]
-        off = q0 - q
-        todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" for j, x in zip(arm.spec.arms[TAG], off) if abs(x) > ROUGHLY]
+        off, ends = q0 - q, (q < least) | (q > most)
+        todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" + " (that joint is at the end of its range, and there it gets no torque)" * bool(end)
+                for j, x, end in zip(arm.spec.arms[TAG], off, ends) if end or abs(x) > ROUGHLY]
         if not todo and min(hand.low(q + s * off, .04) for s in np.linspace(0., 1., 6)) < ABOVE:
             todo = ["lift the hand a little higher above the table"]
         text = "; ".join(todo) or "THERE. Go on holding the arm up with one hand and press Enter with the other: torque comes on"
@@ -165,11 +191,19 @@ class Held:
         self.trim = None                            # what the goals lead the command by at the start pose. Folded back the sag is another one, and with that the hand came down up to 10 mm beside the plate
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
+        self.trusted, self.doubts, self.away, trip = None, {}, False, arm.trip          # the last pose before any doubt; every rule that spoke, with what it said: the arm itself keeps only the first
+
+        def heard(rule, detail):
+            self.doubts.setdefault(rule, detail)
+            trip(rule, detail)
+        arm.trip = heard
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
 
     def step(self, r):
+        if not self.doubts:
+            self.trusted = r.q[TAG].copy()
         if self.stage == "go":
             return self.inner.step(r)
         if self.q is None:
@@ -212,9 +246,13 @@ class Held:
         self.q = self.q + np.clip(self.goal - self.q, -self.speed * dt, self.speed * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
-    def folded(self):
-        """Is the arm on its way back over its base, there, or not yet back? If its torque goes now, no hand belongs near it"""
-        return self.stage in ("lean back", "weigh again", "back") and float(np.abs(self.q - self.q0).max()) > .05
+    def hand_may_come(self):
+        """The arm holds still in doubt. May the screen ask for a hand? Only if every doubt so far and the stage are among those that allow it (HAND, STAGES), and the hand was in front of the base before the
+        first doubt and still is. Asked again in every cycle, for another doubt may join the first; once the answer was no it stays no."""
+        a = self.arm
+        known = {a.rule, *self.doubts} <= HAND.keys() and self.stage in STAGES and in_front(a, self.trusted) and in_front(a, a.reading.q[TAG])
+        self.away = self.away or not known
+        return not self.away
 
     def turn(self, r):
         """On to the next stage."""
@@ -312,7 +350,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
         arm.connect_only()
     path = Path(folder) / f"{trial}.jsonl"
     log, held, broke, say = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None, arm.tell
-    log.held, arm.tell = held, lambda text: say(in_words(text, held.folded()))
+    log.held, arm.tell = held, lambda text: say(in_words(text, held))
     print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {setup.FREE_MM} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
           "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
           "  Then stand at its right side, not behind it. Take it with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
@@ -353,20 +391,26 @@ def slow(beat):
 
 class Log(trial.ArmStream):
     """While the arm holds still in doubt it also says, with a beep every AGAIN_S, for how long the arm will still wait. (arm/robot.py beeps once and waits for ``comes`` seconds.)
-    held: the Held around the controller, which knows whether the arm is folded back"""
+    held: the Held around the controller, which knows whether a hand may come. Without it none may"""
     said = held = None
+    asked = False                                   # has the screen asked for a hand?
 
     def command(self, c, raw=None):
         super().command(c, raw)
         if self.arm.held_at is None or self.arm.comes is None:
             return
         left = self.arm.comes - (self.arm.clock() - self.arm.held_at)
-        n = int(np.ceil(left / AGAIN_S))
-        if n != self.said and n > 0 and self.held is not None and self.held.folded():
-            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Press a key now, from where you are: a servo that grows hot may not be noticed." if self.said is None else
-                          f"\a    STAY AWAY and press any key. {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ", then it lets go by itself and falls."))
+        n, come = int(np.ceil(left / AGAIN_S)), self.held is not None and self.held.hand_may_come()
+        if self.asked and not come:                 # since then something else is in doubt
+            self.arm.tell(f"\a*** STAY AWAY NOW, ITS POSE IS NOT CERTAIN ANY MORE: {list(self.held.doubts.values())[-1]}.\n    Do not go to it and do not take hold of it. If you are near it, hands off and step back. From YOUR PLACE "
+                          f"press any key: it falls, perhaps BACKWARDS. {left:.0f} seconds left. ***")
+            self.said, self.asked = n, False
+        elif n != self.said and n > 0 and not come:
+            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Press a key now, from YOUR PLACE." if self.said is None else
+                          f"\a    STAY AWAY and press any key. {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ", then it lets go by itself and falls, perhaps BACKWARDS."))
             self.said = n
         elif n != self.said and n > 0:
+            self.asked = True
             self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Go to it now, within half a minute: a servo that grows hot may not be noticed." if self.said is None else
                           f"\a    Still waiting for your hand: {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ". If you do not have hold of it now, stay away: it lets go by itself, and it falls."))
             self.said = n
@@ -510,6 +554,24 @@ def score(prediction, out, p):
                              inside_twenty_tries_90=o["twenty_tries_90"][0] <= k <= o["twenty_tries_90"][1] if n == len(o["tests"]) else None,
                              prediction=p["status"], predictions_used=len({r["hashes"].get("prediction") for r in done}), of_this_file=all(r["hashes"].get("prediction") == fingerprint(prediction) for r in done)))
     return rows
+
+
+def forecast(path):
+    """-> the file of --prediction
+
+    :raises Refused: in plain words, if it is not there or something else"""
+    where = "Type --prediction arm/predictions/ID.json, with the file name that the agent gave you in step 9 of the page. "
+    there = sorted(p.name for p in predict.FOLDER.glob("*.json"))
+    where += f"There are now: {', '.join(there)}." if there else "No forecast has been made yet."
+    if not path or not Path(path).is_file():
+        raise setup.Refused((f"There is no file {path}. " if path else "Which forecast? ") + where)
+    try:
+        p = json.loads(Path(path).read_text())
+    except ValueError:
+        p = None
+    if not isinstance(p, dict) or not {"objects", "status"} <= p.keys():
+        raise setup.Refused(f"{path} is no forecast. " + where)
+    return p
 
 
 def plate_last(prediction, out, p):
@@ -672,7 +734,7 @@ def main():
         raise setup.Refused(f"Real tries go to {OUT} and nowhere else, so that none can be left out.")
     a.out = a.out or OUT
     if a.do == "score":
-        for r in score(a.prediction, a.out, json.loads(Path(a.prediction).read_text())):
+        for r in score(a.prediction, a.out, forecast(a.prediction)):
             print(json.dumps(r))
         return None
     if a.hidden_arm is not None:
@@ -682,6 +744,7 @@ def main():
     else:
         config = setup.owner_config()
         setup.guard(config, a.owner_at_the_switch)
+    forecast(a.prediction)
     p = predict.check(a.prediction, config, a.object)
     if a.object == "plate" and config.source == "real":
         plate_last(a.prediction, a.out, p)

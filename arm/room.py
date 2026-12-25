@@ -1,15 +1,20 @@
-"""How much room the arm needs: at full stretch, folded back over its base to weigh itself, falling from there, and running away there with torque on.
+"""How much room the arm needs: at full stretch, folded back over its base to weigh itself, falling from there, and running away there with torque on. And whether the screen sends a hand to it only where it
+really is in front of its base.
 
-    python -m simq submit --track pkg4 --batch NAME --entry arm.room:job --jobs FILE       python -m arm.room jobs > FILE
-    python -m arm.room NAME... > arm/results/room.json
+    python -m simq submit --track pkg4 --batch NAME --entry arm.room:job --jobs FILE       python -m arm.room jobs|words > FILE
+    python -m arm.room NAME... > arm/results/room.json                                     python -m arm.room table NAME... > arm/results/words.json
 
 All from the model: boxes round the CAD of the links, hulls of the fingers, the base as it is (foot, wings, motor tower), clamps as step 1 of the page wants them, and a table that ends
 where the page puts its rear edge. Cables, a power supply and the real clamps are not in it. Millimetres from the turning axis; the arm reaches forward along -y, so behind is +y, and
 the hand folds back to the left, seen from behind the base. arm/checklist.py takes from the results how far the arm falls, and tests/test_arm.py holds the free zone against them.
 """
+import contextlib
+import io
 import json
 from math import pi
 import sys
+import tempfile
+from unittest import mock
 
 import mujoco as mj
 import numpy as np
@@ -177,6 +182,118 @@ def away(p):
     return out
 
 
+class Reader:
+    """arm.stopkey.StopKey on made-up time, and somebody in front of it who does what the screen says: Enter when it counts, a key at the end, and when the arm holds still a key after a walk to it, or sooner
+    if the screen says to stay away. (After the separate check's check_arm_five/second.py at 5f33a23.)"""
+    KEYS = (("THERE.", 1., "enter"), ("Enter starts the motion now", 1.5, "enter"), ("The motion is over", 3., "x"), ("*** STAY AWAY", 5., "x"), ("AND WAITS FOR YOU", 20., "x"))
+
+    def __init__(self, arm):
+        self.arm, self.enter, self.waiting, self.on, self.due, self.said = arm, self, False, False, [], []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        pass
+
+    def tell(self, text):
+        self.said.append(text)
+        self.due += [(self.arm.clock() + s, key) for words, s, key in self.KEYS if words in text]
+
+    def look(self):
+        for x in [x for x in self.due if x[0] <= self.arm.clock()]:
+            self.due.remove(x)
+            if x[1] == "enter" and self.waiting:
+                self.waiting, self.on = False, True
+            else:
+                self.arm.key()
+
+    def wait(self):
+        self.on, self.waiting = False, True
+
+    def is_set(self):
+        self.look()
+        return self.on
+
+
+def slip(bus, j, x):
+    """The magnet or the horn of servo j slips by x rad: its reading jumps, and as it feels the jump itself, it turns the joint until the reading is where it was"""
+    bus.zero[bus.map[j][0]] += x
+
+
+FAULTS = {**{f"encoder {j} freezes": (lambda b, r, j=j: b.stick([j])) for j in range(1, 7)}, **{f"encoder {j} slips": (lambda b, r, j=j: slip(b, j, float(r.choice([-1., 1.]) * r.uniform(.05, .8)))) for j in range(1, 7)},
+          "thermometer dead": lambda b, r: setattr(b, "cold", {3}), "loads dead": lambda b, r: setattr(b, "unloaded", True), "loads stuck": lambda b, r: setattr(b, "same", True),
+          "loads halved": lambda b, r: setattr(b, "scaled", .5)}
+WHEN = {"torque on": ("hold", 0., .6), "hold": ("hold", .6, 6.4), "to start": ("to start", 0., 1.5), "weigh": ("weigh", 0., 5.), "lean back": ("lean back", 0., 3.1), "weigh again": ("weigh again", 0., 5.),
+        "back": ("back", 0., 3.1), "go": ("go", 0., 30.), "end": ("end", 0., 2.5)}          # name: stage of arm.run.Held ("end": the hold after the motion), and s after its begin from and to
+
+
+def words(p):
+    """A fault comes at some moment of a try as the owner starts it, from a start pose as rough as the screen allows. If the arm then holds still: what does the screen say, and where is the arm really, while it
+    waits and when the key makes it fall? p: arms, faults, when"""
+    from . import predict, watch
+    out, test, options = [], dict(object="block", pick="P4", goal="P6", turn=90, size=None), predict.OPTIONS.get("block", {})
+    for a in p["arms"]:
+        r, c = np.random.default_rng([a, 85]), predict.draw(predict.ASSUMED, a)
+        config = setup.mock_config()
+        config.profile["loadScale"] = watch.calibrated(json.dumps(c), a, robot.Limits())
+        spec = robot.spec_for(config)
+        kin = trial.kin_for(spec)
+        q0, hand = player.home(kin), player.Hand(kin)
+        for fault in p["faults"]:
+            for when in p["when"]:
+                stage, lo, hi = WHEN[when]
+                moment = float(r.uniform(lo, hi))
+                while True:                                     # a start pose that the screen calls THERE
+                    start = q0 + r.uniform(-.24, .24, 6)
+                    if (start < kin.upper - run.INSIDE).all() and min(hand.low(start + s * (q0 - start), .04) for s in np.linspace(0., 1., 6)) >= run.ABOVE:
+                        break
+                world, at = trial.scene(test, c, 1000 * a, trial.nominal_sheet(), a)
+                arm, bus = trial.direct(config, world, start)
+                reader, shown, got = Reader(arm), [], dict(born=None, stage=None, came=None)
+                arm.tell, arm.hold, arm.comes = reader.tell, run.hold, run.WAITS_S
+                cycle, watching, look = arm._cycle, bus.watch, Outline(bus.m, but=("object",))
+                worst = dict(waits=np.full(5, -9e9), falls=np.full(5, -9e9))
+
+                def cycled(command):
+                    reader.look()
+                    now = "end" if shown[0].went and command.phase == "hold" else shown[0].stage
+                    if now != got["stage"]:
+                        got.update(stage=now, born=arm.clock())
+                    if got["came"] is None and arm.held_at is None and now == stage and arm.clock() - got["born"] >= moment:
+                        got["came"] = arm.clock()
+                        FAULTS[fault](bus, r)
+                    cycle(command)
+
+                def seen():
+                    watching()
+                    bus.next_truth -= .03                       # every 20 ms
+                    if arm.held_at is not None:
+                        k = "waits" if bus.on else "falls"
+                        worst[k] = np.maximum(worst[k], spread(look(bus.d)))
+
+                def held(*x):
+                    shown.append(HELD(*x))
+                    return shown[0]
+                arm._cycle, bus.watch, HELD = cycled, seen, run.Held
+                try:
+                    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), mock.patch.object(run, "StopKey", lambda *_: reader), mock.patch.object(run, "Held", held), \
+                            mock.patch.object(sys, "stdin", mock.Mock(fileno=lambda: 0)):
+                        why, _, went = run.watched(arm, player.make(at, spec, {TAG: kin}, **options), q0, tmp, "words-00", ask=lambda s: "no film", controller="arm.player")
+                    arm.clock.sleep(2.)
+                    bus.advance()
+                finally:
+                    arm.close()
+                text = "\n".join(reader.said)
+                order = "come" if run.HOLDS in text else "away" if run.AWAY in text else None
+                row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop=why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None)
+                if order:
+                    row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1],
+                               **{k: v.round().tolist() for k, v in worst.items()})
+                out.append(row)
+    return out
+
+
 def still(p):
     """What needs no physics. p: seeds, deg (standard deviation of the horns)"""
     kin = trial.kinematics("stock")
@@ -246,8 +363,8 @@ def still(p):
 
 
 def job(p):
-    """simq entry. p: do (falls, away or still) and what that takes"""
-    return dict(p, code=trial.plays_hash(), rows=dict(falls=falls, away=away, still=still)[p["do"]](p))
+    """simq entry. p: do (falls, away, words or still) and what that takes"""
+    return dict(p, code=trial.plays_hash(), rows=dict(falls=falls, away=away, words=words, still=still)[p["do"]](p))
 
 
 CASES = ([EDGE, True, None], [EDGE, False, None], [.4, True, None], [EDGE, True, "spoon"], [EDGE, True, "plate"])
