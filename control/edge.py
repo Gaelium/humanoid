@@ -5,13 +5,16 @@ fingertip may touch ends somewhere: at the front of the worktop, at its free end
 straight down with its pads across that edge, sinks once well inside for the height, and then a few times nearer to the edge and beyond it. Where it meets
 the surface it is inside, where it sinks past it is outside. Each time it goes straight down at the speed of control.feel, and it goes along only while
 it is clear of the surface. What it finds is the difference between the believed and the felt place in the terms of this arm, its own error
-included, and it is kept as a correction of the hands to the end of the run.
+included, and it is kept as a correction of the hands to the end of the run. control/feel.py then looks for the height of the table around the one felt here.
 
 Before each descent the joints come to rest from the same side as they do at the grasp, so that the play of the gears lies the same way there and here.
 
 It takes 10 to 45 s, so it is done only where it is worth it: ``prog.notes["risk"]`` (control/ample.py) says how many of the offsets of a first build the plan does
 not stand when nothing is known, the height, or the height and one axis. ``plan`` decides that before the start and finds the places in the believed room; the
-part ``Edge`` goes there. No contact with anything but the supporting surface is meant.
+part ``Edge`` goes there. No contact with anything but the supporting surface is meant: the net of control/feel.py is always on here, and a hand that points down and moves
+through the air ends the run at the first push above ``knock``.
+
+One arm only. So of control/gentle.py it meets the slow set-down (the correction stays the same through "Land") and never the step off the rim of a dish.
 """
 from collections import Counter
 from dataclasses import asdict, dataclass, replace
@@ -25,7 +28,8 @@ from fable.plan import Context, Planner
 from fable.skills_bimanual import SUPPORTS
 from fable.world import World
 
-from .core import Part, search_s
+from .core import CHECK, COMPILED, SETUP, Part, search_s
+from . import feel
 from .feel import TIP, Settings as Touch, lowest, rise, touch
 
 HALF = TIP[0][2]                # m, from the TCP to the side of the fingertips
@@ -37,6 +41,8 @@ SEEN, TALL = 10000, 1.65         # points on a side panel below which its height
                                 # one whose end it didn't see. With 1400 to 4100 points the height came out 0.17 to 0.24 m too low, with more it was right
 BEND = .02                      # m/s at most that the correction changes with, where the arm can't make all of it:
 BENT = .12                      # rad, more than this of a joint for a few mm is close to the end of its reach too
+THINKS = 5.                     # s: with less left nothing is searched
+MORE = 14000                    # checks that the last place may take beyond ``checks``. The most in 56 plans was 34000 in all
 SECONDS = dict(z=12., x=23., y=23., xy=38.)     # what knowing the height, and one axis or both, costs about
 
 
@@ -78,10 +84,11 @@ def edges(w):
 
 def careful(d):
     """The room as the hand should fear it on its way to an edge. The frame of the camera doesn't show how wide the aisle is: a partition may stand right
-    behind each end of the worktop. And a side panel that few points show goes on upwards. A room that is known stays as it is."""
+    behind each end of the worktop. And a side panel that few points show goes on upwards, unless rays that pass above it prove its height (control/see.py, tops). A room that is
+    known stays as it is."""
     if d.get("layout") != "observed":
         return d
-    more = dict(observed_sides=[dict(x, high=max(x["high"], TALL), height=max(x["height"], TALL)) if x["points"] < SEEN else x
+    more = dict(observed_sides=[dict(x, high=max(x["high"], TALL), height=max(x["height"], TALL)) if x["points"] < SEEN and not x.get("proved") else x
                                 for x in d["observed_sides"]]) if d.get("observed_sides") else {}
     return dict(d, aisle=min(d["aisle"], 1.38), **more)
 
@@ -100,7 +107,7 @@ class Places:
     the believed edge and the tips on the surface, and the ``way`` from where the arm stands to ``over`` above the inside."""
 
     def __init__(self, prog, s, start, prepare=None):
-        self.s, self.prog = s, prog
+        self.s, self.prog, self.most = s, prog, s.checks
         self.w = w = World(dict(prog.c, room=careful(prog.c["room"])), s.room + .006)
         self.p = Planner(w, need=s.room)
         self.how = prepare(SimpleNamespace(p=self.p, w=w)) if prepare else None
@@ -132,7 +139,7 @@ class Places:
                                 turn += .3 * abs(along - (0. if axis else self.grip_y)) + (.3 * float(np.abs(q[1:4] - near["q"][1:4]).max()) if near else 0.)
                                 out.append((turn, len(out), tag, i, branch, pose, into))
         for _, _, tag, i, branch, pose, into in sorted(out, key=lambda x: x[:2]):
-            if self.p.calls > self.s.checks:
+            if self.p.calls > self.most:
                 break
             place = self.look(axis, tag, i, branch, pose, into)
             if place:
@@ -183,17 +190,19 @@ def worth(risk, s, there):
     return min(cost, key=lambda k: cost[k] + s.worth * left[k])
 
 
-def plan(prog, prepare=None, **settings):
+def plan(prog, prepare=None, left=np.inf, **settings):
     """Decides before the start whether to measure, what and where, and writes it into the notes of the program for the part below. -> note for the
-    record. ``prepare``: as in control.roomy.plan."""
+    record. ``prepare``: as in control.roomy.plan. ``left``: s that the robot may still think."""
     s, risk, checks = Settings(**settings), prog.notes.get("risk"), 0
     names, arms = [x.name for x in prog.segments], next(x.grip for x in prog.segments if x.name == "Grip")
     why = "the program has no way to the article" if "Reach" not in names else "two hands" if len(arms) > 1 else \
         "nobody said how much the plan stands" if risk is None and s.worth else \
-        "the plan stands enough" if s.worth and not worth(risk, s, s.axes) else None
+        "the plan stands enough" if s.worth and not worth(risk, s, s.axes) else \
+        "no time left to think" if left < THINKS else None
     if why:
         return dict(on=False, why=why, risk=risk)
     look, places = Places(prog, s, prog.segments[names.index("Reach")], prepare), []
+    look.most = min(s.checks, (left - SETUP) / (COMPILED if look.how == "c" else CHECK) - MORE)
     for axis in ("xy".index(x) for x in s.axes):    # the second with the same arm if there is a place
         place = (look.find(axis, places[0]["tag"], places[0]) if places else None) or look.find(axis)
         places += [place] if place else []
@@ -211,8 +220,10 @@ def plan(prog, prepare=None, **settings):
 class Edge(Part):
     """Goes where ``plan`` said. It is there in every run whose program has such a note."""
 
-    def __init__(self, ctl):
+    def __init__(self, ctl, press=Touch()):
+        """``press``: how the hand touches, the settings of control.feel. The net is on whatever they say."""
         super().__init__(ctl)
+        self.press = replace(press, net=True)
         todo = ctl.prog.notes["edge"]
         self.s, self.want, self.places, self.link = Settings(**todo["settings"]), todo["want"], todo["places"], todo["link"]
         self.at = next(x for x in ctl.prog.segments if x.name == "Reach")
@@ -258,6 +269,10 @@ class Edge(Part):
                 self.ctl.trim[k][:] = np.where(np.abs(trim) < 1e-9, 0., trim)       # with none at all sideways the arm never runs out of reach
                 self.now[k] = new
 
+    def height(self, tag):
+        """m, the correction of the height that is in the trim of this hand now."""
+        return float(self.goal[2] * self.now[tag][2]) if tag in self.now else 0.
+
     def share(self, tag):
         t, xy, z = self.fits[tag].T
         now = self.ctl.k * self.ctl.step_s
@@ -286,7 +301,7 @@ class Edge(Part):
         out[:-1] = np.minimum(out[:-1], near[1:])
         rate = dt * BEND / np.maximum(1e-9, [np.hypot(*g[:2]), abs(g[2])])
         names = [ctl.prog.segments[ctl.prog.index(round(float(x), 7))].name for x in t]
-        grasp, goal = (np.array([n in group for n in names]) for group in (("Enter", "Grip"), ("Place", "Release", "Withdraw")))
+        grasp, goal = (np.array([n in group for n in names]) for group in (("Enter", "Grip"), ("Place", "Land", "Release", "Withdraw")))
         for _ in range(9):
             old = out.copy()
             for way in (out, out[::-1]):
@@ -303,20 +318,25 @@ class Edge(Part):
         """Generator. -> (height of the surface or None, how far inside of the believed edge the real one is or None)"""
         ctl, s, tag = self.ctl, self.s, place["tag"]
         axis, into = "xy".index(place["axis"]), place["into"]
-        press, tests = Touch(), self.log.setdefault("tests", [])
+        press, tests, rest = self.press, self.log.setdefault("tests", []), []
 
         def goal(u, h):
             g = np.zeros(4)
             g[axis], g[2] = into * u, h
             return g
 
+        def air(speed, *to):
+            """Generator: through the air with the hand pointing down. Nothing should be met there."""
+            way = ctl.glide("Edge", {tag: goal(*to)}, speed)
+            yield from feel.careful(ctl, tag, press, way, self.log, "Edge", "Edge", rest) if press.source == "axial" else way
+
         def down(u, start, end):
             """Generator: take up the play, then sink from trim to trim. -> trim at the touch or None"""
             q = ctl.plain.q[tag]
             yield from ctl.swing("Edge", tag, q - np.array([0., *place["back"], 0., 0.]), s.use)
             yield from ctl.swing("Edge", tag, q, s.use)
-            yield from ctl.glide("Edge", {tag: goal(u, start)}, press.away)
-            at = yield from touch(ctl, tag, press, start, end, {}, label="feel edge")
+            yield from air(press.away, u, start)
+            at = yield from touch(ctl, tag, press, start, end, self.log.setdefault("touch", {}), label="feel edge", back="Edge")
             tests.append((place["axis"], round(1e3 * u, 2), None if at is None else round(1e3 * at, 2)))
             yield from rise(ctl, tag, ctl.trim[tag][2] + s.high, press.away, label="Edge")
             return at
@@ -329,7 +349,7 @@ class Edge(Part):
             z = yield from down(s.inside, s.hover, -s.hover)
         here = z
         while z is not None and place["axis"] in self.want:
-            yield from ctl.glide("Edge", {tag: goal(u, here + s.high)})
+            yield from air(.08, u, here + s.high)
             if (yield from down(u, here + s.above, here - s.below)) is None:
                 outside = u
             else:

@@ -259,18 +259,18 @@ def tops(d, frames, flat=True):
         how = dict(was=w["height"], proved=low, strips=len(rays))
         note[str(w["sign"])] = how
         if low is not None and w["bounded"] and low < w["high"] + CONFIRMED:
-            new.append(w)
+            new.append(dict(w, proved=True))        # control/edge.py believes such a height, whatever few points the face has
         elif low is None or low + SPARE >= TALL:
             new.append(dict(w, height=TALL, bounded=False))
         elif w["bounded"]:
-            new.append(dict(w, height=max(w["height"], low + SPARE)))
+            new.append(dict(w, height=max(w["height"], low + SPARE), proved=True))
         else:
             boxes = [(w["start"], rays[-1][1], low)] if flat else rays
             at = w["start"]
             for a, b, z in boxes:
                 if a > at:
                     new.append(dict(w, start=at, end=a))
-                new.append(dict(w, start=a, end=b, height=z + SPARE, bounded=True))
+                new.append(dict(w, start=a, end=b, height=z + SPARE, bounded=True, proved=True))
                 at = b
             if at < w["end"]:
                 new.append(dict(w, start=at))

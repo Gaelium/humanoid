@@ -31,6 +31,7 @@ STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
 FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
 LOOK = .00005                           # s of robot time per look: many of them are answered at once, 0.022 ms each on this laptop
+THINKS = 14.                            # s that both together take at most, and the shares below. With less left both are cut, and under a third of it nothing is searched
 LEAST = 4                               # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a first build)
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
@@ -193,7 +194,9 @@ def felt(prog, room):
 class Choice:
     """Other plans of one skill (fable.skills.PickPlace), and which of them risks least."""
 
-    def __init__(self, case, room, prepare=None, **options):
+    def __init__(self, case, room, prepare=None, part=1., **options):
+        """``part``: of the usual number of looks and checks, where little time is left."""
+        self.full, self.looks = part * FULL, part * LOOKS
         self.s = skills.make(case, room, **options)
         self.how = prepare(self.s) if prepare else None
         self.a = Shifted(case, room, prepare)
@@ -282,7 +285,7 @@ class Choice:
             at = a.home + np.r_[a.now, 0., 0., 0., 0.] if article is None else article
             if slip or not a.clear(replace(c, article=tuple(at)), rows, np.array([base])):
                 n += 1
-                if s == (0., 0., 0.) or n > most or a.p.calls > LOOKS:
+                if s == (0., 0., 0.) or n > most or a.p.calls > self.looks:
                     return None
         return n
 
@@ -295,7 +298,7 @@ class Choice:
             origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
             tries = {}
             for x in self.poses(np.radians(prog.notes.get("turn_deg", 0.)), enough(n)):
-                if x[0] > enough(n) or s.p.calls > FULL or a.p.calls > 1.5 * LOOKS:
+                if x[0] > enough(n) or s.p.calls > self.full or a.p.calls > 1.5 * self.looks:
                     break
                 _, _, _, _, tag, branch, stop, g, goal, turn = x
                 key = tag, branch, stop, g.family.lstrip("w"), round(float(g.tcp[3]), 2)
@@ -322,17 +325,19 @@ class Choice:
         return prog, note
 
 
-def plan(case, room, prog, prepare=None, choose=True, least=LEAST, feels=True, **options):
+def plan(case, room, prog, prepare=None, choose=True, least=LEAST, feels=True, left=np.inf, **options):
     """-> (program, note). ``choose``: look for one that risks less, else only say what the given one risks. ``prepare``: as in control.roomy.plan.
-    The risk stands in the notes of the program for control/edge.py."""
+    ``left``: s that the robot may still think. The risk stands in the notes of the program for control/edge.py."""
     if room["item"] not in skills.SINGLE:
         return prog, dict(why="two hands, a wiping tool or furniture")
+    if left < THINKS / 3:
+        return prog, dict(why="no time left to think")
     def rule(p):
         return felt(p, room) if feels else None
     if not choose:
         a, note = Shifted(case, room, prepare), dict(checks=0)
     else:
-        c = Choice(case, room, prepare, **options)
+        c = Choice(case, room, prepare, part=min(1., left / THINKS), **options)
         prog, note = c.best(prog, rule, least)
         a = c.a
     how = a.how

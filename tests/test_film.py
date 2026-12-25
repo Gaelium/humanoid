@@ -690,6 +690,16 @@ class Pictures(unittest.TestCase):
         take = run(dish, ("feel", "centre"), dict(feel=True, centre=True), task="bowl")
         self.assertEqual([text for _, text in words.steps(take)][1:7], ["bring a hand over to feel for the table", "feel for the table", "lift the hand off the table", "take the hand back", "bring the fingers to it", "close the fingers and centre the hands"])
         self.assertEqual(proof.clip(take, self.ref), [])
+        edge = [["+Think", 0.], ["Park", 1.], ["+Edge", 2.], ["+feel edge", 3.], ["+Edge", 4.], ["+feel edge", 4.5], ["+Edge", 5.], ["Reach", 6.], ["Enter", 7.], ["+feel", 8.], ["+Back off", 9.], ["Grip", 9.5], ["Release", 14.]]
+        take = run(edge, ("think", "edge", "feel", "guard"), dict(feel=dict(net=True), guard=dict(watch=True), planner=dict(ample=True, edge=True)), task="rack")
+        self.assertEqual([text for _, text in words.steps(take)][2:5], ["take the hand to and from the edge of the surface", "feel for the edge of the surface", "take the hand to and from the edge of the surface"])
+        self.assertEqual(proof.clip(take, self.ref), [])
+        self.assertIn(" + notes when something pushes back", words.controller(take["record"]))
+        self.assertNotIn("stops when", words.controller(take["record"]))
+        take = run([["Reach", 1.], ["Enter", 2.], ["+Halt", 3.]], ("gentle", "guard"), dict(gentle=True, guard=True, planner=dict(land=1.8)))
+        self.assertEqual(words.steps(take)[2], (3., "stop: something is in the way"))
+        self.assertIn(" + pauses before letting go + sets things down softly + stops when something pushes back", words.controller(take["record"]))
+        self.assertEqual([x for x in proof.clip(take, self.ref) if x.startswith(("step", "controller"))], [])
         again = [["Enter", 3.], ["Grip", 5.], ["+Back off", 6.], ["+Enter", 7.], ["+Probe", 8.], ["+feel", 8.5], ["+Back off", 9.], ["Grip", 10.], ["Lift", 11.], ["Release", 12.]]
         take = run(again, ("feel", "retry"), dict(retry=True), attempts=2)
         self.assertEqual([text for _, text in words.steps(take)], ["bring the fingers to it", "close the fingers", "the grip failed: let go and move back", "second attempt: bring the fingers to it", "bring a hand over to feel for the table", "feel for the table",
@@ -741,17 +751,18 @@ class Pictures(unittest.TestCase):
         self.assertIs(proof.judge(judged, "", "The left fingers touched the table", 4.8), False)               # however short
 
     def test_the_longest_list_of_steps_fits(self):
-        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, guard=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True))
+        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, guard=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True, ample=True, edge=True, land=1.8),
+                    gentle=True)
         for who, options in (("known", dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True))), ("camera", most)):
             r = made(end_mm=5.)
             r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
             picture, d = clip.canvas()
             draw.side(d, r, None)
             draw.header(d, "15 household tasks at once, unfamiliar rooms", f"{words.controller(r, True)}, {words.errors(r['condition'], True)}, all steps together", "2x real time", "40.0 s")
-            clip.put(d, 20, 782, draw.who(d, r, 34, draw.HALF[0] - 40, 2, True), 34, bold=True, width=draw.HALF[0] - 40, most=2)
+            self.assertLess(draw.told_who(d, 20, 782, r, draw.HALF[0] - 40), 782 + 100)
             self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4), words.controller(r, who == "camera"))
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
-        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, guard")
+        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
 
     def test_what_tops_takes_for_true_stands_on_every_card(self):
         """Only with that switch, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where it does not belong."""

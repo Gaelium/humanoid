@@ -7,6 +7,10 @@ gaps are the usual ones. A request that gets a plan in the usual way never comes
 The number of poses is fixed, so that the answer does not depend on the speed of the computer. Every pose costs two collision checks, and
 the robot stands still for all of them (control.core.Think). The search is that of check_judge/refuse.py on int-check2, which found programs
 for 7 of the 15 requests of the development set that the exact room refuses, here with a fixed count in place of a fixed time.
+
+The end place of the first program found may lie up to MOVE off the goal, and the scorer allows 25 mm. With ``near`` (off by default) the search goes on from there: the same
+pose and the best others are asked again with the end place at the goal, then at most 5, 10 and 15 mm away, and the first program found is taken. The far one stays only when
+nothing nearer plans.
 """
 from math import atan2, cos, hypot, pi, sin
 
@@ -14,11 +18,14 @@ import numpy as np
 
 from fable import kin, skills
 
-from .core import search_s
+from .core import CHECK, COMPILED, SETUP, search_s
 
 DRAWS, REFINED, TRIED = 24000, 36000, 600      # random poses, refined ones, and how many go through the whole check
 CHECKS = 400000                                 # and at most so many collision checks in that, half a minute on this laptop
 WAYS = 60, 25                                   # more routes across, more ways in and out
+MOVE = .020                                     # m, the farthest end place
+RINGS, AGAIN, ASKED = (0., .005, .010, .015), 200, 25   # m from the goal, one after the other; poses looked at for each; how many of them go through the whole check
+WORTH = .003                                    # m, less than this nearer is not looked for
 
 
 class Search:
@@ -33,7 +40,7 @@ class Search:
 
     def draw(self):
         r, h = self.rng, self.d["dims"][2]
-        q, w = .020 * np.sqrt(r.uniform()), r.uniform(0, 2 * pi)
+        q, w = MOVE * np.sqrt(r.uniform()), r.uniform(0, 2 * pi)
         return dict(tag="ab"[r.integers(2)], branch=(1, -1)[r.integers(2)], shift=r.uniform(*self.stops), phi=r.uniform(-pi, pi),
                     pitch=float(r.choice([0., pi / 2, r.uniform(0., pi / 2)])), xc=r.uniform(.150, .179), hk=r.uniform(.25 * h, h),
                     off=float(r.choice([0., r.uniform(-.03, .03)])), turn=float(r.choice([0., r.uniform(-pi, pi)])), face=int(r.integers(4)),
@@ -42,7 +49,7 @@ class Search:
     def near(self, z, s):
         r, h = self.rng, self.d["dims"][2]
         g = np.array([z["gx"], z["gy"]]) + s * r.normal(0, .008, 2)
-        g *= min(1., .020 / max(1e-9, np.linalg.norm(g)))
+        g *= min(1., MOVE / max(1e-9, np.linalg.norm(g)))
         return dict(z, shift=float(np.clip(z["shift"] + s * r.normal(0, .06), *self.stops)), phi=z["phi"] + s * r.normal(0, .3),
                     pitch=float(np.clip(z["pitch"] + s * r.normal(0, .2), 0., pi / 2)), xc=float(np.clip(z["xc"] + s * r.normal(0, .008), .150, .179)),
                     hk=float(np.clip(z["hk"] + s * r.normal(0, .02), .2 * h, h)), off=float(np.clip(z["off"] + s * r.normal(0, .01), -.035, .035)),
@@ -150,28 +157,63 @@ def ways(skill, rng):
     skill.carries, skill.offsets = more_carries, more_offsets
 
 
-def plan(case, room, prepare=None, **options):
-    """-> (program or None, note). ``prepare``: as in control/roomy.py."""
+def plan(case, room, prepare=None, near=False, left=np.inf, **options):
+    """-> (program or None, note). ``prepare``: as in control/roomy.py. ``near``: spend a far end place only when nothing nearer plans. ``left``: s that the robot may still think;
+    only the search for a nearer place goes by it."""
     if room["item"] not in skills.SINGLE:
         return None, dict(tried=0, why="one arm and a free article only")
     skill = skills.make(case, room, **options)
     how = prepare(skill) if prepare else None
     s, prog = Search(skill, case["seed"]), None
     pool = s.best()
-    poses, tried = s.checks, 0
+    poses, tried, more = s.checks, 0, {}
     ways(skill, np.random.default_rng([case["seed"], 9000]))
-    for v, z in pool[:TRIED]:
-        if v < skill.near or skill.p.calls > CHECKS:
-            break
+
+    def whole(z):
+        """The program with this pose, or None."""
+        nonlocal tried
         tcp, width = s.grasp(z)
         g = skills.Grasp(f"own{tried}", tcp, width, 5. if room["item"] in ("spoon", "block") else 9., f"own{tried}")
         tried += 1
         c, parts = skill.candidate(z["tag"], z["branch"], z["shift"], g, s.origin, s.goal + [z["gx"], z["gy"], 0.], s.theta + z["turn"])
-        if c is None:
-            continue
-        found = skill.program((c, dict(parts, turn=z["turn"])))
-        if found.check["feasible"]:
-            prog = found
+        found = None if c is None else skill.program((c, dict(parts, turn=z["turn"])))
+        return found if found is not None and found.check["feasible"] else None
+    for v, z in pool[:TRIED]:
+        if v < skill.near or skill.p.calls > CHECKS:
             break
-    checks = poses + skill.p.calls
-    return prog, dict(tried=tried, checks=checks, best_mm=round(1e3 * pool[0][0], 1), found=prog is not None, think_s=search_s(checks, how, room["item"]))
+        prog = whole(z)
+        if prog is not None:
+            break
+    if near and prog is not None:
+        most, first = (left - SETUP) / (COMPILED if how == "c" else CHECK), hypot(z["gx"], z["gy"])
+        nearer = closer(s, whole, z, pool, lambda: s.checks + skill.p.calls > most)
+        prog, more = nearer or prog, dict(first_mm=round(1e3 * first, 1), nearer=nearer is not None)
+    checks = s.checks + skill.p.calls
+    return prog, dict(tried=tried, checks=checks, best_mm=round(1e3 * pool[0][0], 1), found=prog is not None, think_s=search_s(checks, how, room["item"]), **more)
+
+
+def closer(s, whole, z, pool, late):
+    """The first program whose end place is in a smaller ring around the goal than that of pose ``z``, or None. ``late``: is there no time left?"""
+    far = hypot(z["gx"], z["gy"])
+
+    def pulled(x, r):
+        k = min(1., r / max(1e-9, hypot(x["gx"], x["gy"])))
+        return dict(x, gx=k * x["gx"], gy=k * x["gy"])
+    for r in RINGS:
+        if r > far - WORTH:
+            return None
+        rated = []
+        for n, x in enumerate([z, *(x for _, x in pool[:AGAIN])]):
+            if late():
+                return None
+            x = pulled(x, r)
+            v = s.value(x)
+            if v >= s.s.near:
+                rated.append((n > 0, -v, n, x))     # the pose that is known to work first
+        for *_, x in sorted(rated, key=lambda x: x[:3])[:ASKED]:
+            if late():
+                return None
+            prog = whole(x)
+            if prog is not None:
+                return prog
+    return None

@@ -79,6 +79,8 @@ class Force:
 
     def __call__(self, reading):
         if self.source == "axial":
+            if reading.wrist_N[self.tag] is None:   # control/gentle.py and the net below ask before
+                raise api.Stopped("internal", f"the load cell of hand {self.tag} gives no value, and the hand feels by it")
             down = -self.kin.fk(reading.q[self.tag])[1][2, 0]
             return reading.wrist_N[self.tag] / max(down, .3)
         return float(self.weights @ np.nan_to_num(reading.load[self.tag]))
@@ -112,6 +114,7 @@ class Feel(Part):
         self.at = "Enter" if self.on and clearance(prog, self.tag, "Enter")[0] < settings.near else "Grip"
         self.ramp = prog.segments[names.index(self.at) - 1]     # the hand rises to the hover height during this one
         self.now, self.z = None, 0.
+        self.edge = None            # control.edge.Edge, if it felt for the surface before
         self.done = False           # the height found once holds to the end of the run
         self.probe, self.checks = None, 0
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
@@ -148,9 +151,14 @@ class Feel(Part):
         log.update(probe=tag, touch_mm=None if found is None else 1e3 * z, trim_mm=1e3 * z)
         yield from ctl.glide("Probe", {k: ctl.trim[k] * (1., 1., 0., 1.) + (0., 0., z, 0.) for k in ctl.arms})
 
+    @property
+    def known(self):
+        """m, the height of the surface over the believed one as control/edge.py found it. The search stays centred on it."""
+        return self.edge.height(self.tag) if self.edge else 0.
+
     def during(self, name, u):
         if self.on and self.now is self.ramp:
-            self.ctl.trim[self.tag][2] = self.z + (self.s.hover - self.z) * u ** 3 * (10 - 15 * u + 6 * u * u)
+            self.ctl.trim[self.tag][2] = self.known + (self.z + (self.s.hover - self.z) * u ** 3 * (10 - 15 * u + 6 * u * u))
 
     def before(self, name):
         if self.ctl.attempt < self.first or self.done:
@@ -163,13 +171,14 @@ class Feel(Part):
             yield from self.beside()
             self.done = True
         self.now, trim = self.ctl.segment(), self.ctl.trim[self.tag]
-        self.z = float(trim[2])
+        self.z = float(trim[2]) - self.known        # m above the surface as it is known by now
         if self.on and name == self.at:
-            if self.z < self.s.hover - 1e-4:        # a second attempt starts from here
-                yield from self.ctl.glide("Probe", {self.tag: np.array([*trim[:2], self.s.hover, trim[3]])})
-            end = -self.s.depth - max(0., self.clear)
-            found = yield from touch(self.ctl, self.tag, self.s, self.s.hover, end, self.ctl.log["feel"])
-            z = 0. if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
+            top = self.known + self.s.hover
+            if self.z < self.s.hover - 1e-4:                 # a second attempt starts from here
+                yield from self.ctl.glide("Probe", {self.tag: np.array([*trim[:2], top, trim[3]])})
+            end = self.known - self.s.depth - max(0., self.clear)
+            found = yield from touch(self.ctl, self.tag, self.s, top, end, self.ctl.log["feel"])
+            z = self.known if found is None else found + max(self.s.gap, self.clear if self.clear > .002 else self.s.gap)
             yield from settle(self.ctl, self.tag, z, self.ctl.log["feel"], self.s.away)
             self.done = True
 
@@ -210,18 +219,20 @@ class Net:
         if self.held > s.held or t < s.settle[1] and lag > s.settle[2]:
             return "something holds the arm up and the force reading does not show it"
 
-    def leave(self, z, why, log):
+    def leave(self, z, why, log, label="Back off"):
         """Generator: up to where the search began, then the end of the run. Going on would mean gripping at a height that nobody knows."""
         log.update(refused=why, held_mm=round(1e3 * self.held, 3))
-        yield from rise(self.ctl, self.tag, z, self.s.away)
+        yield from rise(self.ctl, self.tag, z, self.s.away, label)
         raise api.Stopped("internal", f"hand {self.tag} can't feel: {why}")
 
 
-def careful(ctl, tag, s, moves, log):
-    """Generator: the way down to where the search begins, on which nothing should be met. The first reading above ``knock`` holds the hand, the second ends the run."""
-    rest, last, hits, held = [], None, 0, 0
+def careful(ctl, tag, s, moves, log, label="Probe", back="Back off", rest=None):
+    """Generator: ``moves``, a way on which nothing should be met, for example down to where the search begins. The first reading above ``knock`` holds the hand, the second ends the
+    run. ``rest``: a list that keeps what the cell read in free air from one such way to the next, for a hand that points down on all of them."""
+    rest = [] if rest is None else rest
+    last, hits, held = None, 0, 0
     while hits < 2 and held * ctl.step_s < .1:
-        c = ctl.wait("Probe") if hits else next(moves, None)
+        c = ctl.wait(label) if hits else next(moves, None)
         if c is None:
             return
         held = held + 1 if hits else 0
@@ -235,12 +246,13 @@ def careful(ctl, tag, s, moves, log):
         else:
             hits = hits + 1 if f - np.mean(rest) > s.knock else 0
     log.update(refused=HIGH)
-    yield from rise(ctl, tag, ctl.trim[tag][2] + .02, s.away)
+    yield from rise(ctl, tag, ctl.trim[tag][2] + .02, s.away, back)
     raise api.Stopped("internal", f"hand {tag} can't feel: {HIGH}")
 
 
-def touch(ctl, tag, s, z, end, log, label="feel"):
-    """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None."""
+def touch(ctl, tag, s, z, end, log, label="feel", back="Back off"):
+    """Sink from trim z to trim end until the tips meet something. Returns the trim at the touch, or None. ``label``, ``back``: names of the phases, by which the scorer
+    books the time (plant/attempts.py)."""
     force = Force(s.source, ctl.spec, ctl.kin, tag)
     if s.source == "load":
         log["N_per_load"] = force.aim(np.array(ctl.plain.q[tag], dtype=float))
@@ -256,7 +268,7 @@ def touch(ctl, tag, s, z, end, log, label="feel"):
         yield ctl.wait(label)
         why = net(t, z) if net else None
         if why:
-            yield from net.leave(start, why, log)
+            yield from net.leave(start, why, log, back)
         if not ctl.reading.fresh:
             continue
         f = force(ctl.reading)
@@ -269,7 +281,7 @@ def touch(ctl, tag, s, z, end, log, label="feel"):
             zero = float(np.mean(tare))
             limit = max(s.least, s.sigmas * float(np.std(tare)))
             if net and limit > s.most:
-                yield from net.leave(start, f"noise, the threshold would be {limit:.1f} N", log)
+                yield from net.leave(start, f"noise, the threshold would be {limit:.1f} N", log, back)
         top = max(top, f - zero)
         hits = hits + 1 if f - zero > limit else 0
         if hits >= s.count:

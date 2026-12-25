@@ -468,9 +468,12 @@ def errors_right(c, text):
 # A word for each switch of package 3 and for each phase that starts with "+", as control/ and plant/attempts.py of that branch use them
 SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
-                mug="has a second way to see a mug", guard="stops when something pushes back")
+                mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
+                guard="stops when something pushes back")
 TAKEN = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"        # of the switch tops, and only of it
-ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"})}
+ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
+         "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
+EDGE = "feel for the edge of the (table|surface)", {"edge"}
 
 
 # What each step of the program is for, as fable/skills_*.py plans it: the caption of a phase, and the phases that it may stand over
@@ -484,6 +487,11 @@ MEANS = {"wait": ("Stand by", "Settle"), "drive to the place": ("Approach",), "d
 def means(name):
     """The one caption that is right for an ordinary phase. A phase that is not listed keeps its name."""
     return next((text for text, phases in MEANS.items() if name in phases), name.lower())
+
+
+def called(k, v):
+    """The words for a switch. A guard that only watches stops nothing, and must not be said to."""
+    return "notes when something pushes back" if k == "guard" and isinstance(v, dict) and v.get("watch") else SWITCHES.get(k, k)
 
 
 def switched(r):
@@ -501,6 +509,8 @@ def step(z, names, n, text):
             return False
         return text == "second attempt: " * second + means(name) + " and centre the hands" * (name == "Grip" and "centre" in z.parts)
     first = name[1:].split()[0]
+    if name == "+feel edge":
+        return bool(re.fullmatch(EDGE[0], text)) and bool(EDGE[1] & z.parts)
     if first in ADDED:
         return bool(re.fullmatch(ADDED[first][0], text)) and bool(ADDED[first][1] & z.parts)
     if first == "Probe":
@@ -548,7 +558,7 @@ def sentences(z, take, ref, words):
     out.append(("room", s["where"], s["where"] == ("" if r["request"]["familiar"] else "un") + "familiar room"))
     what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]]
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
-    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and all(SWITCHES.get(k, k) in s["controller"] for k in on) and s["controller"].count(" + ") == len(on) + more))
+    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']} controller + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]

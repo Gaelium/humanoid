@@ -42,17 +42,17 @@ from dataclasses import replace
 
 import numpy as np
 
-from control import core, eye, feel, look, retry
+from control import core, eye, feel, gentle, look, retry
 from rig import g7
 from robot.home import Task
 
 WINDOWS = ("grip", "take", "release", "share", "stop")
 LIFTED = .02                    # m
 AGAIN = "retry", "look", "eye"  # options that came after the lists p3d-*, whose runs must stay as they are
-LIMIT = dict(think=150., clear=120., look=4., eye=5., feel=45., retry=60., edge=100.)     # s that an option may add at most to any program
+LIMIT = dict(think=150., clear=120., look=4., eye=5., feel=45., retry=60., edge=100., gentle=2.)     # s that an option may add at most to any program
 BRUSHES = "scrubber", "palmbrush"
 OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel", "+Edge": "edge",
-          "+feel edge": "edge"}   # by the whole name or the first word of the
+          "+feel edge": "edge", "+Halt": "gentle"}   # by the whole name or the first word of the
                                 # phase, until the first grip. From then on every extra second is one of "retry"
 STILL = 1e-6                    # rad or m that a goal may differ from the program's first one in "+Think"
 GLIDE = .7                      # s, the largest correction from rest to rest (control.core, glide)
@@ -80,6 +80,8 @@ def allowance(prog, options):
     again = grip.t1 - grip.t0 + way + search + seconds["feel"] * (not options.get("feel")) \
         + seconds["look"] * bool(options.get("look")) + seconds["eye"] * bool(options.get("eye"))
     seconds["retry"] = r.tries * again + (r.tries + 1) * (way + LEAVE)      # the last failure is left as well
+    g = settings(gentle, "gentle")
+    seconds["gentle"] = g.leave[0] / g.leave[1] + .3            # a hand that ran into something on the way in stops, goes back and ends the run
     edge = getattr(prog, "notes", {}).get("edge")               # what the planner found worth measuring (control/edge.py)
     seconds = {**{k: v for k, v in seconds.items() if options.get(k)}, **({"think": thought} if thought else {}), **({"edge": edge["settings"]["limit"]} if edge else {})}
     return {k: min(v, LIMIT[k]) for k, v in seconds.items()}

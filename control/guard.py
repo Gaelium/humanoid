@@ -27,7 +27,7 @@ from rig import api
 # What a phase may bring. "air": the hands are empty and touch nothing. "hold": something is held, clear of everything, or a fingertip feels for the table. "touch", also for every name
 # that is not here: a hand works on something, as in Grip, Pull, Place, Land, Release, Press, Wipe, Receive, Share, Yield.
 KIND = {**dict.fromkeys(("+Think", "+Probe", "+Look", "Stand by", "Approach", "Advance", "Park", "Tuck", "Reach", "Enter", "Descend", "Clear", "Withdraw", "Settle"), "air"),
-        **dict.fromkeys(("+feel", "+Back", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold")}
+        **dict.fromkeys(("+feel", "+Back", "+Edge", "+Halt", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold")}
 # m or rad, shares of full scale, N, rad. The most in the delivered runs of 15 development requests, one of each task, simulated, each without errors, as firstbuild, firstbuild-high and
 # rough: python -m plant.guard most p3g-honest01. 0.0004 m in the lift is what the encoder and the play leave; the wrist yields by 0.045 when a door is pulled. No kind is stricter than
 # the one before it. Another robot needs a table of its own, from its own good runs.
@@ -43,6 +43,7 @@ class Settings:
     follow: float = .10     # s that a joint may be late, beside the age of the reading
     hold: float = .04       # s that a limit must be passed
     rest: float = 1.        # s that the robot stands still before the run ends
+    watch: bool = False     # write down when it would have stopped, and why, and touch nothing: the run is the same as without the guard
     calm: float = .25       # s after the stop until the arm has stopped swinging. From then on a joint that is still pushed gives way
     back: float = 1.        # a joint that was held back goes so many times as far back as it stops: robot and arm are bent by the push as the drive is
 
@@ -77,6 +78,8 @@ class Guard:
         """N on each cell without the weight of its hand, which it learns while the robot still stands: {tag: N}"""
         out = {}
         for tag, seen in self.tare.items():
+            if r.wrist_N[tag] is None or not np.isfinite(r.wrist_N[tag]):   # a cell that says nothing pushes nowhere. The other three still speak
+                continue
             down = -self.kin[tag].fk(r.q[tag])[1][2, 0]
             if tag in self.weight:
                 out[tag] = r.wrist_N[tag] + self.weight[tag] * down
@@ -123,7 +126,7 @@ class Guarded:
 
     def __init__(self, ctl, spec, kin, settings=Settings()):
         self.ctl, self.spec, self.guard = ctl, spec, Guard(spec, kin, settings)
-        self.note = dict(on=self.guard.why is None, **({"why": self.guard.why} if self.guard.why else {}))
+        self.note = dict(on=self.guard.why is None, **({"watch": True} if settings.watch else {}), **({"why": self.guard.why} if self.guard.why else {}))
         self.last = self.held = self.most = None    # the last command; (since when, why, the command that holds the robot); the lag that good runs show in the phase of the stop
 
     @property
@@ -132,6 +135,11 @@ class Guarded:
 
     def step(self, reading):
         why = None if self.held else self.guard.check(reading)
+        if why and self.guard.s.watch:              # the first time in each phase that it would have stopped the run. The very first is the one that counts
+            seen = self.note.setdefault("would", [])
+            if not any(x["phase"] == self.guard.phase for x in seen) and len(seen) < 20:
+                seen.append(dict(t=round(reading.t, 4), phase=self.guard.phase, kind=kind(self.guard.phase), why=why))
+            why = None
         if why:
             t, base = reading.t, self.last.base
             self.most = self.guard.lag[kind(self.guard.phase)] / self.guard.s.spare

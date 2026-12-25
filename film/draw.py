@@ -286,6 +286,15 @@ def who(draw, r, size, width, most, bold=False):
         return words.controller(r, True)
 
 
+def told_who(draw, x, y, r, width):
+    """The controller under one half of a pair, in two lines. A robot with more switches than fit there gets three of the smallest letters, which take 12 px more. -> y below it"""
+    text = who(draw, r, 34, width, 2, True)
+    try:
+        return put(draw, x, y, text, 34, bold=True, width=width, most=2)
+    except ValueError:
+        return put(draw, x, y, text, clip.LEAST, bold=True, width=width, most=3)
+
+
 # --- one run -----------------------------------------------------------------------------------
 CLOSE, WIDE = (1290, 822), (590, 442)
 
@@ -409,7 +418,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             elsewhere(draw, eye, t, x + 20)
             step = "The robot does not move" if not r["executed"] else f"Step: {take.step(t)}"
             pill(draw, x + 20, 146, step, clip.lines(draw, step, 30, HALF[0] - 68, True, 1)[1], INK, WHITE)
-            y = put(draw, x + 20, 128 + HALF[1] + 14, who(draw, r, 34, HALF[0] - 40, 2, True), 34, bold=True, width=HALF[0] - 40, most=2)
+            y = told_who(draw, x + 20, 128 + HALF[1] + 14, r, HALF[0] - 40)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
             bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 22, x + 20, x + HALF[0] - 20, take["about"]["phases"])
             over = t >= take.end - 1e-6

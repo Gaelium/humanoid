@@ -6,10 +6,10 @@ import unittest
 import numpy as np
 
 import control
-from control import ample, edge, feel
+from control import ample, core, edge, feel
 from fable.world import World
 from plant import attempts
-from rig import play
+from rig import api, play
 from score import controllers, sets
 
 
@@ -79,20 +79,25 @@ class Felt(unittest.TestCase):
     def setUpClass(cls):
         cls.case, cls.plan = planned("homesone", 5, ample=dict(choose=False), edge=dict(worth=0.))
 
-    def play(self, shift, z, drop=0.):
-        prog = self.plan.prog
-        robot = attempts.Robot(prog.c, prog)
-        ctl = control.make(prog, robot.spec, robot.kin)
+    def play(self, shift, z, drop=0., prog=None, until="Reach", cell=lambda f, n, phase: f, **options):
+        """``cell``: what the load cell says, from the force, the number of the tick and the phase. -> (controller, robot, what it sent) or, if it ended the run, (reason, controller, what it sent)"""
+        prog = prog or self.plan.prog
+        robot = attempts.Robot(prog.c, prog, options)
+        ctl = control.make(prog, robot.spec, robot.kin, **options)
         ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Reach") / .005) - 2
-        ctl.parts = [p for p in ctl.parts if isinstance(p, edge.Edge)]
-        table, r, way = Table(prog, shift, z, drop), robot.connect(), []
+        ctl.parts = [p for p in ctl.parts if isinstance(p, (edge.Edge, feel.Feel))]
+        table, r, way, rng, tag = Table(prog, shift, z, drop), robot.connect(), [], np.random.default_rng(5), prog.primary
         while True:
-            c = ctl.step(r)
-            if c.phase == "Reach":
+            try:
+                c = ctl.step(r)
+            except api.Stopped as stop:
+                return stop, ctl, way
+            if c.phase == until:
                 return ctl, robot, way
-            hit, low = table.touched(robot.kin, c, "a")
+            hit, low = table.touched(robot.kin, c, tag)
             way.append((c.phase, {k: np.array(q) for k, q in c.q.items()}, hit, low))
-            r = replace(r, t=r.t + .005, fresh=True, q={k: np.array(q) for k, q in c.q.items()}, wrist_N={"a": 5. * hit, "b": 0.})
+            force = cell(-10. + 5. * hit + .05 * rng.normal(), len(way), c.phase)
+            r = replace(r, t=r.t + .005, fresh=True, q={k: np.array(q) for k, q in c.q.items()}, wrist_N={**dict.fromkeys("ab", -10.), tag: force})
 
     def test_it_finds_the_offset_by_going_straight_down(self):
         for shift, z in (((0., 0.), 0.), ((.007, -.0071), .006), ((-.010, .003), -.006), ((.004, .0149), .0085)):
@@ -118,6 +123,55 @@ class Felt(unittest.TestCase):
             ctl, robot, _ = self.play(np.array([.004, y]), .003, .002)
             np.testing.assert_allclose(ctl.trim["a"][:3], [.004, y, .003], atol=edge.Settings().fine + 1e-4)
             self.assertLessEqual(ctl.log["edge"]["extra_s"], robot.allowed["edge"])
+
+    def test_a_cell_that_says_nothing_or_dies_ends_the_run_and_no_phase_is_booked_elsewhere(self):
+        for name, cell, why in (("gone", lambda f, n, phase: None, "no force reading"), ("dead", lambda f, n, phase: 0., "does not move"),
+                                ("dies", lambda f, n, phase: f if n < 900 else -10., "does not move")):
+            stop, ctl, way = self.play(np.array([.004, -.006]), .004, cell=cell)
+            self.assertIsInstance(stop, api.Stopped, name)
+            self.assertIn(why, str(stop), name)
+            self.assertLessEqual({p for p, *_ in way}, {"Park", "Approach", "+Edge", "+feel edge"}, name)
+
+    def test_a_push_in_the_air_ends_the_run(self):
+        met = []
+
+        def cell(f, n, phase):                      # the first glide after the first touch: something stands there
+            met.append(phase)
+            return f + 30. * ("+feel edge" in met and phase == "+Edge" and met[-60:].count("+Edge") == 60)
+        stop, ctl, way = self.play(np.array([.004, -.006]), .004, cell=cell)
+        self.assertIsInstance(stop, api.Stopped)
+        self.assertIn(feel.HIGH, str(stop))
+
+    def test_the_hand_feels_for_the_table_around_the_height_of_the_edge(self):
+        _, plan = planned("homesone", 16, ample=dict(choose=False), edge=dict(worth=0., axes="x"))
+        self.assertTrue(plan.info["edge"]["on"], plan.info["edge"])
+        prog, s, heights = plan.prog, feel.Settings(), []
+        for z in (0., .008, -.0085):                # from the believed table this search would begin in the table, or give up above it
+            ctl, robot, way = self.play(np.array([.003, .002]), z, prog=prog, until="Grip", feel=dict(beside=.015, net=True))
+            tag, log = prog.primary, ctl.log["feel"]
+            self.assertAlmostEqual(ctl.log["edge"]["z_mm"], 1e3 * z, delta=.3)
+            self.assertAlmostEqual(log["touch_mm"] + log["clear_mm"], 1e3 * z, delta=.3)
+            self.assertAlmostEqual(ctl.trim[tag][2] + 1e-3 * log["clear_mm"], z + s.gap, delta=4e-4)
+            lows = [low for p, _, _, low in way if p == "+feel"]
+            heights.append(lows[0] - z)
+            self.assertFalse(any(hit for p, _, hit, _ in way if p in ("Enter", "Reach")))
+            self.assertLessEqual(ctl.log["feel"]["extra_s"], robot.allowed["feel"])
+        self.assertLess(np.ptp(heights), 4e-4)      # it begins as far above the table, wherever that is
+
+    def test_a_height_that_rays_prove_is_believed(self):
+        side = dict(points=2000, high=1.1, height=1.12, sign=1)
+        d = dict(layout="observed", aisle=1.78, observed_sides=[side, dict(side, proved=True), dict(side, points=20000)])
+        self.assertEqual([x["height"] for x in edge.careful(d)["observed_sides"]], [edge.TALL, 1.12, 1.12])
+
+    def test_without_time_to_think_nothing_is_searched(self):
+        self.assertEqual(attempts.LIMIT["think"], core.LONGEST)
+        case, plan = planned("homesone", 5)
+        brief = controllers.brief(case, {})
+        same, note = ample.plan(brief, case["room"], plan.prog, left=2.)
+        self.assertIs(same, plan.prog)
+        self.assertEqual((note["why"], "risk" in same.notes), ("no time left to think", False))
+        rated = planned("homesone", 5, ample=dict(choose=False))[1].prog
+        self.assertEqual(edge.plan(rated, worth=1000., left=2.)["why"], "no time left to think")
 
     def test_nothing_there_leaves_the_plan_as_it_is(self):
         ctl, _, _ = self.play(np.zeros(2), -.05)
@@ -145,6 +199,15 @@ class Felt(unittest.TestCase):
         bad[:] = [prog.at(round(float(x), 7))[1][0] for x in t if abs(x - np.mean(spans["Grip"])) < .15]
         t, xy, _ = edge.Edge.fit(part, "a").T                   # too short at the grasp: the same at the goal, and the article comes down right
         self.assertEqual((held(xy).min(), held(xy).max()), (0., 0.))
+        _, plan = planned("homesone", 5, land=1.8)              # and through the pause in which control/gentle.py sets the article down slowly
+        prog = plan.prog
+        spans = {s.name: (s.t0, s.t1) for s in prog.segments}
+        bad[:] = [prog.at(round(float(x), 7))[1][0] for x in np.arange(0., prog.segments[-1].t1, .1) if abs(x - np.mean(spans["Transfer"])) < .15]
+        ctl.prog, ctl.ticks, part.at = prog, round(prog.segments[-1].t1 / .005), next(s for s in prog.segments if s.name == "Reach")
+        t, xy, _ = edge.Edge.fit(part, "a").T
+        down = xy[(t > spans["Place"][0]) & (t < spans["Release"][1])]
+        self.assertGreater(len(down), 30)
+        self.assertEqual(np.ptp(down), 0.)
 
     def test_off_by_default_and_says_why_when_it_does_nothing(self):
         _, plan = planned("homesone", 5)

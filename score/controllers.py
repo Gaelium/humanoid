@@ -6,7 +6,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
 Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge and land (both controllers), cabinet, rears, tops, board, mug and second (camera only).
-Package 3 writes them. ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of control.edge.Settings and needs ample, land the seconds of a pause.
+Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
+control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
@@ -23,6 +24,7 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     "but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too")
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290
+LATER = 20.         # s of thinking that wide leaves for ample and edge
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -65,6 +67,7 @@ def _plan(case, room, options, think_s=0.):
     options = dict(options)
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
+    from control.core import LONGEST
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
@@ -83,15 +86,15 @@ def _plan(case, room, options, think_s=0.):
                 search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)
     if prog is None and wide:                   # package 3: more grasps, stops and routes, only where the lists of the skill have none
         from control import wide as w
-        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **options)
+        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
         think_s += info["wide"].get("think_s", 0.)
     if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
         from control import ample as a
-        prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, **{**options, **(ample if isinstance(ample, dict) else {})})
+        prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
         think_s += info["ample"].get("think_s", 0.)
     if prog is not None and edge:               # package 3: where to feel for the edges of the supporting surface, if the plan stands too little
         from control import edge as e
-        info["edge"] = e.plan(prog, accelerate if fast else None, **(edge if isinstance(edge, dict) else {}))
+        info["edge"] = e.plan(prog, accelerate if fast else None, left=LONGEST - think_s, **(edge if isinstance(edge, dict) else {}))
         think_s += info["edge"].get("think_s", 0.)
     if prog is not None and think_s:
         prog.notes["think_s"] = round(think_s, 2)

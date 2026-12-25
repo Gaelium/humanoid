@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 import control
-from control import feel, gentle
+from control import edge, feel, gentle
 from plant import attempts
 from rig import api
 from score import controllers, sets
@@ -78,6 +78,26 @@ class Landing(unittest.TestCase):
             felt = ctl.log["gentle"]["felt_mm"]
             self.assertLess(world.peak, 10., (low, felt))
             self.assertLess(abs(felt[world.tag] + 1e3 * low), .4, (low, felt))
+
+    def test_it_finds_the_support_where_the_edge_said_that_the_table_is(self):
+        """control/edge.py keeps its correction in the trim to the end of the run. The search for the support has to go down from there."""
+        prog = self.slow
+        for z in (.006, -.006, .010):
+            world = Support(prog, -z)
+            ctl = control.make(copy.deepcopy(prog), world.robot.spec, world.robot.kin, gentle=True)
+            ctl.prog.notes["edge"] = dict(want="z", link=None, places=[], settings={})
+            part = edge.Edge(ctl)
+            part.goal = np.array([.004, -.003, z, 0.])
+            part.fits = {k: part.fit(k) for k in ctl.arms}
+            ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Lift") / .005)
+            part.now = {k: part.share(k) for k in ctl.arms}
+            for k in ctl.arms:
+                ctl.trim[k][:] = part.goal * part.now[k]
+            ctl.parts.insert(0, part)
+            world.play(ctl)
+            self.assertEqual(part.now[world.tag][2], 1.)
+            self.assertLess(world.peak, 10., z)
+            self.assertLess(abs(ctl.log["gentle"]["felt_mm"][world.tag]), .5, z)         # as far from the end of "Place" as without any offset
 
     def test_a_broken_cell_is_named_and_does_not_press(self):
         for cell, why in ((lambda f: 0., "does not move"), (lambda f: None, "nothing to read"), (lambda f: float("nan"), "nothing to read"),
@@ -167,14 +187,16 @@ class Guard(unittest.TestCase):
             stop, said, trims, ctl = self.enter(force)
             self.assertIn("ran into something", str(stop), name)
             self.assertAlmostEqual(np.linalg.norm(trims[-1]), .02, places=4)
-            self.assertEqual({p for p in said[153:]}, {"+Back off"}, name)
+            self.assertEqual({p for p in said[153:]}, {"+Halt"}, name)
+            self.assertLessEqual(.005 * sum(p == "+Halt" for p in said), attempts.allowance(ctl.prog, dict(gentle=True))["gentle"])
+            self.assertNotIn("gentle", attempts.allowance(ctl.prog, {}))
             self.assertLess(np.abs(np.diff(trims, axis=0)).max(), 2.1e-4)
 
     def test_one_reading_does_not_end_the_run(self):
         noise = np.random.default_rng(2).normal(0., .15, 400).repeat(2)
         stop, said, trims, ctl = self.enter(lambda n: -10. + noise[n] + 60. * (150 <= n < 152))
         self.assertIsNone(stop)
-        self.assertEqual(said.count("+Back off"), 2)
+        self.assertEqual(said.count("+Halt"), 2)
         self.assertEqual(np.abs(trims).max(), 0.)
 
 

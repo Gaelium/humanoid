@@ -101,6 +101,42 @@ class Fake:
         return self.kin["a"].nudge(self.plain.q["a"], self.trim["a"][:3])[0]
 
 
+class Cell(unittest.TestCase):
+    """A program that lands a dish by the load cell, and a cell without a value. rig/play.py can't go on then."""
+
+    def test_the_run_ends_with_its_reason_before_anything_moves(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        prog.c = dict(prog.c, mode="E")
+        robot = attempts.Robot(prog.c, prog)
+        first = robot.connect()
+        for options in ({}, dict(centre=True), dict(gentle=True, guard=True)):
+            for nothing in (None, float("nan")):
+                ctl = control.make(prog, robot.spec, robot.kin, **options)
+                with self.assertRaises(api.Stopped) as stop:
+                    for n in range(100):
+                        c = ctl.step(replace(first, t=.005 * n, wrist_N={"a": nothing, "b": -9.}))
+                        self.assertEqual(c.phase, "Stand by")
+                self.assertEqual(stop.exception.reason, "internal")
+                self.assertIn("the load cell of hand a gives no value", str(stop.exception))
+                self.assertLess(.005 * n, core.SILENT + .006)
+            ctl = control.make(prog, robot.spec, robot.kin, **options)
+            for n in range(200):                    # a gap shorter than that is bridged with the last value
+                self.assertIsNotNone(ctl.step(replace(first, t=.005 * n, wrist_N={"a": None if n % 40 < 15 and n else -9., "b": -9.})))
+
+    def test_a_program_that_does_not_need_the_cell_does_not_ask(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(prog, robot.spec, robot.kin)
+        self.assertIs(type(ctl), play.HookPlayer)
+        r = replace(robot.connect(), wrist_N={"a": None, "b": None})
+        for n in range(100):
+            self.assertIsNotNone(ctl.step(replace(r, t=.005 * n)))
+        with self.assertRaises(api.Stopped) as stop:                # but a hand that feels by it does, with the net or without
+            feel.Force("axial", robot.spec, robot.kin, "a")(r)
+        self.assertIn("gives no value", str(stop.exception))
+
+
 class Feel(unittest.TestCase):
     def test_joint_load_alone(self):
         s = feel.Settings(source="load", speed=.003, count=2, tare=(.25, .75), least=2.)
@@ -304,6 +340,17 @@ class Planned(unittest.TestCase):
         self.assertGreaterEqual(a.prog.screen, skills.FLOOR)
         self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
         self.assertGreater(a.info["wide"]["checks"], 6000)
+        with patch.multiple(wide, DRAWS=3000, REFINED=3000), patch.object(skills.PickPlace, "plan", lambda self: None):
+            case = sets.request("homesone", 62)
+            given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+            a, c, late, same = (controllers.known(*given, wide=w) for w in (True, dict(near=True), dict(near=True, left=1.), {"near": False}))
+        far, near = (x.prog.notes["place_shift_mm"] for x in (a, c))
+        self.assertGreater(far, 1e3 * wide.WORTH)                   # a nearer end place, if there is one, and never a farther one
+        self.assertLess(near, far - 1e3 * wide.WORTH)
+        self.assertEqual((c.info["wide"]["first_mm"], c.info["wide"]["nearer"]), (round(far, 1), True))
+        self.assertGreater(c.prog.notes["think_s"], a.prog.notes["think_s"])
+        self.assertGreaterEqual(c.prog.screen, skills.FLOOR)
+        self.assertEqual((late.prog.recipe(), late.info["wide"]["nearer"], same.prog.recipe()), (a.prog.recipe(), False, a.prog.recipe()))
 
     def test_the_second_camera_hands_over_one_more_frame_and_keeps_the_article_of_the_first(self):
         got = []
@@ -789,7 +836,7 @@ class Seen(unittest.TestCase):
                 (_, low), = [(k, n["proved"]) for k, n in see.tops(room(), [frame])[1].items()]
                 self.assertAlmostEqual(low + see.SPARE, front["height"])
                 was = room(high=low - .005, height=low + .016, bounded=True)     # the estimate had seen this top: nothing changes
-                self.assertEqual(see.tops(was, [frame])[0], was)
+                self.assertEqual(see.tops(was, [frame])[0], dict(was, observed_sides=[dict(x, proved=True) for x in was["observed_sides"]]))
 
     def test_nothing_seen_above_a_side_return_never_makes_it_lower(self):
         side = dict(sign=-1, inner=.5, near=.76, high=.7, start=.72, end=1.5, clear=.494, points=99)

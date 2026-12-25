@@ -200,7 +200,37 @@ class Option(unittest.TestCase):
             for tag in "ab":
                 np.testing.assert_array_equal(a.q[tag], b.q[tag])
 
+    def test_a_guard_that_only_watches_writes_down_the_stop_and_changes_nothing(self):
+        held = lambda t: 1. + .1 * max(0., min(t, 1.) - .5)      # the lift stands still from 1 s on
+        out = []
+        for watch in (False, True):
+            ctl = guard.Guarded(Program(end=2.), spec(), dict.fromkeys("ab", Down()), guard.Settings(watch=watch))
+            sent, t, stop = [], 0., None
+            try:
+                while (c := ctl.step(reading(t, [held(t), *START[1:]]))) is not None:
+                    sent.append((c.t, c.phase, c.q["a"].copy()))
+                    t = round(t + .005, 6)
+            except api.Stopped as e:
+                stop = e
+            out.append((ctl.log["guard"], sent, stop))
+        (acts, _, stop), (watches, sent, none) = out
+        self.assertIsNotNone(stop)
+        self.assertIsNone(none)
+        would, = watches["would"]                   # once for each phase
+        self.assertEqual((would["t"], would["why"], would["kind"]), (acts["t"], acts["stopped"], "air"))
+        self.assertNotIn("stopped", watches)
+        self.assertEqual(len(sent), 400)
+        self.assertTrue(all(np.array_equal(q, Program().goal(t)) for t, _, q in sent))
+
+    def test_a_cell_without_a_value_is_not_judged(self):
+        ctl = guard.Guarded(Program(end=1.), spec(), dict.fromkeys("ab", Down()))
+        for n in range(200):
+            t = .005 * n
+            self.assertIsNotNone(ctl.step(reading(t, Program().goal(t - .05), cell=(None, float("nan"))[n % 2])))
+        self.assertEqual(set(ctl.guard.weight), {"b"})
+
     def test_every_phase_has_a_kind(self):
+        self.assertEqual([guard.kind(x) for x in ("+Edge", "+feel edge", "+Halt", "Land", "+feel Enter")], ["hold", "hold", "hold", "touch", "hold"])
         """What the table of the good runs was made from: the phases of all 15 tasks. A phase that is not named counts as one that touches, the widest limits."""
         self.assertEqual({k for k in guard.KIND.values()}, {"air", "hold"})
         order = [guard.MOST[k] for k in ("air", "hold", "touch")]

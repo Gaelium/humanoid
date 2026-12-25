@@ -272,7 +272,7 @@ class Gentle(Part):
                 self.log["struck_N"] = round(f, 1)
                 raise api.Stopped("internal", f"hand {k} ran into something on the way in, {f:.0f} N")
         ctl.k -= 1
-        ctl.plain = replace(ctl.plain, phase="+Back off", base=ctl.plain.base and (ctl.plain.base[0], 0.))
+        ctl.plain = replace(ctl.plain, phase="+Halt", base=ctl.plain.base and (ctl.plain.base[0], 0.))
         return True
 
     def rise(self, name, u):

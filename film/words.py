@@ -27,7 +27,9 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
 # The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
 STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
-             mug="has a second way to see a mug", guard="stops when something pushes back")
+             mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
+             guard="stops when something pushes back")
+WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 ASSUMED = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"     # goes with the switch tops, on every end card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
@@ -114,8 +116,14 @@ def steps(take):
                 text += " and centre the hands" * bool((parts.get("centre") or {}).get("on"))
                 text = "second attempt: " * again + text
                 gripped, felt = True, False
+        elif name == "+feel edge":                                  # control/edge.py. It ends before the hand goes to the article
+            text = f"feel for the edge of the {ground}"
         elif first == "feel":
             text, felt = f"feel for the {ground}", True
+        elif first == "Edge":
+            text = f"take the hand to and from the edge of the {ground}"
+        elif first == "Halt":
+            text = "stop: something is in the way"
         elif first == "Look":
             text = "look again from close by"
         elif first == "Think":
@@ -152,7 +160,7 @@ def controller(r, short=False):
     on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
     if short and len(on) > 1:
         return f"{r['controller']} controller + {', '.join([*on, *more])}"
-    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(STEPS.get(k, k) for k in on), *more])
+    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k) for k, v in on.items()), *more])
 
 
 def settings(r):

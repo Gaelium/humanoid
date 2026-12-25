@@ -42,6 +42,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(g.Settings, guard))
     thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
     if not (look or feel or retry or clear or centre or eye or gentle or edge or thought):
+        if getattr(prog, "feedback", None):
+            from .core import Playback
+            return Playback(prog, spec, kin)
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -58,7 +61,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         ctl.parts.append(Clear(ctl))
     if edge:
         from .edge import Edge
-        ctl.parts.append(Edge(ctl))
+        ctl.parts.append(Edge(ctl, _settings(f.Settings, feel or True)))        # it touches as feel does, always with its net
+        if touch:
+            touch.edge = ctl.parts[-1]
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
