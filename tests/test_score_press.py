@@ -103,6 +103,36 @@ class Scenes(unittest.TestCase):
         self.assertAlmostEqual(z["peak_N"], 20., delta=.3)
         self.assertEqual(z["thing"], "neighbor1")
 
+    def test_an_impossible_overlap(self):
+        """The box jumps 20 mm into the table for one step, as the contact model now and then has it, while a finger lies on it with 3 N: thousands of N that nobody pressed. A step
+        with 1 mm is no fault, neither is an overlap that stays, nor a real press of 58 N, for which the finger itself sinks into the box."""
+        def read_one(depth, compiled, steps=1, at=3900):
+            m, v = scene("", ((0, 0, .111), (0, 0, -3.)))
+            step = mj.mj_step
+            parts, kept = (v.qpos, v.qvel, v.qacc_warmstart), []
+            def jump(m, v, n=[0]):
+                for x, was in zip(parts, kept):     # the step after it goes on as if nothing had happened
+                    x[:] = was
+                kept.clear()
+                step(m, v)
+                n[0] += 1
+                if at <= n[0] < at + steps:
+                    kept.extend(x.copy() for x in parts)
+                    v.qpos[[2, 9]] -= depth        # the finger stays on it
+                    mj.mj_forward(m, v)
+            with patch.object(mj, "mj_step", jump):
+                return read(m, v, 4000, compiled)
+        for depth, ms in ((.02, .25), (.001, 0.)):
+            a, b = (read_one(depth, compiled) for compiled in (True, False))
+            self.assertEqual(a, b)
+            self.assertEqual(a["deep_ms"], ms, a)
+            self.assertGreater(a["parts"]["grasp"]["touching_ms"], 20.)
+        for compiled in (True, False):
+            self.assertEqual([read_one(.02, compiled, n)["peak_N"] > 20. for n in (1, 2, 5)], [False, True, True])
+        z = self.both("", ((0, 0, .111), (0, 0, -58.)))
+        self.assertAlmostEqual(z["peak_N"], 58., delta=.2)
+        self.assertEqual(z["deep_ms"], 0.)
+
     def test_nobody_holds_it(self):
         """A box that falls and lies there, with a hand that only hovers."""
         self.assertEqual(self.both("", ((.5, 0, .5), (0, 0, 0))), dict(press.NOTHING, limit_N=10., weight_N=G))

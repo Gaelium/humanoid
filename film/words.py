@@ -27,7 +27,8 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
 # The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
 STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera")
-OLD = "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard"
+OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
+       1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
 STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went wrong while the hand closed", carrying="it went wrong between the grip and the release",
               releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
@@ -266,6 +267,33 @@ def itself(take, z, accident):
     return bool(accident) and what(z["part"], z["thing"]) == what(*accident[:2]) and z["end"] > accident[2] - AGAIN
 
 
+def moved(r):
+    """What the rules of 24 December 2026 for the headline (score/verdict.py, ``carried``) found in a run: [(time, sentence, short)], most telling first. A limit is printed as the scorer has it."""
+    out, it, m = [], noun(r), r["metrics"]
+    if verdict.pushed(r):
+        z, held = m["way"], r["request"]["task"] in (*OPEN, "scrubber", "palmbrush")         # these slide by themselves, so what counts is what they do without a hold
+        t = z["push"]["t"] if z["push"] else z["from_s"]
+        far = lambda key, limit: f"{beside(z[key], limit)} mm" if z[key] > limit else ""
+        mm = lambda limit: f", {limit:.0f} mm is allowed"
+        if x := far("pushed_mm", verdict.PUSH_MM):
+            out.append((t, f"The {it} was pushed {x} " + ("without a grip on it" if held else "after it was set down") + mm(verdict.PUSH_MM), "pushed, not carried" if not held else "pushed without a grip"))
+        elif x := far("dragged_mm", verdict.DRAG_MM):
+            out.append((z["from_s"], f"The {it} was dragged {x} instead of carried{mm(verdict.DRAG_MM)}", "dragged, not carried"))
+        elif x := far("slid_mm", verdict.LOW_MM):
+            out.append((z["from_s"], f"The {it} was pushed {x} without a grip on it{mm(verdict.LOW_MM)}" if held else f"The {it} was dragged {x} instead of carried{mm(verdict.LOW_MM)}", "pushed without a grip" if held else "dragged, not carried"))
+        elif z["scrapes"] > verdict.SCRAPES:
+            out.append((z["from_s"], f"The {it} scraped along something in {z['scrapes']} places on its way, {verdict.SCRAPES} are allowed", "dragged, not carried"))
+        else:
+            out.append((t, f"The {it} was turned by {beside(z['turned_deg'], verdict.TURN_DEG)} degrees after it was set down, {verdict.TURN_DEG:.0f} is allowed", "turned on the table"))
+    if verdict.far(r):
+        z = m["observed"]["at_release"]
+        out.append((z["t"], f"The hand let go of the {it} {beside(z['off_mm'], verdict.OFF_MM)} mm from its goal, {verdict.OFF_MM:.0f} mm is allowed", "let go off its goal"))
+    if verdict.bore(r) and not ("work" in verdict.wrong_end(r) and m["peak_scrub_N"] > WIPED_N):           # else that is told as the way it ended
+        z = max(m["press"]["parts"].values(), key=lambda z: z["peak_N"])
+        out.append((z["t"], f"The hand pressed the {it} down with {beside(verdict.tool_N(r), verdict.TOOL_N)} N, {verdict.TOOL_N:.0f} N is allowed", "pressed too hard"))
+    return out
+
+
 def moments(take):
     """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard}]. Times are those of the scorer, only that
     of a contact is its first touch, see began.
@@ -324,6 +352,8 @@ def moments(take):
             add(seen["drop"]["t"], f"The {noun(r)} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it", at=["article"], counts=True)
         if m.get("first_loss") and (got := grip(r, about["hands"])):
             add(m["first_loss"][0], *got[:2], at=got[2])
+        for t, text, few in moved(r):
+            add(t, text, few, at=["article"], counts=True)
         if m.get("cut_short") and not {*verdict.BROKEN} & {*r["events"]}:
             add(m["end_s"], "The robot's program ended the run too early", "ended too early", counts=True)
         for event, text, few in (("tip", "The robot came close to tipping over", "nearly tipped over"), ("schedule", "The steps no longer fit the plan", "left its plan"),
@@ -404,6 +434,8 @@ def cause(r):
             said = f"the robot had not seen the {thing(met[-1], (), r['request']['task'])}"
     elif why == "gripping" and m.get("first_loss") and "acquire" in r["events"]:
         said = "it did not get a firm grip" + " at first" * (hold(r, "a") == "late")
+    elif why == "carrying" and (verdict.pushed(r) or verdict.far(r)) and min(verdict.knocks(r), default=np.inf) >= m["observed"]["windows"]["release"]:
+        said = f"the hand did not hold the {it} all the way" if r["request"]["task"] in (*OPEN, "scrubber", "palmbrush") else f"the {it} was not carried all the way to its goal"
     else:
         said = STAGES[why]
     return f"Cause: {why}, {said}"
@@ -429,7 +461,7 @@ def short(r, moments):
 
 
 OUGHT = (("hit", "hit something"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
-         ("dropped", "dropped the object"), ("ended too early", "stopped too early"))
+         ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"))
 
 
 def although(takes):
@@ -461,11 +493,10 @@ def told(ref, c):
 
 
 def ruled(r, ref):
-    """Names the old rule on an end card when the count (ref["old"], see film/pick.py) or the verdict follows it, else nothing. A run that a new scorer judged may
+    """Names the old rule on an end card when the count (ref["rule"], see film/pick.py) or the verdict follows it, else nothing. A run that a new scorer judged may
     stand beside a count by the old rule: when the two rules part over this very run, the card says so."""
-    if not (ref.get("old") or not verdict.knows_hits(r)):
-        return ""
-    return OLD + ". In the count this run is delivered" * (verdict.headline(r, hits=False) and not r["delivered_with_touch"])
+    n = ref.get("rule") if verdict.knows_hits(r) else 0
+    return "" if n is None else OLD[n] + ". In the count this run is delivered" * (verdict.headline(r, rule=n) and not r["delivered_with_touch"])
 
 
 def source(take, label=""):

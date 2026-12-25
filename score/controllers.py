@@ -5,8 +5,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears and second (camera only). Package 3
-writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears, tops, board, mug and second (camera only).
+Package 3 writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
@@ -18,6 +18,8 @@ BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt"
 MOUNT = "right"
 WHERE = {}          # name of a controller -> "module:function" that plans in its place, called in the closed process (score/closed.py) with the
                     # same arguments. It returns a Plan or (program, refusal, believed room, info). For another entry, put back afterwards
+ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, "
+                    "but a real return that steps up there would be hit")      # by switch, what it takes for true without having seen it. Every number won with it says so
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -44,6 +46,12 @@ def brief(request, machine, seed=0):
 def anonymous(room):
     """The room without its two labels, which spell out the request seed and the cell."""
     return dict(room, room_id="given", item_id="given")
+
+
+def assumes(options):
+    """What the switches of a run take for true, as sentences. ``options`` as in its record. The study tops="strip" assumes nothing of the kind."""
+    on = options.get("planner") or {}
+    return [ASSUMES["tops"]] if on.get("tops") and on["tops"] != "strip" else []
 
 
 def _plan(case, room, options, think_s=0.):
@@ -86,31 +94,41 @@ def known(case, room, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, second=False, **options):
-    """``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py). ``second``: and in ``other``, the calibration
-    and image of the second camera."""
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, tops=False, board=False, second=False, **options):
+    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+    ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
+    not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes). "strip" (a study) takes every strip along the return by itself and assumes nothing.
+    ``board``: a shelf board has to stand out. ``second``: and in ``other``, the calibration and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
-    if mug not in ("direct", "fitted"):
-        raise ValueError("mug is direct or fitted")
+    if mug not in ("direct", "fitted", "either"):
+        raise ValueError("mug is direct, fitted or either")
+    if tops not in (False, True, "strip"):
+        raise ValueError("tops is on, off or strip")
     if len(other) != 2 * bool(second):
         raise ValueError("The switch second goes with one further frame")
     try:
-        if case["task"] == "mug" and mug == "direct":
+        room = None
+        if case["task"] == "mug" and mug != "fitted":
             from cxsense import optics, rim
             frame, note = optics.Frame(calibration, image), {}
-            room = rim.direct(frame, rim.body(frame, note), note)
-        else:
+            try:
+                room = rim.direct(frame, rim.body(frame, note), note)
+            except Unseen:
+                if mug == "direct":
+                    raise
+        if room is None:
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    look = [n for n, on in (("cabinet", cabinet), ("rears", rears)) if on]
+    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("board", board), ("tops", tops)) if on]
     if not look and not second:
         return _plan(case, room, options)
     from control import see
-    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look)
+    room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
     plan = _plan(case, room, options, note["think_s"])
-    plan.info["seen"] = note
+    taken = assumes(dict(planner=dict(tops=tops)))
+    plan.info["seen"] = dict(note, **({"assumes": taken} if taken else {}))
     return plan
 
 

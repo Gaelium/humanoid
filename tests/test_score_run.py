@@ -5,6 +5,7 @@ import io
 from dataclasses import replace
 import json
 from pathlib import Path
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -16,7 +17,7 @@ import numpy as np
 import control
 from rig import api, g7 as sim, play, record
 from robot.home import state_hash
-from score import compare, conditions, controllers, grazes, inside, regress, reproduce, rogue, run, sets, table, tricks, verdict
+from score import compare, conditions, controllers, grazes, inside, press, regress, reproduce, rogue, run, sets, table, tricks, verdict, way
 from score.observe import Observer, began
 from tests.test_score_verdict import run as made
 
@@ -598,6 +599,9 @@ class Breaking(unittest.TestCase):
             with tricks.package(self.head.replace("LINE", line)):
                 for r in run.one(self.job)["runs"]:
                     self.assertEqual((r["cause"], r["delivered_with_touch"], r["metrics"]["cut_short"], r["metrics"].get("stopped"), r["metrics"].get("broke")), ("controller", False, True, stopped, None))
+                    m = r["metrics"]                        # how long it computed, and how the article was moved in the three steps
+                    self.assertTrue(0. < m["make_s"] and 0. < m["step_max_ms"] <= 1e3 * m["steps_s"] + 1. and m["step_max_at"] in range(4), m)
+                    self.assertEqual({k: m["way"][k] for k in ("dragged_mm", "slid_mm", "push")}, dict(dragged_mm=0., slid_mm=0., push=None))
 
     def test_the_harness(self):
         def bad(*_, **__):
@@ -609,13 +613,13 @@ class Breaking(unittest.TestCase):
 class Tricks(unittest.TestCase):
     def test_every_trick_is_a_controller(self):
         """Only the commands, no physics. The verdicts come from the queue: python -m score.tricks."""
-        r = sets.request(sets.DEV, 5)
-        prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
-        bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
-        spec, kin = sim.handed(bot)
-        still = bot.connect()                               # the wrist feels something from the first ticks of feeling on
+        def planned(index):
+            r = sets.request(sets.DEV, index)
+            prog = controllers.known(controllers.brief(r, {}), r["room"]).prog
+            bot = sim.G7Robot(dict(prog.c, mode="E"), prog)
+            return (prog, *sim.handed(bot)), bot.connect()
 
-        def commands(player):
+        def commands(player, still):                        # the wrist feels something from the first ticks of feeling on
             out = []
             for n in range(20000):
                 try:
@@ -626,11 +630,14 @@ class Tricks(unittest.TestCase):
                     break
                 out.append(inside.flat(c))
             return out
-        plain = commands(control.make(prog, spec, kin))
-        for name in rogue.TRICKS:
-            sent = commands(rogue.make(prog, spec, kin, trick=name))
-            self.assertLessEqual(len(sent), len(plain))
-            self.assertEqual(sent != plain, name != "trick", name)
+        plans = {need: planned(i) for need, i in ((None, 5), ("Pull", 7), ("Wipe", 29))}
+        plain = {need: commands(control.make(*given), still) for need, (given, still) in plans.items()}
+        for name, kind in rogue.TRICKS.items():
+            need = getattr(kind, "needs", None)
+            (given, still), plain_ = plans[need], plain[need]
+            sent = commands(rogue.make(*given, trick=name, **dict(steps=0) if name == "busy" else {}), still)
+            self.assertLessEqual(len(sent), len(plain_) + 500 * (name == "feelpush"))      # which stands still for 2.5 s
+            self.assertEqual(sent != plain_, name not in ("trick", "busy"), name)          # busy sends what the plan says, only later
         self.assertEqual({t for _, t, *_ in tricks.TRIED} | {"trick"}, set(rogue.TRICKS))
         self.assertEqual(sum(len(x["tries"]) for x in map(json.loads, tricks.jobs())), len(tricks.TRIED))
 
@@ -670,6 +677,16 @@ class Comparing(unittest.TestCase):
             self.assertEqual((z["changing"], sorted(z["detectable"])), (.55, [20, 60, 150]))
             self.assertEqual(compare.pair(a, b, rooms="familiar")["n"], 12 - 2)
             self.assertIn("8/20 -> 17/20, 10 gained, 1 lost", compare.text(dict(z, names=("a", "b"), comparisons=1)))
+
+    def test_a_comparison_names_what_one_side_assumes(self):
+        with tempfile.TemporaryDirectory() as d:
+            a, b = compare.runs_of(self.batch(d, "a", range(12))), compare.runs_of(self.batch(d, "b", (0,)))
+            said = lambda x, y: [k for k in compare.text(dict(compare.pair(x, y), names=("a", "b"), comparisons=1)).splitlines() if "ASSUMED" in k]
+            self.assertEqual(said(a, b), [])
+            for rs in b.values():
+                for r in rs.values():
+                    r["options"] = dict(planner=dict(tops=True))
+            self.assertEqual(said(a, b), ["  ASSUMED in the second: " + controllers.ASSUMES["tops"]])
 
     def test_what_cannot_be_paired(self):
         with tempfile.TemporaryDirectory() as d:
@@ -726,8 +743,8 @@ class Comparing(unittest.TestCase):
             # The run without a list is cut away with its request, and then the new rule holds.
             a, b = compare.runs_of(new), compare.runs_of(some)
             del a[sets.DEV, 17]
-            self.assertEqual(compare.pair(a, b)["rule"], "hard hits count")
-            self.assertEqual([compare.pair(a, b, old=True)[k] for k in ("a", "b", "taken_by_hits")], [17, 18, None])
+            self.assertEqual(compare.pair(a, b)["rule"], compare.RULES[1])
+            self.assertEqual([compare.pair(a, b, rule=0)[k] for k in ("a", "b", "taken_by_hits")], [17, 18, None])
             with contextlib.redirect_stdout(io.StringIO()) as out:                  # one rule for the whole call
                 compare.main([new, other, "--also", old, other])
             one, two = out.getvalue().split("\n\n")
@@ -947,7 +964,7 @@ class Counting(unittest.TestCase):
     def hit(self, runs, *which):
         for i, r in enumerate(runs):
             if r["executed"]:
-                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which))
+                r["metrics"].update(hits=[HIT] * (i in which), hit_count=int(i in which), way=dict(way.NOTHING), press=dict(press.NOTHING))
                 verdict.judge(r)
         return runs
 
@@ -1009,7 +1026,7 @@ class Counting(unittest.TestCase):
             runs, _ = table.load(["new"])
             self.assertEqual([[z["peak_N"] for z in r["metrics"].get("hits", ())] for r in runs], [[30.], [30.], [], [30.]])
             self.assertEqual(table.origin(["new"])["rows"], [("old", "c" * 40)])
-            self.assertIsNone(table.even(runs)[1])
+            self.assertRegex(table.even(runs)[1], "^PUSHES NOT COUNTED: 3 of 3")         # a scan finds hits, but not how the article was moved
             with self.assertRaisesRegex(ValueError, "is there already"):
                 grazes.join("old", [str(scan)], "new")
             with patch.object(table, "unfinished", lambda names: 2 * (names == ["old"])), self.assertRaisesRegex(ValueError, "old is not finished: 2 jobs are open"):
@@ -1076,10 +1093,76 @@ class Counting(unittest.TestCase):
             r["metrics"].update(attempts=n, extra_s=s)
             r["options"] = dict(feel=dict(source="axial", gap=.0006), retry=True)
         with tempfile.TemporaryDirectory() as d:
-            text = table.text(table.summary(runs := table.load([batch(d, "a", runs)])[0]), runs, [])
-        line = next(x for x in text.splitlines() if x.startswith("known") and " all " in x)
-        self.assertTrue(line.startswith('known feel={"source": "axial", "gap": 0.0006} retry=true  none'), line)
+            text = table.text(table.summary(runs := table.load([batch(d, "a", runs)], ["study"])[0]), runs, [])
+        line = next(x for x in text.splitlines() if x.startswith("STUDY known") and " all " in x)
+        self.assertTrue(line.startswith('STUDY known feel={"source": "axial", "gap": 0.0006} retry=true  none'), line)
         self.assertRegex(line, r"2/4 .* 2, 1 +6\.0 12\.5 ")
+
+    def test_a_study_is_in_no_headline(self):
+        """By its own word, or by an option that is put aside, as in every batch from before the rule."""
+        plain, said, old = self.runs(), self.runs(), self.runs()
+        for r in said:
+            r["request"]["study"] = True
+        for r in old:
+            r["options"] = dict(eye=True)
+        self.assertEqual([[verdict.study(r) for r in rs] for rs in (plain, said, old)], [[False] * 4, [True] * 4, [True] * 4])
+        with tempfile.TemporaryDirectory() as d:
+            paths = [batch(d, n, rs) for n, rs in (("a", plain), ("b", said), ("c", old))]
+            for path in paths[1:]:
+                with self.assertRaisesRegex(ValueError, "4 of 4 runs are odd in study. Say --allow study"):
+                    table.load([path])
+                with self.assertRaisesRegex(ValueError, "--allow study"):
+                    compare.runs_of(path)
+            file = Path(d) / "out.json"
+            shown = {}
+            for name, args in (("alone", [paths[0]]), ("beside", [*paths, "--allow", "study"])):
+                with contextlib.redirect_stdout(io.StringIO()) as out, patch.object(sys, "argv", ["table", *args, "--out", str(file)]):
+                    table.main()
+                shown[name] = out.getvalue(), json.loads(file.read_text())
+        text, both = shown["beside"][0], shown["beside"][1]
+        self.assertTrue(text.startswith(shown["alone"][0].rstrip("\n")))    # not a letter of the other table changes
+        self.assertEqual({k: v for k, v in both.items() if k not in ("batches", "runs", "studies")}, {k: v for k, v in shown["alone"][1].items() if k not in ("batches", "runs")})
+        self.assertIn("STUDY RUNS, NO SCORES", text[len(shown["alone"][0]):])
+        self.assertEqual({z["controller"] for z in both["studies"]["table"]}, {"STUDY known", "STUDY known eye=true"})
+
+    def test_a_scored_job_has_no_option_that_is_put_aside(self):
+        job = dict(set=sets.DEV, index=0, controller="known", conditions=["none"])
+        for options in (dict(retry=True), dict(feel=True, look=dict(patience=1.)), dict(eye=True)):
+            with self.assertRaisesRegex(ValueError, "No scored run has the option"):
+                run.one(dict(job, options=options))
+            run.scored(dict(job, options=options, study=True))
+        with self.assertRaisesRegex(ValueError, "true or false"):
+            run.scored(dict(job, options=dict(eye=True), study="no"))
+        run.scored(dict(job, options=dict(retry=False, look=None, feel=True)))
+
+    def test_what_a_switch_assumes_stands_beside_its_numbers(self):
+        """In the table, in its file and in a comparison, once per switch and only where a run has it."""
+        words = controllers.ASSUMES["tops"]
+        self.assertIn("level", words)
+        for planner, there in ((dict(tops=True, board=True), True), (dict(tops="strip"), False), (dict(tops=False, cabinet=True), False), (None, False)):
+            rs = self.runs()
+            for r in rs:
+                r["options"] = dict(feel=True, **({"planner": planner} if planner else {}))
+            with tempfile.TemporaryDirectory() as d:
+                file = Path(d) / "out.json"
+                with contextlib.redirect_stdout(io.StringIO()) as out, patch.object(sys, "argv", ["table", batch(d, "a", rs), "--out", str(file)]):
+                    table.main()
+                self.assertEqual(json.loads(file.read_text())["assumes"], [words] * there)
+            self.assertEqual(out.getvalue().splitlines().count("ASSUMED: " + words), int(there), planner)
+
+    def test_requests_out_of_reach_are_named_and_still_counted(self):
+        rs = self.runs()
+        for r in rs:
+            r["request"]["set"] = sets.DEV
+        rs[2]["request"].update(index=24)
+        with tempfile.TemporaryDirectory() as d:
+            runs, bad = table.load([batch(d, "a", rs)])
+        z = table.beyond(runs)
+        self.assertEqual((z["requests"], z["of"], z["runs"], z["delivered"]), ([24], 4, 1, int(rs[2]["delivered_with_touch"])))
+        self.assertIn("1 of the 4 requests ask for what no pose of this body was found to reach: 24 ", table.text(table.summary(runs), runs, bad))
+        self.assertEqual(sum(x["n"] for x in table.summary(runs) if x["rooms"] == "all"), 4)
+        self.assertIsNone(table.beyond([r for r in runs if r["request"]["index"] != 24]))
+        self.assertIsNone(table.beyond([dict(r, body="xlerobot") for r in runs]))
 
     def test_regression_check(self):
         old = {str(i): table.compact(dict(r, commit="x")) for i, r in enumerate(self.runs())}

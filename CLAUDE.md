@@ -354,6 +354,62 @@ in this phase unless you are package 1; if one would help, describe it under req
   Nothing in the repo can stop a script that ignores this, so the owner pauses the queue and closes every agent session before the cable goes in.
 - **Forecast.** Hash `20cde527` is the one of `pkg4-cast40`. Round 4 changes it and runs the lists again.
 
+**Added 24 December, 16:30 UTC, after the film fixes were merged (`a3d159e`).** Merge `integration`.
+- **Films.** `python -m film check` says which finished clips are still true. Run it after the first real trial. Before the first real film, `film beside` must refuse a film from
+  `work/films/real` whose log isn't exactly `real`: today it would label a real film as a test film. The next film round closes this, and hashes the events beside a fault log.
+- **Queue.** Agents add jobs faster than four workers finish them. Before a list, say what decision it serves. Use the fewest requests and conditions that can decide it, and cancel your
+  own lists that no longer matter. Order now: pressing and wrist lists 31, body comparison 32 and 33, single steps of package 3 34 to 36.
+- **Package 3.** The honest wrist camera and the second grip changed almost nothing (writer's numbers: `firstbuild`, known 50 to 51 of 58, camera 43 to 43 of 60). Their 300-job lists are not submitted.
+
+**Track orders, 24 December 2026, 19:15 UTC (lead).**
+
+- **The scorer's round 7 is not merged.** A separate agent found that both named holes are closed, but a short pinch
+  after a push resets the clock (scrubber, drawer), and that one step of a faulty contact (7,011 N for 0.5 ms with a
+  bristle 63 mm deep in the table) took the headline from an honest brush run. Round 8 repairs both.
+- **Lead decision, following owner answer 4 ("Leave the strict score unchanged"):** the rules added since then (push
+  after the hold, 30 N over the whole run for brush and scrubber, off the goal as the hand opens, dragging) count in
+  **delivered with touch** only. `delivered` and `strict` stay exactly as they were for base03 and p3d-steps.
+- **Round 8 is the last round of looking for made-up cheats.** What still wins after it is listed in `score/tricks.py`
+  and in `score/verdict.py` as a known limit, and the claim is read with that list. A new hole reopens the scorer only
+  if a controller of ours, playing its normal program, gets a verdict by it.
+- **Package 3, cleanup at 97a71da:** retry, look and eye are studies and never in a headline. It is not merged and not
+  checked yet; it is checked with the rest of round 4. `mug=either` goes into the candidate for the camera (none 6 to 9,
+  first build 2 to 5 of 10 mugs, development numbers).
+- **Next for the camera:** the height of the side return beside the robot. A wrong height explains 7 of 21 refusals and
+  4 collisions, at most 11 of 45 failures as a first build. A return may be believed lower only where the picture shows
+  free space above it, never because nothing was seen there.
+- `base04` and `steps04` are submitted by the lead after the check of round 8, both from one commit.
+
+**Track orders, 24 December 2026, 23:45 UTC (lead).**
+
+- **The scorer's rounds 7 and 8 are merged** (separate check: ready to merge, 0 of 452 honest headline runs taken).
+  A push without a hold, dragging, a brush pressed above 30 N at any time and letting go more than 25 mm off the goal
+  fail **delivered with touch**. `delivered` and `strict` are as before. Records without the new measurements are judged by the
+  older rules, and a comparison uses the newest rules that both sides know. What still wins without a clean delivery is listed
+  in `score/verdict.py`. Read the line THESE RULES TOOK in `score.table` with every new list.
+- **New lists `base04` and `steps04`** (all five conditions, contact ticks kept) replace `press-base`, `press-steps` and
+  `base03-high`, which is cancelled. New claims are compared with `base04`.
+- **Lead decision on side returns:** `tops` may assume that the top of a return beside the robot is level over the 40 to 440 mm
+  that the picture doesn't show. That is an assumption about kitchens and it is named beside every number won with it.
+  A real return that steps up there would be hit. On the real robot it needs a look from farther back first.
+- **Package 3, order of work:** the cleanup, `tops`, `board` and `mug=either` are merged with integration, checked and merged
+  first, all off by default. The gentle set-down and the sideways correction follow when their two studies report. Cup 15
+  (the hand pushes it 23 mm before it closes) belongs to the sideways study.
+
+**Track orders, 25 December 2026, 02:30 UTC (lead).**
+
+- **Package 3, round 4, first part is merged** (separate check: ready to merge, nothing to fix), all switches off by default:
+  `tops`, `board`, `mug=either`, and retry, look, eye as studies that no headline can contain.
+- **What may be said about it:** development numbers for the camera controller. 28 changed requests of dev150 as a first build: 8 to 18,
+  with two newly drawn error sets 14 to 21 and 9 to 18. On 15 hardly used requests (homesfive, tops and board only): 6 to 9 as a
+  first build, 10 to 10 without errors, so no gain is shown there. Never call it verified, never give 115 of 150 as a run result.
+- **Beside every number won with `tops`:** the top of a side counter is taken as level where the picture doesn't show it, and thin
+  objects standing on it are mostly not seen. In 6 of 6 made-up runs with a hidden step or object the arm hit it with 80 to 688 N at first and
+  pressed on for up to 22 s, because nothing in the program stops the arm.
+- **Next in package 3, before the two studies are taken over:** the face of a side counter that is believed 23 to 30 mm too far out
+  (robot/side_view.py, under `tops` only), and a guard, off by default, that stops the motion when the readings show a load that the
+  program doesn't expect.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

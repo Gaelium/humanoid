@@ -1,0 +1,181 @@
+"""Are the finished films still true today? A film is fixed once it is drawn, and what it shows and says can become false behind it.
+
+For every film in work/films/sim four things are looked at, each by reading files and never by drawing:
+
+    note       the file is the one that the note beside it describes, and a reel holds the films that lie there today
+    take       the replay that it was drawn from is there, unchanged, and of the same run
+    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence
+    real arm   the film says that no real arm has moved, and none has. This becomes false with the first real trial
+
+Writes nothing. A film that is not true any more is drawn again with --replace, or put away.
+"""
+import json
+
+from . import SIM, match, mock, pick, proof, shoot
+
+PLACES = ("note", "take", "record", "real arm")
+
+
+def why_not(f, *a):
+    """What a function of this package complains about, as a list. SystemExit, Waits and Differs are how they say that something is wrong."""
+    try:
+        return f(*a)
+    except (SystemExit, pick.Waits, shoot.Differs) as why:
+        return [str(why)]
+
+
+def files(folder, take):
+    """Is everything of a take as the replay left it?"""
+    lost = [f for f, digest in take["files"].items() if not (folder / f).is_file() or shoot.sha(folder / f) != digest]
+    return [f"{folder}: {', '.join(lost)} missing or changed"] * bool(lost)
+
+
+def load(folder):
+    path = folder / "take.json"
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def count(ref):
+    """The count that a run picked by hand belongs to, as film/draw.py works it out."""
+    return pick.count(pick.by_one_rule({"": pick.runs(ref, ref["condition"])}, pick.rule(ref["batch"]))[""], 10**6)
+
+
+def scored(note):
+    """Runs of the home robot. -> (what is wrong with the takes, what is wrong with the records)"""
+    takes, records, plan, by_hand = [], [], pick.shots(), note["picked"] == "by hand"
+    labels = {who["batch"]: who["label"] for who in plan["who"].values() if who.get("batch")}
+    for r in note["runs"]:
+        name = f"{r['controller']} {r['index']} {r['condition']}"
+        try:
+            now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})[1]
+        except SystemExit as why:
+            records.append(f"{name}: {why}")
+            continue
+        folder = shoot.folder(dict(r, options=now["options"]))
+        take = load(folder)
+        takes += [f"{name}: {why}" for why in (files(folder, take) + [f"{folder} is of another record than the batch has today"] * (take["record"] != now) if take else [f"no take in {folder}"])]
+        said = dict(final=r["final"], delivered_with_touch=r["delivered_with_touch"], cause=r["cause"])
+        today = dict(final=now["hashes"].get("final"), delivered_with_touch=now["delivered_with_touch"], cause=now["cause"])
+        if by_hand:
+            said.update(count=r["count"], label=r["label"])
+            today.update(count=why_not(count, dict(r, options=now["options"])), label=", ".join(filter(None, ("picked by hand", labels.get(r["batch"])))))
+        records += [f"{name}: the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
+    if not by_hand:
+        records += why_not(chosen, note, plan)
+    return takes, records
+
+
+def chosen(note, plan):
+    """Does the rule still choose these requests, with these counts and labels?"""
+    if note["clip"] not in plan["clips"]:
+        return [f"film/shots.json has no clip {note['clip']} any more"]
+    now = [r for row in pick.answer(note["clip"], plan) for r in row]
+    out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}"] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
+    for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now})):
+        old = {r["who"]: r[k] for r in note["runs"]}
+        out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
+    return out
+
+
+def tried(note):
+    """A try of the mock arm. -> (take, record): the log is read again, and every sentence of the film goes through film/proof.py, also those of an older version of the tool."""
+    try:
+        entry, r, of = mock.found(note["clip"])
+    except (SystemExit, pick.Waits) as why:
+        return [], [str(why)]
+    p, run = dict(clip=note["clip"], entry=entry, record=r, of=of, commit=entry["commit"]), note["runs"][0]
+    folder = mock.folder(note["clip"], entry)
+    take, record = load(folder), []
+    takes = [f"no take in {folder}"] if not take else files(folder, take) + [f"{folder} is of another record than the batch has today"] * (take["record"] != r) + [f"{folder}: {why}" for why in mock.stale(take, p)]
+    try:
+        mock.logged(p)
+    except shoot.Differs as why:
+        record.append(str(why))
+    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "final", "count")}, dict(batch=entry["batch"], commit=entry["commit"], log=entry["log"], log_sha256=entry["sha256"], final=entry["final"], count=of)
+    record += [f"the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
+    if take and not takes:
+        record += [f"it says what is not borne out: {x}" for x in proof.tried(take, dict(note["words"], steps=mock.said(take)["steps"])) if not x.startswith("end: ")]
+    return takes, record
+
+
+def pair(note):
+    """A phone's film beside its replay: is the log still the one, is the film, and are both still tied when it says REAL ARM?"""
+    film, log = shoot.Path(note["film"]["file"]), shoot.Path(note["log"]["file"])
+    gone = [f"{path} is gone or was changed" for path, digest in ((film, note["film"]["sha256"]), (log, note["log"]["sha256"])) if not path.is_file() or shoot.sha(path) != digest]
+    where = SIM / "takes" / "arm" / f"{log.stem}-{note['log']['sha256'][:8]}"
+    return [f"no take in {where}"] * (load(where) is None), gone or (why_not(lambda: match.certain(film, log) and []) if note["real"] else [])
+
+
+def arm_moved(note):
+    """What is wrong with the words about the real arm; None when the film has none."""
+    says = note.get("words", {}).get("end", "")
+    if not says.startswith("No real arm"):
+        return None
+    now = mock.still_no_arm()
+    return [] if now == says else [f"it says {says!r}, but there is a log or a film of the real arm by now"]
+
+
+def one(path):
+    """-> ({place: [what is wrong], or None where it does not apply}, remarks) of one film"""
+    note = path.with_suffix(".json")
+    try:
+        note = json.loads(note.read_text())
+        z = dict(note=[f"the file is not the one that {path.stem}.json describes"] * (shoot.sha(path) != note["sha256"]), take=None, record=None)
+        remarks = [f"its note calls it {note['file']}"] * (note["file"] != path.name) + ["it was drawn by code that was not committed"] * ("+" in note["drawn_by"])
+        if note["kind"] == "reel":
+            z["note"] += spliced(note)
+        else:
+            z["take"], z["record"] = dict(arm=tried, beside=pair).get(note["kind"], scored)(note)
+        z["real arm"] = in_reel(note) if note["kind"] == "reel" else arm_moved(note)
+    except FileNotFoundError:
+        return dict(note=["there is no note beside it"], take=None, record=None, **{"real arm": None}), []
+    except (ValueError, KeyError, TypeError) as why:
+        return dict(note=[f"its note can't be read: {type(why).__name__} {why}"], take=None, record=None, **{"real arm": None}), []
+    return z, remarks
+
+
+def spliced(note):
+    """Parts of a reel whose films are not the ones that lie there today."""
+    out = []
+    for p in note["parts"]:
+        film = SIM / f"{p['clip']}.mp4"
+        if not film.is_file() or shoot.sha(film) != p["sha256"]:
+            out.append(f"{p['clip']} was drawn again or taken away since")
+        else:
+            out += [f"{p['clip']}: {why}" for k, whys in one(film)[0].items() if k != "real arm" for why in whys or ()]
+    return out
+
+
+def in_reel(note):
+    """The words about the real arm stand on an end card. Does the reel show that much of the film?"""
+    out = None
+    for p in note["parts"]:
+        path = SIM / f"{p['clip']}.json"
+        z = json.loads(path.read_text()) if path.is_file() else {}
+        if p["from_s"] + p["length_s"] > z.get("card_at", 1e9) and (said := arm_moved(z)) is not None:
+            out = (out or []) + [f"{p['clip']}: {why}" for why in said]
+    return out
+
+
+def main(names=()):
+    paths = [p for p in sorted(SIM.glob("*.mp4")) if not p.name.endswith(".partial.mp4")]
+    if lost := [n for n in names if n not in [p.stem for p in paths]]:
+        raise SystemExit(f"No finished film {', '.join(lost)} in {SIM}")
+    paths, bad = [p for p in paths if not names or p.stem in names], {}
+    wide = max([len(p.stem) for p in paths], default=0) + 2
+    print("film".ljust(wide) + "".join(k.ljust(10) for k in PLACES))
+    for path in paths:
+        z, remarks = one(path)
+        print(path.stem.ljust(wide) + "".join((("not said" if k == "real arm" else "-") if z[k] is None else "NO" if z[k] else "true").ljust(10) for k in PLACES))
+        lines = [f"{k}: {why}" for k in PLACES for why in z[k] or ()]
+        for line in lines[:6] + [f"and {len(lines) - 6} more"] * (len(lines) > 6) + [f"remark: {x}" for x in remarks]:
+            print(f"    {line}")
+        if lines:
+            bad[path.stem] = json.loads(path.with_suffix(".json").read_text()).get("clip") if path.with_suffix(".json").is_file() and "can't be read" not in lines[0] else None
+    print(f"{len(paths) - len(bad)} of {len(paths)} finished films are true today" + f". To be drawn again, or put away: {', '.join(bad)}" * bool(bad))
+    plan = pick.shots()["clips"]
+    for name, clip in bad.items():
+        if clip == name and name in plan:
+            print(f"  python -m film shoot {name}; python -m film draw {name} --replace")
+    if bad:
+        raise SystemExit(1)

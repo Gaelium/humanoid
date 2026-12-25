@@ -57,15 +57,17 @@ def fits_steps(steps, options):
     return {*words.switches(options)} == {*steps}
 
 
-def old(*batches):
-    """Do the verdicts of these batches follow the rule before 23 December 2026, 13:00 UTC, for hard hits? One batch without lists of hits takes the others along,
-    as in score/table.py."""
-    return any(not verdict.knows_hits(r) for b in batches for r in table.load([b])[0])
+def rule(*batches):
+    """The older rules (score/verdict.py, ``rules``) by which all runs of these batches are counted, or None when their own verdicts can be counted as they stand. 0: from before hard hits
+    counted, 23 December 2026, 13:00 UTC. 1: from before 24 December, when some of the runs know how the object was moved and others don't. As in score/table.py one run that lacks what a rule asks for takes
+    the others along. A run in which no robot moved knows everything."""
+    known = {verdict.rules(r) for b in batches for r in table.load([b])[0] if r["executed"]}
+    return min(known) if known and (min(known) == 0 or len(known) > 1) else None
 
 
-def by_one_rule(sides, old):
-    """The same runs for counting: when one side has no list of hits, all sides are counted by the rule before."""
-    return {n: {i: verdict.by_the_old_rule(r) for i, r in s.items()} for n, s in sides.items()} if old else sides
+def by_one_rule(sides, rule):
+    """The same runs for counting, all judged by these older rules, or as they are for None."""
+    return sides if rule is None else {n: {i: verdict.by(r, rule) for i, r in s.items()} for n, s in sides.items()}
 
 
 def runs(who, condition):
@@ -140,6 +142,21 @@ def count(rs, first):
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
 
 
+def answer(name, plan):
+    """What the rule of a clip gives today. -> [[run, ...], ...], every run with its final state and its count"""
+    clip = plan["clips"][name]
+    sides = {n: runs(plan["who"][n], clip["condition"]) for n in clip["of"]}
+    chosen = choose(clip["rule"], sides)
+    if not chosen:
+        raise Waits("no request fits the rule")
+    batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
+    counted = by_one_rule(sides, rule(*batches))
+    ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
+                            index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
+                            count=count(counted[n], clip["count_first"]))
+    return [[ref(n, i) for n in clip["of"]] for i in chosen]
+
+
 def make(name, plan=None):
     plan = plan or shots()
     clip = plan["clips"][name]
@@ -147,19 +164,11 @@ def make(name, plan=None):
         from . import mock
         return mock.choose(name)
     commit, date = fixed(name)
-    sides = {n: runs(plan["who"][n], clip["condition"]) for n in clip["of"]}
-    chosen = choose(clip["rule"], sides)
-    if not chosen:
-        raise Waits("no request fits the rule")
-    batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
-    counted = by_one_rule(sides, old(*batches))
-    ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
-                            index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            count=count(counted[n], clip["count_first"]))
+    chosen, batches = answer(name, plan), sorted({plan["who"][n]["batch"] for n in clip["of"]})
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
     return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
                 rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in ages(date, batches).items()}, results={b: source(b) for b in batches},
-                runs=[[ref(n, i) for n in clip["of"]] for i in chosen])
+                runs=chosen)
 
 
 def table_path(batch):

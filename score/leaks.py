@@ -243,6 +243,24 @@ def check(given, hidden):
         raise Leak("The controller would get " + "; ".join(found[:6]))
 
 
+def camera(calibration, nominal, image):
+    """What a camera hands to a planner: its nominal calibration, with nothing tied to it, and a plain picture."""
+    known = {k: getattr(nominal, k) for k in ("axes", "rays") if k in vars(calibration)}        # what a calibration works out and keeps
+    wanted = {**{k: v for k, v in vars(nominal).items() if k not in ("axes", "rays")}, **known}
+    if type(calibration) is not type(nominal) or [(k, c) for k, c in Trace(vars(calibration)).items if k] != [(k, c) for k, c in Trace(wanted).items if k]:
+        raise Leak("The planner would get a calibration that is not the nominal one")
+    if type(image) is not np.ndarray or image.dtype != np.uint16 or image.dtype.metadata:
+        raise Leak("The planner would get something that is no plain picture")
+
+
+def borrowed(believed, room):
+    """Raises Leak when the room that a planner worked out from pictures holds an exact number of the true one. Round figures are defaults."""
+    true = np.unique([x for x in _numbers(room) if round(x, 3) != x])
+    out = [f"{path}: {v!r}" for path, v in Trace(believed).values if isinstance(v, (float, np.floating)) and round(float(v), 3) != v and len(true) and _closest(true, float(v)) <= NEAR]
+    if out:
+        raise Leak("The planner knows exact numbers of the true room: " + "; ".join(out[:6]))
+
+
 def same(given, decoy):
     """``given`` and what is given in a world with other hidden errors, as Trace each, must be equal."""
     for a, b in zip_longest(given.items, decoy.items):
