@@ -265,9 +265,9 @@ WHEN = {"before": (None, 0., 0.), "torque on": ("hold", 0., .6), "first 2 s": ("
 
 def words(p):
     """A fault comes at some moment of a try as the owner starts it, from a start pose as rough as the screen allows. If the arm then holds still: what does the screen say, and where is the arm really, while it
-    waits and when the key makes it fall? p: arms, faults, when"""
+    waits and when the key makes it fall? p: arms, faults, when; also: more of the same, in the same job"""
     from . import predict, watch
-    out, test, options = [], dict(object="block", pick="P4", goal="P6", turn=90, size=None), predict.OPTIONS.get("block", {})
+    out, test, options = [r for q in p.get("also", ()) for r in words(q)], dict(object="block", pick="P4", goal="P6", turn=90, size=None), predict.OPTIONS.get("block", {})
     for a in p["arms"]:
         r, c = np.random.default_rng([a, 85]), predict.draw(predict.ASSUMED, a)
         config = setup.mock_config()
@@ -546,12 +546,13 @@ def jobs():
 
 
 def word_jobs():
-    """Every fault at every moment on 12 new arms; on 12 more the doubts that allow a hand; and on 16 what loses a place in the first 2 s with torque, alone or with something else"""
+    """Every fault at every moment on 9 arms; on 12 more the doubts that allow a hand; and on 16 what loses a place in the first 2 s with torque, alone or with something else. The arms and moments are those of
+    pkg4-words03 (40 arms), so that a change of the rule can be read run by run"""
     alone = [k for k in FAULTS if k not in PAIRS]
-    for a in range(99301, 99313, 3):
+    for a in range(99301, 99310, 3):
         yield dict(do="words", arms=list(range(a, a + 3)), faults=alone, when=[w for w in WHEN if w != "first 2 s"])
-    yield dict(do="words", arms=list(range(99321, 99333)), faults=["thermometer dead", "loads dead", "loads stuck"], when=[w for w in WHEN if w not in ("before", "first 2 s")])
-    yield dict(do="words", arms=list(range(99341, 99357)), faults=[k for k in alone if k.endswith((" dies", " freezes"))] + 3 * list(PAIRS), when=["first 2 s"] * 3)
+    yield dict(do="words", arms=list(range(99321, 99333)), faults=["thermometer dead", "loads dead", "loads stuck"], when=[w for w in WHEN if w not in ("before", "first 2 s")],
+               also=[dict(arms=list(range(99341, 99357)), faults=[k for k in alone if k.endswith((" dies", " freezes"))] + 3 * list(PAIRS), when=["first 2 s"] * 3)])
 
 
 def start_jobs():

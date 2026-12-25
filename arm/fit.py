@@ -411,8 +411,11 @@ if __name__ == "__main__":
     from .calibrate import passed
     passed(folder)                      # Refused is a SystemExit: nothing is written
     result = joint_check(folder, fit(folder))
+    fault = stopped(folder)
+    if fault:
+        result["stopped"] = fault       # for the agent too: a finished motion may still have ended in doubt, while the arm waited for the hand
     if "servo" in result["measured"] and result["source"] == "real":
-        result["for_the_agent"] = for_the_agent(folder)
+        result["for_the_agent"] = ["before anything else, python -m arm.run why: " + fault] * bool(fault) + for_the_agent(folder)
     (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     first = folder / "profile-0.json"
     if first.exists() and "touch" in result["measured"]:
@@ -428,9 +431,15 @@ if __name__ == "__main__":
     if "mu_scale" in result["measured"]:
         print("\n" + grip(result["measured"]["mu_scale"]))
     from . import run
-    next_, fault = f"python -m arm.calibrate excite {folder} " + ("--owner-at-the-switch" if result["source"] == "real" else "--mock"), stopped(folder)
-    print((f"\nDone. Tell the agent, once the arm's power is off and its USB cable out: {folder.name} is done." if "servo" in result["measured"] else
-           f"\nThe touches are done, but the last slow motion was stopped by {fault}.\n{run.SHOW}" if fault else f"\nThe touches are done. Next the slow motion, and then this command again:\n  {next_}") if "touch" in result["measured"] and (folder / "profile.json").exists() else
-          f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")
+    next_ = f"python -m arm.calibrate excite {folder} " + ("--owner-at-the-switch" if result["source"] == "real" else "--mock")
+    if "touch" not in result["measured"] or not (folder / "profile.json").exists():
+        last = f"NOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate."
+    elif "servo" not in result["measured"]:
+        last = f"The touches are done, but the last slow motion was stopped by {fault}.\n{run.SHOW}" if fault else f"The touches are done. Next the slow motion, and then this command again:\n  {next_}"
+    elif fault:
+        last = f"Done, but the arm's last slow motion ended in doubt. Stopped by {fault}.\nDo not run it again. Switch the arm's power off, pull its USB cable, and tell the agent that {folder.name} is done, and the sentence above."
+    else:
+        last = f"Done. Tell the agent, once the arm's power is off and its USB cable out: {folder.name} is done."
+    print("\n" + last)
     if "for_the_agent" in result:
         print(f"\nFor the agent, not for you (it is in {folder}/fit.json too):\n  " + "\n  ".join(result["for_the_agent"]))

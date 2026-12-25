@@ -10,11 +10,11 @@ sheets.html             K3, K5 and K1 as this step needs them. cxreal/sheets.py 
                         for past observations of fabric only, its K1 lists 14 targets.
 measurements.json       the same blanks for arm/fit.py. arm.calibrate puts a copy into its folder; the agent fills it in from the paper sheets
 """
+import argparse
 import html
 import json
 from pathlib import Path
 import re
-import sys
 
 import numpy as np
 
@@ -336,4 +336,6 @@ def build(folder=OUT):
 
 
 if __name__ == "__main__":
-    print(*build(*sys.argv[1:2]), sep="\n")
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("folder", nargs="?", type=Path, default=OUT)
+    print(*build(ap.parse_args().folder), sep="\n")
