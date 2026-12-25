@@ -142,6 +142,63 @@ class Rim(unittest.TestCase):
             self.assertLessEqual(ctl.trim["a"][2], gentle.Settings().rise + 1e-9)
 
 
+class Guard(unittest.TestCase):
+    def enter(self, force):
+        """-> (what ended the run, phases sent, trims) of a mug hand that reads force(n) in tick n of "Enter"."""
+        prog = cup()
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, gentle=True)
+        tag, seg = ctl.arms[0], next(s for s in ctl.prog.segments if s.name == "Enter")
+        ctl.k = round(seg.t0 / .005)
+        r, said, trims = robot.connect(), [], []
+        try:
+            for n in range(round((seg.t1 - seg.t0) / .005) - 2):
+                c = ctl.step(r)
+                said.append(c.phase)
+                trims.append(ctl.trim[tag][:3].copy())
+                r = replace(r, t=r.t + .005, fresh=True, q=c.q, wrist_N={**r.wrist_N, tag: force(n)})
+        except api.Stopped as stop:
+            return stop, said, np.array(trims), ctl
+        return None, said, np.array(trims), ctl
+
+    def test_a_hand_that_runs_into_something_backs_off_and_stops(self):
+        noise = np.random.default_rng(2).normal(0., .15, 400).repeat(2)
+        for name, force in (("press", lambda n: -10. + noise[n] + 60. * (n > 150)), ("the cell breaks", lambda n: 50. if n > 150 else -10. + noise[n])):
+            stop, said, trims, ctl = self.enter(force)
+            self.assertIn("ran into something", str(stop), name)
+            self.assertAlmostEqual(np.linalg.norm(trims[-1]), .02, places=4)
+            self.assertEqual({p for p in said[153:]}, {"+Back off"}, name)
+            self.assertLess(np.abs(np.diff(trims, axis=0)).max(), 2.1e-4)
+
+    def test_one_reading_does_not_end_the_run(self):
+        noise = np.random.default_rng(2).normal(0., .15, 400).repeat(2)
+        stop, said, trims, ctl = self.enter(lambda n: -10. + noise[n] + 60. * (150 <= n < 152))
+        self.assertIsNone(stop)
+        self.assertEqual(said.count("+Back off"), 2)
+        self.assertEqual(np.abs(trims).max(), 0.)
+
+
+class Clear(unittest.TestCase):
+    def test_hands_rise_once_they_are_off_a_dish_and_come_back(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+        ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, gentle=True)
+        release, away = (next(s for s in ctl.prog.segments if s.name == n) for n in ("Release", "Withdraw"))
+        part, up = ctl.parts[-1], []
+        ctl.plain, ctl.reading = None, robot.connect()
+        for name, seg in (("Release", release), ("Withdraw", away)):
+            for u in np.arange(0., 1., .005 / (seg.t1 - seg.t0)):
+                gap = min(.009 + .042 * u * (seg.t1 - seg.t0), .036) if name == "Release" else .036
+                ctl.reading = replace(ctl.reading, jaw={"a": gap, "b": gap})
+                part.rise(name, u)
+                up.append((gap, ctl.trim["a"][2]))
+        self.assertTrue(all(z == 0. for g, z in up if g < .0145))
+        self.assertAlmostEqual(max(z for _, z in up), .002, places=6)
+        self.assertGreater(next(z for g, z in up if g > .030), .0015)
+        self.assertLess(up[-1][1], 2e-5)
+
+
 class Net(unittest.TestCase):
     """The descent of the spoon hand onto a table that the reading does not show."""
 

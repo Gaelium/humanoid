@@ -6,6 +6,7 @@ Where presses above 10 N came from in the runs of p3d-steps (study_gentle/, batc
   place   the article hangs a millimetre lower in the hand than planned, or arrives at 5 mm/s: the arm drives it into the support until the jaws open
   open    it hangs a millimetre higher, falls when the jaws open and is hit by a finger that still touches it
   slip    it slipped down in the hand on the way and meets the support centimetres early, at 70 mm/s
+  enter   the hand is beside its plan and comes down on the article itself: 166 to 327 N on a mug
 
 What this part does
   aside   a hand on a dish that is pushed up by ``rim`` while its jaws close opens them a little, moves towards the other hand by what the opening says is missing, and
@@ -14,6 +15,8 @@ What this part does
   grip    every hand gives way upward while the jaws close, by at most ``rise``
   place   the article arrives ``hover`` above the planned place, sinks at ``creep`` until the support carries ``touch`` of it, waits there, and gives way upward
           if the force grows, also while the jaws open. It needs the segment "Land" that the planner switch ``land`` puts before "Release" (score/controllers.py)
+  clear   hands that let go of a dish rise a little once the jaws are off its wall: a finger that opens at 25 degrees also sinks, and reached the table
+  guard   a hand that runs into something on the way in stops, backs off along its own axis and ends the run
 
 The upward force comes from the load cell where the hand points down. Where it is level the cell looks along the table: there the lag of the lift behind its command
 tells while the article sinks, and the loads of the wrist joints during the grip. All are tared just before, so weight and drift don't count.
@@ -68,6 +71,13 @@ class Settings:
     near: float = .010          # m above the planned place from which on a push is the support
     air: float = .003           # m above it down to which the lag of the lift in free air is learned
     tare: float = .20           # s
+    slow: float = .13           # s, ``late`` where only the lag tells
+    far: float = .008           # m, ``hover`` of a hand that was handed the article: what one hand feels at the grasp says nothing of the other, and they were 8 mm apart
+    deep: float = .003          # m, ``depth`` of such a hand. It takes the same time, so it sinks faster
+    clear: float = .002         # m that the hands rise after letting go of a dish, at 8 mm/s
+    off: float = .006           # m that the jaws must have opened before that
+    stop: float = 15.           # N against a hand on its way in at which it stops. The next reading must say so too. 0: no guard
+    leave: tuple = (.02, .04)   # m and m/s, how it backs off
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -188,6 +198,10 @@ class Gentle(Part):
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
         self.way, self.on_rim, self.apart, self.caught = {}, {}, {}, not self.dish
+        self.opened, self.raised, self.ahead, self.struck, self.back = {}, {}, {k: [] for k in ctl.arms}, {}, None
+        self.still = 0
+        self.pause = next((s.t1 - s.t0 for s in segs if s.name == "Land"), 0.)
+        self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
             ctl.hook.SOFT = settings.ease
         self.hover = settings.hover if self.lands and not self.dish and "Land" in names else 0.
@@ -208,6 +222,10 @@ class Gentle(Part):
     def during(self, name, u):
         ctl, s = self.ctl, self.s
         ending = ctl.left <= s.tare
+        if s.stop and name == "Enter" and self.guard():
+            return
+        if self.dish and self.lands and s.clear and name in ("Release", "Withdraw"):
+            self.rise(name, u)
         if self.grips and name in ("Enter", "Grip"):
             for k in ctl.arms:
                 if name == "Grip":
@@ -223,6 +241,48 @@ class Gentle(Part):
                 self.sensor(k, "place").rest()
         if self.placing and name in ("Place", "Land", "Release"):
             self.lower(name, u)
+
+    def guard(self):
+        """The cell looks along the hand, so this works for level hands too. The program stands still from the first reading above ``stop``. -> does it stand still now?"""
+        ctl, s = self.ctl, self.s
+        if self.back is None:
+            for k in ctl.arms:
+                f, tare = ctl.reading.wrist_N[k], self.ahead[k]
+                if not ctl.reading.fresh or f is None or not np.isfinite(f):
+                    continue
+                if len(tare) < round(.15 / ctl.step_s):
+                    tare.append(f)
+                else:
+                    n, last = self.struck.get(k, (0, None))
+                    f -= float(np.mean(tare))
+                    self.struck[k] = (n + (f != last) if f > s.stop else 0, f)
+            hit = max(self.struck, key=lambda k: self.struck[k], default=None)
+            if hit is None or not self.struck[hit][0]:
+                self.still = 0
+                return False
+            self.still += 1
+            if self.struck[hit][0] >= 2 or self.still * ctl.step_s > .1:        # or the cell broke in the collision
+                self.back = [hit, self.struck[hit][1], s.leave[0]]
+        else:
+            k, f, left = self.back
+            step = min(left, s.leave[1] * ctl.step_s)
+            ctl.trim[k][:3] -= step * ctl.kin[k].fk(ctl.plain.q[k])[1][:, 0]
+            self.back[2] -= step
+            if left <= 1e-6:
+                self.log["struck_N"] = round(f, 1)
+                raise api.Stopped("internal", f"hand {k} ran into something on the way in, {f:.0f} N")
+        ctl.k -= 1
+        ctl.plain = replace(ctl.plain, phase="+Back off", base=ctl.plain.base and (ctl.plain.base[0], 0.))
+        return True
+
+    def rise(self, name, u):
+        """Off the table with a finger that sinks while it opens. Back to the planned way during the retreat."""
+        for k in self.placing:
+            gap, old = self.ctl.reading.jaw[k], self.raised.get(k, 0.)
+            wide = self.opened.setdefault(k, gap) + self.s.off
+            goal = self.s.clear * (1. - u) if name == "Withdraw" else self.s.clear if gap > wide else old
+            self.raised[k] = min(goal, old + .008 * self.ctl.step_s)
+            self.ctl.trim[k][2] += self.raised[k] - old
 
     def count(self, n, yes, ups):
         """How many new readings in a row said yes, after n of them."""
@@ -320,9 +380,12 @@ class Gentle(Part):
         ctl, s, log, dt = self.ctl, self.s, self.log, self.ctl.step_s
         plan = {k: ctl.height(k, ctl.plain.q[k]) for k in self.placing}
         for k in self.placing:
-            self.past.setdefault(k, deque(maxlen=round(s.late / dt))).append(self.level.get(k, plan[k]))
+            self.past.setdefault(k, deque(maxlen=round(max(s.late, s.slow) / dt))).append(self.level.get(k, plan[k]))
         if not self.caught and not self.early(name, plan):
             return
+        if name == "Place" and self.hover == s.hover and s.far and self.placing != ctl.arms[:len(self.placing)]:
+            self.hover, self.depth, self.creep = s.far, s.deep, max(s.creep, (s.far + s.deep) / max(.1, self.pause - .05))
+            log["handed"] = True
         felt = bool(log["felt_mm"])
         f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
         cell = all(self.sensor(k, "place").zero is not None and self.sensor(k, "place").source == "axial" for k in f)
@@ -331,9 +394,9 @@ class Gentle(Part):
         self.found = self.count(self.found, (near or cell) and sum(f.values()) >= enough, [self.sensor(k, "place") for k in f])
         for k in self.placing:
             level = self.level.get(k, plan[k])
-            down = max(self.put[k] - (.003 if self.dish else s.depth), level - (s.sink if self.dish else s.creep) * dt)
+            down = max(self.put[k] - (.003 if self.dish else self.depth), level - (s.sink if self.dish else self.creep) * dt)
             if self.found >= 2 and not felt:        # first back to where the hand was when it touched
-                log["felt_mm"][k], self.top[k], self.home[k] = round(1e3 * (level - self.put[k]), 2), level + s.back, self.past[k][0]
+                log["felt_mm"][k], self.top[k], self.home[k] = round(1e3 * (level - self.put[k]), 2), level + s.back, self.past[k][-min(len(self.past[k]), round((s.late if cell else s.slow) / dt))]
             if level < self.home.get(k, -1.):
                 level = min(self.home[k], self.top[k], level + s.jerk * dt)
                 self.home[k] = self.home[k] if level < min(self.home[k], self.top[k]) else -1.
@@ -342,7 +405,7 @@ class Gentle(Part):
             elif name == "Place":
                 goal = plan[k] + self.hover * u ** 3 * (10 - 15 * u + 6 * u * u)
                 if felt:
-                    level = max(goal, down)
+                    level = max(goal, down) if cell else level      # the lag says nothing once the hand has stopped
                 elif self.found == 0:               # the first reading that says so stops the hand, the second one is believed
                     level = max(min(goal, down) if self.hover and near else goal, level - .15 * dt)     # never slower than ``creep``, for the friction
             elif not felt or self.dish:             # found once is enough: whoever goes on looks for the noise. A dish that hangs askew has to come down flat
