@@ -1122,6 +1122,21 @@ class Owner(unittest.TestCase):
                 for word in [c[0]] * (module != "arm.fit") + [x for x in c if x.startswith("--")]:
                     self.assertIn(word, told, (module, c))
 
+    def test_what_the_agent_is_told_after_a_calibration_works(self):
+        """arm.fit writes the agent's commands into fit.json. Every program in them knows its verb and options, and no job is ended after the usual 15 minutes."""
+        told = fit.for_the_agent(Path("private/cal2"))
+        for words, module in (("simq submit", ["simq", "submit"]), ("simq wait", ["simq", "wait"]), ("arm.predict jobs", ["arm.predict", "--help"]), ("arm.predict freeze", ["arm.predict", "--help"])):
+            line, = [x for x in told if words in x]
+            r = subprocess.run([sys.executable, "-m", *module] + ["--help"] * (module[-1] != "--help"), capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            for option in re.findall(r"(?<= )--[a-z]+", line) + [words.split()[1]]:
+                self.assertIn(option, r.stdout + r.stderr, line)
+        submit, = [x for x in told if "simq submit" in x]
+        self.assertIn("--entry arm.predict:job --jobs private/cal2/jobs.jsonl", submit)
+        self.assertIn("--timeout 7200", submit)
+        self.assertTrue(callable(predict.job))
+        self.assertEqual(len(list(predict.jobs())), 3)
+        self.assertIn("all three are done", " ".join(told))
+
     def test_measured_sizes(self):
         """What sheet K3 asks for, on a plate and a block of the player's own sizes, gives those sizes back."""
         blank = checklist.blanks()
