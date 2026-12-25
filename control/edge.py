@@ -257,12 +257,21 @@ class Edge(Part):
         inside, outside, u = None, None, 0.         # nearest places on either side
         if z is None:
             z = yield from down(s.inside, s.hover, -s.hover)
+        here = z
         while z is not None and place["axis"] in self.want:
-            yield from ctl.glide("Edge", {tag: goal(u, z + s.high)})
-            if (yield from down(u, z + s.above, z - s.below)) is None:
+            yield from ctl.glide("Edge", {tag: goal(u, here + s.high)})
+            if (yield from down(u, here + s.above, here - s.below)) is None:
                 outside = u
             else:
                 inside = u
+            if inside is None and u >= s.step:        # far inside, or another height here: a board beside the worktop, another reach
+                again = yield from down(s.inside, z + s.high, z - s.high)
+                if again is None:
+                    break
+                moved, here, inside = abs(again - here) > .5 * s.below, again, s.inside
+                if moved:                           # what was not felt before says nothing
+                    outside, u = None, 0.
+                    continue
             if inside is None or outside is None:
                 u += s.step if inside is None else -s.step
                 if abs(u) > s.most + 1e-9:

@@ -24,7 +24,7 @@ from .core import CHECK, search_s
 
 FAR, LEVEL = .014, .018                 # m sideways: 10 for the scene and 4 for the arm. Along y 8 for the arm if the hand points along the surface: it stretches
                                         # further then, and what its joints are off adds up across it (calculated for 62 plans: 90% within 5 and 8 mm)
-HIGH = .008                             # m in height, where nobody feels for the table: 6 and 2 for a level hand
+HIGH = .009                             # m in height, where nobody feels for the table: 6 and 3 for the arm (39 hands on 33 runs: 90% within 2.7 mm)
 ROUND = 8                               # directions
 OPEN = .104                             # m, the widest jaws
 STEP = .008                             # m between two looks along a way

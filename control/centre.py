@@ -22,15 +22,14 @@ class Settings:
     least: float = .5           # N, below this the hand stands still
     most: float = .022          # m, largest correction
     tare: float = .20           # s at the end of the way in, where nothing is touched yet
-    one: bool = False           # also a hand that takes the article alone
 
 
 class Centre(Part):
     def __init__(self, ctl, settings=Settings()):
         super().__init__(ctl)
         self.s = settings
-        self.on = (len(ctl.arms) == 2 or settings.one) and any(j.reports_load for k in ctl.arms for j in ctl.spec.arms[k])
-        self.log = ctl.log["centre"] = dict(on=self.on, why=None if self.on else "one hand" if len(ctl.arms) < 2 and not settings.one else "no joint reports its load",
+        self.on = len(ctl.arms) == 2 and any(j.reports_load for k in ctl.arms for j in ctl.spec.arms[k])
+        self.log = ctl.log["centre"] = dict(on=self.on, why=None if self.on else "one hand" if len(ctl.arms) < 2 else "no joint reports its load",
                                             moved_mm={}, peak_N={})
         self.tare, self.moved = {k: [] for k in ctl.arms}, {k: 0. for k in ctl.arms}
 

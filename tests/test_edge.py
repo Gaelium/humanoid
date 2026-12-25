@@ -58,19 +58,19 @@ class Rated(unittest.TestCase):
 
 
 class Table:
-    """A surface somewhere else than believed. The hand goes where it is sent."""
+    """A surface somewhere else than believed, and ``drop`` lower towards its ends. The hand goes where it is sent."""
 
-    def __init__(self, prog, shift, z):
+    def __init__(self, prog, shift, z, drop=0.):
         d = prog.c["room"]
         near, half = d["drive"] + d["front"], min(.66, .5 * d["aisle"] - .03)
         self.low, self.high = np.array([near, -half]) + shift, np.array([d["drive"] + d["wall"], half]) + shift
-        self.top, self.gap = d["z"] + z, prog.gap
+        self.top, self.gap, self.drop = d["z"] + z, prog.gap, drop
 
     def touched(self, kin, c, tag):
         p, R = kin[tag].fk(c.q[tag], c.base[0])
         tips = np.array([p + R @ (feel.TIP[0][0], .5 * a * self.gap, b * feel.TIP[0][2]) for a in (-1, 1) for b in np.linspace(-1, 1, 65)])
         inside = ((tips[:, :2] > self.low) & (tips[:, :2] < self.high)).all(axis=1)
-        return bool((inside & (tips[:, 2] < self.top)).any()), float(tips[:, 2].min())
+        return bool((inside & (tips[:, 2] < self.top - self.drop * (np.abs(tips[:, 1]) > .4))).any()), float(tips[:, 2].min())
 
 
 class Felt(unittest.TestCase):
@@ -78,13 +78,13 @@ class Felt(unittest.TestCase):
     def setUpClass(cls):
         cls.case, cls.plan = planned("homesone", 5, ample=dict(choose=False), edge=dict(worth=0.))
 
-    def play(self, shift, z):
+    def play(self, shift, z, drop=0.):
         prog = self.plan.prog
         robot = attempts.Robot(prog.c, prog)
         ctl = control.make(prog, robot.spec, robot.kin)
         ctl.k = round(next(s.t0 for s in ctl.prog.segments if s.name == "Reach") / .005) - 2
         ctl.parts = [p for p in ctl.parts if isinstance(p, edge.Edge)]
-        table, r, way = Table(prog, shift, z), robot.connect(), []
+        table, r, way = Table(prog, shift, z, drop), robot.connect(), []
         while True:
             c = ctl.step(r)
             if c.phase == "Reach":
@@ -111,6 +111,12 @@ class Felt(unittest.TestCase):
             jump = max(np.abs(q["a"] - last["a"]).max() for (_, q, _, _), (_, last, _, _) in zip(way[1:], way))
             self.assertLess(jump, .02)
             self.assertTrue(all(np.array_equal(q["b"], way[0][1]["b"]) for _, q, _, _ in way))
+
+    def test_the_second_edge_may_lie_at_another_height(self):
+        for y in (-.012, .0, .009):
+            ctl, robot, _ = self.play(np.array([.004, y]), .003, .002)
+            np.testing.assert_allclose(ctl.trim["a"][:3], [.004, y, .003], atol=edge.Settings().fine + 1e-4)
+            self.assertLessEqual(ctl.log["edge"]["extra_s"], robot.allowed["edge"])
 
     def test_nothing_there_leaves_the_plan_as_it_is(self):
         ctl, _, _ = self.play(np.zeros(2), -.05)
