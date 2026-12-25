@@ -48,10 +48,9 @@ SECONDS = dict(z=12., x=23., y=23., xy=38.)     # what knowing the height, and o
 
 @dataclass(frozen=True)
 class Settings:
-    worth: float = 135.         # s that one more offset out of all is worth. 0: measure all there is, whatever the plan stands. A run that doesn't fail
-                                # is worth 150 s, and in p3d-steps about 0.65 of the runs failed that the rating had fail: 100, until camera mug 136 was lost
-                                # with 7 of 24 (side-rest01, the carrier on its wall). With 135 one axis is measured from 5 of 24 on. The 73 plans of side-* that
-                                # stand all but 4 of 24 or more stay as they are: 144 of their 154 runs as a first build delivered
+    worth: float = 100.         # s that one more offset out of all is worth. 0: measure all there is, whatever the plan stands. A run that doesn't fail
+                                # is worth 150 s, and in p3d-steps about 0.65 of the runs failed that the rating had fail. 135 was tried for camera mug 136
+                                # (p3h-fit02, p3h-unseen01): of 50 requests it asked for more in 3, and none of the 3 had an edge in reach that helped
     axes: str = "xy"            # what may be measured, where the room has such an edge
     inside: float = .020        # m behind the believed edge, where the height is felt
     step: float = .007          # m between two places until the edge lies between them, then half of it

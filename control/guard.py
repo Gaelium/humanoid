@@ -34,8 +34,9 @@ KIND = {**dict.fromkeys(("+Think", "+Probe", "+Look", "Stand by", "Approach", "A
 MOST = dict(
     air=dict(lag=dict(lift=.0004, shoulder=.0090, elbow=.0089, wrist_yaw=.0106, wrist_pitch=.0123, wrist_roll=.0111), load=dict(wrist_yaw=.27, wrist_pitch=.32, wrist_roll=.23), cell=2.9, turn=.0016),
     hold=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0016),
-    # The base turned by 4 mrad when the arm swung over to the edge of a worktop and back, touching nothing (known shelf 99, three of three delivered runs of p3h-fit01).
-    swing=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0041),
+    # The base turned by 4 mrad when the arm swung over to the edge of a worktop, touching nothing (known shelf 99, three of three delivered runs of p3h-fit01), and by 9.6 mrad in
+    # p3h-unseen01 (homesfour 245, both runs; they were lost later, at the grip).
+    swing=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0096),
     touch=dict(lag=dict(lift=.0022, shoulder=.0155, elbow=.0131, wrist_yaw=.0455, wrist_pitch=.0321, wrist_roll=.0111), load=dict(wrist_yaw=1.02, wrist_pitch=.84, wrist_roll=.23), cell=23.3, turn=.0153))
 
 
