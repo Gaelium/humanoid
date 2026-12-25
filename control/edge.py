@@ -286,15 +286,15 @@ class Edge(Part):
         out[:-1] = np.minimum(out[:-1], near[1:])
         rate = dt * BEND / np.maximum(1e-9, [np.hypot(*g[:2]), abs(g[2])])
         names = [ctl.prog.segments[ctl.prog.index(round(float(x), 7))].name for x in t]
-        still = [np.array([n in group for n in names]) for group in (("Enter", "Grip"), ("Place", "Release", "Withdraw"))]
+        grasp, goal = (np.array([n in group for n in names]) for group in (("Enter", "Grip"), ("Place", "Release", "Withdraw")))
         for _ in range(9):
             old = out.copy()
             for way in (out, out[::-1]):
                 for n in range(1, len(t)):
                     way[n] = np.minimum(way[n], way[n - 1] + rate)
-            for s in still:
-                if s.any():
-                    out[s] = out[s].min(axis=0)
+            for s, axes in ((grasp | goal, 0), (grasp, 1), (goal, 1)):              # sideways what the hand misses at the grasp it misses at the goal
+                if s.any():                                                         # too: then the article still comes down in the right place
+                    out[s, axes] = out[s, axes].min()
             if (old == out).all():
                 break
         return np.column_stack([t, out])

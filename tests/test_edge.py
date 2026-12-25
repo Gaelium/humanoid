@@ -140,9 +140,11 @@ class Felt(unittest.TestCase):
         self.assertTrue((z == 1.).all())
         self.assertEqual((xy.min(), xy[0], xy[-1]), (0., 1., 1.))
         self.assertLessEqual(np.abs(np.diff(xy)).max() * np.hypot(.009, .006) / .1, edge.BEND + 1e-9)
-        for name in ("Grip", "Release"):
-            at = (t > spans[name][0]) & (t < spans[name][1])
-            self.assertEqual(np.ptp(xy[at]), 0.)
+        held = lambda x: np.concatenate([x[(t > spans[n][0]) & (t < spans[n][1])] for n in ("Grip", "Release")])
+        self.assertEqual(np.ptp(held(xy)), 0.)
+        bad[:] = [prog.at(round(float(x), 7))[1][0] for x in t if abs(x - np.mean(spans["Grip"])) < .15]
+        t, xy, _ = edge.Edge.fit(part, "a").T                   # too short at the grasp: the same at the goal, and the article comes down right
+        self.assertEqual((held(xy).min(), held(xy).max()), (0., 0.))
 
     def test_off_by_default_and_says_why_when_it_does_nothing(self):
         _, plan = planned("homesone", 5)
