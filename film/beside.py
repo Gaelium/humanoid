@@ -156,6 +156,8 @@ def main(a):
     import sys
     from . import ROOT, pick
     from .board import drawing
+    if a.name:
+        named(a.name)                           # before anything is read
     tied, trial = whose(a.film, a.log)
     z, length = facts(a.log), clip.probe(a.film)["seconds"]
     z.tied, z.trial = tied, trial["trial"] if trial else z.trial
