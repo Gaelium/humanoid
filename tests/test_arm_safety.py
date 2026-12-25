@@ -1321,6 +1321,24 @@ class Why(unittest.TestCase):
                 self.assertEqual(order, sorted(order))                      # always from the most to the least harmless
                 self.assertEqual(len(re.findall(r"^  [1-7] ", text, flags=re.M)), 7)
 
+    def test_a_joint_that_moves_too_little_is_no_stuck_encoder(self):
+        """Whether real servos follow so small a trembling is not known. If one moves by less than the program asks for, its number still changes, and the agent is told that; one that stood still to the last tick may be stuck. An
+        encoder that followed and then stopped in the motion is never taken for a hand."""
+        rows = record.read_stream(self.logs["encoder freezes as the torque comes on"])
+        self.assertEqual(why.judge(rows)["fits"], ["held", "encoder"])
+        n = 0
+        for r in rows:
+            if r["kind"] == "read" and r["raw"]:
+                n += 1
+                r["raw"][4] += n // 8 % 3                   # two ticks to and fro, 0.2 degrees
+        got = why.judge(rows)
+        self.assertEqual((got["fits"], got["possible"], got["start"][0]), (["held"], ["encoder"], "yes"))
+        self.assertIn("servo 5 did move a little in the last second, by 0.2 degrees: its encoder is alive", got["because"]["held"][0])
+        self.assertIn("is not known", got["because"]["held"][1])
+        x, rows = firm.happened(8, "encoder freezes in the motion")
+        got = why.judge(rows)
+        self.assertEqual((got["fits"], got["start"][0]), (["encoder"], "no"))
+
     def test_it_only_reads(self):
         """No socket, no bridge, no port, no program, no file written, and nobody is asked for the owner's flag. Also with a log that says it is of the real arm."""
         path = Path(self.tmp.name) / "real.jsonl"

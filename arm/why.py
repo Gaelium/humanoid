@@ -139,7 +139,7 @@ def measure(out, head, seen, ids):
         w = np.flatnonzero(last)
         out["joints"].append(dict(
             servo=i, joint=[*K.JOINTS, "jaw"][k].removesuffix("_joint").replace("_", " "), goal_deg=float(np.degrees(np.ptp(goal[last, k]))), went_deg=float(np.degrees(np.ptp(at[last, k]))),
-            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])),
+            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), ticks=int(np.ptp(ticks[t >= t[-1] - 1., k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])),
             dead=bool(len(cold) > 2 and np.ptp(ticks[cold, k]) == 0 and t[cold[-1]] - t[cold[0]] > .2), load=float(load[last, k].mean()), peak=float(load[w[np.argmax(np.abs(load[last, k]))], k]),
             lag_peak=float(lag[-12:, k][np.argmax(np.abs(lag[-12:, k]))]) if k < 6 else None, lag_asks=float(lag[last, k].mean()) if k < 6 and np.ptp(asked[last, k]) < CALM else None, weight_asks=float(weight[last, k].mean()) if k < 6 else None, same_load=bool(np.ptp(load[-12:, k]) == 0. and len(t) >= 12), temp_c=float(seen[-1]["temp_c"][k]),
             jumped_deg=float(np.degrees(np.ptp(ticks[n:n + 2, k]) / 651.9)) if far[n] > 0. else 0., jumped_s=float(t[-1] - t[n + 1]) if far[n] > 0. else None))
@@ -201,7 +201,12 @@ def think(out):
         say("held", possible if odd else fits, f"{of_(named)} pushed all the time, so something leaned on the arm or held it")
     elif rule in ("frozen", "stuck") and not dead and not jumped:
         who = named or [x["servo"] for x in stands]
-        if len(who) == 1:
+        # A joint that never followed far enough, but whose number still changes in the last second. Only at the start: one that did follow and then stood still is another matter
+        alive = "did not follow" in (out["sentence"] or "") and bool(who) and all(j[i]["ticks"] >= 2 for i in who)
+        if alive:
+            say("held", fits, "; ".join(f"servo {i} did move a little in the last second, by {j[i]['ticks'] / 11.4:.1f} degrees" for i in who) + ": its encoder is alive, and a hand, friction or a weak servo kept it back")
+            say("encoder", possible, "an encoder that stands still may flicker in its last digit")
+        elif len(who) == 1:
             text = f"servo {who[0]} alone stood still while its goal moved; the others followed"
             say("encoder", fits, text)
             say("held", fits if hand or pushed else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else ""))
@@ -209,7 +214,8 @@ def think(out):
             say("held", fits, f"{of_(who)} stood still together: a hand or an obstacle does that, two encoders hardly fail at once")
             say("encoder", possible, "one of them may have an encoder that stands still while a hand held the others")
         if "did not follow" in (out["sentence"] or ""):
-            why["held"].append("If nobody held it: whether real servos follow a trembling of 0.7 to 1.3 degrees is not known. With all or most joints named, suspect that before any part")
+            why["held"].append("If nobody held it: whether real servos follow a trembling of 0.7 to 1.3 degrees is not known. With several joints named, or one that moved a little, suspect that before any part. More trembling "
+                               "(Limits.shake in arm/robot.py) is the lead's decision and makes the forecast out of date")
             why.setdefault("encoder", []).append("each joint had shown its reading by hand just before the torque came on, so an encoder must have failed within seconds")
     if rule in ("weighed", "same", "lying"):
         scale(out, say, fits, possible, hand)
