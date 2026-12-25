@@ -1450,6 +1450,14 @@ class Mock(unittest.TestCase):
                 clip.away(["x"])
             (d / "bare.mp4").write_text("film 3")
             clip.away(["bare"])
+            (d / "picks").mkdir()
+            for name, kind in (("arm", "arm"), ("other", "single")):
+                (d / f"{name}.mp4").write_text(name), (d / "picks" / f"{name}.json").write_text(json.dumps(dict(kind=kind)))
+            clip.away(["arm", "other"])
+            self.assertEqual([p.name for p in (d / "picks").iterdir()], ["other.json"])
+            self.assertEqual([json.loads(p.read_text()) for p in (d / "older").glob("arm-*-pick.json")], [dict(kind="arm")])
+            for p in [*(d / "older").glob("arm-*"), *(d / "older").glob("other-*")]:
+                p.unlink()
             self.assertEqual(sorted(p.name.split("-20")[0] + p.suffix for p in (d / "older").iterdir()), ["bare.mp4", "x.json", "x.json", "x.mp4", "x.mp4"])
             self.assertEqual({p.read_text() for p in (d / "older").glob("*.mp4")}, {"film 1", "film 2", "film 3"})
             (d / "x.mp4").write_text("film 4"), (d / "x.json").write_text(json.dumps(dict(made="2026-12-23T22:01:00-06:00")))

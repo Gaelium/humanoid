@@ -189,7 +189,8 @@ def look(path, at=None):
 
 
 def away(names):
-    """Put finished films aside, with their notes: into the folder older/, under their name and the time at which they were made. Nothing is deleted or written over."""
+    """Put finished films aside, with their notes: into the folder older/, under their name and the time at which they were made. Nothing is deleted or written over.
+    A clip of the mock arm takes its pick along: the tries come from the committed list film/clip6.json, and a new list is a new pick. No other pick ever changes."""
     moves = []
     for name in names:
         film = SIM / f"{named(name)}.mp4"
@@ -205,6 +206,9 @@ def away(names):
             if new.exists():
                 raise SystemExit(f"{new} is there already")
             moves.append((safe(old), safe(new)))
+        chosen = SIM / "picks" / f"{name}.json"
+        if chosen.is_file() and json.loads(chosen.read_text()).get("kind") == "arm":
+            moves.append((safe(chosen), safe(SIM / "older" / f"{name}-{made:%Y%m%d-%H%M%S}-pick.json")))
     for old, new in moves:
         new.parent.mkdir(exist_ok=True)
         old.rename(new)
