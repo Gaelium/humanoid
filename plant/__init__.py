@@ -5,7 +5,8 @@ camera.py   the camera on the hand behind Reading.look. Option look: the old mod
             of the scene as a real part would see it, with the hand eyed, which carries that part (control/eye.py says which). {"eye": {"model":
             "rays"}} sends places instead of pictures and stands in for them where drawing is too slow
 views.py    compares the places found in the pictures with the true ones and with rays. Development only
-returns.py  how far the believed height of a side return is from the true one, and what the planner does with it. Development only, no physics
+returns.py  how far the believed height and the believed inner face of a side return are from the true ones, and what the planner does with it. Development only, no physics
+guard.py    runs that keep every command and reading, and the guard (control/guard.py) played over them: what good runs show, which it would stop, how soon it stops a hit
 clear.py    scene variant in which the canister that blocks the goal can be moved, with its own request list and table
 
 ``control.make`` never imports anything from here. ``score.run`` asks ``robot`` for the simulated robot of every run it scores.

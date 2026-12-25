@@ -741,17 +741,17 @@ class Pictures(unittest.TestCase):
         self.assertIs(proof.judge(judged, "", "The left fingers touched the table", 4.8), False)               # however short
 
     def test_the_longest_list_of_steps_fits(self):
-        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True))
+        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, guard=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True))
         for who, options in (("known", dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True))), ("camera", most)):
             r = made(end_mm=5.)
             r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
             picture, d = clip.canvas()
             draw.side(d, r, None)
-            draw.header(d, "15 household tasks at once, unfamiliar rooms", f"{words.controller(r, True)}, {words.errors(r['condition'], True)}, all steps together", "2x real time")
+            draw.header(d, "15 household tasks at once, unfamiliar rooms", f"{words.controller(r, True)}, {words.errors(r['condition'], True)}, all steps together", "2x real time", "40.0 s")
             clip.put(d, 20, 782, draw.who(d, r, 34, draw.HALF[0] - 40, 2, True), 34, bold=True, width=draw.HALF[0] - 40, most=2)
             self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4), words.controller(r, who == "camera"))
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
-        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug")
+        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, guard")
 
     def test_what_tops_takes_for_true_stands_on_every_card(self):
         """Only with that switch, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where it does not belong."""

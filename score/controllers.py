@@ -21,7 +21,7 @@ WHERE = {}          # name of a controller -> "module:function" that plans in it
 ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, "
                     "but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too")
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
-                    # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low or not at all in 311 of 327 places, without tops in 290
+                    # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 

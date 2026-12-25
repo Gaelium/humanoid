@@ -207,7 +207,10 @@ def header(draw, title, second, right, below="", also=()):
     put(draw, x + 26, 18, title, 40, bold=True, width=W - x - 26 - wide - 60)
     draw.text((W - 24, 20), right, font=face(36, True), fill=TEAL, anchor="ra")
     wide = draw.textlength(below, font=face(30)) if below else 0
-    put(draw, 24, 82, second, 30, GREY, width=W - 72 - wide)
+    try:
+        put(draw, 24, 82, second, 30, GREY, width=W - 72 - wide)
+    except ValueError:                              # many switches: two lines of the smallest letters
+        put(draw, 24, 68, second, clip.LEAST, GREY, width=W - 72 - wide, most=2, step=1.1)
     if below:
         draw.text((W - 24, 82), below, font=face(30), fill=GREY, anchor="ra")
 

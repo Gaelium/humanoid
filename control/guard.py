@@ -28,7 +28,7 @@ from rig import api
 # that is not here: a hand works on something, as in Grip, Pull, Place, Land, Release, Press, Wipe, Receive, Share, Yield.
 KIND = {**dict.fromkeys(("+Think", "+Probe", "+Look", "Stand by", "Approach", "Advance", "Park", "Tuck", "Reach", "Enter", "Descend", "Clear", "Withdraw", "Settle"), "air"),
         **dict.fromkeys(("+feel", "+Back", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold")}
-# m or rad, shares of full scale, N, rad. The most in the delivered runs of 15 requests of dev150, one of each task, simulated, each without errors, as firstbuild, firstbuild-high and
+# m or rad, shares of full scale, N, rad. The most in the delivered runs of 15 development requests, one of each task, simulated, each without errors, as firstbuild, firstbuild-high and
 # rough: python -m plant.guard most p3g-honest01. 0.0004 m in the lift is what the encoder and the play leave; the wrist yields by 0.045 when a door is pulled. No kind is stricter than
 # the one before it. Another robot needs a table of its own, from its own good runs.
 MOST = dict(
