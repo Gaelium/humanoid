@@ -31,8 +31,7 @@ STEP = .008                             # m between two looks along a way
 UPS = ((0., 0., .068), (0., 0., .095), (-.03, 0., .080))        # m, more ways in and out: a rack or a sink is open at the top
 FULL, LOOKS = 12000, 120000             # collision checks that the search may take, and looks of the shifted room: 3 s and 6 s
 LOOK = .00005                           # s of robot time per look: many of them are answered at once, 0.022 ms each on this laptop
-LEAST, GAIN = 4, 2                      # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a
-                                        # first build), and another one must stand so many more
+LEAST = 4                               # of 24 offsets: with so many the usual plan stays (38 of 38 such plans of p3d-steps delivered as a first build)
 ALIKE = 3                               # of one arm, stop and grasp, so that others get their turn
 HEADINGS = tuple(pi / 6 * k for k in (0, 1, -1, 2, -2, 3, -3))
 ROUNDS = ("cup", "mug", "shelf", "sink", "rack")
@@ -50,6 +49,11 @@ def ring(pitch):
 def trials(pitch=pi / 2):
     """[(x, y, z)], m: in every direction all of it, higher and lower, and half of it."""
     return [(f * x, f * y, z) for x, y in ring(pitch) for f, z in ((1., HIGH), (1., -HIGH), (.5, 0.))]
+
+
+def enough(n):
+    """At most so many may another plan risk where the usual one risks ``n``. A few less are not worth a plan that nobody has tried."""
+    return min(n - 2, int(.75 * n))
 
 
 def pitch(prog):
@@ -290,8 +294,8 @@ class Choice:
         if n > least:
             origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
             tries = {}
-            for x in self.poses(np.radians(prog.notes.get("turn_deg", 0.)), n - GAIN):
-                if x[0] > n - GAIN or s.p.calls > FULL or a.p.calls > 1.5 * LOOKS:
+            for x in self.poses(np.radians(prog.notes.get("turn_deg", 0.)), enough(n)):
+                if x[0] > enough(n) or s.p.calls > FULL or a.p.calls > 1.5 * LOOKS:
                     break
                 _, _, _, _, tag, branch, stop, g, goal, turn = x
                 key = tag, branch, stop, g.family.lstrip("w"), round(float(g.tcp[3]), 2)
@@ -308,8 +312,8 @@ class Choice:
                 other = s.program((c, dict(parts, turn=turn)))
                 if not other.check["feasible"]:
                     continue
-                m, there = a.risk(other, n - GAIN, rule(other))
-                if m <= n - GAIN:
+                m, there = a.risk(other, enough(n), rule(other))
+                if m <= enough(n):
                     prog, n = other, m
                     note.update(risk=m, there=there, tried=note["whole"])
                     if m <= least:

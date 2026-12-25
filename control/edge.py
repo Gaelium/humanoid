@@ -47,7 +47,7 @@ class Settings:
     hover: float = .010         # m above it where the first slow descent begins. It ends as far below
     high: float = .003          # m above the felt surface while the hand goes along
     above: float = .0008        # m above it where a further descent begins, and
-    below: float = .0007        # m below it where it ends. The height comes out the same within 0.2 mm all over the surface
+    below: float = .0010        # m below it where it ends. The height comes out the same within 0.3 mm all over the surface
     use: float = .55            # share of the joint speeds on the way there
     room: float = .014          # m to everything else that the hand should keep
     checks: int = 20000         # collision checks after which no further place is looked at
@@ -268,10 +268,8 @@ class Edge(Part):
                 again = yield from down(s.inside, z + s.high, z - s.high)
                 if again is None:
                     break
-                moved, here, inside = abs(again - here) > .5 * s.below, again, s.inside
-                if moved:                           # what was not felt before says nothing
-                    outside, u = None, 0.
-                    continue
+                here, inside, outside, u = again, s.inside, None, 0.        # what was not felt before says nothing
+                continue
             if inside is None or outside is None:
                 u += s.step if inside is None else -s.step
                 if abs(u) > s.most + 1e-9:
