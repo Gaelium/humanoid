@@ -1,0 +1,474 @@
+{
+ "batch": [
+  "pkg4-firm01",
+  "pkg4-why02"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "c8c0e91641fd0b7e7073f026393573ca8aeb262e",
+  "e733fcd3c3ecdeef4046f4cb239fc6b89599a207"
+ ],
+ "code": [
+  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+ ],
+ "jobs": [
+  3,
+  3
+ ],
+ "note": "start healthy simulated arms that somebody goes on holding after the torque came on: does the program stop them, by which rule, and when does Enter count? end the same at the end of a motion, when the screen asks for a hand: does the arm let go before the key, and may the owner go on with the next step (arm.run.again)? paces healthy arms that nobody holds, at 8 to 55 ms per reading: when does Enter count? late one encoder freezes as the torque comes on, after its joint has moved: how far does the arm get before the torque goes? known one cause at a time, and what arm/why.py makes of the log alone How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and in about half of the runs a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying by 1 to 10 mm. All of that is assumed, so the counts are given by the force that came of it.",
+ "start": {
+  "0 to 15 N": {
+   "runs": 28,
+   "stopped_by": {
+    "load": 2
+   },
+   "encoders_not_proved": 0,
+   "named": 0,
+   "enter_counts_s": [
+    5.0,
+    5.0,
+    5.04
+   ]
+  },
+  "15 to 30 N": {
+   "runs": 24,
+   "stopped_by": {
+    "frozen": 3,
+    "load": 8,
+    "lying": 1
+   },
+   "encoders_not_proved": 0,
+   "named": 0,
+   "enter_counts_s": [
+    5.0,
+    5.01,
+    5.04
+   ]
+  },
+  "30 to 45 N": {
+   "runs": 18,
+   "stopped_by": {
+    "frozen": 1,
+    "load": 11
+   },
+   "encoders_not_proved": 0,
+   "named": 0,
+   "enter_counts_s": [
+    5.0,
+    5.02,
+    5.03
+   ]
+  },
+  "45 to 200 N": {
+   "runs": 26,
+   "stopped_by": {
+    "load": 21
+   },
+   "encoders_not_proved": 0,
+   "named": 0,
+   "enter_counts_s": [
+    5.0,
+    5.0,
+    5.03
+   ]
+  },
+  "one hand, at the forearm": {
+   "runs": 46,
+   "stopped_by": {
+    "frozen": 2,
+    "load": 11
+   }
+  },
+  "a second one at the jaw": {
+   "runs": 50,
+   "stopped_by": {
+    "frozen": 2,
+    "load": 31,
+    "lying": 1
+   }
+  },
+  "proved_s": {
+   "runs": 65,
+   "spread": [
+    1.08,
+    1.32,
+    2.56
+   ]
+  }
+ },
+ "end": {
+  "0 to 15 N": {
+   "runs": 31,
+   "stopped_by": {
+    "load": 1
+   },
+   "next_step": 31,
+   "next_step_without_load": 30
+  },
+  "15 to 30 N": {
+   "runs": 43,
+   "stopped_by": {
+    "load": 15
+   },
+   "next_step": 43,
+   "next_step_without_load": 28
+  },
+  "30 to 45 N": {
+   "runs": 19,
+   "stopped_by": {
+    "frozen": 1,
+    "load": 11
+   },
+   "next_step": 19,
+   "next_step_without_load": 8
+  },
+  "45 to 200 N": {
+   "runs": 27,
+   "stopped_by": {
+    "load": 12
+   },
+   "next_step": 27,
+   "next_step_without_load": 15
+  },
+  "one hand, at the forearm": {
+   "runs": 53,
+   "stopped_by": {
+    "frozen": 1,
+    "load": 4
+   }
+  },
+  "a second one at the jaw": {
+   "runs": 67,
+   "stopped_by": {
+    "load": 35
+   }
+  }
+ },
+ "paces": {
+  "8 ms": {
+   "runs": 32,
+   "stopped_by": {},
+   "proved_s": [
+    1.08,
+    1.24,
+    1.51
+   ],
+   "enter_counts_s": [
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "18 ms": {
+   "runs": 32,
+   "stopped_by": {},
+   "proved_s": [
+    1.04,
+    1.32,
+    1.48
+   ],
+   "enter_counts_s": [
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "36 ms": {
+   "runs": 32,
+   "stopped_by": {},
+   "proved_s": [
+    1.08,
+    1.28,
+    1.48
+   ],
+   "enter_counts_s": [
+    5.0,
+    5.0,
+    5.0
+   ]
+  },
+  "55 ms": {
+   "runs": 32,
+   "stopped_by": {},
+   "proved_s": [
+    1.16,
+    1.28,
+    1.68
+   ],
+   "enter_counts_s": [
+    5.05,
+    5.05,
+    5.05
+   ]
+  }
+ },
+ "late": {
+  "encoder 1": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 16
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    5.0,
+    5.0,
+    5.04
+   ],
+   "fingertip_ran_mm": 140,
+   "hand_behind_mm": -94
+  },
+  "encoder 2": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 16
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    5.0,
+    5.0,
+    5.04
+   ],
+   "fingertip_ran_mm": 96,
+   "hand_behind_mm": -71
+  },
+  "encoder 3": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 16
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    5.0,
+    5.0,
+    5.04
+   ],
+   "fingertip_ran_mm": 118,
+   "hand_behind_mm": -94
+  },
+  "encoder 4": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 6,
+    "load": 10
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    0.88,
+    4.08,
+    5.04
+   ],
+   "fingertip_ran_mm": 95,
+   "hand_behind_mm": -94
+  },
+  "encoder 5": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 14,
+    "load": 2
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    0.68,
+    5.0,
+    5.04
+   ],
+   "fingertip_ran_mm": 93,
+   "hand_behind_mm": -94
+  },
+  "encoder 6": {
+   "runs": 16,
+   "stopped_by": {
+    "frozen": 15,
+    "load": 1
+   },
+   "motion_began": 0,
+   "asked_for_a_hand": 0,
+   "after_s": [
+    2.48,
+    5.0,
+    5.04
+   ],
+   "fingertip_ran_mm": 7,
+   "hand_behind_mm": -94
+  }
+ },
+ "known": {
+  "held as the torque comes on": {
+   "cause": "held",
+   "runs": 44,
+   "stopped_by": {
+    "load": 44
+   },
+   "it_fits": 43,
+   "alone": 41,
+   "at_least_possible": 44,
+   "another_start": 43
+  },
+  "held or pushed after the motion": {
+   "cause": "held",
+   "runs": 44,
+   "stopped_by": {
+    "load": 33
+   },
+   "it_fits": 33,
+   "alone": 31,
+   "at_least_possible": 33,
+   "another_start": 33
+  },
+  "loads 0.4 of what they were": {
+   "cause": "scale",
+   "runs": 12,
+   "stopped_by": {
+    "weighed": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "loads 2.5 times what they were": {
+   "cause": "scale",
+   "runs": 12,
+   "stopped_by": {
+    "frozen": 3,
+    "load": 9
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "loads 0.2 of the model's, first weighing": {
+   "cause": "scale",
+   "runs": 12,
+   "stopped_by": {
+    "weighed": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "loads dead": {
+   "cause": "scale",
+   "runs": 12,
+   "stopped_by": {
+    "same": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "loads stuck": {
+   "cause": "scale",
+   "runs": 12,
+   "stopped_by": {
+    "same": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "cable, servos k to 7 silent": {
+   "cause": "cable",
+   "runs": 12,
+   "stopped_by": {
+    "silent": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "one servo restarts": {
+   "cause": "cable",
+   "runs": 12,
+   "stopped_by": {
+    "settings": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "encoder freezes as the torque comes on": {
+   "cause": "encoder",
+   "runs": 12,
+   "stopped_by": {
+    "frozen": 9,
+    "load": 3
+   },
+   "it_fits": 12,
+   "alone": 0,
+   "at_least_possible": 12,
+   "another_start": 12
+  },
+  "encoder freezes in the motion": {
+   "cause": "encoder",
+   "runs": 12,
+   "stopped_by": {
+    "frozen": 11,
+    "stuck": 1
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "horn slips in the first seconds": {
+   "cause": "horn",
+   "runs": 12,
+   "stopped_by": {
+    "load": 11,
+    "lying": 1
+   },
+   "it_fits": 12,
+   "alone": 11,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "horn slips in the motion": {
+   "cause": "horn",
+   "runs": 12,
+   "stopped_by": {
+    "load": 11,
+    "lying": 1
+   },
+   "it_fits": 12,
+   "alone": 11,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "thermometer dead": {
+   "cause": "thermometer",
+   "runs": 12,
+   "stopped_by": {
+    "thermometer": 12
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  },
+  "a whole servo dies": {
+   "cause": "servo",
+   "runs": 12,
+   "stopped_by": {
+    "frozen": 11,
+    "stuck": 1
+   },
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
+   "another_start": 0
+  }
+ }
+}
