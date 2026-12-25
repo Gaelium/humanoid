@@ -703,10 +703,10 @@ def will(z, thing, what):
     return z["test"]["object"] == thing and what == ARM_FAULTS[fault(z)["kind"]][0]
 
 
-@arm_rule(r"(\d+)% of the tries work")
+@arm_rule(r"([\d.]+)% of the tries work")
 def predicted(z, x):
     k = z["of"]["per_arm"]
-    return number(x, 100 * z["of"]["expected_rate"]) and near(sum(k) / len(k) / z["of"]["tries"], z["of"]["expected_rate"], 6e-4)
+    return (float(x) not in (0, 100) or z["of"]["expected_rate"] in (0, 1)) and number(x, 100 * z["of"]["expected_rate"]) and near(sum(k) / len(k) / z["of"]["tries"], z["of"]["expected_rate"], 6e-4)
 
 
 @arm_rule(r"(\d+) of (\d+) tries worked, (\d+) of (\d+) without touching the table by accident")
@@ -719,7 +719,7 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
-@arm_rule(r"After its calibration and before its first try the simulator had predicted (\d+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
+@arm_rule(r"After its calibration and before its first try the simulator had predicted ([\d.]+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
 def foretold(z, x, k, n, arms):
     per = z["of"]["per_arm"]
     return predicted(z, x) and same(int(k), sum(per), int(n), z["of"]["tries"] * len(per), int(arms), len(per))
@@ -743,7 +743,7 @@ def tail(z, force):
     return bool(late) and late == [*range(late[0], len(rows))] and late[0] > 0 and rows[-1][0] - rows[late[0] - 1][0] < .051 * len(late) and number(force, max(rows[k][1] for k in late)) and not z["record"]["strict"]
 
 
-@arm_rule(r"The hand also touched the table by accident, with ([\d.]+) N")
+@arm_rule(r"(?:The hand also touched the table by accident, with|The hand touches the table by accident: up to) ([\d.]+) N")
 def brushes(z, force):
     return number(force, z["record"]["metrics"]["table_N"]) and float(force) > 0
 
@@ -833,8 +833,13 @@ def tried(z, said):
     out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
     word = ("STOPPED AS IT SHOULD" if good else "DID NOT STOP AS IT SHOULD") if f else "WORKED" if good else "DID NOT WORK"
     out += [f"verdict: {said['verdict']}"] * (said["verdict"] != word) + [f"verdict: the record calls this stop {'good' if f.get('ok') else 'no good stop'}, and what was written down while it happened says otherwise"] * (bool(f) and bool(f.get("ok")) != good)
-    # a caption stands at the moment that it tells of: the first deliberate touch, the fault, the end of the torque
+    # a caption stands at the moment that it tells of: the first deliberate touch, the accidental one with the highest force where it is no tail of a deliberate one, the fault, the end of the torque
     want = [z["about"]["bridge"][k] for k in ("injected", "torque_off")] if f else [next((t for t, _, meant in z["about"]["table"] if meant), None)] * bool(r["metrics"]["touch_N"])
+    if not f and r["metrics"]["table_N"]:
+        rows = z["about"]["table"]
+        top = max((k for k in range(len(rows)) if not rows[k][2]), key=lambda k: rows[k][1])
+        start = next((k for k in range(top, 0, -1) if rows[k][0] - rows[k - 1][0] >= .051 or rows[k - 1][2]), 0)
+        want += [rows[start][0]] * (start == 0 or rows[start][0] - rows[start - 1][0] >= .051)
     out += [f"told: at {[x[0] for x in said['told']]} s, and it happened at {want}"] * (len(want) != len(said["told"]) or not all(near(x[0], t, 1e-6) for x, t in zip(said["told"], want)))
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant

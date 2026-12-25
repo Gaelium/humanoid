@@ -256,6 +256,22 @@ def still_no_arm():
     return "This is not the real arm" if known or damaged or films else "No real arm has moved yet"
 
 
+def percent(share):
+    """Never 100% or 0% for what is a little less or more"""
+    return next(f"{text}%" for n in range(9) if float(text := f"{100 * share:.{n}f}") not in (0, 100) or share in (0, 1))
+
+
+def bump(table):
+    """When the hand met the table by accident: the first look of the contact with the highest force. None when there was none, or when it is the end of a touch that was meant."""
+    late = [k for k, (_, _, meant) in enumerate(table) if not meant]
+    k = max(late, key=lambda k: table[k][1], default=None)
+    while k and table[k][0] - table[k - 1][0] < .051:
+        k -= 1
+        if table[k][2]:
+            return None
+    return None if k is None else table[k][0]
+
+
 def said(take):
     """All that a clip says about its try, by where it stands."""
     r, e, m, of, thing = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"]
@@ -263,21 +279,23 @@ def said(take):
     if e["final"]:
         out.update(title=f"A small arm moves a {thing} to the green ring", verdict="WORKED" if r["delivered"] else "DID NOT WORK",
                    asked=f"The {thing} has to end on the green ring as it lay or stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go.",
-                   prediction=f"{100 * of['expected_rate']:.0f}% of the tries work", count=f"{of['worked']} of {of['tries']} tries worked, {of['strict']} of {of['tries']} without touching the table by accident",
+                   prediction=f"{percent(of['expected_rate'])} of the tries work", count=f"{of['worked']} of {of['tries']} tries worked, {of['strict']} of {of['tries']} without touching the table by accident",
                    source=f"Batch {e['batch']}, hidden arm {e['hidden_arm']}, try {r['request']['index'] + 1} of {of['tries']}, commit {e['commit'][:9]}. A replay in MuJoCo {MUJOCO} that ends in the same state and "
                           f"writes the same log as the recorded try. {of['right']} of the {of['predictions']} predictions of this batch came within 15 points")
         out["reason"] = [f"The {thing} was lifted {m['lift_mm']:.1f} mm and ended {m['off_mm']:.1f} mm from the middle of its goal, {NEAR_MM:.0f} mm is allowed"]
         if m["touch_N"]:
             first = next(t for t, _, meant in take["about"]["table"] if meant)         # when they met, not when the step began
-            out["told"].append((first, max(first + READ_S, take["about"]["table"][-1][0]), f"The jaw touches the table, to feel where it is: up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed", False))
+            out["told"].append((first, max(first + READ_S, max(t for t, _, meant in take["about"]["table"] if meant)), f"The jaw touches the table, to feel where it is: up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed", False))
             out["reason"].append(f"The jaw felt for the table with up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed")
         if m["table_N"]:
             tail = all(on or n and take["about"]["table"][n - 1][2] and t - take["about"]["table"][n - 1][0] < .051 for n, (t, _, on) in enumerate(take["about"]["table"]))
             out["reason"].append(f"That touch ended a moment too late: its last {m['table_N']:.1f} N count as an accident, and the strict score allows none" if tail else f"The hand also touched the table by accident, with {m['table_N']:.1f} N")
+            if (at := bump(take["about"]["table"])) is not None:
+                out["told"] = [(a, min(b, at), *more) for a, b, *more in out["told"]] + [(at, at + READ_S, f"The hand touches the table by accident: up to {m['table_N']:.1f} N", True)]
         if not r["delivered"]:
             out["reason"].append(f"Cause in the record: {r['cause']}")
         out["counted"] = [f"This hidden mock arm worked in {of['worked']} of {of['tries']} tries with the {thing}, in {of['strict']} of them without touching the table by accident",
-                          f"After its calibration and before its first try the simulator had predicted {100 * of['expected_rate']:.0f}%, from {sum(of['per_arm'])} of {of['tries'] * len(of['per_arm'])} tries of {len(of['per_arm'])} possible arms"]
+                          f"After its calibration and before its first try the simulator had predicted {percent(of['expected_rate'])}, from {sum(of['per_arm'])} of {of['tries'] * len(of['per_arm'])} tries of {len(of['per_arm'])} possible arms"]
         return out
     f, b, z = m["fault"], take["about"]["bridge"], take["replay"]
     now, was = FAULTS[e["fault"]]

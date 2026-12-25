@@ -1606,11 +1606,12 @@ class Mock(unittest.TestCase):
         z = self.takes["spoon"]
         first, last = (f(t for t, _, meant in z["about"]["table"] if meant) for f in (min, max))
         step = dict((n, t) for n, t in z["marks"])["+feel table"]
-        (at, until, text, bad), = z.said["told"]
+        (at, until, text, bad), *more = z.said["told"]
+        self.assertEqual([(x[2][:43], x[3]) for x in more], [("The hand touches the table by accident: up ", True)] * bool(z["record"]["metrics"]["table_N"]))
         self.assertEqual(at, first)
         self.assertGreater(at, step + .2)                                           # the step began earlier than the touch
         self.assertTrue(until >= last and until - at >= 2.5 and not bad)
-        self.assertTrue(proof.tried(z, dict(z.said, told=[(step, until, text, bad)])))
+        self.assertTrue(proof.tried(z, dict(z.said, told=[(step, until, text, bad), *more])))
         self.assertIn("The jaw felt for the table with up to", " ".join(z.said["reason"]))
         self.assertNotIn("It felt", " ".join(z.said["reason"]))
         _, frame, _, _ = self.frames(z)
@@ -1620,6 +1621,22 @@ class Mock(unittest.TestCase):
         self.assertIn(f"{at:.2f} s: The jaw touches the table, to feel where it is", frame(at + .1))
         _, frame, _, _ = self.frames(self.takes["fault"])
         self.assertIn("degrees off up to the stop", frame(self.takes["fault"].end))
+
+    def test_an_accidental_touch_is_told_when_it_happens_and_a_forecast_is_not_rounded_to_all(self):
+        """The first drawing of the spoon at 938ec2f showed the hand on the table with 9.9 N under a line about a touch twelve seconds earlier, and the block's forecast of 398 of 400 as 100%."""
+        self.assertEqual([mock.percent(x) for x in (0, .002, .5, .987, .995, .9999, 1)], ["0%", "0.2%", "50%", "99%", "99.5%", "99.99%", "100%"])
+        felt, late, hit = [(6.45, 3., True), (6.5, 7.4, True)], [(6.55, 1., False)], [(18.55, 7.5, False), (18.6, 9.9, False), (18.65, 3., False)]
+        self.assertEqual([mock.bump(x) for x in ([], felt, felt + late, felt + hit, felt + late + hit, hit)], [None, None, None, 18.55, 18.55, 18.55])
+        z = copy.copy(self.takes["spoon"])
+        z["record"], z["about"] = copy.deepcopy(z["record"]), dict(z["about"], table=[(6.45, z["record"]["metrics"]["touch_N"], True), (18.55, 7.5, False), (18.6, 9.9, False)])
+        z["record"]["metrics"]["table_N"] = 9.9
+        said = mock.said(z)
+        self.assertEqual([(at, until, bad) for at, until, _, bad in said["told"]], [(6.45, 8.95, False), (18.55, 21.05, True)])
+        self.assertEqual(said["told"][1][2], "The hand touches the table by accident: up to 9.9 N")
+        told = lambda x: [y for y in proof.tried(z, dict(said, told=x)) if y.startswith("told")]
+        self.assertEqual(told(said["told"]), [])
+        for wrong in (said["told"][:1], [said["told"][0], (18.6, *said["told"][1][1:])], [said["told"][0], (*said["told"][1][:2], "The hand touches the table by accident: up to 7.5 N", True)]):
+            self.assertTrue(told(wrong), wrong)
 
     def test_the_verdict_of_the_fault_comes_from_what_happened(self):
         """It was the record's own "ok": set to false, the clip said the opposite over the same pictures."""
