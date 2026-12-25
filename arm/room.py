@@ -5,7 +5,7 @@
 
 All from the model: boxes round the CAD of the links, hulls of the fingers, the base as it is (foot, wings, motor tower), clamps as step 1 of the page wants them, and a table that ends
 where the page puts its rear edge. Cables, a power supply and the real clamps are not in it. Millimetres from the turning axis; the arm reaches forward along -y, so behind is +y, and
-the hand folds back to the left, seen from behind the base. arm/checklist.py takes the free zone of the page from the results.
+the hand folds back to the left, seen from behind the base. arm/checklist.py takes from the results how far the arm falls, and tests/test_arm.py holds the free zone against them.
 """
 import json
 from math import pi

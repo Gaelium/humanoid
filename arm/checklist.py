@@ -22,7 +22,7 @@ from .bf.grid import GRID_LABELS, TILT_BY_ROW_DEG, grid_points_S, recommended_pl
 from .kin import HERE
 from .player import SIZES
 from .predict import SEED, TRIES
-from .setup import FREE_MM
+from .setup import FREE_MM, FREE_UP_MM
 
 OUT = HERE.parent / ".local" / "arm" / "owner"
 HOME = "/home/cap/Desktop/robotics/claude/work/integration"
@@ -44,14 +44,14 @@ K1 = ("Plate, glazed", "Spoon, bare steel", "Drinking glass", "Wooden block or c
 RANGES_M = (.30, .50, .80)
 
 READY = (
-    "A flat table, 720 mm deep and 1.3 m wide, free of other things, its rear side away from the wall. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
+    "A flat table, 720 mm deep and 1.3 m wide, free of other things, with 600 mm of free floor behind it. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
     "The arm, its power supply with a switch, its USB cable: both cables reach YOUR PLACE in the drawing. There a small table for laptop, charger, switch and power supply. Tape, ruler, pencil",
     "crosses-letter.pdf (or crosses-a4.pdf) printed at 100%, \"Actual size\", and sheets.html. The black bar must be 99 to 101 mm long",
     f"A bare wooden block of about {1e3 * SIZES['block'][0]:.0f} x {1e3 * SIZES['block'][1]:.0f} x {1e3 * SIZES['block'][2]:.0f} mm: no side of its base longer than 45 mm, 40 to 55 mm high",
     "A spoon with a thick handle, a plate 140 to 180 mm across, two strips of wood for its rack, a kitchen and a luggage scale, a phone on a stand, cards, a pen",
 )
 STOP = (
-    f"With torque on, everybody, you too, stays {FREE_MM['front']} mm away from the turning axis, except when steps 8 to 11 ask for your hand, and NOBODY IS EVER BEHIND THE BASE. The arm can move while it only holds "
+    f"With torque on, everybody, you too, stays {FREE_MM} mm away from the turning axis, except when steps 8 to 11 ask for your hand, and NOBODY IS EVER BEHIND THE BASE. The arm can move while it only holds "
     "its pose: a part that fails can make it run off, in simulation by up to RUNS before the program stops it. When you leave it, even for a minute: arm power off AND its USB cable out",
     "Every motion begins with about 20 seconds in which the arm folds back over its own base, to weigh itself. A stop in that time drops it BACKWARDS over the rear edge of the table, in simulation up to DROPS mm behind the turning axis",
     "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm for "
@@ -67,7 +67,7 @@ STEPS = (
         f"Stand the base flat on the table that the objects will lie on, nothing under it, its turning axis {EDGE_MM} mm (75 to 85) from the table's rear edge and in the middle of its width. The arm reaches forward, over the side with the 40 mm notch",
         "One clamp on each side wing, from the rear edge, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them. "
         "No paper goes under a corner, and the base does not rock",
-        f"Nothing but the sheet and the object is nearer to the turning axis than {FREE_MM['front']} mm in front and to both sides, {FREE_MM['behind']} mm BEHIND it, {FREE_MM['above']} mm up: no wall, screen, lamp, laptop, power supply, switch or loose cable. "
+        f"Nothing but the sheet and the object is nearer to the turning axis than {FREE_MM} mm on any side, BEHIND it too, and {FREE_UP_MM} mm up: no wall, screen, lamp, laptop, power supply, switch or loose cable. "
         "The arm's two cables leave to the right, taped flat")),
     ("Grip and sizes, arm still unplugged", "In simulation the block often slips at half the grip that we expect of the bare fingers.", (
         "Sheet K5: the finger as it is, without tape, pads or glue. Object on the kitchen scale, finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides. "
@@ -97,7 +97,7 @@ STEPS = (
         "q breaks off; the same command goes on where you were",
         "`python -m arm.fit private/cal1`. It says NOT done if touches are missing")),
     ("Film every motion from here on, stopped and failed ones too", "", (
-        "Phone on its stand outside the red line, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
+        "Phone on its stand outside the red circle, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
         "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, then start the arm. Never hold the phone while the arm "
         "can move. Stop the film after the arm has stopped and the result is entered. Then wait twice the film's length",
         "In the evening: copy the original files, not through a messenger, to /home/cap/Desktop/robotics/claude/work/films/real, each named by its id. Then `python -m film match`. "
@@ -131,7 +131,7 @@ h1{font-size:16pt;margin:0 0 1mm}h2{font-size:10.6pt;margin:1.2mm 0 .1mm;break-a
 li{padding:.35mm 0 .35mm 6.5mm;position:relative;break-inside:avoid}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
 .together{break-inside:avoid}
 .stop{border:.6mm solid #a03020;padding:1.2mm 2.5mm;margin:2mm 0;break-inside:avoid}.stop li{padding-left:4mm}.stop li:before{border:0;background:#a03020;width:1.6mm;height:1.6mm;top:1.9mm}
-.plan{float:right;width:80mm;margin:0 0 .5mm 3mm;line-height:1.1}.plan svg{display:block;width:100%}
+.plan{float:right;width:75mm;margin:0 0 .5mm 3mm;line-height:1.1}.plan svg{display:block;width:100%}
 code{font:8.2pt Menlo,Consolas,monospace;background:#eef3f2}table{border-collapse:collapse;width:100%;margin:2mm 0}
 td,th{border:.2mm solid #a8b9bf;padding:1.35mm 1.8mm;text-align:left}th{background:#e8f3ef}section{break-after:page}small{color:#52656f}"""
 
@@ -178,7 +178,7 @@ def filled(text):
     """The words in capitals that stand for a number"""
     from . import run
     from .robot import Limits
-    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("DROPS", lambda: f"{10 * int(np.ceil(max(falls_back()) / 10))}"), ("LETSGO", lambda: f"{run.WAITS_S:.0f}"), ("START", start_pose),
+    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("DROPS", lambda: f"{10 * int(np.ceil(falls_back()[0] / 10))}"), ("LETSGO", lambda: f"{run.WAITS_S:.0f}"), ("START", start_pose),
                       ("CYCLE", lambda: "{:.0f} to {:.0f}".format(*(1e3 * x for x in Limits.cycle_s))), ("FORECAST", lambda: FORECAST_MIN)):
         text = re.sub(rf"\b{word}\b", lambda _: get(), text) if re.search(rf"\b{word}\b", text) else text
     return text
@@ -189,32 +189,31 @@ def room():
 
 
 def falls_back():
-    """mm behind the turning axis to which any part of a simulated arm came at most, when it was stopped or one of its encoders froze while it was folded back"""
+    """(behind the turning axis, to a side, in a straight line) mm to which any part of a simulated arm came at most, when it was stopped or one of its encoders froze while it was folded back. Its jaw was empty, as it is on the page."""
     z = room()
-    return max(x["worst"]["behind"] for k, x in z["falls"].items() if "in the jaw" not in k), max(x[k]["behind"] for x in z["away"].values() for k in ("with_torque", "falling"))
+    worst = [x["worst"] for k, x in z["falls"].items() if "in the jaw" not in k] + [x[k] for x in z["away"].values() for k in ("with_torque", "falling")]
+    return tuple(max(w[k] for w in worst) for k in ("behind", "aside", "straight"))
 
 
 def plan():
-    """The table from above, the front up, in mm from the turning axis: what must be free, where the arm falls, where the owner stands"""
-    f, b, e, w, red, ink = FREE_MM["front"], FREE_MM["behind"], EDGE_MM, max(falls_back()), "#a03020", "#172d3f"
-    x = float(np.sqrt(f ** 2 - b ** 2))
+    """The table from above, the front up, in mm from the turning axis: what must be free, where the arm can fall, where the owner stands"""
+    f, e, (_, side, far), red, ink = FREE_MM, EDGE_MM, falls_back(), "#a03020", "#172d3f"
+    low = round((far ** 2 - side ** 2) ** .5)
     text = lambda x, y, *lines, color=ink, size=54, more="": "".join(f'<text x="{x}" y="{y + 1.08 * size * i:.0f}" font-size="{size}" fill="{color}" text-anchor="middle" {more}>{html.escape(s)}</text>' for i, s in enumerate(lines))
     rect = lambda x, y, w, h, fill, line=ink: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{line}" stroke-width="5"/>'
     line = lambda a, b, c, d, color: f'<path d="M{a} {b}L{c} {d}" stroke="{color}" stroke-width="6"/>' + "".join(f'<circle cx="{x}" cy="{y}" r="11" fill="{color}"/>' for x, y in ((a, b), (c, d)))
     bold = 'font-weight="bold"'
-    return (f'<div class="plan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-665 -665 1690 {665 + b + 75}" font-family="Helvetica,Arial,sans-serif">'
-            + rect(-650, e - 720, 1300, 720, "#eef3f2")
-            + f'<path d="M{-x:.0f} {b}A{f} {f} 0 1 1 {x:.0f} {b}Z" fill="#f3cfc6" fill-opacity=".5" stroke="{red}" stroke-width="8"/>'
-            + f'<path d="M-190 {e}V{w - 90}Q-190 {w} -100 {w}H100Q190 {w} 190 {w - 90}V{e}Z" fill="{red}" fill-opacity=".3"/>'
+    return (f'<div class="plan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-660 -660 1690 1320" font-family="Helvetica,Arial,sans-serif">'
+            + rect(-650, e - 720, 1300, 720, "#eef3f2") + f'<circle r="{f}" fill="#f3cfc6" fill-opacity=".5" stroke="{red}" stroke-width="8"/>'
+            + f'<path d="M{-side} {e}V{low}A{far} {far} 0 0 0 {side} {low}V{e}Z" fill="{red}" fill-opacity=".3"/>'
             + rect(-108, -440, 216, 279, "#fff") + text(0, -375, "crosses", size=50)
             + f'<path d="M-20 -45H-69V56H-49L-36 62V75H-28V81H28V75H36V62L49 56H69V-45H20V-25H-20Z" fill="#7d8f98" stroke="{ink}" stroke-width="4"/>' + rect(-66, 28, 32, 72, ink) + rect(34, 28, 32, 72, ink)
             + f'<path d="M0 0V-246" stroke="{ink}" stroke-width="30" stroke-linecap="round" opacity=".6"/><circle r="15" fill="#fff" stroke="{ink}" stroke-width="7"/>'
             + line(0, 0, -.9 * f, -round(f * (1 - .81) ** .5), red) + text(-400, -205, str(f), color=red, size=64, more=bold + ' transform="rotate(26 -400 -205)"')
-            + line(290, 0, 290, b, red) + text(365, 300, str(b), color=red, size=64, more=bold) + line(-270, 0, -270, e, ink) + text(-325, 60, str(e))
-            + text(225, -60, "clamps") + text(-440, 135, "table's rear edge", size=46) + text(0, 215, "the arm", "falls here", size=50)
-            + text(0, b + 58, "NOBODY AND NOTHING HERE", color=red, size=52, more=bold)
+            + line(-270, 0, -270, e, ink) + text(-325, 60, str(e)) + text(225, -60, "clamps") + text(440, 60, "table's rear edge", size=46)
+            + text(0, 215, "stopped too early,", "the arm falls", "back to here", size=50) + text(0, 510, "NOBODY AND", "NOTHING HERE", color=red, size=52, more=bold)
             + rect(690, -560, 325, 330, "#e8f3ef") + text(852, -490, "YOUR PLACE", size=48, more=bold) + text(852, -425, "laptop", "switch", "power supply", size=48)
-            + '</svg><small>From above, in millimetres. The dot is the turning axis: the whole arm turns round it on its base. Inside the red line: only sheet and object.</small></div>')
+            + '</svg><small>From above, in millimetres. The dot is the turning axis: the whole arm turns round it on its base. Inside the red circle: only sheet and object.</small></div>')
 
 
 def forecast():

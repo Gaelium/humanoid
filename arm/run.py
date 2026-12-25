@@ -163,7 +163,7 @@ class Held:
             self.keys.wait()
             self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
                           "  If you hold it fast now, it lets go by itself.\n"
-                          f"  Look BEHIND the base: nobody and nothing may be there, {setup.FREE_MM['behind']} mm from the turning axis. In its first 20 seconds every motion folds the arm back over its own base, hand to the left, to weigh "
+                          f"  Look BEHIND the base: nobody and nothing may be there, {setup.FREE_MM} mm from the turning axis. In its first 20 seconds every motion folds the arm back over its own base, hand to the left, to weigh "
                           "itself, and a stop then drops it BACKWARDS.\n"
                           "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")

@@ -15,10 +15,11 @@ import sys
 from .bf.safety import looks_like_serial_port
 from .kin import HERE, MODELS
 
-FREE_MM = dict(front=650, behind=450, above=750)       # nothing but the table and the object so near the turning axis: to the front and both sides, behind it, above the table (arm/results/room.json). People: 650 all round
+FREE_MM, FREE_UP_MM = 650, 750     # nothing but the table and the object is so near the turning axis, on all sides, or so little above the table; people neither. In simulation (arm/results/room.json) the arm
+#   reaches 594 mm, falls up to 424 mm behind its axis, and up to 554 if a plate was left in its jaw
 ASK = {
-    "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, clamped as step 1 says, and whenever it has torque nothing is within "
-                  f"{FREE_MM['front']} mm of its turning axis in front and to both sides, nor within {FREE_MM['behind']} mm behind it",
+    "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, clamped as step 1 says, and whenever it has torque nobody and nothing "
+                  f"is within {FREE_MM} mm of its turning axis on any side, BEHIND it too",
     "port": "the arm's serial port on the machine that runs the bridge",
     "profile": "\"new\" until arm.calibrate joints has written one; arm.calibrate and arm.fit then put their file's name here",
 }

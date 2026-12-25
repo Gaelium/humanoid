@@ -984,11 +984,13 @@ class Owner(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
-        for there in (checklist.HOME, "0.5 kg", "100 mm", "robot-sim", "scripts/env.sh"):
+        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "Sheet K3 says how to build the rack"):
             self.assertIn(there, page)
+        for there in ("two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick", "3 mm beyond the line through the cross", "at 3 mm the program refuses every place"):
+            self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
-        for there in ("can move while it only holds its pose", "everybody, you too, stays 650 mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+        for there in ("can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
                       "Within half a minute", f"After {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
@@ -1007,27 +1009,24 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12100)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12300)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free
         self.assertNotIn("pip install", page)
 
     def test_the_free_zone_holds_what_the_model_found(self):
         """arm/results/room.json: whatever the simulated arm reached behind its base, folded back, falling or running away there, with an object or without, stays inside what the page keeps free, and 50 mm are left."""
-        z, free = checklist.room(), setup.FREE_MM
+        z, free, high = checklist.room(), setup.FREE_MM, setup.FREE_UP_MM
         self.assertEqual((z["code"], z["edge_mm"]), ([trial.plays_hash()], checklist.EDGE_MM))
         self.assertEqual(z["jobs"][0], z["jobs"][1])
         there = [z["fold"], *z["fold"]["with_object"].values(), *(x["worst"] for x in z["falls"].values()), *(x[k] for x in z["away"].values() for k in ("with_torque", "falling"))]
         self.assertGreater(len(there), 12)
-        self.assertLessEqual(max(x["behind"] for x in there), free["behind"] - 50)
-        self.assertLessEqual(max(x["aside"] for x in there), free["front"] - 50)
-        self.assertLessEqual(max(x["above"] for x in there), free["above"] - 50)
-        self.assertLessEqual(z["reach_mm"], free["front"] - 50)
-        self.assertLessEqual(z["high_mm"], free["above"] - 50)
+        self.assertLessEqual(max([z["reach_mm"]] + [x["straight"] for x in there]), free - 50)
+        self.assertLessEqual(max([z["high_mm"]] + [x["above"] for x in there]), high - 50)
         self.assertGreater(z["horns"]["passed"], 50)
         self.assertLess(z["horns"]["start_differs_mrad"], 1.)       # wherever the horns sit, the arm starts and folds the same way
         page = checklist.checklist()
-        for there in (f"{free['front']} mm in front and to both sides, {free['behind']} mm BEHIND it, {free['above']} mm up", f">{free['behind']}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
+        for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {-(-checklist.falls_back()[0] // 10) * 10} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
             self.assertIn(there, page)
-        self.assertIn(f"{free['behind']} mm behind it", setup.ASK["base_fixed"])
+        self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
 
     def test_nobody_comes(self):
         """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""
@@ -1358,7 +1357,7 @@ class Numbers(unittest.TestCase):
         arms = {a for j in predict.jobs() for a in j["arms"]}
         self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))
         self.assertNotEqual(predict.SEED, 20261222)
-        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "none of these tries was used", checklist.checklist())
+        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "None of these tries was used", checklist.checklist())
 
     def test_the_joint_check_can_be_practised_without_the_arm(self):
         import sys
