@@ -396,6 +396,20 @@ in this phase unless you are package 1; if one would help, describe it under req
   first, all off by default. The gentle set-down and the sideways correction follow when their two studies report. Cup 15
   (the hand pushes it 23 mm before it closes) belongs to the sideways study.
 
+**Track orders, 25 December 2026, 02:30 UTC (lead).**
+
+- **Package 3, round 4, first part is merged** (separate check: ready to merge, nothing to fix), all switches off by default:
+  `tops`, `board`, `mug=either`, and retry, look, eye as studies that no headline can contain.
+- **What may be said about it:** development numbers for the camera controller. 28 changed requests of dev150 as a first build: 8 to 18,
+  with two newly drawn error sets 14 to 21 and 9 to 18. On 15 hardly used requests (homesfive, tops and board only): 6 to 9 as a
+  first build, 10 to 10 without errors, so no gain is shown there. Never call it verified, never give 115 of 150 as a run result.
+- **Beside every number won with `tops`:** the top of a side counter is taken as level where the picture doesn't show it, and thin
+  objects standing on it are mostly not seen. In 6 of 6 made-up runs with a hidden step or object the arm hit it with 80 to 688 N at first and
+  pressed on for up to 22 s, because nothing in the program stops the arm.
+- **Next in package 3, before the two studies are taken over:** the face of a side counter that is believed 23 to 30 mm too far out
+  (robot/side_view.py, under `tops` only), and a guard, off by default, that stops the motion when the readings show a load that the
+  program doesn't expect.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
