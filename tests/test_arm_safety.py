@@ -710,8 +710,8 @@ class Terminal(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         self.assertNotRegex(text[text.index("Torque is on"):], r"(?i)\blook|behind")
 
-    def doubted(self, stage, s, change, comes=21.):
-        """A whole try as the owner starts it. ``change`` (arm, bus) spoils something s seconds after this stage of run.Held began, and nobody presses a key when the arm holds still.
+    def doubted(self, stage, s, change, comes=21., **keys):
+        """A whole try as the owner starts it. ``change`` (arm, bus) spoils something s seconds after this stage of run.Held began, and nobody presses a key when the arm holds still, unless ``keys`` say so.
         -> arm, bus, what the screen said from then on, or None if the torque was cut at once, and what was seen on the way"""
         a, bus, q0 = arm()
         bus.hand = "start"                                      # somebody holds the arm until the torque comes on, and nobody catches it later
@@ -734,7 +734,7 @@ class Terminal(unittest.TestCase):
             if a.held_at is not None and bus.on:
                 seen["really"].append(run.in_front(a, bus.d.qpos[bus.qa[:6]]))         # by the simulator's own joint angles
         bus.watch = watching
-        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, mock.patch.object(run.Held, "step", one), contextlib.redirect_stdout(io.StringIO()):
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **keys) as owner, mock.patch.object(run.Held, "step", one), contextlib.redirect_stdout(io.StringIO()):
             a.comes = comes
             seen["why"], _, _ = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
         self.assertTrue(seen["done"])
@@ -769,6 +769,19 @@ class Terminal(unittest.TestCase):
                     self.assertEqual(seen["far"] > .15, away, seen)     # the words fit the pose
                 self.assertTrue(away or all(seen["really"]))
                 self.assertIn("No key came for 21 seconds, so it let go by itself", said)
+
+    def test_one_enter_lets_go_of_an_arm_in_doubt(self):
+        """Until the motion begins Enter alone means "go on", and nothing took that back when a doubt came: the screen said "press any key", the first Enter did nothing, and the torque stayed on without a word. (Separate check
+        of 25 December 2026, in a real terminal.) Here one Enter is pressed, once the screen has asked for a key: before Enter counts, after one that came too early, and once it counts."""
+        cold, stuck, odd = lambda a, b: setattr(b, "cold", {3}), lambda a, b: b.stick([3]), lambda a, b: a.trip("weighed", "a made-up doubt")      # by then a stuck encoder is known and cuts at once
+        for s, change, says, early in ((.5, cold, run.HOLDS, b""), (3., cold, run.HOLDS, b"\n"), (6., cold, run.HOLDS, b""), (.1, stuck, run.AWAY, b""), (.5, stuck, run.AWAY, b"\n"), (6., odd, run.AWAY, b"")):
+            with self.subTest(f"{says[5:30]} {s} s {early}"):
+                a, bus, said, seen = self.doubted("hold", s, change, **{run.HOLDS: b"\n", run.AWAY: b"\n", "Torque is on": early, "Enter starts the motion now": b""})
+                self.assertTrue(said.startswith(says), said)
+                self.assertLess(a.stopped_at - a.held_at, .2)
+                self.assertEqual((seen["why"], a.why[2], bus.on), ("bad_reading", True, False))
+                self.assertIn("Torque off is confirmed", said)
+                self.assertNotIn("No key came", said)
 
     def test_dead_load_readings_in_front_of_the_base(self):
         """No load stop works then, but every joint still tells its place: a hand is asked for, as with a dead thermometer"""

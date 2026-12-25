@@ -195,6 +195,8 @@ class Held:
 
         def heard(rule, detail):
             self.doubts.setdefault(rule, detail)
+            if self.keys is not None:
+                self.keys.waiting = False           # no Enter means "go on" any more: the screen is about to ask for any key, and Enter is the one that the owner has just used
             trip(rule, detail)
         arm.trip = heard
 
