@@ -129,17 +129,17 @@ def slot(n, conf, stop, until_empty, floor):
                 body = child.line(time.time() + 60, stop, watch) if isinstance(head, dict) else head
             except Exception as error:
                 body = f"worker failure: {error!r}"
-            wall, peak = round(time.time() - t0, 2), watch and watch.peak
+            wall = round(time.time() - t0, 2)
             if isinstance(body, dict):
                 status = body.pop("status")
-                store.finish(db, row, conf["name"], n, status, wall, body, peak)
+                store.finish(db, row, conf["name"], n, status, wall, body, watch.last())
                 continue
             body, child = ending(child, body, stop, log, start), None
             if body == "stopped":
                 db.execute("update jobs set status='queued' where id=?", (row["id"],))
                 break
             store.finish(db, row, conf["name"], n, "timeout" if body == "timeout" else "error", wall,
-                         dict(record=None, error=str(body)), peak)
+                         dict(record=None, error=str(body)), watch and watch.peak)
     if child:
         child.close()
 

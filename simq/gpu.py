@@ -244,6 +244,7 @@ def job(db, row, who, conf, cpu, read, log, stop):
         body = f"lane failure: {error!r}"
     finally:
         if isinstance(body, dict):
+            ram.last()
             child.close()
         else:
             body = ending(child, body, stop, log, start)

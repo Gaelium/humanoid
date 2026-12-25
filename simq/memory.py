@@ -71,10 +71,12 @@ def stop(pid):
 
 class Watch:
     """The memory of one job, looked at from the loop that waits for its answer. It includes what earlier jobs left in the process, at most half
-    of the limit (worker.slot). A spike shorter than EVERY can be missed."""
+    of the limit (worker.slot). A spike shorter than EVERY is missed by the limit, but the peak has it if it was in the job's own process."""
 
     def __init__(self, pid, limit):
         self.pid, self.limit, self.peak, self.next = pid, limit, 0, 0.
+        with contextlib.suppress(OSError):          # the kernel's own peak of this process, VmHWM, begins anew
+            Path(f"/proc/{pid}/clear_refs").write_text("5")
 
     def look(self):
         """-> None, or why the job must end."""
@@ -91,6 +93,14 @@ class Watch:
         if time.monotonic() >= self.next:
             self.next = time.monotonic() + EVERY
             return self.look()
+
+    def last(self):
+        """The peak of a job that has just answered."""
+        with contextlib.suppress(OSError):
+            for line in Path(f"/proc/{self.pid}/status").read_text().splitlines():
+                if line.startswith("VmHWM:"):
+                    self.peak = max(self.peak, int(line.split()[1]) // 1024)
+        return self.peak
 
 
 def short(floor):

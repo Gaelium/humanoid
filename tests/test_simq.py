@@ -211,6 +211,10 @@ class Memory(Home):
         self.assertIn("1 requeued", self.call("retry", "b"))
         self.call("run", "--until-empty")
         self.assertEqual([(x["status"], x["attempt"], x["peak_mib"] >= 300) for x in self.rows("b")], [("done", 2, True)])
+        self.submit("small", "eat", [dict(mib=400, s=0), dict(mib=20, s=0)])         # one process: each job has a peak of its own
+        self.call("run", "--until-empty", "--workers", "1")
+        a, b = self.rows("small")
+        self.assertEqual((a["record"]["pid"] == b["record"]["pid"], a["peak_mib"] >= 400, b["peak_mib"] < 100), (True, True, True), (a["peak_mib"], b["peak_mib"]))
         self.call("submit", "--batch", "c", "--track", "pkg1", "--entry", "simq.testing:eat", "--jobs", "-", "--mem", str(memory.MOST + 1), code=1)
 
     def test_what_a_job_starts_counts_and_ends_with_it(self):
