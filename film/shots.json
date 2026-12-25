@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -49,10 +49,10 @@
     "cabinet",
     "rears"
    ],
-   "label": "looking for cabinet and side walls, count not yet checked",
-   "waits": "pkg3-scr11, which is finished: python -m film fill cabinet=pkg3-scr11",
-   "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. Not second, which has another camera. On 25 December 2026 pkg3-scr11, package 3's screen of the first 60 requests, took the place of p3d-rears, whose 150 jobs had not run. Its results were there before, but the rule of the clip asks nothing about them: the failure of the first version alone picks the request.",
-   "list": "pkg3-scr11"
+   "label": "looking for cabinet and side walls, not yet checked",
+   "waits": "film-rears01, once it is finished: python -m film fill cabinet=film-rears01",
+   "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. Not second, which has another camera. The failure of the first version alone picks the request, so one run decides nothing and is enough. On 25 December 2026, before any job of either list had run, film-rears01 took the place of p3d-rears: the same job at the same commit (304a000) for that request alone, without injected errors. When p3d-rears is finished, the clip can take its count over all 150 requests.",
+   "list": "film-rears01"
   },
   "arm": {
    "label": "mock arm"
@@ -212,7 +212,10 @@
      }
     }
    },
-   "count_first": 60
+   "count_first": 150,
+   "uncounted": [
+    "cabinet"
+   ]
   },
   "5-still-failing": {
    "kind": "single",

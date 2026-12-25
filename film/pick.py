@@ -32,7 +32,7 @@ def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
     c, left = plan["clips"].get(clip), lambda who: ("label", "waits") + ("batch",) * ("steps" in who)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -158,7 +158,7 @@ def answer(name, plan):
     counted = by_one_rule(sides, rule(*batches))
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip})
+                            **dict(count=[0, 0], uncounted=True) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
 
 
@@ -204,8 +204,8 @@ def suits(plan, name, batch):
     """Is this batch what the open entry asks for? -> what it holds, or SystemExit with the reason. Looks at what ran, never at who delivered."""
     who, tasks, needed = plan["who"][name], [r["task"] for r in sets.dev()], {}
     for c in plan["clips"].values():                        # what the clips count, and so every request that a rule can pick first
-        if name in c["of"] and "condition" in c:
-            needed.setdefault(c["condition"], set()).update(i for i, task in enumerate(tasks[:c["count_first"]]) if c.get("count_task") in (None, task))
+        if name in c["of"] and "condition" in c:            # one that is not counted needs its own run alone, and choose asks for that
+            needed.setdefault(c["condition"], set()).update(i for i, task in enumerate(tasks[:c["count_first"]]) if name not in c.get("uncounted", ()) and c.get("count_task") in (None, task))
     if left := table.unfinished([batch]):
         raise SystemExit(f"{batch} has {left} jobs that are not finished")
     for condition in sorted(needed):

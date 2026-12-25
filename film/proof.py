@@ -584,7 +584,7 @@ def sentences(z, take, ref, words):
     (done, of), c = ref["count"], r["condition"]
     under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
     only = f"{OBJECT[z.task]} " * bool(ref.get("count_task"))                       # a count over one task names it, and it is the task of this run
-    out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"].startswith("There is no count yet")))
+    out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"] == "There is no count yet: " + ("this list holds only the run that is shown here" if ref.get("uncounted") else "the batch is not finished")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
     return out
 
