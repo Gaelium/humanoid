@@ -39,9 +39,11 @@ class Settings:
     tare: tuple = (.10, .32)    # s after the start of the descent
     give: float = 0.            # N/mm of a hand with sprung tips, 0 for a rigid one
     near: float = .015          # m, tips planned higher than this do not need the surface
-    net: bool = False           # stop, back off and end the run when the force reading can't be believed. The five numbers below belong to it
+    net: bool = False           # stop, back off and end the run when the force reading can't be believed. The six numbers below belong to it
     most: float = 2.            # N, largest threshold. It follows the noise, and rose to 29.7 N once: such a reading is too poor to feel with
-    held: float = .0002         # m that the arm may hang behind its command, beyond its lag in free air. The encoders see that whatever the cell says. 12 N at 0.3 mm
+    held: float = .00015        # m that the arm may hang behind its command, beyond its lag in free air. The encoders see that whatever the cell says. 10.4 N at 0.2 mm
+    settle: tuple = (.9, 1.2, .0009)    # s after the start in which the lag in free air is taken, and m that it may reach before: a lift that rose last stands
+                                # still for up to 0.9 mm until its friction has turned round, which looks like a table
     silent: float = .1          # s without a new reading
     same: tuple = (12, 40)      # equal readings in a row that no live sensor gives: load cell, motor loads (those come in steps of 1%)
     beside: float = 0.          # m to the dish alone that the place beside it should keep. 0, or none found: as everything else, about 8.5 mm.
@@ -193,12 +195,12 @@ class Net:
         if self.same >= s.same[0 if axial else 1]:
             return "the force reading does not move"
         lag = self.ctl.height(self.tag, r.q[self.tag]) - self.planned - z
-        if s.tare[0] <= t < s.tare[1]:
+        if t >= s.settle[1]:
+            self.held = max(self.held, lag - (float(np.mean(self.rest)) if self.rest else 0.))
+        elif t >= s.settle[0]:
             self.rest.append(lag)
-        elif self.rest and t >= s.tare[1]:
-            self.held = max(self.held, lag - float(np.mean(self.rest)))
-            if self.held > s.held:
-                return "something holds the arm up and the force reading does not show it"
+        if self.held > s.held or t < s.settle[1] and lag > s.settle[2]:
+            return "something holds the arm up and the force reading does not show it"
 
     def leave(self, z, why, log):
         """Generator: up to where the search began, then the end of the run. Going on would mean gripping at a height that nobody knows."""

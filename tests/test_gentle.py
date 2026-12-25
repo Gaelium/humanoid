@@ -202,7 +202,8 @@ class Clear(unittest.TestCase):
 class Net(unittest.TestCase):
     """The descent of the spoon hand onto a table that the reading does not show."""
 
-    def descend(self, cell, **settings):
+    def descend(self, cell, lazy=0., **settings):
+        """``lazy``: m by which the arm starts below its command and stands still, as a lift does that rose last."""
         _, prog = spoon()
         robot = attempts.Robot(prog.c, prog)
         s = feel.Settings(net=True, **settings)
@@ -219,7 +220,8 @@ class Net(unittest.TestCase):
                 z = ctl.height("a", goal)
                 sunk = max(0., floor - z)
                 peak = max(peak, STIFF * sunk)
-                here = robot.kin["a"].nudge(goal, (0., 0., sunk))[0] if sunk else goal
+                off = max(sunk, min(.0003, .001 * .005 * i - lazy)) if lazy else sunk
+                here = robot.kin["a"].nudge(goal, (0., 0., off))[0] if off else goal
                 late = [*late[-8:], (here, cell(-10. + STIFF * sunk + .15 * rng.normal(), i, rng))]
                 ctl.reading = replace(first, t=.005 * i, fresh=True, q={**first.q, "a": late[0][0]}, wrist_N={"a": late[0][1], "b": 0.})
                 goal = next(steps)
@@ -234,6 +236,11 @@ class Net(unittest.TestCase):
         self.assertLess(abs(found + .001), 3e-4)
         self.assertLess(peak, 10.)
         self.assertLess(log["held_mm"], .2)
+
+    def test_the_friction_of_a_lift_that_turns_round_is_not_a_table(self):
+        found, stop, peak, log = self.descend(lambda f, i, r: f, lazy=.0006)
+        self.assertIsNone(stop)
+        self.assertLess(abs(found + .001), 3e-4)
 
     def test_a_reading_that_cannot_be_believed_ends_the_run_without_a_press(self):
         for name, cell, why in (("dead", lambda f, i, r: 0., "does not move"), ("stuck", lambda f, i, r: -9.7 if i > 200 else f, "does not move"),
