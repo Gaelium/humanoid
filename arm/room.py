@@ -397,20 +397,20 @@ GRIPS = {                       # how they hold it: the part, and whether they s
 
 def starts(p):
     """A healthy limp arm lies where it fell, and an owner brings it to the start pose, roughly, in one of the ways of GRIPS. Then arm.run.guide itself, on arm/simbus.py with the errors of that arm: what does the
-    screen ask for before it says THERE? The owner does as told, one line after the other. p: arms, sway of the hand (mm and degrees, rms)"""
+    screen ask for before it says THERE? The owner does as told, one line after the other. p: arms, sways of the hand (mm and degrees, rms)"""
     from . import predict
     out, m = [], model()
     m.actuator_forcerange[:] = 0.
     loss, config = m.dof_frictionloss.copy(), setup.mock_config()
     kin = trial.kin_for(robot.spec_for(config))
     q0 = player.home(kin)
-    for a in p["arms"]:
+    for a, sway in ((a, s) for a in p["arms"] for s in p["sways"]):
         for grip, (part, asked) in GRIPS.items():
             r = np.random.default_rng([a, 86])
             m.dof_frictionloss[:] = loss * np.exp(r.uniform(np.log(.5), np.log(3.)))
             let_go = (q0 + r.normal(0., .03, 6), q0 + fold(r.uniform(0., OUT_S)), q0 + np.r_[r.uniform(-.6, .6), r.uniform(-.3, .3, 5)])[a % 3]           # it fell after a try, on its way over the base, or from somewhere else
             d = limp(m, let_go, r)
-            way = lift(m, d, q0 + r.uniform(-.2, .2, 6), part, r, float(r.uniform(2.5, 5.)), *p["sway"])
+            way = lift(m, d, q0 + r.uniform(-.2, .2, 6), part, r, float(r.uniform(2.5, 5.)), *sway)
             if asked:
                 t = np.arange(100)[:, None] / 99.
                 way = np.vstack([way, way[-1] + np.sin(2. * pi * np.clip(4. * t - np.arange(4), 0., 1.)) @ (np.radians(5.) * np.eye(6)[[0, 3, 4, 5]])])
@@ -456,7 +456,7 @@ def starts(p):
                 got = str(stop)
             finally:
                 arm.close()
-            out.append(dict(arm=a, grip=grip, got=got, lines=len(said), extra=sum("a little and back" in x or "every joint" in x for x in said), joints=sorted({name for x in said if "a little and back" in x for name in K.JOINTS if any(f"{w} a little" in x for w in K.WAYS[name])}),
+            out.append(dict(arm=a, sway=sway, grip=grip, got=got, lines=len(said), extra=sum("a little and back" in x or "every joint" in x for x in said), joints=sorted({name for x in said if "a little and back" in x for name in K.JOINTS if any(f"{w} a little" in x for w in K.WAYS[name])}),
                             seconds=round(arm.clock() - began, 1), moved_mrad=(1e3 * np.ptp(way, axis=0)).round().tolist()))
     return out
 
@@ -555,8 +555,7 @@ def word_jobs():
 
 
 def start_jobs():
-    yield dict(do="starts", arms=list(range(99401, 99449)), sway=[1., .3])
-    yield dict(do="starts", arms=list(range(99401, 99449)), sway=[3., 1.])
+    yield dict(do="starts", arms=list(range(99401, 99449)), sways=[[1., .3], [3., 1.]])
 
 
 def lifted(batch, got):
@@ -564,9 +563,9 @@ def lifted(batch, got):
     and degrees rms, an assumption. least_moved_mrad: per joint, the smallest way in all lifts"""
     done = [g["record"] for g in got if g["status"] == "done"]
     out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], moved_mrad=1e3 * run.MOVED, note=" ".join(lifted.__doc__.split()), ways=[])
-    for sway in sorted({tuple(g["sway"]) for g in done}):
+    for sway in sorted({tuple(s) for g in done for s in g["sways"]}):
         for grip in GRIPS:
-            x = [r for g in done if tuple(g["sway"]) == sway for r in g["rows"] if r["grip"] == grip]
+            x = [r for g in done for r in g["rows"] if (tuple(r["sway"]), r["grip"]) == (sway, grip)]
             out["ways"].append(dict(held=grip, sway=sway, starts=len(x), there=sum(r["got"] == "THERE" for r in x), asked_for_more=sum(r["extra"] > 0 for r in x), joints={n: k for n in K.JOINTS if (k := sum(n in r["joints"] for r in x))},
                                     seconds=[float(np.median([r["seconds"] for r in x])), max(r["seconds"] for r in x)], least_moved_mrad=np.min([r["moved_mrad"] for r in x], axis=0).astype(int).tolist()))
     return out
