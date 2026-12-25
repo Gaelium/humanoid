@@ -307,8 +307,8 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + ".", 40, AMBER, True)] * (r["cause"] != "none")
-    rule = words.ruled(r, ref)
-    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+    rule, taken = words.ruled(r, ref), words.assumed(r)
+    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in (rule, taken) if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -434,8 +434,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34, WHITE, True, width=860, most=3) + 14
-            if rule := words.ruled(r, ref):
-                y = put(draw, x, y, rule + ".", 28, WHITE, width=860, most=3) + 14
+            for more in filter(None, (words.ruled(r, ref), words.assumed(r))):
+                y = put(draw, x, y, more + ".", 28, WHITE, width=860, most=3) + 14
             put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
@@ -459,8 +459,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
-    old = words.OLD.get(refs[0].get("rule"), "")
-    top, foot, name = 128, 134 + 34 * bool(old), 42
+    below = [x for x in (words.OLD.get(refs[0].get("rule")), words.assumed(takes[0]["record"])) if x]
+    top, foot, name = 128, 134 + 34 * len(below), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
     ends = [z.end if z["record"]["executed"] else 0. for z in takes]
@@ -531,8 +531,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
-        if old:
-            put(draw, 24, H - 118, f"{old}.", 28, WHITE, width=W - 48)
+        for n, x in enumerate(below):
+            put(draw, 24, H - 118 - 34 * n, f"{x}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)

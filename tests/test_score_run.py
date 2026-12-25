@@ -1138,7 +1138,8 @@ class Counting(unittest.TestCase):
     def test_what_a_switch_assumes_stands_beside_its_numbers(self):
         """In the table, in its file and in a comparison, once per switch and only where a run has it."""
         words = controllers.ASSUMES["tops"]
-        self.assertIn("level", words)
+        for said in ("level", "steps up", "Thin objects", "not seen"):
+            self.assertIn(said, words)
         for planner, there in ((dict(tops=True, board=True), True), (dict(tops="strip"), False), (dict(tops=False, cabinet=True), False), (None, False)):
             rs = self.runs()
             for r in rs:

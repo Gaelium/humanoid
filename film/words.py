@@ -26,7 +26,9 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
           "Clear lip": "move the hand out", "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
 # The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
 STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
-             cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera")
+             cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
+             mug="has a second way to see a mug", guard="stops when something pushes back")
+ASSUMED = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"     # goes with the switch tops, on every end card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
@@ -139,6 +141,7 @@ def room(r):
 def switches(options):
     """The switches that are on, those of the planner among them: {name: settings or True}"""
     flat = {**{k: v for k, v in options.items() if k != "planner"}, **(options.get("planner") or {})}
+    flat = {k: v for k, v in flat.items() if (k, v) != ("mug", "direct")}      # the usual way to see a mug, by its name
     order = [*STEPS, *sorted({*flat} - {*STEPS})]
     return {k: flat[k] for k in order if flat.get(k)}
 
@@ -155,6 +158,11 @@ def controller(r, short=False):
 def settings(r):
     """Switches that run with numbers of their own, for the small print: feel with beside 0.015"""
     return ", ".join(f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items()) for k, v in switches(r["options"]).items() if isinstance(v, dict))
+
+
+def assumed(r):
+    """What the controller of this run took for true without having seen it: ASSUMES in score/controllers.py for a stranger. "strip" is a study that assumes nothing."""
+    return ASSUMED if switches(r["options"]).get("tops") not in (None, "strip") else ""
 
 
 def injected(c):
@@ -509,4 +517,4 @@ def said(take, moments, ref):
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), source=source(take))
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))

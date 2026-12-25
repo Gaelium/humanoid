@@ -467,7 +467,9 @@ def errors_right(c, text):
 
 # A word for each switch of package 3 and for each phase that starts with "+", as control/ and plant/attempts.py of that branch use them
 SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
-                cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera")
+                cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
+                mug="has a second way to see a mug", guard="stops when something pushes back")
+TAKEN = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"        # of the switch tops, and only of it
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"})}
 
 
@@ -485,7 +487,7 @@ def means(name):
 
 
 def switched(r):
-    return {k: v for k, v in {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}.items() if v}
+    return {k: v for k, v in {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}.items() if v and (k, v) != ("mug", "direct")}
 
 
 def step(z, names, n, text):
@@ -552,6 +554,7 @@ def sentences(z, take, ref, words):
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
+    out.append(("assumed", s["assumed"], s["assumed"] == TAKEN * (on.get("tops") in (True, "level"))))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:

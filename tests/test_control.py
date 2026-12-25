@@ -808,6 +808,22 @@ class Seen(unittest.TestCase):
                     self.assertEqual([w["height"] for w in new["observed_sides"]], [see.TALL])
                     self.assertIsNone(note["-1"]["proved"])
 
+    def test_the_face_of_a_return_is_the_one_next_to_the_robot_with_tops_alone(self):
+        """Request 82 of homesfive: 65 points on a slice through the front end of the right return, 59 on its inner face. The arm then passed over it and pressed on it with 77 N."""
+        case = sets.request("homesfive", 82)
+        brief, room = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT), case["room"]
+        frame = controllers.picture(brief, room, conditions.hidden(sets.salt("homesfive"), case, "camera"))
+        out = lambda d: {w["sign"]: 1e3 * (w["clear"] - .5 * room["aisle"] + .021) for w in d["observed_sides"] if not w.get("partition")}      # mm that it is believed too far out
+        with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=room)):
+            plain, more, new, strip = (controllers.camera(brief, *frame, **k).believed for k in ({}, dict(cabinet=True, rears=True, board=True), dict(cabinet=True, rears=True, tops=True), dict(tops="strip")))
+        for d in (plain, more):                                             # as it always was
+            self.assertAlmostEqual(out(d)[-1], 29.5, delta=.1)
+        for d in (new, strip):
+            self.assertTrue(-9. < out(d)[-1] < 0., out(d))
+            self.assertEqual(out(d)[1], out(plain)[1])
+        faces = {w["inner"] for w in new["observed_sides"] if w["sign"] == -1}
+        self.assertEqual((len(faces), len([w for w in new["observed_sides"] if w["sign"] == -1])), (1, 2))       # the partition behind it stands in the same plane
+
     def test_a_slice_of_the_back_wall_is_no_shelf_board(self):
         case = next(q for q in (sets.request("homesone", i) for i in range(75)) if q["task"] == "shelf" and q["cell"] == "same")
         brief = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT)

@@ -32,7 +32,8 @@ between grip and release (drift_mm) and its heading in the end (heading_deg) hav
 For the compiled stepper rig/contacts.c adds the forces up behind score.grazes.Grazes, whose look it shares; ``watch`` is the same in numpy.
 A record that lacks metrics.press was made before 24 December 2026 or missed a step. It is "not recorded", never zero.
 
-    python -m score.press BATCH [BATCH ...]     the hardest presses of a batch, one line per run. For a batch from before, what the old audit of bowl,
+    python -m score.press BATCH [BATCH ...]     the hardest presses of a batch, one line per run, and what their
+                                                switches ASSUMED (score/table.py). For a batch from before, what the old audit of bowl,
                                                 plate and spoon saw at every 5 ms, without phase
     score/jobs/base04.jsonl, steps04.jsonl      the requests of base03 and p3d-steps again, at none and firstbuild: 300 jobs each, for score.run:one. Then
                                                 score.table compare BASE STEPS --by gentle shows both sides by the press.
@@ -190,7 +191,7 @@ def main():
     runs = [r for r in runs if r["executed"] and a.condition in (None, r["condition"]["name"]) and (r["delivered_with_touch"] or not a.delivered)]
     known = [r for r in runs if verdict.knows_press(r)]
     old = [(r["metrics"]["peak_N"], r) for r in runs if not verdict.knows_press(r) and r["metrics"].get("peak_N") is not None]
-    print(f"{len(runs)} simulated runs, press recorded in {len(known)}")
+    print("\n".join([f"{len(runs)} simulated runs, press recorded in {len(known)}", *(f"ASSUMED: {x}" for x in table.assumed(runs))]))
     words = lambda r: f"  {table.who(r)}, {r['condition']['name']}, {r['request']['task']} {r['request']['index']}{'' if r['delivered_with_touch'] else ' (not delivered)'}: "
     for r in sorted(known, key=verdict.press_N, reverse=True):
         if verdict.press_N(r) > a.over:

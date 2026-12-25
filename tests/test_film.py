@@ -741,7 +741,7 @@ class Pictures(unittest.TestCase):
         self.assertIs(proof.judge(judged, "", "The left fingers touched the table", 4.8), False)               # however short
 
     def test_the_longest_list_of_steps_fits(self):
-        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True))
+        most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True))
         for who, options in (("known", dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True))), ("camera", most)):
             r = made(end_mm=5.)
             r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
@@ -751,7 +751,28 @@ class Pictures(unittest.TestCase):
             clip.put(d, 20, 782, draw.who(d, r, 34, draw.HALF[0] - 40, 2, True), 34, bold=True, width=draw.HALF[0] - 40, most=2)
             self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4), words.controller(r, who == "camera"))
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
-        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears")
+        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug")
+
+    def test_what_tops_takes_for_true_stands_on_every_card(self):
+        """Only with that switch, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where it does not belong."""
+        for planner, there in ((dict(tops=True, board=True, mug="either"), True), (dict(cabinet=True, rears=True), False), (dict(tops="strip"), False), (dict(mug="direct"), False), (None, False)):
+            r = made(end_mm=5., acquired_ms=120.)
+            r["options"], r["controller"] = dict(centre=True, **({"planner": planner} if planner else {})), "camera"
+            take = self.take(r)
+            self.assertEqual((words.assumed(r), proof.clip(take, self.ref)), (words.ASSUMED * there, []), planner)
+            rows = draw.last_card(type("T", (dict,), dict(moments=[]))(take), self.ref)
+            self.assertEqual([row[0] for row in rows if row[0].startswith("Assumed")], [words.ASSUMED + "."] * there)
+            draw.card(Image.new("RGB", (clip.W, clip.H)), rows, True)
+            with patch.object(words, "assumed", lambda r: "" if there else words.ASSUMED):
+                self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("assumed: ")]), 1)
+            said = words.controller(r)
+            for name in ("tops", "board", "mug"):
+                self.assertEqual(words.STEPS[name] in said, bool(planner) and planner.get(name) not in (None, "direct"), (planner, name))
+        self.assertIn("level", words.ASSUMED)
+        self.assertIn("Thin things", words.ASSUMED)
+        for width, size in ((860, 28), (clip.W - 48, 28)):                 # half of a pair, and a grid
+            _, d = clip.canvas()
+            self.assertLessEqual(len(clip.lines(d, words.ASSUMED + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
         """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its
