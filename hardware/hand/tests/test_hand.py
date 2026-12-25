@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import grip, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
+from hardware.hand import grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -358,7 +358,7 @@ class Hand(unittest.TestCase):
             for v in (a, b, round(.5 * (a + b), 3), *P.TRY.get(k, ())):
                 with mock.patch.object(P, k, v):
                     text = order.text()
-                    part = text[text.index("3. NEW FILES"):text.index("4. PRINT ONE HAND")]
+                    part = text[text.index("3. NEW FILES"):text.index("4. ONE SLIM HAND")]
                     self.assertEqual(re.findall(r"coupon_\w+|\b(?:gear|rack|sleeve|cap)\d", part), [], (k, v))
                     self.assertIn(f'The last line begins with "{order.AGAIN}"', part)
                     new = copy.deepcopy(old)
@@ -456,6 +456,7 @@ class Hand(unittest.TestCase):
             for p in x["pieces"]:
                 self.assertEqual(p["supports"], p["name"] in order.SUPPORTS)
                 self.assertEqual(p["brim_mm"], order.BRIM if p["name"] in order.BRIMS else 0.)
+                self.assertEqual(p["solid"], p["name"] in order.SOLID)
                 (a, b), (c, e), m = p["x_mm"], p["y_mm"], p["brim_mm"]
                 self.assertTrue(a - m >= 0. and b + m <= w and c - m >= front and e + m <= d, (plate, p))
                 self.assertTrue(a - m >= cx or c - m >= cy, (plate, p))
@@ -466,34 +467,63 @@ class Hand(unittest.TestCase):
         for hand, x in data["hands"].items():
             self.assertEqual(sorted(seen[hand]), sorted(n for n, p in x["parts"].items() for _ in range(p["count"])))
         self.assertEqual(sorted(seen["coupons"]), sorted(data["coupons"]))
-        for name in ("slim_petg_1", "slim_petg_2", "slim_tpu_1"):
+        self.assertEqual([p["name"] for p in data["plates"]["coupons_petg_2"]["pieces"]], ["coupon_wrist"])          # it needs bought parts and another infill
+        for name in ("slim_petg_1", "slim_petg_2", "slim_tpu_1", "coupons_petg_1", "coupons_petg_2", "coupons_tpu_1"):
             self.assertIn(name, order.text())
+            self.assertIn(name, data["plates"])
 
     def test_axle_joint(self):
-        """A calculation, not a measurement: 5 N m at the best and under 4 at the worst (the first simulated runs asked for up to 2.9), and no fall."""
-        best, worst = wrist.allowed(), wrist.allowed(tilts=False)
-        self.assertEqual((best[1], worst[1]), ("head", "floor"))
-        self.assertTrue(4.8 < best[0] < 5.3 and wrist.HIGHEST < worst[0] < 4.2, (best, worst))
-        for tilts, (bend, _) in ((True, best), (False, worst)):
-            s = wrist.stress(bend, tilts=tilts)
-            self.assertTrue(s["floor"] <= P.BEND[0] and s["head"] <= P.BEND[0] and s["plate"] <= P.BEND[1], s)
-        self.assertLess(max(wrist.stress(0.)[k] for k in ("floor", "head")), .5 * P.BEND[0])                  # the screw alone
-        floor, head = wrist.pressure(0., 1000.)
+        """A calculation, not a measurement. The worst case holds half as much again as the largest load of the runs, stays closed under it, and survives no fall."""
+        load, holds = joint.seat_load(), joint.allowed()
+        self.assertGreater(load, max(r["bend"] for r in wrist.TOP))                                     # the seat moved back, away from the force
+        for metal in joint.YIELD:
+            self.assertGreater(min(joint.allowed(metal).values()), joint.SAFETY * load, metal)
+        self.assertGreater(joint.opens(joint.tension(.7)), load)
+        for k, v in joint.best().items():
+            self.assertGreater(v, holds[k])
+        self.assertGreater(joint.axle(300.), min(holds.values()))                                       # a mild steel shaft
+        *others, drawn, nylon = joint.ideas()
+        self.assertEqual(drawn[1], min(holds.values()))
+        for name, bend, opens, _ in others:
+            self.assertTrue(bend < joint.SAFETY * load or opens < load, name)
+        self.assertGreater(joint.nylon(joint.NYLON[1])[1], min(holds.values()))                         # a weak point that may be the strongest piece
+        for hit in joint.HITS:
+            self.assertGreater(joint.fall(hit)[1], min(holds.values()))
+            self.assertAlmostEqual(joint.fall(hit, joint.survives(hit, 7.))[1], 7.)
+        self.assertTrue(joint.SAFETY * load < joint.pull() < .8 * min(holds.values()))                  # the coupon proves the load and isn't harmed by it
+        self.assertGreaterEqual(P.SERVO_REAR - P.METAL_FRONT, P.PLUG_ROOM)
+        self.assertAlmostEqual(P.WEB / P.LAYER, round(P.WEB / P.LAYER), 6)
+        floor, head = joint.pressure(0., 1000.)
         self.assertAlmostEqual(floor, 1000. / (np.pi * (6.**2 - 2.7**2)), 1)
         self.assertAlmostEqual(head, 1000. / (np.pi * (4.65**2 - 2.7**2)), 1)
-        self.assertIsNone(wrist.pressure(20., 1000., False))                        # nothing pulls on the floor: with this tension the axle tips over
-        self.assertIn("4 to 5 N m", order.assembly())
-        m = wrist.proposal()                                                        # the nylon goes first, whichever source is right, and not in a run
-        self.assertGreater(m["fuse"][0], 3. * wrist.HIGHEST)
-        self.assertLess(m["fuse"][1], min(m[k] for k in ("axle", "disc", "palm", "screw")))
-        self.assertLess(m["fuse"][1], wrist.fall("frame")[1])
-        self.assertIn("a calculation and not a part", wrist.proposal_text())
-        for hit in wrist.HITS:
-            self.assertGreater(wrist.fall(hit)[1], wrist.allowed()[0])
-            self.assertAlmostEqual(wrist.fall(hit, wrist.survives(hit))[1], wrist.allowed()[0])
-        self.assertGreaterEqual(P.SERVO_REAR - P.AXLE[2], P.PLUG_ROOM)
-        lo, hi, wide = P.SOCKETS
-        self.assertLess(P.AXIS_Y + hi, P.AXLE[1])                                    # the sockets do stand in front of the boss: the room is needed
+        self.assertIsNone(joint.pressure(20., 1000., False))                                            # nothing pulls on the floor: with this tension the axle tips over
+        data, page, steps = mjcf.manifest(), flat(order.text()), flat(order.assembly())
+        for part in (data["coupons"]["coupon_wrist"], *(h["parts"]["palm"] for h in data["hands"].values())):
+            self.assertTrue(part["solid"] and part["print_g"] == part["solid_g"])
+        self.assertIn(f"{joint.LEVER:.0f} mm from the printed back. Pull slowly to {joint.PASS:g} KILOGRAMS", page)
+        self.assertIn("Sparse infill density 100%, answer Yes as for TPU: palm and coupon_wrist", page)
+        self.assertIn(f"holds {int(min(holds.values()))} N m of bending, and the simulated runs asked for {load:.1f} at most", steps)
+
+    def test_axle_joint_in_solid_elements(self):
+        """The numbers of joint.PER_NM, palm and coupon, about a minute. What one newton metre does to the coupon is what it does to the palm, or more."""
+        most = lambda rows, k: max(r[k] for r in rows)
+        palm = joint.solid("y", size=4.) + joint.solid("z", size=4.)
+        coupon = joint.solid("y", joint.LEVER, True, 4.) + joint.solid("z", joint.LEVER, True, 4.)
+        for k, v in joint.PER_NM.items():
+            self.assertTrue(.6 * v < most(palm, k) < v, (k, v, most(palm, k)))
+            self.assertGreater(most(coupon, k), .95 * most(palm, k), k)
+        self.assertLess(most(coupon, "tilt"), joint.GIVES)
+        for k, limit in zip(("across", "along"), joint.WORST):
+            self.assertLess(joint.pull() * most(coupon, k), .8 * limit)                                 # so it isn't the box around the joint that gives way
+        self.assertLess(10.5 * min(joint.allowed().values()), joint.YIELD["6061-T6"])                   # the plate, everywhere
+
+    def test_working_loads(self):
+        """Which loads came after a run had gone wrong, and a table that says so."""
+        self.assertEqual([r["bend"] for r in wrist.TOP], sorted((r["bend"] for r in wrist.TOP), reverse=True))
+        self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [22, 13, 7, 3, 2])
+        run = lambda accident, drop: dict(metrics=dict(observed=dict(accident_s=accident, drop=drop)))
+        self.assertEqual([wrist.wrong(run(*x)) for x in ((None, None), (3., None), (3., dict(t=2.)), (None, dict(t=5.)))], [None, 3., 2., 5.])
+        self.assertEqual([wrist.when(1., x).split(",")[0] for x in (None, 2., .5)], ["never went wrong", "BEFORE it went wrong", "after it went wrong"])
 
     def test_lists(self):
         """Three robots on the same request, one after the other, and the files hold what the code writes."""
@@ -670,13 +700,13 @@ class Hand(unittest.TestCase):
             self.assertIn(f"[{P.SHARED[name]:g}]", text)
         data = mjcf.manifest()
         made = {n for h in data["hands"].values() for n in h["parts"]} | set(data["coupons"])
-        self.assertLessEqual(order.SUPPORTS | order.BRIMS, made)
+        self.assertLessEqual(order.SUPPORTS | order.BRIMS | order.SOLID, made)
         self.assertEqual({n for h in data["hands"].values() for n, p in h["parts"].items() if p["supports"]}, {"frame"})
         self.assertEqual(data["print_settings"]["walls"], 4)
         for n, part in data["coupons"].items():
             self.assertTrue(part["try"], n)
         needs = {n for n, part in data["coupons"].items() if part["needs"] not in ("", "kitchen scales")}
-        self.assertEqual(needs, {"coupon_frame", "coupon_pinion", "coupon_pocket", *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))})
+        self.assertEqual(needs, {"coupon_frame", "coupon_pinion", "coupon_pocket", "coupon_wrist", *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))})
         self.assertIn(f"{P.rod_length(P.SLIM):.0f} mm for the slim", order.assembly())
         self.assertEqual(data["coupon_fit"]["overlaps"], [])
         self.assertAlmostEqual(data["coupon_fit"]["rack_to_bearing"], P.BEARING_GAP, 2)
@@ -692,7 +722,7 @@ class Hand(unittest.TestCase):
         for path in re.findall(r"/home/\S+", text):
             self.assertTrue(Path(path).is_absolute() and " " not in path)
         steps = flat(order.assembly())
-        for w in ("M5x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "tighten once more", "After a fall",
+        for w in ("M5x12", "M6x12", "fine saw", "ust mask", "FIRST the finger with the LONG rack", "ALL before", "address 40", "middle", "none on the plastic", "After a fall",
                   "SCS_ID = 1", "(11, 40, 128)", "(11, 40, 0)", "3 mm shaft", "/usr/bin/python3 change_id.py", "/usr/bin/python3 ping.py", "/usr/bin/python3 read.py",
                   "name 'sms_sts' is not"):
             self.assertIn(w, steps)

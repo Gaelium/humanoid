@@ -43,6 +43,7 @@ TOLERANCE, ANGLE = .03, .15
 GAP = 5.                    # mm between the brims of two pieces, or between two pieces without one
 NAMES = dict(rack_l="rack_l, the LONG one", rack_r="rack_r, the SHORT one", cartridge="cartridge (spring)")         # as order.py calls them
 BED = dict(size_mm=[256., 256.], corner_mm=[18., 28.], front_mm=15.)       # the owner's printer, for --check and --limits
+JOINT = "palm.plate", "palm.axle", "palm.bolt*", "palm.nut*"
 # smallest distances that decide whether the hand moves: name, first bodies, second bodies, openings
 GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OPENINGS),
         ("rack to gear", ("l.rack", "r.rack"), ("pinion",), (0., 52., 105.)),
@@ -50,8 +51,9 @@ GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OP
         ("sleeve to the other finger", ("l.sleeve+", "l.sleeve-"), ("r.finger",), OPENINGS),
         ("finger to side wall when open", ("l.finger", "r.finger"), ("frame",), (105.,)),
         ("screw heads to moving parts", ("l.rack", "r.rack", "l.finger", "r.finger"), ("screw*",), OPENINGS),
-        ("jaw servo to palm and roll servos", ("servo",), ("palm.palm", "palm.servo+1", "palm.servo-1", "palm.axle"), (0.,)),
-        ("servo plugs to palm and frame", ("palm.plug*",), ("palm.palm", "palm.axle", "frame", "palm.case*", "case*"), (0.,)),
+        ("jaw servo to palm and roll servos", ("servo",), ("palm.palm", "palm.servo+1", "palm.servo-1", *JOINT), (0.,)),
+        ("servo plugs to palm and frame", ("palm.plug*",), ("palm.palm", *JOINT, "frame", "palm.case*", "case*"), (0.,)),
+        ("wrist joint to roll servos and gears", JOINT, ("palm.servo+1", "palm.servo-1", "palm.gears", "palm.case*"), (0.,)),
         ("roll gears to palm", ("palm.gears",), ("palm.palm", "palm.case*"), (0.,)))
 
 
@@ -87,11 +89,11 @@ def hanging(item):
     return float(.5 * size[keep][n[keep, 2] < -.7072 * size[keep]].sum())
 
 
-def grams(item, material):
-    """(solid, print estimate). TPU parts are thin and print solid."""
+def grams(item, material, name=""):
+    """(solid, print estimate). TPU parts are thin and print solid, and so do those of order.SOLID."""
     v, rho = item.Volume(), P.DENSITY[material] * 1e-3
     shell = min(v, item.Area() * P.LINE * P.WALLS)
-    return rho * v, rho * (v if material == "tpu" else shell + P.INFILL * (v - shell))
+    return rho * v, rho * (v if material == "tpu" or name in order.SOLID else shell + P.INFILL * (v - shell))
 
 
 def moment(item, g):
@@ -106,7 +108,9 @@ def weight(part, item, h):
         return P.BEARING_G
     if part == "rod":
         return P.DENSITY["tube"] * 1e-3 * np.pi / 4. * (P.ROD_D**2 - P.TUBE_BORE**2) * P.rod_length(h)
-    return grams(item, cad.PARTS[part][0])[1]
+    if part == "plate":
+        return P.DENSITY["plate"] * 1e-3 * item.Volume()
+    return grams(item, cad.PARTS[part][0], part)[1]
 
 
 def bodies(hand):
@@ -115,7 +119,7 @@ def bodies(hand):
     h, groups = P.HANDS[hand], dict(palm=[], fixed=[], l=[], r=[], ltip=[], rtip=[])
     a, b = P.ROLL_GEAR
     for item, g in [(cad.rod("x", P.ROLL_TIP[1] - 1., a, b, s * P.ROLL_Y, 0.), P.PALM_G["pinion"]) for s in (1, -1)] + [
-            (cad.rod("x", P.AXLE[0], P.PALM[0], P.AXLE[3], 0., 0.), P.PALM_G["axle"]), (cad.box(80., 88., -20., 20., 13., 18.), P.PALM_G["cable"])]:
+            (cad.rod("x", P.AXLE, P.PALM[0], P.METAL_FRONT, 0., 0.), P.PALM_G["axle"]), (cad.box(80., 88., -20., 20., 13., 18.), P.PALM_G["cable"])]:
         groups["palm"].append(moment(item, g))
     for label, part, item in cad.placed(hand):
         if part in ("screw", "gears", "plug"):
@@ -239,13 +243,20 @@ def write_step(item, path):
     path.write_bytes(text.encode("latin-1"))
 
 
+def drawing(path):
+    """Outline and holes of the metal plate in mm, for a laser cutter. The shop adds the countersink of the M6 hole on one side."""
+    y, z, _ = P.METAL
+    flat = cq.Workplane("XY").rect(2. * y, 2. * z).extrude(1.).cut(cq.Workplane("XY").circle(3.2).extrude(1.)).cut(cq.Workplane("XY").pushPoints(cad.bolts()).circle(2.75).extrude(1.))
+    cq.exporters.export(flat.faces("<Z"), str(path), exportType="DXF")
+
+
 def entry(name, item, material, count, side, out):
     print_side = lay(item, side)
     b = print_side.BoundingBox()
-    solid_g, print_g = grams(item, material)
+    solid_g, print_g = grams(item, material, name)
     row = dict(material=material, count=count, down=side, volume_mm3=round(item.Volume(), 2), solid_g=round(solid_g, 2),
                print_g=round(print_g, 2), print_box_mm=[round(v, 2) for v in (b.xlen, b.ylen, b.zlen)],
-               hanging_mm2=round(hanging(print_side), 1), supports=name in order.SUPPORTS, brim_mm=order.BRIM if name in order.BRIMS else 0)
+               hanging_mm2=round(hanging(print_side), 1), supports=name in order.SUPPORTS, brim_mm=order.BRIM if name in order.BRIMS else 0, solid=name in order.SOLID)
     if out:
         write_step(item, out / f"{name}.step")
         print_side.exportStl(str(out / f"{name}.stl"), TOLERANCE, ANGLE)
@@ -274,7 +285,11 @@ def manifest(out=None, bed=None):
     data["coupon_fit"] = coupon_fit()
     if bed:
         data["bed"], data["plates"] = bed, plates(bed["size_mm"], bed["corner_mm"], bed["front_mm"], out)
+    data["plate"] = dict(size_mm=[2. * P.METAL[0], 2. * P.METAL[1], P.METAL[2]], g=round(weight("plate", cad.plate(), None), 2))
     if out:
+        (out / "metal").mkdir(exist_ok=True)
+        write_step(cad.plate(), out / "metal/wrist_plate.step")
+        drawing(out / "metal/wrist_plate.dxf")
         tidy(out, data)
         (out / "PRINTING_ORDER.txt").write_text(order.text(out) + "\n" + order.assembly())
         for name in ("NOTICE", "LICENSE.CERN-OHL-P-2.0.txt"):
@@ -303,11 +318,12 @@ def arrange(bed, corner=(0., 0.), front=0., gap=GAP):
             left = lambda y: corner[0] + gap if y < corner[1] else gap
             start = max(gap, front)
             n, x, y, row, sheet = 1, left(start), start, 0., []
-            for name, item, brim, w, d in sorted(rows, key=lambda r: (-r[4], -r[3], r[0])):
+            alone = lambda name: group == "coupons" and name in order.SOLID          # a plate of its own: it needs bought parts and another infill
+            for name, item, brim, w, d in sorted(rows, key=lambda r: (alone(r[0]), -r[4], -r[3], r[0])):
                 if x + w + gap > bed[0]:
                     y += row + gap
                     x, row = left(y), 0.
-                if y + d + gap > bed[1]:
+                if y + d + gap > bed[1] or alone(name) and sheet:
                     made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(start), start, 0.
                 sheet.append((name, item.translate(cq.Vector(x + brim, y + brim, 0)), brim))
                 x, row = x + w + gap, max(row, d)
@@ -325,7 +341,7 @@ def plates(bed, corner, front, out=None):
         for part, item, brim in sheet:
             b = item.BoundingBox()
             pieces.append(dict(name=part, x_mm=[round(b.xmin, 2), round(b.xmax, 2)], y_mm=[round(b.ymin, 2), round(b.ymax, 2)], brim_mm=brim,
-                               supports=part in order.SUPPORTS))
+                               supports=part in order.SUPPORTS, solid=part in order.SOLID))
         table[name] = dict(pieces=pieces)
         if folder:
             cq.Compound.makeCompound([item for _, item, _ in sheet]).exportStl(str(folder / f"{name}.stl"), TOLERANCE, ANGLE)
@@ -347,14 +363,14 @@ def picture(name, sheet, bed, corner, front, path):
     ax.add_patch(Rectangle((0, 0), *corner, fc="#dddddd", ec="none"))
     ax.text(corner[0] / 2., corner[1] / 2., "keep\nfree", ha="center", va="center", fontsize=7, color="#555555")
     ax.axhline(front, color="#bbbbbb", lw=.8, ls=":")
-    grey, orange, red = "#a9b4c2", "#f0a040", "#d9534f"
+    grey, orange, red, blue = "#a9b4c2", "#f0a040", "#d9534f", "#4a90d9"
     for part, item, brim in sheet:
         v, f = item.tessellate(.2, .4)
         v = np.array([p.toTuple() for p in v])
         order_ = sorted(f, key=lambda t: max(v[i, 2] for i in t))            # painted from below
         top = v[:, 2].max()
         shade = [.72 + .28 * max(v[i, 2] for i in t) / top for t in order_]
-        base = np.array(matplotlib.colors.to_rgb(red if part in order.SUPPORTS else orange if brim else grey))
+        base = np.array(matplotlib.colors.to_rgb(red if part in order.SUPPORTS else blue if part in order.SOLID else orange if brim else grey))
         ax.add_collection(PolyCollection([v[list(t), :2] for t in order_], facecolors=[tuple(base * s) for s in shade], edgecolors="none"))
         b = item.BoundingBox()
         if brim:
@@ -367,9 +383,9 @@ def picture(name, sheet, bed, corner, front, path):
             if brim:
                 label(b.ymin - 2.5, f"brim {brim:.0f} mm", 6.5)
         else:
-            label((b.ymin + b.ymax) / 2., name_ + ("\nSUPPORTS ON" if part in order.SUPPORTS else ""), 7.5)
+            label((b.ymin + b.ymax) / 2., name_ + ("\nSUPPORTS ON" if part in order.SUPPORTS else "\nINFILL 100%" if part in order.SOLID else ""), 7.5)
     ax.set(xlim=(-3, bed[0] + 3), ylim=(-3, bed[1] + 3), aspect="equal", xlabel="front of the printer, mm")
-    ax.set_title(f"{name}   ({len(sheet)} pieces, seen from above)\nred: supports ON, on build plate only     orange: brim, dashed line     grey: neither", fontsize=11)
+    ax.set_title(f"{name}   ({len(sheet)} piece{'s' * (len(sheet) > 1)}, seen from above)\nred: supports ON, on build plate only     orange: brim, dashed line     blue: infill 100%     grey: nothing to set", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=130, metadata=dict(Software=None))
     plt.close(fig)

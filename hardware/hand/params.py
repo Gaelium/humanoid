@@ -98,7 +98,7 @@ HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass). T
 
 # --- palm: takes the two roll drives of the simulated robot (robot/package.py servos(), gears 44/34, module 1) and the frame.
 # The wrist behind it is not designed by anybody yet. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
-# that turns with the palm in bearings inside the spindle, pulled up by an M5 screw. Its strength is worked out in wrist.py.
+# that turns with the palm in bearings inside the spindle. An M6 screw pulls it against a metal plate, four M5 hold the palm on the plate: joint.py.
 ROLL_Y = 39.                # roll servo shafts at y = +-39: (44 + 34) / 2 mm from the roll axis
 ROLL_FACE = 52.2            # front of their cases, which look back towards the wrist
 ROLL_GEAR = (41.7, 46.7)    # plane of the roll gears
@@ -106,9 +106,16 @@ ROLL_TIP = (23., 18.)       # tip radius of the fixed wheel and of the two pinio
 PALM = (47.2, 53.2, 88., 94.5)      # back plate from, to, end of the 160 mm housing, plane of the frame
 PALM_Y, PALM_Z = 79.5, (-24.8, 22.8)        # inside the housing of the simulated robot: +-80, -25 to 23
 PALM_WALL = 4.              # outer walls beside the roll servos
-AXLE = (6., 14., 54.1, 50.6)        # radius of the axle, of its boss, front end of the boss, seat of the axle's end. The plug of the jaw
-                            # servo stands in front of the boss, which ended at 59 until 23 December and left it no room
-AXLE_CLEAR = 13.            # |y| from which a window may cut the walls beside the boss
+AXLE = 6.                   # its radius
+WEB = 3.6                   # printed web behind the metal plate: whole layers. The axle passes it without touching
+METAL = 26., 19., 3.18      # half width (y), half height (z) and thickness of the plate, 7075-T6, sold as .125 inch. Also a 52 mm piece of 1/8 x 1 1/2 inch flat bar
+ROOM = .4                   # pocket around it, per side
+BOLTS = 20., 13.5           # |y| and |z| of the four M5x12 countersunk, heads behind, nuts in front. A longer screw reaches the jaw servo
+AXLE_SEAT = PALM[0] + WEB   # the axle's end on the plate
+METAL_FRONT = AXLE_SEAT + METAL[2]       # the plug of the jaw servo begins .5 mm in front of it: neither web nor plate can be thicker
+AXLE_CLEAR = 13.            # |y| from which a window may cut the walls beside the plate
+WRIST_COUPON = dict(foot=7., side=41., wall=4., depth=74., reach=66., clamp=46.)     # coupon_wrist: thickness of its foot, half width and side walls of its box,
+                            # x where it ends, half length of the foot, and |y| from which a clamp may press on it
 FRAME_SCREW = 4., 21.5      # the four M3x12 through the frame: distance from its inner side wall, |z|
 NUT = (89., 91.6)           # slot for their nuts, open to the outside
 
@@ -138,13 +145,13 @@ MU_PRINT = .25              # assumed: printed PETG on steel and on itself, dry.
 # --- materials. PETG and TPU from the data sheets quoted in bimanual-fold hardware/gripper/cad/params.py. E_PETG stands above
 E_RANGE = 1200., 2050.      # what the page accepts as a good reading of the spring coupon
 E_TUBE = 110000.            # MPa, pultruded carbon tube, along the fibre
-BEND = 48., 64.             # MPa bending strength of printed PETG across and along the layers, see parts.csv
-DENSITY = dict(petg=1.27, tpu=1.22, steel=7.85, tube=1.6)
+BEND = 48., 64.             # MPa bending strength of printed PETG across and along the layers: data sheet of PETG HF, address and the lower values of the worst case in joint.py
+DENSITY = dict(petg=1.27, tpu=1.22, steel=7.85, tube=1.6, plate=2.81)
 LINE, WALLS, INFILL = .4, 4, .35    # print estimate: 4 lines of 0.4 mm around 35 % infill
 SERVO_G, BEARING_G = 55., .7
 TUBE_BORE = 4.              # rods are 6 x 4 mm carbon tube. The page means BORE, not this one
-SCREWS_G = dict(finger=6., tip=2.2, fixed=5., palm=6.)       # estimate from the counts in parts.csv
-PALM_G = dict(pinion=8., axle=4., cable=15.)        # estimates: one roll pinion, the axle inside the boss with its screw, plugs and cables
+SCREWS_G = dict(finger=6., tip=2.2, fixed=5., palm=18.5)     # estimate from the counts in parts.csv
+PALM_G = dict(pinion=8., axle=6., cable=15.)        # estimates: one roll pinion, the steel axle inside the web with its screw, plugs and cables
 K_DRIVE = 50.               # N/mm per jaw between servo and finger tip, estimated in stiffness(). Not measured
 
 # --- fits settled by coupons, see order.py. TRY and LIMITS follow YOUR NUMBERS by themselves: nothing is typed here
@@ -153,8 +160,8 @@ TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, 
 LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
 
-# --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026
-KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", tap2="Phillips PH0 or PH1, shaft at most 3 mm thick")
+# --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026. The M5 nuts take an 8 mm spanner
+KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", flat6="4 mm", tap2="Phillips PH0 or PH1, shaft at most 3 mm thick")
 FACE_SCREWS = (131., 8.), (139., 12.)       # x and length of the countersunk M3 through face and heel
 ENCODER = 4096, 2048        # counts of the servo in one turn, and the count its command "set middle" gives to the present position
 
