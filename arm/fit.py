@@ -382,11 +382,23 @@ def corrected(profile, ticks, weighed=None):
     return dict(profile, zerosFrom="touches", **(dict(loadScale=weighed) if weighed else {}))
 
 
+def for_the_agent(folder):
+    """How the forecast is made of this calibration. A job of 420 tries took 12 to more than 50 minutes on the busy queue of 24 December 2026, and simq ends one after 15 if nobody says otherwise."""
+    name = Path(folder).name
+    return [f"type the readings of sheets K3 and K5 into {folder}/measurements.json, then python -m arm.fit {folder} once more",
+            f"python -m arm.predict jobs --fit {folder}/fit.json --profile {folder}/profile.json --sizes {folder}/measurements.json > {folder}/jobs.jsonl",
+            f"python -m simq submit --batch pkg4-{name} --track pkg4 --entry arm.predict:job --jobs {folder}/jobs.jsonl --priority 1 --timeout 7200",
+            f"python -m simq wait pkg4-{name} --timeout 540, again until all three are done. If none starts, the queue itself does not run since the laptop's restart: the lead starts it with python -m simq run",
+            f"python -m arm.predict freeze pkg4-{name} arm/predictions/{name}.json, then commit that file and tell the owner its name"]
+
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     from .calibrate import passed
     passed(folder)                      # Refused is a SystemExit: nothing is written
     result = joint_check(folder, fit(folder))
+    if "servo" in result["measured"] and result["source"] == "real":
+        result["for_the_agent"] = for_the_agent(folder)
     (folder / "fit.json").write_text(json.dumps(result, indent=1) + "\n")
     first = folder / "profile-0.json"
     if first.exists() and "touch" in result["measured"]:
@@ -404,3 +416,5 @@ if __name__ == "__main__":
     next_ = f"python -m arm.calibrate excite {folder} " + ("--owner-at-the-switch" if result["source"] == "real" else "--mock")
     print((f"\nDone. Tell the agent, once the arm's power is off and its USB cable out: {folder.name} is done." if "servo" in result["measured"] else f"\nThe touches are done. Next the slow motion, and then this command again:\n  {next_}") if "touch" in result["measured"] and (folder / "profile.json").exists() else
           f"\nNOT done: {result['unknown'].get('zero_mrad', result['unknown'].get('jaw_zero', 'the joint check comes first, in the same folder'))}. Go on with arm.calibrate.")
+    if "for_the_agent" in result:
+        print(f"\nFor the agent, not for you (it is in {folder}/fit.json too):\n  " + "\n  ".join(result["for_the_agent"]))

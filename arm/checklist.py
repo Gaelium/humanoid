@@ -22,6 +22,7 @@ from .bf.grid import GRID_LABELS, TILT_BY_ROW_DEG, grid_points_S, recommended_pl
 from .kin import HERE
 from .player import SIZES
 from .predict import SEED, TRIES
+from .setup import FREE_MM
 
 OUT = HERE.parent / ".local" / "arm" / "owner"
 HOME = "/home/cap/Desktop/robotics/claude/work/integration"
@@ -37,33 +38,37 @@ K3 = (
     ("shelf_height", "Tightest shelf opening: height"), ("shelf_width", "Tightest shelf opening: width"), ("shelf_depth", "Tightest shelf opening: depth"),
 )
 K5 = ("block", "spoon", "plate")
-FORECAST_MIN = 20       # pkg4-cast50 took 855, 1102 and 916 s, three jobs side by side, with one other job and a test run beside them; pkg4-cast40 at most 830 s
+FORECAST_MIN = "20 minutes to an hour"      # one job for each object, all three side by side. The writer's took 14 to 18 minutes with one other job beside them, the separate checker's 12 to more than 50 on a busy queue
+EDGE_MM = 80            # from the turning axis to the table's rear edge, arm/room.py: the foot of the base ends 75 mm behind the axis, and a clamp has to reach the wings
 K1 = ("Plate, glazed", "Spoon, bare steel", "Drinking glass", "Wooden block or cardboard", "Dark cloth")
 RANGES_M = (.30, .50, .80)
 
 READY = (
-    "A flat table, 720 mm deep and 1.3 m wide, free of other things. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
-    "The arm with its power supply, the switch within your reach, and its USB cable. This laptop with its charger. Tape, ruler, pencil",
+    "A flat table, 720 mm deep and 1.3 m wide, free of other things, its rear side away from the wall. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
+    "The arm, its power supply with a switch, its USB cable: both cables reach YOUR PLACE in the drawing. There a small table for laptop, charger, switch and power supply. Tape, ruler, pencil",
     "crosses-letter.pdf (or crosses-a4.pdf) printed at 100%, \"Actual size\", and sheets.html. The black bar must be 99 to 101 mm long",
     f"A bare wooden block of about {1e3 * SIZES['block'][0]:.0f} x {1e3 * SIZES['block'][1]:.0f} x {1e3 * SIZES['block'][2]:.0f} mm: no side of its base longer than 45 mm, 40 to 55 mm high",
-    "A spoon with a thick handle, a plate 140 to 180 mm across, two strips of wood for its rack, a kitchen and a luggage scale, a phone on a stand, cards, a thick pen",
+    "A spoon with a thick handle, a plate 140 to 180 mm across, two strips of wood for its rack, a kitchen and a luggage scale, a phone on a stand, cards, a pen",
 )
 STOP = (
-    "The arm can move while it only holds its pose. A part that fails can make it run off, in simulation by up to RUNS before the program stops it. So everybody, you too, stays out of its reach, 650 mm all round, "
-    "whenever it has torque, except when steps 8 to 11 ask for your hand. When you are not beside it, even for a minute: arm power off AND its USB cable out",
+    f"With torque on, everybody, you too, stays {FREE_MM['front']} mm away from the turning axis, except when steps 8 to 11 ask for your hand, and NOBODY IS EVER BEHIND THE BASE. The arm can move while it only holds "
+    "its pose: a part that fails can make it run off, in simulation by up to RUNS before the program stops it. When you leave it, even for a minute: arm power off AND its USB cable out",
+    "Every motion begins with about 20 seconds in which the arm folds back over its own base, to weigh itself. A stop in that time drops it BACKWARDS over the rear edge of the table, in simulation up to DROPS mm behind the turning axis",
     "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm for "
     "nothing too, in simulation NEEDLESS",
-    "One stop is different: THE ARM HOLDS STILL AND WAITS FOR YOU, with a beep. The program then doubts a reading and the arm keeps its torque. It can still let go by itself. Take hold of it from the side, carry its weight, "
-    "press any key: it falls into your hand, and what the jaw held may slip out. Power off, USB out, show the agent the sentence. In simulation it sank by at most SINKS in LASTS seconds",
+    "One stop is different: THE ARM HOLDS STILL AND WAITS FOR YOU, and beeps. The program then doubts a reading. Within half a minute take hold of the arm from the side, carry its weight, press any key: it falls into your hand, and what "
+    "the jaw held may slip out. With a dead thermometer nothing notices a hot servo: one that warms by 1 degree a second goes from 30 to 60 by then (simulated). After LETSGO seconds, or sooner, it lets go by itself. Power off, USB out, show the agent the sentence",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does anything you do not expect: switch off its power. Then it falls too, but no program can fail to do it",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",
 )
 STEPS = (
-    ("Fix the base", "Arm unplugged.", (
-        "Stand the base flat on the table that the objects will lie on, nothing under it. The arm reaches forward, over the edge with the 40 mm notch",
-        "One clamp on each side wing, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them: it passes 2.1 mm above the plate",
-        "A sheet of paper goes under no corner, and the base does not rock. Turning axis at least 70 mm from the table's rear edge; 650 mm free in front of it and to both sides")),
+    ("Fix the base", "Arm unplugged. The drawing shows it from above.", (
+        f"Stand the base flat on the table that the objects will lie on, nothing under it, its turning axis {EDGE_MM} mm (75 to 85) from the table's rear edge and in the middle of its width. The arm reaches forward, over the side with the 40 mm notch",
+        "One clamp on each side wing, from the rear edge, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them. "
+        "No paper goes under a corner, and the base does not rock",
+        f"Nothing but the sheet and the object is nearer to the turning axis than {FREE_MM['front']} mm in front and to both sides, {FREE_MM['behind']} mm BEHIND it, {FREE_MM['above']} mm up: no wall, screen, lamp, laptop, power supply, switch or loose cable. "
+        "The arm's two cables leave to the right, taped flat")),
     ("Grip and sizes, arm still unplugged", "In simulation the block often slips at half the grip that we expect of the bare fingers.", (
         "Sheet K5: the finger as it is, without tape, pads or glue. Object on the kitchen scale, finger pressed on it with about 1 kg, pulled sideways with the luggage scale until it slides. "
         "Three times each; the block and one other object at least",
@@ -74,15 +79,16 @@ STEPS = (
         "Press a key in the middle of the second one, to see a stop")),
     ("Before the USB cable goes in, every time", "Any other program on this laptop could move a plugged-in arm, and none of the guards here could stop it.", (
         "`python -m simq pause` stops the simulations. Wait until it says that the queue is at rest: running ones finish first, up to an hour",
-        "Close every agent session, also those in editors and in other windows (in Claude Code type /exit). Then `python -m arm.run alone` must say that the cable may go in. Queue and agents stay off for as long as it is in. "
+        "Close every agent session, also those in editors and in other windows (in Claude Code type /exit). Then restart the laptop: what an agent started goes on without it. Open two terminals, nothing else, "
+        "and type the first line of step 3 into both. `python -m arm.run alone` must say that the cable may go in. Queue and agents stay off for as long as it is in. "
         "To give the laptop back: arm power off, USB cable out, and only then `python -m simq resume` and an agent")),
-    ("Wake the arm up, torque off", "Hold the arm or let it rest on the table: it falls where you let go. Nothing in this step can move it.", (
-        "USB cable in, then the power. `python -m arm.run setup` finds the port and asks whether the base is fixed",
+    ("Wake the arm up, torque off", "Only in steps 5 and 6 you stand BEHIND the base, so that left and right are yours, and the laptop may stand near you. Nothing in them can move the arm. Hold it or let it rest on the table: it falls where you let go.", (
+        "USB cable in, then the power. `python -m arm.run setup` finds the port and asks whether the base is fixed and the space round it free",
         "Terminal 1: `python -m arm.run bridge --owner-at-the-switch`. It shows a pairing code and stays open while you are there",
-        "Terminal 2: `python -m arm.calibrate joints private/cal1 --owner-at-the-switch`. Stand behind the base and look along the arm; left and right are yours. You turn each joint by hand, "
+        "Terminal 2: `python -m arm.calibrate joints private/cal1 --owner-at-the-switch`. You turn each joint by hand, "
         "set the fingertips against a ruler (50 mm at the tips should give 45.3 mm, 21 mm behind them), stand them on the bare table in four poses, and hold the arm straight out. It also says how long one reading takes: outside "
         "CYCLE ms per round the arm gets no torque",
-        "If it says NOT PASSED, do this step once more with private/cal2, and from then on read cal2 wherever this page says cal1: each program ends with the next command, ready to copy. "
+        "If it says NOT PASSED, do this step once more with private/cal2, and from then on read cal2 wherever this page says cal1: each program ends with the next command. "
         "If it fails again: power off, USB out, and show the agent both joints.json. Change nothing in a servo")),
     ("Touch the crosses, torque off", "This measures the zeros and the play of all joints and where the sheet lies. Nothing else on the arm can be right before it.", (
         "Tape the sheet of crosses flat on all sides, its lower edge towards the arm, P5 300 mm in front of the turning axis. 3 cm and 10 degrees off do no harm, but afterwards it must not move",
@@ -90,38 +96,42 @@ STEPS = (
         "meets it, at mid width. The hand points along the blue arrow, tilted as printed. L and R are about the last centimetre only: L comes from the right, R from the left. Stop on the cross, never go back. "
         "q breaks off; the same command goes on where you were",
         "`python -m arm.fit private/cal1`. It says NOT done if touches are missing")),
-    ("Film every motion from here on, stopped and failed ones too", "Before the first one:", (
-        "Phone on its stand, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
+    ("Film every motion from here on, stopped and failed ones too", "", (
+        "Phone on its stand outside the red line, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
         "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, then start the arm. Never hold the phone while the arm "
         "can move. Stop the film after the arm has stopped and the result is entered. Then wait twice the film's length",
         "In the evening: copy the original files, not through a messenger, to /home/cap/Desktop/robotics/claude/work/films/real, each named by its id. Then `python -m film match`. "
         "A missing film does not void a trial; never hurry or repeat one for it")),
     ("Slow motion in free air, 4 minutes", "The first time the arm moves by itself, with nothing near it. It shows how noisy its load readings are, and how the joints follow.", (
+        "Close the browser and all other programs: a hitch of half a second cuts the torque, and the arm falls. If a command says that another program controls the arm, wait ten seconds and type it again. "
+        "Laptop and you go back to YOUR PLACE",
         "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Bring the arm by hand to the start pose: the screen says for each joint which way and how far, until it says THERE. The hand is then about START",
         "Go on holding it with one hand and press Enter with the other. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint while the fingertips stay almost still: that shows it that its joints still report their "
         "places. Let go now, because it drops when it is held fast. Both hands away, one at the power switch",
-        "The next Enter starts the motion. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its own base with the hand to the left, waits, and comes back. Then the rest",
-        "When it is done it holds still and says so. Take hold of it, then press any key. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
-    ("The forecast, FORECAST minutes without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for that with power on.", (
-        "Arm power off, USB cable out, `python -m simq resume`. Open an agent, give it sheets K5 and K3 and tell it \"cal1 is done\". It computes the three predictions, which takes about FORECAST minutes if they go "
-        "first in the queue, commits them and tells you the file's name. Then step 4 again, USB in, power on, and the bridge as in step 5",)),
+        "Look behind the base once more. The next Enter starts the motion. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its base with the hand to the left, waits, and comes back. Then the rest",
+        "When it is done it holds still and says so. Take hold of it from the side, then press any key. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
+    ("The forecast, FORECAST without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for it with power on.", (
+        "Arm power off, USB cable out, `python -m simq resume`. Open an agent, give it sheets K5 and K3 and tell it \"cal1 is done, see private/cal1/fit.json\". It commits the forecast "
+        "and tells you the file's name. Then step 4 again, USB in, power on, and the bridge as in step 5",)),
     ("First pick: the block", "Pencil a mark at the middle of each lower edge of the block. These four go on the two lines through the cross.", (
-        "`python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch`, with the file name that the agent gave you. It says which cross and which way round. Start pose, film and key as in step 8",
+        "`python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch`, with the file name that the agent gave you. It says which cross and which way round. Film as in step 7, start pose and key as in step 8",
         f"Afterwards answer the three questions; a failed try is a result too. {TRIES} tries. Each Enter gives the next one; you may stop after any of them (power off, USB out) and go on another day with the same command",
-        "Read the result: `python -m arm.run score --prediction arm/predictions/ID.json` compares count and forecast (aim: within 15 points)")),
+        "Read the result: `python -m arm.run score --prediction arm/predictions/ID.json` compares count and forecast")),
     ("The other two objects", "With the same file. First the spoon, whatever the block did.", (
-        f"Spoon, {TRIES} tries, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more: "
-        "at 3 mm the program refuses every place. A wooden spoon with a handle about 12 mm wide and 10 mm thick fits best",
-        "The plate comes last, and only if block and spoon EACH landed within 15 points of their forecast. If one did not, stop and show the agent the score: the program refuses the plate too",
-        f"Plate, {TRIES} tries, `--object plate`: upright in a rack, the side one eats from towards the arm. The rack is two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, "
-        "their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, the near one stands as far in front of it as the plate is deep, plus 1.5 mm")),
+        f"Spoon, {TRIES} tries, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more",
+        "The plate, only if block and spoon EACH landed within 15 points of their forecast. If not, show the agent the score",
+        f"Plate, {TRIES} tries, `--object plate`: upright in its rack, the side one eats from towards the arm. Sheet K3 says how to build the rack")),
 )
+RACK = ("The rack for the arm's plate: two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, "
+        "the near one stands as far in front of it as the plate is deep, plus 1.5 mm.")
+SPOON = "The arm's spoon: a wooden one with a handle about 12 mm wide and 10 mm thick fits best; at 3 mm the program refuses every place."
 CSS = """@page{size:letter;margin:9mm 10mm}
-body{font:8.8pt/1.27 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:195mm}
+body{font:8.8pt/1.22 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:195mm}
 h1{font-size:16pt;margin:0 0 1mm}h2{font-size:10.6pt;margin:1.2mm 0 .1mm;break-after:avoid}p{margin:.1mm 0 .5mm}ul{list-style:none;margin:0;padding:0}
 li{padding:.35mm 0 .35mm 6.5mm;position:relative;break-inside:avoid}li:before{content:"";position:absolute;left:0;top:1.3mm;width:3.2mm;height:3.2mm;border:.3mm solid #172d3f}
 .together{break-inside:avoid}
 .stop{border:.6mm solid #a03020;padding:1.2mm 2.5mm;margin:2mm 0;break-inside:avoid}.stop li{padding-left:4mm}.stop li:before{border:0;background:#a03020;width:1.6mm;height:1.6mm;top:1.9mm}
+.plan{float:right;width:80mm;margin:0 0 .5mm 3mm;line-height:1.1}.plan svg{display:block;width:100%}
 code{font:8.2pt Menlo,Consolas,monospace;background:#eef3f2}table{border-collapse:collapse;width:100%;margin:2mm 0}
 td,th{border:.2mm solid #a8b9bf;padding:1.35mm 1.8mm;text-align:left}th{background:#e8f3ef}section{break-after:page}small{color:#52656f}"""
 
@@ -164,20 +174,47 @@ def needless():
     return f"in {n(own, 'needless')} of {n(own, 'tries')} tries, and in {n(clock, 'needless')} of {n(clock, 'tries')} at real speed; in {n(own, 'hit')} more it hit something, mostly the plate or its rack. Tell the agent if it happens more often"
 
 
-def holds():
-    """mm by which the fingertip came down at most while a simulated arm held still and waited, with nobody there"""
-    z = json.loads((HERE / "results" / "watch.json").read_text())["rules"]
-    return max(m["holds_mm"][1] for r in z.values() for k, m in r.items() if k != "does" and m["holds_mm"])
-
-
 def filled(text):
     """The words in capitals that stand for a number"""
-    from . import watch
+    from . import run
     from .robot import Limits
-    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("SINKS", lambda: f"{max(1, holds())} mm"), ("LASTS", lambda: f"{watch.WAIT_S:.0f}"), ("START", start_pose),
-                      ("CYCLE", lambda: "{:.0f} to {:.0f}".format(*(1e3 * x for x in Limits.cycle_s))), ("FORECAST", lambda: str(FORECAST_MIN))):
+    for word, get in (("RUNS", runs_away), ("NEEDLESS", needless), ("DROPS", lambda: f"{10 * int(np.ceil(max(falls_back()) / 10))}"), ("LETSGO", lambda: f"{run.WAITS_S:.0f}"), ("START", start_pose),
+                      ("CYCLE", lambda: "{:.0f} to {:.0f}".format(*(1e3 * x for x in Limits.cycle_s))), ("FORECAST", lambda: FORECAST_MIN)):
         text = re.sub(rf"\b{word}\b", lambda _: get(), text) if re.search(rf"\b{word}\b", text) else text
     return text
+
+
+def room():
+    return json.loads((HERE / "results" / "room.json").read_text())
+
+
+def falls_back():
+    """mm behind the turning axis to which any part of a simulated arm came at most, when it was stopped or one of its encoders froze while it was folded back"""
+    z = room()
+    return max(x["worst"]["behind"] for k, x in z["falls"].items() if "in the jaw" not in k), max(x[k]["behind"] for x in z["away"].values() for k in ("with_torque", "falling"))
+
+
+def plan():
+    """The table from above, the front up, in mm from the turning axis: what must be free, where the arm falls, where the owner stands"""
+    f, b, e, w, red, ink = FREE_MM["front"], FREE_MM["behind"], EDGE_MM, max(falls_back()), "#a03020", "#172d3f"
+    x = float(np.sqrt(f ** 2 - b ** 2))
+    text = lambda x, y, *lines, color=ink, size=54, more="": "".join(f'<text x="{x}" y="{y + 1.08 * size * i:.0f}" font-size="{size}" fill="{color}" text-anchor="middle" {more}>{html.escape(s)}</text>' for i, s in enumerate(lines))
+    rect = lambda x, y, w, h, fill, line=ink: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{line}" stroke-width="5"/>'
+    line = lambda a, b, c, d, color: f'<path d="M{a} {b}L{c} {d}" stroke="{color}" stroke-width="6"/>' + "".join(f'<circle cx="{x}" cy="{y}" r="11" fill="{color}"/>' for x, y in ((a, b), (c, d)))
+    bold = 'font-weight="bold"'
+    return (f'<div class="plan"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-665 -665 1690 {665 + b + 75}" font-family="Helvetica,Arial,sans-serif">'
+            + rect(-650, e - 720, 1300, 720, "#eef3f2")
+            + f'<path d="M{-x:.0f} {b}A{f} {f} 0 1 1 {x:.0f} {b}Z" fill="#f3cfc6" fill-opacity=".5" stroke="{red}" stroke-width="8"/>'
+            + f'<path d="M-190 {e}V{w - 90}Q-190 {w} -100 {w}H100Q190 {w} 190 {w - 90}V{e}Z" fill="{red}" fill-opacity=".3"/>'
+            + rect(-108, -440, 216, 279, "#fff") + text(0, -375, "crosses", size=50)
+            + f'<path d="M-20 -45H-69V56H-49L-36 62V75H-28V81H28V75H36V62L49 56H69V-45H20V-25H-20Z" fill="#7d8f98" stroke="{ink}" stroke-width="4"/>' + rect(-66, 28, 32, 72, ink) + rect(34, 28, 32, 72, ink)
+            + f'<path d="M0 0V-246" stroke="{ink}" stroke-width="30" stroke-linecap="round" opacity=".6"/><circle r="15" fill="#fff" stroke="{ink}" stroke-width="7"/>'
+            + line(0, 0, -.9 * f, -round(f * (1 - .81) ** .5), red) + text(-400, -205, str(f), color=red, size=64, more=bold + ' transform="rotate(26 -400 -205)"')
+            + line(290, 0, 290, b, red) + text(365, 300, str(b), color=red, size=64, more=bold) + line(-270, 0, -270, e, ink) + text(-325, 60, str(e))
+            + text(225, -60, "clamps") + text(-440, 135, "table's rear edge", size=46) + text(0, 215, "the arm", "falls here", size=50)
+            + text(0, b + 58, "NOBODY AND NOTHING HERE", color=red, size=52, more=bold)
+            + rect(690, -560, 325, 330, "#e8f3ef") + text(852, -490, "YOUR PLACE", size=48, more=bold) + text(852, -425, "laptop", "switch", "power supply", size=48)
+            + '</svg><small>From above, in millimetres. The dot is the turning axis: the whole arm turns round it on its base. Inside the red line: only sheet and object.</small></div>')
 
 
 def forecast():
@@ -187,16 +224,16 @@ def forecast():
         return "The forecast for an arm that nobody has calibrated is being made anew, with places and arms that were not used for tuning."
     each = [f"{k} {o['worked']} of {o['of']}" + (f" ({o['different_places']} different places, repeated)" if o["different_places"] < TRIES else "") for k, o in p["objects"].items()]
     return ("In simulation, over 20 imagined arms with errors that are guesses until step 6: " + ", ".join(each) +
-            ". Places and arms were drawn anew after the last tuning, so none of these tries was used for it.")
+            ". None of these tries was used for tuning.")
 
 
 def checklist():
     items = lambda rows: "<ul>" + "".join(f"<li>{words(i)}</li>" for i in rows) + "</ul>"
     out = "<h1>Real arm: what only you can do</h1><p>In this order: the shortest way to a first calibrated pick. Leave a reading empty if you do not know it; it then counts as unknown.</p>"
-    out += f'<div class="stop"><b>Stop, and what falls</b>{items(map(filled, STOP))}</div><h2>Have ready</h2>{items(READY)}'
+    out += f'<div class="stop"><b>Stop, and what falls</b>{items(map(filled, STOP))}</div>{plan()}<h2>Have ready</h2>{items(READY)}'
     for n, (title, lead, rows) in enumerate(STEPS, 1):
         rows, title = [filled(r) for r in rows], filled(title)
-        out += f'<div class="together"><h2>{n}. {html.escape(title)}</h2><p>{words(lead)}</p>{items(rows[:1])}</div>{items(rows[1:])}'
+        out += f'<div class="together"><h2>{n}. {html.escape(title)}</h2>{f"<p>{words(lead)}</p>" if lead else ""}{items(rows[:1])}</div>{items(rows[1:])}'
     out += "<p><small>Written by arm/checklist.py. A try counts as success when the object was lifted 2 cm, rests within 2 cm of its goal and stands or lies as before, jaws off. " + forecast() + " On any day, without the arm: sheet K1, camera depth against a ruler.</small></p>"
     return page("Real arm checklist", out)
 
@@ -204,7 +241,7 @@ def checklist():
 def sheets():
     k3 = "<section><h1>K3 Sizes</h1><p>Millimetres. Measure twice. The first three rows before the first pick, those of the arm's spoon and plate if you will use them, the rest on any day. "
     k3 += "The small plate stands upright in the rack. The plate you eat from is another one, for the home robot. One mug, one of each.</p>" + table(
-        ("Measure", "First", "Again"), [(t, "", "") for _, t in K3]) + "</section>"
+        ("Measure", "First", "Again"), [(t, "", "") for _, t in K3]) + f"<p>{RACK}</p><p>{SPOON}</p></section>"
     k5 = ("<section><h1>K5 Grip and slip, bare finger</h1><p>The arm's power is off. Object on the kitchen scale, held still. Press the finger that stays still when the jaw opens down on it, with its inner face as it is: "
           "no tape, pads or glue. Pull it sideways with the luggage scale. Both readings at the moment it slides, in grams.</p>") + table(
         ("Object", "Try", "Press, g", "Pull, g", "Surface, notes"), [(o, n, "", "", "") for o in K5 for n in (1, 2, 3)]) + "</section>"

@@ -50,6 +50,16 @@ CARRIES = .04                           # share of full scale that a joint must 
 SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
 
+WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and waits for a hand before it lets go by itself, and between two beeps. With no thermometer in one servo nobody knows its heat: one
+#   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
+LATER = " Wait ten seconds and type the same command again."
+
+
+def later(text):
+    """The bridge takes about a second to notice that the program before has gone"""
+    return LATER if "another program controls" in text else ""
+
+
 def hold(arm):
     """After the motion's last command: keep the arm up until the owner has a hand on it."""
     arm.tell("The motion is over and the arm holds its pose, trembling a little on purpose. Take hold of the arm, then press any key: its torque goes off and it falls into your "
@@ -77,8 +87,9 @@ def owner_arm(url, flag):
         wire = link.Link(url, CODE[0])
     except (link.BridgeError, link.LinkError, OSError) as e:
         CODE.clear()
-        raise setup.Refused(f"No connection to the arm's bridge: {e}") from None
+        raise setup.Refused(f"No connection to the arm's bridge: {e}.{later(str(e))}") from None
     arm = robot.ArmRobot(config, wire, trial.kin_for(robot.spec_for(config)), owner=flag, hold=hold)
+    arm.comes = WAITS_S
     try:
         yield arm
     finally:
@@ -92,6 +103,7 @@ def mock_arm(world, q0, folder):
     config = setup.mock_config()
     with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True)) as b:
         arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kin_for(robot.spec_for(config)), hold=hold)
+        arm.comes = WAITS_S
         try:
             yield arm
         finally:
@@ -151,8 +163,9 @@ class Held:
             self.keys.wait()
             self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take your hands away, keep one at the power switch.\n"
                           "  If you hold it fast now, it lets go by itself.\n"
-                          "  Enter starts the motion. First the arm weighs itself: it waits, folds back over its own base with the hand to the left, waits and comes back. ANY other key, and after Enter any key at all, cuts "
-                          "the torque: the arm falls.")
+                          f"  Look BEHIND the base: nobody and nothing may be there, {setup.FREE_MM['behind']} mm from the turning axis. In its first 20 seconds every motion folds the arm back over its own base, hand to the left, to weigh "
+                          "itself, and a stop then drops it BACKWARDS.\n"
+                          "  Enter starts the motion. ANY other key, and after Enter any key at all, cuts the torque: the arm falls.")
             return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase="hold")
         dt, self.t = min(r.t - self.t, .1), r.t
         if self.stage == "hold":
@@ -271,7 +284,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
         arm.connect_only()
     path = Path(folder) / f"{trial}.jsonl"
     log, held, broke = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None
-    print("  Take the arm with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
+    print("  Stand beside the arm, not behind it. Take it with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
     with StopKey(sys.stdin.fileno(), arm.key) as held.keys:
         try:
             guide(arm, q0, held.keys, arm.tell)
@@ -283,7 +296,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
             arm.stop("internal", f"the program broke off: {type(e).__name__}: {e}")
             why = arm.why[0]
         cut = arm.why[2] is True or arm.keep_cutting(20.)       # with the key still alive
-    arm.tell(f"Stopped: {why}{', ' + arm.why[1] if arm.why[1] else ''}. " + ("Torque off is confirmed." if cut else robot.CUT_POWER))
+    arm.tell(f"Stopped: {why}{', ' + arm.why[1] if arm.why[1] else ''}. " + ("Torque off is confirmed." if cut else robot.CUT_POWER) +
+             (f" Nobody came for {arm.comes:.0f} seconds, so it let go by itself." if None not in (arm.held_at, arm.stopped_at, arm.comes) and arm.stopped_at - arm.held_at > arm.comes else ""))
     if late := slow(arm.beat_ms()):
         arm.tell(late)
     try:
@@ -306,8 +320,24 @@ def slow(beat):
                                                       "other programs, plug in the charger, and let the laptop cool.")
 
 
+class Log(trial.ArmStream):
+    """While the arm holds still in doubt it also says, with a beep every AGAIN_S, for how long the arm will still wait. (arm/robot.py beeps once and waits for ``comes`` seconds.)"""
+    said = None
+
+    def command(self, c, raw=None):
+        super().command(c, raw)
+        if self.arm.held_at is None or self.arm.comes is None:
+            return
+        left = self.arm.comes - (self.arm.clock() - self.arm.held_at)
+        n = int(np.ceil(left / AGAIN_S))
+        if n != self.said and n > 0:
+            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Go to it now, within half a minute: a servo that grows hot may not be noticed." if self.said is None else
+                          f"\a    Still waiting for your hand: {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ". If you do not have hold of it now, stay away: it lets go by itself, and it falls."))
+            self.said = n
+
+
 def trial_log(arm, path, controller, **head):
-    return trial.ArmStream(path, trial.header(arm, controller, **head), arm)
+    return Log(path, trial.header(arm, controller, **head), arm)
 
 
 def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
@@ -318,7 +348,7 @@ def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
 
 def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=input):
     """One try the way the owner does it, on the real arm or in a rehearsal -> its run/1 record. Raises Refused if the motion never began."""
-    ask("  Place the object, clear the table, no hand under the arm, one hand at the power switch. Enter ")
+    ask("  Place the object, clear the table, nobody and nothing behind the base, no hand under the arm, one hand at the power switch. Enter ")
     with open_arm() as arm:
         why, c, told, went = real_try(arm, test, sheet, trial.place(test, sheet), folder, name, ask, options)
     if not went:
@@ -403,7 +433,7 @@ def alone():
     if busy:
         print(f"NOT YET: the simulation queue is not at rest ({' and '.join(busy)}). Type python -m simq pause and wait until it says so.")
     if agents:
-        print("NOT YET: programs of an agent run: " + ", ".join(agents) + ". Close them, also in editors.")
+        print("NOT YET: programs of an agent run: " + setup.few(agents) + ". Close them, also in editors, and restart the laptop: what an agent started goes on without it.")
     if not busy and not agents:
         print("The queue is at rest and no agent runs. The arm's USB cable may go in.")
     return not busy and not agents
@@ -422,7 +452,7 @@ def first_words(ask=input):
     if len(names) > 1:
         print("More than one. Pull the arm's USB cable, run this again, and see which one is missing.")
         port = names[int(ask("Number of the arm's port, counted from 1: ")) - 1]
-    if ask(f"The arm is on {port}. Is its base {setup.ASK['base_fixed'].removeprefix('true once the base ')}? Type yes: ").strip().lower() != "yes":
+    if ask(f"The arm is on {port}. Is all of this true? The base {setup.ASK['base_fixed'].removeprefix('true once the base ')}. Type yes: ").strip().lower() != "yes":
         raise setup.Refused("Nothing was written. Fix the base first.")
     old = json.loads(setup.OWNER.read_text()) if setup.OWNER.exists() else dict(profile="new")
     setup.OWNER.parent.mkdir(exist_ok=True)
@@ -623,7 +653,7 @@ def main():
         try:
             r = next_try(a, config, p)
         except api.Stopped as stop:                     # no connection, or not the right bridge: nothing had torque
-            raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+            raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}.{later(str(stop))}") from None
         print(f"All tries are done. Now: python -m arm.run score --prediction {a.prediction}" if r is None else f"  {'worked' if r['delivered'] else 'did not work: ' + r['cause']} {r['metrics']}")
         if r is None or r["metrics"]["stop"] != "done" or config.source == "mock":
             return None

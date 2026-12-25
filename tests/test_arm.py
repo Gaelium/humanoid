@@ -21,7 +21,7 @@ import numpy as np
 
 from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
-from arm.bridge import drivers
+from arm.bridge import drivers, server as bridge_server
 from rig import api, play, record
 
 CONFIG = setup.mock_config()
@@ -926,6 +926,32 @@ class Owner(unittest.TestCase):
             self.assertIn(f"claude ({p.pid})", setup.agents_running())
             p.kill()
 
+    def test_what_an_agent_left_behind_is_named(self):
+        """A program that a closed session started goes on without it, and only its environment still says whose it was. The queue at rest is no such program, its jobs are."""
+        clean = {k: v for k, v in os.environ.items() if not setup.marked([k])}
+        by_an_agent = dict(clean, CLAUDECODE="1")
+        named = lambda p: [x for x in setup.agents_running() if f"({p})" in x]
+        with subprocess.Popen(["sleep", "20"], env=by_an_agent) as left, subprocess.Popen(["sleep", "20"], env=clean) as own:
+            time.sleep(.3)
+            self.assertEqual((named(left.pid), named(own.pid)), ([f"sleep ({left.pid}), started by an agent"], []))
+            left.kill(), own.kill()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("simq.store.HOME", Path(tmp)):
+            host = Path(tmp) / "src" / "simq" / "child.py"
+            host.parent.mkdir(parents=True)
+            host.write_text("import subprocess, sys\nprint(subprocess.Popen(['sleep', '20']).pid, flush=True)\nsys.stdin.read()\n")
+            first = "import subprocess, sys\nsubprocess.run([sys.executable, sys.argv[3]])"
+            with subprocess.Popen([sys.executable, "-c", first, "simq", "run", str(host)], env=by_an_agent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as queue:
+                job = int(queue.stdout.readline())
+                worker = int(Path(f"/proc/{job}/stat").read_text().rsplit(")", 1)[1].split()[1])
+                self.assertTrue(all(map(named, (queue.pid, worker, job))))          # nobody holds the queue's lock: no queue, but three leftovers
+                (Path(tmp) / "run.pid").write_text(str(queue.pid))
+                with open(Path(tmp) / "run.lock", "w") as f:
+                    fcntl.flock(f, fcntl.LOCK_EX)
+                    self.assertEqual([bool(named(p)) for p in (queue.pid, worker, job)], [False, False, True])
+                os.kill(job, 9)
+                queue.stdin.close()
+        self.assertEqual(setup.few([str(i) for i in range(10)], 8), "0; 1; 2; 3; 4; 5; 6; 7 and 2 more")
+
     def test_a_real_robot_cannot_even_be_built_here(self):
         with self.assertRaises(setup.Refused):
             robot.ArmRobot(self.real(), None, None, owner=False)
@@ -962,20 +988,79 @@ class Owner(unittest.TestCase):
             self.assertIn(there, page)
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
-        for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
+        for there in ("can move while it only holds its pose", "everybody, you too, stays 650 mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "Within half a minute", f"After {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
         a, _, q0 = ready(tell=(said := []).append)
         with self.assertRaises(api.Stopped):
             a.wait_for_hand("same", "a test")
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
-        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "SINKS", "LASTS", "START", "CYCLE", "FORECAST"}, set())
+        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "START", "CYCLE", "FORECAST"}, set())
         self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
         self.assertIn("Change nothing in a servo", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 11600)         # printed from Firefox on 24 December 2026 it filled two letter pages, with two lines to spare
+        order = [page.index(x) for x in ("Close every agent session", "restart the laptop", "type the first line of step 3", "arm.run alone")]
+        self.assertEqual(order, sorted(order))
+        self.assertLess(page.index("Close the browser and all other programs: a hitch of half a second cuts the torque"), page.index("arm.calibrate excite"))
+        self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
+        self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
+        self.assertIn("20 minutes to an hour", page)
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12100)         # printed from Firefox on 25 December 2026, with the drawing, it filled two letter pages and left one line free
         self.assertNotIn("pip install", page)
+
+    def test_the_free_zone_holds_what_the_model_found(self):
+        """arm/results/room.json: whatever the simulated arm reached behind its base, folded back, falling or running away there, with an object or without, stays inside what the page keeps free, and 50 mm are left."""
+        z, free = checklist.room(), setup.FREE_MM
+        self.assertEqual((z["code"], z["edge_mm"]), ([trial.plays_hash()], checklist.EDGE_MM))
+        self.assertEqual(z["jobs"][0], z["jobs"][1])
+        there = [z["fold"], *z["fold"]["with_object"].values(), *(x["worst"] for x in z["falls"].values()), *(x[k] for x in z["away"].values() for k in ("with_torque", "falling"))]
+        self.assertGreater(len(there), 12)
+        self.assertLessEqual(max(x["behind"] for x in there), free["behind"] - 50)
+        self.assertLessEqual(max(x["aside"] for x in there), free["front"] - 50)
+        self.assertLessEqual(max(x["above"] for x in there), free["above"] - 50)
+        self.assertLessEqual(z["reach_mm"], free["front"] - 50)
+        self.assertLessEqual(z["high_mm"], free["above"] - 50)
+        self.assertGreater(z["horns"]["passed"], 50)
+        self.assertLess(z["horns"]["start_differs_mrad"], 1.)       # wherever the horns sit, the arm starts and folds the same way
+        page = checklist.checklist()
+        for there in (f"{free['front']} mm in front and to both sides, {free['behind']} mm BEHIND it, {free['above']} mm up", f">{free['behind']}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
+            self.assertIn(there, page)
+        self.assertIn(f"{free['behind']} mm behind it", setup.ASK["base_fixed"])
+
+    def test_nobody_comes(self):
+        """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""
+        a, bus, q0 = ready(tell=(said := []).append)
+        a.comes, k, advance, heat = run.WAITS_S, bus.map[3][0], bus.advance, []
+
+        def warmer():
+            n = bus.n
+            advance()
+            bus.heat[k] += simbus.DT * (bus.n - n)
+            if a.held_at is not None:
+                heat.append((a.clock() - a.held_at, bus.heat[k]))
+        bus.advance = warmer
+        with tempfile.TemporaryDirectory() as tmp:
+            log = run.trial_log(a, Path(tmp) / "x.jsonl", "test")
+            for _ in range(40):
+                a.step(command(a, q0))
+            bus.cold = {3}
+            with self.assertRaises(api.Stopped) as s:
+                for _ in range(40):
+                    a.step(command(a, q0))
+            log.end(a.reading.t)
+        self.assertTrue(s.exception.torque_cut)
+        self.assertFalse(bus.on)
+        self.assertTrue(run.WAITS_S <= a.stopped_at - a.held_at < run.WAITS_S + .1)
+        self.assertIn("THE ARM HOLDS STILL", said[0])
+        self.assertIn(f"It waits for {run.WAITS_S:.0f} seconds", said[1])
+        self.assertEqual([int(re.search(r"(\d+) seconds left", x)[1]) for x in said[2:]], [40, 30, 20, 10])
+        self.assertTrue(all(x.startswith("\a") for x in said[2:]))
+        self.assertIn("stay away", said[-1])
+        at = lambda t: float(np.interp(t, *np.array(heat).T))
+        self.assertTrue(58. < at(30.) < 62., at(30.))
+        self.assertTrue(72. < at(run.WAITS_S) < 76., at(run.WAITS_S))
 
     def test_every_program_ends_with_the_next_command(self):
         """The folder in it is the one that was used, so nobody types into the wrong one after a second joint check."""
@@ -1012,6 +1097,7 @@ class Owner(unittest.TestCase):
             self.assertFalse(run.alone())
         self.assertIn("simq pause", said.getvalue())
         self.assertIn("claude (4711)", said.getvalue())
+        self.assertIn("restart the laptop", said.getvalue())
         with mock.patch.object(setup, "agents_running", list), mock.patch.object(setup, "queue_at_work", list), contextlib.redirect_stdout(io.StringIO()) as said:
             self.assertTrue(run.alone())
         self.assertIn("may go in", said.getvalue())

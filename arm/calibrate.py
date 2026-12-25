@@ -470,7 +470,7 @@ def main():
             arm.link.set_torque(False)
             note_connection(arm, a.folder, a.what)
             if a.what == "joints":
-                print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm.")
+                print("Torque stays off: the arm falls where you let go. Stand behind the base and look along the reaching arm. Later, once it has torque, nobody stands there.")
                 found = check_joints(arm, a.folder / "joints.json", ask)
                 print("All as in the model. The touches come next:\n  " + after("arm.calibrate touch", a) if found["ok"] else "NOT PASSED: something is not as in the model, and the arm stays off. Do this step once more in a new folder. If it says so again, show the agent both joints.json.")
                 if found["ok"] and not a.mock:
@@ -481,7 +481,7 @@ def main():
                 n = touches(arm, a.folder / "touches.jsonl", ask=ask)
                 print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + (" Next:\n  " + after("arm.fit", a) if n == len(LABELS) else " Run it again to go on."))
     except api.Stopped as stop:
-        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}") from None
+        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}.{run.later(str(stop))}") from None
 
 
 def after(command, a):
