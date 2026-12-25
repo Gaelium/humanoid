@@ -330,7 +330,7 @@ def fit(folder):
         own = NO_DELAY_S + .5 * (float(np.median(np.diff([r["t"] for r in rows if r["kind"] == "cmd"]))) - .043)
         ranges["delay_ms"] = [max(0., 1e3 * (late.min() - own) - 10.), max(20., 1e3 * (late.max() - own) + 10.)]
         # One number for all six in the simulator. The middle one of them came to 1.04 to 1.37 times the truth on 24 mock arms (pkg4-cal40, pkg4-cal50), the largest to 1.11 to 1.64 times. Until pkg4-day50 this went from 0.7 of the
-        # smallest to 1.6 of the largest: half the arms of a forecast were then stiffer than any the arm at hand could be, and 9 of 9 forecasts for stiff arms were more than 15 points too low.
+        # smallest to 1.6 of the largest: half the arms of a forecast were then stiffer than any the arm at hand could be, and 12 of 12 forecasts for stiff arms were more than 15 points too low (14 of all 30 were near enough). Since then 25 of 30 are (pkg4-day51, new arms), 10 of 15 for stiff ones.
         ranges["friction_scale"] = [.7 * float(np.median(stiff)) / nominal, 1.25 * stiff.max() / nominal]
         loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
         ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]

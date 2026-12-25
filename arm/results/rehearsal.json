@@ -1,38 +1,331 @@
 {
- "batch": "pkg4-day50",
+ "batch": "pkg4-day51",
  "source": "mock",
  "simulated": true,
  "tally": {
   "objects": 30,
   "misses": 8,
   "misses_told_before": 8,
-  "told_but_worked": 8,
-  "within_15_points": 14
+  "told_but_worked": 3,
+  "within_15_points": 25
  },
  "rows": [
   {
-   "seed": 80001,
-   "how": "ordinary",
+   "seed": 80023,
+   "how": "stiff joints",
    "condition": {
     "name": "hidden",
     "pos_mm": 0.0,
     "low_mm": 0.0,
-    "zero_mrad": 0.134,
-    "play_mrad": 8.0039,
-    "mu_scale": 0.9524,
-    "delay_ms": 40.7264,
-    "load_noise": 0.0228,
-    "friction_scale": 1.9353,
-    "jaw_zero_mrad": -12.4705,
-    "roll_mrad": 26.1663,
-    "read_ms": 50.3137,
+    "zero_mrad": 3.8341,
+    "play_mrad": 7.8335,
+    "mu_scale": 0.8532,
+    "delay_ms": 23.0706,
+    "load_noise": 0.0099,
+    "friction_scale": 3.5,
+    "jaw_zero_mrad": 13.7677,
+    "roll_mrad": -4.9206,
+    "read_ms": 24.5409,
     "zero": [
-     -0.016670404100434306,
-     0.12025319458818184,
-     0.09898956848772096,
-     0.022645344719973454,
-     -0.1658449717244813,
-     -0.07363308287843737
+     0.04553189124884672,
+     -0.07579717061900207,
+     -0.11888003324140511,
+     -0.008630989025456663,
+     0.12462811396998816,
+     0.13020780217172773
+    ]
+   },
+   "joint_check": true,
+   "said": [
+    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -173 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do.",
+    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 170 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+   ],
+   "zero_left_mrad": [
+    0.5,
+    -7.0,
+    -2.3,
+    -23.6,
+    -9.6,
+    -22.8
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 0.999,
+    "3": 1.004,
+    "4": 0.718,
+    "5": 0.848
+   },
+   "objects": {
+    "block": {
+     "worked": 19,
+     "of": 20,
+     "expected_rate": 0.906,
+     "per_arm": [
+      18,
+      19,
+      20,
+      18,
+      14,
+      16,
+      20,
+      20
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.87 times as well as the simulator believes (0.6 or more is fine).",
+      "The simulator expects about 18 of 20 tries with the block to work, 14 to 20 are likely."
+     ],
+     "why": {
+      "worked": 19,
+      "carrying:overload": 1
+     },
+     "details": [
+      "servo 4 at load -0.60"
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       5.420075384712677
+      ],
+      "low_mm": [
+       -2.038642036005778,
+       3.984038798812828
+      ],
+      "zero_mrad": [
+       0.0,
+       14.546899419673288
+      ],
+      "play_mrad": [
+       5.50732668879962,
+       15.0
+      ],
+      "mu_scale": [
+       0.7499999999999999,
+       0.9615384615384615
+      ],
+      "delay_ms": [
+       3.5035727808328065,
+       35.42500231184174
+      ],
+      "load_noise": [
+       0.009326771704843284,
+       0.025842829063485246
+      ],
+      "friction_scale": [
+       2.202214180904799,
+       3.9994334008474097
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.963506001206454,
+       35.963506001206454
+      ],
+      "read_ms": [
+       22.05,
+       27.950000000000003
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 0,
+     "within_15_points": true
+    },
+    "spoon": {
+     "worked": 10,
+     "of": 20,
+     "expected_rate": 0.487,
+     "per_arm": [
+      10,
+      8,
+      12,
+      10,
+      9,
+      11,
+      8,
+      10
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The spoon is NOT worth trying: the latest joint follows 0.12 s behind (up to 0.22 is fine), the stiffest has 0.32 N m of friction (up to 0.30).",
+      "The simulator expects about 10 of 20 tries with the spoon to work, 8 to 12 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 10,
+      "gripping:missed": 9,
+      "releasing:overload": 1
+     },
+     "details": [
+      "",
+      "servo 4 at load -0.56"
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       5.420075384712677
+      ],
+      "low_mm": [
+       -2.038642036005778,
+       3.984038798812828
+      ],
+      "zero_mrad": [
+       0.0,
+       14.546899419673288
+      ],
+      "play_mrad": [
+       5.50732668879962,
+       15.0
+      ],
+      "mu_scale": [
+       0.7499999999999999,
+       0.9615384615384615
+      ],
+      "delay_ms": [
+       3.5035727808328065,
+       35.42500231184174
+      ],
+      "load_noise": [
+       0.009326771704843284,
+       0.025842829063485246
+      ],
+      "friction_scale": [
+       2.202214180904799,
+       3.9994334008474097
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.963506001206454,
+       35.963506001206454
+      ],
+      "read_ms": [
+       22.05,
+       27.950000000000003
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": true
+    },
+    "plate": {
+     "worked": 16,
+     "of": 20,
+     "expected_rate": 0.812,
+     "per_arm": [
+      18,
+      19,
+      18,
+      16,
+      15,
+      13,
+      14,
+      17
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 16 of 20 tries with the plate to work, 13 to 19 are likely."
+     ],
+     "why": {
+      "worked": 16,
+      "gripping:overload": 3,
+      "carrying:overload": 1
+     },
+     "details": [
+      "servo 4 at load -0.58",
+      "servo 4 at load -0.59",
+      "servo 4 at load -0.61"
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       5.420075384712677
+      ],
+      "low_mm": [
+       -2.038642036005778,
+       3.984038798812828
+      ],
+      "zero_mrad": [
+       0.0,
+       14.546899419673288
+      ],
+      "play_mrad": [
+       5.50732668879962,
+       15.0
+      ],
+      "mu_scale": [
+       0.7499999999999999,
+       0.9615384615384615
+      ],
+      "delay_ms": [
+       3.5035727808328065,
+       35.42500231184174
+      ],
+      "load_noise": [
+       0.009326771704843284,
+       0.025842829063485246
+      ],
+      "friction_scale": [
+       2.202214180904799,
+       3.9994334008474097
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.963506001206454,
+       35.963506001206454
+      ],
+      "read_ms": [
+       22.05,
+       27.950000000000003
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80024,
+   "how": "stiff joints",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 1.7638,
+    "play_mrad": 2.6294,
+    "mu_scale": 0.9618,
+    "delay_ms": 55.951,
+    "load_noise": 0.0171,
+    "friction_scale": 3.5,
+    "jaw_zero_mrad": 8.4318,
+    "roll_mrad": 2.167,
+    "read_ms": 30.3549,
+    "zero": [
+     -0.07813374683278694,
+     0.01909903703014842,
+     0.07998682942447957,
+     0.17743081251061452,
+     -0.10703086521436068,
+     -0.0006881869936895388
     ]
    },
    "joint_check": true,
@@ -40,12 +333,12 @@
     "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 172 degrees instead of 5 to 174. The plans keep to that; nothing to do."
    ],
    "zero_left_mrad": [
-    -0.2,
-    0.9,
-    -0.8,
-    -2.7,
-    -4.4,
-    21.5
+    -0.1,
+    2.4,
+    -1.8,
+    2.0,
+    -1.9,
+    2.2
    ],
    "slow_motion": [
     "done",
@@ -53,10 +346,10 @@
    ],
    "slow_motion_said": "",
    "weighed": {
-    "2": 0.997,
-    "3": 1.014,
-    "4": 0.896,
-    "5": 0.949
+    "2": 0.993,
+    "3": 1.01,
+    "4": 1.011,
+    "5": 0.928
    },
    "objects": {
     "block": {
@@ -75,8 +368,8 @@
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.028 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.94 times as well as the simulator believes (0.6 or more is fine).",
+      "The load readings scatter by 0.027 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 1.01 times as well as the simulator believes (0.6 or more is fine).",
       "The simulator expects about 20 of 20 tries with the block to work, 20 to 20 are likely."
      ],
      "why": {
@@ -86,47 +379,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.623830373763992
+       4.4752288928792385
       ],
       "low_mm": [
-       -0.8855897081262748,
-       0.9534393460937346
+       -0.6734440517387363,
+       0.32213394484385527
       ],
       "zero_mrad": [
        0.0,
-       8.159522724195554
+       10.380266602250211
       ],
       "play_mrad": [
-       7.374967474939403,
+       2.678703065600523,
        15.0
       ],
       "mu_scale": [
-       0.8722741433021807,
-       1.0824742268041236
+       0.9523809523809523,
+       1.055045871559633
       ],
       "delay_ms": [
-       23.557052655478678,
-       57.910872142547106
+       38.647102430142226,
+       73.72542403010488
       ],
       "load_noise": [
-       0.0164848678494633,
-       0.03495388469129341
+       0.014885408219739044,
+       0.03419763139899091
       ],
       "friction_scale": [
-       1.3462443261941943,
-       4.189796309037906
+       2.1836839816666225,
+       4.179718795557203
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.59690570968787,
-       35.59690570968787
+       -35.50780719404469,
+       35.50780719404469
       ],
       "read_ms": [
-       45.269999999999996,
-       56.33
+       27.36,
+       34.44
       ]
      },
      "assumed": [
@@ -136,73 +429,76 @@
      "within_15_points": true
     },
     "spoon": {
-     "worked": 20,
+     "worked": 13,
      "of": 20,
-     "expected_rate": 0.644,
+     "expected_rate": 0.45,
      "per_arm": [
-      18,
-      13,
-      17,
-      18,
-      10,
-      9,
+      11,
+      6,
+      14,
+      15,
+      6,
       4,
-      14
+      6,
+      10
      ],
      "warned": true,
      "said": [
-      "The load readings scatter by 0.028 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.15 s behind (up to 0.22 is fine), the stiffest has 0.26 N m of friction (up to 0.30).",
-      "The simulator expects about 13 of 20 tries with the spoon to work, 4 to 18 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+      "The load readings scatter by 0.027 of full scale (up to 0.05 is fine).",
+      "The spoon is NOT worth trying: the latest joint follows 0.16 s behind (up to 0.22 is fine), the stiffest has 0.33 N m of friction (up to 0.30).",
+      "The simulator expects about 9 of 20 tries with the spoon to work, 4 to 15 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
      ],
      "why": {
-      "worked": 20
+      "worked": 13,
+      "gripping:missed": 7
      },
-     "details": [],
+     "details": [
+      ""
+     ],
      "ranges": {
       "pos_mm": [
        0.0,
-       4.623830373763992
+       4.4752288928792385
       ],
       "low_mm": [
-       -0.8855897081262748,
-       0.9534393460937346
+       -0.6734440517387363,
+       0.32213394484385527
       ],
       "zero_mrad": [
        0.0,
-       8.159522724195554
+       10.380266602250211
       ],
       "play_mrad": [
-       7.374967474939403,
+       2.678703065600523,
        15.0
       ],
       "mu_scale": [
-       0.8722741433021807,
-       1.0824742268041236
+       0.9523809523809523,
+       1.055045871559633
       ],
       "delay_ms": [
-       23.557052655478678,
-       57.910872142547106
+       38.647102430142226,
+       73.72542403010488
       ],
       "load_noise": [
-       0.0164848678494633,
-       0.03495388469129341
+       0.014885408219739044,
+       0.03419763139899091
       ],
       "friction_scale": [
-       1.3462443261941943,
-       4.189796309037906
+       2.1836839816666225,
+       4.179718795557203
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.59690570968787,
-       35.59690570968787
+       -35.50780719404469,
+       35.50780719404469
       ],
       "read_ms": [
-       45.269999999999996,
-       56.33
+       27.36,
+       34.44
       ]
      },
      "assumed": [
@@ -212,116 +508,121 @@
      "within_15_points": false
     },
     "plate": {
-     "worked": 20,
+     "worked": 16,
      "of": 20,
-     "expected_rate": 0.831,
+     "expected_rate": 0.869,
      "per_arm": [
+      20,
       19,
-      17,
-      17,
-      17,
+      18,
+      18,
+      16,
       15,
       15,
-      13,
-      20
+      18
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.028 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 17 of 20 tries with the plate to work, 13 to 20 are likely."
+      "The load readings scatter by 0.027 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 17 of 20 tries with the plate to work, 15 to 20 are likely."
      ],
      "why": {
-      "worked": 20
+      "worked": 16,
+      "gripping:overload": 4
      },
-     "details": [],
+     "details": [
+      "servo 4 at load -0.53",
+      "servo 4 at load -0.54",
+      "servo 4 at load -0.56"
+     ],
      "ranges": {
       "pos_mm": [
        0.0,
-       4.623830373763992
+       4.4752288928792385
       ],
       "low_mm": [
-       -0.8855897081262748,
-       0.9534393460937346
+       -0.6734440517387363,
+       0.32213394484385527
       ],
       "zero_mrad": [
        0.0,
-       8.159522724195554
+       10.380266602250211
       ],
       "play_mrad": [
-       7.374967474939403,
+       2.678703065600523,
        15.0
       ],
       "mu_scale": [
-       0.8722741433021807,
-       1.0824742268041236
+       0.9523809523809523,
+       1.055045871559633
       ],
       "delay_ms": [
-       23.557052655478678,
-       57.910872142547106
+       38.647102430142226,
+       73.72542403010488
       ],
       "load_noise": [
-       0.0164848678494633,
-       0.03495388469129341
+       0.014885408219739044,
+       0.03419763139899091
       ],
       "friction_scale": [
-       1.3462443261941943,
-       4.189796309037906
+       2.1836839816666225,
+       4.179718795557203
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.59690570968787,
-       35.59690570968787
+       -35.50780719404469,
+       35.50780719404469
       ],
       "read_ms": [
-       45.269999999999996,
-       56.33
+       27.36,
+       34.44
       ]
      },
      "assumed": [
       "jaw_zero_mrad"
      ],
      "places_refused": 3,
-     "within_15_points": false
+     "within_15_points": true
     }
    }
   },
   {
-   "seed": 80002,
+   "seed": 80003,
    "how": "ordinary",
    "condition": {
     "name": "hidden",
     "pos_mm": 0.0,
     "low_mm": 0.0,
-    "zero_mrad": 1.2954,
-    "play_mrad": 9.9599,
-    "mu_scale": 0.9305,
-    "delay_ms": 4.0247,
-    "load_noise": 0.0188,
-    "friction_scale": 0.6321,
-    "jaw_zero_mrad": 19.3754,
-    "roll_mrad": 0.1073,
-    "read_ms": 47.6476,
+    "zero_mrad": 3.0865,
+    "play_mrad": 6.0687,
+    "mu_scale": 0.8157,
+    "delay_ms": 46.9733,
+    "load_noise": 0.026,
+    "friction_scale": 1.7418,
+    "jaw_zero_mrad": 2.6572,
+    "roll_mrad": 0.5932,
+    "read_ms": 39.5286,
     "zero": [
-     0.022628457883326073,
-     0.036779723140866194,
-     0.05637936874719187,
-     0.0443267287180099,
-     0.05115610680449178,
-     0.008980124229831793
+     0.010969326170485664,
+     -0.02197307686523959,
+     -0.055575633898456024,
+     0.06644426698844039,
+     0.0349265344069225,
+     -0.041920066666789435
     ]
    },
    "joint_check": true,
    "said": [],
    "zero_left_mrad": [
-    0.4,
-    1.6,
-    -1.2,
-    1.7,
-    -3.6,
-    0.2
+    -0.2,
+    -2.6,
+    1.9,
+    -2.0,
+    1.9,
+    0.5
    ],
    "slow_motion": [
     "done",
@@ -329,10 +630,10 @@
    ],
    "slow_motion_said": "",
    "weighed": {
-    "2": 0.995,
-    "3": 1.017,
-    "4": 0.94,
-    "5": 1.019
+    "2": 1.012,
+    "3": 1.038,
+    "4": 0.926,
+    "5": 0.889
    },
    "objects": {
     "block": {
@@ -351,8 +652,8 @@
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.98 times as well as the simulator believes (0.6 or more is fine).",
+      "The load readings scatter by 0.032 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.81 times as well as the simulator believes (0.6 or more is fine).",
       "The simulator expects about 20 of 20 tries with the block to work, 20 to 20 are likely."
      ],
      "why": {
@@ -362,47 +663,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.011762375475027
+       4.398496763410068
       ],
       "low_mm": [
-       -0.8242255757558187,
-       1.0896424900056878
+       -0.9873665923544633,
+       1.1856015000246105
       ],
       "zero_mrad": [
        0.0,
-       6.996840755825255
+       9.284825870603427
       ],
       "play_mrad": [
-       9.616369274331758,
+       5.422829196130246,
        15.0
       ],
       "mu_scale": [
-       0.912280701754386,
-       1.0677083333333333
+       0.7222222222222221,
+       0.8960573476702509
       ],
       "delay_ms": [
-       0.0,
-       20.0
+       24.49437638250788,
+       60.18348623783045
       ],
       "load_noise": [
-       0.015393615881916761,
-       0.02947405627227595
+       0.019236388208176074,
+       0.04010858785137037
       ],
       "friction_scale": [
-       0.3954024430809879,
-       1.2598462766765661
+       1.0856116338592297,
+       2.1991665586516533
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.43910617283593,
-       35.43910617283593
+       -35.55717834742339,
+       35.55717834742339
       ],
       "read_ms": [
-       42.84,
-       53.36000000000001
+       35.550000000000004,
+       44.45
       ]
      },
      "assumed": [
@@ -412,6 +713,208 @@
      "within_15_points": true
     },
     "spoon": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.875,
+     "per_arm": [
+      20,
+      15,
+      19,
+      19,
+      18,
+      16,
+      17,
+      16
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.032 of full scale (up to 0.05 is fine).",
+      "The spoon is worth trying: the latest joint follows 0.15 s behind (up to 0.22 is fine), the stiffest has 0.18 N m of friction (up to 0.30).",
+      "The simulator expects about 18 of 20 tries with the spoon to work, 15 to 20 are likely."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.398496763410068
+      ],
+      "low_mm": [
+       -0.9873665923544633,
+       1.1856015000246105
+      ],
+      "zero_mrad": [
+       0.0,
+       9.284825870603427
+      ],
+      "play_mrad": [
+       5.422829196130246,
+       15.0
+      ],
+      "mu_scale": [
+       0.7222222222222221,
+       0.8960573476702509
+      ],
+      "delay_ms": [
+       24.49437638250788,
+       60.18348623783045
+      ],
+      "load_noise": [
+       0.019236388208176074,
+       0.04010858785137037
+      ],
+      "friction_scale": [
+       1.0856116338592297,
+       2.1991665586516533
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.55717834742339,
+       35.55717834742339
+      ],
+      "read_ms": [
+       35.550000000000004,
+       44.45
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": true
+    },
+    "plate": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.856,
+     "per_arm": [
+      19,
+      20,
+      19,
+      16,
+      16,
+      12,
+      16,
+      19
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.032 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 17 of 20 tries with the plate to work, 12 to 20 are likely."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.398496763410068
+      ],
+      "low_mm": [
+       -0.9873665923544633,
+       1.1856015000246105
+      ],
+      "zero_mrad": [
+       0.0,
+       9.284825870603427
+      ],
+      "play_mrad": [
+       5.422829196130246,
+       15.0
+      ],
+      "mu_scale": [
+       0.7222222222222221,
+       0.8960573476702509
+      ],
+      "delay_ms": [
+       24.49437638250788,
+       60.18348623783045
+      ],
+      "load_noise": [
+       0.019236388208176074,
+       0.04010858785137037
+      ],
+      "friction_scale": [
+       1.0856116338592297,
+       2.1991665586516533
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.55717834742339,
+       35.55717834742339
+      ],
+      "read_ms": [
+       35.550000000000004,
+       44.45
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80004,
+   "how": "ordinary",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 1.8457,
+    "play_mrad": 10.7883,
+    "mu_scale": 0.7819,
+    "delay_ms": 50.1227,
+    "load_noise": 0.027,
+    "friction_scale": 0.5536,
+    "jaw_zero_mrad": 2.4138,
+    "roll_mrad": 19.2722,
+    "read_ms": 35.0973,
+    "zero": [
+     -0.013905637006606382,
+     -0.09280796485016488,
+     -0.004826869445949927,
+     -0.023757651125181037,
+     -0.05907797755277719,
+     -0.06973621276267875
+    ]
+   },
+   "joint_check": true,
+   "said": [
+    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -172 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do."
+   ],
+   "zero_left_mrad": [
+    0.1,
+    0.8,
+    0.2,
+    5.3,
+    2.3,
+    25.3
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 0.993,
+    "3": 1.012,
+    "4": 0.925,
+    "5": 0.963
+   },
+   "objects": {
+    "block": {
      "worked": 20,
      "of": 20,
      "expected_rate": 1.0,
@@ -427,9 +930,9 @@
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.11 s behind (up to 0.22 is fine), the stiffest has 0.08 N m of friction (up to 0.30).",
-      "The simulator expects about 20 of 20 tries with the spoon to work, 20 to 20 are likely."
+      "The load readings scatter by 0.038 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.80 times as well as the simulator believes (0.6 or more is fine).",
+      "The simulator expects about 20 of 20 tries with the block to work, 20 to 20 are likely."
      ],
      "why": {
       "worked": 20
@@ -438,1393 +941,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.011762375475027
+       4.532448348934096
       ],
       "low_mm": [
-       -0.8242255757558187,
-       1.0896424900056878
+       -1.0275318447976218,
+       0.6871808077271557
       ],
       "zero_mrad": [
        0.0,
-       6.996840755825255
+       7.314246227850726
       ],
       "play_mrad": [
-       9.616369274331758,
+       10.196625987296516,
        15.0
       ],
       "mu_scale": [
-       0.912280701754386,
-       1.0677083333333333
+       0.7336956521739131,
+       0.8838383838383838
       ],
       "delay_ms": [
-       0.0,
-       20.0
+       32.15307904395607,
+       63.7966242047099
       ],
       "load_noise": [
-       0.015393615881916761,
-       0.02947405627227595
+       0.02127786422988065,
+       0.04769350313285653
       ],
       "friction_scale": [
-       0.3954024430809879,
-       1.2598462766765661
+       0.15984987899878297,
+       0.9898727184127961
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.43910617283593,
-       35.43910617283593
+       -35.39928488050659,
+       35.39928488050659
       ],
       "read_ms": [
-       42.84,
-       53.36000000000001
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": true
-    },
-    "plate": {
-     "worked": 19,
-     "of": 20,
-     "expected_rate": 0.912,
-     "per_arm": [
-      19,
-      20,
-      19,
-      18,
-      20,
-      13,
-      17,
-      20
-     ],
-     "warned": false,
-     "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 18 of 20 tries with the plate to work, 13 to 20 are likely."
-     ],
-     "why": {
-      "worked": 19,
-      "releasing:misplaced": 1
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.011762375475027
-      ],
-      "low_mm": [
-       -0.8242255757558187,
-       1.0896424900056878
-      ],
-      "zero_mrad": [
-       0.0,
-       6.996840755825255
-      ],
-      "play_mrad": [
-       9.616369274331758,
-       15.0
-      ],
-      "mu_scale": [
-       0.912280701754386,
-       1.0677083333333333
-      ],
-      "delay_ms": [
-       0.0,
-       20.0
-      ],
-      "load_noise": [
-       0.015393615881916761,
-       0.02947405627227595
-      ],
-      "friction_scale": [
-       0.3954024430809879,
-       1.2598462766765661
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.43910617283593,
-       35.43910617283593
-      ],
-      "read_ms": [
-       42.84,
-       53.36000000000001
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": true
-    }
-   }
-  },
-  {
-   "seed": 80011,
-   "how": "slippery fingers",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 2.051,
-    "play_mrad": 11.7253,
-    "mu_scale": 0.5,
-    "delay_ms": 36.2864,
-    "load_noise": 0.0178,
-    "friction_scale": 0.6582,
-    "jaw_zero_mrad": 3.0681,
-    "roll_mrad": -17.74,
-    "read_ms": 51.3065,
-    "zero": [
-     0.14736304687571655,
-     0.004664322049124951,
-     -0.057426116411400156,
-     -0.07578206712118402,
-     0.08663326295605366,
-     0.1393909887437811
-    ]
-   },
-   "joint_check": true,
-   "said": [
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 170 degrees instead of -174 to 174. The plans keep to that; nothing to do."
-   ],
-   "zero_left_mrad": [
-    -0.1,
-    1.5,
-    -0.9,
-    2.2,
-    0.8,
-    -15.1
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 1.011,
-    "3": 1.015,
-    "4": 1.058,
-    "5": 1.053
-   },
-   "objects": {
-    "block": {
-     "worked": 15,
-     "of": 20,
-     "expected_rate": 0.606,
-     "per_arm": [
-      12,
-      12,
-      12,
-      12,
-      12,
-      12,
-      12,
-      13
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The block is NOT worth trying as it is: bare fingers grip 0.49 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
-      "The simulator expects about 12 of 20 tries with the block to work, 12 to 13 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 15,
-      "carrying:overload": 1,
-      "releasing:misplaced": 3,
-      "carrying:dropped": 1
-     },
-     "details": [
-      "",
-      "servo 7 at load +0.59"
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.5297007905064195
-      ],
-      "low_mm": [
-       -0.5943109808056207,
-       0.87748229737315
-      ],
-      "zero_mrad": [
-       0.0,
-       6.213420374609202
-      ],
-      "play_mrad": [
-       11.200541430146213,
-       15.0
-      ],
-      "mu_scale": [
-       0.4166666666666667,
-       0.5357142857142857
-      ],
-      "delay_ms": [
-       21.416450911447015,
-       49.10979861266384
-      ],
-      "load_noise": [
-       0.014012603519758238,
-       0.030294806224210286
-      ],
-      "friction_scale": [
-       0.18231554591836738,
-       1.2704448191356537
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.48920809457625,
-       35.48920809457625
-      ],
-      "read_ms": [
-       46.17,
-       57.43
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 0,
-     "within_15_points": true
-    },
-    "spoon": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.981,
-     "per_arm": [
-      20,
-      19,
-      18,
-      20,
-      20,
-      20,
-      20,
-      20
-     ],
-     "warned": false,
-     "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.14 s behind (up to 0.22 is fine), the stiffest has 0.08 N m of friction (up to 0.30).",
-      "The simulator expects about 20 of 20 tries with the spoon to work, 18 to 20 are likely."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.5297007905064195
-      ],
-      "low_mm": [
-       -0.5943109808056207,
-       0.87748229737315
-      ],
-      "zero_mrad": [
-       0.0,
-       6.213420374609202
-      ],
-      "play_mrad": [
-       11.200541430146213,
-       15.0
-      ],
-      "mu_scale": [
-       0.4166666666666667,
-       0.5357142857142857
-      ],
-      "delay_ms": [
-       21.416450911447015,
-       49.10979861266384
-      ],
-      "load_noise": [
-       0.014012603519758238,
-       0.030294806224210286
-      ],
-      "friction_scale": [
-       0.18231554591836738,
-       1.2704448191356537
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.48920809457625,
-       35.48920809457625
-      ],
-      "read_ms": [
-       46.17,
-       57.43
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": true
-    },
-    "plate": {
-     "worked": 18,
-     "of": 20,
-     "expected_rate": 0.713,
-     "per_arm": [
-      16,
-      17,
-      19,
-      14,
-      9,
-      11,
-      12,
-      16
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 14 of 20 tries with the plate to work, 9 to 19 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 18,
-      "releasing:misplaced": 2
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.5297007905064195
-      ],
-      "low_mm": [
-       -0.5943109808056207,
-       0.87748229737315
-      ],
-      "zero_mrad": [
-       0.0,
-       6.213420374609202
-      ],
-      "play_mrad": [
-       11.200541430146213,
-       15.0
-      ],
-      "mu_scale": [
-       0.4166666666666667,
-       0.5357142857142857
-      ],
-      "delay_ms": [
-       21.416450911447015,
-       49.10979861266384
-      ],
-      "load_noise": [
-       0.014012603519758238,
-       0.030294806224210286
-      ],
-      "friction_scale": [
-       0.18231554591836738,
-       1.2704448191356537
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.48920809457625,
-       35.48920809457625
-      ],
-      "read_ms": [
-       46.17,
-       57.43
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": false
-    }
-   }
-  },
-  {
-   "seed": 80012,
-   "how": "slippery fingers",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 1.8075,
-    "play_mrad": 5.983,
-    "mu_scale": 0.5,
-    "delay_ms": 51.1617,
-    "load_noise": 0.0091,
-    "friction_scale": 0.6667,
-    "jaw_zero_mrad": -9.3397,
-    "roll_mrad": 21.1254,
-    "read_ms": 50.4138,
-    "zero": [
-     -0.026325746665687634,
-     0.16846445607721144,
-     0.04802745769416207,
-     -0.03281518293988722,
-     0.17830008509266745,
-     0.015552720716137588
-    ]
-   },
-   "joint_check": true,
-   "said": [],
-   "zero_left_mrad": [
-    0.2,
-    -1.3,
-    1.1,
-    -4.0,
-    -3.4,
-    16.7
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 1.015,
-    "3": 0.994,
-    "4": 1.004,
-    "5": 1.035
-   },
-   "objects": {
-    "block": {
-     "worked": 12,
-     "of": 20,
-     "expected_rate": 0.637,
-     "per_arm": [
-      13,
-      13,
-      13,
-      12,
-      13,
-      13,
-      13,
-      12
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.014 of full scale (up to 0.05 is fine).",
-      "The block is NOT worth trying as it is: bare fingers grip 0.51 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
-      "The simulator expects about 13 of 20 tries with the block to work, 12 to 13 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 12,
-      "releasing:misplaced": 7,
-      "carrying:dropped": 1
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.288788741830539
-      ],
-      "low_mm": [
-       -0.6923658917981246,
-       0.6106442719648164
-      ],
-      "zero_mrad": [
-       0.0,
-       8.754171810649316
-      ],
-      "play_mrad": [
-       5.830909054213104,
-       15.0
-      ],
-      "mu_scale": [
-       0.4772727272727273,
-       0.5396825396825398
-      ],
-      "delay_ms": [
-       29.441664390589906,
-       68.62138886822919
-      ],
-      "load_noise": [
-       0.007739753562370816,
-       0.017958208424258472
-      ],
-      "friction_scale": [
-       0.41011642672112675,
-       1.635483855746176
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.6434616568542,
-       35.6434616568542
-      ],
-      "read_ms": [
-       45.36,
-       56.440000000000005
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 0,
-     "within_15_points": true
-    },
-    "spoon": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.994,
-     "per_arm": [
-      20,
-      20,
-      20,
-      20,
-      20,
-      19,
-      20,
-      20
-     ],
-     "warned": false,
-     "said": [
-      "The load readings scatter by 0.014 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.16 s behind (up to 0.22 is fine), the stiffest has 0.10 N m of friction (up to 0.30).",
-      "The simulator expects about 20 of 20 tries with the spoon to work, 19 to 20 are likely."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.288788741830539
-      ],
-      "low_mm": [
-       -0.6923658917981246,
-       0.6106442719648164
-      ],
-      "zero_mrad": [
-       0.0,
-       8.754171810649316
-      ],
-      "play_mrad": [
-       5.830909054213104,
-       15.0
-      ],
-      "mu_scale": [
-       0.4772727272727273,
-       0.5396825396825398
-      ],
-      "delay_ms": [
-       29.441664390589906,
-       68.62138886822919
-      ],
-      "load_noise": [
-       0.007739753562370816,
-       0.017958208424258472
-      ],
-      "friction_scale": [
-       0.41011642672112675,
-       1.635483855746176
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.6434616568542,
-       35.6434616568542
-      ],
-      "read_ms": [
-       45.36,
-       56.440000000000005
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": true
-    },
-    "plate": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.85,
-     "per_arm": [
-      19,
-      19,
-      19,
-      19,
-      13,
-      14,
-      14,
-      19
-     ],
-     "warned": false,
-     "said": [
-      "The load readings scatter by 0.014 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 17 of 20 tries with the plate to work, 13 to 19 are likely."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.288788741830539
-      ],
-      "low_mm": [
-       -0.6923658917981246,
-       0.6106442719648164
-      ],
-      "zero_mrad": [
-       0.0,
-       8.754171810649316
-      ],
-      "play_mrad": [
-       5.830909054213104,
-       15.0
-      ],
-      "mu_scale": [
-       0.4772727272727273,
-       0.5396825396825398
-      ],
-      "delay_ms": [
-       29.441664390589906,
-       68.62138886822919
-      ],
-      "load_noise": [
-       0.007739753562370816,
-       0.017958208424258472
-      ],
-      "friction_scale": [
-       0.41011642672112675,
-       1.635483855746176
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.6434616568542,
-       35.6434616568542
-      ],
-      "read_ms": [
-       45.36,
-       56.440000000000005
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": true
-    }
-   }
-  },
-  {
-   "seed": 80021,
-   "how": "stiff joints",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 4.6792,
-    "play_mrad": 1.3525,
-    "mu_scale": 0.8269,
-    "delay_ms": 58.2806,
-    "load_noise": 0.0203,
-    "friction_scale": 3.5,
-    "jaw_zero_mrad": 1.9252,
-    "roll_mrad": 29.3374,
-    "read_ms": 43.5526,
-    "zero": [
-     0.015413039759631575,
-     0.05074963446674237,
-     -0.08285573716120966,
-     0.0010624017793924873,
-     0.060888516410962226,
-     0.06326442593864608
-    ]
-   },
-   "joint_check": true,
-   "said": [
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 172 degrees instead of -174 to 174. The plans keep to that; nothing to do."
-   ],
-   "zero_left_mrad": [
-    -0.1,
-    1.4,
-    -1.5,
-    -2.6,
-    -1.1,
-    27.2
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 0.983,
-    "3": 1.004,
-    "4": 0.995,
-    "5": 1.002
-   },
-   "objects": {
-    "block": {
-     "worked": 16,
-     "of": 20,
-     "expected_rate": 0.531,
-     "per_arm": [
-      14,
-      16,
-      15,
-      14,
-      4,
-      2,
-      2,
-      18
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.82 times as well as the simulator believes (0.6 or more is fine).",
-      "The simulator expects about 11 of 20 tries with the block to work, 2 to 18 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 16,
-      "releasing:misplaced": 3,
-      "carrying:overload": 1
-     },
-     "details": [
-      "",
-      "servo 2 at load -0.63"
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.6514813791006695
-      ],
-      "low_mm": [
-       -1.1588225879459486,
-       1.2317019737823731
-      ],
-      "zero_mrad": [
-       0.0,
-       12.346815657811675
-      ],
-      "play_mrad": [
-       1.0266119969369987,
-       15.0
-      ],
-      "mu_scale": [
-       0.7666666666666667,
-       0.9000000000000001
-      ],
-      "delay_ms": [
-       39.70781392283885,
-       71.01818409016559
-      ],
-      "load_noise": [
-       0.016085374981640293,
-       0.03146845642862071
-      ],
-      "friction_scale": [
-       2.035424255034401,
-       5.816216454009161
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.601744101482986,
-       35.601744101482986
-      ],
-      "read_ms": [
-       39.24,
-       48.96000000000001
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 0,
-     "within_15_points": false
-    },
-    "spoon": {
-     "worked": 6,
-     "of": 20,
-     "expected_rate": 0.113,
-     "per_arm": [
-      3,
-      0,
-      5,
-      7,
-      0,
-      0,
-      0,
-      3
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The spoon is NOT worth trying: the latest joint follows 0.16 s behind (up to 0.22 is fine), the stiffest has 0.36 N m of friction (up to 0.30).",
-      "The simulator expects about 2 of 20 tries with the spoon to work, 0 to 7 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 6,
-      "gripping:missed": 14
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.6514813791006695
-      ],
-      "low_mm": [
-       -1.1588225879459486,
-       1.2317019737823731
-      ],
-      "zero_mrad": [
-       0.0,
-       12.346815657811675
-      ],
-      "play_mrad": [
-       1.0266119969369987,
-       15.0
-      ],
-      "mu_scale": [
-       0.7666666666666667,
-       0.9000000000000001
-      ],
-      "delay_ms": [
-       39.70781392283885,
-       71.01818409016559
-      ],
-      "load_noise": [
-       0.016085374981640293,
-       0.03146845642862071
-      ],
-      "friction_scale": [
-       2.035424255034401,
-       5.816216454009161
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.601744101482986,
-       35.601744101482986
-      ],
-      "read_ms": [
-       39.24,
-       48.96000000000001
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": false
-    },
-    "plate": {
-     "worked": 15,
-     "of": 20,
-     "expected_rate": 0.463,
-     "per_arm": [
-      16,
-      0,
-      14,
-      18,
-      7,
-      0,
-      0,
-      19
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 9 of 20 tries with the plate to work, 0 to 19 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 15,
-      "gripping:overload": 4,
-      "carrying:overload": 1
-     },
-     "details": [
-      "servo 4 at load -0.55",
-      "servo 4 at load -0.57",
-      "servo 4 at load -0.59",
-      "servo 4 at load -0.61"
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.6514813791006695
-      ],
-      "low_mm": [
-       -1.1588225879459486,
-       1.2317019737823731
-      ],
-      "zero_mrad": [
-       0.0,
-       12.346815657811675
-      ],
-      "play_mrad": [
-       1.0266119969369987,
-       15.0
-      ],
-      "mu_scale": [
-       0.7666666666666667,
-       0.9000000000000001
-      ],
-      "delay_ms": [
-       39.70781392283885,
-       71.01818409016559
-      ],
-      "load_noise": [
-       0.016085374981640293,
-       0.03146845642862071
-      ],
-      "friction_scale": [
-       2.035424255034401,
-       5.816216454009161
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.601744101482986,
-       35.601744101482986
-      ],
-      "read_ms": [
-       39.24,
-       48.96000000000001
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": false
-    }
-   }
-  },
-  {
-   "seed": 80022,
-   "how": "stiff joints",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 4.9355,
-    "play_mrad": 5.8768,
-    "mu_scale": 0.8849,
-    "delay_ms": 0.1381,
-    "load_noise": 0.0116,
-    "friction_scale": 3.5,
-    "jaw_zero_mrad": 0.3438,
-    "roll_mrad": -18.5037,
-    "read_ms": 23.93,
-    "zero": [
-     0.10209602165844525,
-     -0.14558009401423067,
-     0.0072574078395969775,
-     -0.012265121272391495,
-     -0.10787340726670779,
-     0.04216907478002749
-    ]
-   },
-   "joint_check": true,
-   "said": [
-    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -169 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do."
-   ],
-   "zero_left_mrad": [
-    0.7,
-    -0.1,
-    0.4,
-    -1.5,
-    0.5,
-    -17.6
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 1.003,
-    "3": 1.001,
-    "4": 0.728,
-    "5": 0.837
-   },
-   "objects": {
-    "block": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.494,
-     "per_arm": [
-      13,
-      3,
-      20,
-      17,
-      0,
-      4,
-      2,
-      20
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.90 times as well as the simulator believes (0.6 or more is fine).",
-      "The simulator expects about 10 of 20 tries with the block to work, 0 to 20 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       3.9345191351542566
-      ],
-      "low_mm": [
-       -0.5765312197351269,
-       0.9424053246313263
-      ],
-      "zero_mrad": [
-       0.0,
-       8.970313325421724
-      ],
-      "play_mrad": [
-       5.53749284422073,
-       15.0
-      ],
-      "mu_scale": [
-       0.8250825082508251,
-       0.9764309764309764
-      ],
-      "delay_ms": [
-       0.0,
-       20.0
-      ],
-      "load_noise": [
-       0.009257653553459614,
-       0.01913089996912211
-      ],
-      "friction_scale": [
-       2.54541858799469,
-       6.350485119493319
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.55743655910636,
-       35.55743655910636
-      ],
-      "read_ms": [
-       21.509999999999998,
-       27.29
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 0,
-     "within_15_points": false
-    },
-    "spoon": {
-     "worked": 16,
-     "of": 20,
-     "expected_rate": 0.113,
-     "per_arm": [
-      0,
-      0,
-      7,
-      7,
-      0,
-      0,
-      0,
-      4
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
-      "The spoon is NOT worth trying: the latest joint follows 0.11 s behind (up to 0.22 is fine), the stiffest has 0.40 N m of friction (up to 0.30).",
-      "The simulator expects about 2 of 20 tries with the spoon to work, 0 to 7 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 16,
-      "gripping:missed": 4
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       3.9345191351542566
-      ],
-      "low_mm": [
-       -0.5765312197351269,
-       0.9424053246313263
-      ],
-      "zero_mrad": [
-       0.0,
-       8.970313325421724
-      ],
-      "play_mrad": [
-       5.53749284422073,
-       15.0
-      ],
-      "mu_scale": [
-       0.8250825082508251,
-       0.9764309764309764
-      ],
-      "delay_ms": [
-       0.0,
-       20.0
-      ],
-      "load_noise": [
-       0.009257653553459614,
-       0.01913089996912211
-      ],
-      "friction_scale": [
-       2.54541858799469,
-       6.350485119493319
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.55743655910636,
-       35.55743655910636
-      ],
-      "read_ms": [
-       21.509999999999998,
-       27.29
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": false
-    },
-    "plate": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.412,
-     "per_arm": [
-      13,
-      1,
-      20,
-      14,
-      0,
-      0,
-      0,
-      18
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 8 of 20 tries with the plate to work, 0 to 20 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       3.9345191351542566
-      ],
-      "low_mm": [
-       -0.5765312197351269,
-       0.9424053246313263
-      ],
-      "zero_mrad": [
-       0.0,
-       8.970313325421724
-      ],
-      "play_mrad": [
-       5.53749284422073,
-       15.0
-      ],
-      "mu_scale": [
-       0.8250825082508251,
-       0.9764309764309764
-      ],
-      "delay_ms": [
-       0.0,
-       20.0
-      ],
-      "load_noise": [
-       0.009257653553459614,
-       0.01913089996912211
-      ],
-      "friction_scale": [
-       2.54541858799469,
-       6.350485119493319
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.55743655910636,
-       35.55743655910636
-      ],
-      "read_ms": [
-       21.509999999999998,
-       27.29
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": false
-    }
-   }
-  },
-  {
-   "seed": 80031,
-   "how": "zeros far off",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 1.9756,
-    "play_mrad": 6.9755,
-    "mu_scale": 0.8128,
-    "delay_ms": 6.0826,
-    "load_noise": 0.0168,
-    "friction_scale": 0.9723,
-    "jaw_zero_mrad": -18.9812,
-    "roll_mrad": 28.9137,
-    "read_ms": 20.3468,
-    "zero": [
-     -0.13558360665384905,
-     0.5012331938516764,
-     -0.08692307389361091,
-     -0.12782329284103872,
-     0.1738433639340681,
-     0.4053732108770418
-    ]
-   },
-   "joint_check": true,
-   "said": [
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 152 degrees instead of -174 to 174. The plans keep to that; nothing to do."
-   ],
-   "zero_left_mrad": [
-    0.6,
-    1.9,
-    -0.5,
-    5.1,
-    -0.5,
-    31.8
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 1.005,
-    "3": 0.973,
-    "4": 0.959,
-    "5": 0.965
-   },
-   "objects": {
-    "block": {
-     "worked": 20,
-     "of": 20,
-     "expected_rate": 0.994,
-     "per_arm": [
-      20,
-      19,
-      20,
-      20,
-      20,
-      20,
-      20,
-      20
-     ],
-     "warned": false,
-     "said": [
-      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.79 times as well as the simulator believes (0.6 or more is fine).",
-      "The simulator expects about 20 of 20 tries with the block to work, 19 to 20 are likely."
-     ],
-     "why": {
-      "worked": 20
-     },
-     "details": [],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.87718227720386
-      ],
-      "low_mm": [
-       -0.5115058323627741,
-       1.2170418094000879
-      ],
-      "zero_mrad": [
-       0.0,
-       9.307771237788785
-      ],
-      "play_mrad": [
-       6.184855586987482,
-       15.0
-      ],
-      "mu_scale": [
-       0.7323232323232323,
-       0.8980582524271844
-      ],
-      "delay_ms": [
-       0.0,
-       20.0
-      ],
-      "load_noise": [
-       0.013796639358364447,
-       0.02616148286619152
-      ],
-      "friction_scale": [
-       0.7874335995025028,
-       2.404156751692862
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.39703032956634,
-       35.39703032956634
-      ],
-      "read_ms": [
-       18.27,
-       23.330000000000002
+       31.590000000000003,
+       39.61000000000001
       ]
      },
      "assumed": [
@@ -1841,16 +998,16 @@
       20,
       18,
       19,
+      19,
       20,
-      19,
-      19,
-      19,
+      20,
+      18,
       19
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.10 s behind (up to 0.22 is fine), the stiffest has 0.15 N m of friction (up to 0.30).",
+      "The load readings scatter by 0.038 of full scale (up to 0.05 is fine).",
+      "The spoon is worth trying: the latest joint follows 0.15 s behind (up to 0.22 is fine), the stiffest has 0.08 N m of friction (up to 0.30).",
       "The simulator expects about 19 of 20 tries with the spoon to work, 18 to 20 are likely."
      ],
      "why": {
@@ -1860,47 +1017,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.87718227720386
+       4.532448348934096
       ],
       "low_mm": [
-       -0.5115058323627741,
-       1.2170418094000879
+       -1.0275318447976218,
+       0.6871808077271557
       ],
       "zero_mrad": [
        0.0,
-       9.307771237788785
+       7.314246227850726
       ],
       "play_mrad": [
-       6.184855586987482,
+       10.196625987296516,
        15.0
       ],
       "mu_scale": [
-       0.7323232323232323,
-       0.8980582524271844
+       0.7336956521739131,
+       0.8838383838383838
       ],
       "delay_ms": [
-       0.0,
-       20.0
+       32.15307904395607,
+       63.7966242047099
       ],
       "load_noise": [
-       0.013796639358364447,
-       0.02616148286619152
+       0.02127786422988065,
+       0.04769350313285653
       ],
       "friction_scale": [
-       0.7874335995025028,
-       2.404156751692862
+       0.15984987899878297,
+       0.9898727184127961
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.39703032956634,
-       35.39703032956634
+       -35.39928488050659,
+       35.39928488050659
       ],
       "read_ms": [
-       18.27,
-       23.330000000000002
+       31.590000000000003,
+       39.61000000000001
       ]
      },
      "assumed": [
@@ -1910,23 +1067,230 @@
      "within_15_points": true
     },
     "plate": {
-     "worked": 20,
+     "worked": 17,
      "of": 20,
-     "expected_rate": 0.844,
+     "expected_rate": 0.806,
      "per_arm": [
       17,
       19,
-      20,
+      16,
       17,
+      17,
+      13,
       14,
-      14,
-      14,
-      20
+      16
      ],
      "warned": false,
      "said": [
-      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 17 of 20 tries with the plate to work, 14 to 20 are likely."
+      "The load readings scatter by 0.038 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 16 of 20 tries with the plate to work, 13 to 19 are likely."
+     ],
+     "why": {
+      "worked": 17,
+      "releasing:misplaced": 3
+     },
+     "details": [
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.532448348934096
+      ],
+      "low_mm": [
+       -1.0275318447976218,
+       0.6871808077271557
+      ],
+      "zero_mrad": [
+       0.0,
+       7.314246227850726
+      ],
+      "play_mrad": [
+       10.196625987296516,
+       15.0
+      ],
+      "mu_scale": [
+       0.7336956521739131,
+       0.8838383838383838
+      ],
+      "delay_ms": [
+       32.15307904395607,
+       63.7966242047099
+      ],
+      "load_noise": [
+       0.02127786422988065,
+       0.04769350313285653
+      ],
+      "friction_scale": [
+       0.15984987899878297,
+       0.9898727184127961
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.39928488050659,
+       35.39928488050659
+      ],
+      "read_ms": [
+       31.590000000000003,
+       39.61000000000001
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80043,
+   "how": "all three",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 2.072,
+    "play_mrad": 12.6849,
+    "mu_scale": 0.5,
+    "delay_ms": 11.6773,
+    "load_noise": 0.0111,
+    "friction_scale": 3.5,
+    "jaw_zero_mrad": 10.3313,
+    "roll_mrad": -15.5546,
+    "read_ms": 52.799,
+    "zero": [
+     -0.028968933680660815,
+     0.49056248572429756,
+     -0.17730476751415458,
+     -0.46941278220722854,
+     0.16771906386341864,
+     -0.052185756235746956
+    ]
+   },
+   "joint_check": true,
+   "said": [],
+   "zero_left_mrad": [
+    -0.2,
+    0.3,
+    4.0,
+    16.9,
+    2.6,
+    -3.0
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 0.997,
+    "3": 0.984,
+    "4": 0.621,
+    "5": 0.758
+   },
+   "objects": {
+    "block": {
+     "worked": 12,
+     "of": 20,
+     "expected_rate": 0.556,
+     "per_arm": [
+      12,
+      12,
+      13,
+      12,
+      8,
+      8,
+      12,
+      12
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
+      "The block is NOT worth trying as it is: bare fingers grip 0.51 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
+      "The simulator expects about 11 of 20 tries with the block to work, 8 to 13 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 12,
+      "releasing:misplaced": 8
+     },
+     "details": [
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       5.618577217492923
+      ],
+      "low_mm": [
+       -0.6882254038615171,
+       9.305458636202854
+      ],
+      "zero_mrad": [
+       0.0,
+       7.547585879660378
+      ],
+      "play_mrad": [
+       11.966213499828628,
+       15.0
+      ],
+      "mu_scale": [
+       0.4521276595744681,
+       0.5448717948717949
+      ],
+      "delay_ms": [
+       0.0,
+       29.25896918499205
+      ],
+      "load_noise": [
+       0.008626786235554114,
+       0.01837430022440712
+      ],
+      "friction_scale": [
+       2.1116102141235107,
+       3.8784236926020443
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.11135798885613,
+       35.11135798885613
+      ],
+      "read_ms": [
+       47.519999999999996,
+       59.08
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 0,
+     "within_15_points": true
+    },
+    "spoon": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.825,
+     "per_arm": [
+      17,
+      9,
+      19,
+      19,
+      14,
+      20,
+      15,
+      19
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
+      "The spoon is NOT worth trying: the latest joint follows 0.12 s behind (up to 0.22 is fine), the stiffest has 0.31 N m of friction (up to 0.30).",
+      "The simulator expects about 16 of 20 tries with the spoon to work, 9 to 20 are likely."
      ],
      "why": {
       "worked": 20
@@ -1935,47 +1299,411 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.87718227720386
+       5.618577217492923
       ],
       "low_mm": [
-       -0.5115058323627741,
-       1.2170418094000879
+       -0.6882254038615171,
+       9.305458636202854
       ],
       "zero_mrad": [
        0.0,
-       9.307771237788785
+       7.547585879660378
       ],
       "play_mrad": [
-       6.184855586987482,
+       11.966213499828628,
        15.0
       ],
       "mu_scale": [
-       0.7323232323232323,
-       0.8980582524271844
+       0.4521276595744681,
+       0.5448717948717949
       ],
       "delay_ms": [
        0.0,
-       20.0
+       29.25896918499205
       ],
       "load_noise": [
-       0.013796639358364447,
-       0.02616148286619152
+       0.008626786235554114,
+       0.01837430022440712
       ],
       "friction_scale": [
-       0.7874335995025028,
-       2.404156751692862
+       2.1116102141235107,
+       3.8784236926020443
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.39703032956634,
-       35.39703032956634
+       -35.11135798885613,
+       35.11135798885613
       ],
       "read_ms": [
-       18.27,
-       23.330000000000002
+       47.519999999999996,
+       59.08
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": false
+    },
+    "plate": {
+     "worked": 8,
+     "of": 20,
+     "expected_rate": 0.444,
+     "per_arm": [
+      10,
+      14,
+      12,
+      10,
+      11,
+      3,
+      10,
+      1
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.015 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 9 of 20 tries with the plate to work, 1 to 14 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 8,
+      "releasing:misplaced": 11,
+      "carrying:overload": 1
+     },
+     "details": [
+      "",
+      "servo 3 reads the same place while its goal goes to and fro: held fast, or its encoder is stuck"
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       5.618577217492923
+      ],
+      "low_mm": [
+       -0.6882254038615171,
+       9.305458636202854
+      ],
+      "zero_mrad": [
+       0.0,
+       7.547585879660378
+      ],
+      "play_mrad": [
+       11.966213499828628,
+       15.0
+      ],
+      "mu_scale": [
+       0.4521276595744681,
+       0.5448717948717949
+      ],
+      "delay_ms": [
+       0.0,
+       29.25896918499205
+      ],
+      "load_noise": [
+       0.008626786235554114,
+       0.01837430022440712
+      ],
+      "friction_scale": [
+       2.1116102141235107,
+       3.8784236926020443
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.11135798885613,
+       35.11135798885613
+      ],
+      "read_ms": [
+       47.519999999999996,
+       59.08
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80044,
+   "how": "all three",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 3.4057,
+    "play_mrad": 3.6742,
+    "mu_scale": 0.5,
+    "delay_ms": 41.9623,
+    "load_noise": 0.0175,
+    "friction_scale": 3.5,
+    "jaw_zero_mrad": -12.5343,
+    "roll_mrad": -6.5132,
+    "read_ms": 17.0658,
+    "zero": [
+     0.05705137903334866,
+     0.4769740156228384,
+     -0.033420616089078266,
+     0.3955778071309879,
+     0.011984611002342074,
+     0.10178000529876204
+    ]
+   },
+   "joint_check": true,
+   "said": [
+    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 172 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+   ],
+   "zero_left_mrad": [
+    -0.3,
+    -1.4,
+    4.3,
+    3.3,
+    -1.2,
+    -6.7
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 1.009,
+    "3": 1.013,
+    "4": 0.937,
+    "5": 0.968
+   },
+   "objects": {
+    "block": {
+     "worked": 12,
+     "of": 20,
+     "expected_rate": 0.613,
+     "per_arm": [
+      12,
+      12,
+      12,
+      12,
+      12,
+      11,
+      14,
+      13
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The block is NOT worth trying as it is: bare fingers grip 0.51 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
+      "The simulator expects about 12 of 20 tries with the block to work, 11 to 14 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 12,
+      "releasing:misplaced": 8
+     },
+     "details": [
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.694049281182791
+      ],
+      "low_mm": [
+       -0.5782878931655688,
+       0.5138046976673166
+      ],
+      "zero_mrad": [
+       0.0,
+       10.229335924175967
+      ],
+      "play_mrad": [
+       3.094795737485105,
+       15.0
+      ],
+      "mu_scale": [
+       0.45454545454545453,
+       0.5555555555555556
+      ],
+      "delay_ms": [
+       29.728971477484137,
+       53.0198214220881
+      ],
+      "load_noise": [
+       0.014057632661953617,
+       0.026310123870052906
+      ],
+      "friction_scale": [
+       2.624803599241984,
+       4.984595963261538
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.48587427304471,
+       35.48587427304471
+      ],
+      "read_ms": [
+       15.390000000000002,
+       19.810000000000002
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 0,
+     "within_15_points": true
+    },
+    "spoon": {
+     "worked": 12,
+     "of": 20,
+     "expected_rate": 0.25,
+     "per_arm": [
+      5,
+      2,
+      10,
+      8,
+      1,
+      3,
+      5,
+      6
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The spoon is NOT worth trying: the latest joint follows 0.14 s behind (up to 0.22 is fine), the stiffest has 0.40 N m of friction (up to 0.30).",
+      "The simulator expects about 5 of 20 tries with the spoon to work, 1 to 10 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 12,
+      "gripping:missed": 8
+     },
+     "details": [
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.694049281182791
+      ],
+      "low_mm": [
+       -0.5782878931655688,
+       0.5138046976673166
+      ],
+      "zero_mrad": [
+       0.0,
+       10.229335924175967
+      ],
+      "play_mrad": [
+       3.094795737485105,
+       15.0
+      ],
+      "mu_scale": [
+       0.45454545454545453,
+       0.5555555555555556
+      ],
+      "delay_ms": [
+       29.728971477484137,
+       53.0198214220881
+      ],
+      "load_noise": [
+       0.014057632661953617,
+       0.026310123870052906
+      ],
+      "friction_scale": [
+       2.624803599241984,
+       4.984595963261538
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.48587427304471,
+       35.48587427304471
+      ],
+      "read_ms": [
+       15.390000000000002,
+       19.810000000000002
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": false
+    },
+    "plate": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.688,
+     "per_arm": [
+      14,
+      14,
+      16,
+      14,
+      12,
+      11,
+      10,
+      19
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.021 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 14 of 20 tries with the plate to work, 10 to 19 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.694049281182791
+      ],
+      "low_mm": [
+       -0.5782878931655688,
+       0.5138046976673166
+      ],
+      "zero_mrad": [
+       0.0,
+       10.229335924175967
+      ],
+      "play_mrad": [
+       3.094795737485105,
+       15.0
+      ],
+      "mu_scale": [
+       0.45454545454545453,
+       0.5555555555555556
+      ],
+      "delay_ms": [
+       29.728971477484137,
+       53.0198214220881
+      ],
+      "load_noise": [
+       0.014057632661953617,
+       0.026310123870052906
+      ],
+      "friction_scale": [
+       2.624803599241984,
+       4.984595963261538
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.48587427304471,
+       35.48587427304471
+      ],
+      "read_ms": [
+       15.390000000000002,
+       19.810000000000002
       ]
      },
      "assumed": [
@@ -1987,42 +1715,41 @@
    }
   },
   {
-   "seed": 80032,
-   "how": "zeros far off",
+   "seed": 80013,
+   "how": "slippery fingers",
    "condition": {
     "name": "hidden",
     "pos_mm": 0.0,
     "low_mm": 0.0,
-    "zero_mrad": 0.1345,
-    "play_mrad": 3.4611,
-    "mu_scale": 0.8926,
-    "delay_ms": 11.4245,
+    "zero_mrad": 0.0331,
+    "play_mrad": 7.1945,
+    "mu_scale": 0.5,
+    "delay_ms": 23.5073,
     "load_noise": 0.018,
-    "friction_scale": 1.4853,
-    "jaw_zero_mrad": -5.0778,
-    "roll_mrad": 1.8236,
-    "read_ms": 47.1334,
+    "friction_scale": 0.7381,
+    "jaw_zero_mrad": 0.8656,
+    "roll_mrad": -19.1566,
+    "read_ms": 13.5106,
     "zero": [
-     0.23073858396142835,
-     0.12902403701955564,
-     0.1853180321074194,
-     0.29602126970090287,
-     0.26496096483575843,
-     0.5795924739484656
+     0.020263551973518455,
+     0.04517025954674676,
+     0.08855010633637887,
+     0.020561720992937127,
+     -0.07420859235892716,
+     0.052451829112683666
     ]
    },
    "joint_check": true,
    "said": [
-    "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 167 degrees instead of 5 to 174. The plans keep to that; nothing to do.",
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 144 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+    "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 172 degrees instead of 5 to 174. The plans keep to that; nothing to do."
    ],
    "zero_left_mrad": [
-    -0.6,
-    1.4,
-    -1.2,
-    0.0,
-    2.0,
-    3.3
+    -0.3,
+    -3.8,
+    3.5,
+    -3.7,
+    -1.0,
+    -21.8
    ],
    "slow_motion": [
     "done",
@@ -2030,10 +1757,293 @@
    ],
    "slow_motion_said": "",
    "weighed": {
-    "2": 1.009,
-    "3": 1.001,
-    "4": 0.875,
-    "5": 0.89
+    "2": 0.983,
+    "3": 1.014,
+    "4": 0.962,
+    "5": 0.947
+   },
+   "objects": {
+    "block": {
+     "worked": 13,
+     "of": 20,
+     "expected_rate": 0.644,
+     "per_arm": [
+      15,
+      14,
+      13,
+      12,
+      12,
+      12,
+      12,
+      13
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.030 of full scale (up to 0.05 is fine).",
+      "The block is NOT worth trying as it is: bare fingers grip 0.49 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
+      "The simulator expects about 13 of 20 tries with the block to work, 12 to 15 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 13,
+      "releasing:misplaced": 6,
+      "carrying:dropped": 1
+     },
+     "details": [
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.938356228432128
+      ],
+      "low_mm": [
+       -0.8144726429047705,
+       0.45673318114654016
+      ],
+      "zero_mrad": [
+       0.0,
+       9.535866109104969
+      ],
+      "play_mrad": [
+       6.855604817732333,
+       15.0
+      ],
+      "mu_scale": [
+       0.43771043771043777,
+       0.546875
+      ],
+      "delay_ms": [
+       4.993560663470962,
+       35.17481933259968
+      ],
+      "load_noise": [
+       0.01566949016002116,
+       0.037135248166550706
+      ],
+      "friction_scale": [
+       0.3025986695046412,
+       0.669612096338895
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.64537194542158,
+       35.64537194542158
+      ],
+      "read_ms": [
+       12.15,
+       15.850000000000001
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 0,
+     "within_15_points": true
+    },
+    "spoon": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.994,
+     "per_arm": [
+      20,
+      20,
+      19,
+      20,
+      20,
+      20,
+      20,
+      20
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.030 of full scale (up to 0.05 is fine).",
+      "The spoon is worth trying: the latest joint follows 0.12 s behind (up to 0.22 is fine), the stiffest has 0.05 N m of friction (up to 0.30).",
+      "The simulator expects about 20 of 20 tries with the spoon to work, 19 to 20 are likely."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.938356228432128
+      ],
+      "low_mm": [
+       -0.8144726429047705,
+       0.45673318114654016
+      ],
+      "zero_mrad": [
+       0.0,
+       9.535866109104969
+      ],
+      "play_mrad": [
+       6.855604817732333,
+       15.0
+      ],
+      "mu_scale": [
+       0.43771043771043777,
+       0.546875
+      ],
+      "delay_ms": [
+       4.993560663470962,
+       35.17481933259968
+      ],
+      "load_noise": [
+       0.01566949016002116,
+       0.037135248166550706
+      ],
+      "friction_scale": [
+       0.3025986695046412,
+       0.669612096338895
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.64537194542158,
+       35.64537194542158
+      ],
+      "read_ms": [
+       12.15,
+       15.850000000000001
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": true
+    },
+    "plate": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.881,
+     "per_arm": [
+      19,
+      20,
+      20,
+      19,
+      16,
+      15,
+      13,
+      19
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.030 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 18 of 20 tries with the plate to work, 13 to 20 are likely."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.938356228432128
+      ],
+      "low_mm": [
+       -0.8144726429047705,
+       0.45673318114654016
+      ],
+      "zero_mrad": [
+       0.0,
+       9.535866109104969
+      ],
+      "play_mrad": [
+       6.855604817732333,
+       15.0
+      ],
+      "mu_scale": [
+       0.43771043771043777,
+       0.546875
+      ],
+      "delay_ms": [
+       4.993560663470962,
+       35.17481933259968
+      ],
+      "load_noise": [
+       0.01566949016002116,
+       0.037135248166550706
+      ],
+      "friction_scale": [
+       0.3025986695046412,
+       0.669612096338895
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.64537194542158,
+       35.64537194542158
+      ],
+      "read_ms": [
+       12.15,
+       15.850000000000001
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80033,
+   "how": "zeros far off",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 2.7388,
+    "play_mrad": 10.8392,
+    "mu_scale": 0.8735,
+    "delay_ms": 17.9752,
+    "load_noise": 0.0159,
+    "friction_scale": 1.1935,
+    "jaw_zero_mrad": -15.9469,
+    "roll_mrad": -24.8793,
+    "read_ms": 21.9893,
+    "zero": [
+     0.3233480959027285,
+     0.34589068932035577,
+     0.15258948373995748,
+     -0.6620113751319575,
+     0.10988077980511103,
+     -0.37797999888310313
+    ]
+   },
+   "joint_check": true,
+   "said": [
+    "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 168 degrees instead of 5 to 174. The plans keep to that; nothing to do.",
+    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -154 to 174 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+   ],
+   "zero_left_mrad": [
+    0.3,
+    0.8,
+    0.8,
+    3.9,
+    -4.0,
+    -23.9
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 1.012,
+    "3": 1.031,
+    "4": 0.923,
+    "5": 0.928
    },
    "objects": {
     "block": {
@@ -2053,7 +2063,7 @@
      "warned": false,
      "said": [
       "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The block is worth trying as it is: bare fingers grip 0.89 times as well as the simulator believes (0.6 or more is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.86 times as well as the simulator believes (0.6 or more is fine).",
       "The simulator expects about 20 of 20 tries with the block to work, 20 to 20 are likely."
      ],
      "why": {
@@ -2063,47 +2073,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.393211279333085
+       4.505733065057357
       ],
       "low_mm": [
-       -0.48700106262464526,
-       0.6459869534055335
+       -0.6524263639110267,
+       0.7548383344052445
       ],
       "zero_mrad": [
        0.0,
-       10.03191900953881
+       6.947163318589493
       ],
       "play_mrad": [
-       3.1210992204893353,
+       10.192750956606329,
        15.0
       ],
       "mu_scale": [
-       0.8253968253968255,
-       1.0062893081761006
+       0.792079207920792,
+       0.9890109890109889
       ],
       "delay_ms": [
-       0.0,
-       29.329791699203277
+       2.5135681173146605,
+       29.844141581197864
       ],
       "load_noise": [
-       0.014587367350737918,
-       0.030655612878909437
+       0.013422957241697002,
+       0.03076174885418293
       ],
       "friction_scale": [
-       0.36759439438934827,
-       2.2826100240419165
+       0.5624115208532291,
+       1.2161465244197023
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.48949646142825,
-       35.48949646142825
+       -35.4402560224197,
+       35.4402560224197
       ],
       "read_ms": [
-       42.39,
-       52.81
+       19.8,
+       25.200000000000003
       ]
      },
      "assumed": [
@@ -2115,22 +2125,22 @@
     "spoon": {
      "worked": 20,
      "of": 20,
-     "expected_rate": 0.956,
+     "expected_rate": 0.994,
      "per_arm": [
       20,
+      20,
       19,
       20,
       20,
-      19,
-      19,
-      16,
+      20,
+      20,
       20
      ],
      "warned": false,
      "said": [
       "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The spoon is worth trying: the latest joint follows 0.12 s behind (up to 0.22 is fine), the stiffest has 0.14 N m of friction (up to 0.30).",
-      "The simulator expects about 19 of 20 tries with the spoon to work, 16 to 20 are likely."
+      "The spoon is worth trying: the latest joint follows 0.12 s behind (up to 0.22 is fine), the stiffest has 0.10 N m of friction (up to 0.30).",
+      "The simulator expects about 20 of 20 tries with the spoon to work, 19 to 20 are likely."
      ],
      "why": {
       "worked": 20
@@ -2139,47 +2149,47 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.393211279333085
+       4.505733065057357
       ],
       "low_mm": [
-       -0.48700106262464526,
-       0.6459869534055335
+       -0.6524263639110267,
+       0.7548383344052445
       ],
       "zero_mrad": [
        0.0,
-       10.03191900953881
+       6.947163318589493
       ],
       "play_mrad": [
-       3.1210992204893353,
+       10.192750956606329,
        15.0
       ],
       "mu_scale": [
-       0.8253968253968255,
-       1.0062893081761006
+       0.792079207920792,
+       0.9890109890109889
       ],
       "delay_ms": [
-       0.0,
-       29.329791699203277
+       2.5135681173146605,
+       29.844141581197864
       ],
       "load_noise": [
-       0.014587367350737918,
-       0.030655612878909437
+       0.013422957241697002,
+       0.03076174885418293
       ],
       "friction_scale": [
-       0.36759439438934827,
-       2.2826100240419165
+       0.5624115208532291,
+       1.2161465244197023
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.48949646142825,
-       35.48949646142825
+       -35.4402560224197,
+       35.4402560224197
       ],
       "read_ms": [
-       42.39,
-       52.81
+       19.8,
+       25.200000000000003
       ]
      },
      "assumed": [
@@ -2189,72 +2199,75 @@
      "within_15_points": true
     },
     "plate": {
-     "worked": 20,
+     "worked": 17,
      "of": 20,
-     "expected_rate": 0.906,
+     "expected_rate": 0.95,
      "per_arm": [
       20,
-      19,
+      20,
       20,
       19,
-      19,
-      12,
-      16,
+      18,
+      17,
+      18,
       20
      ],
      "warned": false,
      "said": [
       "The load readings scatter by 0.025 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 18 of 20 tries with the plate to work, 12 to 20 are likely."
+      "The simulator expects about 19 of 20 tries with the plate to work, 17 to 20 are likely."
      ],
      "why": {
-      "worked": 20
+      "worked": 17,
+      "releasing:misplaced": 3
      },
-     "details": [],
+     "details": [
+      ""
+     ],
      "ranges": {
       "pos_mm": [
        0.0,
-       4.393211279333085
+       4.505733065057357
       ],
       "low_mm": [
-       -0.48700106262464526,
-       0.6459869534055335
+       -0.6524263639110267,
+       0.7548383344052445
       ],
       "zero_mrad": [
        0.0,
-       10.03191900953881
+       6.947163318589493
       ],
       "play_mrad": [
-       3.1210992204893353,
+       10.192750956606329,
        15.0
       ],
       "mu_scale": [
-       0.8253968253968255,
-       1.0062893081761006
+       0.792079207920792,
+       0.9890109890109889
       ],
       "delay_ms": [
-       0.0,
-       29.329791699203277
+       2.5135681173146605,
+       29.844141581197864
       ],
       "load_noise": [
-       0.014587367350737918,
-       0.030655612878909437
+       0.013422957241697002,
+       0.03076174885418293
       ],
       "friction_scale": [
-       0.36759439438934827,
-       2.2826100240419165
+       0.5624115208532291,
+       1.2161465244197023
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.48949646142825,
-       35.48949646142825
+       -35.4402560224197,
+       35.4402560224197
       ],
       "read_ms": [
-       42.39,
-       52.81
+       19.8,
+       25.200000000000003
       ]
      },
      "assumed": [
@@ -2266,43 +2279,41 @@
    }
   },
   {
-   "seed": 80041,
-   "how": "all three",
+   "seed": 80005,
+   "how": "ordinary",
    "condition": {
     "name": "hidden",
     "pos_mm": 0.0,
     "low_mm": 0.0,
-    "zero_mrad": 4.5942,
-    "play_mrad": 6.8559,
-    "mu_scale": 0.5,
-    "delay_ms": 52.2001,
-    "load_noise": 0.0183,
-    "friction_scale": 3.5,
-    "jaw_zero_mrad": -18.3163,
-    "roll_mrad": -25.3667,
-    "read_ms": 54.9198,
+    "zero_mrad": 0.0451,
+    "play_mrad": 1.6213,
+    "mu_scale": 0.7867,
+    "delay_ms": 54.0193,
+    "load_noise": 0.0268,
+    "friction_scale": 1.0827,
+    "jaw_zero_mrad": -14.9339,
+    "roll_mrad": 2.958,
+    "read_ms": 27.9623,
     "zero": [
-     0.19837226827215057,
-     -0.08551823014376447,
-     0.18796587923243938,
-     0.20357855553752008,
-     0.015656123952919567,
-     0.12756494375119048
+     0.051423330567769966,
+     0.018282224224774664,
+     -0.032869062849804,
+     -0.05031682819431584,
+     0.04601850884980052,
+     -0.11038105386042925
     ]
    },
    "joint_check": true,
    "said": [
-    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -172 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do.",
-    "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 167 degrees instead of 5 to 174. The plans keep to that; nothing to do.",
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 171 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -171 to 174 degrees instead of -174 to 174. The plans keep to that; nothing to do."
    ],
    "zero_left_mrad": [
-    -0.5,
-    -1.9,
-    -0.8,
-    -8.8,
-    -1.9,
-    -30.9
+    0.7,
+    -1.4,
+    0.7,
+    -0.3,
+    -1.5,
+    3.0
    ],
    "slow_motion": [
     "done",
@@ -2310,35 +2321,319 @@
    ],
    "slow_motion_said": "",
    "weighed": {
-    "2": 0.987,
-    "3": 1.049,
-    "4": 0.807,
-    "5": 0.918
+    "2": 1.016,
+    "3": 0.995,
+    "4": 0.981,
+    "5": 1.056
    },
    "objects": {
     "block": {
-     "worked": 12,
+     "worked": 20,
      "of": 20,
-     "expected_rate": 0.156,
+     "expected_rate": 0.994,
      "per_arm": [
-      0,
-      0,
-      13,
-      11,
-      0,
-      0,
-      0,
-      1
+      20,
+      20,
+      20,
+      19,
+      20,
+      20,
+      20,
+      20
      ],
-     "warned": true,
+     "warned": false,
      "said": [
-      "The load readings scatter by 0.022 of full scale (up to 0.05 is fine).",
-      "The block is NOT worth trying as it is: bare fingers grip 0.50 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
-      "The simulator expects about 3 of 20 tries with the block to work, 0 to 13 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+      "The load readings scatter by 0.034 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.78 times as well as the simulator believes (0.6 or more is fine).",
+      "The simulator expects about 20 of 20 tries with the block to work, 19 to 20 are likely."
      ],
      "why": {
-      "worked": 12,
-      "releasing:misplaced": 8
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.220585823684003
+      ],
+      "low_mm": [
+       -0.7833098283481665,
+       0.774578806175788
+      ],
+      "zero_mrad": [
+       0.0,
+       11.436815332763826
+      ],
+      "play_mrad": [
+       1.0732458887166618,
+       15.0
+      ],
+      "mu_scale": [
+       0.7301587301587302,
+       0.8418367346938774
+      ],
+      "delay_ms": [
+       35.872056324833544,
+       64.42775274998083
+      ],
+      "load_noise": [
+       0.020718306696502944,
+       0.04237214767222829
+      ],
+      "friction_scale": [
+       0.5824460024336372,
+       1.0951218624319055
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.5305334986904,
+       35.5305334986904
+      ],
+      "read_ms": [
+       25.2,
+       31.800000000000004
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 0,
+     "within_15_points": true
+    },
+    "spoon": {
+     "worked": 20,
+     "of": 20,
+     "expected_rate": 0.963,
+     "per_arm": [
+      20,
+      19,
+      19,
+      19,
+      19,
+      19,
+      19,
+      20
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.034 of full scale (up to 0.05 is fine).",
+      "The spoon is worth trying: the latest joint follows 0.15 s behind (up to 0.22 is fine), the stiffest has 0.09 N m of friction (up to 0.30).",
+      "The simulator expects about 19 of 20 tries with the spoon to work, 19 to 20 are likely."
+     ],
+     "why": {
+      "worked": 20
+     },
+     "details": [],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.220585823684003
+      ],
+      "low_mm": [
+       -0.7833098283481665,
+       0.774578806175788
+      ],
+      "zero_mrad": [
+       0.0,
+       11.436815332763826
+      ],
+      "play_mrad": [
+       1.0732458887166618,
+       15.0
+      ],
+      "mu_scale": [
+       0.7301587301587302,
+       0.8418367346938774
+      ],
+      "delay_ms": [
+       35.872056324833544,
+       64.42775274998083
+      ],
+      "load_noise": [
+       0.020718306696502944,
+       0.04237214767222829
+      ],
+      "friction_scale": [
+       0.5824460024336372,
+       1.0951218624319055
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.5305334986904,
+       35.5305334986904
+      ],
+      "read_ms": [
+       25.2,
+       31.800000000000004
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": true
+    },
+    "plate": {
+     "worked": 18,
+     "of": 20,
+     "expected_rate": 0.831,
+     "per_arm": [
+      16,
+      20,
+      16,
+      17,
+      17,
+      13,
+      14,
+      20
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.034 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 17 of 20 tries with the plate to work, 13 to 20 are likely."
+     ],
+     "why": {
+      "worked": 18,
+      "releasing:overload": 1,
+      "gripping:overload": 1
+     },
+     "details": [
+      "servo 4 at load -0.55",
+      "servo 4 at load -0.58"
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.220585823684003
+      ],
+      "low_mm": [
+       -0.7833098283481665,
+       0.774578806175788
+      ],
+      "zero_mrad": [
+       0.0,
+       11.436815332763826
+      ],
+      "play_mrad": [
+       1.0732458887166618,
+       15.0
+      ],
+      "mu_scale": [
+       0.7301587301587302,
+       0.8418367346938774
+      ],
+      "delay_ms": [
+       35.872056324833544,
+       64.42775274998083
+      ],
+      "load_noise": [
+       0.020718306696502944,
+       0.04237214767222829
+      ],
+      "friction_scale": [
+       0.5824460024336372,
+       1.0951218624319055
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.5305334986904,
+       35.5305334986904
+      ],
+      "read_ms": [
+       25.2,
+       31.800000000000004
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 3,
+     "within_15_points": true
+    }
+   }
+  },
+  {
+   "seed": 80025,
+   "how": "stiff joints",
+   "condition": {
+    "name": "hidden",
+    "pos_mm": 0.0,
+    "low_mm": 0.0,
+    "zero_mrad": 0.3193,
+    "play_mrad": 3.1777,
+    "mu_scale": 0.7828,
+    "delay_ms": 57.8394,
+    "load_noise": 0.0094,
+    "friction_scale": 3.5,
+    "jaw_zero_mrad": -10.3597,
+    "roll_mrad": -1.9079,
+    "read_ms": 14.3442,
+    "zero": [
+     -0.07875097132538628,
+     -0.21599761538889048,
+     0.07116344675856927,
+     0.07180276360262298,
+     -0.02301383819065682,
+     0.12922681650524567
+    ]
+   },
+   "joint_check": true,
+   "said": [
+    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -165 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do.",
+    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -174 to 170 degrees instead of -174 to 174. The plans keep to that; nothing to do."
+   ],
+   "zero_left_mrad": [
+    0.5,
+    -1.8,
+    0.9,
+    -1.2,
+    -3.1,
+    -3.4
+   ],
+   "slow_motion": [
+    "done",
+    "finished"
+   ],
+   "slow_motion_said": "",
+   "weighed": {
+    "2": 1.004,
+    "3": 1.008,
+    "4": 0.908,
+    "5": 0.937
+   },
+   "objects": {
+    "block": {
+     "worked": 17,
+     "of": 20,
+     "expected_rate": 0.85,
+     "per_arm": [
+      17,
+      18,
+      20,
+      16,
+      14,
+      15,
+      16,
+      20
+     ],
+     "warned": false,
+     "said": [
+      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
+      "The block is worth trying as it is: bare fingers grip 0.82 times as well as the simulator believes (0.6 or more is fine).",
+      "The simulator expects about 17 of 20 tries with the block to work, 14 to 20 are likely."
+     ],
+     "why": {
+      "worked": 17,
+      "releasing:misplaced": 3
      },
      "details": [
       ""
@@ -2346,507 +2641,213 @@
      "ranges": {
       "pos_mm": [
        0.0,
-       4.136053679527276
+       4.6400066270270255
       ],
       "low_mm": [
-       -1.1416164823617487,
-       0.8144516438788718
+       -0.6961066156632473,
+       0.7544273265344653
       ],
       "zero_mrad": [
        0.0,
-       8.91963796126328
+       10.361208685192365
       ],
       "play_mrad": [
-       6.3190080191096705,
+       2.640648923205525,
        15.0
       ],
       "mu_scale": [
-       0.48543689320388345,
-       0.5528846153846153
+       0.7260726072607261,
+       0.9206349206349207
       ],
       "delay_ms": [
-       37.00768059139182,
-       74.14194303128944
+       40.03906600577807,
+       75.36817085394114
       ],
       "load_noise": [
-       0.013897239556099282,
-       0.027746639479537254
+       0.009177619770317688,
+       0.02939347936617461
       ],
       "friction_scale": [
-       2.6265877672193887,
-       7.163540010689993
+       2.246223383300186,
+       4.08078662163955
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.713245022780626,
-       35.713245022780626
+       -35.529003406310196,
+       35.529003406310196
       ],
       "read_ms": [
-       49.41,
-       61.39
+       12.870000000000001,
+       16.730000000000004
       ]
      },
      "assumed": [
       "jaw_zero_mrad"
      ],
      "places_refused": 0,
-     "within_15_points": false
+     "within_15_points": true
     },
     "spoon": {
-     "worked": 7,
+     "worked": 15,
      "of": 20,
-     "expected_rate": 0.019,
+     "expected_rate": 0.419,
      "per_arm": [
-      0,
-      0,
-      2,
-      1,
-      0,
-      0,
-      0,
-      0
+      8,
+      5,
+      14,
+      14,
+      5,
+      4,
+      7,
+      10
      ],
      "warned": true,
      "said": [
-      "The load readings scatter by 0.022 of full scale (up to 0.05 is fine).",
-      "The spoon is NOT worth trying: the latest joint follows 0.17 s behind (up to 0.22 is fine), the stiffest has 0.45 N m of friction (up to 0.30).",
-      "The simulator expects about 0 of 20 tries with the spoon to work, 0 to 2 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
+      "The spoon is NOT worth trying: the latest joint follows 0.16 s behind (up to 0.22 is fine), the stiffest has 0.33 N m of friction (up to 0.30).",
+      "The simulator expects about 8 of 20 tries with the spoon to work, 4 to 14 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
      ],
      "why": {
-      "gripping:missed": 12,
-      "worked": 7,
-      "releasing:overload": 1
+      "worked": 15,
+      "gripping:missed": 5
      },
      "details": [
-      "",
+      ""
+     ],
+     "ranges": {
+      "pos_mm": [
+       0.0,
+       4.6400066270270255
+      ],
+      "low_mm": [
+       -0.6961066156632473,
+       0.7544273265344653
+      ],
+      "zero_mrad": [
+       0.0,
+       10.361208685192365
+      ],
+      "play_mrad": [
+       2.640648923205525,
+       15.0
+      ],
+      "mu_scale": [
+       0.7260726072607261,
+       0.9206349206349207
+      ],
+      "delay_ms": [
+       40.03906600577807,
+       75.36817085394114
+      ],
+      "load_noise": [
+       0.009177619770317688,
+       0.02939347936617461
+      ],
+      "friction_scale": [
+       2.246223383300186,
+       4.08078662163955
+      ],
+      "jaw_zero_mrad": [
+       -20.0,
+       20.0
+      ],
+      "roll_mrad": [
+       -35.529003406310196,
+       35.529003406310196
+      ],
+      "read_ms": [
+       12.870000000000001,
+       16.730000000000004
+      ]
+     },
+     "assumed": [
+      "jaw_zero_mrad"
+     ],
+     "places_refused": 72,
+     "within_15_points": false
+    },
+    "plate": {
+     "worked": 16,
+     "of": 20,
+     "expected_rate": 0.775,
+     "per_arm": [
+      20,
+      15,
+      15,
+      17,
+      14,
+      12,
+      12,
+      19
+     ],
+     "warned": true,
+     "said": [
+      "The load readings scatter by 0.024 of full scale (up to 0.05 is fine).",
+      "The simulator expects about 16 of 20 tries with the plate to work, 12 to 20 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
+     ],
+     "why": {
+      "worked": 16,
+      "gripping:overload": 4
+     },
+     "details": [
+      "servo 4 at load -0.51",
+      "servo 4 at load -0.52",
       "servo 4 at load -0.53"
      ],
      "ranges": {
       "pos_mm": [
        0.0,
-       4.136053679527276
+       4.6400066270270255
       ],
       "low_mm": [
-       -1.1416164823617487,
-       0.8144516438788718
+       -0.6961066156632473,
+       0.7544273265344653
       ],
       "zero_mrad": [
        0.0,
-       8.91963796126328
+       10.361208685192365
       ],
       "play_mrad": [
-       6.3190080191096705,
+       2.640648923205525,
        15.0
       ],
       "mu_scale": [
-       0.48543689320388345,
-       0.5528846153846153
+       0.7260726072607261,
+       0.9206349206349207
       ],
       "delay_ms": [
-       37.00768059139182,
-       74.14194303128944
+       40.03906600577807,
+       75.36817085394114
       ],
       "load_noise": [
-       0.013897239556099282,
-       0.027746639479537254
+       0.009177619770317688,
+       0.02939347936617461
       ],
       "friction_scale": [
-       2.6265877672193887,
-       7.163540010689993
+       2.246223383300186,
+       4.08078662163955
       ],
       "jaw_zero_mrad": [
        -20.0,
        20.0
       ],
       "roll_mrad": [
-       -35.713245022780626,
-       35.713245022780626
+       -35.529003406310196,
+       35.529003406310196
       ],
       "read_ms": [
-       49.41,
-       61.39
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": false
-    },
-    "plate": {
-     "worked": 18,
-     "of": 20,
-     "expected_rate": 0.144,
-     "per_arm": [
-      0,
-      0,
-      12,
-      11,
-      0,
-      0,
-      0,
-      0
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.022 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 3 of 20 tries with the plate to work, 0 to 12 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 18,
-      "carrying:overload": 1,
-      "releasing:misplaced": 1
-     },
-     "details": [
-      "",
-      "servo 7 at load +0.51"
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.136053679527276
-      ],
-      "low_mm": [
-       -1.1416164823617487,
-       0.8144516438788718
-      ],
-      "zero_mrad": [
-       0.0,
-       8.91963796126328
-      ],
-      "play_mrad": [
-       6.3190080191096705,
-       15.0
-      ],
-      "mu_scale": [
-       0.48543689320388345,
-       0.5528846153846153
-      ],
-      "delay_ms": [
-       37.00768059139182,
-       74.14194303128944
-      ],
-      "load_noise": [
-       0.013897239556099282,
-       0.027746639479537254
-      ],
-      "friction_scale": [
-       2.6265877672193887,
-       7.163540010689993
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.713245022780626,
-       35.713245022780626
-      ],
-      "read_ms": [
-       49.41,
-       61.39
+       12.870000000000001,
+       16.730000000000004
       ]
      },
      "assumed": [
       "jaw_zero_mrad"
      ],
      "places_refused": 3,
-     "within_15_points": false
-    }
-   }
-  },
-  {
-   "seed": 80042,
-   "how": "all three",
-   "condition": {
-    "name": "hidden",
-    "pos_mm": 0.0,
-    "low_mm": 0.0,
-    "zero_mrad": 1.8471,
-    "play_mrad": 6.1685,
-    "mu_scale": 0.5,
-    "delay_ms": 38.9265,
-    "load_noise": 0.0175,
-    "friction_scale": 3.5,
-    "jaw_zero_mrad": -7.8984,
-    "roll_mrad": 27.6439,
-    "read_ms": 29.9938,
-    "zero": [
-     -0.5661414692008745,
-     -0.4367225938371674,
-     0.18255249014524505,
-     -0.18536526682064278,
-     -0.08345814148600333,
-     -0.4954622251258257
-    ]
-   },
-   "joint_check": true,
-   "said": [
-    "Servo 2 ends its scale a little early: on this arm shoulder lift goes from -152 to 9 degrees instead of -174 to 9. The plans keep to that; nothing to do.",
-    "Servo 3 ends its scale a little early: on this arm elbow flex goes from 5 to 167 degrees instead of 5 to 174. The plans keep to that; nothing to do.",
-    "Servo 6 ends its scale a little early: on this arm wrist roll goes from -150 to 174 degrees instead of -174 to 174. The plans keep to that; nothing to do."
-   ],
-   "zero_left_mrad": [
-    0.1,
-    -2.0,
-    -1.5,
-    -7.9,
-    -0.9,
-    23.0
-   ],
-   "slow_motion": [
-    "done",
-    "finished"
-   ],
-   "slow_motion_said": "",
-   "weighed": {
-    "2": 0.993,
-    "3": 0.97,
-    "4": 0.787,
-    "5": 0.833
-   },
-   "objects": {
-    "block": {
-     "worked": 12,
-     "of": 20,
-     "expected_rate": 0.375,
-     "per_arm": [
-      12,
-      10,
-      12,
-      12,
-      2,
-      0,
-      0,
-      12
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.023 of full scale (up to 0.05 is fine).",
-      "The block is NOT worth trying as it is: bare fingers grip 0.51 times as well as the simulator believes (0.6 or more is fine); expect it to slip out.",
-      "The simulator expects about 8 of 20 tries with the block to work, 0 to 12 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 12,
-      "releasing:misplaced": 8
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.385310730413739
-      ],
-      "low_mm": [
-       -0.697217539879949,
-       1.2269646931075933
-      ],
-      "zero_mrad": [
-       0.0,
-       8.875016801534528
-      ],
-      "play_mrad": [
-       5.857861243334228,
-       15.0
-      ],
-      "mu_scale": [
-       0.4901960784313726,
-       0.5263157894736842
-      ],
-      "delay_ms": [
-       23.16017033883059,
-       53.26010113886722
-      ],
-      "load_noise": [
-       0.012897205826849518,
-       0.028205230388105438
-      ],
-      "friction_scale": [
-       2.4916262310911734,
-       5.943746094511337
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.670834512462825,
-       35.670834512462825
-      ],
-      "read_ms": [
-       27.0,
-       34.0
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 0,
-     "within_15_points": false
-    },
-    "spoon": {
-     "worked": 14,
-     "of": 20,
-     "expected_rate": 0.094,
-     "per_arm": [
-      2,
-      0,
-      6,
-      4,
-      0,
-      0,
-      0,
-      3
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.023 of full scale (up to 0.05 is fine).",
-      "The spoon is NOT worth trying: the latest joint follows 0.14 s behind (up to 0.22 is fine), the stiffest has 0.37 N m of friction (up to 0.30).",
-      "The simulator expects about 2 of 20 tries with the spoon to work, 0 to 6 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "gripping:missed": 4,
-      "worked": 14,
-      "releasing:overload": 2
-     },
-     "details": [
-      "",
-      "servo 4 at load -0.52",
-      "servo 4 at load -0.55"
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.385310730413739
-      ],
-      "low_mm": [
-       -0.697217539879949,
-       1.2269646931075933
-      ],
-      "zero_mrad": [
-       0.0,
-       8.875016801534528
-      ],
-      "play_mrad": [
-       5.857861243334228,
-       15.0
-      ],
-      "mu_scale": [
-       0.4901960784313726,
-       0.5263157894736842
-      ],
-      "delay_ms": [
-       23.16017033883059,
-       53.26010113886722
-      ],
-      "load_noise": [
-       0.012897205826849518,
-       0.028205230388105438
-      ],
-      "friction_scale": [
-       2.4916262310911734,
-       5.943746094511337
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.670834512462825,
-       35.670834512462825
-      ],
-      "read_ms": [
-       27.0,
-       34.0
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 72,
-     "within_15_points": false
-    },
-    "plate": {
-     "worked": 18,
-     "of": 20,
-     "expected_rate": 0.55,
-     "per_arm": [
-      12,
-      13,
-      19,
-      16,
-      7,
-      2,
-      0,
-      19
-     ],
-     "warned": true,
-     "said": [
-      "The load readings scatter by 0.023 of full scale (up to 0.05 is fine).",
-      "The simulator expects about 11 of 20 tries with the plate to work, 0 to 19 are likely. WARNING: that is few. A miss here is no surprise; ask the agent whether it is worth the time."
-     ],
-     "why": {
-      "worked": 18,
-      "releasing:misplaced": 2
-     },
-     "details": [
-      ""
-     ],
-     "ranges": {
-      "pos_mm": [
-       0.0,
-       4.385310730413739
-      ],
-      "low_mm": [
-       -0.697217539879949,
-       1.2269646931075933
-      ],
-      "zero_mrad": [
-       0.0,
-       8.875016801534528
-      ],
-      "play_mrad": [
-       5.857861243334228,
-       15.0
-      ],
-      "mu_scale": [
-       0.4901960784313726,
-       0.5263157894736842
-      ],
-      "delay_ms": [
-       23.16017033883059,
-       53.26010113886722
-      ],
-      "load_noise": [
-       0.012897205826849518,
-       0.028205230388105438
-      ],
-      "friction_scale": [
-       2.4916262310911734,
-       5.943746094511337
-      ],
-      "jaw_zero_mrad": [
-       -20.0,
-       20.0
-      ],
-      "roll_mrad": [
-       -35.670834512462825,
-       35.670834512462825
-      ],
-      "read_ms": [
-       27.0,
-       34.0
-      ]
-     },
-     "assumed": [
-      "jaw_zero_mrad"
-     ],
-     "places_refused": 3,
-     "within_15_points": false
+     "within_15_points": true
     }
    }
   }
