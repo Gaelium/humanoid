@@ -8,6 +8,9 @@ camera on requests that nobody looked at. From the public sets homesthree (from 
 drop every request in used-g7.json, keep the one-arm tasks of fable.skills.SINGLE, order the rest by sha256("pkg3-r4|SET|INDEX"), and take one of each task in turn, the tasks in
 the order of SINGLE, until there are enough. Nothing about a room, a program or a result goes into it. A request that is refused or fails for another reason stays in.
 
+THE DECISION, fixed before the runs too: 40 requests, controller camera, conditions none and firstbuild, the candidate with and without ample and edge, both from one commit. The two
+stay in the candidate for the camera only if they deliver more with touch as a first build and not less without errors.
+
 The queue's list has only what went through the queue. Requests that somebody planned or tried by hand and logged nowhere can't be known; the generator is public.
 """
 import hashlib
