@@ -67,7 +67,8 @@ def _plan(case, room, options, think_s=0.):
     options = dict(options)
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
-    from control.core import LONGEST
+    if wide or ample or edge:
+        from control.core import LONGEST
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
