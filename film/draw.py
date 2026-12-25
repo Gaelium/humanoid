@@ -154,8 +154,10 @@ class Eye:
         for k, color in ((5, INK), (0, RED)):
             draw.ellipse((x - r - k, y - r - k, x + r + k, y + r + k), outline=color, width=6 + k // 2)
         if label:
-            wide = draw.textlength(label, font=face(28, True)) + 28
-            pill(draw, x + r + 14 if x + r + 14 + wide < self.size[0] else x - r - 14 - wide, max(0, y - 19), label, 28, RED)
+            wide, (w, h) = draw.textlength(label, font=face(28, True)) + 28, self.size
+            middle = min(max(8, x - wide / 2), w - wide - 8)
+            places = (x + r + 14, y - 19), (x - r - 14 - wide, y - 19), (middle, max(STEPS, y + r + 14)), (middle, y - r - 14 - 39)
+            pill(draw, *next(((a, b) for a, b in places if 8 <= a <= w - wide - 8 and STEPS <= b <= h - PLACE), places[2]), label, 28, RED)
 
     def close(self):
         self.r.close()
@@ -182,10 +184,13 @@ def shown(eyes, take, t):
     return next((z for z in (eye.now(t) for eye in eyes) if z), take.first if take.first and t >= take.first["t"] - 1e-6 else None)
 
 
+STEPS, PLACE = 72, 104  # px at the top of a picture for the name of the step, and at its bottom for the words about the camera and a label above them
+
+
 def elsewhere(draw, eye, t, x=20):
-    """Says that the picture jumped to another camera."""
+    """Says that the picture jumped to another camera, in its lower left corner, where no ring is hidden by the words."""
     if eye.camera(t) is not eye.cam:
-        pill(draw, x, 206, "Another camera, to show this place", 28, INK, AMBER)
+        pill(draw, x, 128 + eye.size[1] - 58, "Another camera, to show this place", 28, INK, AMBER)
 
 
 def speed_text(speed):
@@ -273,6 +278,16 @@ def card(picture, rows, good):
     if y > H:
         raise ValueError(f"The end card is {y} px high")
     return dark
+
+
+def fit(draw, x, y, text, size, color, width, low):
+    """Bold text that ends above ``low``, in smaller letters where it has to."""
+    while size >= clip.LEAST:
+        rows, used = clip.lines(draw, text, size, width, True)
+        if y + len(rows) * round(used * 1.28) <= low:
+            return put(draw, x, y, text, used, color, True, width, len(rows))
+        size -= 2
+    raise ValueError(f"No room for: {text}")
 
 
 def who(draw, r, size, width, most, bold=False):
@@ -401,7 +416,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
     firsts = [z.first["t"] for z in takes if z.first]
     stop = max((t for t in firsts if t - min(firsts) <= TOGETHER), default=None)
     title = words.TASKS[a["request"]["task"]]
-    second = f"{words.room(a).capitalize()}, the same request twice with the same {words.errors(a['condition'], True)}"
+    injected = words.injected(a["condition"])
+    second = f"{words.room(a).capitalize()}, the same request twice" + (f" with the same {words.errors(a['condition'], True)}" if injected else ", no errors injected")
 
     def frame(t, still):
         picture, draw = clip.canvas()
@@ -414,15 +430,16 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             pill(draw, x + 20, 146, step, clip.lines(draw, step, 30, HALF[0] - 68, True, 1)[1], INK, WHITE)
             y = put(draw, x + 20, 128 + HALF[1] + 14, who(draw, r, 34, HALF[0] - 40, 2, True), 34, bold=True, width=HALF[0] - 40, most=2)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
-            bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 22, x + 20, x + HALF[0] - 20, take["about"]["phases"])
+            bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 14, x + 20, x + HALF[0] - 20, take["about"]["phases"])
             over = t >= take.end - 1e-6
             if over:
                 word, color = verdict_words(r)
-                sign(draw, x + 60, y + 104, 32, r["delivered_with_touch"])
-                draw.text((x + 110, y + 78), word, font=face(44, True), fill=color)
-            if event:
-                put(draw, x + (420 if over else 20), y + 66, f"{event['t']:.1f} s: {event['text']}", 32, RED, True, width=HALF[0] - (440 if over else 40), most=3)
-        put(draw, 20, H - 44, "The robot is not told: " + words.errors(a["condition"]).split(": ", 1)[-1], 28, GREY, width=W - 40)
+                sign(draw, x + 60, y + 86, 32, r["delivered_with_touch"])
+                draw.text((x + 110, y + 60), word, font=face(44, True), fill=color)
+            z = event or next((z for z in reversed(take.moments) if z["t"] <= t + 1e-6), None)          # a touch that is meant is no event, but clip 3 is about it
+            if z and (z["bad"] or not over):
+                fit(draw, x + (420 if over else 20), y + 44, f"{z['t']:.1f} s: {z['text']}", 32, RED if z["bad"] else TEAL, HALF[0] - (440 if over else 40), H - 46)
+        put(draw, 20, H - 44, "The robot is not told: " + ", ".join(injected) if injected else "Nothing is off that the robot is not told.", 28, GREY, width=W - 40)
         return picture
 
     said = [x for take, ref in zip(takes, refs) for r in [take["record"]] for x in (words.controller(r), words.reason(r, take.moments), words.cause(r), words.told(ref, r["condition"]))]
@@ -432,19 +449,27 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         dark.paste(last.crop((0, 0, W, 128)), (0, 0))
         draw = ImageDraw.Draw(dark)
         draw.rectangle((0, 129 + HALF[1], W, H), fill=INK)
-        for n, (take, ref) in enumerate(zip(takes, refs)):
+
+        def column(draw, n, less):
+            """One run, with letters that are ``less`` px smaller. -> the y below it"""
+            take, ref = takes[n], refs[n]
             x, r = n * (W - HALF[0]) + 40, take["record"]
             word, color = verdict_words(r)
-            sign(draw, x + 56, 300, 56, r["delivered_with_touch"])
-            y = put(draw, x + 140, 262, word, 66, color, True)
-            y = put(draw, x, y + 40, who(draw, r, 34, 860, 3, True), 34, bold=True, width=860, most=3) + 14
-            y = put(draw, x, y, words.reason(r, take.moments), 36, width=860, most=6) + 14
+            sign(draw, x + 56, 234, 56, r["delivered_with_touch"])
+            y = put(draw, x + 140, 196, word, 66, color, True)
+            y = put(draw, x, y + 34, who(draw, r, 34 - less, 860, 3, True), 34 - less, bold=True, width=860, most=3) + 14
+            y = put(draw, x, y, words.reason(r, take.moments), 36 - less, width=860, most=7) + 14
             if r["cause"] != "none":
-                y = put(draw, x, y, words.cause(r) + ".", 34, AMBER, True, width=860, most=3) + 14
-            y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34, WHITE, True, width=860, most=3) + 14
+                y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
+            y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
             if rule := words.ruled(r, ref):
-                y = put(draw, x, y, rule + ".", 28, WHITE, width=860, most=3) + 14
-            put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
+                y = put(draw, x, y, rule + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
+            return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
+        less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
+        if less is None:
+            raise ValueError("The end card has more words than room")
+        for n in (0, 1):
+            column(draw, n, less)
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
     try:

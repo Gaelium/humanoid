@@ -442,6 +442,33 @@ class Pictures(unittest.TestCase):
     def take(self, r, touches=(), hands="a", article=("cup",)):
         return dict(record=r, touches=[(t, a, b, [0., 0., 1.]) for t, a, b in touches], about=dict(article=list(article), hands=list(hands), phases=r["metrics"]["observed"]["phases"] if r["executed"] else []), ref=dict(batch="x", index=0), commit="0" * 40)
 
+    def test_words_on_a_pair_of_pictures(self):
+        """The label stays in the picture and clear of the ring and the step, a meant touch is told in green, and nothing runs into the line at the foot."""
+        picture, seen = Image.new("RGB", draw.HALF), []
+        with patch.object(draw, "pill", lambda d, x, y, text, size, *_: seen.append((x, y, d.textlength(text, font=clip.face(size, True)) + 28))):
+            for spot in ((512, 126), (40, 300), (900, 300), (474, 600), (474, 30), (10, 10)):
+                draw.Eye.mark(SimpleNamespace(size=draw.HALF), picture, spot, "wall cabinet the robot had not seen")
+                x, y, wide = seen[-1]
+                self.assertTrue(8 <= x and x + wide <= draw.HALF[0] - 8 and draw.STEPS <= y <= draw.HALF[1] - 58 - 39, (spot, seen[-1]))
+                self.assertFalse(x < spot[0] + 35 and x + wide > spot[0] - 35 and y < spot[1] + 35 and y + 39 > spot[1] - 35, (spot, seen[-1]))
+        felt = dict(t=10.1, text="The left hand feels for the table: 6.0 N, 10 N is allowed", at=(), bad=False, missed="", short="")
+        lost = dict(felt, t=8.2, text="The left hand did not get a firm grip on the spoon", bad=True)
+        fake = type("Fake", (dict,), dict(end=20., step=lambda self, t: "carry", marked=()))
+        r = made(task="spoon", end_mm=2., acquired_ms=120.)
+        r["condition"] = conditions.CONDITIONS["firstbuild"].record()
+        takes = [fake(record=dict(r, options=o), about=dict(phases=[]), commit="0" * 40) for o in ({}, dict(feel=True))]
+        for take, z in zip(takes, (lost, felt)):
+            take.moments, take.first = [z], z if z["bad"] else None
+        eye = SimpleNamespace(picture=lambda *a: Image.new("RGB", draw.HALF), camera=lambda t: None, cam=None, now=lambda t: None, close=lambda: None, size=draw.HALF)
+        cam, drawn, put = SimpleNamespace(azimuth=0, elevation=0, distance=1.), [], clip.put
+        with patch.object(draw.view, "choose", lambda *a: (cam, 1., 1)), patch.object(draw, "Eye", lambda *a: eye), patch.object(draw, "roll", lambda out, clock, frame, *a, **k: [frame(t, False) for t in (5., 11., 20.)]), \
+                patch.object(draw, "put", lambda d, x, y, text, size, color=clip.WHITE, *a, **k: drawn.append((text, color, y, put(d, x, y, text, size, color, *a, **k))) or drawn[-1][3]):
+            draw.pair(takes, [dict(count=[0, 10], label="baseline"), dict(count=[9, 10], label="feeling alone, count not yet checked")], "x.mp4")
+        told = [(text, color) for text, color, *_ in drawn if " s: " in text]
+        self.assertEqual(told, [(f"8.2 s: {lost['text']}", draw.RED), (f"10.1 s: {felt['text']}", draw.TEAL), (f"8.2 s: {lost['text']}", draw.RED)])      # at 5 s nothing yet, and at the end the verdict stands there
+        foot = {y for text, _, y, _ in drawn if text.startswith("The robot is not told")}
+        self.assertLessEqual(max(low for text, _, _, low in drawn if " s: " in text), min(foot))
+
     def test_a_grip_that_never_was_is_not_called_lost(self):
         for held, event, t, text in ((0., True, 6.7, "The left hand did not get a firm grip on the mug"), (90., True, 6.7, "The left hand did not get a firm grip on the mug"),
                                      (120., False, 8., "The left hand lost its grip on the mug")):
