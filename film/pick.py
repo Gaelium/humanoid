@@ -32,7 +32,7 @@ def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
     c, left = plan["clips"].get(clip), lambda who: ("label", "waits") + ("batch",) * ("steps" in who)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -132,13 +132,18 @@ def choose(rule, sides):
     if set(want) - set(sides):
         raise ValueError(f"The rule names {sorted(set(want) - set(sides))}, the clip shows {sorted(sides)}")
     top = {n: leading(s) for n, s in sides.items()}
-    found = [i for i in shared if task in (None, first[i]["request"]["task"]) and all(fits(sides[n][i], z, top[n]) for n, z in want.items())]
-    return found[:1]
+    found = [i for i in shared if task in (None, first[i]["request"]["task"]) and all(fits(sides[n][i], z, top[n]) for n, z in want.items())][:1]
+    # one side may hold only a part of the set. A request that it lacks, and that fits as far as the others say, could be the first one
+    lost = [i for i in sorted(set().union(*sides.values()) - {*shared}) if i < min(found, default=10**6) and task in (None, next(s[i] for s in sides.values() if i in s)["request"]["task"])
+            and all(fits(sides[n][i], z, top[n]) for n, z in want.items() if i in sides[n])]
+    if lost:
+        raise Waits(f"request {lost[0]} may be the first that fits, and not every batch has it")
+    return found
 
 
-def count(rs, first):
-    """[delivered, of] over the first requests of the set, by the headline."""
-    part = [r for i, r in rs.items() if i < first]
+def count(rs, first, task=None):
+    """[delivered, of] over the first requests of the set, or over those of one task among them, by the headline."""
+    part = [r for i, r in rs.items() if i < first and task in (None, r["request"]["task"])]
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
 
 
@@ -153,7 +158,7 @@ def answer(name, plan):
     counted = by_one_rule(sides, rule(*batches))
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            count=count(counted[n], clip["count_first"]))
+                            count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip})
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
 
 
@@ -166,7 +171,7 @@ def make(name, plan=None):
     commit, date = fixed(name)
     chosen, batches = answer(name, plan), sorted({plan["who"][n]["batch"] for n in clip["of"]})
     source = lambda b: hashlib.sha256((table_path(b)).read_bytes()).hexdigest()
-    return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"],
+    return dict(clip=name, kind=clip["kind"], speed=clip.get("speed", 1), rule=clip["rule"], condition=clip["condition"], count_first=clip["count_first"], **{k: clip[k] for k in ("count_task",) if k in clip},
                 rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in ages(date, batches).items()}, results={b: source(b) for b in batches},
                 runs=chosen)
 
@@ -197,8 +202,10 @@ def how(z):
 
 def suits(plan, name, batch):
     """Is this batch what the open entry asks for? -> what it holds, or SystemExit with the reason. Looks at what ran, never at who delivered."""
-    who = plan["who"][name]
-    needed = {c["condition"] for c in plan["clips"].values() if name in c["of"] and "condition" in c}
+    who, tasks, needed = plan["who"][name], [r["task"] for r in sets.dev()], {}
+    for c in plan["clips"].values():                        # what the clips count, and so every request that a rule can pick first
+        if name in c["of"] and "condition" in c:
+            needed.setdefault(c["condition"], set()).update(i for i, task in enumerate(tasks[:c["count_first"]]) if c.get("count_task") in (None, task))
     if left := table.unfinished([batch]):
         raise SystemExit(f"{batch} has {left} jobs that are not finished")
     for condition in sorted(needed):
@@ -206,9 +213,9 @@ def suits(plan, name, batch):
             got = runs(dict(who, batch=batch), condition)
         except Waits as why:
             raise SystemExit(str(why)) from None
-        lost = [i for i in range(len(sets.dev())) if i not in got]
+        lost = [i for i in sorted(needed[condition]) if i not in got]
         if lost or {r["request"]["set"] for r in got.values()} != {sets.DEV}:
-            raise SystemExit(f"{batch} is not the whole of {sets.DEV} under {condition}: {len(lost)} requests are missing")
+            raise SystemExit(f"{batch} is not all that the clips count of {sets.DEV} under {condition}: {len(lost)} of {len(needed[condition])} requests are missing")
         if any(not verdict.knows_hits(r) for r in got.values()):
             raise SystemExit(f"{batch} was scored by the old rule for hits. The clips of package 3 take a batch that the new scorer ran")
     return dict(who=name, batch=batch, controller=who["controller"], steps=[*words.switches(next(iter(got.values()))["options"])], commits=sorted({x["commit"] for x in table.lines(batch)}))

@@ -212,6 +212,22 @@ class Picks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pick.choose(wrong, dict(a=side))
 
+    def test_a_list_that_holds_a_part_of_the_set(self):
+        """Only the spoons, or only the first requests, are run again for a clip. The request it shows is still the first one of the whole set, or there is none."""
+        before, all_ = batch("", "!", "!", "!", ""), batch("", "table", "", "", "")
+        rule = dict(first_where=dict(a=dict(delivered_with_touch=False), b=dict(delivered_with_touch=True)))
+        some = lambda *n: {i: all_[i] for i in n}
+        self.assertEqual(pick.choose(rule, dict(a=before, b=some(0, 1, 2))), [2])
+        for part, n in ((some(2, 3), 1), (some(1, 4), 2)):                          # that one may have been the first
+            with self.assertRaisesRegex(pick.Waits, f"request {n} may be the first"):
+                pick.choose(rule, dict(a=before, b=part))
+        spoon = dict(first_where=dict(rule["first_where"], task="spoon"))
+        self.assertEqual(before[3]["request"]["task"], "spoon")
+        self.assertEqual(pick.choose(spoon, dict(a=before, b=some(3))), [3])        # the other tasks are not asked for
+        self.assertEqual((pick.count(before, 5), pick.count(before, 5, "spoon"), pick.count(before, 3, "spoon")), ([2, 5], [1, 2], [1, 1]))
+        told = words.told(dict(count=[8, 10], count_task="spoon", label="feeling alone"), dict(made()["condition"], pos_mm=10.))
+        self.assertEqual(told, "8 of 10 spoon requests delivered by this controller with these errors (feeling alone)")
+
     def test_a_pick_is_not_changed(self):
         with tempfile.TemporaryDirectory() as d:
             p = dict(clip="x", rule=1, runs=[[dict(index=1)]], rules_commit="a", rules_date="b")
@@ -246,7 +262,7 @@ class Picks(unittest.TestCase):
         batches = dict(one=[record(i, options=feel) for i in range(150)] + [record(i, "camera", feel) for i in range(150)], old=[record(i, options=feel, hits=None) for i in range(150)], short=[record(i, options=feel) for i in range(149)],
                        all=[record(i, options=every) for i in range(150)], two=[record(i, options=o) for i in range(150) for o in (feel, dict(feel=True))], cold=[record(i, options=feel, condition="none") for i in range(150)])
         plan = dict(who=dict(feel=dict(batch=None, controller="known", steps=["feel"], waits="x"), all=dict(batch=None, controller="known", steps=["feel", "centre", "roomy"], list="all", waits="x")),
-                    clips={"3": dict(kind="single", of=["feel"], condition="firstbuild", rule=dict(first=1), count_first=1), "2": dict(kind="single", of=["all"], condition="firstbuild", rule=dict(first=1), count_first=1)})
+                    clips={"3": dict(kind="single", of=["feel"], condition="firstbuild", rule=dict(first=1), count_first=150), "2": dict(kind="single", of=["all"], condition="firstbuild", rule=dict(first=1), count_first=1)})
         table = SimpleNamespace(unfinished=lambda names: 5 * ("running" in names), load=lambda names: (batches[names[0]], []), lines=lambda name: [dict(commit="0" * 40, ended=2e9, wall_s=9.)])
         with tempfile.TemporaryDirectory() as d, patch.object(pick, "ROOT", Path(d)), patch.object(pick, "SHOTS", Path(d) / "film" / "shots.json"), patch.object(pick, "table", table), contextlib.redirect_stdout(io.StringIO()):
             git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
@@ -255,7 +271,7 @@ class Picks(unittest.TestCase):
             pick.SHOTS.write_text(json.dumps(plan))
             git("add", "."), git("commit", "-m", "rules")
             rules = pick.fixed("3")
-            for pair, why in (("feel=running", "5 jobs that are not finished"), ("feel=old", "old rule for hits"), ("feel=short", "1 requests are missing"), ("feel=all", "has no runs of known"), ("all=one", "is to be all, which was fixed"), ("feel=two", "several versions"),
+            for pair, why in (("feel=running", "5 jobs that are not finished"), ("feel=old", "old rule for hits"), ("feel=short", "1 of 150 requests are missing"), ("feel=all", "has no runs of known"), ("all=one", "is to be all, which was fixed"), ("feel=two", "several versions"),
                               ("feel=cold", "has no runs of known"), ("known=one", "write WHO=BATCH"), ("feel", "write WHO=BATCH")):
                 with self.subTest(pair), self.assertRaisesRegex(SystemExit, why):
                     pick.fill([pair])
@@ -348,7 +364,8 @@ class Picks(unittest.TestCase):
         plan = pick.shots()
         named = {n: w["batch"] for n, w in plan["who"].items() if "steps" in w}
         self.assertEqual({*named}, {"all", "feel", "cabinet"})                      # the open fields, and nothing else
-        self.assertEqual({n: plan["who"][n]["list"] for n in named}, dict(all="p3d-steps", feel="p3d-feel15", cabinet="p3d-rears"))
+        self.assertEqual({n: plan["who"][n]["list"] for n in named}, dict(all="p3d-steps", feel="film-feel01", cabinet="pkg3-scr11"))
+        self.assertEqual({k: (c["count_first"], c.get("count_task")) for k, c in plan["clips"].items() if k[:2] in ("3-", "4-")}, {"3-feeling": (150, "spoon"), "4-cabinet-failure": (150, None), "4-cabinet-fixed": (60, None)})
         self.assertEqual({k: c["of"] for k, c in plan["clips"].items() if k[0] in "25"}, {"2-grid-familiar": ["all"], "2-grid-unfamiliar": ["all"], "5-still-failing": ["all"]})      # decided by the lead, 23 December
         self.assertEqual((plan["who"]["all"]["controller"], plan["clips"]["4-cabinet-fixed"]["of"], plan["who"]["cabinet"]["steps"]), ("known", ["camera", "cabinet"], ["cabinet", "rears"]))
         for n, jobs in dict(all="steps", feel="feel15", cabinet="rears").items():    # the lists of package 3 hold what the entries ask for, on all of dev150

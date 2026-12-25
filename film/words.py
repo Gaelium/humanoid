@@ -488,8 +488,8 @@ def asked(r):
 # --- the run among others ----------------------------------------------------------------------------
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
-    done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
+    (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
+    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
 
 
 def ruled(r, ref):
