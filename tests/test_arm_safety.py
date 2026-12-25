@@ -647,7 +647,7 @@ class Terminal(unittest.TestCase):
                     on, began, todo, cue = a.clock(), r.q["a"].copy(), list(early), None
                     while cue is None:
                         if todo and a.clock() - on >= todo[0]:
-                            todo.pop(0), owner.press(b"\n"), time.sleep(.12)
+                            todo.pop(0), owner.press(b"\n"), self.assertTrue(keys.enter.wait(5.))
                         r = a.step(h.step(r))
                         self.assertEqual((h.stage, a.state), ("hold", "enabled"))
                         cue = a.clock() - on if owner.said[-1].strip().startswith("Enter starts the motion now") else None
@@ -681,7 +681,8 @@ class Terminal(unittest.TestCase):
             a.enable()
             r = a.step(h.step(a.reading))
             for _ in range(160):                                # 6.4 s, longer than LET_GO_S
-                owner.press(b"\n"), time.sleep(.06)
+                owner.press(b"\n")
+                self.assertTrue(keys.enter.wait(5.))            # its thread has read it
                 r = a.step(h.step(r))
                 self.assertEqual((h.stage, a.state), ("hold", "enabled"))
             self.assertEqual([sum(x.strip().startswith(y) for x in owner.said) for y in ("Too early", "Enter starts")], [1, 0])
