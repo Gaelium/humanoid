@@ -20,7 +20,8 @@ guard   True, or a dict of control.guard.Settings: stand still and end the run w
 retry, look and eye brought nothing that could be measured and are put aside: no scored run may have them (score/verdict.py, STUDY RUNS).
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
-still for that time first. The planner switches themselves are in score.controllers.
+still for that time first. One whose planner says where to feel for the edges of the supporting surface (``prog.notes["edge"]``, control/edge.py) makes it do that
+before it reaches for the article. The planner switches themselves are in score.controllers.
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -39,8 +40,8 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if guard:                                       # around whatever the other options make
         from . import guard as g
         return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(g.Settings, guard))
-    thought = getattr(prog, "notes", {}).get("think_s")
-    if not (look or feel or retry or clear or centre or eye or gentle or thought):
+    thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
+    if not (look or feel or retry or clear or centre or eye or gentle or edge or thought):
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -55,6 +56,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if clear:
         from .clear import Clear
         ctl.parts.append(Clear(ctl))
+    if edge:
+        from .edge import Edge
+        ctl.parts.append(Edge(ctl))
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
