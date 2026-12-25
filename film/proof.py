@@ -569,6 +569,8 @@ def sentences(z, take, ref, words):
     if r["cause"] != "none":
         out.append(("cause", s["cause"], judge(z, "cause", s["cause"])))
         out.append(("tile", s["short"], few(z, s["short"])))
+        got = re.fullmatch(r" This is the most common cause of the failures left, (\d+) of (\d+)\.", s["often"])      # of the failures in the count that stands below it
+        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or bool(got) and not ref.get("count_task") and 0 < int(got[1]) <= int(got[2]) == ref["count"][1] - ref["count"][0]))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
         ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])

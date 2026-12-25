@@ -306,7 +306,7 @@ def last_card(take, ref):
     r, label = take["record"], ref.get("label", "")
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
-    rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + ".", 40, AMBER, True)] * (r["cause"] != "none")
+    rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
     rule = words.ruled(r, ref)
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
@@ -585,8 +585,8 @@ def main(a):
         pick.fixed()
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
-        rule = pick.rule(*z["results"])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=who[r["who"]].get("aside", ""), rule=rule) for row in z["runs"] for r in row]
+        rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
+        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=who[r["who"]].get("aside", ""), often=often, rule=rule) for row in z["runs"] for r in row]
     else:
         refs = [dict(r, options=shoot.find(r)[1]["options"], count=[0, 0], label="") for r in map(shoot.parse, a.run)]
         rule = pick.rule(*{r["batch"] for r in refs})

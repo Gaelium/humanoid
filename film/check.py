@@ -74,7 +74,8 @@ def chosen(note, plan):
     for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now})):
         old = {r["who"]: r[k] for r in note["runs"]}
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
-    return out
+    often = pick.common(plan["clips"][note["clip"]])
+    return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 
 def tried(note):

@@ -97,6 +97,16 @@ def leading(rs):
     return max(n, key=lambda c: (n[c], -record.CAUSES.index(c)), default=None)
 
 
+def common(clip):
+    """[how many of the runs that missed the headline have the leading cause, how many missed it] when the rule of this clip asks for that cause, else None"""
+    want = {n: z for n, z in clip.get("rule", {}).get("first_where", {}).items() if isinstance(z, dict) and z.get("cause") == "leading"}
+    if len(want) != 1 or len(clip["of"]) != 1:
+        return None
+    rs = runs(shots()["who"][clip["of"][0]], clip["condition"])
+    missed = [r["cause"] for r in rs.values() if not r["delivered_with_touch"]]
+    return [missed.count(leading(rs)), len(missed)]
+
+
 def fits(r, want, top):
     """Does one run meet the conditions of a rule? "hit" and "unseen" name a part of the room."""
     m = r["metrics"]

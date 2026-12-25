@@ -212,6 +212,15 @@ class Picks(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pick.choose(wrong, dict(a=side))
 
+    def test_how_common_the_leading_cause_is(self):
+        rs = {i: dict(delivered_with_touch=i > 5, cause="none" if i > 5 else "reaching" if i % 2 else "refusing" if i else "carrying") for i in range(9)}
+        plan = dict(who=dict(a={}))
+        with patch.object(pick, "runs", lambda who, condition: rs), patch.object(pick, "shots", lambda: plan):
+            clip_ = dict(of=["a"], condition="firstbuild", rule=dict(first_where=dict(a=dict(cause="leading"))))
+            self.assertEqual(pick.common(clip_), [3, 6])
+            self.assertIsNone(pick.common(dict(clip_, rule=dict(first_where=dict(a=dict(cause="reaching"))))))
+            self.assertIsNone(pick.common(dict(clip_, rule=dict(first=3))))
+
     def test_a_list_that_holds_a_part_of_the_set(self):
         """Only the spoons, or only the first requests, are run again for a clip. The request it shows is still the first one of the whole set, or there is none."""
         before, all_ = batch("", "!", "!", "!", ""), batch("", "table", "", "", "")
@@ -690,6 +699,11 @@ class Pictures(unittest.TestCase):
         for wrong in ("The mug was moved 24 mm before the fingers closed", "The cup was moved 25 mm before the fingers closed"):
             self.assertFalse(proof.judge(run, "", wrong))
         self.assertFalse(proof.judge(run, "", z["text"], z["t"] - .1))
+        often = dict(self.ref, count=[124, 150], often=[14, 26])                    # the clip of the most common failure says how common it is
+        self.assertEqual(words.often(often), " This is the most common cause of the failures left, 14 of 26.")
+        self.assertEqual((proof.clip(take, often), words.often(self.ref)), ([], ""))
+        for wrong in ([14, 25], [27, 26], [0, 26]):
+            self.assertIn("how common", " ".join(proof.clip(take, dict(often, often=wrong))))
         fine = proof.Run(dict(r, events=["place", "slip"]))
         self.assertFalse(proof.judge(fine, "", z["text"]) or proof.few(fine, "moved it too early"))
         with patch.object(words, "moments", lambda t: []):                          # and it may not be left out

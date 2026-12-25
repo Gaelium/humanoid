@@ -444,6 +444,11 @@ def cause(r):
     return f"Cause: {why}, {said}"
 
 
+def often(ref):
+    """For a clip that shows the most common failure: how common it is"""
+    return " This is the most common cause of the failures left, {} of {}.".format(*ref["often"]) if ref.get("often") else ""
+
+
 def misjudged(pose, it):
     off = dict(pose, height_mm=pose["size_error_mm"][2])
     first = next((k for k, most in SEEN.items() if abs(off[k]) > most), "xy_mm")
@@ -511,5 +516,5 @@ def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
-                errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
+                errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), source=source(take))
