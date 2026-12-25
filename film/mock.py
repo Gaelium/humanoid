@@ -425,7 +425,7 @@ def film(take, out, watch=None, stills=None):
         return picture
     rows = [(s["verdict"], 84, GREEN if good else RED, True), (". ".join(s["reason"]) + ".", 38, WHITE, False), (". ".join(s["counted"]) + ".", 36, WHITE, False), (s["controller"] + ".", 30, GREY, False), (s["end"] + ".", 48, AMBER, True), (s["source"] + ".", 26, GREY, False)]
     try:
-        return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, lambda p: draw.card(p, rows, good), watch, stills, event=b["injected"] if b else next(t for n, t in take["marks"] if n == "lift"),
+        return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, lambda p: draw.card(p, rows, good), watch, stills, card_s=draw.reading([x[0] for x in rows[:-1]]), event=b["injected"] if b else next(t for n, t in take["marks"] if n == "lift"),
                          cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(k, 3), tried=n) for c, k, n in ((big, seen, tried), (small, seen2, tried2))])
     finally:
         for eye in eyes:

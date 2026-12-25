@@ -966,6 +966,9 @@ class Pictures(unittest.TestCase):
         self.assertEqual(sum(s for _, s in draw.Clock(2., 2.)), 0)
         self.assertEqual((draw.shape(15), draw.shape(5), draw.shape(2)), ((5, 3), (3, 2), (2, 1)))
 
+    def test_a_long_card_stays_longer(self):
+        self.assertEqual([draw.reading(["word " * n]) for n in (0, 20, 39, 1000)], [draw.CARD, draw.CARD, 6., draw.LONGEST])
+
     def test_the_camera_looks_past_a_wall(self):
         xml = """<mujoco><worldbody><body name="base"><geom name="g" size=".01" pos="0 -3 0"/></body>%s
           <body name="cup" pos="0 0 .5"><freejoint/><geom name="cup" size=".03"/></body></worldbody></mujoco>"""

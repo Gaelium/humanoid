@@ -23,7 +23,8 @@ from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
 HOLD = 1.5              # s the picture stops at the first event
-CARD = 4.               # s of end card
+CARD, LONGEST = 4., 9.  # s of end card: at least, and at most
+READ = 6.5              # words a second, for somebody who has just seen what the card is about
 LAST = 1.               # s of the last picture before the card
 RING = 2.5              # s of the run that a ring stays
 
@@ -345,14 +346,19 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
     rows = last_card(take, ref)
     clock = Clock(end, speed, first and first["t"])
     try:
-        return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"],
+        return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
                     cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
             eye.close()
 
 
-def roll(out, clock, frame, ending, watch, stills=None, event=None, **more):
+def reading(texts):
+    """How long an end card stays, by its words"""
+    return round(min(LONGEST, max(CARD, len(" ".join(texts).split()) / READ)), 1)
+
+
+def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, **more):
     """Frames, last picture, end card. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files."""
     times = list(clock)
     event_at = next((n / FPS for n, (t, _) in enumerate(times) if event is not None and t >= event - 1e-6), None)
@@ -368,14 +374,14 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, **more):
             picture.save(names[-1])
             if watch:
                 watch.look()
-        return names, dict(event_at=event_at, seconds=len(times) / FPS + LAST + CARD, **more)
+        return names, dict(event_at=event_at, seconds=len(times) / FPS + LAST + card_s, **more)
     with clip.Writer(out, watch=watch) as film:
         for t, still in times:
             picture = frame(t, still)
             film.put(picture)
         film.put(picture, round(LAST * FPS))
         at = film.t
-        film.put(ending(picture), round(CARD * FPS))
+        film.put(ending(picture), round(card_s * FPS))
     return film, dict(event_at=[] if event_at is None else [round(event_at, 2)], card_at=round(at, 2), **more)
 
 
@@ -419,6 +425,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 20, H - 44, "The robot is not told: " + words.errors(a["condition"]).split(": ", 1)[-1], 28, GREY, width=W - 40)
         return picture
 
+    said = [x for take, ref in zip(takes, refs) for r in [take["record"]] for x in (words.controller(r), words.reason(r, take.moments), words.cause(r), words.told(ref, r["condition"]))]
+
     def ending(last):
         dark = Image.blend(last, Image.new("RGB", last.size, INK), .82)
         dark.paste(last.crop((0, 0, W, 128)), (0, 0))
@@ -440,7 +448,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
         return dark
     try:
-        return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop,
+        return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop, card_s=reading(said),
                     cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
