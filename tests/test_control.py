@@ -1,4 +1,5 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
+from collections import Counter
 import copy
 import json
 from dataclasses import replace
@@ -16,7 +17,7 @@ import control
 from control import clear, core, eye, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
 import plant
-from plant import attempts, camera, clear as scene
+from plant import attempts, camera, candidate, clear as scene
 from rig import api, g7, play
 from robot import depth, home_view
 from score import conditions, controllers, leaks, looks, run, sets, table
@@ -915,12 +916,26 @@ class Lists(unittest.TestCase):
         want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
         base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
         files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
-        self.assertEqual(set(files), {*want, *self.SECOND})
+        self.assertEqual(set(files), {*want, *self.SECOND, "r4", "claim-r4"})
         self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
         for name in want:
             jobs = [json.loads(x) for x in files[name].read_text().splitlines()]
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
             self.assertEqual(jobs, [dict(b, options=want[name], **hand, **self.study(want[name])) for b in base], name)
+
+    def test_the_lists_of_the_fourth_round_come_from_one_place_and_the_claim_holds_both_sides(self):
+        dev, claim = ([json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{n}.jsonl").read_text().splitlines()] for n in ("r4", "claim-r4"))
+        self.assertEqual((dev, claim), (list(candidate.jobs("dev150")), list(candidate.jobs("once01", True))))
+        self.assertEqual((len(dev), len(claim), len({json.dumps(p, sort_keys=True) for p in claim})), (300, 600, 600))
+        entry = json.loads((Path(sets.__file__).parent / "scenes/index.json").read_text())["once01"]
+        self.assertNotIn("claim", entry)                                    # still shut, and nothing here opens it
+        for p in claim:                                                     # what score.sets.claim asks of a list
+            self.assertTrue(p["set"] == "once01" and p["index"] in range(entry["cases"]) and isinstance(p["conditions"], list) and "claim" not in p)
+        self.assertLessEqual({c for p in claim for c in p["conditions"]}, set(conditions.CONDITIONS))
+        sides = Counter((p["controller"], bool(p.get("planner"))) for p in claim)
+        self.assertEqual(sides, dict.fromkeys([(c, on) for c in ("known", "camera") for on in (True, False)], 150))
+        self.assertEqual([p for p in claim if "planner" not in p], [dict(set="once01", index=i, controller=c, conditions=candidate.CONDITIONS, contacts="all") for i in range(150) for c in ("known", "camera")])
+        self.assertFalse({"retry", "look", "eye"} & set(candidate.OPTIONS))
 
     def study(self, options):
         """The options that are put aside run in studies alone, and their lists say so."""
