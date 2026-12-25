@@ -504,7 +504,9 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
     old = words.OLD.get(refs[0].get("rule"), "")
-    top, foot, name = 128, 134 + 34 * bool(old), 42
+    done, of = refs[0].get("whole", (0, 0))
+    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of)
+    top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
     ends = [z.end if z["record"]["executed"] else 0. for z in takes]
@@ -536,7 +538,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
     good = sum(z["record"]["delivered_with_touch"] for z in takes)
     title = f"{len(takes)} household tasks at once, {where}"
-    second = f"{words.controller(r0, True)}, {words.errors(r0['condition'], True)}" + f", {label}" * bool(label)
+    added = words.added(r0)                             # what a label calls "four added steps" is said in words below the pictures
+    second = f"{r0['controller']} controller + {label}, {words.errors(r0['condition'], True)}" if label and added else f"{words.controller(r0, True)}, {words.errors(r0['condition'], True)}" + f", {label}" * bool(label)
 
     def frame(t, still):
         picture, draw = clip.canvas()
@@ -561,6 +564,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             draw.text((x + 4, y + 5), text, font=face(28, True), fill=color)
             draw.text((x + size[0] - 4, y + 8), small, font=face(26), fill=GREY, anchor="ra")
         put(draw, 24, H - foot + 6, f"delivered {over[0]}, failed {over[1]}, still running {len(takes) - sum(over)}", 40, bold=True)
+        if added:
+            put(draw, 24, H - 84, f"{added}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}, MuJoCo {MUJOCO}. The green rings are the goals, drawn into the picture.", 28, GREY)
         return picture
 
@@ -575,8 +580,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
-        if old:
-            put(draw, 24, H - 118, f"{old}.", 28, WHITE, width=W - 48)
+        for k, line in enumerate(more):
+            put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
@@ -631,6 +636,9 @@ def main(a):
         who = pick.shots()["who"]
         rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
         refs = [dict(r, label=who[r["who"]].get("label", ""), aside=who[r["who"]].get("aside", ""), often=often, rule=rule) for row in z["runs"] for r in row]
+        if kind == "grid" and refs[0]["aside"]:             # a limit of the whole count: the card gives both
+            whole = pick.count(pick.by_one_rule({"": pick.runs(who[refs[0]["who"]], z["condition"])}, rule)[""], 10**6)
+            refs = [dict(r, whole=whole) for r in refs]
     else:
         refs = [dict(r, options=shoot.find(r)[1]["options"], count=[0, 0], label="") for r in map(shoot.parse, a.run)]
         rule = pick.rule(*{r["batch"] for r in refs})

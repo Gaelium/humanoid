@@ -152,6 +152,12 @@ def controller(r, short=False):
     return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(STEPS.get(k, k) for k in on), *more])
 
 
+def added(r):
+    """The switches in one sentence, for the line under a grid. Empty when there are none."""
+    on = [STEPS.get(k, k) for k in switches(r["options"])]
+    return f"Added: the robot {' and '.join(filter(None, (', '.join(on[:-1]), on[-1])))}" if on else ""
+
+
 def settings(r):
     """Switches that run with numbers of their own, for the small print"""
     said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items())

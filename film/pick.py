@@ -31,7 +31,7 @@ def shots():
 def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
-    c, left = plan["clips"].get(clip), lambda who: ("label", "waits") + ("batch",) * ("steps" in who)
+    c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "waits") + ("batch",) * ("steps" in who)
     return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 

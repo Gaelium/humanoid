@@ -294,6 +294,11 @@ class Picks(unittest.TestCase):
             git("commit", "-am", "names")
             self.assertEqual(pick.fixed("3"), rules)                                # the name of a batch makes the rule no younger
             self.assertNotEqual(pick.fixed(), rules)
+            said = pick.shots()
+            said["who"]["feel"].update(label="feeling alone", aside="112 under another rule")
+            pick.SHOTS.write_text(json.dumps(said))
+            git("commit", "-am", "words")
+            self.assertEqual(pick.fixed("3"), rules)                                # nor do the words on the card
             later = pick.shots()
             later["clips"]["3"]["rule"] = dict(first=2)
             pick.SHOTS.write_text(json.dumps(later))
@@ -424,6 +429,8 @@ class Pictures(unittest.TestCase):
         self.assertEqual([words.hit("alpad", g, [], t)[1] for g, t in (("surface", "shelf"), ("draining_board", "rack"), ("sill", "drawer"))], ["hit the shelf", "hit the draining board", "hit the cabinet"])
         self.assertEqual(words.reason(made(refusal="no_path"), []), "The robot did not move.")
         self.assertEqual(words.cause(made(refusal="no_path")), "Cause: refusing, it found no safe way")
+        self.assertEqual([words.added(dict(options=o)) for o in ({}, dict(feel=True), dict(feel=dict(beside=.015), centre=True, planner=dict(wide=True)))],
+                         ["", "Added: the robot feels for the table", "Added: the robot feels for the table, centres the hands and searches longer"])
         for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "touched unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
                     "turned the wrong way", "did not stand still", "found no safe way", "pushed, not carried", "pushed without a grip", "dragged, not carried", "turned on the table", "let go off its goal"):
             draw.strip(clip.canvas(size=(372, 222))[1], (372, 222), False, few)
