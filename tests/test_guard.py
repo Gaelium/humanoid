@@ -230,9 +230,9 @@ class Option(unittest.TestCase):
         self.assertEqual(set(ctl.guard.weight), {"b"})
 
     def test_every_phase_has_a_kind(self):
-        self.assertEqual([guard.kind(x) for x in ("+Edge", "+feel edge", "+Halt", "Land", "+feel Enter")], ["hold", "hold", "hold", "touch", "hold"])
+        self.assertEqual([guard.kind(x) for x in ("+Edge", "+feel edge", "+Halt", "Land", "+feel Enter")], ["swing", "hold", "hold", "touch", "hold"])
         """What the table of the good runs was made from: the phases of all 15 tasks. A phase that is not named counts as one that touches, the widest limits."""
-        self.assertEqual({k for k in guard.KIND.values()}, {"air", "hold"})
+        self.assertEqual({k for k in guard.KIND.values()}, {"air", "hold", "swing"})
         order = [guard.MOST[k] for k in ("air", "hold", "touch")]
         for one, two in zip(order, order[1:]):
             for what in ("lag", "load"):

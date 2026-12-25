@@ -9,8 +9,9 @@ the robot stands still for all of them (control.core.Think). The search is that 
 for 7 of the 15 requests of the development set that the exact room refuses, here with a fixed count in place of a fixed time.
 
 The end place of the first program found may lie up to MOVE off the goal, and the scorer allows 25 mm. With ``near`` (off by default) the search goes on from there: the same
-pose and the best others are asked again with the end place at the goal, then at most 5, 10 and 15 mm away, and the first program found is taken. The far one stays only when
-nothing nearer plans.
+pose and the best others are asked again with the end place at the goal, then at most 5, 10 and 15 mm away, and the first program found that keeps as much room as the far one
+is taken. The far one stays when nothing nearer plans, or only with less room: known rack 148 lost both first builds to a pad on the basket when 20 mm at the goal were bought with
+1.7 mm of the smallest gap (p3h-fit01), and block 140 rubbed along a canister.
 """
 from math import atan2, cos, hypot, pi, sin
 
@@ -26,6 +27,7 @@ WAYS = 60, 25                                   # more routes across, more ways 
 MOVE = .020                                     # m, the farthest end place
 RINGS, AGAIN, ASKED = (0., .005, .010, .015), 200, 25   # m from the goal, one after the other; poses looked at for each; how many of them go through the whole check
 WORTH = .003                                    # m, less than this nearer is not looked for
+LESS = .0005                                    # m that a nearer plan may keep less than the first one, of the smallest gap along the way
 
 
 class Search:
@@ -186,14 +188,14 @@ def plan(case, room, prepare=None, near=False, left=np.inf, **options):
             break
     if near and prog is not None:
         most, first = (left - SETUP) / (COMPILED if how == "c" else CHECK), hypot(z["gx"], z["gy"])
-        nearer = closer(s, whole, z, pool, lambda: s.checks + skill.p.calls > most)
+        nearer = closer(s, whole, z, pool, lambda: s.checks + skill.p.calls > most, prog.screen - LESS)
         prog, more = nearer or prog, dict(first_mm=round(1e3 * first, 1), nearer=nearer is not None)
     checks = s.checks + skill.p.calls
     return prog, dict(tried=tried, checks=checks, best_mm=round(1e3 * pool[0][0], 1), found=prog is not None, think_s=search_s(checks, how, room["item"]), **more)
 
 
-def closer(s, whole, z, pool, late):
-    """The first program whose end place is in a smaller ring around the goal than that of pose ``z``, or None. ``late``: is there no time left?"""
+def closer(s, whole, z, pool, late, room=0.):
+    """The first program that keeps ``room`` m and whose end place is in a smaller ring around the goal than that of pose ``z``, or None. ``late``: is there no time left?"""
     far = hypot(z["gx"], z["gy"])
 
     def pulled(x, r):
@@ -208,12 +210,12 @@ def closer(s, whole, z, pool, late):
                 return None
             x = pulled(x, r)
             v = s.value(x)
-            if v >= s.s.near:
+            if v >= max(s.s.near, room - .001):     # cheaper, and it leaves the random routes to the poses that have a chance: known sink 57 got 10 mm nearer with it and nothing without
                 rated.append((n > 0, -v, n, x))     # the pose that is known to work first
         for *_, x in sorted(rated, key=lambda x: x[:3])[:ASKED]:
             if late():
                 return None
             prog = whole(x)
-            if prog is not None:
+            if prog is not None and prog.screen >= room:
                 return prog
     return None

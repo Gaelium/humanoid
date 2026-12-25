@@ -340,16 +340,19 @@ class Planned(unittest.TestCase):
         self.assertGreaterEqual(a.prog.screen, skills.FLOOR)
         self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
         self.assertGreater(a.info["wide"]["checks"], 6000)
-        with patch.multiple(wide, DRAWS=3000, REFINED=3000), patch.object(skills.PickPlace, "plan", lambda self: None):
+        with patch.multiple(wide, DRAWS=3000, REFINED=3000, LESS=wide.LESS), patch.object(skills.PickPlace, "plan", lambda self: None):
             case = sets.request("homesone", 62)
             given = controllers.brief(case, {}), controllers.anonymous(case["room"])
-            a, c, late, same = (controllers.known(*given, wide=w) for w in (True, dict(near=True), dict(near=True, left=1.), {"near": False}))
+            a, late, same = (controllers.known(*given, wide=w) for w in (True, dict(near=True, left=1.), {"near": False}))
+            b, c = (controllers.known(*given, wide=dict(near=True)) for wide.LESS in (wide.LESS, 1.))      # with 1 m less of room allowed anything nearer will do
         far, near = (x.prog.notes["place_shift_mm"] for x in (a, c))
         self.assertGreater(far, 1e3 * wide.WORTH)                   # a nearer end place, if there is one, and never a farther one
         self.assertLess(near, far - 1e3 * wide.WORTH)
         self.assertEqual((c.info["wide"]["first_mm"], c.info["wide"]["nearer"]), (round(far, 1), True))
         self.assertGreater(c.prog.notes["think_s"], a.prog.notes["think_s"])
         self.assertGreaterEqual(c.prog.screen, skills.FLOOR)
+        self.assertEqual(b.info["wide"]["nearer"], b.prog.recipe() != a.prog.recipe())
+        self.assertGreaterEqual(b.prog.screen, a.prog.screen - .0005)                   # nearer never costs room
         self.assertEqual((late.prog.recipe(), late.info["wide"]["nearer"], same.prog.recipe()), (a.prog.recipe(), False, a.prog.recipe()))
 
     def test_the_second_camera_hands_over_one_more_frame_and_keeps_the_article_of_the_first(self):

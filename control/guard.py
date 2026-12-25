@@ -25,15 +25,17 @@ import numpy as np
 from rig import api
 
 # What a phase may bring. "air": the hands are empty and touch nothing. "hold": something is held, clear of everything, or a fingertip feels for the table. "touch", also for every name
-# that is not here: a hand works on something, as in Grip, Pull, Place, Land, Release, Press, Wipe, Receive, Share, Yield.
+# that is not here: a hand works on something, as in Grip, Pull, Place, Land, Release, Press, Wipe, Receive, Share, Yield. "swing": as "hold", but one arm goes out to the side and back.
 KIND = {**dict.fromkeys(("+Think", "+Probe", "+Look", "Stand by", "Approach", "Advance", "Park", "Tuck", "Reach", "Enter", "Descend", "Clear", "Withdraw", "Settle"), "air"),
-        **dict.fromkeys(("+feel", "+Back", "+Edge", "+Halt", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold")}
+        **dict.fromkeys(("+feel", "+Back", "+Halt", "Lift", "Transfer", "Carry", "Lower", "Show", "Present", "Ready", "Separate", "Tare"), "hold"), "+Edge": "swing"}
 # m or rad, shares of full scale, N, rad. The most in the delivered runs of 15 development requests, one of each task, simulated, each without errors, as firstbuild, firstbuild-high and
 # rough: python -m plant.guard most p3g-honest01. 0.0004 m in the lift is what the encoder and the play leave; the wrist yields by 0.045 when a door is pulled. No kind is stricter than
 # the one before it. Another robot needs a table of its own, from its own good runs.
 MOST = dict(
     air=dict(lag=dict(lift=.0004, shoulder=.0090, elbow=.0089, wrist_yaw=.0106, wrist_pitch=.0123, wrist_roll=.0111), load=dict(wrist_yaw=.27, wrist_pitch=.32, wrist_roll=.23), cell=2.9, turn=.0016),
     hold=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0016),
+    # The base turned by 4 mrad when the arm swung over to the edge of a worktop and back, touching nothing (known shelf 99, three of three delivered runs of p3h-fit01).
+    swing=dict(lag=dict(lift=.0006, shoulder=.0155, elbow=.0114, wrist_yaw=.0115, wrist_pitch=.0164, wrist_roll=.0111), load=dict(wrist_yaw=.33, wrist_pitch=.32, wrist_roll=.23), cell=5.7, turn=.0041),
     touch=dict(lag=dict(lift=.0022, shoulder=.0155, elbow=.0131, wrist_yaw=.0455, wrist_pitch=.0321, wrist_roll=.0111), load=dict(wrist_yaw=1.02, wrist_pitch=.84, wrist_roll=.23), cell=23.3, turn=.0153))
 
 

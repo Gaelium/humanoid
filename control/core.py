@@ -56,7 +56,8 @@ class Cells:
         lost = "".join(k for k in good if not good[k] and k in self.hands)
         self.since = None if not lost else reading.t if self.since is None else self.since
         if lost and reading.t - self.since >= SILENT - 1e-9:
-            raise api.Stopped("internal", f"the load cell of hand {' and '.join(lost)} gives no value, and this program sets down or presses by it")
+            said = f"the load cell of hand {lost} gives" if len(lost) == 1 else "the load cells of both hands give"
+            raise api.Stopped("internal", f"{said} no value, and this program sets down or presses by it")
         return replace(reading, wrist_N={k: f if good[k] else self.last.get(k, 0.) for k, f in reading.wrist_N.items()})
 
 
