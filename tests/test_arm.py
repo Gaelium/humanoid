@@ -1024,8 +1024,11 @@ class Owner(unittest.TestCase):
         self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, 12679 of them filled two letter pages and left one line free on each
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
-                                          f"not in the first {run.LET_GO_S:.0f} seconds", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm, fingers out of the joints and the jaw", "When it says STAY AWAY, stay away")]
+                                          f"not in the first {run.LET_GO_S:.0f} seconds", "If a joint does not follow by then, the arm drops", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before", "When it says STAY AWAY, stay away")]
         self.assertEqual(order, sorted(order))
+        self.assertLess(eight.index("take it by the forearm, fingers out of the joints and the jaw"), eight.index("Torque comes on"))      # where the hand belongs stands where it takes the arm for the first time
+        self.assertIn("After any stop but your own key, do what the last line says", box)
+        self.assertNotIn("Tell the agent if it happens more often", page)
         self.assertNotRegex(eight[eight.index("Torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
         self.assertNotIn("from the side", page)
         self.assertNotIn("pip install", page)
@@ -1124,6 +1127,14 @@ class Owner(unittest.TestCase):
             r = subprocess.run([sys.executable, "-m", "arm.fit", str(folder)], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
             self.assertEqual(r.stdout.strip().splitlines()[-2:], ["The touches are done, but the last slow motion was stopped by bad_reading: servos [3] say they are colder.", run.SHOW], r.stderr[-800:])
             self.assertNotIn("arm.calibrate excite", r.stdout)
+            self.assertEqual(json.loads((folder / "fit.json").read_text())["stopped"], "bad_reading: servos [3] say they are colder")
+            measured = dict(source="real", measured=dict(touch={}, servo={}))
+            self.assertEqual(fit.last_words(folder, measured), "Done. Tell the agent, once the arm's power is off and its USB cable out: cal7 is done.")
+            doubt = fit.last_words(folder, dict(measured, stopped="bad_reading: servos [3] say they are colder"))        # it came at the end of a finished motion, while the arm waited for the hand
+            self.assertRegex(doubt, r"^cal7 is measured, but the last slow motion ended in doubt: bad_reading: servos \[3\] say they are colder\.\nDo not run it again\. Switch the arm's power off, pull its USB cable")
+            told = subprocess.run([sys.executable, "-m", "arm.checklist", "--help"], capture_output=True, text=True, cwd=tmp, env=dict(os.environ, PYTHONPATH=str(trial.HERE.parent)), timeout=120)
+            self.assertIn("usage:", told.stdout)
+            self.assertFalse((Path(tmp) / "--help").exists())
         self.assertEqual(calibrate.after("arm.calibrate touch", argparse.Namespace(folder=Path("private/cal2"), mock=False)), "python -m arm.calibrate touch private/cal2 --owner-at-the-switch")
 
     def test_score_without_its_file(self):

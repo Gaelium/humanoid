@@ -105,14 +105,14 @@ STEPS = (
         "can move. Stop the film after the arm has stopped and the result is entered. Then wait twice the film's length",
         "In the evening: copy the original files, not through a messenger, to /home/cap/Desktop/robotics/claude/work/films/real, each named by its id. Then `python -m film match`. "
         "A missing film does not void a trial; never hurry or repeat one for it")),
-    ("Slow motion in free air, 4 minutes", "The first time the arm moves by itself, with nothing near it. It shows how noisy its load readings are, and how the joints follow.", (
+    ("Slow motion in free air, 4 minutes", "The first time the arm moves by itself, with nothing near it. It shows how good its load readings are.", (
         "Close the browser and all other programs: a hitch of half a second cuts the torque, and the arm falls. If a command says that another program controls the arm, wait ten seconds and type it again. "
         "Laptop and you go back to YOUR PLACE",
-        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, bring it to the start pose, every joint a little to and fro. The screen says how, until THERE. The hand is then about START",
-        "Hold it with one hand, press Enter with the other. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint, to see that each "
-        "reports its place. Let go now: held fast, it drops. Hands away, back to YOUR PLACE, one hand at the power switch",
-        "Enter starts the motion, but not in the first LETGO seconds: the screen says when. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its base with the hand to the left, waits, and comes back. Then the rest",
-        "When it is done it holds still and says so. Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm, fingers out of the joints and the jaw. Then press any key. When it says STAY AWAY, stay away. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
+        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, take it by the forearm, fingers out of the joints and the jaw, and bring it to the start pose, every joint a little to and fro. The screen says how, until THERE. The hand is then about START",
+        "Hold it there, press Enter with the other hand. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint, to see that each "
+        "reports its place. Let go now: pushed or lifted, it drops. Hands away, back to YOUR PLACE, one hand at the power switch",
+        "Enter starts the motion, but not in the first LETGO seconds: the screen says when. If a joint does not follow by then, the arm drops. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its base, hand to the left, waits, comes back",
+        "When it is done it holds still and says so. Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before. Then press any key. When it says STAY AWAY, stay away. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
     ("The forecast, FORECAST without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for it with power on.", (
         "Arm power off, USB cable out, `python -m simq resume`. Open an agent, give it sheets K5 and K3 and tell it \"cal1 is done, see private/cal1/fit.json\". It commits the forecast "
         "and tells you the file's name. Then step 4 again, USB in, power on, and the bridge as in step 5",)),
@@ -178,7 +178,7 @@ def needless():
     z = json.loads((HERE / "results" / "watch.json").read_text())
     n = lambda rows, k: sum(x[k] for x in rows.values())
     own, clock = z["good"]["ordinary"], z["clock"]
-    return f"in {n(own, 'needless')} of {n(own, 'tries')} tries, and in {n(clock, 'needless')} of {n(clock, 'tries')} at real speed; in {n(own, 'hit')} more it hit something, mostly the plate or its rack. Tell the agent if it happens more often"
+    return f"in {n(own, 'needless')} of {n(own, 'tries')} tries, and in {n(clock, 'needless')} of {n(clock, 'tries')} at real speed. After any stop but your own key, do what the last line says"
 
 
 def filled(text):

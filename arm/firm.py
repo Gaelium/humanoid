@@ -1,6 +1,6 @@
 """A hand that does not let go, and logs whose cause is known.
 
-    python -m simq submit --track pkg4 --batch NAME --entry arm.firm:job --jobs FILE       python -m arm.firm jobs > FILE
+    python -m simq submit --track pkg4 --batch NAME --entry arm.firm:job --jobs FILE       python -m arm.firm jobs > FILE, and once more with known
     python -m arm.firm NAME... > arm/results/firm.json
 
 start   healthy simulated arms that somebody goes on holding after the torque came on: does the program stop them, by which rule, and when does Enter count?
@@ -90,14 +90,15 @@ def drawn(r):
     return dict(stiff=log(500., 10000.), up=float(r.uniform(0., 30.) * (r.random() < .7)), mm=log(1., 10.), hands=int(r.integers(1, 3)))
 
 
-def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}):
+def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}, first=False):
     """One try with the block as the owner starts it. fault(bus, r) comes s seconds after ``stage`` began ("end": the hold after the motion), and so does the hand: "for" s it holds on. keys: other (s, key) for a
-    sentence of room.Reader.KEYS. -> what happened, the log"""
+    sentence of room.Reader.KEYS. first: the arm was never weighed before. -> what happened, the log"""
     r, c = np.random.default_rng([a, 87]), predict.draw(predict.ASSUMED, a)
     if read:
         c["read_ms"] = read
     config = setup.mock_config()
-    config.profile["loadScale"] = watch.calibrated(json.dumps(predict.draw(predict.ASSUMED, a)), a, robot.Limits())
+    if not first:
+        config.profile["loadScale"] = watch.calibrated(json.dumps(predict.draw(predict.ASSUMED, a)), a, robot.Limits())
     spec = robot.spec_for(config)
     kin = trial.kin_for(spec)
     q0, low = player.home(kin), player.Hand(kin)
@@ -193,9 +194,54 @@ def late(p):
     return [dict(attempt(a, room.FAULTS[f"encoder {j} freezes"])[0], encoder=j) for a in p["arms"] for j in range(1, 7)]
 
 
+KNOWN = {                               # name: (cause as arm/why.py calls it, what happens, when, the latest s after that)
+    "held as the torque comes on": ("held", None, "hold", 0.),
+    "held or pushed after the motion": ("held", None, "end", 3.),
+    "loads 0.4 of what they were": ("scale", lambda b, r: setattr(b, "scaled", .4), "hold", 0.),
+    "loads 2.5 times what they were": ("scale", lambda b, r: setattr(b, "scaled", 2.5), "hold", 0.),
+    "loads 0.2 of the model's, first weighing": ("scale", lambda b, r: setattr(b, "scaled", .2), "hold", 0.),
+    "loads dead": ("scale", lambda b, r: setattr(b, "unloaded", True), "go", 10.),
+    "loads stuck": ("scale", lambda b, r: setattr(b, "same", True), "go", 10.),
+    "cable, servos k to 7 silent": ("cable", lambda b, r: setattr(b, "mute", set(range(int(r.integers(2, 8)), 8))), "go", 10.),
+    "one servo restarts": ("cable", lambda b, r: b.restart(int(r.integers(1, 8))), "go", 10.),
+    "encoder freezes as the torque comes on": ("encoder", lambda b, r: b.stick([int(r.integers(1, 7))]), "hold", 0.),
+    "encoder freezes in the motion": ("encoder", lambda b, r: b.stick([int(r.integers(1, 7))]), "go", 10.),
+    "horn slips in the first seconds": ("horn", lambda b, r: room.slip(b, int(r.integers(1, 7)), float(r.choice([-1., 1.]) * r.uniform(.1, .8))), "hold", 3.),
+    "horn slips in the motion": ("horn", lambda b, r: room.slip(b, int(r.integers(1, 7)), float(r.choice([-1., 1.]) * r.uniform(.1, .8))), "go", 10.),
+    "thermometer dead": ("thermometer", lambda b, r: setattr(b, "cold", {int(r.integers(1, 8))}), "go", 10.),
+    "a whole servo dies": ("servo", lambda b, r: room.dies(b, int(r.integers(1, 7))), "go", 10.),
+}
+
+
+def happened(a, name):
+    """One known cause -> what happened, the log"""
+    r = np.random.default_rng([a, 90, *name.encode()])
+    cause, fault, stage, most = KNOWN[name]
+    hand = dict(drawn(r), stiff=float(np.exp(r.uniform(np.log(2000.), np.log(10000.)))), **{"for": 99.}) if fault is None else None
+    return attempt(a, fault, stage, float(r.uniform(0., most)), hand, keys={"The motion is over": (12., "x")}, first="first" in name.split(", ")[-1])
+
+
+def known(p):
+    from . import why
+    out = []
+    for a in p["arms"]:
+        for name in p.get("names", KNOWN):
+            x, rows = happened(a, name)
+            if x["rule"] in (None, "key"):          # nothing stopped this one
+                out.append(dict(arm=a, name=name, stopped=False))
+                continue
+            got = why.judge(rows)
+            out.append(dict(arm=a, name=name, stopped=True, rule=x["rule"], stage=x["stage"], detail=x["detail"], true=KNOWN[name][0], fits=got["fits"], possible=got["possible"], start=got["start"][0]))
+    return out
+
+
 def job(p):
     """simq entry. p: name of a list of this file -> what that takes"""
-    return dict(p, code=trial.plays_hash(), rows={k: dict(start=start, end=end, paces=paces, late=late)[k](x) for k, x in p["do"].items()})
+    return dict(p, code=trial.plays_hash(), rows={k: dict(start=start, end=end, paces=paces, late=late, known=known)[k](x) for k, x in p["do"].items()})
+
+
+def known_jobs():
+    yield dict(do=dict(known=dict(arms=list(range(99801, 99813)))))
 
 
 def jobs():
@@ -225,12 +271,18 @@ def table(batch, got):
         x = [y for y in rows("late") if y["encoder"] == j and y["came"]]
         out["late"][f"encoder {j}"] = dict(runs=len(x), stopped_by=count(x), motion_began=sum(y["began"] for y in x), asked_for_a_hand=sum(y["order"] == "come" for y in x), after_s=spread([y["after_s"] for y in x]), fingertip_ran_mm=max((y["ran_mm"] for y in x), default=None),
                                              hand_behind_mm=max((y["hand_mm"] for y in x), default=None))
+    out["known"] = {}
+    for name in KNOWN:
+        x = [y for y in rows("known") if y["name"] == name]
+        y = [z for z in x if z["stopped"]]
+        out["known"][name] = dict(cause=KNOWN[name][0], runs=len(x), stopped_by=count(y), it_fits=sum(z["true"] in z["fits"] for z in y), alone=sum(z["fits"] == [z["true"]] for z in y), at_least_possible=sum(z["true"] in z["fits"] + z["possible"] for z in y),
+                                  another_start=sum(z["start"] == "yes" for z in y))
     return out
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["jobs"]:
-        print("\n".join(json.dumps(j) for j in jobs()))
+    if sys.argv[1:] in (["jobs"], ["known"]):
+        print("\n".join(json.dumps(j) for j in dict(jobs=jobs, known=known_jobs)[sys.argv[1]]()))
     elif sys.argv[1:] and not sys.argv[1].startswith("-"):
         from simq import store
         print(json.dumps(table(sys.argv[1:], [g for b in sys.argv[1:] for g in store.results(b)]), indent=1))

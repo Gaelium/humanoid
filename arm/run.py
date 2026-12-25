@@ -19,6 +19,7 @@ result keeps its log; the next one is NNb. ``score`` lists these. A run that sto
 the folder not-started and its id stays free.
 """
 import argparse
+from collections import deque
 from contextlib import contextmanager
 import datetime
 import getpass
@@ -62,6 +63,7 @@ LATER = " Wait ten seconds and type the same command again."
 SHOW = "Do not run it again. Switch the arm's power off, pull its USB cable, and show the agent the sentence above."          # what the red box of the page says after a stop. The last line after every stop but one, see again
 HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason sends a hand to the arm, whatever its pose, see in_words
 CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
+AFTER = "after the motion"              # the event that holds the last seconds of the hold after a motion
 WARN_S = 3.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
 #   by hand would show only once the motion has begun, and then the arm runs off first. In simulation every healthy joint had followed after 1.0 to 1.7 s, also held firmly (arm/results/firm.json)
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
@@ -146,12 +148,16 @@ def hold(arm):
              "hand. It may let go by itself if you lift or push it." if in_front(arm, arm.reading.q[TAG]) else
              "The motion is over and the arm holds its pose, but its hand is not in front of the base. STAY AWAY. From YOUR PLACE press any key: its torque goes off and it falls, perhaps BACKWARDS.")
     open_m = float(np.clip(arm.reading.jaw[TAG], 0., arm.spec.jaws[TAG].max_open))
-    c = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold")
+    c, seen = api.Command(t=0., q={TAG: arm.asked}, jaw={TAG: api.Grip(open_m)}, phase="hold"), deque(maxlen=80)
     try:
         while True:
-            arm.step(c)
+            r = arm.step(c)
+            if r.fresh:
+                seen.append(dict(t=r.t, goal=arm.sent, raw=arm.raw, load=[*r.load[TAG], r.jaw_load[TAG]], temp_c=r.temp_c[TAG]))
     except api.Stopped:
         pass
+    if arm.listener and seen:                       # the loop that writes the log is over. For arm/why.py: how the arm stood when it let go
+        arm.listener.event(seen[-1]["t"], AFTER, rows=[x for x in seen if x["t"] > seen[-1]["t"] - 2.5])
 
 
 CODE = []                       # the pairing code, once typed, for the next try of the same program. It is never written down
@@ -325,11 +331,17 @@ class Held:
     def follows(self, on):
         """Torque is on for ``on`` seconds and nobody has started the motion. Has every joint shown by then that its place is read? If not, the screen names it, and after LET_GO_S, before any Enter counts, the torque goes."""
         dumb = self.dumb() if on >= WARN_S and not self.counts else []
-        if dumb and on >= LET_GO_S:
-            self.arm.trip("frozen", f"{named(dumb)} did not follow the trembling in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff for so small a movement, or its encoder is stuck")
-        if dumb and not self.named:
+        if not dumb:
+            return
+        a, pushes = self.arm, np.abs(np.mean([x[2] for x in self.arm.lately], axis=0)) / self.arm.touch
+        k = int(np.argmax(pushes))
+        still = not a.gate.any() and pushes[k] >= 1.    # arm/robot.py lets nothing tremble while a joint pushes so hard: then no joint had a chance to follow, and none may be blamed
+        if on >= LET_GO_S:
+            a.trip("frozen", f"in the first {LET_GO_S:.0f} seconds with torque nothing could tremble, because {named([a.ids[k]])} pushed with load {np.mean([x[2][k] for x in a.lately]):+.2f} all the time: something leans on the arm, or its load readings are too large"
+                   if still else f"{named(dumb)} did not follow the trembling in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff for so small a movement, or its encoder is stuck")
+        if not self.named:
             self.named = True
-            self.arm.tell(f"  Not yet: {named(dumb)} did not follow the trembling so far. If you still hold the arm, hands off now and step back. If that does not change within {LET_GO_S - on:.0f} seconds, the torque goes and the arm falls.")
+            a.tell(f"  Not yet: {'the arm cannot tremble, because something leans on it' if still else named(dumb) + ' did not follow the trembling so far'}. If you still hold the arm, hands off now and step back. If that does not change within {LET_GO_S - on:.0f} seconds, the torque goes and the arm falls.")
 
     def look_back(self):
         """Has every encoder of the arm proved itself? Judged once, at the first doubt: the arm trembles on while it waits, and an encoder that proves itself only then must not turn a no into a yes."""
