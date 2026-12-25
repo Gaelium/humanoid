@@ -26,6 +26,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import traceback
 
 import numpy as np
 
@@ -40,6 +41,8 @@ QUESTIONS = ("Did it lift the object clear of its support by 2 cm?", "Does the o
 SLOT = " For the plate: upright between its rails, on whichever of them it leans."
 OUT = HERE.parent / "private" / "tries"
 ROUGHLY, ABOVE = .25, .02               # rad per joint and m above the table: from there the powered arm goes the rest of the way, slowly
+MOVED, READS_S = .012, 1.               # rad by which the reading of every joint must have changed while the owner moves the limp arm, or there is no torque: 8 ticks, where a resting encoder flickers by 1 or 2.
+#   And s for which the arm must be in the start pose before the screen asks for a joint that has not: most owners are still moving it when they get there
 INSIDE = .03                            # rad inside its limits that every joint must be too, or enable() refuses torque after all: a hand moves a little until then
 LEAN = np.array([0., .5, 1.25, -.3, -1.2, 0.])      # rad from the start pose. There servo 2 carries 0.20 of its full scale and servo 5 0.06, near the most it ever does. The arm
 #   folds up over its own base and the hand swings aside: no part of it comes further forward or lower on the way than at the start, so it meets nothing that stands on the crosses
@@ -55,7 +58,11 @@ LET_GO_S = 5.                           # s with torque, and again after every E
 WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and waits for a hand before it lets go by itself, and between two beeps. With no thermometer in one servo nobody knows its heat: one
 #   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
 LATER = " Wait ten seconds and type the same command again."
+SHOW = "Do not run it again. Switch the arm's power off, pull its USB cable, and show the agent the sentence above."          # what the red box of the page says after a stop. The last line after every stop but one, see again
 HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason sends a hand to the arm, whatever its pose, see in_words
+CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
+CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
+#   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s
 AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
 # An arm that holds still in doubt gets a hand only if the program can show that it knows where the arm is (Held.hand_may_come). Staying away is the default: these are the doubts and the stages
 # that allow a hand, and whatever is not named here keeps everybody away, a rule too that somebody adds to arm/robot.py one day.
@@ -73,6 +80,31 @@ def later(text):
     return LATER if "another program controls" in text else ""
 
 
+def again(arm, why):
+    """May the owner start this arm again before an agent has read what the screen says? Only if their own key ended it, with no reading in doubt and the torque surely off. After a motion that came to its end
+    (why: "done") the arm may also have let go because a hand held it firmly: if an encoder is stuck after all, the next start finds that before there is torque (guide)."""
+    return arm.why[2] is True and not arm.doubt and arm.why[0] in (("owner_key", "overload") if why == "done" else ("owner_key",))
+
+
+def sentence(arm):
+    """What ended it. A key in the very moment of a doubt does not hide the doubt."""
+    reason, detail = arm.doubt if arm.doubt and arm.why[0] == "owner_key" else arm.why[:2]
+    return f"{reason}: {detail}" if detail else reason
+
+
+@contextmanager
+def plain_end():
+    """A mistake in the program or a full disk ends a run too, and what Python prints then tells the owner nothing"""
+    try:
+        yield
+    except api.Stopped:
+        raise
+    except Exception:
+        traceback.print_exc()
+        sys.stderr.flush()
+        raise setup.Refused(SHOW) from None
+
+
 def in_front(arm, q):
     """Is all of the hand, from the wrist on, in front of the base at these joint angles? Without angles nobody can say so."""
     if q is None:
@@ -85,14 +117,16 @@ def in_front(arm, q):
 
 def in_words(text, held):
     """What the screen says when the arm holds still in doubt. arm/robot.py belongs to the code hash and sends the owner to the arm "from the side", whatever its pose and whatever is in doubt. But folded back
-    over its base it falls mostly backwards, and with an encoder that froze it may be anywhere. So nobody goes to it, unless ``held`` can show where it is; then they come from the right, where they already are.
-    Every other text stays as it is."""
+    over its base it falls mostly backwards, and with an encoder that froze it may be anywhere. So nobody goes to it, unless ``held`` can show where it is; then they come from the right, where they already are,
+    but not in the first moment (CHECK_S). Every other text stays as it is."""
     if not text.startswith(HOLDS):
         return text
     why = text.removeprefix(HOLDS).partition(".\n")[0]
     if not held.hand_may_come():
         return (f"{AWAY}{why}.\n    It keeps its torque. Do not go to it and do not take hold of it, wherever it seems to be. If you are near it, hands off and step back. From YOUR PLACE press any key: the torque goes "
                 "off and it falls, perhaps BACKWARDS over the rear edge of the table. If anything looks wrong, switch the power off instead: it falls the same way. ***")
+    if held.checking():
+        return (f"{CHECKS}{why}.\n    It keeps its torque. Do not go to it yet: in three seconds the screen says whether a hand may come. If you are near it, hands off and step back. Any key cuts the torque, and it falls. ***")
     return (f"{HOLDS}{why}.\n    It keeps its torque. Look first, from YOUR PLACE: if its hand is not in front of the base, or it jumped, stay away and press any key. Else come to it from its RIGHT side only, never "
             "from behind and never leaning over it. Take hold of it, carry its weight, then press any key: the torque goes off and it falls into your hand. What the jaw held may slip out. If anything looks wrong, stay "
             "away and switch the power off instead. ***")
@@ -137,10 +171,10 @@ def owner_arm(url, flag):
 
 @contextmanager
 def mock_arm(world, q0, folder):
-    """A mock arm behind the bridge's own code in its own process. Somebody holds it up whenever it is limp, as the owner should."""
+    """A mock arm behind the bridge's own code in its own process. Somebody brings it to the start pose and holds it up whenever it is limp, as the owner should."""
     from .mockbridge import MockBridge
     config = setup.mock_config()
-    with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True)) as b:
+    with MockBridge(folder, dict(trial.bus_spec(config, world, q0), hand=True, lies=True)) as b:
         arm = robot.ArmRobot(config, link.Link(b.url, b.token), trial.kin_for(robot.spec_for(config)), hold=hold)
         arm.comes = WAITS_S
         try:
@@ -149,24 +183,41 @@ def mock_arm(world, q0, folder):
             arm.close()
 
 
+def in_a_row(ids):
+    return " and ".join(map(str, ids)) if len(ids) < 3 else ", ".join(map(str, ids[:-1])) + f" and {ids[-1]}"
+
+
 def guide(arm, q0, keys, tell=print):
     """Torque off. The owner brings the arm to the start pose by hand; the screen says which way each joint still has to go. Enter, once
-    it is there, brings torque on."""
+    it is there, brings torque on. But first the reading of every joint must have changed by MOVED since this start began: an encoder that is stuck already
+    shows nothing while the arm holds itself, and its servo runs away with it as soon as the arm moves. (The jaw's is not asked for: its servo moves only the jaw.)"""
     hand, said = player.Hand(arm.kin[TAG]), None
+    low = high = arm.look().q[TAG]
+    here = None                                     # since when only such a joint is missing
     least, most = np.minimum(arm.span[0] + INSIDE, q0), np.maximum(arm.span[1] - INSIDE, q0)         # the start pose itself always counts
     keys.wait()
     while True:
         q = arm.look().q[TAG]
         off, ends = q0 - q, (q < least) | (q > most)
+        low, high = np.minimum(low, q), np.maximum(high, q)
+        far, dumb = ends | (np.abs(off) > ROUGHLY), high - low < MOVED
         todo = [f"{WAYS[j.name][int(x < 0)]} by {5 * max(1, round(np.degrees(abs(x)) / 5)):.0f} degrees" + " (that joint is at the end of its range, and there it gets no torque)" * bool(end)
-                for j, x, end in zip(arm.spec.arms[TAG], off, ends) if end or abs(x) > ROUGHLY]
+                for j, x, end, go in zip(arm.spec.arms[TAG], off, ends, far) if go]
         if not todo and min(hand.low(q + s * off, .04) for s in np.linspace(0., 1., 6)) < ABOVE:
             todo = ["lift the hand a little higher above the table"]
+        here = (arm.clock() if here is None else here) if not todo and dumb.any() else None
+        if here is not None:
+            todo = [f"{WAYS[j.name][int(x < 0)]} a little and back" for j, x, d in zip(arm.spec.arms[TAG], off, dumb) if d] if not dumb.all() else ["move every joint of the arm a little and back"]
+        stuck = [i for i, d in zip(arm.ids, dumb) if d] if not dumb.all() and not (far & ~dumb).any() else []       # all that is left to do. None has changed: nobody has moved the arm yet
         text = "; ".join(todo) or "THERE. Go on holding the arm up with one hand and press Enter with the other: torque comes on"
-        if text != said:
+        if stuck:
+            text += f" (servo {in_a_row(stuck)} has not shown yet that its place is read. If you did move that joint and this line stays, press any key)"
+        if text != said and (here is None or arm.clock() - here >= READS_S):
             tell("  " + text)
             said = text
         if arm.key_at is not None:
+            if stuck and text == said:              # the screen has asked for exactly this
+                arm.fail("bad_reading", f"servo {in_a_row(stuck)} read the same place from the start on until a key was pressed. If that joint was moved by hand, its encoder is stuck")
             arm.fail("owner_key", "stop key")
         if keys.enter.is_set():
             if not todo:
@@ -192,8 +243,10 @@ class Held:
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
         self.trusted, self.doubts, self.away, trip = None, {}, False, arm.trip          # the last pose before any doubt; every rule that spoke, with what it said: the arm itself keeps only the first
+        self.sure = None                            # had every encoder followed the trembling when the first rule spoke? About 1.5 s after the torque all of them have
 
         def heard(rule, detail):
+            self.look_back()
             self.doubts.setdefault(rule, detail)
             if self.keys is not None:
                 self.keys.waiting = False           # no Enter means "go on" any more: the screen is about to ask for any key, and Enter is the one that the owner has just used
@@ -248,11 +301,21 @@ class Held:
         self.q = self.q + np.clip(self.goal - self.q, -self.speed * dt, self.speed * dt)
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
+    def look_back(self):
+        """Has every encoder of the arm proved itself, by arm/robot.py's own measure? Judged once, at the first doubt: the arm trembles on while it waits, and an encoder that proves itself only then must not turn a no into a yes."""
+        if self.sure is None:
+            self.sure = bool((self.arm.proved >= self.arm.limits.proven[1]).all())
+        return self.sure
+
+    def checking(self):
+        """Is it too early to ask for a hand, because an encoder that froze before the doubt may not have shown yet?"""
+        return self.arm.held_at is not None and self.arm.clock() - self.arm.held_at < CHECK_S
+
     def hand_may_come(self):
-        """The arm holds still in doubt. May the screen ask for a hand? Only if every doubt so far and the stage are among those that allow it (HAND, STAGES), and the hand was in front of the base before the
-        first doubt and still is. Asked again in every cycle, for another doubt may join the first; once the answer was no it stays no."""
+        """The arm holds still in doubt. May the screen ask for a hand? Only if every doubt so far and the stage are among those that allow it (HAND, STAGES), every encoder had proved itself before the first
+        doubt (look_back), and the hand was in front of the base before it and still is. Asked again in every cycle, for another doubt may join the first; once the answer was no it stays no."""
         a = self.arm
-        known = {a.rule, *self.doubts} <= HAND.keys() and self.stage in STAGES and in_front(a, self.trusted) and in_front(a, a.reading.q[TAG])
+        known = self.look_back() and {a.rule, *self.doubts} <= HAND.keys() and self.stage in STAGES and in_front(a, self.trusted) and in_front(a, a.reading.q[TAG])
         self.away = self.away or not known
         return not self.away
 
@@ -355,7 +418,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     log.held, arm.tell = held, lambda text: say(in_words(text, held))
     print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {setup.FREE_MM} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
           "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
-          "  Then stand at its right side, not behind it. Take it with one hand and bring it to the start pose. It has no torque yet and falls if you let go.", flush=True)
+          "  Then stand at its right side, not behind it. Take it with one hand and bring it to the start pose. On the way swing the whole arm a little to and fro, and swing, tip and turn its hand: there is no torque "
+          "before every joint has moved. It has none yet and falls if you let go.", flush=True)
     with StopKey(sys.stdin.fileno(), arm.key) as held.keys:
         try:
             guide(arm, q0, held.keys, arm.tell)
@@ -372,7 +436,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     if late := slow(arm.beat_ms()):
         arm.tell(late)
     try:
-        log.end(arm.reading.t if arm.reading else 0., outcome=c.outcome, stop=why, began=held.went)
+        log.end(arm.reading.t if arm.reading else 0., outcome=c.outcome, stop=why, began=held.went, again=again(arm, why), sentence=sentence(arm))
     except (OSError, ValueError) as e:
         arm.tell(f"The log could not be finished: {e}")
     if not held.went:
@@ -397,7 +461,7 @@ class Log(trial.ArmStream):
     """While the arm holds still in doubt it also says, with a beep every AGAIN_S, for how long the arm will still wait. (arm/robot.py beeps once and waits for ``comes`` seconds.)
     held: the Held around the controller, which knows whether a hand may come. Without it none may"""
     said = held = None
-    asked = False                                   # has the screen asked for a hand?
+    asked = checked = False                         # has the screen asked for a hand? has it said that the arm checks itself first?
 
     def command(self, c, raw=None):
         super().command(c, raw)
@@ -405,17 +469,23 @@ class Log(trial.ArmStream):
             return
         left = self.arm.comes - (self.arm.clock() - self.arm.held_at)
         n, come = int(np.ceil(left / AGAIN_S)), self.held is not None and self.held.hand_may_come()
+        if come and self.held.checking():
+            self.checked = True
+            return
+        if self.checked:                            # that is over, or something else is in doubt too. Now the order itself, see in_words
+            self.arm.tell(f"{HOLDS}{self.arm.doubt[1] if come else list(self.held.doubts.values())[-1]}.\n")
+            self.checked = False
         if self.asked and not come:                 # since then something else is in doubt
             self.arm.tell(f"\a*** STAY AWAY NOW, ITS POSE IS NOT CERTAIN ANY MORE: {list(self.held.doubts.values())[-1]}.\n    Do not go to it and do not take hold of it. If you are near it, hands off and step back. From YOUR PLACE "
                           f"press any key: it falls, perhaps BACKWARDS. {left:.0f} seconds left. ***")
             self.said, self.asked = n, False
         elif n != self.said and n > 0 and not come:
-            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Press a key now, from YOUR PLACE." if self.said is None else
+            self.arm.tell(f"    It waits for {left:.0f} seconds. Press a key now, from YOUR PLACE." if self.said is None else
                           f"\a    STAY AWAY and press any key. {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ", then it lets go by itself and falls, perhaps BACKWARDS."))
             self.said = n
         elif n != self.said and n > 0:
             self.asked = True
-            self.arm.tell(f"    It waits for {self.arm.comes:.0f} seconds. Go to it now, within half a minute: a servo that grows hot may not be noticed." if self.said is None else
+            self.arm.tell(f"    It waits for {left:.0f} seconds. Go to it now, within half a minute: a servo that grows hot may not be noticed." if self.said is None else
                           f"\a    Still waiting for your hand: {n * AGAIN_S:.0f} seconds left" + ("." if n > 1 else ". If you do not have hold of it now, stay away: it lets go by itself, and it falls."))
             self.said = n
 
@@ -436,7 +506,7 @@ def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=i
     with open_arm() as arm:
         why, c, told, went = real_try(arm, test, sheet, trial.place(test, sheet), folder, name, ask, options)
     if not went:
-        raise setup.Refused(f"The motion never began ({why}: {arm.why[1]}), so this is no try and {name} stays free.")
+        raise setup.Refused(f"The motion never began ({sentence(arm)}), so this is no try and {name} stays free." + ("" if again(arm, why) else "\n" + SHOW))
     said = [ask(f"  {q}{SLOT * (kind == 'plate' and q is QUESTIONS[2])} y/n ").strip().lower() == "y" for q in QUESTIONS]
     worked = why == "done" and c.outcome == "finished" and all(said)
     phase = c.segs[min(c.k, len(c.segs) - 1)].phase
@@ -444,7 +514,7 @@ def owner_try(open_arm, stem, kind, n, test, sheet, options, folder, name, ask=i
              controller="arm.player", options=options, body=arm.spec.name, hand=arm.config.jaw, stepper="none", executed=True, delivered=worked, strict=worked,
              condition=dict.fromkeys(record.CONDITION), cause=trial.cause_of(why, c.outcome, phase, worked), refusal=None,
              events=[] if worked else [why if why != "done" else c.outcome], event_s={}, plan_s=0., sim_s=0., duration_s=arm.reading.t,
-             metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], held_still=arm.held_at is not None, cycle_ms=arm.beat_ms(), outcome=c.outcome, phase=phase),
+             metrics=dict(owner_said=said, stop=why, detail=arm.why[1], torque_cut=arm.why[2], held_still=arm.held_at is not None, cycle_ms=arm.beat_ms(), outcome=c.outcome, phase=phase, again=again(arm, why), sentence=sentence(arm)),
              hashes=dict(code=trial.plays_hash()), **told)
     return record.check(record.clean(r))
 
@@ -496,6 +566,8 @@ def rehearse(kind, ask=input):
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         r = owner_try(lambda: mock_arm(world, player.home(trial.kinematics(config.jaw)), tmp), "rehearsal", kind, 0, test, sheet, options, folder, free_id(folder, f"rehearsal-{kind}-00"), ask)
     print(json.dumps(r["metrics"]))
+    if not r["metrics"]["again"]:
+        print(SHOW)
     return r
 
 
@@ -754,10 +826,14 @@ def main():
         plate_last(a.prediction, a.out, p)
     while True:
         try:
-            r = next_try(a, config, p)
+            with plain_end():
+                r = next_try(a, config, p)
         except api.Stopped as stop:                     # no connection, or not the right bridge: nothing had torque
-            raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}.{later(str(stop))}") from None
+            raise setup.Refused(f"Stopped before the arm had torque: {stop}. Torque off confirmed: {stop.torque_cut}.{later(str(stop)) or chr(10) + SHOW}") from None
         print(f"All tries are done. Now: python -m arm.run score --prediction {a.prediction}" if r is None else f"  {'worked' if r['delivered'] else 'did not work: ' + r['cause']} {r['metrics']}")
+        if r is not None and not r["metrics"].get("again", True):      # also after a motion that came to its end: something was in doubt while the arm waited for the hand
+            print(f"  Stopped by {r['metrics']['sentence']}.\n{SHOW}")
+            return None
         if r is None or r["metrics"]["stop"] != "done" or config.source == "mock":
             return None
         if input("  Stop the film. Enter for the next try, anything else ends the program ").strip():

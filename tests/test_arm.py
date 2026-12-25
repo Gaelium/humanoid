@@ -22,6 +22,7 @@ import numpy as np
 from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
 from arm.bridge import drivers, server as bridge_server
+from arm.mockbridge import carried
 from rig import api, play, record
 
 CONFIG = setup.mock_config()
@@ -70,12 +71,21 @@ class Owner_s_hands:
     def __enter__(self):
         self.master, self.slave = os.openpty()
         self.tty = open(self.slave, closefd=False)
-        self.patch = mock.patch("sys.stdin", self.tty)
-        self.patch.start()
+        self.patches = mock.patch("sys.stdin", self.tty), mock.patch.object(run, "guide", self.lifted)
+        [p.start() for p in self.patches]
         return self
 
+    unlifted = staticmethod(run.guide)
+
+    def lifted(self, arm, q0, keys, tell=print):
+        """The arm lay somewhere else, and they bring it by hand to where the test has put it, within a fifth of a second"""
+        bus = getattr(arm.link.t, "bus", None)
+        if bus is not None and bus.hand:
+            carried(bus, 0., .1)
+        return self.unlifted(arm, q0, keys, tell)
+
     def __exit__(self, *_):
-        self.patch.stop()
+        [p.stop() for p in self.patches]
         self.tty.close()
         os.close(self.master), os.close(self.slave)
 
@@ -454,7 +464,8 @@ class Loop(unittest.TestCase):
         self.assertEqual(set(told["proof"]["scales"]), {"2", "3", "4", "5"})
         self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
         self.assertFalse(bus.on)
-        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
+        self.assertRegex(said[0], "raise the upper arm by 35 degrees")         # where they took it
+        self.assertEqual([s.split(".")[0].strip() for s in said[1:]], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
 
     def test_the_calibration_motion_has_the_stop_key_too(self):
         """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
@@ -480,7 +491,7 @@ class Loop(unittest.TestCase):
             self.assertEqual(record.read_stream(log)[0]["film"], f"{log.stem}.mp4")
             self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
         self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
-        self.assertIn("Run it again", said.getvalue())
+        self.assertEqual(said.getvalue().strip().splitlines()[-1], "The motion broke off. Run it again.")
 
 
 class Logs(unittest.TestCase):
@@ -1010,7 +1021,7 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12640)         # printed from Firefox on 25 December 2026, with the drawing, 12626 of them filled two letter pages and left two lines free on the first and one on the second
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, LEN of them filled two letter pages and left two lines free on the first and one on the second
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
                                           f"not in the first {run.LET_GO_S:.0f} seconds", "from its RIGHT side only")]

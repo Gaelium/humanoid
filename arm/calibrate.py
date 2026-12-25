@@ -481,7 +481,8 @@ def main():
                 n = touches(arm, a.folder / "touches.jsonl", ask=ask)
                 print(f"{n} of {len(LABELS)} touches, {datetime.date.today()}." + (" Next:\n  " + after("arm.fit", a) if n == len(LABELS) else " Run it again to go on."))
     except api.Stopped as stop:
-        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}.{run.later(str(stop))}") from None
+        show = "\n" + run.SHOW if a.what == "excite" or stop.reason == "bad_reading" else ""       # the two other steps never bring torque on: a loose plug may be put right there
+        raise setup.Refused(f"Stopped: {stop}. Torque off confirmed: {stop.torque_cut}.{run.later(str(stop)) or show}") from None
 
 
 def after(command, a):
@@ -501,11 +502,20 @@ def _real(run, a):
 
 
 def excited(open_arm, folder, watched):
+    """The slow motion as the owner starts it. "Run it again" stands only after a stop by their own key; every other stop may mean that a reading is wrong, and then nobody goes back to the arm before an agent has seen why."""
+    from . import run
     with open_arm as arm:
         q0 = _home()
         c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
-        why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
-        print("The motion never began. Run it again." if not went else f"{why}, {c.outcome}." + (f" Next:\n  python -m arm.fit {folder}" if (why, c.outcome) == ("done", "finished") else " Run it again."))
+        with run.plain_end():
+            why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
+        ended = "The motion never began" if not went else "The motion broke off" if why != "done" else "The motion is complete"
+        if not run.again(arm, why):
+            print(f"{ended}. Stopped by {run.sentence(arm)}.\n{run.SHOW}")
+        elif why == "owner_key":
+            print(f"{ended}. Run it again.")
+        else:
+            print(f"{ended}. Next:\n  python -m arm.fit {folder}")
 
 
 if __name__ == "__main__":

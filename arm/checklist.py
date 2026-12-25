@@ -60,7 +60,7 @@ STOP = (
     "Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
     "Only if the screen says THE ARM HOLDS STILL AND WAITS FOR YOU may a hand come. Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key. "
     "Else, within half a minute, take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand, and what the jaw held may slip out. "
-    "Both times: after LETSGO seconds, or sooner, it lets go by itself. Then power off, USB out, show the agent the sentence",
+    "Both times: after LETSGO seconds, or sooner, it lets go by itself. Then do not run it again: power off, USB out, show the agent the sentence",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does something unexpected: switch off its power. It falls then too",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",
@@ -108,11 +108,11 @@ STEPS = (
     ("Slow motion in free air, 4 minutes", "The first time the arm moves by itself, with nothing near it. It shows how noisy its load readings are, and how the joints follow.", (
         "Close the browser and all other programs: a hitch of half a second cuts the torque, and the arm falls. If a command says that another program controls the arm, wait ten seconds and type it again. "
         "Laptop and you go back to YOUR PLACE",
-        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, bring it by hand to the start pose: the screen says which way and how far, until it says THERE. The hand is then about START",
-        "Go on holding it with one hand and press Enter with the other. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint while the fingertips stay almost still: that shows it that its joints still report their "
-        "places. Let go now, because it drops when it is held fast. Both hands away, back to YOUR PLACE, one hand at the power switch",
+        "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, bring it to the start pose, every joint a little to and fro. The screen says how, until THERE. The hand is then about START",
+        "Hold it with one hand, press Enter with the other. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint, to see that each "
+        "reports its place. Let go now: held fast, it drops. Hands away, back to YOUR PLACE, one hand at the power switch",
         "Enter starts the motion, but not in the first LETGO seconds: the screen says when. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its base with the hand to the left, waits, and comes back. Then the rest",
-        "When it is done it holds still and says so. Take hold of it, from its RIGHT side only, then press any key. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
+        "When it is done it holds still and says so. Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm, fingers out of the joints and the jaw. Then press any key. When it says STAY AWAY, stay away. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
     ("The forecast, FORECAST without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for it with power on.", (
         "Arm power off, USB cable out, `python -m simq resume`. Open an agent, give it sheets K5 and K3 and tell it \"cal1 is done, see private/cal1/fit.json\". It commits the forecast "
         "and tells you the file's name. Then step 4 again, USB in, power on, and the bridge as in step 5",)),
@@ -163,7 +163,7 @@ def start_pose():
     return f"{-1e3 * y:.0f} mm in front of the turning axis and straight ahead, its fingertips {low:.0f} mm above the table, pointing forward and {tilt:.0f} degrees down, the fingers side by side"
 
 
-CHECK_MM = dict(RUNS=578, DROPS=472)        # what the two separate checks of 25 December 2026 saw at most, on other simulated arms: one of 3 runs with a frozen elbow encoder, and chk5b-second
+CHECK_MM = dict(RUNS=624, DROPS=472)        # what was seen at most on other simulated arms: in pkg4-words01 and 02, whose place arm/results/words.json has taken since, and in one of the separate checks of 25 December 2026, chk5b-second
 
 
 def runs_away():

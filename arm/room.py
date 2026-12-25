@@ -1,8 +1,9 @@
 """How much room the arm needs: at full stretch, folded back over its base to weigh itself, falling from there, and running away there with torque on. And whether the screen sends a hand to it only where it
-really is in front of its base.
+really is in front of its base, and whether an owner who lifts a healthy arm has to do more for its torque than that.
 
-    python -m simq submit --track pkg4 --batch NAME --entry arm.room:job --jobs FILE       python -m arm.room jobs|words > FILE
+    python -m simq submit --track pkg4 --batch NAME --entry arm.room:job --jobs FILE       python -m arm.room jobs|words|starts > FILE
     python -m arm.room NAME... > arm/results/room.json                                     python -m arm.room table NAME... > arm/results/words.json
+                                                                                           python -m arm.room lifted NAME... > arm/results/starts.json
 
 All from the model: boxes round the CAD of the links, hulls of the fingers, the base as it is (foot, wings, motor tower), clamps as step 1 of the page wants them, and a table that ends
 where the page puts its rear edge. Cables, a power supply and the real clamps are not in it. Millimetres from the turning axis; the arm reaches forward along -y, so behind is +y, and
@@ -21,6 +22,7 @@ import numpy as np
 from scipy.optimize import nnls
 
 from . import kin as K, player, robot, run, setup, trial
+from .mockbridge import carried
 from .robot import TAG
 
 EDGE = .080                     # m from the axis to the table's rear edge, as the page has it: the base's foot ends 75 mm behind the axis, its tower 81
@@ -223,11 +225,41 @@ def slip(bus, j, x):
     bus.zero[bus.map[j][0]] += x
 
 
+def dies(bus, j):
+    """The whole servo at once: its place stands still, it says 0 C and load 0"""
+    bus.stick([j])
+    bus.cold, bus.scaled = {*bus.cold, j}, {j: 0.}
+
+
+def then(first, second):
+    """Two faults, the second up to 1.5 s after the first"""
+    def both(bus, r):
+        t, gap, advance, todo = bus.clock(), float(r.uniform(0., 1.5)), bus.advance, [second]
+        first(bus, r)
+
+        def on():
+            if todo and bus.clock() - t >= gap:
+                todo.pop()(bus, r)
+            advance()
+        bus.advance = on
+    return both
+
+
+def quiet(bus, r):
+    """One of the two doubts that allow a hand"""
+    if r.random() < .5:
+        bus.cold = {*bus.cold, int(r.integers(1, 8))}
+    else:
+        bus.unloaded = True
+
+
 HANDLESS = ("object", "Rotation_Pitch", "Upper_Arm", "Lower_Arm")
 FAULTS = {**{f"encoder {j} freezes": (lambda b, r, j=j: b.stick([j])) for j in range(1, 7)}, **{f"encoder {j} slips": (lambda b, r, j=j: slip(b, j, float(r.choice([-1., 1.]) * r.uniform(.05, .8)))) for j in range(1, 7)},
           "thermometer dead": lambda b, r: setattr(b, "cold", {3}), "loads dead": lambda b, r: setattr(b, "unloaded", True), "loads stuck": lambda b, r: setattr(b, "same", True),
-          "loads halved": lambda b, r: setattr(b, "scaled", .5)}
-WHEN = {"before": (None, 0., 0.), "torque on": ("hold", 0., .6), "hold": ("hold", .6, 6.4), "to start": ("to start", 0., 1.5), "weigh": ("weigh", 0., 5.), "lean back": ("lean back", 0., 3.1), "weigh again": ("weigh again", 0., 5.),
+          "loads halved": lambda b, r: setattr(b, "scaled", .5), **{f"servo {j} dies": (lambda b, r, j=j: dies(b, j)) for j in range(1, 7)}}
+PAIRS = {"a doubt, then an encoder freezes": then(quiet, lambda b, r: b.stick([int(r.integers(1, 7))])), "an encoder freezes, then a doubt": then(lambda b, r: b.stick([int(r.integers(1, 7))]), quiet)}
+FAULTS = {**FAULTS, **PAIRS}
+WHEN = {"before": (None, 0., 0.), "torque on": ("hold", 0., .6), "first 2 s": ("hold", 0., 2.), "hold": ("hold", .6, 6.4), "to start": ("to start", 0., 1.5), "weigh": ("weigh", 0., 5.), "lean back": ("lean back", 0., 3.1), "weigh again": ("weigh again", 0., 5.),
         "back": ("back", 0., 3.1), "go": ("go", 0., 30.), "end": ("end", 0., 2.5)}          # name: stage of arm.run.Held ("end": the hold after the motion), and s after its begin from and to. "before": since the calibration, so the arm that the readings bring to the start pose stands elsewhere
 
 
@@ -268,6 +300,7 @@ def words(p):
                     FAULTS[fault](bus, r)
                     bus.d.qpos[bus.qa] -= bus.zero - was
                     bus.power(False)                            # the hand holds it there
+                carried(bus, .2, 1.5)                           # and has brought it there from where it lay, before THERE and the Enter
 
                 def cycled(command):
                     reader.look()
@@ -304,10 +337,127 @@ def words(p):
                 text = "\n".join(reader.said)
                 order = "come" if run.HOLDS in text else "away" if run.AWAY in text else None
                 row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop="never there" if shown[0].q is None else why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None, ran=round(got["ran"]))
+                if run.CHECKS in text:
+                    row["checked_s"] = None if order else round(arm.stopped_at - arm.held_at, 2)            # the torque went before the screen had asked for anybody
                 if order:
                     row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1], hand=round(got["hand"]),
                                **{k: v.round().tolist() for k, v in worst.items()})
                 out.append(row)
+    return out
+
+
+def limp(m, q, r, seconds=2.5):
+    """Where the arm lies after it was let go at pose q"""
+    d = mj.MjData(m)
+    d.qpos[addresses(m)[0]] = [*q, K.jaw_map("stock").to_joint(JAW)]
+    for _ in range(int(seconds / m.opt.timestep)):
+        mj.mj_step(m, d)
+    return d
+
+
+def turned(R):
+    """A rotation as one vector, rad"""
+    q, v = np.zeros(4), np.zeros(3)
+    mj.mju_mat2Quat(q, R.ravel())
+    mj.mju_quat2Vel(v, q, 1.)
+    return v
+
+
+def lift(m, d, goal, grip, r, seconds, mm, deg):
+    """One hand takes the limp arm at the part ``grip`` and brings that part to where it is at pose ``goal``, 40 mm higher on the way, and holds it there for a second. The rest of the arm hangs on it. The hand sways by
+    mm and deg (rms), and pushes with 60 N and 4 N m at most. -> joint angles every 20 ms"""
+    qa, _ = addresses(m)
+    e, b, dt = mj.MjData(m), m.body(grip).id, m.opt.timestep
+    e.qpos[qa] = [*goal, d.qpos[qa[6]]]
+    mj.mj_kinematics(m, e)
+    p0, R0, p1, way = d.xpos[b].copy(), d.xmat[b].reshape(3, 3).copy(), e.xpos[b].copy(), turned(e.xmat[b].reshape(3, 3) @ d.xmat[b].reshape(3, 3).T)
+    rate, phase, out, was = 2. * pi * r.uniform(.4, 2., (6, 3)), r.uniform(0., 2. * pi, (6, 3)), [], p0
+    for n in range(int((seconds + 1.) / dt)):
+        s = min(1., n * dt / seconds)
+        s = s * s * (3. - 2. * s)
+        sway = np.sin(rate * n * dt + phase).sum(1) * np.sqrt(2. / 3.) * min(1., 2. * n * dt) * np.r_[np.full(3, 1e-3 * mm), np.full(3, np.radians(deg))]
+        p, x = p0 + s * (p1 - p0) + [0., 0., .04 * np.sin(pi * s)] + sway[:3], s * way + sway[3:]
+        q, A, v = np.zeros(4), np.zeros(9), np.zeros(6)
+        mj.mju_axisAngle2Quat(q, x / max(np.linalg.norm(x), 1e-9), np.linalg.norm(x))
+        mj.mju_quat2Mat(A, q)
+        mj.mj_objectVelocity(m, d, mj.mjtObj.mjOBJ_BODY, b, v, 0)
+        push = 600. * (p - d.xpos[b]) + 40. * ((p - was) / dt - v[3:]) + [0., 0., 6.]
+        turn = 20. * turned(A.reshape(3, 3) @ R0 @ d.xmat[b].reshape(3, 3).T) - .8 * v[:3]
+        push, turn, was = push * min(1., 60. / max(np.linalg.norm(push), 1e-9)), turn * min(1., 4. / max(np.linalg.norm(turn), 1e-9)), p
+        d.xfrc_applied[b] = np.r_[push, turn + np.cross(d.xpos[b] - d.xipos[b], push)]
+        mj.mj_step(m, d)
+        if n % int(round(.02 / dt)) == 0:
+            out.append(d.qpos[qa[:6]].copy())
+    return np.array(out)
+
+
+GRIPS = {                       # how they hold it: the part, and whether they swing the arm and swing, tip and turn the hand to and fro, as the text above asks
+    "by the hand, straight up": ("Fixed_Jaw", False), "by the hand, as asked": ("Fixed_Jaw", True), "by the forearm, straight up": ("Lower_Arm", False), "by the forearm, as asked": ("Lower_Arm", True)}
+
+
+def starts(p):
+    """A healthy limp arm lies where it fell, and an owner brings it to the start pose, roughly, in one of the ways of GRIPS. Then arm.run.guide itself, on arm/simbus.py with the errors of that arm: what does the
+    screen ask for before it says THERE? The owner does as told, one line after the other. p: arms, sway of the hand (mm and degrees, rms)"""
+    from . import predict
+    out, m = [], model()
+    m.actuator_forcerange[:] = 0.
+    loss, config = m.dof_frictionloss.copy(), setup.mock_config()
+    kin = trial.kin_for(robot.spec_for(config))
+    q0 = player.home(kin)
+    for a in p["arms"]:
+        for grip, (part, asked) in GRIPS.items():
+            r = np.random.default_rng([a, 86])
+            m.dof_frictionloss[:] = loss * np.exp(r.uniform(np.log(.5), np.log(3.)))
+            let_go = (q0 + r.normal(0., .03, 6), q0 + fold(r.uniform(0., OUT_S)), q0 + np.r_[r.uniform(-.6, .6), r.uniform(-.3, .3, 5)])[a % 3]           # it fell after a try, on its way over the base, or from somewhere else
+            d = limp(m, let_go, r)
+            way = lift(m, d, q0 + r.uniform(-.2, .2, 6), part, r, float(r.uniform(2.5, 5.)), *p["sway"])
+            if asked:
+                t = np.arange(100)[:, None] / 99.
+                way = np.vstack([way, way[-1] + np.sin(2. * pi * np.clip(4. * t - np.arange(4), 0., 1.)) @ (np.radians(5.) * np.eye(6)[[0, 3, 4, 5]])])
+            c = predict.draw(predict.ASSUMED, a)
+            arm, bus = trial.direct(config, trial.scene(dict(object="block", pick="P4", goal="P6", turn=90, size=None), c, 1000 * a, trial.nominal_sheet(), a)[0], q0)
+            bus.m.geom_contype[:] = bus.m.geom_conaffinity[:] = 0      # the way was found with a table; here the arm only has to be where it was
+            bus.hand, said, path = True, [], way.copy()
+
+            def there(q):
+                bus.d.qpos[bus.qa[:6]], bus.d.qvel[:] = q, 0.
+                bus.power(False)
+            there(path[0])
+            arm.connect_only()
+            began, sleep = arm.clock(), arm.sleep
+
+            class Keys:
+                enter = type("", (), {"is_set": staticmethod(lambda: said[-1].strip().startswith("THERE"))})
+                wait = staticmethod(lambda: None)
+
+            def slept(s):
+                nonlocal path
+                sleep(s)
+                n = int((arm.clock() - began) / .02)
+                if n >= len(path) + 40 and not Keys.enter.is_set():         # .8 s after the last move they read the line, and do what it says
+                    if arm.clock() - began > 60.:
+                        arm.key()
+                    q, line = path[-1], said[-1]
+                    move = np.zeros((100, 6))
+                    for j, name in enumerate(K.JOINTS):
+                        if any(f"{w} by" in line for w in K.WAYS[name]):
+                            move[:, j] = np.linspace(0., 1., 100) * (q0[j] + r.uniform(-.15, .15) - q[j])
+                        if any(f"{w} a little and back" in line for w in K.WAYS[name]) or "every joint" in line:
+                            move[:, j] = np.radians(5.) * np.sin(np.linspace(0., 2. * pi, 100))
+                    if "a little higher" in line:
+                        move[:, 1] = -.1 * np.linspace(0., 1., 100)
+                    path = np.vstack([path, np.repeat(q[None], n - len(path), axis=0), q + move])
+                there(path[min(n, len(path) - 1)])
+            arm.sleep = slept
+            try:
+                run.guide(arm, q0, Keys, said.append)
+                got = "THERE"
+            except run.api.Stopped as stop:
+                got = str(stop)
+            finally:
+                arm.close()
+            out.append(dict(arm=a, grip=grip, got=got, lines=len(said), extra=sum("a little and back" in x or "every joint" in x for x in said), joints=sorted({name for x in said if "a little and back" in x for name in K.JOINTS if any(f"{w} a little" in x for w in K.WAYS[name])}),
+                            seconds=round(arm.clock() - began, 1), moved_mrad=(1e3 * np.ptp(way, axis=0)).round().tolist()))
     return out
 
 
@@ -380,8 +530,8 @@ def still(p):
 
 
 def job(p):
-    """simq entry. p: do (falls, away, words or still) and what that takes"""
-    return dict(p, code=trial.plays_hash(), rows=dict(falls=falls, away=away, words=words, still=still)[p["do"]](p))
+    """simq entry. p: do (falls, away, words, starts or still) and what that takes"""
+    return dict(p, code=trial.plays_hash(), rows=dict(falls=falls, away=away, words=words, starts=starts, still=still)[p["do"]](p))
 
 
 CASES = ([EDGE, True, None], [EDGE, False, None], [.4, True, None], [EDGE, True, "spoon"], [EDGE, True, "plate"])
@@ -396,23 +546,50 @@ def jobs():
 
 
 def word_jobs():
-    """Every fault at every moment on 18 new arms, and 16 more for the encoders that freeze in the first 0.6 s with torque. (In pkg4-words01, at c7de257, three of the first six jobs hung in the made-up owner's
-    loop, on an arm that never got to the start pose; the three that ended are kept, the others are here once more.)"""
-    for arms in (range(99104, 99107), range(99107, 99110), range(99116, 99119), (*range(99101, 99104), *range(99110, 99116))):
-        yield dict(do="words", arms=list(arms), faults=list(FAULTS), when=list(WHEN))
-    yield dict(do="words", arms=list(range(99201, 99217)), faults=[k for k in FAULTS if k.endswith("freezes")], when=["torque on"] * 5)
+    """Every fault at every moment on 12 new arms; on 12 more the doubts that allow a hand; and on 16 what loses a place in the first 2 s with torque, alone or with something else"""
+    alone = [k for k in FAULTS if k not in PAIRS]
+    for a in range(99301, 99313, 3):
+        yield dict(do="words", arms=list(range(a, a + 3)), faults=alone, when=[w for w in WHEN if w != "first 2 s"])
+    yield dict(do="words", arms=list(range(99321, 99333)), faults=["thermometer dead", "loads dead", "loads stuck"], when=[w for w in WHEN if w not in ("before", "first 2 s")])
+    yield dict(do="words", arms=list(range(99341, 99357)), faults=[k for k in alone if k.endswith((" dies", " freezes"))] + 3 * list(PAIRS), when=["first 2 s"] * 3)
+
+
+def start_jobs():
+    yield dict(do="starts", arms=list(range(99401, 99449)), sway=[1., .3])
+    yield dict(do="starts", arms=list(range(99401, 99449)), sway=[3., 1.])
+
+
+def lifted(batch, got):
+    """Healthy simulated arms that a made-up hand lifts from where they fell to the start pose: how often did arm.run.guide ask for a joint that had not moved yet, before it said THERE? sway: how much the hand sways, mm
+    and degrees rms, an assumption. least_moved_mrad: per joint, the smallest way in all lifts"""
+    done = [g["record"] for g in got if g["status"] == "done"]
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], moved_mrad=1e3 * run.MOVED, note=" ".join(lifted.__doc__.split()), ways=[])
+    for sway in sorted({tuple(g["sway"]) for g in done}):
+        for grip in GRIPS:
+            x = [r for g in done if tuple(g["sway"]) == sway for r in g["rows"] if r["grip"] == grip]
+            out["ways"].append(dict(held=grip, sway=sway, starts=len(x), there=sum(r["got"] == "THERE" for r in x), asked_for_more=sum(r["extra"] > 0 for r in x), joints={n: k for n in K.JOINTS if (k := sum(n in r["joints"] for r in x))},
+                                    seconds=[float(np.median([r["seconds"] for r in x])), max(r["seconds"] for r in x)], least_moved_mrad=np.min([r["moved_mrad"] for r in x], axis=0).astype(int).tolist()))
+    return out
 
 
 def table(batch, got):
     """What the screen said, and where the arm really was. hand_behind_mm: the hindmost corner of the hand while the arm waited, at most; below zero it is in front of the turning axis. waits, falls: how far any
     part came behind the axis, the elbow included, while it waited and after the key. ran_mm: how far the fingertip got from where the goals wanted it, at most, with torque on.
     straight, high: from the turning axis in any direction, and above the table.
-    unnoticed: the owner's key ended it, at the end of the motion"""
+    unnoticed: the owner's key ended it, at the end of the motion.
+    first_2_s: a servo that loses its place in the first 2 s after the torque, alone, with its other readings, or within 1.5 s of a doubt: was a hand ever asked for?
+    checked: an arm in doubt checked itself, and the torque went before the screen had asked for anybody: after so many s at most"""
     done = [g["record"] for g in got if g["status"] == "done"]
     rows = [r for g in done for r in g["rows"] if r["came"]]
+    cut = [r["checked_s"] for r in rows if r.get("checked_s") is not None and robot.RULES[r["rule"]][0] == "cut"]
     most = lambda x, k: max((r[k] if k == "hand" else r[k][0] for r in x), default=None)
     out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], lost=[f"arms from {g['params']['arms'][0]}: {str(g.get('error')).strip()}" for g in got if g["status"] != "done"], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
-               note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={})
+               note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={}, first_2_s={}, checked=dict(runs=len(cut), longest_s=max(cut, default=None)))
+    for name, faults in (("one encoder", "freezes"), ("a whole servo", "dies")):
+        x = [r for r in rows if r["when"] == "first 2 s" and r["fault"] not in PAIRS and r["fault"].endswith(faults)]
+        out["first_2_s"][name] = {k: sum(r["order"] == o for r in x) for k, o in (("cut", None), ("away", "away"), ("come", "come"))}
+    for name in PAIRS:
+        out["first_2_s"][name] = {k: sum(r["order"] == o for r in rows if r["fault"] == name) for k, o in (("cut", None), ("away", "away"), ("come", "come"))}
     for order in ("come", "away"):
         x = [r for r in rows if r["order"] == order]
         out["orders"][order] = dict(runs=len(x), called_back=sum(r["called_back"] for r in x), hand_behind_mm=most(x, "hand"), waits_mm=most(x, "waits"), falls_mm=most(x, "falls"), straight_mm=max((r[k][2] for r in x for k in ("waits", "falls")), default=None),
@@ -455,11 +632,12 @@ def summary(batch, got):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] in (["jobs"], ["words"]):
-        print("\n".join(json.dumps(j) for j in (jobs if sys.argv[1] == "jobs" else word_jobs)()))
-    elif len(sys.argv) > 1 and sys.argv[1:] != ["table"]:
+    lists, tables = dict(jobs=jobs, words=word_jobs, starts=start_jobs), dict(table=table, lifted=lifted)
+    if len(sys.argv) == 2 and sys.argv[1] in lists:
+        print("\n".join(json.dumps(j) for j in lists[sys.argv[1]]()))
+    elif len(sys.argv) > 1 and sys.argv[-1] not in tables:
         from simq import store
-        what, names = (table, sys.argv[2:]) if sys.argv[1] == "table" else (summary, sys.argv[1:])
+        what, names = (tables[sys.argv[1]], sys.argv[2:]) if sys.argv[1] in tables else (summary, sys.argv[1:])
         print(json.dumps(what(names, [g for b in names for g in store.results(b)]), indent=1))
     else:
         raise SystemExit(__doc__)
