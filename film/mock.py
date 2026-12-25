@@ -237,7 +237,7 @@ def said(take):
                    prediction=f"{100 * of['expected_rate']:.0f}% of the tries work", count=f"{of['worked']} of {of['tries']} tries worked, {of['strict']} of {of['tries']} without touching the table by accident",
                    source=f"Batch {e['batch']}, hidden arm {e['hidden_arm']}, try {r['request']['index'] + 1} of {of['tries']}, commit {e['commit'][:9]}. A replay in MuJoCo {MUJOCO} that ends in the same state and "
                           f"writes the same log as the recorded try. {of['right']} of the {of['predictions']} predictions of this batch came within 15 points")
-        out["reason"] = [f"The {thing} was lifted {m['lift_mm']:.0f} mm and ended {m['off_mm']:.1f} mm from the middle of its goal, {NEAR_MM:.0f} mm is allowed"]
+        out["reason"] = [f"The {thing} was lifted {m['lift_mm']:.1f} mm and ended {m['off_mm']:.1f} mm from the middle of its goal, {NEAR_MM:.0f} mm is allowed"]
         if m["touch_N"]:
             first = next(t for t, _, meant in take["about"]["table"] if meant)         # when they met, not when the step began
             out["told"].append((first, max(first + READ_S, take["about"]["table"][-1][0]), f"The jaw touches the table, to feel where it is: up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed", False))

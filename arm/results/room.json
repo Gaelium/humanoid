@@ -1,0 +1,518 @@
+{
+ "batch": [
+  "pkg4-room60"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "19db33cfd4649e5772f25d968a0e93fcd8ec1271"
+ ],
+ "code": [
+  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+ ],
+ "jobs": [
+  6,
+  6
+ ],
+ "edge_mm": 80,
+ "note": "mm from the turning axis, any part of the arm: farthest behind it; to a side, and in a straight line, of what is behind it; above the table; below it.",
+ "reach_mm": 594,
+ "high_mm": 684,
+ "horns": {
+  "tried": 400,
+  "passed": 381,
+  "start_differs_mrad": 0.0,
+  "nearest_limit_deg": 7.7
+ },
+ "fold": {
+  "behind": 237,
+  "aside": 155,
+  "straight": 242,
+  "above": 505,
+  "below": -17,
+  "with_object": {
+   "spoon": {
+    "behind": 237.0,
+    "aside": 155.0,
+    "straight": 248.0,
+    "above": 525.0,
+    "below": -17.0
+   },
+   "plate": {
+    "behind": 237.0,
+    "aside": 281.0,
+    "straight": 329.0,
+    "above": 582.0,
+    "below": 8.0
+   }
+  }
+ },
+ "near_mm": {
+  "Base, Upper_Arm": 14.5,
+  "Rotation_Pitch, Lower_Arm": 30.0,
+  "Base, Lower_Arm": 46.2,
+  "Upper_Arm, Fixed_Jaw": 64.7,
+  "Upper_Arm, Moving_Jaw": 67.4,
+  "clamps, Upper_Arm": 69.1,
+  "Upper_Arm, wrist_yaw": 72.3,
+  "Rotation_Pitch, Fixed_Jaw": 96.2,
+  "Rotation_Pitch, Moving_Jaw": 97.0,
+  "clamps, Lower_Arm": 102.3,
+  "Upper_Arm, Wrist_Pitch_Roll": 103.8,
+  "Rotation_Pitch, wrist_yaw": 105.1,
+  "Rotation_Pitch, Wrist_Pitch_Roll": 137.6,
+  "Base, Fixed_Jaw": 175.8,
+  "Base, Moving_Jaw": 176.0,
+  "Base, wrist_yaw": 184.5,
+  "Base, Wrist_Pitch_Roll": 214.7,
+  "clamps, Moving_Jaw": 241.1,
+  "clamps, Fixed_Jaw": 241.6,
+  "clamps, wrist_yaw": 250.7,
+  "clamps, Wrist_Pitch_Roll": 281.6
+ },
+ "falls": {
+  "table ends 80 mm behind, the arm can lie on its base": {
+   "falls": 780,
+   "backwards": 268,
+   "worst": {
+    "behind": 409,
+    "aside": 180,
+    "straight": 409,
+    "above": 524,
+    "below": 7
+   },
+   "at_rest": {
+    "behind": 402,
+    "aside": 177,
+    "straight": 402,
+    "above": 497,
+    "below": 1
+   },
+   "fingertip_behind_at_rest": 398,
+   "fastest_m_s": 1.34,
+   "touched": {
+    "base1": 502,
+    "table": 449
+   },
+   "backwards_by_moment": {
+    "out 0.0 to 0.2": [
+     0,
+     49
+    ],
+    "out 0.2 to 0.4": [
+     0,
+     76
+    ],
+    "out 0.4 to 0.6": [
+     21,
+     87
+    ],
+    "out 0.6 to 0.8": [
+     83,
+     86
+    ],
+    "out 0.8 to 1.0": [
+     128,
+     128
+    ],
+    "back 0.0 to 0.2": [
+     40,
+     44
+    ],
+    "back 0.2 to 0.4": [
+     1,
+     82
+    ],
+    "back 0.4 to 0.6": [
+     0,
+     85
+    ],
+    "back 0.6 to 0.8": [
+     0,
+     89
+    ],
+    "back 0.8 to 1.0": [
+     0,
+     71
+    ]
+   }
+  },
+  "table ends 80 mm behind, it falls through its base": {
+   "falls": 780,
+   "backwards": 381,
+   "worst": {
+    "behind": 404,
+    "aside": 177,
+    "straight": 406,
+    "above": 524,
+    "below": 250
+   },
+   "at_rest": {
+    "behind": 402,
+    "aside": 177,
+    "straight": 402,
+    "above": 361,
+    "below": 238
+   },
+   "fingertip_behind_at_rest": 382,
+   "fastest_m_s": 2.27,
+   "touched": {
+    "table": 780
+   },
+   "backwards_by_moment": {
+    "out 0.0 to 0.2": [
+     0,
+     49
+    ],
+    "out 0.2 to 0.4": [
+     23,
+     76
+    ],
+    "out 0.4 to 0.6": [
+     87,
+     87
+    ],
+    "out 0.6 to 0.8": [
+     86,
+     86
+    ],
+    "out 0.8 to 1.0": [
+     128,
+     128
+    ],
+    "back 0.0 to 0.2": [
+     44,
+     44
+    ],
+    "back 0.2 to 0.4": [
+     16,
+     82
+    ],
+    "back 0.4 to 0.6": [
+     3,
+     85
+    ],
+    "back 0.6 to 0.8": [
+     0,
+     89
+    ],
+    "back 0.8 to 1.0": [
+     0,
+     71
+    ]
+   }
+  },
+  "table ends 400 mm behind, the arm can lie on its base": {
+   "falls": 780,
+   "backwards": 268,
+   "worst": {
+    "behind": 409,
+    "aside": 180,
+    "straight": 409,
+    "above": 524,
+    "below": 7
+   },
+   "at_rest": {
+    "behind": 402,
+    "aside": 177,
+    "straight": 402,
+    "above": 497,
+    "below": 1
+   },
+   "fingertip_behind_at_rest": 398,
+   "fastest_m_s": 1.34,
+   "touched": {
+    "base1": 502,
+    "table": 449
+   },
+   "backwards_by_moment": {
+    "out 0.0 to 0.2": [
+     0,
+     49
+    ],
+    "out 0.2 to 0.4": [
+     0,
+     76
+    ],
+    "out 0.4 to 0.6": [
+     21,
+     87
+    ],
+    "out 0.6 to 0.8": [
+     83,
+     86
+    ],
+    "out 0.8 to 1.0": [
+     128,
+     128
+    ],
+    "back 0.0 to 0.2": [
+     40,
+     44
+    ],
+    "back 0.2 to 0.4": [
+     1,
+     82
+    ],
+    "back 0.4 to 0.6": [
+     0,
+     85
+    ],
+    "back 0.6 to 0.8": [
+     0,
+     89
+    ],
+    "back 0.8 to 1.0": [
+     0,
+     71
+    ]
+   }
+  },
+  "table ends 80 mm behind, the arm can lie on its base, spoon in the jaw": {
+   "falls": 780,
+   "backwards": 268,
+   "worst": {
+    "behind": 419,
+    "aside": 180,
+    "straight": 427,
+    "above": 534,
+    "below": 21
+   },
+   "at_rest": {
+    "behind": 419,
+    "aside": 177,
+    "straight": 427,
+    "above": 519,
+    "below": 20
+   },
+   "fingertip_behind_at_rest": 398,
+   "fastest_m_s": 1.34,
+   "touched": {
+    "base1": 636,
+    "held": 92,
+    "table": 449
+   },
+   "backwards_by_moment": {
+    "out 0.0 to 0.2": [
+     0,
+     49
+    ],
+    "out 0.2 to 0.4": [
+     0,
+     76
+    ],
+    "out 0.4 to 0.6": [
+     21,
+     87
+    ],
+    "out 0.6 to 0.8": [
+     83,
+     86
+    ],
+    "out 0.8 to 1.0": [
+     128,
+     128
+    ],
+    "back 0.0 to 0.2": [
+     40,
+     44
+    ],
+    "back 0.2 to 0.4": [
+     1,
+     82
+    ],
+    "back 0.4 to 0.6": [
+     0,
+     85
+    ],
+    "back 0.6 to 0.8": [
+     0,
+     89
+    ],
+    "back 0.8 to 1.0": [
+     0,
+     71
+    ]
+   }
+  },
+  "table ends 80 mm behind, the arm can lie on its base, plate in the jaw": {
+   "falls": 780,
+   "backwards": 268,
+   "worst": {
+    "behind": 554,
+    "aside": 316,
+    "straight": 555,
+    "above": 599,
+    "below": 143
+   },
+   "at_rest": {
+    "behind": 554,
+    "aside": 315,
+    "straight": 554,
+    "above": 592,
+    "below": 142
+   },
+   "fingertip_behind_at_rest": 398,
+   "fastest_m_s": 1.2,
+   "touched": {
+    "base1": 771,
+    "held": 18,
+    "table": 547
+   },
+   "backwards_by_moment": {
+    "out 0.0 to 0.2": [
+     0,
+     49
+    ],
+    "out 0.2 to 0.4": [
+     0,
+     76
+    ],
+    "out 0.4 to 0.6": [
+     21,
+     87
+    ],
+    "out 0.6 to 0.8": [
+     83,
+     86
+    ],
+    "out 0.8 to 1.0": [
+     128,
+     128
+    ],
+    "back 0.0 to 0.2": [
+     40,
+     44
+    ],
+    "back 0.2 to 0.4": [
+     1,
+     82
+    ],
+    "back 0.4 to 0.6": [
+     0,
+     85
+    ],
+    "back 0.6 to 0.8": [
+     0,
+     89
+    ],
+    "back 0.8 to 1.0": [
+     0,
+     71
+    ]
+   }
+  }
+ },
+ "away": {
+  "encoder 1": {
+   "runs": 32,
+   "stopped": 32,
+   "with_torque": {
+    "behind": 247,
+    "aside": 187,
+    "straight": 247,
+    "above": 519,
+    "below": 0
+   },
+   "falling": {
+    "behind": 387,
+    "aside": 365,
+    "straight": 387,
+    "above": 511,
+    "below": 7
+   },
+   "to_stop_ms": [
+    450,
+    821
+   ]
+  },
+  "encoder 2": {
+   "runs": 32,
+   "stopped": 32,
+   "with_torque": {
+    "behind": 276,
+    "aside": 156,
+    "straight": 281,
+    "above": 531,
+    "below": 0
+   },
+   "falling": {
+    "behind": 382,
+    "aside": 163,
+    "straight": 388,
+    "above": 537,
+    "below": 6
+   },
+   "to_stop_ms": [
+    345,
+    491
+   ]
+  },
+  "encoder 3": {
+   "runs": 32,
+   "stopped": 32,
+   "with_torque": {
+    "behind": 272,
+    "aside": 156,
+    "straight": 277,
+    "above": 518,
+    "below": 0
+   },
+   "falling": {
+    "behind": 383,
+    "aside": 164,
+    "straight": 389,
+    "above": 509,
+    "below": 4
+   },
+   "to_stop_ms": [
+    320,
+    491
+   ]
+  },
+  "encoder 4": {
+   "runs": 32,
+   "stopped": 32,
+   "with_torque": {
+    "behind": 251,
+    "aside": 156,
+    "straight": 258,
+    "above": 556,
+    "below": 0
+   },
+   "falling": {
+    "behind": 424,
+    "aside": 166,
+    "straight": 440,
+    "above": 540,
+    "below": 12
+   },
+   "to_stop_ms": [
+    418,
+    1642
+   ]
+  },
+  "encoder 5": {
+   "runs": 32,
+   "stopped": 32,
+   "with_torque": {
+    "behind": 243,
+    "aside": 160,
+    "straight": 248,
+    "above": 520,
+    "below": 0
+   },
+   "falling": {
+    "behind": 395,
+    "aside": 164,
+    "straight": 410,
+    "above": 519,
+    "below": 3
+   },
+   "to_stop_ms": [
+    320,
+    491
+   ]
+  }
+ }
+}

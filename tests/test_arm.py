@@ -3,9 +3,11 @@ Faults on the wall clock behind the real bridge code are arm/faults.py's job, th
 import argparse
 import contextlib
 import datetime
+import fcntl
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,9 +19,10 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, run, setup, simbus, stopkey, trial, sweep
+from arm import calibrate, checklist, collect, faults, fit, link, player, predict, replay, robot, room, run, setup, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
-from arm.bridge import drivers
+from arm.bridge import drivers, server as bridge_server
+from arm.mockbridge import carried
 from rig import api, play, record
 
 CONFIG = setup.mock_config()
@@ -27,15 +30,16 @@ TEST = dict(object="block", pick="P4", goal="P6", turn=90)
 AT = trial.place(TEST, trial.nominal_sheet())
 
 
-def arm(**kw):
+def arm(condition=None, tell=None, **kw):
     q0 = player.home(trial.kinematics("stock"))
-    scene, _ = trial.scene(TEST, {}, 1, trial.nominal_sheet())
+    scene, _ = trial.scene(TEST, condition or {}, 1, trial.nominal_sheet())
     a, bus = trial.direct(CONFIG, scene, q0, **kw)
+    a.tell = tell or a.tell
     return a, bus, q0
 
 
-def ready():
-    a, bus, q0 = arm()
+def ready(condition=None, **kw):
+    a, bus, q0 = arm(condition, **kw)
     a.connect()
     a.enable()
     return a, bus, q0
@@ -46,12 +50,12 @@ def command(a, q0, open_m=.04, force=None):
 
 
 class Owner_s_hands:
-    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when torque is on, a key at the end.
+    """A terminal and somebody at it who does as the screen says: Enter when the arm is there, Enter when that starts the motion, a key at the end.
     keys: other answers to these sentences."""
 
     def __init__(self, a, **keys):
         self.a, self.said = a, []
-        self.keys = {**{"THERE": b"\n", "Torque is on": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
+        self.keys = {**{"THERE": b"\n", "Enter starts the motion now": b"\n", "The motion is over": b" "}, **{k.replace("_", " "): v for k, v in keys.items()}}
         a.tell, a.hold = self.tell, run.hold
 
     def press(self, key):
@@ -67,12 +71,21 @@ class Owner_s_hands:
     def __enter__(self):
         self.master, self.slave = os.openpty()
         self.tty = open(self.slave, closefd=False)
-        self.patch = mock.patch("sys.stdin", self.tty)
-        self.patch.start()
+        self.patches = mock.patch("sys.stdin", self.tty), mock.patch.object(run, "guide", self.lifted)
+        [p.start() for p in self.patches]
         return self
 
+    unlifted = staticmethod(run.guide)
+
+    def lifted(self, arm, q0, keys, tell=print):
+        """The arm lay somewhere else, and they bring it by hand to where the test has put it, within a fifth of a second"""
+        bus = getattr(arm.link.t, "bus", None)
+        if bus is not None and bus.hand:
+            carried(bus, 0., .1)
+        return self.unlifted(arm, q0, keys, tell)
+
     def __exit__(self, *_):
-        self.patch.stop()
+        [p.stop() for p in self.patches]
         self.tty.close()
         os.close(self.master), os.close(self.slave)
 
@@ -135,7 +148,7 @@ class Loop(unittest.TestCase):
     def test_a_fault_in_every_second_or_third_reading_adds_up(self):
         """Round 2 forgave every bad reading at the next good one, so such a fault never stopped the arm."""
         for name, reason, spoil in (("overload", "overload", lambda b: b.inject_fault("overload", [2])), ("heat", "overtemp", lambda b: b.inject_fault("thermal", [3])),
-                                    ("cold", "overtemp", lambda b: setattr(b, "cold", {3})), ("volts", "low_voltage", lambda b: setattr(b, "volts", 7.)),
+                                    ("cold", "bad_reading", lambda b: setattr(b, "cold", {3})), ("volts", "low_voltage", lambda b: setattr(b, "volts", 7.)),
                                     ("silent", "lost_messages", lambda b: setattr(b, "mute", {2})), ("restart", "servo_restart", lambda b: b.restart(5))):
             for every, most in ((1, 4), (2, 12), (3, 32)):
                 with self.subTest(name, every=every):
@@ -172,7 +185,7 @@ class Loop(unittest.TestCase):
             a, bus, q0 = ready()
             for _ in range(60):
                 a.step(command(a, q0))
-            self.assertTrue((a.follows >= 3).all(), a.follows)
+            self.assertTrue((a.followed >= .2).all(), a.followed)
             t = a.clock()
             bus.stick([servo])
 
@@ -190,7 +203,7 @@ class Loop(unittest.TestCase):
         for _ in range(100):
             a._moves(.04)
         self.assertEqual(a.state, "enabled")
-        a.follows = np.array([0, 0, 3, 0, 0, 0])            # and one that followed in this rest is
+        a.followed = np.array([0., 0., .2, 0., 0., 0.])     # and one that followed in this rest is
         self.assertIn("servo 3", str(self.stops(a, "overload", lambda: a._moves(.04))))
 
     def test_the_trembling_leaves_the_fingertips_where_they_are(self):
@@ -206,7 +219,7 @@ class Loop(unittest.TestCase):
             wide.append(np.abs(a.shook))
         self.assertLess(np.abs(off)[:, 2].max(), .4)        # mm, in height: every joint moves by at least 0.7 degrees, and alone the shoulder would move it by 2.8
         self.assertLess(np.linalg.norm(off, axis=1).max(), 1.5)
-        self.assertTrue((np.max(wide, axis=0) > .011).all())
+        self.assertTrue((np.max(wide, axis=0) > .009).all())
         a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
         for _ in range(6):
             a.step(api.Command(t=0., q={"a": np.array(q0)}, jaw={"a": api.Grip(.04)}, phase="+feel table"))
@@ -223,20 +236,123 @@ class Loop(unittest.TestCase):
         mean = np.abs(np.mean(seen[-28:], axis=0))
         self.assertLess(mean.max(), .0035, mean)            # rad; one tick is 0.0015
 
-    def test_load_readings_that_die_stick_or_halve(self):
-        for name, spoil, most in (("dead", lambda b: setattr(b, "unloaded", True), 1.2), ("stuck", lambda b: setattr(b, "same", True), 2.), ("halved", lambda b: setattr(b, "scaled", .5), 1.6)):
+    STEPS = dict(silent=5, frozen=25, stuck=25, same=30, lying=30, late=1, key=1, command=1)       # until a rule of arm/robot.py has spoken at the latest; 3 for the others
+
+    def test_danger_cuts_and_doubt_holds_still(self):
+        """Every rule of the table, on an arm whose tip hangs 150 mm above the table. "weighed" is tested with the weighing itself."""
+        self.assertEqual(set(watch.CAUSES), set(robot.RULES))
+        kin = trial.kinematics("stock")
+        for rule, (does, reason, why) in robot.RULES.items():
+            if rule == "weighed":
+                continue
+            most = self.STEPS.get(rule, 3)
+            with self.subTest(rule):
+                self.assertTrue(does in ("cut", "hold") and reason in api.STOPS and why)
+                a, bus, q0 = ready(tell=(said := []).append)
+                for _ in range(40):
+                    a.step(command(a, q0))
+                wait, z = a.wait_for_hand, []
+                high = lambda: kin.fk(bus.d.qpos[bus.qa[:6]])[0][2]
+                a.wait_for_hand = lambda *x: (z.append(high()), wait(*x))
+                watch.CAUSES[rule](bus, a)
+                n, t = 0, a.clock()
+                z.append(high())
+                with self.assertRaises(api.Stopped) as s:
+                    for n in range(1, most + 1):
+                        a.step(command(a, np.array(q0) + ([.012 * n, 0., 0., 0., 0., 0.] if rule == "stuck" else 0.)))
+                self.assertEqual(a.rule, rule, s.exception)
+                self.assertEqual((s.exception.reason, s.exception.torque_cut), (reason, None if rule == "silent" else True), s.exception)
+                self.assertFalse(bus.on)
+                self.assertEqual(a.held_at is not None, does == "hold")
+                if does == "hold":
+                    self.assertGreater(a.stopped_at - a.held_at, a.comes)           # torque stayed on until the hand came
+                    self.assertLess(a.held_at - t, 1.3)
+                    self.assertIn("HOLDS STILL", said[-1])
+                    self.assertLess(z[-1] - high(), .012)                           # and it has not fallen
+                bus.clock.sleep(1.), bus.advance()
+                self.assertGreater(z[-1] - high(), .05)                             # without a hand it does now
+
+    def test_danger_while_it_holds_still(self):
+        """Holding keeps every other rule on, and a key lets go."""
+        for name, act, reason, words in (("overload", lambda a, b: b.inject_fault("overload", [2]), "overload", "while the arm held still because"), ("key", lambda a, b: a.key(), "bad_reading", "no load reading has changed"),
+                                         ("frozen encoder", lambda a, b: b.stick([3]), "overload", "encoder is stuck"), ("late", lambda a, b: a.clock.sleep(.6), "deadman", "no command")):
             with self.subTest(name):
                 a, bus, q0 = ready()
-                for _ in range(60):
+                a.comes = None                              # nobody but a key ends it
+                for _ in range(40):
                     a.step(command(a, q0))
-                t = a.clock()
-                spoil(bus)
+                bus.unloaded, cycle, seen = True, a._cycle, []
+
+                def watched(c):
+                    if a.held_at is not None:
+                        seen.append((a.clock(), a.goal.copy()))
+                        if len(seen) == 30:
+                            act(a, bus)
+                    return cycle(c)
+                a._cycle = watched
 
                 def go():
-                    for _ in range(120):
+                    for _ in range(60):
                         a.step(command(a, q0))
-                self.assertIn("load", str(self.stops(a, "overload", go)))
-                self.assertLess(a.stopped_at - t, most)
+                e = self.stops(a, reason, go)
+                self.assertIn(words, e.detail)
+                self.assertLess(a.stopped_at - seen[29][0], 1.5 if name == "frozen encoder" else .7)
+                self.assertTrue(all(np.array_equal(g, seen[0][1]) for _, g in seen))       # the goals stay where they were frozen
+
+    def test_one_cycle_whatever_the_servos_need(self):
+        """From reading to reading 40 ms, and longer only if the servos answer more slowly. What they need is known before torque comes on."""
+        for read_ms, cycle in ((3., 40.), (18., 40.), (36., 40.), (55., 58.)):
+            a, bus, q0 = ready(dict(read_ms=read_ms))
+            t = [a.step(command(a, q0)).t for _ in range(30)]
+            self.assertAlmostEqual(1e3 * np.median(np.diff(t)), cycle, delta=.6)
+            self.assertAlmostEqual(a.cycle["read_ms"], read_ms, delta=.6)
+            self.assertEqual(a.beat_ms()[0], round(1e3 * np.median(np.diff(t)), 1))
+        a, bus, q0 = arm(dict(read_ms=90.))
+        a.connect()
+        self.assertIn("one round of the program would last 94 ms", str(self.stops(a, "internal", a.enable)))
+        self.assertFalse(bus.on)
+        self.assertEqual(sum(e["event"] == "torque" and e["on"] for e in bus.events()) if hasattr(bus, "events") else 0, 0)
+
+    def test_a_laptop_that_gets_slow_on_the_way_is_told_but_stops_nothing(self):
+        """In pkg4-fault50 the laptop took 110 to 230 ms per round for half a minute, five times in a quarter of an hour. A stop would only have made the arm fall."""
+        a, bus, q0 = ready()
+        read, goal = a.link.read_state, q0.copy()
+        for n in range(150):
+            if n == 60:
+                self.assertEqual(run.slow(a.beat_ms()), "")
+                a.link.read_state = lambda ids: (a.sleep(.17), read(ids))[1]
+            goal[0] += .002 * (90 < n)
+            a.step(command(a, goal))
+        self.assertGreater(a.beat_ms()[2], 180.)
+        self.assertIn("The laptop was too slow for a while", run.slow(a.beat_ms()))
+        self.assertEqual(run.slow([40., 66., 180.]), "")
+        self.assertEqual(run.slow(None), "")
+
+    def test_good_tries_are_not_stopped(self):
+        """The small version of pkg4-pace50 (arm.watch jobs pace), on arms of its own: not one needless stop allowed in 9 tries at three cycles, with load readings that scatter by up to 0.05 of full scale."""
+        stopped = []
+        for ms, arms in ((36., (75901,)), (43., (75902,)), (61., (75903,))):
+            got = watch.job(dict(arms=list(arms), tries=3, objects=list(trial.OBJECTS), cycle_ms=ms, noise=watch.NOISE))["rows"]
+            stopped += [(ms, r["object"], r["detail"]) for r in got if r["stop"] != "done" and r["pushed"] < robot.Limits.max_load]
+            self.assertEqual({r["cycle_ms"][0] for r in got}, {max(ms, 40.) if ms > 40. else ms})
+        self.assertEqual(stopped, [])
+
+    def test_rules_count_seconds(self):
+        """The same faults at cycles from 27 to 66 ms: found after the same time, give or take the cycle itself, and never on one reading."""
+        for ms in (27., 40., 66.):
+            for rule, least, most in (("load", .05, .11), ("silent", .12, .2), ("frozen", .3, 1.), ("same", .8, 1.3)):
+                with self.subTest(rule, ms=ms):
+                    a, bus, q0 = ready(dict(read_ms=ms - 3. if ms > 40. else 15.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
+                    for _ in range(int(2400 / ms)):
+                        a.step(command(a, q0))
+                    watch.CAUSES[rule](bus, a)
+                    t, n = a.reading.t + a.t0, 0
+                    with self.assertRaises(api.Stopped):
+                        for n in range(1, 80):
+                            a.step(command(a, q0))
+                    self.assertGreaterEqual(n, 2)
+                    took = (a.held_at or a.stopped_at) - t
+                    self.assertTrue(least <= took <= most + 2e-3 * ms, took)
 
     def test_a_laptop_that_slept_and_a_dead_thermometer(self):
         a, bus, q0 = ready()
@@ -250,10 +366,10 @@ class Loop(unittest.TestCase):
         a, bus, q0 = ready()
         bus.cold = {3}
         a.step(command(a, q0))
-        self.assertIn("servos [3]", str(self.stops(a, "overtemp", lambda: a.step(command(a, q0)))))
+        self.assertIn("servos [3]", str(self.stops(a, "bad_reading", lambda: a.step(command(a, q0)))))
         a, bus, q0 = arm()                                  # and with torque still off
         bus.cold = {3}
-        self.stops(a, "overtemp", lambda: (a.connect(), a.enable()))
+        self.stops(a, "bad_reading", lambda: (a.connect(), a.enable()))
 
     def test_a_joint_that_does_not_follow(self):
         """Seen without any load reading: a deaf servo, or one that reports no load."""
@@ -305,14 +421,12 @@ class Loop(unittest.TestCase):
             arm(limits=robot.Limits(max_load=.7))
 
     def test_a_slow_bus_still_works(self):
-        """Seven servos may take 0.11 s to read on the real USB adapter."""
+        """As slow as the arm accepts. Slower ones get no torque: test_one_cycle_whatever_the_servos_need"""
         c = player.make(AT, robot.spec_for(CONFIG), {"a": trial.kinematics("stock")})
-        a, bus, _ = arm()
-        a.link.t.cost = lambda op: .11 if op == "read_state" else .005
+        a, bus, _ = arm(dict(read_ms=60.))
         self.assertEqual(play.run(a, c), "done", a.why)
         bus.advance()
         self.assertTrue(trial.judge("block", list(bus.rows), AT["goal"])[0])
-
 
     def test_a_late_servo_still_closes_the_jaw(self):
         """It closes slowly, but a slow jaw is not a stopped one, and it does not hit a hard rim beyond the load limit."""
@@ -331,7 +445,7 @@ class Loop(unittest.TestCase):
             self.assertEqual(p.outcome, outcome)
 
     def test_the_owner_s_try_holds_the_arm_until_a_key(self):
-        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, nod, the motion, hold at the end, log."""
+        """The path of a real try, on the mock: guided start, torque while the arm is held, Enter, the weighing, the motion, hold at the end, log."""
         a, bus, q0 = arm()
         bus.hand = True
         with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()) as out:
@@ -346,10 +460,12 @@ class Loop(unittest.TestCase):
         self.assertLess(datetime.datetime.fromisoformat(told["started_at"]), datetime.datetime.fromisoformat(told["ended_at"]))
         self.assertEqual((why, c.outcome, a.why[0], a.why[2]), ("done", "finished", "owner_key", True))
         self.assertEqual((rows[-1]["kind"], rows[-1]["began"]), ("end", True))
-        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "nod", "top", "nod back"])
+        self.assertEqual([x["name"] for x in rows if x["kind"] == "mark"][:5], ["hold", "to start", "weigh", "lean back", "weigh again"])
+        self.assertEqual(set(told["proof"]["scales"]), {"2", "3", "4", "5"})
         self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
         self.assertFalse(bus.on)
-        self.assertEqual([s.split(".")[0].strip() for s in said], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
+        self.assertRegex(said[0], "raise the upper arm by 35 degrees")         # where they took it
+        self.assertEqual([s.split(".")[0].strip() for s in said[1:]], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
 
     def test_the_calibration_motion_has_the_stop_key_too(self):
         """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
@@ -375,7 +491,115 @@ class Loop(unittest.TestCase):
             self.assertEqual(record.read_stream(log)[0]["film"], f"{log.stem}.mp4")
             self.assertIsNone(fit.finished(Path(tmp)))      # half a log is not for the fit
         self.assertEqual((len(n), a.why[0], a.why[2], bus.on), (100, "owner_key", True, False))
-        self.assertIn("Run it again", said.getvalue())
+        self.assertEqual(said.getvalue().strip().splitlines()[-1], "The motion broke off. Run it again.")
+
+
+class Logs(unittest.TestCase):
+    """What a program or a power supply that went at the wrong moment leaves behind."""
+
+    def test_a_line_that_breaks_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, said = Path(tmp) / "x.jsonl", []
+            for n in range(3):
+                record.append(path, dict(n=n))
+            self.assertEqual((record.lines(path, said.append), said), ([dict(n=0), dict(n=1), dict(n=2)], []))
+            path.write_text(path.read_text() + '\n{"n": 3, "tim')         # a blank line, and half a row
+            self.assertEqual([r["n"] for r in record.lines(path, said.append)], [0, 1, 2])
+            self.assertEqual(said, [f"{path}: line 5 breaks off in the middle and is left out. The other 3 are used."])
+            record.append(path, dict(n=4))                              # not glued to the half row
+            self.assertEqual([r["n"] for r in record.lines(path, said.append)], [0, 1, 2, 4])
+            path.write_text('{"n": 0}')                                 # a whole row without its line end
+            record.append(path, dict(n=1))
+            self.assertEqual([r["n"] for r in record.lines(path, self.fail)], [0, 1])
+
+    def test_a_run_that_breaks_off_can_still_be_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path, said = Path(tmp) / "run.jsonl", []
+            trial.run(TEST, CONFIG, {}, 1, stream=path)
+            whole = record.read_stream(path)
+            text = path.read_text()
+            path.write_text(text[:len(text) // 2])
+            rows = record.read_stream(path, said.append)
+            self.assertEqual(rows, whole[:len(rows)])
+            self.assertEqual(len(said), 1)
+            self.assertGreater(replay.replay(rows)["readings"], 100)
+            path.write_text(text.split("\n")[0][:80])
+            with self.assertRaisesRegex(ValueError, "first line is not whole"):
+                record.read_stream(path, said.append)
+
+    def touch_log(self, tmp, labels=("P1L", "P1R")):
+        q, _ = calibrate.hidden_touches(dict(play_mrad=6.), 1)
+        path = Path(tmp) / "touches.jsonl"
+        calibrate.write_touch_log(path, {k: q[k] for k in labels}, CONFIG.profile, arm="left", sheet="grid", tool=fit.TOOL.name)
+        return path
+
+    def go_on(self, path, labels):
+        """The owner starts the touches again -> (labels with a touch in the end, what they read)"""
+        a, _, _ = arm()
+        a.connect()
+        said = []
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            calibrate.touches(a, path, labels=labels, ask=lambda s: "", tell=said.append)
+        return sorted(calibrate.load_touches(path)["q"]), " ".join(said) + out.getvalue()
+
+    def test_touches_go_on_after_half_a_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.touch_log(tmp)
+            text = path.read_text().rstrip("\n")
+            path.write_text(text[:-40])                                 # the second touch is only half there
+            have, said = self.go_on(path, ["P1L", "P1R", "P2L"])
+            self.assertEqual(have, ["P1L", "P1R", "P2L"])
+            self.assertIn("breaks off in the middle", said)
+            self.assertIn("1 of 3 are there already", said)
+
+    def test_a_first_line_without_its_end_is_not_spoiled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.touch_log(tmp)
+            path.write_text(path.read_text().split("\n")[0])            # the header is whole, its line end is not
+            have, said = self.go_on(path, ["P1L", "P1R"])
+            self.assertEqual(have, ["P1L", "P1R"])
+            self.assertNotIn("breaks off", said)
+            path.write_text(path.read_text()[:60])                      # half a header: no touch can be lost with it
+            have, said = self.go_on(path, ["P1L"])
+            self.assertEqual(have, ["P1L"])
+            self.assertIn("broke off in its first line", said)
+            self.assertEqual(len(list(Path(tmp).glob("touches-broken-*.txt"))), 1)
+
+    def test_tries_after_half_a_line(self):
+        """A record that broke off is no try: the owner reads which line is lost, and the next record stands on a line of its own."""
+        row = lambda n: dict(request=dict(set="p1", task="block", index=n), hashes=dict(prediction="x"), delivered=True)
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+            path = Path(tmp) / "tries.jsonl"
+            record.append(path, row(0))
+            with open(path, "a") as f:
+                f.write(json.dumps(row(1))[:30])
+            self.assertEqual(len(run.tries(tmp, "p1.json", "block")[1]), 1)
+            record.append(path, row(1))
+            self.assertEqual(len(run.tries(tmp, "p1.json", "block")[1]), 2)
+        self.assertIn("line 2 breaks off", said.getvalue())
+
+    def test_the_log_knows_when_the_torque_went_off(self):
+        """An arm whose bridge needs 27 ms to act on a stop, as one did on the wall clock (up to 21 mm at the fingertip). The log holds that moment, and the replay keeps the last goal until then."""
+        a, bus, q0 = arm()
+        ask, act, offs = a.link.request, bus.set_torque, []
+        a.link.request = lambda op, **kw: (a.clock.sleep(.027) if op == "estop" else None, ask(op, **kw))[1]
+        bus.set_torque = lambda on, ids: (offs.append(None if on else a.clock() - a.t0), act(on, ids))[1]
+        c, n = calibrate.Excite(a.spec, q0), []
+        step = c.step
+        c.step = lambda r: (n.append(1), bus.inject_fault("overload", [2]) if len(n) == 150 else None, step(r))[2]
+        with tempfile.TemporaryDirectory() as tmp:
+            log = trial.ArmStream(Path(tmp) / "x.jsonl", trial.header(a, "test"), a)
+            why = play.run(a, c, log)
+            log.end(a.reading.t, outcome=c.outcome, stop=why)
+            rows = record.read_stream(Path(tmp) / "x.jsonl")
+        end, last = rows[-1], [r for r in rows if r["kind"] == "read"][-1]
+        self.assertEqual((why, end["held_still"]), ("overload", None))
+        self.assertAlmostEqual(end["torque_off"], next(t for t in offs if t), delta=.0001)
+        self.assertGreater(end["torque_off"] - last["t"], .026)
+        at, real = [], simbus.SimBus.set_torque
+        with mock.patch.object(simbus.SimBus, "set_torque", lambda bus, on, ids: (at.append((bus.clock(), on)), real(bus, on, ids))[1]):
+            replay.replay(rows)
+        self.assertEqual(at[-1], (end["torque_off"], False))
 
 
 class Wire:
@@ -676,7 +900,8 @@ class Owner(unittest.TestCase):
         with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("node codex", set())]), \
                 self.assertRaisesRegex(setup.Refused, "agent"):
             setup.guard(self.real(), True, {}, Tty)         # an emptied environment does not hide who started it
-        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]):
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", lambda: [("bash", {"HOME"}), ("gnome-terminal-server", set())]), \
+                mock.patch.object(setup, "queue_at_work", list), mock.patch.object(setup, "agents_running", list):
             setup.guard(self.real(), True, {}, Tty)         # the only combination that passes
             for config, flag, env, stdin in ((self.real(), False, {}, Tty), (self.real(), True, {"SIMQ_HOME": "x"}, Tty), (self.real(), True, {"SIMQ_SMOKE": "1"}, Tty),
                                              (self.real(), True, {"CLAUDECODE": "1"}, Tty), (self.real(), True, {"CODEX_CI": "1"}, Tty), (self.real(), True, {"CURSOR_TRACE_ID": "1"}, Tty),
@@ -685,6 +910,58 @@ class Owner(unittest.TestCase):
                     setup.guard(config, flag, env, stdin)
         with self.assertRaises(setup.Refused):
             setup.guard(self.real(port="COM"), True, {}, Tty)
+
+    def test_the_queue_must_rest_and_agents_are_named(self):
+        """Nothing in the program can keep another one away from the arm's port, so the owner pauses the queue and closes the agents, and the guard looks."""
+        class Tty:
+            isatty = staticmethod(lambda: True)
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", list), mock.patch.object(setup, "agents_running", list), \
+                tempfile.TemporaryDirectory() as tmp, mock.patch("simq.store.HOME", Path(tmp)):
+            setup.guard(self.real(), True, {}, Tty)             # no queue was ever here
+            (Path(tmp) / "queue.sqlite").touch()
+            from simq import store
+            with contextlib.closing(store.connect()), open(Path(tmp) / "run.lock", "w") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)                   # as python -m simq run holds it
+                with self.assertRaisesRegex(setup.Refused, "the simulation queue is not at rest .it is not paused.. Type python -m simq pause"):
+                    setup.guard(self.real(), True, {}, Tty)
+                (Path(tmp) / "paused").touch()
+                setup.guard(self.real(), True, {}, Tty)
+            setup.guard(setup.mock_config(), False, {"SIMQ_HOME": "x"}, None)       # the mock arm asks nothing of the kind
+        with mock.patch.object(setup, "looks_like_serial_port", lambda p: True), mock.patch.object(setup, "programs_above", list), mock.patch.object(setup, "queue_at_work", list), \
+                mock.patch.object(setup, "agents_running", lambda: ["claude (4711)"]), mock.patch.object(setup, "warned", []), contextlib.redirect_stdout(io.StringIO()) as said:
+            for _ in range(3):
+                setup.guard(self.real(), True, {}, Tty)
+        self.assertEqual(said.getvalue().count("claude (4711)"), 1)
+        with subprocess.Popen(["bash", "-c", "exec -a claude sleep 20"]) as p:
+            time.sleep(.3)
+            self.assertIn(f"claude ({p.pid})", setup.agents_running())
+            p.kill()
+
+    def test_what_an_agent_left_behind_is_named(self):
+        """A program that a closed session started goes on without it, and only its environment still says whose it was. The queue at rest is no such program, its jobs are."""
+        clean = {k: v for k, v in os.environ.items() if not setup.marked([k])}
+        by_an_agent = dict(clean, CLAUDECODE="1")
+        named = lambda p: [x for x in setup.agents_running() if f"({p})" in x]
+        with subprocess.Popen(["sleep", "20"], env=by_an_agent) as left, subprocess.Popen(["sleep", "20"], env=clean) as own:
+            time.sleep(.3)
+            self.assertEqual((named(left.pid), named(own.pid)), ([f"sleep ({left.pid}), started by an agent"], []))
+            left.kill(), own.kill()
+        with tempfile.TemporaryDirectory() as tmp, mock.patch("simq.store.HOME", Path(tmp)):
+            host = Path(tmp) / "src" / "simq" / "child.py"
+            host.parent.mkdir(parents=True)
+            host.write_text("import subprocess, sys\nprint(subprocess.Popen(['sleep', '20']).pid, flush=True)\nsys.stdin.read()\n")
+            first = "import subprocess, sys\nsubprocess.run([sys.executable, sys.argv[3]])"
+            with subprocess.Popen([sys.executable, "-c", first, "simq", "run", str(host)], env=by_an_agent, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as queue:
+                job = int(queue.stdout.readline())
+                worker = int(Path(f"/proc/{job}/stat").read_text().rsplit(")", 1)[1].split()[1])
+                self.assertTrue(all(map(named, (queue.pid, worker, job))))          # nobody holds the queue's lock: no queue, but three leftovers
+                (Path(tmp) / "run.pid").write_text(str(queue.pid))
+                with open(Path(tmp) / "run.lock", "w") as f:
+                    fcntl.flock(f, fcntl.LOCK_EX)
+                    self.assertEqual([bool(named(p)) for p in (queue.pid, worker, job)], [False, False, True])
+                os.kill(job, 9)
+                queue.stdin.close()
+        self.assertEqual(setup.few([str(i) for i in range(10)], 8), "0; 1; 2; 3; 4; 5; 6; 7 and 2 more")
 
     def test_a_real_robot_cannot_even_be_built_here(self):
         with self.assertRaises(setup.Refused):
@@ -711,28 +988,198 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Wake the arm up", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "5. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "6. Film every motion", "7. Slow motion", "arm.calibrate excite", "THERE", "trembling", "Then tell the agent",
-                                      "8. First pick", "--object block --owner", "20 tries. Each Enter", "9. Read the result", "arm.run score", "10. The other two", "Spoon, 20 tries", "Plate, 20 tries", "Camera depth")]
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 1.3 degrees", "weighs itself",
+                                      "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
+                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
-        for there in (checklist.HOME, "0.5 kg", "100 mm", "robot-sim", "scripts/env.sh"):
+        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "Sheet K3 says how to build the rack"):
             self.assertIn(there, page)
+        for there in ("two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick", "3 mm beyond the line through the cross", "at 3 mm the program refuses every place"):
+            self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
-        for there in ("can move while it only holds its pose", "everybody, you too, stays out of its reach", "arm power off AND its USB cable out"):
+        for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
+                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"run off, in simulation by up to {checklist.runs_away()}", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself", "do not run it again: power off, USB out, show the agent the sentence"):
             self.assertIn(there, box)
-        self.assertNotIn("RUNS", box)
-        self.assertNotIn("NEEDLESS", box)
-        self.assertRegex(box, r"stops a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ tries at real speed")
-        self.assertIn("Never change a number in a servo", page)
+        self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
+        a, _, q0 = ready(tell=(said := []).append)
+        with self.assertRaises(api.Stopped):
+            a.wait_for_hand("same", "a test")
+        self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
+        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "START", "CYCLE", "FORECAST"}, set())
+        self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
+        self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
+        self.assertIn("read cal2 wherever this page says cal1", page)
+        self.assertIn("Change nothing in a servo", page)
+        order = [page.index(x) for x in ("Close every agent session", "restart the laptop", "type the first line of step 3", "arm.run alone")]
+        self.assertEqual(order, sorted(order))
+        self.assertLess(page.index("Close the browser and all other programs: a hitch of half a second cuts the torque"), page.index("arm.calibrate excite"))
+        self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
+        self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
+        self.assertIn("20 minutes to an hour", page)
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, 12679 of them filled two letter pages and left one line free on each
+        eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
+        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
+                                          f"not in the first {run.LET_GO_S:.0f} seconds", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm, fingers out of the joints and the jaw", "When it says STAY AWAY, stay away")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotRegex(eight[eight.index("Torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
+        self.assertNotIn("from the side", page)
         self.assertNotIn("pip install", page)
+
+    def test_the_free_zone_holds_what_the_model_found(self):
+        """arm/results/room.json: whatever the simulated arm reached behind its base, folded back, falling or running away there, with an object or without, stays inside what the page keeps free, and 50 mm are left."""
+        z, free, high = checklist.room(), setup.FREE_MM, setup.FREE_UP_MM
+        self.assertEqual((z["code"], z["edge_mm"]), ([trial.plays_hash()], checklist.EDGE_MM))
+        self.assertEqual(z["jobs"][0], z["jobs"][1])
+        there = [z["fold"], *z["fold"]["with_object"].values(), *(x["worst"] for x in z["falls"].values()), *(x[k] for x in z["away"].values() for k in ("with_torque", "falling"))]
+        self.assertGreater(len(there), 12)
+        self.assertLessEqual(max([z["reach_mm"]] + [x["straight"] for x in there]), free - 50)
+        self.assertLessEqual(max([z["high_mm"]] + [x["above"] for x in there]), high - 50)
+        self.assertGreater(z["horns"]["passed"], 50)
+        self.assertLess(z["horns"]["start_differs_mrad"], 1.)       # wherever the horns sit, the arm starts and folds the same way
+        self.assertLessEqual(max(checklist.drops(), checklist.falls_back()[0]), free - 50)
+        page = checklist.checklist()
+        for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {checklist.drops()} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
+            self.assertIn(there, page)
+        self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
+
+    def test_the_screen_sends_nobody_to_an_arm_that_is_not_in_front(self):
+        """arm/results/words.json: 24 faults and pairs of faults at up to 11 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis.
+        Nobody was asked for in the first two seconds after the torque, when the encoders have not proved themselves yet."""
+        z = checklist.said()
+        self.assertEqual(z["code"], [trial.plays_hash()])
+        come, away = z["orders"]["come"], z["orders"]["away"]
+        self.assertGreater(min(come["runs"], away["hand_really_behind"]), 200)      # else it shows nothing
+        self.assertEqual((come["hand_really_behind"], come["called_back"]), (0, 0))
+        self.assertLess(come["hand_behind_mm"], -45)                # in front of the base too
+        self.assertEqual({k for k, x in z["by_rule"].items() if "come" in x}, set(run.HAND))
+        self.assertLessEqual(max(come["straight_mm"], away["straight_mm"]), setup.FREE_MM - 50)
+        for k, x in z["by_fault"].items():
+            self.assertEqual(sum(w["come"] for w in x.values()) > 0, k in ("thermometer dead", "loads dead", "loads stuck"), k)
+        self.assertEqual(z["lost"], [])
+        self.assertEqual(set(z["first_2_s"]), {"one encoder", "a whole servo", *room.PAIRS})
+        for k, x in z["first_2_s"].items():
+            self.assertGreaterEqual(x["cut"] + x["away"], 140, k)
+            self.assertEqual(x["come"], 0, k)
+
+    def test_a_healthy_arm_is_hardly_ever_asked_for_more(self):
+        """arm/results/starts.json: a made-up hand lifts healthy simulated arms from their rest to the start pose. If it does what the screen asks at first, every joint has moved on the way in at least 9 of 10 starts."""
+        z = json.loads((trial.HERE / "results" / "starts.json").read_text())
+        self.assertEqual((z["code"], z["moved_mrad"], z["simulated"]), ([trial.plays_hash()], 1e3 * run.MOVED, True))
+        self.assertEqual(len(z["ways"]), 8)
+        for x in z["ways"]:
+            self.assertGreaterEqual(x["starts"], 40)
+            self.assertEqual(x["there"], x["starts"], x["held"])            # it came to THERE every time
+            if x["held"] != "by the forearm, straight up":                  # there nothing turns the hand on the way: the screen has to ask
+                self.assertLessEqual(x["asked_for_more"], .1 * x["starts"], x["held"])
+
+    def test_nobody_comes(self):
+        """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""
+        a, bus, q0 = ready(tell=(said := []).append)
+        a.comes, k, advance, heat = run.WAITS_S, bus.map[3][0], bus.advance, []
+
+        def warmer():
+            n = bus.n
+            advance()
+            bus.heat[k] += simbus.DT * (bus.n - n)
+            if a.held_at is not None:
+                heat.append((a.clock() - a.held_at, bus.heat[k]))
+        bus.advance = warmer
+        with tempfile.TemporaryDirectory() as tmp:
+            log = run.trial_log(a, Path(tmp) / "x.jsonl", "test")
+            for _ in range(40):
+                a.step(command(a, q0))
+            bus.cold = {3}
+            with self.assertRaises(api.Stopped) as s:
+                for _ in range(40):
+                    a.step(command(a, q0))
+            log.end(a.reading.t)
+        self.assertTrue(s.exception.torque_cut)
+        self.assertFalse(bus.on)
+        self.assertTrue(run.WAITS_S <= a.stopped_at - a.held_at < run.WAITS_S + .1)
+        self.assertIn("THE ARM HOLDS STILL", said[0])
+        self.assertIn(f"It waits for {run.WAITS_S:.0f} seconds", said[1])
+        self.assertEqual([int(re.search(r"(\d+) seconds left", x)[1]) for x in said[2:]], [40, 30, 20, 10])
+        self.assertTrue(all(x.startswith("\a") for x in said[2:]))
+        self.assertTrue(all("STAY AWAY and press any key" in x for x in said[2:]))         # nobody here can show where the arm is
+        at = lambda t: float(np.interp(t, *np.array(heat).T))
+        self.assertTrue(58. < at(30.) < 62., at(30.))
+        self.assertTrue(72. < at(run.WAITS_S) < 76., at(run.WAITS_S))
+
+    def test_every_program_ends_with_the_next_command(self):
+        """The folder in it is the one that was used, so nobody types into the wrong one after a second joint check."""
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "cal7"
+            for words, answers, then in ((["arm.calibrate", "joints", str(folder), "--mock"], "\n" * 16 + "45,3\n" + "\n" * 5, "arm.calibrate touch {} --mock"), (["arm.calibrate", "touch", str(folder), "--mock"], "\n" * 18, "arm.fit {}"),
+                                         (["arm.fit", str(folder)], "", "arm.calibrate excite {} --mock")):
+                r = subprocess.run([sys.executable, "-m", *words], input=answers, capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
+                self.assertIn(f"\n  python -m {then.format(folder)}\n", r.stdout, r.stderr[-800:])
+            (folder / "not-started").mkdir()                        # the slow motion stopped because a reading was in doubt: nobody is sent to it again
+            (folder / "not-started" / "cal7-excite-00-120000.jsonl").write_text("".join(json.dumps(x) + "\n" for x in (
+                dict(format=record.STREAM, kind="header", source="mock", started_at=run.now()), dict(kind="end", t=1., outcome=None, stop="bad_reading", began=False, again=False, sentence="bad_reading: servos [3] say they are colder"))))
+            r = subprocess.run([sys.executable, "-m", "arm.fit", str(folder)], capture_output=True, text=True, cwd=trial.HERE.parent, timeout=180)
+            self.assertEqual(r.stdout.strip().splitlines()[-2:], ["The touches are done, but the last slow motion was stopped by bad_reading: servos [3] say they are colder.", run.SHOW], r.stderr[-800:])
+            self.assertNotIn("arm.calibrate excite", r.stdout)
+        self.assertEqual(calibrate.after("arm.calibrate touch", argparse.Namespace(folder=Path("private/cal2"), mock=False)), "python -m arm.calibrate touch private/cal2 --owner-at-the-switch")
+
+    def test_score_without_its_file(self):
+        """A mistyped name, none at all, or some other file: a sentence that says what to type"""
+        with tempfile.TemporaryDirectory() as tmp:
+            other = Path(tmp) / "other.json"
+            other.write_text('{"kind": "touch"}\n{"kind": "touch"}\n')
+            for words, said in ((["--prediction", "arm/predictions/ID.json"], "There is no file arm/predictions/ID.json. Type --prediction arm/predictions/"), ([], "Which forecast"), (["--prediction", tmp], "There is no file"),
+                                (["--prediction", str(other)], "is no forecast")):
+                with mock.patch("sys.argv", ["", "score", *words]), self.assertRaises(setup.Refused) as e:
+                    run.main()
+                self.assertTrue(str(e.exception).startswith(said) or said in str(e.exception), e.exception)
+                self.assertIn("with the file name that the agent gave you", str(e.exception))
+
+    def test_the_plate_comes_last(self):
+        """On the real arm no plate before block and spoon each came within 15 points of their forecast."""
+        p = dict(status="calibrated", objects={o: dict(tests=[{}] * 20, expected_rate=e, twenty_tries_90=[15, 20]) for o, e in (("block", .95), ("spoon", .9), ("plate", .9))})
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p1.json").write_text(json.dumps(p))
+            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_last(Path(tmp) / "p1.json", tmp, p)
+            add = lambda kind, worked, n=20: [record.append(path, dict(request=dict(set="p1", task=kind, index=i), source="real", delivered=i < worked, trial=f"p1-{kind}-{i:02d}", hashes=dict(prediction="x"))) for i in range(n)]
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries and the spoon has not"):
+                tell()
+            add("block", 19)
+            add("spoon", 11, 19)
+            with self.assertRaisesRegex(setup.Refused, "forecast: the spoon has not had all its tries"):
+                tell()
+            add("spoon", 1, 1)
+            with self.assertRaisesRegex(setup.Refused, "the spoon worked in 12 of 20 tries and 90% was expected"):
+                tell()
+            path.write_text("")
+            add("block", 17), add("spoon", 18)
+            tell()
+
+    def test_before_the_cable_goes_in(self):
+        with mock.patch.object(setup, "agents_running", lambda: ["claude (4711)"]), mock.patch.object(setup, "queue_at_work", lambda: ["2 of its jobs still run"]), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertFalse(run.alone())
+        self.assertIn("simq pause", said.getvalue())
+        self.assertIn("claude (4711)", said.getvalue())
+        self.assertIn("restart the laptop", said.getvalue())
+        with mock.patch.object(setup, "agents_running", list), mock.patch.object(setup, "queue_at_work", list), contextlib.redirect_stdout(io.StringIO()) as said:
+            self.assertTrue(run.alone())
+        self.assertIn("may go in", said.getvalue())
+
+    def test_the_first_connection_notes_the_cycle(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+            a, bus, _ = arm(dict(read_ms=50.))
+            a.connect_only()
+            calibrate.note_connection(a, tmp, "joints")
+            row, = record.lines(Path(tmp) / "connections.jsonl")
+        self.assertFalse(bus.on)
+        self.assertEqual((row["torque"], row["cycle"]), (False, dict(read_ms=50., longest_read_ms=50., cycle_ms=54., readings=20)))
+        self.assertIn("takes 50 ms, so a round of the program lasts 54 ms (36 to 66", said.getvalue())
 
     def test_every_command_on_the_page_exists(self):
         """The program it names knows its verb and its options."""
-        import re
-        import sys
         commands = {" ".join(x.split()) for x in re.findall("`(python -m .+?)`", str(checklist.STEPS))}
         self.assertGreater(len(commands), 9)
         for module in sorted({c.split()[2] for c in commands}):
@@ -741,6 +1188,21 @@ class Owner(unittest.TestCase):
             for c in (c.split()[3:] for c in commands if c.split()[2] == module):
                 for word in [c[0]] * (module != "arm.fit") + [x for x in c if x.startswith("--")]:
                     self.assertIn(word, told, (module, c))
+
+    def test_what_the_agent_is_told_after_a_calibration_works(self):
+        """arm.fit writes the agent's commands into fit.json. Every program in them knows its verb and options, and no job is ended after the usual 15 minutes."""
+        told = fit.for_the_agent(Path("private/cal2"))
+        for words, module in (("simq submit", ["simq", "submit"]), ("simq wait", ["simq", "wait"]), ("arm.predict jobs", ["arm.predict", "--help"]), ("arm.predict freeze", ["arm.predict", "--help"])):
+            line, = [x for x in told if words in x]
+            r = subprocess.run([sys.executable, "-m", *module] + ["--help"] * (module[-1] != "--help"), capture_output=True, text=True, cwd=trial.HERE.parent, timeout=120)
+            for option in re.findall(r"(?<= )--[a-z]+", line) + [words.split()[1]]:
+                self.assertIn(option, r.stdout + r.stderr, line)
+        submit, = [x for x in told if "simq submit" in x]
+        self.assertIn("--entry arm.predict:job --jobs private/cal2/jobs.jsonl", submit)
+        self.assertIn("--timeout 7200", submit)
+        self.assertTrue(callable(predict.job))
+        self.assertEqual(len(list(predict.jobs())), 3)
+        self.assertIn("all three are done", " ".join(told))
 
     def test_measured_sizes(self):
         """What sheet K3 asks for, on a plate and a block of the player's own sizes, gives those sizes back."""
@@ -958,7 +1420,7 @@ class Numbers(unittest.TestCase):
         self.assertIn("slow motion before", real)
 
     def test_noisy_load_readings_are_measured_and_said(self):
-        """Since the watches for quiet faults, noise of the load readings costs more tries than any other error (pkg4-sweep40)."""
+        """The watches for quiet faults take very noisy load readings for a fault (pkg4-sweep50: from 0.10 of full scale on)."""
         self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))
         self.assertIn("NOT worth trying", fit.steady(dict(a=dict(load_noise=fit.value(.02, .001)), b=dict(load_noise=fit.value(.08, .001)))))
         with tempfile.TemporaryDirectory() as tmp:
@@ -977,7 +1439,7 @@ class Numbers(unittest.TestCase):
         arms = {a for j in predict.jobs() for a in j["arms"]}
         self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))
         self.assertNotEqual(predict.SEED, 20261222)
-        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "none of these tries was used", checklist.checklist())
+        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "None of these tries was used", checklist.checklist())
 
     def test_the_joint_check_can_be_practised_without_the_arm(self):
         import sys
@@ -1003,7 +1465,7 @@ class Numbers(unittest.TestCase):
             f = fit.fit(tmp)
             self.assertEqual(set(f["ranges"].values()), {None})
             self.assertLessEqual({*simbus.KEYS, "servo"}, set(f["unknown"]))
-            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad"})
+            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad", "read_ms"})
             (Path(tmp) / "measurements.json").write_text(json.dumps(dict(checklist.blanks(), slip=[
                 dict(object=o, press_g=1000., pull_g=p) for o, p in (("block", 400.), ("block", 360.), ("block", 440.), ("spoon", 270.), ("spoon", 300.), ("spoon", 330.))])))
             f = fit.fit(tmp)

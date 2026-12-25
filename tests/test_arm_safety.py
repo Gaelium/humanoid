@@ -9,6 +9,7 @@ import io
 import json
 import os
 import pty
+import re
 import select
 import shutil
 import signal
@@ -22,9 +23,9 @@ from unittest import mock
 
 import numpy as np
 
-from arm import calibrate, kit, link, mockbridge, player, robot, run, setup, trial
+from arm import calibrate, fit, kit, link, mockbridge, player, robot, run, setup, trial, watch
 from arm.bridge.drivers import Unconfirmed, feetech
-from arm.kin import HERE
+from arm.kin import HERE, WAYS
 from rig import api, record
 from tests.test_arm import AT, CONFIG, TEST, Owner_s_hands, arm, command, ready
 
@@ -115,12 +116,12 @@ class Kit(unittest.TestCase):
             self.assertEqual(self.python(code, HERE.parent, **env).splitlines(), ["refused"] * 3 + ["[] False"])
 
     def test_a_queue_job_s_copy_has_no_kit_beside_it(self):
-        """Jobs run from a copy of a commit in the queue's own folder. There even the unlocked call finds nothing."""
+        """Jobs run from a copy of a commit in the queue's own folder. There even the call of the tests finds nothing."""
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / "exports" / ("0" * 40)
             shutil.copytree(HERE, copy / "arm", ignore=shutil.ignore_patterns("__pycache__", "results"))
             shutil.copytree(HERE.parent / "rig", copy / "rig", ignore=shutil.ignore_patterns("__pycache__"))
-            self.assertEqual(self.python("from arm import kit\nprint(kit.FOLDER.exists())\ntry: kit.unlocked()\nexcept PermissionError as e: print('refused')", copy, PYTHONPATH=None), "False\nrefused")
+            self.assertEqual(self.python("from arm import kit\nprint(kit.FOLDER.exists())\nclass Port: pass\ntry: kit.load('feetech-sts', 'x', Port)\nexcept PermissionError as e: print('refused')", copy, PYTHONPATH=None), "False\nrefused")
 
     @unittest.skipUnless((HERE.parent.parent.parent / "robot-sim").is_dir(), "robot-sim is not here")
     def test_simulo_s_own_bridge_finds_no_kit(self):
@@ -136,26 +137,48 @@ class Kit(unittest.TestCase):
             [sys.modules.pop(n) for n in list(sys.modules) if n.split(".")[0] in ("serial", "scservo_sdk")]
             (Path(tmp) / "scservo_sdk.py").write_text("raise SystemExit('another program ran')")
             with self.assertRaisesRegex(PermissionError, "not the locked servo kit"):
-                kit.unlocked()
+                kit.load("feetech-sts", "x", Servos)
         for name in ("requirements-arm.txt", "requirements-servokit.txt"):
             lines = [x.split("==")[0] for x in (HERE.parent / name).read_text().splitlines() if "==" in x and x[0] != "#"]
             self.assertEqual(sorted(lines), {"requirements-arm.txt": ["websockets"], "requirements-servokit.txt": ["feetech-servo-sdk", "pyserial"]}[name])
 
     def test_the_guard_comes_first(self):
         order = []
-        with mock.patch.object(setup, "guard_bus", lambda *a: order.append("guard")), mock.patch.object(kit, "unlocked", lambda: order.append("kit")):
-            kit.load("feetech-sts", "a port")
-        self.assertEqual(order, ["guard", "kit"])
-        with mock.patch.object(setup, "guard_bus", side_effect=PermissionError), mock.patch.object(kit, "unlocked", lambda: self.fail("the kit was opened")), self.assertRaises(PermissionError):
-            kit.load("feetech-sts", "a port")
+        away = {n: None for n in list(sys.modules) if n.split(".")[0] in ("serial", "scservo_sdk")}
+        with mock.patch.dict(sys.modules), mock.patch.object(kit, "FOLDER", Path("/nowhere")):
+            [sys.modules.pop(n) for n in away]
+            with mock.patch.object(setup, "guard_bus", lambda *a: order.append("guard")), mock.patch.object(kit, "fingerprint", lambda f: order.append("kit")), self.assertRaisesRegex(PermissionError, "not there"):
+                kit.load("feetech-sts", "a port")
+            with mock.patch.object(setup, "guard_bus", side_effect=PermissionError("no owner")), self.assertRaisesRegex(PermissionError, "no owner"):
+                kit.load("feetech-sts", "a port")
+        self.assertEqual(order, ["guard"])
+
+    def test_the_kit_opens_in_no_other_way(self):
+        """Round 3 had kit.unlocked(), one line that opened the kit without any guard. Now a class must stand in for the port first, and it must not reach a device."""
+        opens = [n for n, f in vars(kit).items() if callable(f) and getattr(f, "__module__", "") == "arm.kit"]
+        self.assertEqual(sorted(opens), ["absent", "fingerprint", "load"])
+
+        class File(io.FileIO):
+            pass
+
+        class Handle:
+            def fileno(self):
+                return 3
+        for instead in (File, Handle, io.BytesIO, "serial.Serial", object()):
+            with self.assertRaisesRegex(PermissionError, "in memory"):
+                kit.load("feetech-sts", "a port", instead)
+        if kit.FOLDER.is_dir():
+            said = self.python("from arm import kit\nclass Port: pass\nkit.load('feetech-sts', 'x', Port)\nimport serial, serial.serialposix, scservo_sdk\nfrom scservo_sdk import port_handler\n"
+                               "print({c is Port for c in (serial.Serial, serial.serialposix.Serial, port_handler.serial.Serial, serial.serial_for_url)})\ntry: kit.load('feetech-sts', '/nonexistent/port')\nexcept PermissionError: print('refused')", HERE.parent)
+            self.assertEqual(said, "{True}\nrefused")
 
 
 @unittest.skipUnless(kit.FOLDER.is_dir(), "the servo kit is not on this computer")
 class Driver(unittest.TestCase):
     def setUp(self):
         self.asked = []
-        kit.unlocked()                                          # these tests alone go round the guard: the serial port is replaced at once
-        for p in (mock.patch("serial.Serial", Servos), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
+        kit.load("feetech-sts", "a port in memory", Servos)     # the serial port is replaced before anything can open one, and stays so in this process
+        for p in (mock.patch.object(kit, "load", lambda *a: setup.guard_bus(*a)), mock.patch.object(setup, "guard_bus", lambda *a: self.asked.append(a))):
             p.start()
             self.addCleanup(p.stop)
         self.bus = feetech.FeetechBus()
@@ -325,7 +348,7 @@ class Guard(unittest.TestCase):
         self.refused("only set by eye|joint check", self.config("/dev/ttyACM0"), "feetech-sts", None, True)
 
     def test_without_an_owner_no_driver_and_no_port(self):
-        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch.object(kit, "unlocked", side_effect=AssertionError("the kit was opened")):
+        with mock.patch.object(setup, "owner_config", self.config("/dev/ttyACM0")), mock.patch.object(kit, "fingerprint", side_effect=AssertionError("the kit was opened")):
             with self.assertRaises(PermissionError):
                 feetech.FeetechBus().open("/dev/ttyACM0", 1000000, IDS)
 
@@ -487,20 +510,44 @@ class Loop(unittest.TestCase):
         self.assertTrue(np.isfinite(a.step(command(a, player.home(trial.kinematics("stock")))).q["a"]).all())
         a.close()
 
-    def test_no_gravity_no_run(self):
-        """``Held`` nods before the motion. A dead load reading, or one with the wrong sign before a run that feels, ends it there."""
-        for change, options, went in ((lambda bus: setattr(bus, "unloaded", True), {}, False), (lambda bus: None, dict(feel=True), True)):
-            a, bus, q0 = arm()
-            bus.hand = True
-            change(bus)
-            at = AT if not options else trial.place(dict(object="spoon", pick="P5", goal="P8", turn=90), trial.nominal_sheet())
-            with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()):
-                why, c, told, began = run.real_try(a, TEST, trial.nominal_sheet(), at, tmp, "x", ask=lambda s: "no phone" if "film" in s else "", options=options)
-                self.assertEqual(began, went, (why, a.why))
-                self.assertFalse(bus.on)
-                self.assertEqual(len(list(Path(tmp).glob("not-started/*.jsonl"))), int(not went))
-            if not went:
-                self.assertIn("its load reading is dead", " ".join(owner.said))
+    def weighed(self, change=lambda bus: None, scales=None, condition=None, **options):
+        """A try up to the end of the weighing, and further if that let it pass -> (its result, the robot, what the owner read, the log's rows)"""
+        a, bus, q0 = arm(condition)
+        bus.hand = True
+        a.config.profile["loadScale"] = scales or {}
+        self.addCleanup(a.config.profile.pop, "loadScale", None)
+        change(bus)
+        at = AT if not options else trial.place(dict(object="spoon", pick="P5", goal="P8", turn=90), trial.nominal_sheet())
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **{"\a***_THE_ARM_HOLDS": b" ", "\a***_STAY_AWAY": b" "}) as owner, contextlib.redirect_stdout(io.StringIO()):
+            why, c, told, went = run.real_try(a, TEST, trial.nominal_sheet(), at, tmp, "x", ask=lambda s: "no phone" if "film" in s else "", options=options)
+            aside = list(Path(tmp).glob("not-started/*.jsonl"))
+            rows = record.read_stream(aside[0] if aside else Path(tmp) / "x.jsonl")
+        self.assertFalse(bus.on)
+        self.assertEqual(len(aside), int(not went))
+        return (why, went), a, " ".join(owner.said), rows
+
+    def test_the_arm_weighs_itself_before_it_goes_near_anything(self):
+        """A load reading of half its size has always been half. It shows in the first seconds of a session, with nothing in the jaw, and the arm holds still. But a load that does not fit the pose may also mean that
+        the pose is wrong (a horn that slipped, arm/results/words.json), so nobody is sent to it."""
+        half = {str(i): .5 for i in range(1, 8)}
+        for name, scaled, said in (("all", .5, "servo 2"), ("servo 2", {2: .5}, "servo 2"), ("servo 3", {3: .5}, "servo 3"), ("servo 5", {5: .5}, "servo 5"), ("servo 5 twice", {5: 2.}, "servo 5")):
+            with self.subTest(name):
+                end, a, words, rows = self.weighed(lambda b: setattr(b, "scaled", scaled), {str(i): 1. for i in (2, 3, 4, 5)})
+                self.assertEqual((end, a.why[2]), (("bad_reading", False), True), a.why)
+                self.assertIn(run.AWAY + "the arm has weighed itself, and " + said, words)
+                self.assertNotIn("WAITS FOR YOU", words)
+                self.assertIsNotNone(a.held_at)
+                self.assertEqual({r["name"] for r in rows if r["kind"] == "event"} - {"stop"}, {"weighed", "holding still"})
+        for name, change, scales in (("a good arm", lambda b: None, {str(i): 1. for i in (2, 3, 4, 5)}), ("one whose servos all say half, as at its calibration", lambda b: setattr(b, "scaled", .5), half),
+                                     ("the first time, with nothing to compare", lambda b: setattr(b, "scaled", .5), {})):
+            with self.subTest(name):
+                end, a, words, rows = self.weighed(change, scales, dict(load_noise=.05))
+                self.assertEqual(end, ("done", True), a.why)
+                self.assertNotIn("HOLDS STILL", words)
+        end, a, words, _ = self.weighed(lambda b: setattr(b, "unloaded", True))
+        self.assertEqual(end, ("bad_reading", False), a.why)
+        self.assertIn("no load reading has changed", words)
+        self.assertEqual(self.weighed(feel=True)[0], ("done", True))
 
 
 class Terminal(unittest.TestCase):
@@ -570,7 +617,7 @@ class Terminal(unittest.TestCase):
         a, bus, q0 = arm()
         bus.hand = True
         c = player.make(AT, a.spec, a.kin)
-        with Owner_s_hands(a, Torque_is_on=b"") as owner, stopkey(a) as keys:
+        with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
             a.connect()
             h = run.Held(c, a, keys, q0)
             a.enable()
@@ -581,12 +628,540 @@ class Terminal(unittest.TestCase):
             self.assertLess(float(np.abs(r.q["a"] - began).max()), .02)
             owner.press(b"\n")
             time.sleep(.15)
-            for _ in range(400):
+            for _ in range(900):
                 r = a.step(h.step(r))
                 if h.went:
                     break
             self.assertTrue(h.went)
             a.stop("owner_key")
+
+    def test_an_enter_too_early_starts_nothing(self):
+        """Two Enters after the one that brought the torque on, 0.15 s and 1 s later, while the hand is still on the arm. (The separate check of 25 December 2026 started a whole try with either.)"""
+        for early in ((.15,), (1.,), (.15, 1.), (4.9, 9.)):
+            with self.subTest(early):
+                a, bus, q0 = arm()
+                bus.hand = True
+                c = player.make(AT, a.spec, a.kin)
+                with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+                    a.connect()
+                    h = run.Held(c, a, keys, q0)
+                    a.enable()
+                    r = a.step(h.step(a.reading))
+                    on, began, todo, cue = a.clock(), r.q["a"].copy(), list(early), None
+                    while cue is None:
+                        if todo and a.clock() - on >= todo[0]:
+                            todo.pop(0), owner.press(b"\n"), self.assertTrue(keys.enter.wait(5.))
+                        r = a.step(h.step(r))
+                        self.assertEqual((h.stage, a.state), ("hold", "enabled"))
+                        cue = a.clock() - on if owner.said[-1].strip().startswith("Enter starts the motion now") else None
+                    self.assertEqual(sum("Too early: let go first, go back to YOUR PLACE, then press Enter" in x for x in owner.said), len(early))
+                    self.assertTrue(early[-1] + run.LET_GO_S <= cue < early[-1] + run.LET_GO_S + .2, cue)          # it counts from the last Enter that came too early
+                    self.assertLess(float(np.abs(r.q["a"] - began).max()), .02)
+                    owner.press(b"\n"), time.sleep(.12)
+                    for _ in range(3):
+                        r = a.step(h.step(r))
+                    self.assertIn(h.stage, ("to start", "weigh"))       # it was put down exactly there
+                    owner.press(b"\n"), time.sleep(.12)            # from now on Enter is a key like any other
+                    with self.assertRaises(api.Stopped) as s:
+                        a.step(h.step(r))
+                self.assertEqual((s.exception.reason, s.exception.torque_cut, bus.on), ("owner_key", True, False))
+
+    def test_any_other_key_before_enter_counts(self):
+        """Also after an Enter that came too early"""
+        r = self.run_with(keys={"Torque_is_on": b"\n", "Too_early": b"q"})
+        self.assertEqual((r.why, r.went, r.steps), ("owner_key", False, 0))
+        self.assertEqual(sum("Too early" in x for x in r.said), 1)
+
+    def test_enter_held_down_never_starts_the_motion(self):
+        """A key held down comes about 30 times per second. The arm holds itself for as long as that lasts, the screen says so once, and Enter counts LET_GO_S after the key was let go. Two in one round of the program
+        are no Enter alone and stop the arm: it falls into the hand that is still on it."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        c = player.make(AT, a.spec, a.kin)
+        with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+            a.connect()
+            h = run.Held(c, a, keys, q0)
+            a.enable()
+            r = a.step(h.step(a.reading))
+            for _ in range(160):                                # 6.4 s, longer than LET_GO_S
+                owner.press(b"\n")
+                self.assertTrue(keys.enter.wait(5.))            # its thread has read it
+                r = a.step(h.step(r))
+                self.assertEqual((h.stage, a.state), ("hold", "enabled"))
+            self.assertEqual([sum(x.strip().startswith(y) for x in owner.said) for y in ("Too early", "Enter starts")], [1, 0])
+            t = a.clock()
+            while not h.counts:
+                r = a.step(h.step(r))
+            self.assertTrue(run.LET_GO_S - .1 < a.clock() - t < run.LET_GO_S + .1)
+            owner.press(b"\n\n"), time.sleep(.12)
+            with self.assertRaises(api.Stopped) as s:
+                a.step(h.step(r))
+        self.assertEqual((s.exception.reason, s.exception.torque_cut, h.stage), ("owner_key", True, "hold"))
+
+    def test_the_look_behind_the_base_comes_before_the_torque(self):
+        """What the screen says, in this order: look from YOUR PLACE, take the arm, torque, let go. Nothing with torque on sends anybody's eyes or hands over the arm."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        out = []
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, Enter_starts_the_motion_now=b"q") as owner, mock.patch("builtins.print", lambda *x, **_: owner.said.append(" ".join(map(str, x)))):
+            run.watched(a, player.make(AT, a.spec, a.kin), q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+        text = "\n".join(owner.said)
+        order = [text.index(x) for x in ("look from YOUR PLACE: is anybody or anything BEHIND the base", "never lean over it or walk round it to look", "Take it with one hand", "THERE", "Torque is on", "go back to YOUR PLACE", "Enter starts the motion now")]
+        self.assertEqual(order, sorted(order))
+        self.assertNotRegex(text[text.index("Torque is on"):], r"(?i)\blook|behind")
+
+    def doubted(self, stage, s, change, comes=21., **keys):
+        """A whole try as the owner starts it. ``change`` (arm, bus) spoils something s seconds after this stage of run.Held began, and nobody presses a key when the arm holds still, unless ``keys`` say so.
+        -> arm, bus, what the screen said from then on, or None if the torque was cut at once, and what was seen on the way"""
+        a, bus, q0 = arm()
+        bus.hand = "start"                                      # somebody holds the arm until the torque comes on, and nobody catches it later
+        bus.d.qpos[bus.qa[:6]] += .1                            # so that "to start" takes a while
+        c, seen = player.make(AT, a.spec, a.kin), dict(t=None, done=False, really=[])
+        step, watch_ = run.Held.step, bus.watch
+
+        def one(h, r):
+            out = step(h, r)
+            if h.stage == stage:
+                seen["t"] = r.t if seen["t"] is None else seen["t"]
+                if r.t - seen["t"] >= s and not seen["done"]:
+                    seen["done"] = True
+                    change(a, bus)
+            seen["far"] = float(np.abs(r.q["a"] - q0).max())
+            return out
+
+        def watching():
+            watch_()
+            if a.held_at is not None and bus.on:
+                seen["really"].append(run.in_front(a, bus.d.qpos[bus.qa[:6]]))         # by the simulator's own joint angles
+        bus.watch = watching
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **keys) as owner, mock.patch.object(run.Held, "step", one), contextlib.redirect_stdout(io.StringIO()):
+            a.comes = comes
+            seen["why"], _, _ = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+        self.assertTrue(seen["done"])
+        self.assertEqual((a.why[2], bus.on), (True, False))
+        at = next((i for i, x in enumerate(owner.said) if "HOLDS STILL" in x), None)
+        self.assertEqual(at is None, a.held_at is None)
+        return a, bus, None if at is None else "\n".join(owner.said[at:]), seen
+
+    COMES = ("Do not go to it yet: in three seconds the screen says whether a hand may come", "Look first, from YOUR PLACE: if its hand is not in front of the base, or it jumped, stay away and press any key", "from its RIGHT side only", "never leaning over it",
+             "It waits for 18 seconds. Go to it now, within half a minute",
+             "Still waiting for your hand: 10 seconds left.")
+    STAYS = ("Do not go to it and do not take hold of it", "From YOUR PLACE press any key", "perhaps BACKWARDS", "It waits for 21 seconds. Press a key now, from YOUR PLACE.", "STAY AWAY and press any key. 20 seconds left.",
+             "10 seconds left, then it lets go by itself and falls, perhaps BACKWARDS")
+
+    def orders(self, said, away):
+        """The first message, the countdown and the last word all say the same. A hand is asked for after the arm has checked itself"""
+        self.assertEqual(run.AWAY in said, away, said)
+        self.assertEqual(run.HOLDS in said, not away, said)
+        self.assertEqual(said.startswith(run.CHECKS), not away, said)
+        for there in self.STAYS if away else self.COMES:
+            self.assertIn(there, said)
+        for gone in ("Take hold", "Come to it", "come to it", "Go to it now", "waiting for your hand", "into your hand", "WAITS FOR YOU") if away else ("STAY AWAY", "from the side", "BACKWARDS"):
+            self.assertNotIn(gone, said)
+
+    def test_where_the_hand_goes_when_the_arm_holds_still(self):
+        """A thermometer dies at every stage of a try. Folded back, on the way there or not yet back, the owner stays away; everywhere else they come from the right, but not
+        in the first second after the torque, when no encoder has proved yet that it lives."""
+        for stage, s, away in (("hold", .5, True), ("hold", 2.5, False), ("to start", .1, False), ("weigh", 1., False), ("lean back", .6, True), ("lean back", 2., True), ("weigh again", 1., True), ("back", .5, True), ("back", 2., True), ("go", 1., False)):
+            with self.subTest(f"{stage} {s}"):
+                a, bus, said, seen = self.doubted(stage, s, lambda a, b: setattr(b, "cold", {3}))
+                self.assertEqual((seen["why"], a.rule), ("bad_reading", "thermometer"))
+                self.assertIn("servos [3] say they are colder than 5 C", said)
+                self.orders(said, away)
+                if stage not in ("hold", "go"):
+                    self.assertEqual(seen["far"] > .15, away, seen)     # the words fit the pose
+                self.assertTrue(away or all(seen["really"]))
+                self.assertIn("No key came for 21 seconds, so it let go by itself", said)
+
+    def test_one_enter_lets_go_of_an_arm_in_doubt(self):
+        """Until the motion begins Enter alone means "go on", and nothing took that back when a doubt came: the screen said "press any key", the first Enter did nothing, and the torque stayed on without a word. (Separate check
+        of 25 December 2026, in a real terminal.) Here one Enter is pressed, once the screen has asked for a key: before Enter counts, after one that came too early, and once it counts."""
+        cold, stuck, odd = lambda a, b: setattr(b, "cold", {3}), lambda a, b: b.stick([3]), lambda a, b: a.trip("weighed", "a made-up doubt")      # by then a stuck encoder is known and cuts at once
+        for s, change, says, early in ((.5, cold, run.AWAY, b""), (3., cold, run.CHECKS, b"\n"), (6., cold, run.CHECKS, b""), (6., cold, run.HOLDS, b""), (.1, stuck, run.AWAY, b""), (.5, stuck, run.AWAY, b"\n"), (6., odd, run.AWAY, b"")):
+            with self.subTest(f"{says[5:30]} {s} s {early}"):
+                a, bus, said, seen = self.doubted("hold", s, change, **{says: b"\n", "Torque is on": early, "Enter starts the motion now": b""})
+                self.assertTrue(said.startswith(run.CHECKS if says == run.HOLDS else says), said)
+                self.assertLess(a.stopped_at - a.held_at, .2 + run.CHECK_S * (says == run.HOLDS))
+                self.assertEqual(run.HOLDS in said, says == run.HOLDS)
+                self.assertEqual((seen["why"], a.why[2], bus.on), ("bad_reading", True, False))
+                self.assertIn("Torque off is confirmed", said)
+                self.assertNotIn("No key came", said)
+
+    def test_dead_load_readings_in_front_of_the_base(self):
+        """No load stop works then, but every joint still tells its place: a hand is asked for, as with a dead thermometer"""
+        for stage, s in (("hold", 2.), ("weigh", 1.), ("go", 1.)):
+            with self.subTest(f"{stage} {s}"):
+                a, bus, said, seen = self.doubted(stage, s, lambda a, b: setattr(b, "unloaded", True))
+                self.assertEqual((seen["why"], a.rule), ("bad_reading", "same"))
+                self.orders(said, False)
+                self.assertTrue(seen["really"] and all(seen["really"]))
+
+    def test_an_encoder_that_freezes_as_the_torque_comes_on(self):
+        """Its servo runs away with the joint, and before the arm has trembled for a while no rule knows it for what it is. (The separate check of 25 December 2026: the elbow folds the arm back over its base in 1.3
+        to 3.7 s, "a load reading is not to be trusted", and the screen sent the owner there in 50 of 58 runs.) Whatever the program makes of it, nobody is told to come."""
+        folded = 0
+        for servo in range(1, 7):
+            for s in (.1, .5):
+                with self.subTest(f"servo {servo}, {s} s"):
+                    a, bus, said, seen = self.doubted("hold", s, lambda a, b: b.stick([servo]))
+                    if said is None:
+                        self.assertEqual(robot.RULES[a.rule][0], "cut", a.why)
+                        self.assertNotEqual(servo, 3)               # else this test no longer tests what it is for
+                        continue
+                    self.assertIn("is as far behind its goal as at load", a.doubt[1])
+                    if a.rule == "lying":
+                        self.orders(said, True)
+                    else:                                       # while it held still another rule cut the torque, before the countdown was over
+                        self.assertTrue(robot.RULES[a.rule][0] == "cut" and run.AWAY in said and run.HOLDS not in said, a.why)
+                    folded += servo == 3 and not any(seen["really"][-20:])
+        self.assertEqual(folded, 2)                                 # and there the hand really is not in front of the base
+
+    def test_two_faults_in_the_first_seconds(self):
+        """A dead thermometer and a stuck encoder within 1.5 s of each other, the first of them within two seconds after the torque, in both orders; the load readings and an encoder; and a whole servo that loses place,
+        temperature and load at once, then and later. (Both separate checks of 25 December 2026: the screen asked for a hand 0.5 s after the torque, and the arm then ran off.)"""
+        def cold(b, j):
+            b.cold = {*b.cold, j}
+
+        def servo(b, j):
+            b.stick([j]), cold(b, j)
+            b.scaled = {j: 0.}
+
+        def pair(first, then, gap):
+            def change(a, b):
+                t, advance, todo = a.clock(), b.advance, [then]
+                first(b)
+
+                def on():
+                    if todo and a.clock() - t >= gap:
+                        todo.pop()(b)
+                    advance()
+                b.advance = on
+            return change
+        r, held, cases = np.random.default_rng(14), 0, []
+        for n in range(24):
+            i, j, s, gap = int(r.integers(1, 8)), int(r.integers(1, 7)), float(r.uniform(0., 2.)), float(r.uniform(0., 1.5))
+            stick, quiet = lambda b, j=j: b.stick([j]), (lambda b, i=i: cold(b, i)) if n % 4 < 2 else lambda b: setattr(b, "unloaded", True)
+            cases.append((f"pair {n}: servos {i} and {j}, {s:.2f} s and {gap:.2f} later", s, pair(*((quiet, stick) if n % 2 else (stick, quiet)), gap)))
+        for j in range(1, 7):
+            cases += [(f"servo {j} at {s:.2f} s", s, lambda a, b, j=j: servo(b, j)) for s in (*r.uniform(0., 2., 2), r.uniform(2., 5.))]
+        for name, s, change in cases:
+            with self.subTest(name):
+                a, bus, said, seen = self.doubted("hold", s, change)
+                self.assertTrue(seen["done"])
+                self.assertEqual(a.why[2], True)
+                self.assertNotIn(a.why[0], ("owner_key", "done"))
+                held += said is not None
+                for gone in (run.HOLDS, "WAITS FOR YOU", "Go to it now", "Come to it", "come to it", "Take hold", "into your hand"):
+                    self.assertNotIn(gone, said or "")
+        self.assertGreater(held, 24)                                # else hardly any of them says anything here
+        self.assertGreater(run.CHECK_S, max(.4 + .1, 1.5) + robot.Limits().frozen[2] + 4 * robot.Limits().cycle_s[1])       # rest and the trembling begins, or the gap; then the longest that arm/robot.py waits for a sign of life
+
+    def test_an_encoder_that_is_stuck_before_the_torque(self):
+        """It shows nothing while the arm holds itself, and the servo runs away once the arm moves. The owner moves the limp arm anyway: a reading that does not change then keeps the torque off, and the screen
+        names the joint. After the key nobody is told to try again."""
+        for j in range(1, 7):
+            for sits in (False, True):                              # it says the right place by chance, or the place where the arm lay
+                with self.subTest(f"servo {j}, stuck {'at the start pose' if sits else 'where the arm lay'}"):
+                    a, bus, q0 = arm()
+                    bus.hand = True
+                    way = r"\w[^;]* a little and back" if sits or abs(mockbridge.LIES[j - 1]) < run.ROUGHLY else r"\w[^;]* by \d+ degrees"
+                    asked = []
+                    if not sits:
+                        lay = bus.d.qpos[bus.qa[j - 1]] + mockbridge.LIES[j - 1]
+                        bus.stick([j]), bus.stuck.update({j - 1: lay})
+                    else:
+                        bus.stick([j])
+                    with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, THERE=b"") as owner, contextlib.redirect_stdout(io.StringIO()):
+                        wait, n = a.sleep, []
+
+                        def sleep(s):
+                            n.append(1)
+                            if len(n) in (20, 40):
+                                owner.press(b"\n" if len(n) == 20 else b"x"), time.sleep(.12)       # Enter brings no torque either
+                            self.assertLess(len(n), 60)
+                            wait(s)
+                        a.sleep = sleep
+                        with self.assertRaises(setup.Refused) as end:
+                            run.owner_try(lambda: contextlib.nullcontext(a), "x", "block", 0, TEST, trial.nominal_sheet(), {}, Path(tmp), "x", ask=lambda s: asked.append(s) or "none")
+                        log = record.read_stream(next(Path(tmp).glob("not-started/*.jsonl")))
+                    self.assertNotIn("THERE", " ".join(owner.said))
+                    self.assertRegex([x for x in owner.said if "Stopped" not in x][-1], rf"^  {way}[^;]* \(servo {j} has not shown yet that its place is read\. If you did move that joint and this line stays, press any key\)$")
+                    self.assertFalse(bus.on or any(r["kind"] in ("cmd", "read") for r in log))
+                    self.assertEqual((a.why[0], a.why[2]), ("bad_reading", True))
+                    self.assertRegex(str(end.exception), rf"^The motion never began \(bad_reading: servo {j} read the same place from the start on.*so this is no try and x stays free\.\n{re.escape(run.SHOW)}$")
+                    self.assertEqual(log[-1]["again"], False)
+
+    def test_a_healthy_arm_that_is_lifted_needs_nothing_more(self):
+        """The way from where it lay to the start pose has moved every joint. An arm that somebody holds in the start pose already is moved a little first; and an arm that nobody has touched asks for no more than its way."""
+        a, bus, q0 = arm()
+        bus.hand = True
+        with Owner_s_hands(a, THERE=b"\n") as owner, stopkey(a) as keys:
+            a.connect()
+            run.guide(a, q0, keys, owner.tell)
+        self.assertRegex(owner.said[-1], "^  THERE")
+        self.assertNotIn("a little and back", " ".join(owner.said))
+        self.assertNotIn("has not shown yet", " ".join(owner.said))
+        a, bus, q0 = arm()
+        bus.hand = True
+        with Owner_s_hands(a, THERE=b"\n") as owner, stopkey(a) as keys:
+            a.connect()
+            wait, n = a.sleep, []
+
+            def sleep(s):
+                n.append(1)
+                self.assertLess(len(n), 40)
+                if 10 <= len(n) < 16:                               # one joint after the other
+                    bus.d.qpos[bus.qa[len(n) - 10]] += .03
+                    bus.power(False)
+                wait(s)
+            a.sleep = sleep
+            owner.unlifted(a, q0, keys, owner.tell)
+            self.assertGreaterEqual(len(n), 15)
+        self.assertEqual(owner.said[0], "  move every joint of the arm a little and back")
+        self.assertEqual([len(re.findall(r"a little and back", x)) for x in owner.said[1:]], [5, 4, 3, 2, 1, 0])
+        self.assertRegex(owner.said[1], r"\(servo 2, 3, 4, 5 and 6 has not shown yet")
+        self.assertRegex(owner.said[-1], "^  THERE")
+
+    def slow_motion(self, change=None, stage=None, s=0., ask=lambda text: "", before=lambda a, bus: None, step=None, **keys):
+        """Step 8 as the owner types it, on an arm on made-up time. -> the last three lines of the screen, the robot, how arm.fit reads the folder"""
+        a, bus, q0 = arm()
+        bus.hand = "start"
+        before(a, bus)
+        begun, one = [], run.Held.step
+
+        def spoiled(h, r):
+            out = step(h, r, one) if step else one(h, r)
+            if change and h.stage == stage and a.held_at is None:
+                begun.append(r.t)
+                if r.t - begun[0] >= s:
+                    change(a, bus)
+            return out
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, **keys) as owner, mock.patch.object(run.Held, "step", spoiled), mock.patch.object(run, "owner_arm", lambda *_: contextlib.nullcontext(a)), \
+                mock.patch("sys.argv", ["", "excite", tmp]), mock.patch("builtins.input", ask), contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(io.StringIO()) as err:
+            try:
+                calibrate.main()
+                end = ""
+            except SystemExit as e:
+                end = str(e)
+            fault = fit.stopped(Path(tmp))
+        self.assertFalse(bus.on)
+        return (out.getvalue() + err.getvalue() + end).strip().splitlines()[-3:], a, fault
+
+    def test_the_last_line_of_the_slow_motion(self):
+        """Step 8. "Run it again" stands only after a stop by the owner's own key; after every other stop, before the motion has begun or later, stands what the red box of the page says. (Second separate check of 25 December
+        2026: after a dead encoder the last line said "Run it again", and the arm ran off.)"""
+        cold, half, stuck = lambda a, b: setattr(b, "cold", {3}), lambda a, b: setattr(b, "scaled", .4), lambda a, b: b.stick([2])
+
+        def at_the_end(h, r, one):
+            """The whole motion, but a short one. Then the thermometer dies"""
+            if h.went:
+                h.arm.link.t.bus.cold = {3}
+                h.inner.outcome = "finished"
+                return None
+            return one(h, r)
+        known = lambda a, b: (a.config.profile.update(loadScale={str(i): 1. for i in range(1, 8)}), self.addCleanup(a.config.profile.pop, "loadScale", None))
+        for name, says, more in (
+                ("a dead thermometer while the arm is held", r"^The motion never began\. Stopped by bad_reading: servos \[3\] say they are colder", dict(change=cold, stage="hold", s=3.)),
+                ("the same, let go by a key", r"^The motion never began\. Stopped by bad_reading: servos \[3\] say they are colder", {"change": cold, "stage": "hold", "s": 3., run.CHECKS: b"x"}),
+                ("a wrong load scale", r"^The motion never began\. Stopped by bad_reading: the arm has weighed itself, and servo 2 reports", dict(change=half, stage="hold", s=1., before=known)),
+                ("a stuck encoder on the way back over the base", r"^The motion never began\. Stopped by overload: servo 2 ", dict(change=stuck, stage="lean back", s=.5)),
+                ("a dead thermometer in the motion", r"^The motion broke off\. Stopped by bad_reading: servos \[3\] say they are colder", dict(change=cold, stage="go", s=2.)),
+                ("a stuck encoder in the motion", r"^The motion broke off\. Stopped by overload: servo 2 ", dict(change=stuck, stage="go", s=2.)),
+                ("a dead thermometer while the arm waits for the hand at the end", r"^The motion is complete\. Stopped by bad_reading: servos \[3\] say they are colder", {"step": at_the_end, "The motion is over": b""}),
+                ("a cold servo before the torque", r"^Stopped: bad_reading: servos \[3\] say they are colder.*Torque off confirmed: True\.$", dict(before=lambda a, b: setattr(b, "cold", {3})))):
+            with self.subTest(name):
+                lines, a, fault = self.slow_motion(**more)
+                self.assertRegex(lines[-2], says)
+                self.assertEqual(lines[-1], run.SHOW)
+                self.assertNotIn("Run it again", " ".join(lines))
+                if "before the torque" not in name:
+                    self.assertIn(fault.split(": ", 1)[1], lines[-2])        # arm.fit does not send anybody to the slow motion either
+        for name, says, keys in (("before the motion", "The motion never began. Run it again.", {"Torque is on": b"x"}), ("before the torque", "The motion never began. Run it again.", {"swing the whole arm": b"x"}),
+                                 ("in the motion", "The motion broke off. Run it again.", dict(change=lambda a, b: a.fail("owner_key", "stop key"), stage="go", s=2.))):
+            with self.subTest(name):
+                lines, a, fault = self.slow_motion(**keys)
+                self.assertEqual((lines[-1], a.why[0], fault), (says, "owner_key", None))
+
+        def key(a, b):
+            a.trip("thermometer", "a made-up doubt")
+            a.key()
+            a.fail("owner_key", "stop key")
+        lines, a, fault = self.slow_motion(change=key, stage="hold", s=1.)      # a key in the very moment of a doubt, before the arm has said so
+        self.assertEqual(lines[-2:], ["The motion never began. Stopped by bad_reading: a made-up doubt.", run.SHOW])
+
+        def broken(h, r, one):
+            raise ZeroDivisionError("a mistake")
+        lines, a, fault = self.slow_motion(step=broken)
+        self.assertEqual(lines[-2:], ["ZeroDivisionError: a mistake", run.SHOW])
+        self.assertIn("a mistake", fault)
+
+    def test_the_last_line_of_a_try(self):
+        """Steps 10 and 11. After a stop that was not the owner's own key, and after a doubt while the arm waited at the end for a hand, there is no next try."""
+        for name, r, ends in (("own key", dict(stop="owner_key", again=True, sentence="owner_key: stop key"), "did not work"), ("a rule", dict(stop="overload", again=False, sentence="overload: servo 2 reads the same place"), run.SHOW),
+                              ("a doubt at the very end", dict(stop="done", again=False, sentence="bad_reading: servos [3] say they are colder"), run.SHOW)):
+            with self.subTest(name), mock.patch.object(run, "next_try", side_effect=[dict(delivered=False, cause="none", metrics=r), None]), mock.patch.object(run, "forecast"), \
+                    mock.patch.object(run.predict, "check", return_value={}), mock.patch.object(run.setup, "guard"), mock.patch.object(run.setup, "owner_config", return_value=argparse.Namespace(source="real")), \
+                    mock.patch("sys.argv", ["", "try", "--prediction", "x", "--object", "block"]), mock.patch("builtins.input", mock.Mock(side_effect=AssertionError("no next try"))), contextlib.redirect_stdout(io.StringIO()) as out:
+                run.main()
+                self.assertTrue(out.getvalue().strip().splitlines()[-1].strip().startswith(ends), out.getvalue())
+                if ends == run.SHOW:
+                    self.assertIn(r["sentence"], out.getvalue().strip().splitlines()[-2])
+        for stop, ends in ((api.Stopped("lost_messages", "servos [3] do not answer, or not in full", True), run.SHOW), (api.Stopped("disconnect", "another program controls the arm", True), run.LATER.strip())):
+            with mock.patch.object(run, "next_try", side_effect=stop), mock.patch.object(run, "forecast"), mock.patch.object(run.predict, "check", return_value={}), mock.patch.object(run.setup, "guard"), \
+                    mock.patch.object(run.setup, "owner_config", return_value=argparse.Namespace(source="real")), mock.patch("sys.argv", ["", "try", "--prediction", "x", "--object", "block"]), self.assertRaises(setup.Refused) as e:
+                run.main()
+            self.assertTrue(str(e.exception).endswith(ends), e.exception)
+            self.assertIn(stop.detail, str(e.exception))
+        a, bus, q0 = ready()
+        a.stop("owner_key", "stop key")
+        self.assertTrue(run.again(a, "owner_key"))
+        for why, doubt, after, fine in ((("owner_key", "", True), None, "owner_key", True), (("owner_key", "", False), None, "owner_key", False), (("owner_key", "", None), None, "owner_key", False), (("owner_key", "", True), ("bad_reading", "x"), "owner_key", False),
+                                        (("owner_key", "", True), None, "done", True), (("overload", "it was held", True), None, "done", True), (("overload", "", True), None, "overload", False), (("bad_reading", "x", True), ("bad_reading", "x"), "done", False),
+                                        *(((k, "", True), None, k, False) for k in ("overtemp", "lost_messages", "bus_error", "bus_hang", "disconnect", "low_voltage", "servo_restart", "joint_limit", "deadman", "bad_reading", "internal"))):
+            a.why, a.doubt = why, doubt
+            self.assertEqual(run.again(a, after), fine, (why, doubt, after))
+
+    def test_the_fit_sends_nobody_back_to_an_arm_in_doubt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / "not-started").mkdir()
+
+            def log(path, at, **end):
+                rows = [dict(format=record.STREAM, kind="header", started_at=at), dict(kind="end", t=1., outcome="stopped", **end)]
+                (folder / path).write_text("".join(json.dumps(r) + "\n" for r in rows))
+            self.assertIsNone(fit.stopped(folder))
+            log("a-excite-00.jsonl", "2027-01-02T10:00", stop="owner_key", again=True, sentence="owner_key: stop key")
+            self.assertIsNone(fit.stopped(folder))
+            log("not-started/a-excite-01-120000.jsonl", "2027-01-02T11:00", stop="bad_reading", again=False, sentence="bad_reading: servo 3 is cold")
+            self.assertEqual(fit.stopped(folder), "bad_reading: servo 3 is cold")
+            log("a-excite-01.jsonl", "2027-01-02T12:00", stop="done", again=True, sentence="owner_key: stop key")
+            self.assertIsNone(fit.stopped(folder))
+
+    def test_a_doubt_that_nobody_thought_of(self):
+        """A hand comes only for the doubts of a list. Every other one keeps it away: one that has no name in it, one without any name, and one that arm/robot.py knows today."""
+        self.assertLess(set(run.HAND), {k for k, (does, *_) in robot.RULES.items() if does == "hold"})
+        for name, change in (("a new rule", lambda a, b: a.trip("smell", "the arm smells of burning")), ("no rule at all", lambda a, b: setattr(a, "doubt", ("bad_reading", "nobody says who found it")))):
+            with self.subTest(name), mock.patch.dict(robot.RULES, smell=("hold", "bad_reading", "made up")):
+                a, bus, said, seen = self.doubted("hold", .5, change)
+                self.assertEqual(seen["why"], "bad_reading")
+                self.orders(said, True)
+                self.assertTrue(all(seen["really"]))                # although it stands where a hand could come
+        a, bus, q0 = arm()
+        a.connect(), a.enable()
+        for rule, (does, *_) in robot.RULES.items():
+            for stage in ("hold", "to start", "weigh", "lean back", "weigh again", "back", "go", "a new stage"):
+                h, a.proved = run.Held(None, a, None, q0), np.full(6, a.limits.proven[1])
+                h.stage, h.trusted, a.rule = stage, a.reading.q["a"], rule
+                self.assertEqual(h.hand_may_come(), rule in ("thermometer", "same") and stage in ("hold", "to start", "weigh", "go"), (rule, stage))
+        for before, now in ((q0 + run.LEAN, q0), (None, q0), (q0, q0 + run.LEAN), (q0, q0 + [1.5, 0., 0., 0., 0., 0.]), (q0, q0 * np.nan), (q0, q0)):         # where the hand was before the doubt, and is now
+            h = run.Held(None, a, None, q0)
+            h.trusted, a.rule = before, "thermometer"
+            a.reading.q["a"] = now
+            self.assertEqual(h.hand_may_come(), before is q0 and now is q0)
+            a.reading.q["a"] = q0
+            self.assertEqual(h.hand_may_come(), before is q0 and now is q0)         # once no, always no
+        for k in range(6):
+            h, a.proved = run.Held(None, a, None, q0), np.full(6, a.limits.proven[1])
+            h.trusted, a.rule = q0, "thermometer"
+            a.proved[k] -= .01                      # one encoder of six has not followed for long enough
+            self.assertFalse(h.hand_may_come())
+            a.proved[k] += 9.                       # the arm trembles on
+            self.assertFalse(h.hand_may_come())
+
+    def test_a_second_doubt_calls_the_hand_back(self):
+        """The thermometer dies and a hand is asked for. Then a servo is far behind its goal: from now on nobody knows where the arm is."""
+        def change(a, b):
+            b.cold, wait = {3}, a.wait_for_hand
+
+            def later(*x):
+                cycle, n = a._cycle, []
+                a._cycle = lambda c: (n.append(1), len(n) == 100 and watch.CAUSES["lying"](b, a), cycle(c))
+                wait(*x)
+            a.wait_for_hand = later
+        a, bus, said, seen = self.doubted("hold", 2.5, change)
+        first, _, then = said.partition("\a*** STAY AWAY NOW, ITS POSE IS NOT CERTAIN ANY MORE: servo ")
+        self.assertIn("Go to it now", first)
+        self.assertNotIn("STAY AWAY", first)
+        for there in ("far behind its goal", "hands off and step back", "From YOUR PLACE press any key: it falls, perhaps BACKWARDS", "STAY AWAY and press any key. 10 seconds left, then it lets go by itself"):
+            self.assertIn(there, then)
+        for gone in ("Go to it now", "waiting for your hand", "Take hold"):
+            self.assertNotIn(gone, then)
+
+    def test_nobody_goes_to_an_arm_whose_torque_may_still_be_on(self):
+        """The servo bus dies in the middle of a try. What the program asks next (did it lift the object, does it rest at its goal) sends the owner to the table, so the power has to be off first."""
+        a, bus, q0 = arm()
+        bus.hand = "start"
+        asked, watch_ = [], bus.watch
+
+        def watching():
+            watch_()
+            if a.reading is not None and a.reading.t > 3. and not asked[1:]:
+                bus.inject_fault("buserror")
+        bus.watch = watching
+        with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a) as owner, contextlib.redirect_stdout(io.StringIO()):
+            why, _, _ = run.watched(a, player.make(AT, a.spec, a.kin), q0, tmp, "p-block-00", ask=lambda s: asked.append(s) or ("no phone" if "film" in s else ""), controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
+        self.assertEqual((why, a.why[2]), ("bus_error", False))
+        self.assertIn(robot.CUT_POWER, owner.said[-1])
+        self.assertEqual(len(asked), 2)
+        self.assertIn("Do not go near the arm yet. Switch its power off, from YOUR PLACE", asked[-1])
+        bus.clear_faults()
+
+    def test_the_end_of_a_motion_that_is_not_in_front(self):
+        """No plan ends there. If one ever does, the arm is not to be taken by hand"""
+        a, bus, q0 = ready()
+        for q, away in ((q0, False), (q0 + run.LEAN, True)):
+            a.tell, a.step = (said := []).append, mock.Mock(side_effect=api.Stopped("owner_key"))
+            a.reading.q["a"], a.asked = q, q
+            run.hold(a)
+            self.assertEqual(("STAY AWAY. From YOUR PLACE press any key" in said[0], "Take hold of the arm, from its RIGHT side only" in said[0]), (away, not away))
+
+    def test_the_words_of_the_robot_that_are_replaced(self):
+        """arm/robot.py says them in one piece. If they change there, this fails before an owner reads two orders that disagree."""
+        a, bus, q0 = arm()
+        said = []
+        a.tell, a.comes = said.append, 0.
+        a.connect(), a.enable()
+        with self.assertRaises(api.Stopped):
+            a.wait_for_hand("same", "a test")
+        self.assertTrue(said[0].startswith(run.HOLDS + "a test.\n    It keeps its torque. Take hold of it from the side"), said[0])
+        self.assertEqual(run.in_words("Torque is on", None), "Torque is on")
+
+    def test_there_only_where_the_torque_comes_on(self):
+        """A joint may be within the 0.25 rad of the start pose and still outside the limits that enable() checks: the wrist's end is 0.15 rad above it. (13 of 64 rough poses of the separate check.) The screen then
+        says which joint has to go which way."""
+        for k in range(6):
+            for way in (1., -1.):
+                a, bus, q0 = arm()
+                bus.hand = True
+                if k == 3 and way > 0.:
+                    bus.d.qpos[bus.qa[3]] = a.span[1][3] + .03              # its real end
+                else:
+                    a.span = a.span + np.outer([way < 0., way > 0.], np.eye(6)[k]) * (q0[k] + .1 * way - a.span[int(way > 0.)][k])        # an arm whose servo's scale ends there
+                    bus.d.qpos[bus.qa[k]] = q0[k] + .12 * way
+                a.connect()
+                with Owner_s_hands(a, THERE=b"") as owner, stopkey(a) as keys:
+                    wait, n = a.sleep, []
+
+                    def sleep(s):
+                        n.append(1)
+                        self.assertLess(len(n), 30, owner.said)            # else it would ask for ever
+                        if len(n) == 3:
+                            owner.press(b"\n"), time.sleep(.12)            # too early
+                        if len(n) == 6:
+                            self.assertNotIn("THERE", " ".join(owner.said))
+                            bus.d.qpos[bus.qa[k]] = q0[k] + .02 * way       # done as told
+                            bus.d.qpos[bus.qa[:6]] += .02 * (np.arange(6) != k)        # and the other joints go along a little
+                            bus.power(False)
+                        if len(n) == 8:
+                            owner.press(b"\n"), time.sleep(.12)
+                        wait(s)
+                    a.sleep = sleep
+                    owner.unlifted(a, q0, keys, owner.tell)
+                a.sleep = wait
+                self.assertRegex(owner.said[0], rf"^  {re.escape(WAYS[a.spec.arms['a'][k].name][int(way > 0.)])} by (5|10) degrees \(that joint is at the end of its range, and there it gets no torque\)$")
+                self.assertIn("THERE", owner.said[-1])
+                a.enable()                                                  # and there the torque does come on
+                a.stop("owner_key")
 
     def test_a_roughly_right_start_pose_is_enough(self):
         """Nobody holds six joints to a degree with one hand. The powered arm goes the rest of the way slowly."""
@@ -599,12 +1174,13 @@ class Terminal(unittest.TestCase):
             why, told, went = run.watched(a, c, q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
             rows = record.read_stream(Path(tmp) / "p-block-00.jsonl")
         self.assertEqual((why, went, c.outcome), ("done", True, "finished"), owner.said)
-        t = [r["t"] for r in rows if r["kind"] == "mark" and r["name"] in ("to start", "nod")]
+        t = [r["t"] for r in rows if r["kind"] == "mark" and r["name"] in ("to start", "weigh")]
         self.assertGreater(t[1] - t[0], 1.5)
 
     def test_a_limp_arm_that_nobody_holds_never_gets_torque(self):
         """The model falls when it is let go. The screen then asks for the start pose, for as long as it takes, and Enter alone does nothing."""
         a, bus, q0 = arm()
+        bus.hand = False
         a.connect()
         a.sleep(1.)
         self.assertGreater(float(np.abs(a.look().q["a"] - q0).max()), .3)
@@ -633,8 +1209,8 @@ class Terminal(unittest.TestCase):
         if not pid:
             os.chdir(HERE.parent)
             os.execv(sys.executable, [sys.executable, "-m", "arm.run", "rehearse", "--object", "block"])
-        said, done, end = b"", 0, time.monotonic() + 90.
-        answers = [(b"one hand at the power switch. Enter", b"\n"), (b"why there is no film", b"none\n"), (b"press Enter with the other", b"\n"), (b"Enter starts the motion", b"\n")]
+        said, done, end = b"", 0, time.monotonic() + 120.
+        answers = [(b"one hand at the power switch. Enter", b"\n"), (b"why there is no film", b"none\n"), (b"THERE. Go on holding", b"\n"), (b"Enter starts the motion", b"\n")]
         try:
             while time.monotonic() < end:
                 if select.select([fd], [], [], .1)[0]:
@@ -646,7 +1222,7 @@ class Terminal(unittest.TestCase):
                     time.sleep(.3)
                     os.write(fd, answers.pop(0)[1])
                     done = time.monotonic()
-                elif not answers and time.monotonic() - done > 6. and done:
+                elif not answers and time.monotonic() - done > 22. and done:     # the arm weighs itself for about 15 s, then the motion begins
                     os.write(fd, b"\x03")
                     done = 0
                 if b"Stopped: owner_key" in said and b"y/n" in said:

@@ -34,9 +34,10 @@ BITE = .020                         # m the tips reach in from the plate's edge
 # Option "feel": with the jaw open the hand comes down slowly beside the object until the joint loads say it stands on the table,
 # goes up again by CLEAR and only then closes. There is no force cell: the force is worked out from shoulder, elbow and wrist.
 FEEL_M, FEEL_SPEED = .012, .005     # m above and below the believed height that is searched, m/s
-FEEL_N, FEEL_SIGMAS = 2.0, 4.       # the mean of three readings above that force, and above that many times its own noise, is the table
+FEEL_N, FEEL_SIGMAS = 2.0, 4.       # the mean of the last readings (NOW) above that force, and above that many times its own noise, is the table
 FEEL_LAG = .001                     # m that the tip stays further behind its command than on the way down is the table too, whatever the loads say
-TARE = slice(4, 16)                 # readings of the descent that give both zeros and the noise; friction has settled into the direction of motion by then
+TARE = (.17, .68, 10)               # s of the descent, and readings at least, that give both zeros and the noise; friction has settled into the direction of motion by then
+NOW = (.12, 3)                      # s, and readings at least, that a push is judged by
 # m, unless a test brings its own "size": length, width, height; plate: diameter, height, foot diameter, wall. Block and
 # spoon are the nominal articles of robot/home_layout.py. The plate is smaller than theirs (210 mm): it must stand upright.
 SIZES = {"block": (.043, .034, .052), "spoon": (.175, .0126, .005), "plate": (.160, .014, .096, .005)}
@@ -246,7 +247,7 @@ class ArmPlayer(play.Player):
         self.empty = .5 * (width + spec.notes["closed_m"])      # a jaw that closes further than this holds nothing,
         self.wide = width + .010                                # and one still open wider than this has not reached the object
         self.k, self.since, self.outcome = 0, None, None
-        self.seen, self.loads, self.lags, self.felt, self.touches = [], [], [], None, []       # felt: m the table is higher than believed
+        self.seen, self.down, self.felt, self.touches = [], [], None, []       # felt: m the table is higher than believed
 
     def step(self, reading):
         t = reading.t
@@ -286,15 +287,18 @@ class ArmPlayer(play.Player):
         def tip(x):
             p, R = self.kin[TAG].fk(x)
             return p + self.spec.notes["finger"][1] * R[:, 0]
-        self.loads.append(load)
-        self.lags.append(tip(q)[2] - tip(self.last)[2])
-        if len(self.loads) < TARE.stop + 3:
+        t = reading.t - self.since
+        self.down.append((t, load, tip(q)[2] - tip(self.last)[2]))
+        free = [x for n, x in enumerate(self.down) if x[0] >= TARE[0]]
+        free = [x for n, x in enumerate(free) if x[0] < TARE[1] or n < TARE[2]]
+        now = [x for n, x in enumerate(self.down) if t - x[0] < NOW[0] - 1e-6 or n >= len(self.down) - NOW[1]]
+        if len(free) < TARE[2] or now[0][0] <= free[-1][0]:
             return False
         J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]) / 1e-4       # the force has a sideways part: the tip drags
         up = -np.linalg.pinv(J)[2]
-        free, now = np.array(self.loads[TARE]) @ up, np.array(self.loads[-3:]) @ up
-        force = (now.mean() - free.mean()) / max(FEEL_N, FEEL_SIGMAS * free.std() * np.sqrt(1. / 3. + 1. / len(free)))
-        lag = (np.mean(self.lags[-3:]) - np.mean(self.lags[TARE])) / FEEL_LAG
+        lag = (np.mean([x[2] for x in now]) - np.mean([x[2] for x in free])) / FEEL_LAG
+        free, now = np.array([x[1] for x in free]) @ up, np.array([x[1] for x in now]) @ up
+        force = (now.mean() - free.mean()) / max(FEEL_N, FEEL_SIGMAS * free.std() * np.sqrt(1. / len(now) + 1. / len(free)))
         if np.hypot(max(force, 0.), max(lag, 0.)) < 1.:     # two signs of the same touch: either is enough, or less of both
             return False
         self.felt = Hand(self.kin[TAG]).low(q, s.open_m)
