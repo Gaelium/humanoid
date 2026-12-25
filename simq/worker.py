@@ -43,6 +43,8 @@ def ending(child, body, stop, log, start):
     if body != "died":
         return body
     how = "closed its pipe but went on" if code is None else f"signal {signal.Signals(-code).name}" if code < 0 else f"exit code {code}"
+    if code == -signal.SIGKILL:
+        how += ", which the kernel sends when memory runs out"
     with open(log.name, errors="replace") as f:
         f.seek(start)
         return f"died: {how}\n{f.read()[-3000:].strip()}"

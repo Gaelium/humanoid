@@ -73,12 +73,8 @@ class Queue(Home):
         p = subprocess.Popen([sys.executable, "-m", "simq", "run"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
         while json.loads(self.call("status", "k"))["done"] < 2:
             time.sleep(.1)
-        jobs = self.jobs(p.pid)
         p.send_signal(signal.SIGKILL)
         p.wait()
-        time.sleep(.5)
-        self.assertTrue(jobs)
-        self.assertEqual([x for x in jobs if Path(f"/proc/{x}/cmdline").exists() and b"/child.py" in Path(f"/proc/{x}/cmdline").read_bytes()], [])     # none runs on unwatched
         self.call("run", "--until-empty")
         rows = self.rows("k")
         self.assertEqual(sorted(r["record"]["i"] for r in rows), list(range(6)))
@@ -225,6 +221,18 @@ class Memory(Home):
         self.assertRegex(x["error"], r"^memory limit: the job had \d+ MiB at its peak in 2 processes, and its limit is 200 MiB")
         eater = int((self.home / "logs/worker0.log").read_text().split("eater ")[1].split()[0])
         self.assertFalse(Path(f"/proc/{eater}").exists())
+
+    def test_no_job_runs_on_without_its_worker(self):
+        self.submit("n", "nap", [dict(s=60)])
+        p = subprocess.Popen([sys.executable, "-m", "simq", "run", "--workers", "1"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
+        end = time.monotonic() + 180.
+        while not (jobs := self.jobs(p.pid)) and time.monotonic() < end:
+            time.sleep(.1)
+        time.sleep(1.)
+        p.kill()
+        p.wait()
+        time.sleep(1.)
+        self.assertEqual((len(jobs), [x for x in jobs if Path(f"/proc/{x}").exists()]), (1, []))
 
     def test_pages_that_forks_share_count_once(self):
         held, pids = b"x" * (100 * 2**20), [os.getpid()]
