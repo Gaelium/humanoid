@@ -237,6 +237,34 @@ class Net(unittest.TestCase):
         self.assertLess(peak, 10.)
         self.assertLess(log["held_mm"], .2)
 
+    def test_a_table_that_is_higher_than_the_search_stops_the_way_down(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        q = np.array(prog.at(next(x.t0 for x in prog.segments if x.name == "Grip"))[1][0])
+
+        class World:
+            kin, spec = robot.kin, robot.spec
+        noise = np.random.default_rng(4).normal(0., .15, 200).repeat(2)
+        for name, force, ends in (("table", lambda n: 30. * (n > 100), True), ("one reading", lambda n: 30. * (100 <= n < 102), False), ("breaks", lambda n: 1e3 * (n > 100), True)):
+            ctl, log, sent = Fake(World, q), {}, []
+            first = robot.connect()
+            moves = (ctl.wait("Probe") for _ in range(200))
+            steps = feel.careful(ctl, "a", feel.Settings(net=True), moves, log)
+            try:
+                for n, c in enumerate(steps):
+                    sent.append(ctl.trim["a"][2])
+                    ctl.reading = replace(first, t=.005 * n, fresh=True, wrist_N={"a": -10. + force(n) + noise[n] * (name != "breaks" or n < 100), "b": 0.})
+                stop = None
+            except api.Stopped as e:
+                stop = e
+            self.assertEqual(stop is not None, ends, name)
+            if ends:
+                self.assertIn("above the height", log["refused"])
+                self.assertAlmostEqual(ctl.trim["a"][2], .02, places=6)
+            else:
+                self.assertEqual((set(sent), "refused" in log), ({0.}, False))
+                self.assertGreaterEqual(len(sent), 200)
+
     def test_the_friction_of_a_lift_that_turns_round_is_not_a_table(self):
         found, stop, peak, log = self.descend(lambda f, i, r: f, lazy=.0006)
         self.assertIsNone(stop)
