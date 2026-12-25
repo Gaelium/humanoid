@@ -20,6 +20,8 @@ from . import params as P
 
 KEEP = ("pull", "side", "bend", "twist")
 # The ten largest of the 56 runs of pkg5-wrist03: baseline controller with the exact room (known), 30 requests of dev150, none and firstbuild. All ten are firstbuild.
+# With the metal plate, 36 g more per hand and the seat of today six of these requests gave the same 12 verdicts and at most 5.47 N m (pkg5-plate06).
+# A rougher reading that every scored run keeps, wrist_Nm, is up to 1.8 times the bending. In the 260 runs of pkg5-dev75 that moved it reached 14.7, while the robot tipped over.
 # bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; t: s; wrong: s when the run had gone wrong, None if it never did.
 TOP = tuple(dict(zip(("bend", "side", "at", "request", "rooms", "task", "phase", "t", "wrong", "outcome"), r)) for r in (
     (5.43, 34.4, 53.2, 10, "unfamiliar", "handoff", "Withdraw", 41.18, 32.12, "box fell 59 mm at the hand-over"),
