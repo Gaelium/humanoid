@@ -1021,7 +1021,7 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12690)         # printed from Firefox on 25 December 2026, with the drawing, 12679 of them filled two letter pages and left one line free on each
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12680)         # printed from Firefox on 25 December 2026, with the drawing, 12672 of them fill two letter pages; with 12682 the foot ran on to a third
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
                                           f"not in the first {run.LET_GO_S:.0f} seconds", "If a joint does not follow by then, the arm drops", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before", "When it says STAY AWAY, stay away")]

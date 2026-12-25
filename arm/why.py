@@ -141,7 +141,7 @@ def measure(out, head, seen, ids):
             servo=i, joint=[*K.JOINTS, "jaw"][k].removesuffix("_joint").replace("_", " "), goal_deg=float(np.degrees(np.ptp(goal[last, k]))), went_deg=float(np.degrees(np.ptp(at[last, k]))),
             behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])),
             dead=bool(len(cold) > 2 and np.ptp(ticks[cold, k]) == 0 and t[cold[-1]] - t[cold[0]] > .2), load=float(load[last, k].mean()), peak=float(load[w[np.argmax(np.abs(load[last, k]))], k]),
-            lag_asks=float(lag[last, k].mean()) if k < 6 and np.ptp(asked[last, k]) < CALM else None, weight_asks=float(weight[last, k].mean()) if k < 6 else None, same_load=bool(np.ptp(load[-12:, k]) == 0. and len(t) >= 12), temp_c=float(seen[-1]["temp_c"][k]),
+            lag_peak=float(lag[-12:, k][np.argmax(np.abs(lag[-12:, k]))]) if k < 6 else None, lag_asks=float(lag[last, k].mean()) if k < 6 and np.ptp(asked[last, k]) < CALM else None, weight_asks=float(weight[last, k].mean()) if k < 6 else None, same_load=bool(np.ptp(load[-12:, k]) == 0. and len(t) >= 12), temp_c=float(seen[-1]["temp_c"][k]),
             jumped_deg=float(np.degrees(np.ptp(ticks[n:n + 2, k]) / 651.9)) if far[n] > 0. else 0., jumped_s=float(t[-1] - t[n + 1]) if far[n] > 0. else None))
 
 
@@ -222,7 +222,8 @@ def think(out):
             say("encoder", fits, f"servo {x['servo']} stood still for {x['still_s']:.1f} s while its goal moved, and pushed ever harder")
             say("held", fits if hand or pushed else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is or was at the arm at this stage" if hand else ""))
         else:
-            say("held", fits, "the loads agree with how far the joints were behind, so the push was real" + (f"; {of_([y['servo'] for y in pushed])} carried more than the arm's weight asks for" if pushed else "") +
+            say("held", fits, ((f"servo {x['servo']} reported {x['peak']:+.2f} and was as far behind its goal as at load {abs(x['lag_peak']):.2f}, " + ("so the push was real" if abs(x["lag_peak"]) >= .6 * abs(x["peak"]) else "less than it reported")
+                                if x and x["lag_peak"] is not None else "nothing in the loads contradicts a real push")) + (f"; {of_([y['servo'] for y in pushed])} carried more than the arm's weight asks for" if pushed else "") +
                 (". The owner's hand is at the arm at this stage" if hand else ". Nobody is at the arm at this stage: look for what it stood against"))
             say("horn", possible, "after a small slip the arm leans on something without a jump in its numbers")
             say("encoder", possible, "an encoder that failed in the last moment is not seen yet") if not hand else None
@@ -295,9 +296,9 @@ def start(out, hand):
     if "held" in fits:
         text = "with both hands off the arm as soon as it holds itself" if hand else "once what it stood against is found and gone"
         if fits == ["held"]:
-            return "yes", f"once, {text}. If the same servo is named again, it was not the hand: no third start"
+            return "yes", f"once, {text}. If the same servo is named again with nothing at the arm, it was something else: no third start"
         if hand:
-            return "yes", f"once, {text}: before any torque every joint must be read moving, and no Enter counts before each has followed the trembling, so that start tells the two apart. If the same servo is named again, no third start"
+            return "yes", f"once, {text}: before any torque every joint must be read moving, and no Enter counts before each has followed the trembling, so that start tells the two apart. If the same servo is named again with nothing at the arm, no third start"
     return "no", "first the joint check (step 5, torque off): it shows whether the number of every joint moves with the joint. The next start is sensible only if it passes and nothing was found by hand"
 
 

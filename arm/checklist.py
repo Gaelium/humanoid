@@ -110,7 +110,7 @@ STEPS = (
         "Laptop and you go back to YOUR PLACE",
         "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, take it by the forearm, fingers out of the joints and the jaw, and bring it to the start pose, every joint a little to and fro. The screen says how, until THERE. The hand is then about START",
         "Hold it there, press Enter with the other hand. Torque comes on and the arm holds itself, trembling by up to 1.3 degrees in every joint, to see that each "
-        "reports its place. Let go now: pushed or lifted, it may drop. Hands away, back to YOUR PLACE, one hand at the power switch",
+        "reports its place. Let go now: pushed, it may drop. Hands away, back to YOUR PLACE, one hand at the power switch",
         "Enter starts the motion, but not in the first LETGO seconds: the screen says when. If a joint does not follow by then, the arm drops. First the arm weighs itself, here and before every try, for about 20 seconds: it waits, folds back over its base, hand to the left, waits, comes back",
         "When it is done it holds still and says so. Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before. Then press any key. When it says STAY AWAY, stay away. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
     ("The forecast, FORECAST without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for it with power on.", (

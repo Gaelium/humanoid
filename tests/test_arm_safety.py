@@ -1302,7 +1302,7 @@ class Why(unittest.TestCase):
 
     def test_it_names_the_cause_and_says_when_it_cannot(self):
         for name, fits, sensible, there in (
-                ("held as the torque comes on", ["held"], "YES", ("so the push was real", "both hands off the arm", "no third start", "stage: hold", "servo 3 at load")),
+                ("held as the torque comes on", ["held"], "YES", ("servo 3 reported +0.5", "so the push was real", "both hands off the arm", "no third start", "stage: hold", "servo 3 at load")),
                 ("held or pushed after the motion", ["held"], "YES", ("stage: after the motion", "4 wrist flex")),
                 ("encoder freezes as the torque comes on", ["held", "encoder"], "YES", ("THE LOG CANNOT TELL these apart: an arm that was held or pushed and an encoder that stands still", "servo 5 (wrist yaw) did not follow", "is not known")),
                 ("loads 0.4 of what they were", ["scale"], "NO", ("0.40 (servo 2)", "one common scale, nothing broken", "the lead's decision")),
