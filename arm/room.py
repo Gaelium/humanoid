@@ -253,12 +253,16 @@ def words(p):
                         break
                 world, at = trial.scene(test, c, 1000 * a, trial.nominal_sheet(), a)
                 arm, bus = trial.direct(config, world, start)
-                reader, shown, got = Reader(arm), [], dict(born=None, stage=None, came=None, hand=-9e9)
+                reader, shown, got = Reader(arm), [], dict(born=None, stage=None, came=None, hand=-9e9, ran=0.)
                 arm.tell, arm.hold, arm.comes = reader.tell, run.hold, run.WAITS_S
                 cycle, watching, look, palm = arm._cycle, bus.watch, Outline(bus.m, but=("object",)), Outline(bus.m, but=HANDLESS)
-                worst = dict(waits=np.full(5, -9e9), falls=np.full(5, -9e9))
+                worst, was = dict(waits=np.full(5, -9e9), falls=np.full(5, -9e9)), bus.zero.copy()
+
+                def tip(q):
+                    x, R = kin.fk(q)
+                    return x + kin.finger[1] * R[:, 0]
                 if stage is None:
-                    was, got["came"] = bus.zero.copy(), arm.clock()
+                    got["came"] = arm.clock()
                     FAULTS[fault](bus, r)
                     bus.d.qpos[bus.qa] -= bus.zero - was
                     bus.power(False)                            # the hand holds it there
@@ -271,6 +275,8 @@ def words(p):
                     if got["came"] is None and arm.held_at is None and now == stage and arm.clock() - got["born"] >= moment:
                         got["came"] = arm.clock()
                         FAULTS[fault](bus, r)
+                    if got["came"] is not None and arm.state == "enabled":
+                        got["ran"] = max(got["ran"], 1e3 * float(np.linalg.norm(tip((bus.d.qpos[bus.qa] + was)[:6]) - tip(arm.goal[:6]))))
                     cycle(command)
 
                 def seen():
@@ -295,7 +301,7 @@ def words(p):
                     arm.close()
                 text = "\n".join(reader.said)
                 order = "come" if run.HOLDS in text else "away" if run.AWAY in text else None
-                row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop=why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None)
+                row = dict(arm=a, fault=fault, when=when, s=round(moment, 2), came=got["came"] is not None, stop=why, rule=arm.rule, order=order, stage=shown[0].stage if shown else None, ran=round(got["ran"]))
                 if order:
                     row.update(called_back="STAY AWAY NOW" in text, doubts=list(shown[0].doubts), ms=round(1e3 * (arm.held_at - got["came"])) if row["came"] else None, detail=arm.doubt[1], hand=round(got["hand"]),
                                **{k: v.round().tolist() for k, v in worst.items()})
@@ -397,11 +403,11 @@ def word_jobs():
 
 def table(batch, got):
     """What the screen said, and where the arm really was. hand_behind_mm: the hindmost corner of the hand while the arm waited, at most; below zero it is in front of the turning axis. waits, falls: how far any
-    part came behind the axis, the elbow included, while it waited and after the key"""
+    part came behind the axis, the elbow included, while it waited and after the key. ran_mm: how far the fingertip got from where the goals wanted it, at most, with torque on"""
     done = [g["record"] for g in got if g["status"] == "done"]
     rows = [r for g in done for r in g["rows"] if r["came"]]
     most = lambda x, k: max((r[k] if k == "hand" else r[k][0] for r in x), default=None)
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], arms=len({r["arm"] for r in rows}), faults=len(rows),
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
                note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={})
     for order in ("come", "away"):
         x = [r for r in rows if r["order"] == order]
