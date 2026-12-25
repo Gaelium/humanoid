@@ -13,7 +13,7 @@ from types import SimpleNamespace
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 import mujoco as mj
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 import numpy as np
 
 from rig import record as records
@@ -49,6 +49,7 @@ class Take(dict):
         self.first = next((z for z in self.moments if z["bad"]), None)
         for z in self.moments:
             z["at"] = [self.place(z["t"], x) for x in z["at"]]
+            z["part"] = next((b for t, _, b, _ in self["touches"] if z["missed"] and b in words.unseen(r) and abs(t - z["t"]) < .03), "")
         self.marked = [z for z in self.moments if z["bad"] and z["at"]]
 
     def load(self, folder):
@@ -102,6 +103,13 @@ def ring(scene, center):
         scene.ngeom += 1
 
 
+def tint(scene, geom):
+    """The part that the robot had not seen turns reddish while the ring is there. In the picture only."""
+    for g in scene.geoms[:scene.ngeom]:
+        if g.objtype == mj.mjtObj.mjOBJ_GEOM and g.objid == geom:
+            g.matid, g.rgba = -1, (*(.45 * g.rgba[:3] + .55 * np.array(ImageColor.getrgb(RED)) / 255.), 1.)
+
+
 def bare():
     """Draw things only: MuJoCo also draws its measuring points (sites), for example a small grey ball between the fingers."""
     out = mj.MjvOption()
@@ -138,8 +146,11 @@ class Eye:
         now = min(t, self.take.end)
         self.r.update_scene(self.take.at(now), camera=cam, scene_option=self.bare)
         self.dress(self.r.scene)
+        on = event and 0 <= t + 1e-6 - event["t"] < long
+        if on and event.get("part"):                # a cabinet that fills half the picture looks like a wall
+            tint(self.r.scene, self.take.m.geom(event["part"]).id)
         out = Image.fromarray(self.r.render())
-        if event and 0 <= t + 1e-6 - event["t"] < long:
+        if on:
             for point, _ in self.spots(event, cam):
                 self.mark(out, view.project(point, cam, *self.size), f"{event['missed']} the robot had not seen" if event["missed"] and self.size[0] > W // 3 else "")
         return out

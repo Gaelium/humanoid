@@ -442,6 +442,18 @@ class Pictures(unittest.TestCase):
     def take(self, r, touches=(), hands="a", article=("cup",)):
         return dict(record=r, touches=[(t, a, b, [0., 0., 1.]) for t, a, b in touches], about=dict(article=list(article), hands=list(hands), phases=r["metrics"]["observed"]["phases"] if r["executed"] else []), ref=dict(batch="x", index=0), commit="0" * 40)
 
+    def test_the_part_that_was_not_seen_turns_red_in_the_picture_only(self):
+        light = np.array([.9, .9, .8, 1.], dtype=np.float32).round(2).tolist()
+        m = mj.MjModel.from_xml_string('<mujoco><worldbody><geom name="wall" type="box" size="1 .1 1" rgba=".9 .9 .8 1"/><geom name="upper" type="box" size=".3 .1 .3" pos="0 .3 1" rgba=".9 .9 .8 1"/></worldbody></mujoco>')
+        v, scene = mj.MjData(m), mj.MjvScene(m, 50)
+        mj.mj_forward(m, v)
+        mj.mjv_updateScene(m, v, mj.MjvOption(), None, view.camera((0, 0, 0), 3., (90, -20)), mj.mjtCatBit.mjCAT_ALL, scene)
+        draw.tint(scene, m.geom("upper").id)
+        color = {m.geom(g.objid).name: g.rgba.round(2).tolist() for g in scene.geoms[:scene.ngeom] if g.objtype == mj.mjtObj.mjOBJ_GEOM}
+        self.assertEqual(color["wall"], light)
+        self.assertGreater(color["upper"][0], color["upper"][1] + .25)
+        self.assertEqual(m.geom("upper").rgba.round(2).tolist(), light)
+
     def test_words_on_a_pair_of_pictures(self):
         """The label stays in the picture and clear of the ring and the step, a meant touch is told in green, and nothing runs into the line at the foot."""
         picture, seen = Image.new("RGB", draw.HALF), []
@@ -451,7 +463,7 @@ class Pictures(unittest.TestCase):
                 x, y, wide = seen[-1]
                 self.assertTrue(8 <= x and x + wide <= draw.HALF[0] - 8 and draw.STEPS <= y <= draw.HALF[1] - 58 - 39, (spot, seen[-1]))
                 self.assertFalse(x < spot[0] + 35 and x + wide > spot[0] - 35 and y < spot[1] + 35 and y + 39 > spot[1] - 35, (spot, seen[-1]))
-        felt = dict(t=10.1, text="The left hand feels for the table: 6.0 N, 10 N is allowed", at=(), bad=False, missed="", short="")
+        felt = dict(t=10.1, text="The left hand feels for the table: 6.0 N, 10 N is allowed", at=(), bad=False, missed="", short="", brief=False)
         lost = dict(felt, t=8.2, text="The left hand did not get a firm grip on the spoon", bad=True)
         fake = type("Fake", (dict,), dict(end=20., step=lambda self, t: "carry", marked=()))
         r = made(task="spoon", end_mm=2., acquired_ms=120.)
