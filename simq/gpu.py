@@ -9,8 +9,9 @@ enough free VRAM, no other compute process and no project GPU lock held in eithe
 and "simq status BATCH" says why. A running job ends at 85 C, below 1332 MiB free, when another compute process or lock
 appears, when the monitor misses a second, or at its timeout. While the CPU package is at hold_c of machine.json (90 C) or
 more, the processes of the job are stopped, until it is 5 C cooler; that time doesn't count towards the timeout, and 120 s of it
-in one go end the job. Every result line carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the
-job, if a limit did; the samples are in gpu.csv in the folder of the job.
+in one go end the job. The memory limit and the memory floor of the CPU jobs hold here too (simq/memory.py). Every result line
+carries "gpu": peak temperature, least free VRAM, seconds stopped and what ended the job, if a limit did; the samples are in gpu.csv
+in the folder of the job.
 
 The interpreter belongs to an owner checkout. It runs with -B and PYTHONDONTWRITEBYTECODE, and HOME and every cache point
 to work/gpu, so nothing is written there. Its locks are looked up in /proc/locks and never opened.
@@ -30,7 +31,7 @@ import threading
 import time
 import types
 
-from . import store
+from . import memory, store
 from .worker import Child, ending, package_c
 
 HOME = Path("/home/cap/Desktop/robotics/claude/work/gpu")       # one per machine, whatever SIMQ_HOME is
@@ -173,13 +174,15 @@ class Watch:
         return dict(self.peak, stopped_s=round(self.resting(), 2), samples=self.n, seconds=round(self.last - self.t0, 2), stopped_by=self.why)
 
 
-def answer(child, watch, read, deadline, stop):
+def answer(child, watch, read, deadline, stop, ram):
     """The two lines of a child, sampling the board all the while. -> body dictionary, or why there is none."""
     lines = []
     while len(lines) < 2:
         why = watch.sample(read, child.p.pid) or watch.rest(child.p.pid)
         if why:
             return f"GPU limit: {why}"
+        if why := ram.due():
+            return why
         if stop.is_set():
             return "stopped"
         if time.time() > deadline + watch.resting():
@@ -227,15 +230,16 @@ def job(db, row, who, conf, cpu, read, log, stop):
     """Run one claimed job in a new process and write its result line."""
     from cx.cool import watched
     sha, key = row["commit_sha"], store.HOME / "runs" / row["batch"] / row["key"]
-    t0, start, watch, child, stats, body = time.time(), os.path.getsize(log.name), None, None, {}, "stopped"
+    t0, start, watch, child, ram, stats, body = time.time(), os.path.getsize(log.name), None, None, None, {}, "stopped"
     try:
         cwd = store.export(sha)
         command = ["/usr/bin/taskset", "-c", str(cpu), "/usr/bin/nice", "-n", "15", python(), "-u", "-B", "-s"]
         watch = Watch(key, conf.get("hold_c", 90))
         child = Child(sha, None, log, command=command, env=environment(cwd), wrap=watched)      # ends with this process
+        ram = memory.Watch(child.p.pid, store.limit(row))
         child.p.stdin.write(json.dumps(dict(id=row["id"], entry=row["entry"], params=json.loads(row["params"]), out=str(key))) + "\n")
         child.p.stdin.flush()
-        body = answer(child, watch, read, t0 + row["timeout"], stop)
+        body = answer(child, watch, read, t0 + row["timeout"], stop, ram)
     except Exception as error:
         body = f"lane failure: {error!r}"
     finally:
@@ -248,11 +252,11 @@ def job(db, row, who, conf, cpu, read, log, stop):
     if body == "stopped":
         db.execute("update jobs set status='queued-gpu' where id=?", (row["id"],))
         return
-    wall = round(time.time() - t0, 2)
+    wall, peak = round(time.time() - t0, 2), ram and ram.peak
     if isinstance(body, dict):
-        store.finish(db, row, who, 0, body.pop("status"), wall, dict(body, gpu=stats))
+        store.finish(db, row, who, 0, body.pop("status"), wall, dict(body, gpu=stats), peak)
     else:
-        store.finish(db, row, who, 0, "timeout" if body == "timeout" else "error", wall, dict(record=None, error=str(body), gpu=stats))
+        store.finish(db, row, who, 0, "timeout" if body == "timeout" else "error", wall, dict(record=None, error=str(body), gpu=stats), peak)
 
 
 def run(until_empty=False, cpus=None):
@@ -260,6 +264,7 @@ def run(until_empty=False, cpus=None):
     who = conf["name"] + store.GPU
     monitor, cpu = cpus or conf.get("gpu_cpus") or CPUS
     with store.lock("gpu.lock"), alone():
+        memory.yield_first()
         os.sched_setaffinity(0, {monitor})
         db, board = store.connect(), Board()
         db.execute("update jobs set status='queued-gpu' where status='running' and machine=?", (who,))
@@ -278,7 +283,7 @@ def run(until_empty=False, cpus=None):
                         say("idle")
                         stop.wait(2)
                         continue
-                    why = ready(board.read(), need, conf.get("hold_c", 90))
+                    why = ready(board.read(), need, conf.get("hold_c", 90)) or memory.short(conf.get("mem_floor_mib", memory.FLOOR))
                     row = None if why else store.claim(db, conf["name"], 0, gpu=True)
                     if row is None:
                         say("waiting", why=why or "an exclusive CPU job is running, or this job must run alone")

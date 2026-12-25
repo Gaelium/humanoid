@@ -1,20 +1,28 @@
-"""The queue: commit pinning, resume after a kill, timeouts, holds and priorities."""
+"""The queue: commit pinning, resume after a kill, timeouts, holds, priorities and memory."""
 import contextlib
+import io
 import json
 import os
 from pathlib import Path
 import shutil
 import signal
+import sqlite3
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+from unittest import mock
+
+from simq import memory, store, worker
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Queue(unittest.TestCase):
+class Home(unittest.TestCase):
+    """A queue of its own."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.home = Path(self.tmp.name) / "simq"
@@ -48,6 +56,8 @@ class Queue(unittest.TestCase):
     def rows(self, name):
         return [json.loads(x) for x in self.call("results", name).splitlines()]
 
+
+class Queue(Home):
     def test_runs_exported_commit(self):
         self.submit("a", "echo", [dict(i=i) for i in range(6)])
         self.assertIn("0 jobs added", self.submit("a", "echo", [dict(i=2)]))
@@ -63,8 +73,12 @@ class Queue(unittest.TestCase):
         p = subprocess.Popen([sys.executable, "-m", "simq", "run"], cwd=ROOT, env=self.env, stdout=subprocess.DEVNULL)
         while json.loads(self.call("status", "k"))["done"] < 2:
             time.sleep(.1)
+        jobs = self.jobs(p.pid)
         p.send_signal(signal.SIGKILL)
         p.wait()
+        time.sleep(.5)
+        self.assertTrue(jobs)
+        self.assertEqual([x for x in jobs if Path(f"/proc/{x}/cmdline").exists() and b"/child.py" in Path(f"/proc/{x}/cmdline").read_bytes()], [])     # none runs on unwatched
         self.call("run", "--until-empty")
         rows = self.rows("k")
         self.assertEqual(sorted(r["record"]["i"] for r in rows), list(range(6)))
@@ -169,6 +183,113 @@ class Queue(unittest.TestCase):
         self.assertIn("jobs without a result: 0 and 1", text)
         self.assertIn("same verdict 1 of 1 (100.0%", self.call("compare", str(c), str(a)))
         self.call("compare", str(a), str(a))
+
+
+class Memory(Home):
+    """Nothing here takes more than 650 MiB."""
+
+    def test_a_hungry_job_is_stopped_and_its_neighbour_finishes(self):
+        self.submit("hungry", "eat", [dict(mib=600, s=60)], "pkg1", "--mem", "200")
+        self.submit("fine", "eat", [dict(mib=60, s=4), dict(mib=60, s=0)], "pkg2", "--mem", "200")
+        self.call("run", "--until-empty")
+        bad, = self.rows("hungry")
+        self.assertEqual((bad["status"], bad["record"], bad["parts"]), ("error", None, []))
+        self.assertLess(bad["wall_s"], 59)
+        self.assertRegex(bad["error"], fr"^memory limit: the job had {bad['peak_mib']} MiB at its peak in 1 process, and its limit is 200 MiB")
+        self.assertTrue(200 < bad["peak_mib"] <= 640, bad["peak_mib"])
+        for x in self.rows("fine"):
+            self.assertEqual((x["status"], x["record"]["adj"]), ("done", memory.ADJ))
+            self.assertTrue(60 <= x["peak_mib"] < 200, x["peak_mib"])
+        s = json.loads(self.call("status", "hungry"))
+        self.assertEqual((s["error"], s["mem_mib"], s["peak_mib"]), (1, 200, bad["peak_mib"]))
+
+    def test_the_limit_of_a_batch_can_be_raised(self):
+        job = [dict(mib=300, s=1)]
+        self.submit("b", "eat", job, "pkg1", "--mem", "200")
+        self.call("run", "--until-empty")
+        self.assertIn("0 jobs added", self.submit("b", "eat", job, "pkg1", "--mem", "600"))
+        self.assertIn("1 requeued", self.call("retry", "b"))
+        self.call("run", "--until-empty")
+        self.assertEqual([(x["status"], x["attempt"], x["peak_mib"] >= 300) for x in self.rows("b")], [("done", 2, True)])
+        self.call("submit", "--batch", "c", "--track", "pkg1", "--entry", "simq.testing:eat", "--jobs", "-", "--mem", str(memory.MOST + 1), code=1)
+
+    def test_what_a_job_starts_counts_and_ends_with_it(self):
+        self.submit("child", "eat", [dict(mib=600, s=60, child=True)], "pkg1", "--mem", "200")
+        self.call("run", "--until-empty", "--workers", "1")
+        x, = self.rows("child")
+        self.assertLess(x["wall_s"], 59)
+        self.assertRegex(x["error"], r"^memory limit: the job had \d+ MiB at its peak in 2 processes, and its limit is 200 MiB")
+        eater = int((self.home / "logs/worker0.log").read_text().split("eater ")[1].split()[0])
+        self.assertFalse(Path(f"/proc/{eater}").exists())
+
+    def test_pages_that_forks_share_count_once(self):
+        held, pids = b"x" * (100 * 2**20), [os.getpid()]
+        for _ in range(3):
+            if not (pid := os.fork()):
+                time.sleep(20)
+                os._exit(0)
+            pids.append(pid)
+        try:
+            self.assertEqual(sorted(memory.tree(os.getpid())), sorted(pids))
+            one = memory.used(pids[:1])
+            self.assertGreater(memory.used(pids), 400)
+            self.assertLess(memory.used(pids, shared=True), one + 60)
+            self.assertIsNone(memory.Watch(os.getpid(), one + 60).look())
+        finally:
+            for pid in pids[1:]:
+                os.kill(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+            del held
+
+    def test_the_floor_holds_back_a_start_and_lets_go(self):
+        self.submit("f", "echo", [dict(i=i) for i in range(3)])
+        free, seen, out = [memory.FLOOR - 1], [], io.StringIO()
+
+        def later():
+            for mib, s in ((memory.FLOOR - 1, 2.5), (memory.FLOOR + memory.ROOM - 1, 2.5), (memory.FLOOR + memory.ROOM, 0)):
+                free[0] = mib
+                time.sleep(s)
+                if s:
+                    seen.append(json.loads(self.call("status", "f")))
+        before = [(s, signal.getsignal(s)) for s in (signal.SIGTERM, signal.SIGINT)]
+        self.addCleanup(lambda: [signal.signal(*x) for x in before])
+        t = threading.Thread(target=later)
+        t.start()
+        with mock.patch.object(store, "HOME", self.home), mock.patch.object(memory, "available", lambda: free[0]), contextlib.redirect_stdout(out):
+            worker.run(until_empty=True)
+        t.join()
+        self.assertEqual([(s["queued"], s["running"]) for s in seen], [(3, 0)] * 2)
+        for s in seen:
+            self.assertIn(f"{memory.FLOOR - 1} MiB of memory available on this machine, no job starts below {memory.FLOOR} MiB, since ", s["waiting"])
+        self.assertNotIn("waiting", json.loads(self.call("status", "f")))
+        self.assertEqual((out.getvalue().count("waiting: "), out.getvalue().count("jobs start again")), (1, 1), out.getvalue())
+        self.assertEqual([x["status"] for x in self.rows("f")], ["done"] * 3)
+        self.assertFalse((self.home / "memory.json").exists())
+
+    def test_the_file_of_an_older_queue(self):
+        """Only the queue itself changes it. Until then everything else works on it as it is, and says so where it can't."""
+        def columns():
+            return [[r[1] for r in db.execute(f"pragma table_info({t})")] for t in ("batches", "jobs")]
+
+        def add(name, i):               # as an old worktree writes it
+            db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,exclusive,gpu) "
+                       "values(?,'pkg1',?,'simq.testing:echo',10,60,1,'',0,0)", (name, store.commit("HEAD")))
+            db.execute("insert into jobs(batch,key,params,status) values(?,'k',?,'queued')", (name, json.dumps(dict(i=i))))
+        db = sqlite3.connect(self.home / "queue.sqlite", isolation_level=None)
+        self.addCleanup(db.close)
+        db.executescript(store.SCHEMA)
+        db.execute("alter table batches add column gpu int default 0")
+        add("old", 7)
+        before = columns()
+        self.submit("plain", "echo", [dict(i=8)])
+        self.assertEqual(json.loads(self.call("status", "old"))["queued"], 1)
+        self.call("submit", "--batch", "limited", "--track", "pkg1", "--entry", "simq.testing:echo", "--jobs", "-", "--mem", "500", code=1)
+        self.assertEqual(columns(), before)
+        self.call("run", "--until-empty")
+        self.assertEqual(columns(), [before[0] + ["mem_mib"], before[1] + ["peak_mib"]])
+        add("later", 9)
+        self.call("run", "--until-empty")
+        self.assertEqual([self.rows(n)[0]["record"]["i"] for n in ("old", "plain", "later")], [7, 8, 9])
 
 
 if __name__ == "__main__":

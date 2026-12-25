@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest import mock
 
-from simq import gpu, store, worker
+from simq import gpu, memory, store, worker
 
 ROOT = Path(__file__).resolve().parents[1]
 GOOD = dict(temp=50, free=7000, worker=100., util=10, bandwidth=1, power=20., foreign=0, locked=0, cpu=60.)
@@ -112,8 +112,8 @@ class Lane(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.db = store.connect()
 
-    def submit(self, name, fn, jobs, gpu=3328, timeout=60.):
-        store.submit(self.db, name, "pkg1", "HEAD", "simq.testing:" + fn, jobs, timeout, gpu=gpu)
+    def submit(self, name, fn, jobs, gpu=3328, timeout=60., mem=None):
+        store.submit(self.db, name, "pkg1", "HEAD", "simq.testing:" + fn, jobs, timeout, gpu=gpu, mem=mem)
 
     def states(self, name):
         return [r["status"] for r in self.db.execute("select status from jobs where batch=? order by id", (name,))]
@@ -152,6 +152,19 @@ class Lane(unittest.TestCase):
         gpu.run(until_empty=True, cpus=self.pin)
         line, = store.results("c")
         self.assertEqual((line["error"].split("\n")[0], line["parts"]), ("died: signal SIGSEGV", [dict(i=0)]))
+
+    def test_memory(self):
+        """The limit and the floor of the CPU jobs hold in the lane too."""
+        self.submit("m", "eat", [dict(mib=600, s=30)], mem=200)
+        self.submit("n", "eat", [dict(mib=60, s=1)], mem=200)
+        free, said = iter([memory.FLOOR - 1]), []
+        with mock.patch.object(memory, "available", lambda: next(free, memory.FLOOR)), mock.patch.object(gpu, "say", lambda state, **more: said.append((state, more.get("why")))):
+            gpu.run(until_empty=True, cpus=self.pin)
+        self.assertEqual([s for s, _ in said], ["waiting", "running", "running"])
+        self.assertIn("MiB of memory available", said[0][1])
+        (m,), (n,) = store.results("m"), store.results("n")
+        self.assertRegex(m["error"], f"^memory limit: the job had {m['peak_mib']} MiB at its peak .* 200 MiB")
+        self.assertEqual((m["gpu"]["stopped_by"], n["status"], n["record"]["adj"], 60 <= n["peak_mib"] < 200), (None, "done", memory.ADJ, True))
 
     def test_a_failure_of_the_lane_ends_the_job_at_once(self):
         """No GPU job may run on without its monitor, not even while the lane waits for a signal to stop."""
