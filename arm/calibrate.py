@@ -509,8 +509,8 @@ def excited(open_arm, folder, watched):
         q0 = _home()
         c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
         with run.plain_end():
-            why, _, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
-        ended = "The motion never began" if not went else "The motion broke off" if why != "done" else "The motion is complete"
+            why, told, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
+        ended = run.never(told) if not went else "The motion broke off" if why != "done" else "The motion is complete"
         if not run.again(arm, why):
             print(f"{ended}. Stopped by {run.sentence(arm)}.\n{run.SHOW}")
         elif why == "owner_key":
