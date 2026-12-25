@@ -410,6 +410,20 @@ in this phase unless you are package 1; if one would help, describe it under req
   (robot/side_view.py, under `tops` only), and a guard, off by default, that stops the motion when the readings show a load that the
   program doesn't expect.
 
+**Track orders, 25 December 2026, 08:30 UTC (lead).**
+
+- **Two studies for package 3 have reported.** Neither is checked or merged; both are development numbers of the writers, simulated.
+  - `gentle`, `feel.net`, `land` (7ebcbb6, work/check2), 60 requests: delivered with touch unchanged (known 49, camera 45 to 46 as a first
+    build), and with no press above 10 N known 38 to 46, camera 34 to 41. About 1 s more per run.
+  - `ample`, `edge` (16f1112, work/check5): known as a first build 124 to 137 of 150, put together from five commits and partly tuned on
+    them. On 28 unseen one-arm requests known 20 to 22, camera 15 to 14. So nothing is shown for the camera on unseen requests.
+- **Lead decision: a fingertip that feels a side panel, a wall or any face that doesn't carry the object stays a collision.** Owner
+  answer 4 allows the supporting surface only.
+- **Package 3, round 4, second half:** one candidate from both studies, the face repair and the first half, run in full from one commit.
+  Each new switch stays in the candidate only if it earns its place: `ample` and `edge` for the camera only if they gain there on
+  requests nobody used. The guard joins only if, watching without acting, it would have stopped none of the delivered runs of that list.
+- **Then one claim on `once01`**, from one frozen commit, run by a separate agent. Until then no number of this round is a gain.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
