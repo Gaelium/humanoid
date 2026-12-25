@@ -31,18 +31,18 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 1 Fast simulation | Merged, four rounds. 4 workers. New: a memory limit for every queue job, after hung jobs closed programs of the owner on 25 December | "Ready to merge": 40 of 40 verdicts equal, no row lost in 82 rehearsed jobs |
 | 2 Score | Merged, eight rounds. What can still win without a clean delivery is listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
 | 3 Last centimetres | Merged, three rounds and half of the fourth, all off by default. The second half (gentle set-down, sideways correction, a guard that stops the arm) has run in full and is being checked. Then one claim on 150 unseen requests | Verified gain above. First half of round 4: "ready to merge", no gain claimed |
-| 4 Real arm | **Four rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. A last small round is running | "Ready to merge", plugging in and torque allowed by the printed page |
+| 4 Real arm | **Five rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. New: Enter counts only once every joint has followed a small trembling. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. Running: do real servos follow so small a trembling, and better advice after a stop | "Ready to merge", plugging in and torque allowed by the printed page: 0 of 1,005 faults newly ask for a hand, 288 of 288 frozen encoders stopped |
 | 5 Hand | Merged: CAD, 8 print plates, printing order. **The coupon plates may be printed when the owner is back; no whole hand yet.** A pair costs about $221 with tax and duty, plus a $5 servo board | Coupons may be printed |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. First comparison, known, old rules, first build: AhaRobot 71 of 150, ours 72. Two bodies are still queued, so no recommendation yet | Sums, licences, models, tipping |
 
-- After the merges of packages 4 and 1: 338 tests of the arm, the films, the robot interface, the score's leak guard and the queue ran, all OK. Both times 60 of 60 regression runs kept their final state.
+- After the last merge (package 4, `7498af4`): the tests of the arm, the films, the robot interface, the controller, the score's leak guard and the queue all pass, and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
 - Clips in `work/films/sim/`; `python -m film check` lists which are still true.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
 1. Package 3: check, merge, then the claim on the unseen set, run by a separate agent.
-2. Package 4: the last small round. Package 6: the two bodies still queued, then the recommendation.
+2. Package 4: the round on the trembling. Package 6: the two bodies still queued, then the recommendation.
 3. Clips of the verified steps.
 
 ## Blocked until the owner is back
@@ -59,6 +59,9 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
   it, fingers out of the joints and the jaw. Nobody else is within 650 mm, and nobody is ever behind the base. Go to the arm only when the screen asks for your hand;
   otherwise stay at YOUR PLACE, one hand at the power switch. If the last line says "Do not run it again", switch the power off, pull the USB cable and show an agent the
   sentence above that line, even if the arm looks fine. Step 10 needs the forecast from step 9.
+- **If the arm lets go after 5 seconds** and says that a joint "did not follow the trembling" although nobody held it, don't start it again: show an agent the log.
+  A YES from `python -m arm.run why` is not leave for another start either. After a stop, first feel with the power off that the named joint resists turning like its
+  neighbours and that its horn screw is tight, then do the joint check of step 5 again.
 - **Mounting:** the base flat on the table, nothing under it, its turning axis 80 mm from the table's rear edge. Clamp only the rear part of each side wing, 24 to 47 mm
   behind the axis. Keep 650 mm round the axis free on all sides, behind the base too, and 750 mm upwards.
 - **Film every real trial** in one take, failures too. **To print, any evening after that:** the test pieces only, by `work/print/hand/PRINTING_ORDER.txt`.
