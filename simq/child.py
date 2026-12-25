@@ -5,6 +5,7 @@ Started by the queue with the exported commit as working directory, so ``import 
 goes to the worker log; results travel on a private pipe.
 """
 import contextlib
+import ctypes
 import importlib
 import json
 import os
@@ -13,7 +14,21 @@ import time
 import traceback
 
 
+def behave():
+    """Out of memory, the kernel takes this process and its children before the programs of the user (simq/memory.py, which this file cannot import).
+    It ends with the worker that watches it, and orphans among its descendants become its own children, so that the worker finds them."""
+    with contextlib.suppress(OSError), open("/proc/self/oom_score_adj", "r+") as f:
+        if int(f.read()) < 900:
+            f.seek(0)
+            f.write("900")
+    with contextlib.suppress(AttributeError):       # Linux only
+        prctl = ctypes.CDLL(None).prctl
+        prctl(1, 9, 0, 0, 0)                        # PR_SET_PDEATHSIG, SIGKILL
+        prctl(36, 1, 0, 0, 0)                       # PR_SET_CHILD_SUBREAPER
+
+
 def main():
+    behave()
     out = os.fdopen(int(sys.argv[1]), "w", buffering=1)
     sys.path[0] = os.getcwd()
     os.dup2(2, 1)
