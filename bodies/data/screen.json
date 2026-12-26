@@ -1,0 +1,602 @@
+{
+ "v": 1,
+ "about": "Plan-only reach screen on public G7 requests, known room. A plan is not a success. torque_ratio in screen.csv counts against the torque the model allows; limit_over_rated is that torque against the rating, 1.8 on xlerobot.",
+ "batches": {
+  "p6-screen-f": {
+   "commit": "91fa3aedcf824c33048e45fa864200a89b96ff95",
+   "jobs": 60,
+   "done": 60
+  }
+ },
+ "bodies": {
+  "outboard155/broad": {
+   "planned": 1356,
+   "asked": 1500,
+   "kinematic": 1356,
+   "familiar": [
+    750,
+    750
+   ],
+   "new_room": [
+    606,
+    750
+   ],
+   "tasks": {
+    "cup": {
+     "planned": 88,
+     "kinematic": 88,
+     "asked": 100,
+     "refusals": {
+      "no_path": 12
+     }
+    },
+    "mug": {
+     "planned": 85,
+     "kinematic": 85,
+     "asked": 100,
+     "refusals": {
+      "no_path": 15
+     }
+    },
+    "bowl": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "plate": {
+     "planned": 94,
+     "kinematic": 94,
+     "asked": 100,
+     "refusals": {
+      "no_path": 5,
+      "pose_unreachable": 1
+     }
+    },
+    "spoon": {
+     "planned": 85,
+     "kinematic": 85,
+     "asked": 100,
+     "refusals": {
+      "no_path": 15
+     }
+    },
+    "block": {
+     "planned": 96,
+     "kinematic": 96,
+     "asked": 100,
+     "refusals": {
+      "no_path": 4
+     }
+    },
+    "scrubber": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "drawer": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "cupboard": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "shelf": {
+     "planned": 50,
+     "kinematic": 50,
+     "asked": 100,
+     "refusals": {
+      "no_path": 49,
+      "pose_unreachable": 1
+     }
+    },
+    "handoff": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "bin": {
+     "planned": 99,
+     "kinematic": 99,
+     "asked": 100,
+     "refusals": {
+      "no_path": 1
+     }
+    },
+    "sink": {
+     "planned": 76,
+     "kinematic": 76,
+     "asked": 100,
+     "refusals": {
+      "no_path": 24
+     }
+    },
+    "rack": {
+     "planned": 83,
+     "kinematic": 83,
+     "asked": 100,
+     "refusals": {
+      "no_path": 17
+     }
+    },
+    "palmbrush": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    }
+   },
+   "refusals": {
+    "no_path": 142,
+    "pose_unreachable": 2
+   },
+   "hand_max_kg": 6.35,
+   "cannot": [],
+   "cannot_even_without_weight": []
+  },
+  "outboard155_flat/broad": {
+   "planned": 1378,
+   "asked": 1500,
+   "kinematic": 1378,
+   "familiar": [
+    750,
+    750
+   ],
+   "new_room": [
+    628,
+    750
+   ],
+   "tasks": {
+    "cup": {
+     "planned": 88,
+     "kinematic": 88,
+     "asked": 100,
+     "refusals": {
+      "no_path": 12
+     }
+    },
+    "mug": {
+     "planned": 85,
+     "kinematic": 85,
+     "asked": 100,
+     "refusals": {
+      "no_path": 15
+     }
+    },
+    "bowl": {
+     "planned": 99,
+     "kinematic": 99,
+     "asked": 100,
+     "refusals": {
+      "no_path": 1
+     }
+    },
+    "plate": {
+     "planned": 92,
+     "kinematic": 92,
+     "asked": 100,
+     "refusals": {
+      "no_path": 7,
+      "pose_unreachable": 1
+     }
+    },
+    "spoon": {
+     "planned": 90,
+     "kinematic": 90,
+     "asked": 100,
+     "refusals": {
+      "no_path": 10
+     }
+    },
+    "block": {
+     "planned": 99,
+     "kinematic": 99,
+     "asked": 100,
+     "refusals": {
+      "no_path": 1
+     }
+    },
+    "scrubber": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "drawer": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "cupboard": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "shelf": {
+     "planned": 67,
+     "kinematic": 67,
+     "asked": 100,
+     "refusals": {
+      "no_path": 32,
+      "pose_unreachable": 1
+     }
+    },
+    "handoff": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "bin": {
+     "planned": 96,
+     "kinematic": 96,
+     "asked": 100,
+     "refusals": {
+      "no_path": 4
+     }
+    },
+    "sink": {
+     "planned": 78,
+     "kinematic": 78,
+     "asked": 100,
+     "refusals": {
+      "no_path": 22
+     }
+    },
+    "rack": {
+     "planned": 85,
+     "kinematic": 85,
+     "asked": 100,
+     "refusals": {
+      "no_path": 15
+     }
+    },
+    "palmbrush": {
+     "planned": 99,
+     "kinematic": 99,
+     "asked": 100,
+     "refusals": {
+      "no_path": 1
+     }
+    }
+   },
+   "refusals": {
+    "no_path": 120,
+    "pose_unreachable": 2
+   },
+   "hand_max_kg": 6.35,
+   "cannot": [],
+   "cannot_even_without_weight": []
+  },
+  "aharobot/broad": {
+   "planned": 1339,
+   "asked": 1500,
+   "kinematic": 1339,
+   "familiar": [
+    750,
+    750
+   ],
+   "new_room": [
+    589,
+    750
+   ],
+   "tasks": {
+    "cup": {
+     "planned": 89,
+     "kinematic": 89,
+     "asked": 100,
+     "refusals": {
+      "no_path": 11
+     }
+    },
+    "mug": {
+     "planned": 85,
+     "kinematic": 85,
+     "asked": 100,
+     "refusals": {
+      "no_path": 15
+     }
+    },
+    "bowl": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "plate": {
+     "planned": 84,
+     "kinematic": 84,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 14,
+      "no_path": 2
+     }
+    },
+    "spoon": {
+     "planned": 84,
+     "kinematic": 84,
+     "asked": 100,
+     "refusals": {
+      "no_path": 16
+     }
+    },
+    "block": {
+     "planned": 92,
+     "kinematic": 92,
+     "asked": 100,
+     "refusals": {
+      "no_path": 8
+     }
+    },
+    "scrubber": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "drawer": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "cupboard": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "shelf": {
+     "planned": 50,
+     "kinematic": 50,
+     "asked": 100,
+     "refusals": {
+      "no_path": 49,
+      "pose_unreachable": 1
+     }
+    },
+    "handoff": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "bin": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    },
+    "sink": {
+     "planned": 76,
+     "kinematic": 76,
+     "asked": 100,
+     "refusals": {
+      "no_path": 24
+     }
+    },
+    "rack": {
+     "planned": 79,
+     "kinematic": 79,
+     "asked": 100,
+     "refusals": {
+      "no_path": 21
+     }
+    },
+    "palmbrush": {
+     "planned": 100,
+     "kinematic": 100,
+     "asked": 100,
+     "refusals": {}
+    }
+   },
+   "refusals": {
+    "no_path": 146,
+    "pose_unreachable": 15
+   },
+   "hand_max_kg": 6.35,
+   "cannot": [],
+   "cannot_even_without_weight": []
+  },
+  "xlerobot/broad": {
+   "planned": 47,
+   "asked": 1500,
+   "kinematic": 281,
+   "familiar": [
+    47,
+    750
+   ],
+   "new_room": [
+    0,
+    750
+   ],
+   "tasks": {
+    "cup": {
+     "planned": 0,
+     "kinematic": 5,
+     "asked": 100,
+     "refusals": {
+      "heading_unreachable": 65,
+      "payload_over_limit": 5,
+      "pose_unreachable": 30
+     }
+    },
+    "mug": {
+     "planned": 0,
+     "kinematic": 4,
+     "asked": 100,
+     "refusals": {
+      "heading_unreachable": 64,
+      "payload_over_limit": 4,
+      "pose_unreachable": 32
+     }
+    },
+    "bowl": {
+     "planned": 0,
+     "kinematic": 0,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 93,
+      "heading_unreachable": 7
+     }
+    },
+    "plate": {
+     "planned": 0,
+     "kinematic": 0,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 100
+     }
+    },
+    "spoon": {
+     "planned": 16,
+     "kinematic": 22,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 51,
+      "heading_unreachable": 10,
+      "payload_over_limit": 6,
+      "no_path": 17
+     }
+    },
+    "block": {
+     "planned": 16,
+     "kinematic": 30,
+     "asked": 100,
+     "refusals": {
+      "payload_over_limit": 14,
+      "heading_unreachable": 21,
+      "pose_unreachable": 43,
+      "no_path": 6
+     }
+    },
+    "scrubber": {
+     "planned": 11,
+     "kinematic": 27,
+     "asked": 100,
+     "refusals": {
+      "heading_unreachable": 29,
+      "pose_unreachable": 41,
+      "payload_over_limit": 16,
+      "no_path": 3
+     }
+    },
+    "drawer": {
+     "planned": 0,
+     "kinematic": 37,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 53,
+      "heading_unreachable": 7,
+      "payload_over_limit": 37,
+      "no_path": 3
+     }
+    },
+    "cupboard": {
+     "planned": 0,
+     "kinematic": 13,
+     "asked": 100,
+     "refusals": {
+      "pose_unreachable": 51,
+      "no_path": 36,
+      "payload_over_limit": 13
+     }
+    },
+    "shelf": {
+     "planned": 0,
+     "kinematic": 27,
+     "asked": 100,
+     "refusals": {
+      "payload_over_limit": 27,
+      "pose_unreachable": 44,
+      "no_path": 29
+     }
+    },
+    "handoff": {
+     "planned": 0,
+     "kinematic": 1,
+     "asked": 100,
+     "refusals": {
+      "no_path": 77,
+      "heading_unreachable": 22,
+      "payload_over_limit": 1
+     }
+    },
+    "bin": {
+     "planned": 0,
+     "kinematic": 11,
+     "asked": 100,
+     "refusals": {
+      "heading_unreachable": 43,
+      "pose_unreachable": 45,
+      "payload_over_limit": 11,
+      "no_path": 1
+     }
+    },
+    "sink": {
+     "planned": 0,
+     "kinematic": 27,
+     "asked": 100,
+     "refusals": {
+      "payload_over_limit": 27,
+      "no_path": 25,
+      "pose_unreachable": 48
+     }
+    },
+    "rack": {
+     "planned": 0,
+     "kinematic": 7,
+     "asked": 100,
+     "refusals": {
+      "no_path": 43,
+      "pose_unreachable": 50,
+      "payload_over_limit": 7
+     }
+    },
+    "palmbrush": {
+     "planned": 4,
+     "kinematic": 70,
+     "asked": 100,
+     "refusals": {
+      "payload_over_limit": 66,
+      "pose_unreachable": 27,
+      "no_path": 3
+     }
+    }
+   },
+   "refusals": {
+    "heading_unreachable": 268,
+    "pose_unreachable": 708,
+    "payload_over_limit": 234,
+    "no_path": 243
+   },
+   "hand_max_kg": 0.0,
+   "cannot": [
+    "bin",
+    "bowl",
+    "cup",
+    "cupboard",
+    "drawer",
+    "handoff",
+    "mug",
+    "plate",
+    "rack",
+    "shelf",
+    "sink"
+   ],
+   "cannot_even_without_weight": [
+    "bowl",
+    "plate"
+   ]
+  }
+ }
+}

@@ -24,7 +24,7 @@ from collections import Counter
 import bodies
 
 CONDITIONS = ("none", "tuned", "mid", "firstbuild")
-LISTS = ("outboard155_flat", "aharobot", "xlerobot", "aharobot_66hz", "aharobot_own", "xlerobot_30hz")        # the last three are switches, bodies/own.py
+LISTS = ("outboard155_flat", "aharobot", "xlerobot", "aharobot_66hz", "aharobot_own", "xlerobot_30hz", "xlerobot_light")        # the last four are switches, bodies/own.py
 
 
 def jobs(body, controllers=("known", "camera"), count=150):

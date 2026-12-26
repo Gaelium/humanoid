@@ -135,7 +135,10 @@ def blame(p):
         with model.changed(BODY, change), bodies.using(BODY):
             for case in cases:
                 if change:                      # only whether a motion exists: no second search to name the refusal
-                    skill, prog, found = planner.search(case, domain.conditions(case))
+                    skill, prog, _ = planner.search(case, domain.conditions(case))
+                    if prog is None:
+                        with planner.ignoring():
+                            skill, prog, _ = planner.search(case, domain.conditions(case))
                     moves = prog is not None and prog.check["feasible"]
                     detail = dict(load=planner.holding(skill.w, prog)) if moves else {}
                     why = "no_motion" if not moves else None if detail["load"]["ratio"] <= 1. else "payload_over_limit"
