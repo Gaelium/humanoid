@@ -89,10 +89,10 @@ class Options(unittest.TestCase):
         plain, other = (player.make(test, spec, kin, **o).segs for o in ({}, dict(gentle=2., way=.07)))
         self.assertEqual([s.phase for s in plain], [s.phase for s in other])
         for a, b in zip(plain, other):
-            least = dict(lift=2., lower=2., leave=2., carry=4., home=4.).get(a.phase)
+            least = dict(lift=2., lower=2., leave=2., home=4.).get(a.phase)
             if least:
                 self.assertGreaterEqual(b.seconds, least)
-            elif a.phase in ("close", "open"):
+            elif a.phase in ("close", "carry", "open"):
                 self.assertEqual(a.seconds, b.seconds)
         tip = lambda s, k: kin[robot.TAG].fk(s.path[k])[0]
         self.assertAlmostEqual(np.linalg.norm(tip(plain[1], 0) - tip(plain[1], -1)), .035, places=3)

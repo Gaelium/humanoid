@@ -13,7 +13,7 @@ import numpy as np
 
 from arm import predict, watch
 
-MOMENTS = {"spoon": (("approach", .5), ("+feel table", .3), ("+feel table", 1.5), ("close", .2), ("carry", .4), ("lower", .2)), "block": (("reach", .3), ("carry", .4)), "plate": (("reach", .3), ("carry", .4))}
+MOMENTS = {"spoon": (("approach", .5), ("+feel table", .3), ("+feel table", 1.5), ("close", .2), ("carry", .4), ("lower", .2)), "block": (("reach", .3), ("lift", .2), ("carry", .4), ("leave", .2)), "plate": (("reach", .3), ("lift", .2), ("carry", .4), ("leave", .2))}
 
 
 def main():

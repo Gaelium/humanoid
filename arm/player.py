@@ -161,7 +161,8 @@ def grasps(kind, size, pick, own=0.):
 
 def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SPEED), gentle=None, way=None):
     """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS.
-    gentle: s that lifting, setting down and backing away take at least; the way over and the way home take twice that. The large servos stop at the load of lifting the arm itself, and a quick lift adds to it.
+    gentle: s that lifting, setting down and backing away take at least; the way home takes twice that. The large servos stop at the load of lifting the arm itself, and a quick lift adds to it. The way over is left
+    alone: with 4 s for it, joint 4 stood still and pushed for so long that ArmRobot took its encoder for dead (11 of 20 tries on the arm without errors).
     way: m before the object where the hand turns onto its straight way in (35 mm for the plate, 50 for the others; many places have no plan beyond 70). On its way there the arm hangs up to 20 mm low, and a finger
     that comes down on a plate's rim stays there, with every joint pushing against the rack."""
     kind = test["object"]
@@ -244,7 +245,7 @@ def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SP
         for s in segs:
             if len(s.path) > 1:
                 s.seconds = s.seconds if s.phase in ("+feel table", "back off") else max(s.seconds, .4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / (calm or SPEED))
-                s.seconds = max(s.seconds, (gentle or 0.) * dict(lift=1., leave=1., carry=2., lower=1., home=2.).get(s.phase, 0.))
+                s.seconds = max(s.seconds, (gentle or 0.) * dict(lift=1., lower=1., leave=1., home=2.).get(s.phase, 0.))
         return segs
     raise why
 
