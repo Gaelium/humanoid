@@ -77,7 +77,8 @@ WARN_S = 4.                             # s with torque after which the screen n
 LEANS_S = 3.                            # s in the hold before the motion in which nothing can tremble, because a joint pushes too hard for it, before the torque goes. Nobody would see an encoder that froze meanwhile: in 1 of 120 runs
 #   on made-up arms (pkg4-shake01) its servo had pushed its joint so far off, before it counted as stuck, that the trembling ended, and the arm stood 137 mm beside its place until the key came
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
-#   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s
+#   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s, and even if nothing trembles for
+#   at most Limits.numb[1]
 AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
 # An arm that holds still in doubt gets a hand only if the program can show that it knows where the arm is (Held.hand_may_come). Staying away is the default: these are the doubts and the stages
 # that allow a hand, and whatever is not named here keeps everybody away, a rule too that somebody adds to arm/robot.py one day.
@@ -351,7 +352,7 @@ class Held:
             return
         a, load = self.arm, np.mean([x[2] for x in self.arm.lately], axis=0) if self.arm.lately else np.zeros(6)
         k = int(np.argmax(np.abs(load) / a.touch))
-        still = not a.gate.any() and abs(load[k]) >= a.touch[k]      # arm/robot.py lets nothing tremble while a joint pushes so hard: then no joint had a chance to follow, and none may be blamed
+        still = not a.gate[np.isin(a.ids[:6], dumb)].any() and abs(load[k]) >= a.touch[k]       # arm/robot.py lets no joint tremble that has not followed yet while one pushes so hard: then it had no chance, and none may be blamed
         if on >= LET_GO_S:
             a.trip("frozen", f"in the first {LET_GO_S:.0f} seconds with torque nothing could tremble, because {named([a.ids[k]])} pushed with load {load[k]:+.2f} all the time: something leans on the arm, or its load readings are too large"
                    if still else f"{named(dumb)} {STIFF} in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff, or its encoder, horn or gears are broken")

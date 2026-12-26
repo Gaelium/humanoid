@@ -231,10 +231,10 @@ def dies(bus, j):
     bus.cold, bus.scaled = {*bus.cold, j}, {j: 0.}
 
 
-def then(first, second):
-    """Two faults, the second up to 1.5 s after the first"""
+def then(first, second, s=None):
+    """Two faults, the second s seconds after the first, or up to 1.5 s"""
     def both(bus, r):
-        t, gap, advance, todo = bus.clock(), float(r.uniform(0., 1.5)), bus.advance, [second]
+        t, gap, advance, todo = bus.clock(), float(r.uniform(0., 1.5)) if s is None else s, bus.advance, [second]
         first(bus, r)
 
         def on():

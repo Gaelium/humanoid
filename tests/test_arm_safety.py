@@ -1511,6 +1511,13 @@ class Why(unittest.TestCase):
         self.assertIn("servo 5 read the same place to the last digits all the while", got["because"]["encoder"][0])
         rows[-1]["sentence"] = rows[-1]["sentence"].replace("servo 5 (wrist yaw)", "servo 3 (elbow flex)")
         self.assertEqual(why.judge(rows)["fits"], ["held"])
+        rows[-1]["sentence"] = "overload: servo 5 has read the same place for 4.0 s and reports load +0.23: held fast, or its encoder is stuck"
+        for stage, fits in (("hold", ["held", "encoder"]), ("weigh again", ["encoder"])):
+            rows[-1]["stage"] = stage
+            got = why.judge(rows)
+            self.assertEqual((got["rule"], got["fits"], got["start"][0]), ("frozen", fits, "no"))
+            self.assertIn("servo 5 read the same place for longer than a healthy joint does", got["because"]["encoder"][0])
+            self.assertNotIn("the others followed", str(got["because"]))
 
     def test_asked_and_moved(self):
         """After "did not follow the trembling" the agent reads for each joint how far it was asked to go and how far it went, and so tells a stiff arm from a broken joint"""

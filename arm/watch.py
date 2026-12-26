@@ -100,6 +100,7 @@ class Eyes:
         """bus: the simulated one, or None behind the bridge, where nobody sees it"""
         self.inner, self.arm, self.bus, self.fault, self.phase, self.delay = inner, arm, bus, fault, phase, delay
         self.rows, self.phases, self.since, self.at, self.tip_m, self.high = [], [], None, None, 0., []
+        self.stands = 0., None                      # the longest that the reading of a joint stood still by arm/robot.py's own clock (Limits.numb), and in which phase
         if bus:
             watch = bus.watch
 
@@ -123,6 +124,7 @@ class Eyes:
 
     def look(self, r, phase):
         a = self.arm
+        self.stands = max(self.stands, (round(float(np.where(a.proved >= a.limits.proven[1], a.numb, 0.).max()), 2), phase), key=lambda x: x[0])
         if self.at is not None:
             true = self.bus.d.qpos[self.bus.qa[:6]] + self.bus.zero[:6]
             self.tip_m = max(self.tip_m, float(np.linalg.norm(self.tip(true) - self.tip(a.goal[:6]))))
@@ -208,7 +210,7 @@ def one(test, condition, seed, arm_seed, options, name=None, phase=None, delay=0
     ended = why in ("done", "owner_key") and stop in ("done", "owner_key")          # the owner's hand came and they pressed a key: no watch did it
     over = ended and c.outcome == "finished"
     row = dict(object=test["object"], arm=arm_seed, stop="done" if ended else stop, rule=None if ended and not name else arm.rule, detail="" if ended else detail, outcome=c.outcome, phase=eyes.phases[-1] if eyes.phases else None, seconds=round(arm.reading.t, 1), cycle_ms=arm.beat_ms(),
-               scales={i: x["scale"] for i, x in eyes.scales.items()})
+               scales={i: x["scale"] for i, x in eyes.scales.items()}, stands=eyes.stands)
     if row["stop"] != "done" or name and name.startswith("rule "):
         row["pushed"] = max((r["load"] for r in truth if arm.stopped_at - .4 <= r["t"] <= arm.stopped_at + .06), default=0.)          # the true load: did it stand against something?
         row.update(held=arm.held_at is not None, held_mm=None if arm.held_at is None else eyes.fell(arm.held_at, arm.stopped_at), fell_mm=eyes.fell(arm.stopped_at, arm.stopped_at + 1.5))
@@ -271,7 +273,8 @@ def jobs(kind):
 
 
 def summary(batch, got):
-    """What the batches say. needless: good tries that a rule stopped although no servo really pushed beyond the limit; hit: stops in which one did. noticed: faults after which a rule stopped the arm
+    """What the batches say. needless: good tries that a rule stopped although no servo really pushed beyond the limit; hit: stops in which one did. stands_s: the longest that the reading of any
+    joint stood still (robot.Limits.numb ends a try at the second or third of its numbers). noticed: faults after which a rule stopped the arm
     before the owner's hand came. holds_mm, falls_mm: how far the fingertip came down while the arm waited, and after its torque went off"""
     done = [g for g in got if g["status"] == "done"]
     rows = [dict(r, hard=g["record"].get("hard"), clock=g["record"].get("clock", False), pace=g["record"].get("cycle_ms")) for g in done for r in g["record"]["rows"]]
@@ -286,6 +289,8 @@ def summary(batch, got):
             stopped = r["stop"] != "done"
             hit = stopped and r["pushed"] >= robot.Limits.max_load
             o["tries"], o["worked"], o["needless"], o["hit"] = o["tries"] + 1, o["worked"] + r["worked"], o["needless"] + (stopped and not hit), o["hit"] + hit
+            if "stands" in r:
+                o["stands_s"] = max(o.get("stands_s", 0.), r["stands"][0])
             if stopped:
                 o["why"][f"{r['rule']}, {r['phase']}"] = o["why"].get(f"{r['rule']}, {r['phase']}", 0) + 1
     for k in ("pace", "clock"):

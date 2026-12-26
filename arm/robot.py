@@ -10,8 +10,8 @@ per cycle that stopped 48 of 60 good tries). What the servos really need is meas
 range that the simulated tries covered torque stays off.
 
 Some faults say nothing by themselves: an encoder that stands still while its joint runs away, a load reading that is dead or stuck.
-So every goal that rests trembles a little and the reading has to follow (_shake, _moves), and the load that a servo reports is compared with how
-far it is behind its goal (_weigh). How soon that notices them, and how often it stops a good arm: arm/watch.py and arm/results/watch.json.
+So every goal that rests trembles a little and the reading has to follow (_shake, _moves), no reading may stand still for more than a few seconds whatever the reason (_numb), and the load that a
+servo reports is compared with how far it is behind its goal (_weigh). How soon that notices them, and how often it stops a good arm: arm/watch.py and arm/results/watch.json.
 A load reading of the wrong size is looked for once, before the motion (arm.run.Held).
 
 RULES says what each rule does. Danger cuts the torque, and the arm falls. Mere doubt about a reading that no servo needs to keep its place
@@ -47,7 +47,7 @@ RULES = {               # rule: (what it does, reason in the record, why that)
     "limits": ("cut", "joint_limit", "a joint is where no plan goes: it runs away, or its encoder has come loose"),
     "follow": ("cut", "overload", "a joint is blocked, limp, or driven away by a loose encoder"),
     "stuck": ("cut", "overload", "its encoder may have frozen, and then its servo runs away with it"),
-    "frozen": ("cut", "overload", "the same, seen while the goal only trembles"),
+    "frozen": ("cut", "overload", "the same, seen while the goal only trembles, or by how long the reading has not changed"),
     "command": ("cut", "joint_limit", "the program asks for something impossible, so its next command cannot be trusted either"),
     "late": ("cut", "deadman", "the program or the computer has lost the arm"),
     "key": ("cut", "owner_key", "the owner wants it"),
@@ -95,6 +95,8 @@ class Limits:
     frozen: tuple = (2.2, .45, .9)      # a joint's reading may then stand still for so many times the longest that it did before, but between so many and so many s
     proven: tuple = (.2, .5, .8)        # s for which it must have gone along before that counts: in this rest, or, for the second of those numbers, in all of them. Once it has gone along for the third in this rest, with
     #   every swing, it gets no wider trembling any more when it stops: friction is no excuse then, and an encoder that froze was noticed only after up to 2.4 s that way
+    numb: tuple = (.8, 2.5, 4.)  # s for which the reading of a joint that has followed before may stand still in all, see _numb: before its goal trembles although another joint pushes hard; before the torque goes; the same
+    #   in the phase "hold", where a hand may be at the arm and arm.run.Held.leans warns first. While the arm waits in doubt it is the second: shorter than arm.run.CHECK_S, so before anybody is asked to come
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
@@ -170,6 +172,7 @@ class ArmRobot(api.Robot):
         self.swing, self.turned = 4. * limits.shake[0] / limits.shake[2] if limits.shake[0] else .4, None        # s of the last whole swing, when it was at its top
         self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: lowest and highest reading since it last went along, s for which it has gone along in this rest, and s for which it has not
         self.longest, self.proved, self.gone = np.zeros(6), np.zeros(6), np.zeros((2, 6))      # gone: s for which it went along upwards, and downwards
+        self.numb, self.phase = np.zeros(6), ""     # per joint: s for which the reading has stood still, whatever trembled. What the arm is doing
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -414,6 +417,7 @@ class ArmRobot(api.Robot):
             self.off = []
         self.asked = np.array(command.q[TAG], dtype=float)
         self.goal[6] = self._jaw(grip, min(dt, .1))
+        self.phase = command.phase
         self._shake(now, min(dt, .1), command.phase)
         try:
             self.put = np.clip(self.goal[:6] + self.trim + self.shook, *self.span)
@@ -442,8 +446,9 @@ class ArmRobot(api.Robot):
         swing = 4. * least / rate * np.sqrt(max(1., np.abs(self.way).max() / most))        # a wide trembling takes longer, but goes faster too
         self.rests = [x for x in self.rests if now - x[0] < .4] + [(now, self.goal[:6].copy())]
         still = np.ptp([g for _, g in self.rests], axis=0) < .015 if now - self.rests[0][0] > .3 and phase[:1] != "+" else np.zeros(6, bool)
-        if self.lately:                             # not while the fingers stand on something. The mean of a whole swing says so
-            still &= (np.abs(np.mean([x[2] for x in self.lately], axis=0)) < self.touch).all()
+        hard = np.abs(self.leaning()) >= self.touch
+        if hard.any():                              # not while the fingers stand on something. But a joint that has shown no sign of life meanwhile is asked for one, again and again (_numb)
+            still &= ~hard & (self.numb > self.limits.numb[0]) & (self.proved >= self.limits.proven[1])
         after = self.wave + 2. * dt / swing
         top = np.floor(self.wave + .5) + .5         # where it turns next. It gets there and no further, whatever the cycle: so a slow loop trembles as widely as a fast one, and a swing is a whole number of cycles
         if after >= top - 1e-9:
@@ -512,6 +517,7 @@ class ArmRobot(api.Robot):
         self.span_of_swing = np.array([q, q]) if self.span_of_swing is None else np.array([np.minimum(self.span_of_swing[0], q), np.maximum(self.span_of_swing[1], q)])
         up = q >= self.felt[1]
         self.felt[:, went], self.wider[went] = q[went], False
+        self._numb(went, dt)
         self.longest = np.where(went & on & (self.followed > 0.), np.maximum(self.longest, self.stood), self.longest)
         along = np.where(went & on, np.minimum(self.stood + dt, .1), 0.)
         self.followed = np.where(on, self.followed + along, 0.)
@@ -533,6 +539,21 @@ class ArmRobot(api.Robot):
         late = ~self.pending & (full | steady | ~on) & (self.stood > np.maximum(may, 4. * dt))      # in seconds, but never on fewer than four readings
         if late.any():
             self.trip("frozen", f"servo {self.ids[int(np.argmax(late))]} reads the same place while its goal goes to and fro: held fast, or its encoder is stuck")
+
+    def leaning(self):
+        """How hard every joint pushes: the mean of its load over a whole swing, as a share of full scale"""
+        return np.mean([x[2] for x in self.lately], axis=0) if self.lately else np.zeros(6)
+
+    def _numb(self, went, dt):
+        """No number stands still for longer than Limits.numb, in any stage and whatever the reason. _moves finds an encoder that froze only while its goal trembles. But the servo of such a joint soon pushes so hard that
+        nothing on the arm trembles any more (Limits.touch), and then neither that encoder nor any other was watched until some goal went far away: in simulation for up to 34 s, while a wrist turned round and round (separate
+        check of 26 December 2026). So _shake asks every joint for a sign of life in time, unless that joint pushes hard itself, and here the torque goes if none comes. Healthy joints show one much sooner. Both are counted:
+        arm/results/shake.json (stages) and good.json (stands_s). In a phase that begins with "+" nothing may tremble, so its seconds count only for a joint that pushes hard itself."""
+        self.numb = np.where(went, 0., self.numb + dt * ((self.phase[:1] != "+") | (np.abs(self.leaning()) >= self.touch)))
+        over = np.where(self.proved >= self.limits.proven[1], self.numb, 0.)
+        k = int(np.argmax(over))
+        if over[k] > self.limits.numb[2 if self.phase == "hold" else 1]:
+            self.trip("frozen", f"servo {self.ids[k]} has read the same place for {over[k]:.1f} s and reports load {self.leaning()[k]:+.2f}: held fast, or its encoder is stuck")
 
     def _awake(self):
         gap = self.asleep() - self.slept

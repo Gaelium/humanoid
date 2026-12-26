@@ -20,7 +20,7 @@ from unittest import mock
 import mujoco
 import numpy as np
 
-from arm import calibrate, checklist, collect, faults, firm, fit, link, player, predict, replay, robot, room, run, setup, simbus, stopkey, trial, sweep, watch
+from arm import calibrate, checklist, collect, faults, firm, fit, link, player, predict, replay, robot, room, run, setup, shake, simbus, stopkey, trial, sweep, watch
 from arm import kin as K
 from arm.bridge import drivers, server as bridge_server
 from arm.mockbridge import carried
@@ -291,9 +291,60 @@ class Loop(unittest.TestCase):
             for kind in ("frozen", "flickers by 1", "flickers by 2", "creeps", "freezes"):
                 self.assertGreaterEqual(now[kind]["runs"], 60)
                 self.assertEqual(now[kind]["motion_began"], 0, kind)
+            for stage in shake.STAGES:                      # an encoder that freezes later on: noticed within seconds in every stage
+                x = z[P]["stages"]["now"][stage]
+                self.assertGreaterEqual(x["runs"], 20, stage)
+                self.assertLess(x["after_s"][3], self.soon(stage), stage)
+                self.assertNotIn("key", x["stopped_by"], stage)
+            self.assertLess(z[P]["slow"]["stands_s"], .8 * robot.Limits.numb[1])
+        self.assertTrue(any(x["over_3_s"] for P in ("P 32", "P 16") for x in z[P]["stages"]["without"].values()))       # as it was before anybody counted how long a reading stands still
         sources = json.loads((HERE / "sources.json").read_text())["servo loop"]
         self.assertTrue(all(x["url"].startswith("https://") and x["kind"] and x["source"] for x in sources["measured"] + sources["arm"]))
         self.assertGreater(len(sources["guesses"]), 3)
+
+    def soon(self, stage):
+        """s after which an encoder that froze in this stage must have stopped the arm, with a few cycles on top. In the feeling descent nothing may tremble, and it takes so long at the most"""
+        return robot.Limits.numb[2 if stage in ("hold", "back", "go", "end") else 1] + .15 + (2. * player.FEEL_M / player.FEEL_SPEED if stage == "+feel table" else 0.)
+
+    def test_an_encoder_that_freezes_is_noticed_in_every_stage(self):
+        """Each of the six in each stage, at both P values: within 2.5 s, or 4 in the holds before and after the motion, where a hand may be at the arm. A motion that breaks off may end in that hold."""
+        for k in range(6):
+            for n, stage in enumerate(shake.STAGES):
+                gain = (32., 16.)[(k + n) % 2]
+                with self.subTest(encoder=k + 1, stage=stage, P=gain):
+                    x, = shake.freezes(100098, gain, k, stages=(stage,))
+                    self.assertTrue(x["came"])
+                    self.assertIn(x["rule"], ("frozen", "stuck", "follow", "load"))
+                    self.assertLess(x["after_s"], self.soon(stage))
+
+    def test_an_encoder_that_froze_was_noticed_late(self):
+        """Its servo pushes so hard that nothing trembles any more. Until somebody counted how long a reading stands still, that hid it for up to 34 s, while the joint turned on"""
+        for a, k, stage in ((100098, 3, "back"), (100096, 4, "to start"), (100097, 3, "hold")):
+            with self.subTest(arm=a, encoder=k + 1, stage=stage):
+                (now,), (before,) = (shake.freezes(a, 16., k, limits, (stage,)) for limits in (robot.Limits(), shake.WITHOUT))
+                self.assertGreater(before["after_s"], 6.)
+                self.assertEqual(now["rule"], "frozen")
+                self.assertLess(now["after_s"], 2.7)
+
+    def test_a_joint_that_pushes_hard_hides_no_other(self):
+        """While one joint pushes hard, the arm stands still: its fingers may stand on something. But each of the others is asked for a sign of life about once a second and gives it, and the one that pushes gets no more than Limits.numb"""
+        for phase, k in (("close", 1), ("hold", 2)):
+            with self.subTest(phase):
+                a, bus, q0 = ready()
+                c = lambda: dataclasses.replace(command(a, q0), phase=phase)
+                while a.clock() < 4.:
+                    a.step(c())
+                self.assertTrue((a.proved >= a.limits.proven[1]).all(), a.proved)
+                a.leaning = lambda: np.where(np.arange(6) == k, a.touch + .02, 0.)
+                worst, t = np.zeros(6), a.clock()
+                with self.assertRaises(api.Stopped) as s:
+                    while a.clock() < t + 6.:
+                        a.step(c())
+                        worst = np.maximum(worst, a.numb)
+                self.assertRegex(str(s.exception), f"servo {k + 1} has read the same place for .* and reports load")
+                self.assertAlmostEqual(a.clock() - t, a.limits.numb[2 if phase == "hold" else 1], delta=.4)
+                others = np.delete(worst, k)
+                self.assertTrue(((others > a.limits.numb[0]) & (others < 1.6)).all(), worst)
 
     def test_the_trembling_leaves_the_fingertips_where_they_are(self):
         a, bus, q0 = ready()
@@ -1202,6 +1253,7 @@ class Owner(unittest.TestCase):
             self.assertEqual({o: y["tries"] for o, y in x.items()}, {"block": 30, "spoon": 30, "plate": 30}, name)
             stops[name] = sum(y["needless"] + y["hit"] for y in x.values())
             self.assertLessEqual(sum(y["needless"] for y in x.values()), 2, name)
+            self.assertLess(max(y["stands_s"] for y in x.values()), .85 * robot.Limits.numb[1], name)      # how long the reading of a healthy joint stood still at the most
         self.assertLessEqual(stops["ordinary"], 9)
         self.assertLessEqual(stops["older servos"], 2)
         self.assertIn(f"in {stops['ordinary']} of 90 tries", checklist.needless())

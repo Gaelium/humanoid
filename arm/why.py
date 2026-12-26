@@ -52,7 +52,7 @@ OTHERS = {                              # rule or reason: what it is, what to ch
     "command": ("the program asked for something impossible. The arm is well", "Nothing", "no: this is a fault of the program, and the next start may repeat it"),
 }
 SAME = dict(overtemp="temperature", low_voltage="volts", deadman="late", disconnect="late", internal="program", overload="load", bus_hang="cable", bus_error="cable", servo_restart="settings", lost_messages="silent", joint_limit="limits")
-SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
+SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("has read the same place for", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
         ("is as far behind its goal", "lying"), ("rad behind its goal", "follow"), ("has weighed itself", "weighed"), ("no load reading has changed", "same"), ("the load reading of servo", "same"), ("colder than", "thermometer"), (r"servos \[.*\] silent", "silent"),
         ("it restarted, or another program", "settings"), (r"^servo \d at load ", "load"), ("^supply at ", "volts"), ("^no command for ", "late"), ("computer slept for ", "late"), ("^command: ", "command"), ("^reading: ", "limits"), ("^at power-on: ", "limits"), ("^stop key", "key"))
 #   patterns for what stands behind the reason ("joint_limit: ..."). "unread" is no rule of arm/robot.py: arm.run.guide says it, before there is any torque
@@ -241,7 +241,7 @@ def think(out):
             say("held", fits, "; ".join(f"servo {i} did move a little in the last second, by {j[i]['ticks'] / 11.4:.1f} degrees" for i in who) + ": its encoder is alive, and a hand, friction or a weak servo kept it back")
             say("encoder", possible, "an encoder that stands still may flicker in its last digit")
         elif len(who) == 1:
-            text = f"servo {who[0]} alone stood still while its goal moved; the others followed"
+            text = f"servo {who[0]} read the same place for longer than a healthy joint does, whatever the others did" if "has read the same place" in (out["sentence"] or "") else f"servo {who[0]} alone stood still while its goal moved; the others followed"
             say("encoder", fits, text)
             say("held", fits if hand or pushed else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else ""))
         else:
