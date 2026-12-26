@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. An entry that names a \"commit\" has no list at all: python -m film run WHO makes the runs that its clips show, and a rule \"first_of\" takes the first request of a task, which is known before anything has run. \"unscored\" says that nobody has counted this body, hand and controller together. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -59,6 +59,36 @@
    "waits": "film-rears01, once it is finished: python -m film fill cabinet=film-rears01",
    "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. Not second, which has another camera. The failure of the first version alone picks the request, so one run decides nothing and is enough. On 25 December 2026, before any job of either list had run, film-rears01 took the place of p3d-rears: the same job at the same commit (304a000) for that request alone, without injected errors. When p3d-rears is finished, the clip can take its count over all 150 requests.",
    "list": "film-rears01"
+  },
+  "new": {
+   "batch": "film-new01",
+   "controller": "known",
+   "body": "outboard155",
+   "hand": "cad_pair",
+   "commit": "050c90012263795ece80a1f4a9fcc7d1571f00a4",
+   "options": {
+    "feel": {
+     "beside": 0.015,
+     "net": true
+    },
+    "centre": true,
+    "gentle": true,
+    "guard": {
+     "watch": true
+    },
+    "planner": {
+     "roomy": true,
+     "wide": {
+      "near": true
+     },
+     "land": 1.8,
+     "ample": true,
+     "edge": true
+    }
+   },
+   "label": "newest controller, not verified",
+   "unscored": true,
+   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in the newest commit of int-pkg3, where the program waits as long as the printed hand needs to close. Written on 26 December 2026 before any of these runs was made. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished."
   },
   "arm": {
    "label": "mock arm"
@@ -265,6 +295,66 @@
    "rule": {
     "first_try": "injected fault"
    }
+  },
+  "8-new-mug": {
+   "kind": "single",
+   "of": [
+    "new"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_of": "mug",
+    "familiar": true
+   },
+   "count_first": 150,
+   "uncounted": [
+    "new"
+   ]
+  },
+  "8-new-plate": {
+   "kind": "single",
+   "of": [
+    "new"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_of": "plate",
+    "familiar": true
+   },
+   "count_first": 150,
+   "uncounted": [
+    "new"
+   ]
+  },
+  "8-new-drawer": {
+   "kind": "single",
+   "of": [
+    "new"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_of": "drawer",
+    "familiar": true
+   },
+   "count_first": 150,
+   "uncounted": [
+    "new"
+   ]
+  },
+  "8-new-handoff": {
+   "kind": "single",
+   "of": [
+    "new"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_of": "handoff",
+    "familiar": true
+   },
+   "count_first": 150,
+   "uncounted": [
+    "new"
+   ]
   }
  },
  "reel": {

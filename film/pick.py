@@ -80,10 +80,14 @@ def runs(who, condition):
     left = table.unfinished([batch])
     if left:
         raise Waits(f"{batch} has {left} jobs that are not finished")
+    if "commit" in who and not table_path(batch).is_file():
+        raise Waits(f"{batch} has not run yet")
     if why := next(filter(None, map(shoot.later, table.lines(batch))), None):
         raise SystemExit(why)
     got = [r for r in table.load([batch])[0] if r["controller"] == who["controller"] and r["condition"]["name"] == condition
            and (fits_steps(who["steps"], r["options"]) if "steps" in who else r["options"] == who.get("options", {}))]
+    if other := {(k, r[k]) for r in got for k in ("body", "hand", "commit") if k in who and r[k] != who[k]}:
+        raise SystemExit(f"{batch} holds runs of another {', '.join(f'{k} ({v})' for k, v in sorted(other))} than film/shots.json asks for")
     if not got:
         raise Waits(f"{batch} has no runs of {who['controller']} with {who['steps'] if 'steps' in who else who.get('options')} under {condition}")
     if len({json.dumps(r["options"], sort_keys=True) for r in got}) > 1:
@@ -126,10 +130,19 @@ def fits(r, want, top):
     return True
 
 
+def first_of(rule):
+    """The first request of a task in the development set, of familiar rooms, of unfamiliar ones, or of either. It is known before anything has run."""
+    return next(i for i, r in enumerate(sets.dev()) if r["task"] == rule["first_of"] and rule.get("familiar") in (None, sets.identity(sets.DEV, i)["familiar"]))
+
+
 def choose(rule, sides):
     """Request indices the rule picks. sides: {name: {index: record}}, all of one condition."""
     first = next(iter(sides.values()))
     shared = [i for i in sorted(first) if all(i in s for s in sides.values())]
+    if set(rule) <= {"first_of", "familiar"} and "first_of" in rule:
+        if first_of(rule) not in shared:
+            raise Waits(f"request {first_of(rule)} is not in the batch")
+        return [first_of(rule)]
     if set(rule) <= {"first", "familiar"} and "first" in rule:
         lost = [i for i in range(rule["first"]) if i not in shared]
         if lost:
@@ -185,8 +198,35 @@ def answer(name, plan):
     counted = by_one_rule(sides, rule(*batches))
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            **dict(count=[0, 0], uncounted=True) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
+                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
+
+
+def jobs(name, plan):
+    """Parameters of score.run:one for an entry that names its commit, and so for runs that nobody has made yet: one job for every request that a rule of its clips chooses. No result is
+    needed for that."""
+    who = plan["who"][name]
+    if "commit" not in who:
+        raise SystemExit(f"{name} names no commit, so its runs come from a list of the queue")
+    wanted = {}
+    for c in plan["clips"].values():
+        if name in c["of"]:
+            wanted.setdefault(first_of(c["rule"]), set()).add(c["condition"])
+    options = dict(who["options"])
+    planner = options.pop("planner", {})
+    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options) for i, z in sorted(wanted.items())]
+
+
+def run(name, priority=None):
+    """Put the runs of such an entry into the queue, in the commit that it names. The rule has to be committed, and a batch that has begun is not added to."""
+    from simq import store
+    plan = shots()
+    fixed()
+    who = plan["who"].get(name) or {}
+    todo = jobs(name, plan)
+    if store.connect().execute("select count(*) from jobs where batch = ?", [who["batch"]]).fetchone()[0]:
+        raise SystemExit(f"{who['batch']} is in the queue already")
+    shoot.submit(who["batch"], "score.run:one", todo, f"runs for the clips of {name}: the rule is in film/shots.json", who["commit"], priority)
 
 
 def make(name, plan=None):

@@ -405,13 +405,43 @@ class Picks(unittest.TestCase):
         self.assertEqual([[pick.count(s, 9) for s in pick.by_one_rule(dict(a=new, b=latest), n).values()] for n in (None, 1, 0)], [[[1, 2], [1, 4]], [[1, 2], [2, 4]], [[2, 2], [3, 4]]])
         self.assertTrue(pick.fits(dict(new[0], metrics=dict(new[0]["metrics"], interference=None)), dict(hit="upper_unit"), None))
 
+    def test_the_runs_of_a_new_design_are_chosen_before_they_are_made(self):
+        """The first familiar request of a task is known without any result, so the runs are ordered by the rule and not the rule by the runs."""
+        plan = pick.shots()
+        jobs = pick.jobs("new", plan)
+        self.assertEqual([(j["index"], sets.identity(sets.DEV, j["index"])["task"]) for j in jobs], [(1, "mug"), (18, "plate"), (22, "drawer"), (25, "handoff")])
+        for j in jobs:
+            same = [i for i, r in enumerate(sets.dev()) if r["task"] == sets.identity(sets.DEV, j["index"])["task"] and sets.identity(sets.DEV, i)["familiar"]]
+            self.assertEqual((j["index"], j["conditions"], j["body"], j["hand"]), (min(same), ["firstbuild"], "outboard155", "cad_pair"))
+        with self.assertRaisesRegex(SystemExit, "names no commit"):
+            pick.jobs("known", plan)
+        who, clip_ = plan["who"]["new"], plan["clips"]["8-new-mug"]
+        r = dict(made(hits=[]), controller="known", options=who["options"], body=who["body"], hand=who["hand"], commit=who["commit"])
+        r["request"].update(set=sets.DEV, index=1)
+        r["condition"]["name"] = "firstbuild"
+        with tempfile.TemporaryDirectory() as d, patch.object(pick, "table_path", lambda batch: Path(d) / "x"):
+            with patch.object(pick.table, "unfinished", lambda names: 0), self.assertRaisesRegex(pick.Waits, "has not run yet"):
+                pick.runs(who, "firstbuild")
+            (Path(d) / "x").write_text("")
+            for change, why in (({}, None), (dict(hand="broad"), r"another hand \(broad\)"), (dict(commit="0" * 40), "another commit"), (dict(body="outboard155_flat"), "another body")):
+                table = SimpleNamespace(unfinished=lambda names: 0, load=lambda names: ([dict(r, **change)], []), lines=lambda name: [])
+                with patch.object(pick, "table", table):
+                    if why:
+                        with self.assertRaisesRegex(SystemExit, why):
+                            pick.runs(who, "firstbuild")
+                    else:
+                        (ref,), = pick.answer("8-new-mug", plan)
+                        self.assertEqual((ref["index"], ref["count"], ref["unscored"]), (1, [0, 0], True))
+        with self.assertRaisesRegex(pick.Waits, "request 1 is not in the batch"):
+            pick.choose(clip_["rule"], dict(new={18: r}))
+
     def test_the_plan(self):
         plan = pick.shots()
         named = {n: w["batch"] for n, w in plan["who"].items() if "steps" in w}
         self.assertEqual({*named}, {"all", "feel", "cabinet"})                      # the open fields, and nothing else
         self.assertEqual({n: plan["who"][n]["list"] for n in named}, dict(all="p3d-steps", feel="film-feel01", cabinet="film-rears01"))
         self.assertEqual({k: (c["count_first"], c.get("count_task")) for k, c in plan["clips"].items() if k[:2] in ("3-", "4-")}, {"3-feeling": (150, "spoon"), "4-cabinet-failure": (150, None), "4-cabinet-fixed": (150, None)})
-        self.assertEqual({k: c["uncounted"] for k, c in plan["clips"].items() if "uncounted" in c}, {"4-cabinet-fixed": ["cabinet"]})
+        self.assertEqual({k: c["uncounted"] for k, c in plan["clips"].items() if "uncounted" in c}, {"4-cabinet-fixed": ["cabinet"], **{f"8-new-{t}": ["new"] for t in ("mug", "plate", "drawer", "handoff")}})
         self.assertEqual({k: c["of"] for k, c in plan["clips"].items() if k[0] in "25"}, {"2-grid-familiar": ["all"], "2-grid-unfamiliar": ["all"], "5-still-failing": ["all"]})      # decided by the lead, 23 December
         self.assertEqual((plan["who"]["all"]["controller"], plan["clips"]["4-cabinet-fixed"]["of"], plan["who"]["cabinet"]["steps"]), ("known", ["camera", "cabinet"], ["cabinet", "rears"]))
         for n, jobs in dict(all="steps", feel="feel15", cabinet="rears").items():    # the lists of package 3 hold what the entries ask for, on all of dev150
@@ -432,6 +462,9 @@ class Picks(unittest.TestCase):
             self.assertLessEqual({*c["of"]}, {*plan["who"]}, name)
         for part in plan["reel"]["parts"]:
             self.assertTrue(part["clip"] in plan["clips"], part)
+        new = plan["who"]["new"]
+        self.assertEqual({"planner": candidate.PLANNER["known"], **candidate.OPTIONS}, new["options"])                      # the newest controller, whole, and not called verified
+        self.assertTrue(new["unscored"] and "not verified" in new["label"])
         for who in plan["who"].values():                        # two separate agents reproduced it (STATUS.md, 23 December)
             if who.get("batch") == "base02":
                 self.assertEqual(who["label"], "baseline")

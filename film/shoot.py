@@ -176,29 +176,30 @@ def listed(names, most=8):
     return ", ".join(names[:most]) + f" and {len(names) - most} more" * (len(names) > most)
 
 
-def submit(batch, entry, orders, note):
-    """Through the normal command. The track film has priority 45 (simq/store.py)."""
+def submit(batch, entry, orders, note, commit=None, priority=None):
+    """Through the normal command. The track film has priority 45 (simq/store.py) unless the lead allows another. commit: another one than that of this tree"""
     if not tracked():
         raise SystemExit("Not submitted")
-    done = subprocess.run([sys.executable, "-s", "-m", "simq", "submit", "--batch", batch, "--track", "film", "--entry", entry, "--jobs", "-", "--note", note],
+    done = subprocess.run([sys.executable, "-s", "-m", "simq", "submit", "--batch", batch, "--track", "film", "--entry", entry, "--jobs", "-", "--note", note,
+                           *(x for k, v in dict(commit=commit, priority=priority).items() if v is not None for x in (f"--{k}", str(v)))],
                           input="".join(json.dumps(o) + "\n" for o in orders), text=True, capture_output=True, cwd=ROOT)
     if done.returncode:
         raise SystemExit(done.stderr.strip()[-1500:])
     print(f"{done.stdout.strip()}; python -m simq wait {batch} --timeout 540")
 
 
-def shoot(refs, batch=None):
+def shoot(refs, batch=None, priority=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
-    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")))
+    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")), priority=priority)
 
 
-def make(orders, entry, batch, called, there=kept):
+def make(orders, entry, batch, called, there=kept, priority=None):
     """The takes of these orders that are missing. called: the name of an order in the list that is printed. there: is its take there and still good?"""
     n = len(orders)
     orders = [o for o in orders if not there(o)]
     print(f"{n} runs, {n - len(orders)} takes are there already")
     if batch and orders:
-        return submit(batch, entry, orders, "replays for films")
+        return submit(batch, entry, orders, "replays for films", priority=priority)
     for o in orders:
         done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", entry, "--params", json.dumps(o)],
                               capture_output=True, text=True, cwd=ROOT)
