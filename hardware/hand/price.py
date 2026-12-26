@@ -2,8 +2,8 @@
 
 Reads parts.csv. Only the class "listing" counts as confirmed: a public price page opened on that date. It is not a quotation, and
 nothing has been bought. Tax and duty stand apart; both rates are package 6's (bodies/data/rates.json of 23 December 2026). Printing,
-assembly and postage are not in it. For python -m bodies.cost --hand-usd take the line "for package 6": goods with the duty on the
-new parts, without the PETG that package 6 has in its own line.
+assembly, postage, the scale that tests coupon_wrist and the countersink bit are not in it. For python -m bodies.cost --hand-usd take the line
+"for package 6": goods with the duty on the new parts, without the PETG that package 6 has in its own line.
 """
 import csv
 from pathlib import Path
@@ -19,7 +19,7 @@ def rows():
 
 def total(cell=False):
     """USD for the pair. ``cell``: with a load cell and its converter in each wrist."""
-    use = [r for r in rows() if cell or r["group"] != "cell"]
+    use = [r for r in rows() if r["group"] != "test" and (cell or r["group"] != "cell")]
     goods = sum(r["usd"] for r in use)
     china = sum(r["usd"] for r in use if r["china"] == "1")
     filament = sum(r["usd"] for r in use if r["id"] == "petg")

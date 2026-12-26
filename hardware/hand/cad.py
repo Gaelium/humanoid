@@ -21,9 +21,9 @@ PARTS = {
     "face": ("petg", 2, "y+"), "skin": ("tpu", 2, "y+"), "cartridge": ("petg", 2, "y-"), "toe": ("petg", 2, "z-"),
     "cap": ("tpu", 2, "z-"), "rack_l": ("petg", 1, "x+"), "rack_r": ("petg", 1, "x+"), "pinion": ("petg", 1, "x+"),
     "sleeve": ("petg", 4, "z-")}
-BOUGHT = ("servo", "rod", "bearing", "screw", "gears", "plug")
+BOUGHT = ("servo", "rod", "bearing", "screw", "gears", "plug", "plate")
 # screw head: (radius, height). Low button and socket heads by ISO 7380 and ISO 4762, 90 degree countersunk by ISO 10642
-HEAD = dict(button3=(2.85, 1.65), button25=(2.35, 1.5), socket3=(2.75, 3.), flat3=(3., 1.7), tap2=(2., 1.4), flat5=(4.65, 2.8))
+HEAD = dict(button3=(2.85, 1.65), button25=(2.35, 1.5), socket3=(2.75, 3.), flat3=(3., 1.7), tap2=(2., 1.4), flat5=(4.65, 2.8), flat6=(5.7, 3.3))
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -96,20 +96,33 @@ def keeper(h):
     return solid(box(x - 2.9, P.FRONT, w, w + P.KEEPER, -24., 24.).cut(*[rod("y", 1.7, w - 1, w + 4, x, s * z) for s in (1, -1)]))
 
 
-def palm(h):
-    """One printed part: seats for both roll servos on the back plate, the axle boss, and bars for the four frame screws.
-    Open to the front, where the frame closes it. Printed on its back plate, without supports."""
+def bolts():
+    """(y, z) of the four screws between palm and metal plate."""
+    return [(s * P.BOLTS[0], t * P.BOLTS[1]) for s in (1, -1) for t in (1, -1)]
+
+
+def plate(h=None):
+    """The metal plate in the palm. Not printed: its outline goes to a laser cutter as metal/wrist_plate.dxf. The 90 degree countersink of the M6, on the front, is drilled by hand."""
+    (y, z, thick), front = P.METAL, P.METAL_FRONT
+    return solid(box(P.AXLE_SEAT, front, -y, y, -z, z).cut(rod("x", 3.2, P.AXLE_SEAT - 1, front + 1, 0., 0.), cq.Solid.makeCone(3.2, 3.2 + P.SINK, P.SINK, cq.Vector(front - P.SINK, 0, 0), cq.Vector(1, 0, 0)),
+                                                      *[rod("x", 2.75, P.AXLE_SEAT - 1, front + 1, *at) for at in bolts()]))
+
+
+def palm(h, clear=None):
+    """One printed part: seats for both roll servos on the back plate, a pocket for the metal plate that sits on the axle, and bars for the four frame screws.
+    Open to the front, where the frame closes it. Printed on its back plate, without supports, 100 % infill. ``clear``: of the servo cases, if not CASE_CLEAR."""
     x0, x1, x2, x3 = P.PALM
-    w, (lo, hi), f, t, c = P.PALM_Y, P.PALM_Z, P.half(h), 3., P.CASE_CLEAR
-    radius, boss, end, seat = P.AXLE
+    w, (lo, hi), f, t, c = P.PALM_Y, P.PALM_Z, P.half(h), 3., P.CASE_CLEAR if clear is None else clear
     parts = [box(x0, x1, -w, w, lo, hi), box(x1 - .01, x2, -w, w, hi - t, hi), box(x1 - .01, x2, -w, w, lo, lo + t),
-             box(x1 - .01, x2, w - P.PALM_WALL, w, lo, hi), box(x1 - .01, x2, -w, P.PALM_WALL - w, lo, hi), rod("x", boss, x1 - .01, end, 0., 0.)]
+             box(x1 - .01, x2, w - P.PALM_WALL, w, lo, hi), box(x1 - .01, x2, -w, P.PALM_WALL - w, lo, hi)]
     for s, z in ((1, hi), (-1, -lo)):                               # bars, with 45 degree slopes below them on the printer
         line = [(x2 - 1. - (z - t - 17.) - 3., s * (z - .5)), (x2 - 4. - (z - t - 17.), s * (z - t)), (x2 - 4., s * 17.), (x3, s * 17.),
                 (x3, s * P.SPAN), (x2 + P.SPAN - z, s * P.SPAN), (x2, s * z), (x2 - 1., s * (z - .5))]
         parts.append(cq.Workplane("XZ", origin=(0, f, 0)).polyline(line).close().extrude(2. * f).val())
-    cuts = [rod("x", radius + .05, x0 - 1, seat, 0., 0.), rod("x", 2.7, x0, end + 1, 0., 0.),
-            cq.Solid.makeCone(2.5, 5.3, 2.8, cq.Vector(end - 2.8, 0, 0), cq.Vector(1, 0, 0))]
+    wide, high = P.METAL[0] + P.ROOM, P.METAL[1] + P.ROOM
+    cuts = [box(P.AXLE_SEAT, x1 + 1, -wide, wide, -high, high), rod("x", P.AXLE + .2, x0 - 1, x1, 0., 0.)]
+    for at in bolts():                                              # heads sink into the back, where the roll wheel passes half a millimetre behind them
+        cuts += [rod("x", 2.75, x0 - 1, x1, *at), cq.Solid.makeCone(5.15, 2.75, 2.4, cq.Vector(x0, *at), cq.Vector(1, 0, 0))]
     y, z = P.palm_screws(h)
     for s in (1, -1):
         at = s * P.ROLL_Y
@@ -121,7 +134,9 @@ def palm(h):
         for r in (1, -1):
             cuts += [rod("x", 1.7, x2 - 5., x3 + 1, s * y, r * z), box(*P.NUT, s * y - 2.8, s * y + 2.8, *sorted((r * (z - 3.2), r * 30.)))]
         cuts.append(box(57., 79., *sorted((s * (w - 6), s * (w + 1))), -11., 11.))
-        cuts += [box(57., 79., *sorted((s * a, s * b)), -30., 30.) for a, b in ((P.AXLE_CLEAR, 32.), (40., 67.))]      # cables, screwdriver, weight
+        x5, x6, y5, y6, m = P.WINDOW
+        line = [(x5, y5 + m), (x5 + m, y5), (x6 - m, y5), (x6, y5 + m), (x6, y6 - m), (x6 - m, y6), (x5 + m, y6), (x5, y6 - m)]
+        cuts.append(cq.Workplane("XY", origin=(0, 0, -30)).polyline([(u, s * v) for u, v in line]).close().extrude(60.).val())
     return solid(parts[0].fuse(*parts[1:]).cut(*cuts))
 
 
@@ -287,7 +302,7 @@ def roll_gears():
     """Room for the wheel on the wrist spindle and both roll pinions. They belong to the wrist and are not designed here."""
     a, b = P.ROLL_GEAR
     out = rod("x", P.ROLL_TIP[0], a, b, 0., 0.).fuse(*[rod("x", P.ROLL_TIP[1], a, b, s * P.ROLL_Y, 0.) for s in (1, -1)])
-    return solid(out.cut(rod("x", P.AXLE[0], a - 1, b + 1, 0., 0.)))
+    return solid(out.cut(rod("x", P.AXLE, a - 1, b + 1, 0., 0.)))
 
 
 def screw(kind, length, core, at, way):
@@ -312,6 +327,14 @@ def case_screws(side=0):
     if side:
         return [screw("tap2", 6., 1.6, (P.PALM[0] + 3., side * (P.ROLL_Y + y), -side * z), (1, 0, 0)) for y, z in P.SERVO_HOLES]
     return [screw("tap2", 6., 1.6, (P.PLATE[1] - 3., P.AXIS_Y + y, z), (-1, 0, 0)) for y, z in P.SERVO_HOLES]
+
+
+def joint_screws():
+    """What holds the palm on the axle: (label, solid) of the M6x12, the four M5x12 from behind and their nuts, 4.7 mm high."""
+    out = [("axle", screw("flat6", 12., 4.8, (P.METAL_FRONT, 0, 0), (-1, 0, 0)))]
+    for i, at in enumerate(bolts()):
+        out += [(f"bolt{i}", screw("flat5", 12., 4., (P.PALM[0], *at), (1, 0, 0))), (f"nut{i}", rod("x", 4.62, P.METAL_FRONT, P.METAL_FRONT + 4.7, *at).cut(rod("x", 2.5, 50., 70., *at)))]
+    return out
 
 
 def finger_screws(h):
@@ -340,13 +363,14 @@ def placed(hand, opening=0., give=0.):
     y = P.AXIS_Y
     turned = build("pinion", hand).rotate(cq.Vector(0, y, 0), cq.Vector(1, y, 0), -q / P.R_PITCH * 180. / pi)
     out = [("frame", "frame", build("frame", hand)), ("pinion", "pinion", turned), ("servo", "servo", build("servo", hand)),
-           ("keeper", "keeper", build("keeper", hand)), ("palm.palm", "palm", build("palm", hand)), ("palm.gears", "gears", roll_gears())]
+           ("keeper", "keeper", build("keeper", hand)), ("palm.palm", "palm", build("palm", hand)), ("palm.gears", "gears", roll_gears()),
+           ("palm.plate", "plate", build("plate", hand))]
     out += [(f"palm.servo{s:+d}", "servo", roll_servo(s)) for s in (1, -1)]
     out += [(f"palm.plug{s}{i}", "plug", item if not s else roll_servo(s, item)) for s in (0, 1, -1) for i, item in enumerate(plugs())]
     out += [(f"screw{i}", "screw", s) for i, s in enumerate(fixed_screws(h))]
     out += [(f"case{i}", "screw", s) for i, s in enumerate(case_screws())]
     out += [(f"palm.case{t:+d}{i}", "screw", s) for t in (1, -1) for i, s in enumerate(case_screws(t))]
-    out.append(("palm.axle", "screw", screw("flat5", 12., 4., (P.AXLE[2], 0, 0), (-1, 0, 0))))
+    out += [(f"palm.{label}", "screw", s) for label, s in joint_screws()]
     for s in (1, -1):
         z = s * bearing_z()
         out.append((f"bearing{s:+d}", "bearing", rod("x", P.BEARING[0] / 2., 102., 105., y, z).cut(rod("x", 1.5, 101., 106., y, z))))
@@ -407,6 +431,21 @@ def coupon_frame():
     return solid(seat.fuse(wall, *ledges))
 
 
+def coupon_wrist():
+    """The palm of the slim hand itself: only a whole palm, held by its four frame screws, is pulled where the hand is weakest. joint.py. The clearance of the servo
+    seats is fixed here, so that a typed CASE_CLEAR doesn't ask for this coupon again. As long as nobody types one, it can go into the hand."""
+    return palm(P.SLIM, .25)
+
+
+def coupon_foot():
+    """Stands where the frame of the slim hand sits, on the same four M3x12, and lies on the table with the shaft upright. A clamp presses on either end."""
+    f, x, (y, z) = P.FOOT, P.PALM[3], P.FOOT["hole"]
+    out = box(x, x + f["thick"], -f["long"], f["long"], -f["wide"], f["wide"]).cut(box(x - 1, x + 20, -y, y, -z, z))
+    for y, z in ((s * P.palm_screws(P.SLIM)[0], t * P.palm_screws(P.SLIM)[1]) for s in (1, -1) for t in (1, -1)):
+        out = out.cut(rod("x", 1.7, x - 1, x + 20, y, z), rod("x", 3.3, x + f["under"], x + 20, y, z))
+    return solid(out)
+
+
 def coupon_bar(play):
     """The toothed bar of a rack coupon where it sits in a closed hand."""
     return rack(P.BROAD, 1, play, ends=(P.AXIS_Y - 15.9, P.AXIS_Y + 15.9))
@@ -432,6 +471,7 @@ def coupons():
     out["coupon_spring"] = build("cartridge", "slim")               # the real one: a good one can go into the hand
     out["coupon_pocket"] = solid(finger(P.SLIM).intersect(box(P.HEEL + 2., P.HEEL_END, -1, 20, -40, 40)))
     out["coupon_face"] = face(P.SLIM)
+    out["coupon_wrist"], out["coupon_foot"] = coupon_wrist(), coupon_foot()
     return out
 
 
@@ -461,4 +501,7 @@ COUPONS = {
     "coupon_spring": ("petg", "y-", "the spring of the hand itself. Pressed on kitchen scales until its rails touch the base: E_PETG, grams on the page", "kitchen scales"),
     "coupon_pocket": ("petg", "y+", "with coupon_face screwed on, coupon_spring slides freely and without tilting: SLIDE. An M3 screw bites in "
                       "its holes", "M3x8 and M3x12 countersunk"),
-    "coupon_face": ("petg", "y+", "covers coupon_pocket; four countersunk heads end flush", "")}
+    "coupon_face": ("petg", "y+", "covers coupon_pocket; four countersunk heads end flush", ""),
+    "coupon_wrist": ("petg", "x-", "a whole palm of the slim hand on coupon_foot, pulled at a lever on its axle: the kilograms are on the page. Print it with 100 % infill",
+                     "metal plate, 12 mm shaft with M6 thread, M6x12 and M5x12 countersunk, M5 nuts, M3x12 and M3 nuts, luggage scale"),
+    "coupon_foot": ("petg", "x-", "takes the place of the frame under coupon_wrist, for two clamps. Print it with 100 % infill", "M3x12 and M3 nuts, two screw clamps")}
