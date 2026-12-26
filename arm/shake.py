@@ -83,7 +83,7 @@ FRICTION, PLAY = (.5, 1., 1.5, 2.), (0., 8.7, 15.)
 def job(p):
     """simq entry"""
     out = [start(a, p["gain"], old) for a in p["healthy"] for old in (True, False)]
-    out += [start(a, p["gain"], old, kind, k) for a in p["sick"] for kind in ODD for old in ((False,) if kind in ("frozen", "creeps") else (True, False)) for k in range(6)]
+    out += [start(a, p["gain"], old, kind, k) for a in p["sick"] for kind in ODD for old in ((False,) if kind == "frozen" else (True, False)) for k in range(6)]
     return dict(p, code=trial.plays_hash(), rows=out, slow=[slow(a, p["gain"]) for a in p["slow"]], alone=[dict(friction=f, play=g, of=p["draws"], late=alone(p["gain"], f, g, p["draws"])) for f in FRICTION for g in PLAY])
 
 

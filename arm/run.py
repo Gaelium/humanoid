@@ -73,6 +73,8 @@ AFTER = "after the motion"              # the event that holds the last seconds 
 WARN_S = 4.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
 #   by hand would show only once the motion has begun, and then the arm runs off first. In simulation, with servos as others have measured them, SHAKEN
 #   (arm/results/shake.json). How these servos do is not known: if they do not follow, every start ends here, with torque off and the joints named
+LEANS_S = 3.                            # s in the hold before the motion in which nothing can tremble, because a joint pushes too hard for it, before the torque goes. Nobody would see an encoder that froze meanwhile: in 1 of 60 runs
+#   on made-up arms (pkg4-shake01) its servo had pushed its joint so far off, before it counted as stuck, that the trembling ended, and the arm stood 137 mm beside its place until the key came
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
 #   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s
 AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
@@ -267,6 +269,7 @@ class Held:
         self.since, self.early, self.counts = None, False, False        # since when nobody has pressed Enter; has it come too early once? does it count by now?
         self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
         self.on, self.named = None, False           # since when there is torque; has the screen named a joint that does not follow yet?
+        self.quiet, self.warned = 0., False         # s for which not every joint trembled once Enter counted, less those in which they did; has the screen said so?
         self.trim = None                            # what the goals lead the command by at the start pose. Folded back the sag is another one, and with that the hand came down up to 10 mm beside the plate
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
@@ -304,8 +307,12 @@ class Held:
         dt, self.t = min(r.t - self.t, .1), r.t
         if self.stage == "hold":
             self.follows(r.t - self.on)
+            self.leans(dt)
             if self.keys.enter.is_set():
-                if self.counts:
+                if self.counts and self.quiet:
+                    self.arm.tell("  Not now: the arm does not tremble. Hands off the arm, and wait until it does.")
+                    self.keys.wait()
+                elif self.counts:
                     self.turn(r)
                 else:
                     if not self.early or r.t - self.since > .5:       # said once while the key is held down
@@ -350,6 +357,21 @@ class Held:
         if not self.named:
             self.named = True
             a.tell(f"  Not yet: {'the arm cannot tremble, because something leans on it' if still else named(dumb) + f' {STIFF} so far'}. If you still hold the arm, hands off now and step back. If that does not change within {LET_GO_S - on:.0f} seconds, the torque goes and the arm falls.")
+
+    def leans(self, dt):
+        """Enter counts already and the owner has not pressed it yet. Does the arm go on trembling? If a joint pushes too hard for that, no encoder shows any more that it lives"""
+        a = self.arm
+        self.quiet = max(0., self.quiet + (-dt if (a.gate >= 1.).all() else dt)) if self.counts else 0.
+        if self.quiet < 1.:
+            self.warned = self.warned and self.quiet > 0.
+            return
+        load = np.mean([x[2] for x in a.lately], axis=0) if a.lately else np.zeros(6)
+        k = int(np.argmax(np.abs(load) / a.touch))
+        if self.quiet >= LEANS_S:
+            a.trip("frozen", f"for {LEANS_S:.0f} seconds nothing could tremble, because {named([a.ids[k]])} pushed with load {load[k]:+.2f}: something leans on the arm, or an encoder stands still")
+        if not self.warned:
+            self.warned = True
+            a.tell(f"  The arm cannot tremble any more, because {named([a.ids[k]])} pushes against something. If your hand is on it, take it away and step back. If that does not change within {LEANS_S - self.quiet:.0f} seconds, the torque goes and the arm falls.")
 
     def look_back(self):
         """Has every encoder of the arm proved itself? Judged once, at the first doubt: the arm trembles on while it waits, and an encoder that proves itself only then must not turn a no into a yes."""

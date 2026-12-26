@@ -230,7 +230,8 @@ def think(out):
     # still
     if "nothing could tremble" in (out["sentence"] or ""):
         say("scale", fits if odd else possible, earlier + (": the readings are too large, and the program took the arm's own weight for a push" if odd else ""))
-        say("encoder", None, "nothing trembled, so the log does not say")
+        rigid = [i for i in named if j[i]["still_s"] > 1.5]
+        say("encoder", fits if rigid else None, f"{of_(rigid)} read the same place to the last digits all the while: its encoder may have stopped, and then its servo pushes the joint off its place" if rigid else "nothing trembled, so the log does not say")
         say("held", possible if odd else fits, f"{of_(named)} pushed all the time, so something leaned on the arm or held it")
     elif rule in ("frozen", "stuck") and not dead and not jumped:
         who = named or [x["servo"] for x in stands]

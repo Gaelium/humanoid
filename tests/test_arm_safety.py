@@ -1112,6 +1112,36 @@ class Terminal(unittest.TestCase):
                     self.assertAlmostEqual(a.clock() - on, run.LET_GO_S, delta=.1)
                     a.stop("owner_key")
 
+    def test_an_arm_that_stops_trembling_before_the_motion(self):
+        """Enter counts, and then a joint pushes so hard that nothing trembles any more: a hand that leans on it, or a servo whose encoder froze. For less than a second that is nothing. After that the screen says so, Enter starts
+        nothing, and after LEANS_S the torque goes. Before, the arm stood there until the key came, in one simulated run 137 mm beside its place."""
+        a, bus, q0 = arm()
+        bus.hand = "start"
+        with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+            a.connect()
+            h = run.Held(player.make(AT, a.spec, a.kin), a, keys, q0)
+            a.enable()
+            r, touch = a.step(h.step(a.reading)), a.touch.copy()
+            while not h.counts:
+                r = a.step(h.step(r))
+            for lasts in (.8, 9.):
+                t, a.touch, pressed, before = a.clock(), .01 * touch, False, len(owner.said)
+                with contextlib.suppress(api.Stopped):
+                    while a.clock() - t < lasts:
+                        if a.clock() - t > 1.6 and not pressed:
+                            pressed = not owner.press(b"\n") and self.assertTrue(keys.enter.wait(5.)) is None
+                        r = a.step(h.step(r))
+                a.touch = touch
+                if lasts < 1.:
+                    while a.clock() - t < 5.:
+                        r = a.step(h.step(r))
+                    self.assertEqual((len(owner.said), h.quiet, h.stage), (before, 0., "hold"))
+            self.assertAlmostEqual(a.stopped_at - t, run.LEANS_S, delta=.7)
+        self.assertEqual((a.rule, a.why[0], h.stage, bus.on), ("frozen", "overload", "hold", False))
+        self.assertRegex(a.why[1], r"^for 3 seconds nothing could tremble, because servo \d \([a-z ]+\) pushed with load [+-]0\.\d\d: something leans on the arm, or an encoder stands still$")
+        self.assertIn("The arm cannot tremble any more, because servo", " ".join(owner.said))
+        self.assertIn("Not now: the arm does not tremble", " ".join(owner.said))
+
     def test_a_second_doubt_calls_the_hand_back(self):
         """The thermometer dies and a hand is asked for. Then a servo is far behind its goal: from now on nobody knows where the arm is."""
         def change(a, b):
@@ -1472,6 +1502,15 @@ class Why(unittest.TestCase):
         x, rows = firm.happened(8, "encoder freezes in the motion")
         got = why.judge(rows)
         self.assertEqual((got["fits"], got["start"][0]), (["encoder"], "no"))
+
+    def test_nothing_trembled_because_an_encoder_stood_still(self):
+        rows = record.read_stream(self.logs["encoder freezes as the torque comes on"])
+        rows[-1] = dict(rows[-1], sentence="overload: for 3 seconds nothing could tremble, because servo 5 (wrist yaw) pushed with load +0.23: something leans on the arm, or an encoder stands still")
+        got = why.judge(rows)
+        self.assertEqual((got["rule"], got["fits"], got["start"][0]), ("frozen", ["held", "encoder"], "no"))
+        self.assertIn("servo 5 read the same place to the last digits all the while", got["because"]["encoder"][0])
+        rows[-1]["sentence"] = rows[-1]["sentence"].replace("servo 5 (wrist yaw)", "servo 3 (elbow flex)")
+        self.assertEqual(why.judge(rows)["fits"], ["held"])
 
     def test_asked_and_moved(self):
         """After "did not follow the trembling" the agent reads for each joint how far it was asked to go and how far it went, and so tells a stiff arm from a broken joint"""

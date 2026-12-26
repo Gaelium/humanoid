@@ -254,10 +254,9 @@ def known_jobs():
 
 
 def jobs():
-    """New arms, two halves"""
-    for n in range(2):
-        arms = lambda first, many: list(range(first + n * many, first + (n + 1) * many))
-        yield dict(do=dict(start=dict(arms=arms(99501, 24), each=2), end=dict(arms=arms(99561, 60)), paces=dict(arms=arms(99701, 16)), late=dict(arms=arms(99741, 8))))
+    """New arms, in one job of about 20 minutes"""
+    arms = lambda first, many: list(range(first, first + many))
+    yield dict(do=dict(start=dict(arms=arms(99501, 48), each=2), end=dict(arms=arms(99561, 120)), paces=dict(arms=arms(99701, 32)), late=dict(arms=arms(99741, 16))))
 
 
 def table(batch, got):

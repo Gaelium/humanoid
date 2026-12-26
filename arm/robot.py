@@ -453,7 +453,8 @@ class ArmRobot(api.Robot):
                 self.turned = now
                 if self.span_of_swing is not None:
                     self.swung, whole = np.where(self.whole, np.ptp(self.span_of_swing, axis=0), 0.), self.whole & (self.gate >= 1.) & ~self.pending
-                    big = whole & (self.swung > 2. * most) & (self.least > least)       # it had grown, and now the joint swings further than the first trembling ever moves one: back by a step
+                    big = whole & (self.swung > 2. * most) & (self.least > least) & (self.stood < .2)       # it had grown, and now the joint swings further than the first trembling ever moves one: back by a step. Not one that
+                    #   stands still at this moment: a new swing gives it new time, and an encoder that froze just then was noticed only after 1.5 s, or not at all, because its servo pushed so hard by then that nothing trembled any more
                     self.least[big] = np.maximum(least, self.least[big] / self.limits.grows[0])
                     small = whole & (self.swung > SWUNG) & (self.swung < 2. * SWUNG) & (np.abs(self.way) < .95 * self.widest) & (self.limits.grows[0] > 1.)      # it hardly follows: up by a step, before friction stops it altogether
                     self.least[small] = self._wider()[small]
