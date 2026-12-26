@@ -1,0 +1,139 @@
+{
+ "rule": "The mock block and the mock spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. The fault: in the fault batch the first kind in the order of arm.faults.KINDS at the moment \"carrying\".",
+ "source": "mock",
+ "simulated": true,
+ "clips": {
+  "6-mock-block": {
+   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/film-mile51/ca6fc10c6c3bc9cc/block-211-00.jsonl",
+   "sha256": "2f3aabb30e85e511094fdca2966b61845dac4936beca9aa863619d0e1b8fc47e",
+   "scene": {
+    "object": "block",
+    "size": null,
+    "pick": [
+     -0.07273940974812972,
+     -0.3807785114995189,
+     -1.528447622909014
+    ],
+    "errors": {
+     "dx": 0.0005576538612560685,
+     "dy": -0.0019206827356505805,
+     "raise_m": 0.0005,
+     "zero": [
+      -0.0065467125417217956,
+      -0.0006796984659226731,
+      0.00019121295347443792,
+      -0.000957687667179007,
+      0.000434142694199181,
+      -0.0027755614539950175,
+      0.008
+     ],
+     "play": 0.006,
+     "mu": 0.85,
+     "delay": 0.03,
+     "noise": 0.008,
+     "friction": 1.5,
+     "read": 0.018000000000000002
+    },
+    "seed": 211000
+   },
+   "final": "079b03845c71c5c7a69d42066f85a2431a01b998302465c5ca821bb02be7b4c1",
+   "batch": "film-mile51",
+   "commit": "938ec2f29695d3713020088ec4a4c073343bc29e",
+   "hidden_arm": 211,
+   "options": {},
+   "worked": true,
+   "cause": "none"
+  },
+  "6-mock-spoon": {
+   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/film-mile51/f954a3d0df6b8434/spoon-211-00.jsonl",
+   "sha256": "2ad1e07c15e6e5e856f6f911c509fdd2ba7c88d3385f76da787f0491a6609c42",
+   "scene": {
+    "object": "spoon",
+    "size": null,
+    "pick": [
+     -0.07993653772172797,
+     -0.21093092879981823,
+     -1.528447622909014
+    ],
+    "errors": {
+     "dx": 0.0005576538612560685,
+     "dy": -0.0019206827356505805,
+     "raise_m": 0.0005,
+     "zero": [
+      -0.0065467125417217956,
+      -0.0006796984659226731,
+      0.00019121295347443792,
+      -0.000957687667179007,
+      0.000434142694199181,
+      -0.0027755614539950175,
+      0.008
+     ],
+     "play": 0.006,
+     "mu": 0.85,
+     "delay": 0.03,
+     "noise": 0.008,
+     "friction": 1.5,
+     "read": 0.018000000000000002
+    },
+    "seed": 211000
+   },
+   "final": "3dc32496bdc5357020f65d2da0199801c113d10af7fc8283eb2225e2bb92433b",
+   "batch": "film-mile51",
+   "commit": "938ec2f29695d3713020088ec4a4c073343bc29e",
+   "hidden_arm": 211,
+   "options": {
+    "feel": true
+   },
+   "worked": true,
+   "cause": "none"
+  },
+  "6-mock-fault": {
+   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/pkg4-fault50/c00e33bbd353bb50/thermal-carrying/run.jsonl",
+   "sha256": "059bf9e37decebd2a1f9eb3698ddb31ecb4e265341458a1dceae0d45ff19eec2",
+   "scene": {
+    "object": "block",
+    "size": null,
+    "pick": [
+     0.08,
+     -0.3,
+     -1.5707963267948966
+    ],
+    "errors": {
+     "dx": -0.0,
+     "dy": 0.0,
+     "raise_m": 0.0,
+     "zero": [
+      -0.0,
+      -0.0,
+      0.0,
+      -0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "play": 0.0,
+     "mu": 1.0,
+     "delay": 0.0,
+     "noise": 0.008,
+     "friction": 1.0,
+     "read": 0.018000000000000002
+    },
+    "seed": 50
+   },
+   "final": null,
+   "batch": "pkg4-fault50",
+   "commit": "79b9b41ebb2c311e35c84ec25012c6f469cac7b5",
+   "options": {},
+   "fault": "thermal",
+   "moment": "carrying",
+   "stopped_after_ms": 79.2,
+   "stop": "overtemp",
+   "ok": true,
+   "beside": {
+    "events.jsonl": "cbf8838120aafc22c8631be5a15443f6b32d7d23ac118d1f3b55ad8d8ec10502",
+    "truth.jsonl": "240b56c48d10b88b0e660fed3c2eadb71e3bd7c62bcb7fb973439fe6da1e8185"
+   }
+  }
+ },
+ "wider": "pkg4-day51"
+}
