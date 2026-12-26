@@ -320,7 +320,7 @@ def fit(draw, x, y, text, size, color, width, low):
 
 
 def who(draw, r, size, width, most, bold=False):
-    """The controller and what is added to it: in plain words where they fit, else with the names of the switches."""
+    """The controller and what is added to it: in plain words where they fit, else with the names of the switches. What the robot has to go by stays in plain words."""
     try:
         clip.lines(draw, words.controller(r), size, width, bold, most)
         return words.controller(r)
@@ -365,13 +365,18 @@ def side(draw, r, shown):
             y = put(draw, x, y, f"{z['t']:.1f} s: {z['short']}", 26, width=wide)
 
 
+def ran(refs):
+    """What the runs of a clip are called. Nobody has scored a run whose card says "not scored yet"."""
+    return "recorded" if any(ref.get("unscored") for ref in refs) else "scored"
+
+
 def last_card(take, ref):
     """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from."""
     r, label = take["record"], ref.get("label", "")
     word, color = verdict_words(r)
-    how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
+    how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.ruled(r, ref), *words.assumed(r), words.drawn(r)]
+    more = [words.given(r), words.ruled(r, ref), *words.assumed(r), words.drawn(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -520,7 +525,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             raise ValueError("The end card has more words than room")
         for n in (0, 1):
             column(draw, n, less)
-        put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the scored runs. Not a real robot.", 28, GREY)
+        put(draw, 40, H - 60, f"Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs. Not a real robot.", 28, GREY)
         return dark
     try:
         return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop, card_s=reading(said),
@@ -540,7 +545,7 @@ def shape(n):
 def heading(r, label):
     """The second line over a grid. What the controller is told stands there in every grid. The steps that a label calls "four added steps" are said in words below the pictures."""
     short = words.errors(r["condition"], True)
-    return f"{words.controller(dict(r, options={}))} + {label}, {short}" if label and words.added(r) else f"{words.controller(r, True)}, {short}" + f", {label}" * bool(label)
+    return f"{words.controller(r, label=label)}, {short}" if label and words.added(r) else f"{words.controller(r, True)}, {short}" + f", {label}" * bool(label)
 
 
 def grid(takes, refs, out, speed=1., watch=None, stills=None):
@@ -626,7 +631,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
         for k, line in enumerate(more):
             put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
-        put(draw, 24, H - 48, "Every request is shown, failures too. The replays end in the same states as the scored runs. Not a real robot.", 30, GREY, width=W - 48)
+        put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     return roll(out, clock, frame, ending, watch, stills, cameras=cams)
 

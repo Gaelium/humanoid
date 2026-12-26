@@ -19,6 +19,7 @@ TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
 OFF_MM, TOUCH_N, HIT_N, PRESS_N = 25., 10., 10., 10.
 PUSHES = dict(pushed_mm=10., turned_deg=10., dragged_mm=25., slid_mm=50., scrapes=3)          # what score/way.py may find at most in a run that is delivered with touch
+NARROW = "+feel", "shut"          # a phase in which a hand feels, and the scorer's word for jaws that really stood more than 2 mm less open than planned (score/observe.py)
 TOOL_N, SLIDING = 30., ("drawer", "cupboard", "scrubber", "palmbrush")                       # on brush and sponge, their weight included; the tasks whose object slides by itself
 FIRM_MS, JUST = 108. - 1e-3, .15        # robot/home.py asks for this much hold before the lift; score/verdict.py calls a hold lost sooner none
 HELD, CLEAR_S, OVERLAP_MS = .9 - 1e-9, .05 - 1e-6, 135. - 1e-3      # and for this share of the carry with a full hold, this long in the air, this long in both hands
@@ -157,6 +158,13 @@ class Run:
                 return h["end"] > began - APART
         return False
 
+    def ajar(self):
+        """The touches that made the accident and were refused for one thing alone: light, while feeling, with jaws that stood less open than planned."""
+        if self.accident is None:
+            return []
+        return [y for y in self.touches if not y["deliberate"] and y.get("fault") == NARROW[1] and y["phase"].startswith(NARROW[0]) and y["peak_N"] <= TOUCH_N
+                and y["start"] <= self.accident + WINDOW and y["end"] >= self.accident - 1e-6]
+
     def pairs(self, t):
         """Pairs that touch in the 20 ms after t. Without contacts from a replay: the record's touch of that moment, or its first pair."""
         if self.found:
@@ -233,7 +241,22 @@ def hits(z, t, side, what, thing, missed, force):
         return False
     mine = [y for y in z.touches if y["hand"] == me[0] and y["start"] <= z.accident + WINDOW and y["end"] >= z.accident - 1e-6]
     on_ground = what == "fingers" and any(b in ("surface", "draining_board", "basin") for _, b in fits)
+    if on_ground and any(y["hand"] == me[0] for y in z.ajar()):             # it felt and did not hit: else a viewer sees 0.9 N allowed in one clip and 0.8 N failing the next
+        return False
     return bool(fits) and (force is None) == (not (mine and on_ground)) and (force is None or any(number(force, y["peak_N"]) for y in mine))
+
+
+@rule(r"The (left|right) hand felt for (the edge of )?the ([a-z ]+?) with ([\d.]+) N, but it was more than 2 mm less open than planned")
+def narrow(z, t, side, edge, thing, force):
+    me = SIDES[side], "fingers"
+    fits = [y for y in z.ajar() if y["hand"] == me[0] and number(force, y["peak_N"]) and bool(edge) == ("edge" in y["phase"])]
+    on = [b for a, b in z.pairs(z.accident or 0.) if limb(a) == me and z.is_it(thing, b)]
+    return bool(fits and on) and (t is None or near(t, z.start({me}, {x[3] for x in z.spans if z.is_it(thing, x[3])})))
+
+
+@rule(r"The scoring rule counts such a touch as a collision, however light it is")
+def however_light(z, t):
+    return bool(z.ajar()) and "collision" in z.r["events"] and not z.r["delivered_with_touch"]
 
 
 @rule(rf"The {WHO} hit the ([a-z ]+?)(, which the robot had not seen,)? with ([\d.]+) N, 10 N is allowed")
@@ -473,7 +496,7 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
        "ended too early": lambda z: bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
-       "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
+       "hand not open enough": lambda z: bool(z.ajar()), "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}
 
 
@@ -591,10 +614,12 @@ def sentences(z, take, ref, words):
     word = OBJECT[z.task].split()[0]
     out.append(("title", s["title"], word in s["title"] or (z.task, "table") in (("scrubber", "table"),) and "sponge" in s["title"]))
     out.append(("room", s["where"], s["where"] == ("" if r["request"]["familiar"] else "un") + "familiar room"))
-    what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]]
+    unseeing = r["controller"] == "known" and not {"look", "eye", "second"} & {*switched(r)} and r["hand"] != "eyed"           # nobody may take such a robot for one that sees
+    what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]] + ", no camera" * unseeing
+    out.append(("given", s["given"], s["given"] == "The robot was told where everything stands, and it used no camera" * unseeing))
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
-    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
-    out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']} controller + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1))
+    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
+    out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     phases = z.o.get("phases") or [] if r["executed"] else []

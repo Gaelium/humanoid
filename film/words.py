@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from score import controllers, verdict
+from score import controllers, observe, verdict
 
 from . import look
 
@@ -39,6 +39,7 @@ ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the pi
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
+CAMERAS = {"look", "eye", "second"}                 # switches that bring a camera of their own (control/__init__.py)
 STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went wrong while the hand closed", carrying="it went wrong between the grip and the release",
               releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
               simulation="the simulator or the program broke, not the robot")
@@ -164,13 +165,26 @@ def plain(k, v):
     return WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k)
 
 
-def controller(r, short=False):
+def blind(r):
+    """Was this robot told where everything is, and had no camera at all? A viewer takes it for one that sees unless the film says so."""
+    return r["controller"] == "known" and not {*switches(r["options"])} & CAMERAS and r["hand"] != "eyed"
+
+
+def given(r):
+    """The same as a sentence for the end card, where the column with the controller is gone."""
+    return "The robot was told where everything stands, and it used no camera" * blind(r)
+
+
+def controller(r, short=False, label=""):
     """The controller with its switches, for example: camera: works from one camera picture + feels for the table. short: for a line that is full, with the
-    names of the switches alone."""
+    names of the switches alone. label: a name for all switches together, in their place. What the robot has to go by is said in plain words every time."""
     on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
+    who = f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + ", no camera" * blind(r)
+    if label:
+        return " + ".join([who, *more, label])
     if short and len(on) > 1:
-        return f"{r['controller']} controller + {', '.join([*on, *more])}"
-    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])
+        return f"{who} + {', '.join([*on, *more])}"
+    return "".join([who, *(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])])
 
 
 def robot(r):
@@ -247,6 +261,11 @@ def contact(take, t):
         return None
     often = lambda z: sum(y[1:3] == z[1:3] for y in rows)
     return min(rows, key=lambda z: (-often(z), bool(part(z[1]) and part(z[2])), z[0]))[1:4]
+
+
+def ajar(z):
+    """A light touch while feeling that the scorer refused for one thing alone: the jaws really stood less open than planned, by more than observe.REAL. The hand did not hit anything."""
+    return z.get("fault") == "shut" and z["phase"].startswith(observe.FEEL) and z["peak_N"] <= verdict.TOUCH_N
 
 
 def ground(take, z):
@@ -341,7 +360,7 @@ def moved(r):
 
 
 def moments(take):
-    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard}]. Times are those of the scorer, only that
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard, ajar}]. Times are those of the scorer, only that
     of a contact is its first touch, see began.
     at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
     counts  this alone costs the headline
@@ -349,25 +368,30 @@ def moments(take):
             failed, whatever else went wrong there
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
-            is delivered, because a viewer can see it. "brushed" when the record says that it was no hard hit, "touched" when it does not know"""
+            is delivered, because a viewer can see it. "brushed" when the record says that it was no hard hit, "touched" when it does not know
+    ajar    the accident is a light touch while feeling, with a hand that stood less open than planned: the card says that the rule makes it a collision, not its force"""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
     seen, missed, out, lost, accident = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"], None
 
-    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False, hard=False):
-        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief, hard=hard))
+    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False, hard=False, ajar=False):
+        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief, hard=hard, ajar=ajar))
     pressed, t0 = [z for z in seen["touches"] if z["peak_N"] > verdict.TOUCH_N], seen["accident_s"]
     if t0 is not None:
         a, b, at = contact(take, t0) or (*m["interference"], None)
         text, few = hit(a, b, article, task, missed)
         # Forces are known for fingertips on the supporting surface only: the touch of this very hand at this very time
         z = next((z for z in seen["touches"] if fingertip(a) and not part(b) and a[0] == z["hand"] and z["start"] <= t0 + .0226 and z["end"] >= t0 - 1e-6), None)
-        if z:
+        narrow = bool(z) and ajar(z)
+        if narrow:
+            where = "the edge of " * ("edge" in z["phase"]) + f"the {ground(take, z)}"
+            text, few = f"The {SIDE[z['hand']]} hand felt for {where} with {z['peak_N']:.1f} N, but it was more than {1e3 * observe.REAL:.0f} mm less open than planned", "hand not open enough"
+        elif z:
             pressed = [y for y in pressed if y is not z]
             text += f" with up to {z['peak_N']:.0f} N"
         t1, at = began(take, a, b, t0, at)
         accident = a, b, t1
-        add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed))
+        add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed), ajar=narrow)
 
     def struck(z):
         a, b = z["part"], z["thing"]
@@ -473,6 +497,8 @@ def reason(r, moments):
     first, touch = decided(r, moments)
     told = [z for z in ([first] if touch in (None, first) else [first, touch]) if z]
     what = [z["text"] for z in told + [z for z in moments if z["hard"] and z not in told]]
+    if any(z.get("ajar") for z in told):
+        what.append("The scoring rule counts such a touch as a collision, however light it is")
     end = ending(r)[0]
     if end or touch:
         what.append(end or "The end state is right, but that alone counts as a failure")
@@ -526,7 +552,7 @@ def short(r, moments):
     return z["short"] if z else end or "program broke"
 
 
-OUGHT = (("hit", "hit something"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
+OUGHT = (("hit", "hit something"), ("hand not open", "opened a hand too little"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
          ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"))
 
 
@@ -575,6 +601,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))

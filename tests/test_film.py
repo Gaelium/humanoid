@@ -664,6 +664,31 @@ class Pictures(unittest.TestCase):
         r["metrics"]["observed"]["touches"][1]["peak_N"] = 10.4
         self.assertEqual([z["text"] for z in words.moments(self.take(r, rows, "ab"))][1], "The left fingers pressed on the table with 10.4 N, 10 N is allowed")     # not "10 N, 10 N is allowed"
 
+    def test_a_light_touch_with_a_hand_that_was_not_open_enough_is_no_hit(self):
+        """Request 1 of film-new02: the hand felt for the edge of the table with 0.8 N and had opened 101.6 of the planned 104 mm. The film said that the fingers hit the table, and another
+        one calls 0.9 N allowed."""
+        def run(**change):
+            r = made([("collision", 8.85)], interference=["alpad", "surface"], end_mm=4.9, acquired_ms=120.)
+            touch = dict(start=8.8523, end=9.214, hand="a", peak_N=.814, deliberate=False, geom="arnose", phase="+feel edge", fault="shut", open_mm=101.554)
+            r["metrics"]["observed"]["touches"] = [dict(touch, **change)]
+            return r, self.take(r, [(8.855 + .005 * n, "alpad", "surface") for n in range(70)])
+        for phase, where in (("+feel edge", "the edge of the table"), ("+feel", "the table")):
+            r, take = run(phase=phase)
+            z, = words.moments(take)
+            text = f"The left hand felt for {where} with 0.8 N, but it was more than 2 mm less open than planned"
+            self.assertEqual((z["text"], z["short"], z["bad"], z["counts"], z["at"]), (text, "hand not open enough", True, True, [[0., 0., 1.]]))
+            self.assertEqual(words.reason(r, [z]), f"{text}. The scoring rule counts such a touch as a collision, however light it is. The end state is right, but that alone counts as a failure.")
+            self.assertEqual(proof.clip(take, self.ref), [])
+            clip.put(clip.canvas()[1], 24, 1010, f"18.8 s: {text}", 40, bold=True, width=clip.W - 48)
+            with patch.object(words, "ajar", lambda z: False):                                 # the words of before
+                self.assertTrue(any("hit the table with up to 1 N" in x for x in proof.clip(take, self.ref)))
+        for change, said in ((dict(fault="speed"), "hit the table with up to 1 N"), (dict(phase="Enter"), "hit the table with up to 1 N"), (dict(peak_N=12.4), "hit the table with up to 12 N")):      # these are hits
+            r, take = run(**change)
+            self.assertIn(said, words.moments(take)[0]["text"])
+            self.assertEqual(proof.clip(take, self.ref), [], change)
+            with patch.object(words, "ajar", lambda z: True):
+                self.assertTrue(any("less open than planned" in x for x in proof.clip(take, self.ref)), change)
+
     def test_a_part_the_camera_missed_is_named_however_short_the_contact(self):
         """Request 6 of base02, camera: the forearm brushes the wall cabinet for 10 ms at most, then the robot nearly tips over."""
         r = made([("tip", 5.885)], interference=["abeltcase", "upper_unit"], unseen=["upper_unit"], pose=dict(meets=True), task="scrubber", end_mm=2.3)
@@ -974,7 +999,7 @@ class Pictures(unittest.TestCase):
             self.assertLess(draw.told_who(d, 20, 782, r, draw.HALF[0] - 40), 782 + 100)
             self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4), words.controller(r, who == "camera"))
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
-        self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
+        self.assertEqual(words.controller(r, True), "camera: works from one camera picture + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
 
     def test_what_a_switch_takes_for_true_stands_on_every_card(self):
         """Only with tops, and with edge for the controller that sees, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where
@@ -1027,6 +1052,32 @@ class Pictures(unittest.TestCase):
             with patch.dict(words.HANDS, {hand: "real ones"}):
                 self.assertRegex(" ".join(proof.clip(self.take(r), ref)), "robot: ")
         self.assertRegex(" ".join(proof.clip(self.take(r), dict(ref, count=[3, 4]))), "count: ")             # a count beside "not scored yet" is refused
+
+    def test_a_robot_that_was_told_everything_is_not_taken_for_one_that_sees(self):
+        """The clips 8-new-* gave the names of nine switches in the column beside the picture and nowhere that this robot has no camera."""
+        new, small = pick.shots()["who"]["new"]["options"], dict(feel=True)
+        for who, options, hand, no in (("known", {}, "broad", True), ("known", small, "broad", True), ("known", new, "cad_pair", True), ("known", dict(new, look=True), "broad", False), ("known", dict(eye=True), "eyed", False),
+                                       ("camera", {}, "broad", False), ("camera", new, "cad_pair", False)):
+            r = made(end_mm=5., acquired_ms=120.)
+            r.update(options=options, controller=who, hand=hand, condition=conditions.CONDITIONS["firstbuild"].record())
+            told, take = f"{who}: {words.CONTROLLERS[who]}" + ", no camera" * no, self.take(r)
+            for text in (words.controller(r), words.controller(r, True), draw.who(clip.canvas()[1], r, 26, draw.WIDE[0] - 8, 4), draw.heading(r, ""), draw.heading(r, "all steps")):
+                self.assertTrue(text.startswith(told) and ("no camera" in text) == no, text)
+            card = [row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), self.ref)]
+            self.assertEqual("The robot was told where everything stands, and it used no camera." in card, no)
+            self.assertEqual(proof.clip(take, self.ref), [])
+            with patch.object(words, "blind", lambda r: not no):                    # the checker finds it when it is left out, and when it is said of a robot with a camera
+                self.assertEqual({x.split(": ")[0] for x in proof.clip(take, self.ref)}, {"given", "controller"})
+
+    def test_a_run_that_nobody_scored_is_not_called_scored(self):
+        """Its card said "Not scored yet" and "the same state as the scored run"."""
+        take = type("T", (dict,), dict(moments=[]))(self.take(made(end_mm=5., acquired_ms=120.)))
+        for ref, word, other in ((dict(count=[0, 0], uncounted=True, unscored=True, label="newest controller"), "recorded", "scored run"), (dict(self.ref), "scored", "recorded run")):
+            text = " ".join(row[0] for row in draw.last_card(take, ref))
+            self.assertIn(f"ends in the same state as the {word} run.", text)
+            self.assertNotIn(other, text)
+            self.assertEqual("Not scored yet" in text, word == "recorded")
+        self.assertEqual([draw.ran(x) for x in ([self.ref], [self.ref, dict(unscored=True)])], ["scored", "recorded"])
 
     def test_every_switch_of_the_candidate_and_both_sentences_fit_on_every_end_card(self):
         fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=()))
@@ -1104,11 +1155,11 @@ class Pictures(unittest.TestCase):
 
     def test_the_line_over_a_grid_says_what_the_controller_is_told(self):
         """Clip 2 said "known controller + four added steps", and a stranger took it for a robot that finds the objects by itself."""
-        for who, told in (("known", "known: told where everything is"), ("camera", "camera: works from one camera picture")):
+        for who, told in (("known", "known: told where everything is, no camera"), ("camera", "camera: works from one camera picture")):
             for options in ({}, dict(feel=dict(beside=.015)), dict(feel=True, centre=True, planner=dict(roomy=True, wide=True))):
                 for label in ("", "baseline", "four added steps, a load cell in each hand"):
                     line = draw.heading(dict(made(), controller=who, options=options), label)
-                    self.assertTrue(line.startswith(told) or len(options) > 1 and not label, line)
+                    self.assertTrue(line.startswith(told), line)
                     self.assertTrue(label in line and words.errors(made()["condition"], True) in line, line)
                     self.assertEqual(clip.lines(clip.canvas()[1], line, 30, clip.W - 200)[1], 30, line)       # and it fits
         for c in pick.shots()["clips"].values():
@@ -1124,7 +1175,8 @@ class Pictures(unittest.TestCase):
         self.assertEqual(words.although([tile(shut, "fingers closed on nothing"), tile(fine)]), "A run in which the robot closed its fingers on nothing is a failure, even if the object ended right.")
         self.assertEqual(words.although([tile(shut, "fingers closed on nothing"), tile(hit, "hit the bin"), tile(hit, "nearly tipped over")]),
                          "A run in which the robot hit something, closed its fingers on nothing or nearly tipped over is a failure, even if the object ended right.")
-        every = ("hit the bin", "fingers closed on nothing", "pressed too hard", "nearly tipped over", "dropped it", "ended too early")
+        self.assertEqual(words.although([tile(shut, "hand not open enough")]), "A run in which the robot opened a hand too little is a failure, even if the object ended right.")
+        every = ("hit the bin", "hand not open enough", "fingers closed on nothing", "pressed too hard", "nearly tipped over", "dropped it", "ended too early")
         for some in (every, every[:3], every[1:4], every[2:5], every[3:]):                      # and it fits
             clip.put(clip.canvas()[1], 24, 0, words.although([tile(hit, x) for x in some]), 28, width=clip.W - 48)
 
