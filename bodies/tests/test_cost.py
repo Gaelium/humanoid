@@ -251,10 +251,28 @@ class Decision(unittest.TestCase):
         self.assertIn(f"{rows['outboard155_flat']['reserve_new_hand'] - rows['outboard155']['reserve_new_hand']:.0f} dollars more", said)          # with the reserve, as every price there
         for word in ("licence forbids any commercial use", "no plan to sell", "buy nothing for either body yet"):
             self.assertIn(word, said)
-        self.assertIn(f"{theirs['one lift for both arms']['reserve']:,.0f} even", t["turn"][1])
         text = " ".join(t["not_yet"])
         self.assertIn(f"{rows['aharobot']['duty_range'][0]:,.0f}", text)
         self.assertIn(f"{rows['aharobot']['duty_range_cheap_servo'][1]:,.0f}", text)
+
+    def test_prices_with_the_new_controller_have_its_load_cells(self):
+        """The controller of package 3 needs a cell in each hand. Its section and the recommendation give the turning price with them, beside that of the plain controller."""
+        doc, t = json.loads((model.DATA / "decision.json").read_text()), self.t["firstbuild"]
+        plain, new, hand = t["rows"]["aharobot"]["switch"], t["round4"]["switch"], doc["hand_usd"] + doc["hand_cell_usd"]
+        self.assertAlmostEqual(new, 14.83, delta=.005)
+        said = t["turn"][1]
+        self.assertIn(f"less than {new:.2f} dollars, not {plain:.2f} as with the plain controller", said)
+        for s in t["round4"]["servo"]:
+            if s["usd"] in (20.63, 15.30, 14.):
+                self.assertIn(f"{s['reserve']['aharobot']:,.0f}", said)
+            self.assertEqual(s["reserve"]["aharobot"] < 5000, s["usd"] < new)
+        lands = lambda cut, price: float(cost.total("aharobot", hand, change=decision.change("aharobot", [doc["cuts"][cut]], servo=price))["with_reserve"])
+        dear, cheap = (cost.servos()[k]["price"] for k in (0, -1))
+        self.assertIn(f"{lands('one lift', dear):,.0f} even", said)
+        least = decision.switch(float(dear["usd"]), float(cheap["usd"]), [lands("cheaper sources", p) for p in (dear, cheap)], 5000)
+        line, = (x for x in t["recommendation"] if "load cell" in x)
+        self.assertIn(f"below {plain:.2f} dollars a servo", line)
+        self.assertIn(f"drops to {new:.2f} ({least:.2f})", line)
 
     def test_the_price_of_one_arm_and_what_it_cannot_do(self):
         """Half of the arm links go with the arm: 2 of 4 stay."""
