@@ -65,18 +65,25 @@ def lived(tape, rules, fault=None):
 
 
 def play(batches, rules, every):
-    good, stopped, bad, most = 0, 0, 0, defaultdict(float)
+    good, stopped, bad, most, least = 0, 0, 0, defaultdict(float), np.inf
     for p, r, file in guard.kept(batches):
         t, phase, why, c = lived(Tape(file, every), rules)
         good += r["delivered_with_touch"]
         stopped += bool(r["delivered_with_touch"] and why)
         bad += bool(not r["delivered_with_touch"] and why)
         if r["delivered_with_touch"]:
-            most["behind_mm"] = max(most["behind_mm"], c.note.get("behind_mm", 0.))
+            note = c.log["cells"]
+            most["behind_mm"] = max(most["behind_mm"], note.get("behind_mm", 0.))
+            for x in note["jumps_N"].values():
+                for k, v in x.items():
+                    most[k + "_N"] = max(most[k + "_N"], v)
+            for rose, left in note["touches"]:
+                most["left_N"], most["touches"] = max(most["left_N"], abs(left or 0.)), most["touches"] + 1
+                least = min(least, rose)
         if why:
             print(f"  {p['controller']} {r['request']['task']} {r['request']['index']} of {p['set']}, {r['condition']['name']}: {'DELIVERED' if r['delivered_with_touch'] else 'not delivered, ' + str(r['cause'])}; "
                   f"stops at {t:.2f} s in {phase}: {why}")
-    print(f"{good} delivered runs, {stopped} of them stopped for nothing; {bad} of the others stopped; every {every}th reading ({5 * every} ms); most in delivered runs: {dict(most)}")
+    print(f"{good} delivered runs, {stopped} of them stopped for nothing; {bad} of the others stopped; every {every}th reading ({5 * every} ms); most in delivered runs: {dict(most)}, and the weakest touch rose to {least} N")
 
 
 def broken(batches, rules, every):

@@ -18,7 +18,8 @@ What the arm does then depends on where it is. While it feels, that hand goes st
 something is set down, the hands that hold it lift it a little and keep it. Everywhere else, for example with the article in the air, the arm stands still. Then the run ends with the
 reason. It is lost, and the article may still be in the hand.
 
-All limits are seconds and newtons, never numbers of readings. The most that sound cells showed stands beside each.
+All limits are seconds and newtons, never numbers of readings. The most that sound cells showed in 131 delivered runs (p3g-honest01 and p3i-kept, simulated) stands beside each. The
+same readings at 20 and 40 ms per cycle stopped 0 and 1 of the 131 (python -m plant.cells play).
 """
 from collections import deque
 from dataclasses import dataclass, replace
@@ -39,14 +40,14 @@ class Settings:
     same: float = .06           # s with the same number
     window: float = .2          # s over which the jumps are judged. It takes the middle one of them, so half of all values have to be wild: one blow is none
     least: int = 16             # values that they are judged from at least. A slower robot needs longer for them: with 8, at 40 ms per cycle, the grip of a dish looked like noise
-    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65
-    quiet: float = .6           # N, the same while the hand feels for the table. A false touch needs less noise than a wrong set-down
-    grew: float = 2.            # N that a real touch shows at least within ``after`` s
+    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65. The most in good runs was 1.1
+    quiet: float = .6           # N, the same while the hand feels for the table. A false touch needs less noise than a wrong set-down. The most in good runs was 0.25
+    grew: float = 2.            # N that a real touch shows at least within ``after`` s. The weakest of 103 in good runs showed 3.6
     after: float = .1           # s
     apart: float = .15          # s after the touch from which on the jumps are judged by ``quiet`` again, from new values alone
-    gone: float = 1.            # N that may be left of it
+    gone: float = 1.            # N that may be left of it. The most in good runs was 0.4
     clear: tuple = (.25, .35)   # s after the touch in which the hand is in the air again
-    lag: float = .002           # m that the lift may stay behind all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm
+    lag: float = .002           # m that the lift may stay above all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm. The most in good runs was 0.5 mm
     late: float = .1            # s
     long: float = .1            # s that it has to last
     back: tuple = (.02, .04)    # m and m/s, out of the grip, as control/gentle.py leaves
@@ -63,6 +64,7 @@ class Cell:
         self.s = s
         self.heard = self.last = self.since = None      # s of the last number, the number, and since when it is the same
         self.values = deque()                           # (s, N), only those that differ from the one before
+        self.most = dict(quiet=0., rough=0.)            # N, the largest jump by each limit, for the record
         self.begin = None                               # s from which on the jumps are judged afresh: a touch is a real jump, at 40 ms per cycle several of them
 
     def __call__(self, t, f, feels):
@@ -86,7 +88,9 @@ class Cell:
         if len(self.values) >= s.least and t - self.values[0][0] >= .8 * s.window:
             x = np.array([v for _, v in self.values])
             jump = float(np.median(np.abs(x[2:] - 2. * x[1:-1] + x[:-2])))
-            if jump > (s.quiet if feels else s.rough):
+            by = "quiet" if feels else "rough"
+            self.most[by] = max(self.most[by], jump)
+            if jump > getattr(s, by):
                 return f"is too noisy, it jumps by {jump:.1f} N from one value to the next"
 
 
@@ -96,6 +100,7 @@ class Touch:
     def __init__(self, s, t):
         self.s, self.begin, self.end = s, t, None
         self.tare, self.last, self.most, self.left = [], None, -np.inf, []
+        self.found = None                               # (N that it rose to, N that were left of it), for the record
 
     def __call__(self, t, f, feels):
         """``feels``: does the hand still go down? -> None, or what is wrong"""
@@ -121,8 +126,9 @@ class Touch:
         if s.clear[0] <= late <= s.clear[1]:
             self.left.append(f - zero)
         elif late > s.clear[1]:
-            left, self.tare = float(np.mean(self.left)) if self.left else 0., []
-            if abs(left) > s.gone:
+            left, self.tare = float(np.mean(self.left)) if len(self.left) >= 5 else None, []       # with fewer, at 40 ms per cycle, the next swing of the arm looked like a rest of 1.8 N
+            self.found = round(float(self.most), 2), None if left is None else round(left, 2)
+            if left is not None and abs(left) > s.gone:
                 return f"showed a touch that was none, {left:+.1f} N are left although the hand has risen"
 
 
@@ -172,13 +178,14 @@ class Checked:
         self.cells = {k: Cell(settings) for k in self.until}
         self.touches, self.goals, self.behind = {}, deque(), {}
         self.sets = {k for x in getattr(ctl, "parts", ()) if type(x).__name__ == "Gentle" and (x.grips or x.lands) for k in {*ctl.arms, *x.placing}}      # hands whose lift is watched
-        self.last = self.leaving = None
+        self.last, self.leaving, self.felt = None, None, []
         self.note = dict(on=bool(self.until), why=None if self.until else "nothing in this program goes by a load cell" if self.on else "this robot has no load cells",
                          until={k: ctl.prog.segments[n].name for k, n in self.until.items()})
 
     @property
     def log(self):
-        return {**(getattr(self.ctl, "log", None) or {}), "cells": self.note}
+        """In the note: the largest jumps by hand, and per touch what it rose to and what was left, so that a list says how far from the limits sound cells stay."""
+        return {**(getattr(self.ctl, "log", None) or {}), "cells": dict(self.note, touches=self.felt, jumps_N={k: {n: round(x, 2) for n, x in c.most.items()} for k, c in self.cells.items()})}
 
     def step(self, reading):
         if self.leaving is None and self.last is not None:
@@ -217,6 +224,9 @@ class Checked:
             said = touch(r.t, f, going) if touch else None
             if touch and touch.end == r.t:
                 cell.begin = r.t + self.s.apart
+            if touch and touch.found:
+                self.felt.append(touch.found)
+                touch.found = None
             if here > self.until[k]:
                 if wrong:
                     self.note.setdefault("unused", {}).setdefault(k, f"{wrong}, from {r.t:.2f} s on")

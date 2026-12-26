@@ -100,7 +100,8 @@ class SetDown(unittest.TestCase):
             for k in "ab":
                 np.testing.assert_array_equal(x.q[k], y.q[k])
         note = ctl.log["cells"]
-        self.assertEqual((note["on"], note["until"], "stopped" in note), (True, {"a": "Land"} if "a" in note["until"] else {"b": "Land"}, False))
+        self.assertEqual((note["on"], list(note["until"].values()), "stopped" in note, note["touches"]), (True, ["Land"], False, []))
+        self.assertLess(max(note["jumps_N"][k]["rough"] for k in note["until"]), .6)
 
     def broken(self, name, at, value):
         """The cell says ``value``(what it should say) from the middle of this phase on."""
