@@ -778,7 +778,10 @@ class Pictures(unittest.TestCase):
         for wrong in ("The mug pressed on the table with up to 13 N, above 10 N for 0.25 ms", "The mug pressed on the table with up to 12 N, above 10 N for 2 ms", "The mug pressed on the dish rack with up to 12 N, above 10 N for 0.25 ms",
                       "The cup pressed on the table with up to 12 N, above 10 N for 0.25 ms"):
             self.assertIs(proof.judge(proof.Run(self.moved(pressed=dict(peak_N=12.33, over_ms=.25, thing="surface"))[0]["record"]), "", wrong), False, wrong)
-        self.assertIn("nothing was pressed too hard", words.reason(*(lambda take, z: (take["record"], z))(*self.moved(task="drawer"))))
+        self.assertEqual(words.pressed(self.moved(task="drawer")[0]["record"]), "No collision, no drop, and nothing was pressed too hard")
+        for task, text in (("mug", "How hard the mug was pressed on its support was not recorded"), ("scrubber", "How hard the sponge was pressed on its support before and after the wiping was not recorded")):
+            r = made(task=task)                                         # from before 24 December, without metrics.press
+            self.assertEqual((words.pressed(r), proof.judge(proof.Run(r), "", text)), (f"No collision and no drop. {text}", True))
 
     def test_the_checker_asks_for_the_hard_hit(self):
         take, z = self.struck(("abeltcase", "upper_unit", 4.58325, 1.5, 260.62), events=[("place", 16.)], end_mm=60.)

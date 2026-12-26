@@ -402,9 +402,9 @@ def soft(z, t):
     return clean(z, t) and press(z) is not None and press(z) <= PRESS_N
 
 
-@rule(r"How hard the (.+) was pressed on its support was not recorded")
-def unweighed(z, t, it):
-    return it == OBJECT[z.task] and press(z) is None
+@rule(r"How hard the (.+) was pressed on its support( before and after the wiping)? was not recorded")
+def unweighed(z, t, it, wiped):
+    return it == OBJECT[z.task] and press(z) is None and bool(wiped) == (z.task in ("scrubber", "palmbrush"))
 
 
 @rule(r"The (.+) pressed on the (.+) with up to ([\d.]+) N, above 10 N for ([\d.]+) ms")

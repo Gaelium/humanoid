@@ -455,7 +455,8 @@ def pressed(r):
     """How hard the object was pressed on what carries it, for a run that was delivered: a press above PRESS_N is in no verdict, so the card has to say it."""
     peak, it = verdict.press_N(r), noun(r)
     if peak is None and r["request"]["task"] not in OPEN:
-        return f"No collision and no drop. How hard the {it} was pressed on its support was not recorded"
+        when = " before and after the wiping" * (r["request"]["task"] in ("scrubber", "palmbrush"))           # while it wipes the task has its own limit, see ending
+        return f"No collision and no drop. How hard the {it} was pressed on its support{when} was not recorded"
     if (peak or 0.) <= verdict.PRESS_N:
         return "No collision, no drop, and nothing was pressed too hard"
     z = r["metrics"]["press"]
