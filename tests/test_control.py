@@ -936,7 +936,7 @@ class Lists(unittest.TestCase):
         self.assertEqual((dev, claim), (list(candidate.jobs("dev150")), list(candidate.jobs("once01", candidate.SIDES))))
         self.assertEqual((len(dev), len(claim), len({json.dumps(p, sort_keys=True) for p in claim})), (300, 900, 900))
         entry = json.loads((Path(sets.__file__).parent / "scenes/index.json").read_text())["once01"]
-        self.assertNotIn("claim", entry)                                    # still shut, and nothing here opens it
+        self.assertEqual((entry["claim"], entry["say"]), ("once01-d51bd1ad039e", candidate.SAY))      # opened once, on 26 December 2026, for this list and this sentence
         for p in claim:                                                     # what score.sets.claim asks of a list
             self.assertTrue(p["set"] == "once01" and p["index"] in range(entry["cases"]) and isinstance(p["conditions"], list) and "claim" not in p)
         self.assertLessEqual({c for p in claim for c in p["conditions"]}, set(conditions.CONDITIONS))

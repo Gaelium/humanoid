@@ -21,7 +21,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 - **What the score leaves out.** Some dishes are pressed on the table with up to 48 N. If a press above 10 N counted as a failure on both sides, known would be 97
   against 64 and camera 82 against 46 (corrected; earlier versions said 112 to 70 and 96 to 54).
 - **Run again under the stricter rules** (`base04`, `steps04`): the same headline in every cell, 0 runs lost to the new rules, 1,500 of 1,500 package 3 runs with the same end.
-- **Checked, not merged yet:** package 3's next candidate. Same 150 requests, partly used for tuning: known 137, camera 125 as a first build. On 40 requests nobody had used, a separate agent found 37, 34 and 20 (known) and 33, 29 and 16 (camera) for the candidate, the step above and the baseline.
+- **Not verified yet:** package 3's next candidate (`p3h-r4`). Same 150 requests, partly used for tuning: known 137, camera 125 as a first build. On 40 requests nobody had used, a separate agent found 37, 34 and 20 (known) and 33, 29 and 16 (camera) for the candidate, the step above and the baseline. **The claim is running** (`once01-r4`, 900 jobs, 150 unseen requests); what is compared and in which order was committed before the set was opened (`2133793`).
 - **Brief's targets, on this set only:** known meets both (mid 90%, first build 83%), camera misses both (78%, 70%). The final set is unopened.
 
 ## Packages
@@ -30,18 +30,18 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 |---|---|---|
 | 1 Fast simulation | Merged, four rounds. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal, no row lost in 82 rehearsed jobs |
 | 2 Score | Merged, eight rounds. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, three rounds and half of the fourth, all off by default. The second half is being frozen for one claim on 150 unseen requests (`once01`), against the baseline and against the step above | Verified gain above. Second half: "ready to merge" |
+| 3 Last centimetres | Merged, four rounds, all off by default. One claim is running on 150 unseen requests (`once01`), against the baseline and against the step above | Verified gain above. Round 4: "ready to merge" |
 | 4 Real arm | **Five rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. New: Enter counts only once every joint has followed a small trembling. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. Running: do real servos follow so small a trembling, and better advice after a stop | "Ready to merge", plugging in and torque allowed by the printed page: 0 of 1,005 faults newly ask for a hand, 288 of 288 frozen encoders stopped |
 | 5 Hand | Merged, with a new wrist joint. **All three coupon plates may be printed, by the page.** After that one slim hand for the bench, if every coupon is good and `coupon_wrist` held its 7 kg. No hand on a robot. The joint holds 15.8 N m by calculation, 1.8 times the 8.6 in the 106 metered runs that stayed on their wheels; a robot that tips over (up to 32.8) is not covered. The new hand still drops hand-overs because it closes slower than the program expects. A pair costs about $312 with tax and duty | "Ready to merge", coupons and bench hand allowed on these conditions |
 | 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Known, old rules, first build, of 150: ours 72, ours flat 73, AhaRobot 71. XLeRobot delivers 3 of 150 even without errors; whether our model of it is at fault is being checked, so no recommendation yet | Sums, licences, models, tipping |
 
-- After each of the last three merges (arm, films, hand) the tests that belong to them pass and 60 of 60 regression runs kept their final state.
-- Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
+- After each of the last four merges (arm, films, hand, controller) the tests that belong to them pass and 60 of 60 regression runs kept their final state.
+- Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - Fifteen clips in `work/films/sim/`, checked by a separate agent; `python -m film check` lists which are still true.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-1. Package 3: check, merge, then the claim on the unseen set, run by a separate agent.
+1. Package 3: read the claim, then a separate agent checks it. Until then nothing that moves the robot or scores it is merged.
 2. Package 4: the round on the trembling. Package 5: hand-overs with the new hand. Package 6: XLeRobot, then the recommendation.
 3. The last clip, a reel of 60 to 90 seconds.
 
