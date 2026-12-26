@@ -159,8 +159,11 @@ def grasps(kind, size, pick, own=0.):
     return out
 
 
-def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SPEED)):
-    """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS."""
+def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SPEED), gentle=None, way=None):
+    """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS.
+    gentle: s that lifting, setting down and backing away take at least; the way over and the way home take twice that. The large servos stop at the load of lifting the arm itself, and a quick lift adds to it.
+    way: m before the object where the hand turns onto its straight way in (35 mm for the plate, 50 for the others; many places have no plan beyond 70). On its way there the arm hangs up to 20 mm low, and a finger
+    that comes down on a plate's rim stays there, with every joint pushing against the rack."""
     kind = test["object"]
     if kind not in SIZES:
         raise Refusal("unsupported_task", kind)
@@ -212,7 +215,7 @@ def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SP
             at = pick + seat
             above, below, slow = search
             look = feel and kind != "plate" and hand.low(q, opened, width) <= FEEL_M       # a table the search cannot reach is only ever found by mistake
-            down = line(kin, q0, at + before - back * a, at + before + [0., 0., above * look], R)
+            down = line(kin, q0, at + before - (way or back) * a, at + before + [0., 0., above * look], R)
             found = line(kin, down[-1], at + before + [0., 0., above], at + before - [0., 0., below], R, .004) if look else None
             # The rack holds the plate, so there the hand comes to it while closing; the others slide to the fixed finger,
             # and go straight up from where they then lie.
@@ -241,6 +244,7 @@ def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SP
         for s in segs:
             if len(s.path) > 1:
                 s.seconds = s.seconds if s.phase in ("+feel table", "back off") else max(s.seconds, .4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / (calm or SPEED))
+                s.seconds = max(s.seconds, (gentle or 0.) * dict(lift=1., leave=1., carry=2., lower=1., home=2.).get(s.phase, 0.))
         return segs
     raise why
 
@@ -481,11 +485,11 @@ class ArmPlayer(play.Player):
             self.segs[self.k + 1:] = [back]
 
 
-def make(test, spec, kin, feel=False, level=False, calm=None, **options):
+def make(test, spec, kin, feel=False, level=False, calm=None, gentle=None, way=None, **options):
     """The controller for one test, in the manner of control.make: options are off by default."""
     if options:
         raise ValueError(f"Unknown controller options {sorted(options)}")
     if feel not in (False, True, "patient"):
         raise ValueError(f"feel is False, True or patient, not {feel}")
-    return ArmPlayer(plan(test, spec, kin[TAG], bool(feel), calm, SEARCH if feel == "patient" else (FEEL_M, FEEL_M, FEEL_SPEED)), spec, kin, level=bool(level), patient=feel == "patient")
+    return ArmPlayer(plan(test, spec, kin[TAG], bool(feel), calm, SEARCH if feel == "patient" else (FEEL_M, FEEL_M, FEEL_SPEED), gentle, way), spec, kin, level=bool(level), patient=feel == "patient")
 

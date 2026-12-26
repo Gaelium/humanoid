@@ -83,6 +83,22 @@ class Options(unittest.TestCase):
         self.assertTrue(all(np.array_equal(a.path, b.path) and a.seconds <= b.seconds for a, b in zip(fast, slow)))
         self.assertGreater(sum(s.seconds for s in slow), sum(s.seconds for s in fast) + 1.)
 
+    def test_gentle_and_way_change_only_what_they_name(self):
+        spec = robot.spec_for(CONFIG)
+        kin, test = {robot.TAG: trial.kin_for(spec)}, trial.place(predict.frozen("plate")[0][2], trial.nominal_sheet())
+        plain, other = (player.make(test, spec, kin, **o).segs for o in ({}, dict(gentle=2., way=.07)))
+        self.assertEqual([s.phase for s in plain], [s.phase for s in other])
+        for a, b in zip(plain, other):
+            least = dict(lift=2., lower=2., leave=2., carry=4., home=4.).get(a.phase)
+            if least:
+                self.assertGreaterEqual(b.seconds, least)
+            elif a.phase in ("close", "open"):
+                self.assertEqual(a.seconds, b.seconds)
+        tip = lambda s, k: kin[robot.TAG].fk(s.path[k])[0]
+        self.assertAlmostEqual(np.linalg.norm(tip(plain[1], 0) - tip(plain[1], -1)), .035, places=3)
+        self.assertAlmostEqual(np.linalg.norm(tip(other[1], 0) - tip(other[1], -1)), .07, places=3)
+        self.assertLess(np.linalg.norm(tip(plain[1], -1) - tip(other[1], -1)), .001)
+
     def test_a_frozen_encoder_still_stops_the_arm(self):
         """The options push the goals on when a joint seems to stay behind, so a dead encoder must not be left to them"""
         for k, phase, most in ((2, "carry", 2500), (4, "+feel table", 5500)):       # ms. In the descent nothing trembles: 3.7 s was the median of 18, 4.6 s the worst (study of 26 December 2026)
