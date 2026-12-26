@@ -34,13 +34,14 @@ def jobs(body, controllers=("known", "camera"), count=150):
     return [dict(body=body, conditions=list(CONDITIONS), controller=c, index=k, set="dev150") for c in controllers for k in range(count)]
 
 
-def answer(case, room, options, usual=None):
-    """What score.controllers.Plan is made of: (program, refusal, believed room, info). ``usual``: package 2's planner, for a job with planner switches."""
+def answer(case, room, options, usual=None, think_s=0.):
+    """What score.controllers.Plan is made of: (program, refusal, believed room, info). ``usual``: package 2's planner, for a job with planner switches. ``think_s``: what a switch of
+    seeing took, so a job with one has it."""
     from . import model, planner
-    if options and (usual is None or model.SPEC[case["design"]]["build"] != "flat"):
+    if (options or think_s) and (usual is None or model.SPEC[case["design"]]["build"] != "flat"):
         raise ValueError(f"No planner switches on {case['design']}")
-    if options:
-        plan = usual(case, room, options)
+    if options or think_s:
+        plan = usual(case, room, options, think_s)
         refusal, detail = plan.refusal, {}
         if plan.prog is not None:               # as in planner.plan_case: a plan that the drives can't hold still is none
             from fable.world import World
@@ -54,7 +55,7 @@ def answer(case, room, options, usual=None):
 def _closed(name, given, options):
     import controllers                          # package 2's file, under this name in its closed process
     usual = controllers._plan
-    controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options, usual))
+    controllers._plan = lambda case, room, options, think_s=0.: controllers.Plan(*answer(case, room, options, usual, think_s))
     p = getattr(controllers, name)(*given, **options)
     return p.prog, p.refusal, p.believed, p.info
 
@@ -77,7 +78,7 @@ def one(p):
         elif hasattr(controllers, "WHERE"):
             controllers.WHERE.update({k: f"bodies.trial:{k}" for k in ("known", "camera")})
         else:
-            controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options, keep))
+            controllers._plan = lambda case, room, options, think_s=0.: controllers.Plan(*answer(case, room, options, keep, think_s))
         with bodies.using(body, hand):
             return run.one(p)
     finally:
