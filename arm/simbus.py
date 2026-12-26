@@ -22,6 +22,9 @@ not depend on how often anyone reads. These faults are added to the four of Mock
 What the servos do with a goal, how load is reported, and all friction are priors: datasheet stall torque,
 the bridge's 0.6 torque limit, the acceleration register's nominal ramp, bimanual-fold's gains. Real logs
 replace them (arm/fit.py). ``scene`` also carries the injected errors, which only the scorer may know.
+
+There are two models of a servo. Without ``gain`` it is the one above, stiffer than any published measurement. With ``gain``, the P value in the servos'
+memory, it is ``Published`` below. The sources stand there and in arm/sources.json under "servo loop".
 """
 from collections import deque
 from dataclasses import dataclass
@@ -35,6 +38,7 @@ import numpy as np
 from .bridge.drivers import ServoReading, Unconfirmed
 from .bridge.drivers.mock import MockBus
 from .kin import JOINTS, MODELS, servos
+from .link import DUTY
 from .player import SIZES
 
 DT = .002
@@ -47,7 +51,8 @@ OBJECTS = {             # mass kg and friction of the nominal articles (robot/ho
     "plate": dict(mass=.250, mu=.30),
 }
 KEYS = ("pos_mm", "low_mm", "zero_mrad", "play_mrad", "mu_scale")
-MORE = dict(delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0., roll_mrad=0., read_ms=18.)      # of this arm only, with the mock's defaults: time
+GEARS = dict(gain=0., big_Nm=14., gear_load=.2, gear_mrad=4., dead_ticks=1.)       # see Published. gain 0: the older model, and the others mean nothing
+MORE = dict(delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0., roll_mrad=0., read_ms=18., **GEARS)      # of this arm only, with the mock's defaults: time
 #   a servo takes to act on a goal, noise of its load reading (share of full scale), joint friction, servo 7's zero error, what the wrist roll's
 #   zero is off beyond that of the other joints, since the touches cannot show it, and what one reading of all seven servos takes
 
@@ -64,7 +69,7 @@ def errors(condition, seed, arm=None):
     return dict(dx=condition.get("pos_mm", 0.) * 1e-3 * cos(a), dy=condition.get("pos_mm", 0.) * 1e-3 * sin(a),
                 raise_m=condition.get("low_mm", 0.) * 1e-3, zero=zero,
                 play=condition.get("play_mrad", 0.) * 1e-3, mu=condition.get("mu_scale", 1.),
-                delay=more["delay_ms"] * 1e-3, noise=more["load_noise"], friction=more["friction_scale"], read=more["read_ms"] * 1e-3)
+                delay=more["delay_ms"] * 1e-3, noise=more["load_noise"], friction=more["friction_scale"], read=more["read_ms"] * 1e-3, gears={k: more[k] for k in GEARS})
 
 
 def quat(z, x=0.):
@@ -133,6 +138,42 @@ def scene_xml(jaw, scene):
     return base.replace("</worldbody>", world + "</worldbody>")
 
 
+class Published:
+    """Seven servos as far as anybody has measured them (sources and what is a guess: arm/sources.json, "servo loop"). The encoder sits on the output shaft; between it and the motor lies the play of the gears.
+    The motor gets a share of the full voltage, the duty: ``per_rad`` for every radian that the encoder is off beyond the dead zone, and START on top. That duty is what a servo reports as its load.
+    The motor turns against its own back EMF and against dry friction, which grows with what the gears carry.
+
+    gain            P value in the servo's memory. 32 from the factory; the software of the arm's kit writes 16
+    big_Nm          torque of an STS3095 at full duty. Nobody has published it: from the stall torque of its data sheet, 9.3, to 2.2 times that, as measured for the STS3215
+    friction        dry friction without load (friction_scale), in shares of 0.17 N m for the small servos, and as much more for the large ones as they are stronger
+    gear_load       dry friction per N m that the motor gives and per N m that the gears pass on
+    gear_mrad       play between motor and encoder
+    dead_ticks      dead zone to each side"""
+    SMALL, FRICTION, START, SPEED, MOTOR = 6.5, .17, .016, 4.9, .0234      # N m at full duty and N m of an STS3215; share of full duty; rad/s without load; kg m^2 of its motor, seen from the output
+    SPRING, DAMPER = 600., 2.                   # N m/rad, N m s/rad of the gears once they touch: as stiff as a step of 2 ms allows
+
+    def __init__(self, big, friction, gain, big_Nm, gear_load, gear_mrad, dead_ticks):
+        self.gain, self.full = gain, np.where(big, big_Nm, self.SMALL)
+        self.per_rad, self.dead, self.play = .178 * gain, dead_ticks / 651.9, gear_mrad * 1e-3
+        self.dry, self.carried, self.brake = friction * self.FRICTION * self.full / self.SMALL, gear_load, self.full / self.SPEED
+        self.inertia = self.MOTOR * self.full / self.SMALL
+        self.at, self.rate, self.duty = None, np.zeros(7), np.zeros(7)
+
+    def torque(self, off, q, speed, limit, on):
+        """One step. off: set point minus encoder; q, speed: of the output shafts; limit: most duty, 0 for a servo without torque -> N m on the output shafts"""
+        self.at = q.copy() if self.at is None else q + np.clip(self.at - q, -.02 - self.play / 2., .02 + self.play / 2.)
+        e = np.sign(off) * np.maximum(np.abs(np.round(off * 651.9) / 651.9) - self.dead, 0.)
+        self.duty = np.clip(self.per_rad * e + self.START * np.sign(e), -limit, limit)
+        x = self.at - q
+        over = x - np.clip(x, -self.play / 2., self.play / 2.)
+        out = np.sign(over) * np.maximum(self.SPRING * np.abs(over) + self.DAMPER * np.sign(over) * (self.rate - speed), 0.)
+        push = self.full * self.duty
+        free = self.rate + DT / self.inertia * (push - self.brake * self.rate * on - out)
+        self.rate = np.sign(free) * np.maximum(np.abs(free) - DT / self.inertia * (self.dry + self.carried * (np.abs(push) + np.abs(out))), 0.)
+        self.at += DT * self.rate
+        return out
+
+
 @dataclass
 class SimBus(MockBus):
     jaw: str = "stock"
@@ -189,6 +230,13 @@ class SimBus(MockBus):
                               "m" if body[g] == moving else "f" for g in range(m.ngeom)])
         hand = np.isin(self.kind, ("f", "m"))
         self.presses = np.outer(hand, self.kind == "t") | np.outer(self.kind == "t", hand)
+        self.servo = None
+        if e.get("gears", GEARS)["gain"]:
+            if self.jaw != "stock":
+                raise ValueError("the published servos are for the hinge jaw")
+            self.servo = Published(self.full > 5., e["friction"], **e["gears"])
+            m.actuator_gainprm[self.act, 0], m.actuator_biasprm[self.act] = 1., 0.
+            m.actuator_forcelimited[self.act], m.dof_frictionloss[self.dof], m.dof_armature[self.dof] = 0, 0., .01      # what the servo model holds itself. The rest of the joint's inertia: a guess
         self.power(False)
 
     # --- physics ---------------------------------------------------------------------------
@@ -196,6 +244,7 @@ class SimBus(MockBus):
         self.on = on
         self.hand = self.hand if self.hand is True or not on else False
         span = self.full * self.limit * self.live if on else np.zeros(7)
+        self.most = self.limit * self.live if on else np.zeros(7)
         self.m.actuator_forcerange[self.act] = np.stack([-span, span], 1)
         self.held_at = None
 
@@ -220,14 +269,21 @@ class SimBus(MockBus):
                 want = np.sign(gap) * np.minimum(speed, np.sqrt(2. * accel * np.abs(gap)))
                 self.rate += np.clip(want - self.rate, -accel * DT, accel * DT)
                 move = self.rate * DT
-                for k in self.stuck:                # it sees no progress, so it goes on at the speed it may: the set point runs away
+                for k in self.stuck if self.servo is None else ():       # it sees no progress, so it goes on at the speed it may: the set point runs away
                     move[k] = np.sign(self.goal[k] - self.stuck[k]) * speed[k] * DT if abs(self.goal[k] - self.stuck[k]) > .002 else 0.
                     gap[k] = move[k]
                 self.point += np.where(np.abs(move) > np.abs(gap), gap, move)
             force = d.actuator_force[self.act] / self.full
-            self.hard = max(self.hard, float(np.abs(force).max()))
             self.side += .05 * (np.clip(force / .02, -1., 1.) - self.side)      # which flank of the gear play carries
-            d.ctrl[self.act] = self.point - self.zero - .5 * self.play * self.side
+            if self.servo is None:
+                d.ctrl[self.act] = self.point - self.zero - .5 * self.play * self.side
+            else:
+                seen = self.angles()
+                for k, x in self.stuck.items():
+                    seen[k] = x
+                d.ctrl[self.act] = self.servo.torque(self.point - seen, d.qpos[self.qa], d.qvel[self.dof], self.most, self.most > 0.)
+                force = self.servo.duty
+            self.hard = max(self.hard, float(np.abs(force).max()))
             limp = ~self.live if self.on else np.ones(7, bool)
             if self.hand and limp.any():
                 self.held_at = d.qpos[self.qa].copy() if self.held_at is None else self.held_at
@@ -316,7 +372,7 @@ class SimBus(MockBus):
         time.sleep(wait)
         self._bus_call("read_positions")
         q = self.angles()
-        load = self.d.actuator_force[self.act] / self.full + self.noise.normal(0., self.loud, 7)
+        load = (self.d.actuator_force[self.act] / self.full if self.servo is None else self.servo.duty) + self.noise.normal(0., self.loud, 7)
         self.kept = (load if self.kept is None else self.kept) if self.same else None
         self.asked += len(ids or self._ids) > 1             # the bridge's own watch asks one servo at a time
         wrong, out = self.asked % self.every == 0, []
@@ -342,6 +398,13 @@ class SimBus(MockBus):
             k, j = self.map[sid]
             goal[k] = (ticks - j["zeroOffsetTicks"]) / (j["sign"] * j["ticksPerRadian"])
         self.coming.append((self.clock() + self.lag, goal))
+
+    def read_loop(self, ids):
+        """P, D, I and the two dead zones. The older model has none: here the P that would make a servo as stiff as it is"""
+        self._bus_call("read_loop")
+        p = np.full(7, self.servo.gain) if self.servo else self.m.actuator_gainprm[self.act, 0] / self.full / DUTY
+        dead = int(self.scene["errors"]["gears"]["dead_ticks"]) if self.servo else 0
+        return {sid: (round(float(p[self.map[sid][0]]), 3), 32, 0, dead, dead) for sid in ids or self._ids}
 
     def set_torque(self, enable, ids):
         super().set_torque(enable, ids)

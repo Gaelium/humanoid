@@ -12,6 +12,7 @@ known   one cause at a time, and what arm/why.py makes of the log alone
 How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and in about half of the runs a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying
 by 1 to 10 mm. All of that is assumed, so the counts are given by the force that came of it.
 """
+import collections
 import contextlib
 import io
 import json
@@ -90,15 +91,15 @@ def drawn(r):
     return dict(stiff=log(500., 10000.), up=float(r.uniform(0., 30.) * (r.random() < .7)), mm=log(1., 10.), hands=int(r.integers(1, 3)))
 
 
-def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}, first=False):
+def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}, first=False, gears=None, until=None):
     """One try with the block as the owner starts it. fault(bus, r) comes s seconds after ``stage`` began ("end": the hold after the motion), and so does the hand: "for" s it holds on. keys: other (s, key) for a
-    sentence of room.Reader.KEYS. first: the arm was never weighed before. -> what happened, the log"""
-    r, c = np.random.default_rng([a, 87]), predict.draw(predict.ASSUMED, a)
+    sentence of room.Reader.KEYS. first: the arm was never weighed before. gears: its servos, see simbus.GEARS. until: a stage; the owner's key ends the try a moment after it began. -> what happened, the log"""
+    r, c = np.random.default_rng([a, 87]), dict(predict.draw(predict.ASSUMED, a), **(gears or {}))
     if read:
         c["read_ms"] = read
     config = setup.mock_config()
     if not first:
-        config.profile["loadScale"] = watch.calibrated(json.dumps(predict.draw(predict.ASSUMED, a)), a, robot.Limits())
+        config.profile["loadScale"] = watch.calibrated(json.dumps(dict(predict.draw(predict.ASSUMED, a), **(gears or {}))), a, robot.Limits())
     spec = robot.spec_for(config)
     kin = trial.kin_for(spec)
     q0, low = player.home(kin), player.Hand(kin)
@@ -114,6 +115,9 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     arm.tell, arm.hold, arm.comes = reader.tell, run.hold, run.WAITS_S
     seen, cycle, watching, grips = dict(stage=None, born=None, came=None, counts=None, proved=None, ran=0., hand=-9e9, began=False), arm._cycle, bus.watch, []
     palm, was = room.Outline(bus.m, but=room.HANDLESS), bus.zero.copy()
+    fore, wrist, fixed = (bus.m.body(n).id for n in ("Lower_Arm", "Wrist_Pitch_Roll", "Fixed_Jaw"))
+    parts = [(fore, .5 * bus.d.xmat[fore].reshape(3, 3).T @ (bus.d.xpos[wrist] - bus.d.xpos[fore])), (fixed, np.array([-.010, 0., .104]))]
+    wags = []                                       # where the middle of the forearm and a fingertip are while the arm holds its first pose
     if hand:
         way = moves(r, hand["up"], hand["mm"])
         grips = [Grip(bus, part, hand["stiff"], way) for part in ("Lower_Arm", "Fixed_Jaw")[:hand["hands"]]]
@@ -124,6 +128,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
 
     def cycled(command):
         reader.look()
+        if until and seen["stage"] == until and arm.clock() - seen["born"] > .5 and arm.key_at is None:
+            arm.key()
         now, t = "end" if shown[0].went and command.phase == "hold" else shown[0].stage, arm.clock()
         if now != seen["stage"]:
             seen.update(stage=now, born=t, began=seen["began"] or now != "hold")
@@ -146,6 +152,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     def watched():
         watching()
         bus.next_truth -= .03
+        if bus.on and seen["stage"] == "hold" and arm.gate.all() and not any(g.on for g in grips):
+            wags.append([bus.d.xpos[b] + bus.d.xmat[b].reshape(3, 3) @ x for b, x in parts])
         if bus.on and arm.state == "enabled" and seen["came"] is not None:
             seen["ran"] = max(seen["ran"], 1e3 * float(np.linalg.norm(tip((bus.d.qpos[bus.qa] + was)[:6]) - tip(arm.goal[:6]))))
             seen["hand"] = max(seen["hand"], 1e3 * palm(bus.d)[:, 1].max())
@@ -164,7 +172,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     since = lambda t: None if t is None or seen["came"] is None else round(t - seen["came"], 2)
     text = "\n".join(reader.said)
     return dict(arm=a, came=seen["came"] is not None, why=why, rule=arm.rule, detail=arm.why[1][:200], stage=seen["stage"], went=went, began=seen["began"], again=bool(run.again(arm, why)), after_s=since(arm.stopped_at), counts_s=seen["counts"] and round(seen["counts"], 2),
-                proved_s=seen["proved"] and round(seen["proved"], 2), named="Not yet: servo" in text, order="come" if run.HOLDS in text else "away" if run.AWAY in text else None, ran_mm=round(seen["ran"]), hand_mm=round(max(seen["hand"], -9e3)), N=round(max((g.peak for g in grips), default=0.))), rows
+                proved_s=seen["proved"] and round(seen["proved"], 2), named="Not yet: servo" in text, order="come" if run.HOLDS in text else "away" if run.AWAY in text else None, ran_mm=round(seen["ran"]), hand_mm=round(max(seen["hand"], -9e3)), N=round(max((g.peak for g in grips), default=0.)),
+                swings_mm=np.linalg.norm(1e3 * np.ptp(wags, axis=0), axis=-1).round(1).tolist() if wags else None, widest_mrad=(1e3 * arm.least).round(1).tolist(), unproved=[int(i) for i in shown[0].dumb()] if shown else None), rows
 
 
 def start(p):
@@ -246,10 +255,9 @@ def known_jobs():
 
 
 def jobs():
-    """New arms, two halves"""
-    for n in range(2):
-        arms = lambda first, many: list(range(first + n * many, first + (n + 1) * many))
-        yield dict(do=dict(start=dict(arms=arms(99501, 24), each=2), end=dict(arms=arms(99561, 60)), paces=dict(arms=arms(99701, 16)), late=dict(arms=arms(99741, 8))))
+    """New arms, in one job of about 20 minutes"""
+    arms = lambda first, many: list(range(first, first + many))
+    yield dict(do=dict(start=dict(arms=arms(99501, 48), each=2), end=dict(arms=arms(99561, 120)), paces=dict(arms=arms(99701, 32)), late=dict(arms=arms(99741, 16))))
 
 
 def table(batch, got):
@@ -258,15 +266,17 @@ def table(batch, got):
     count = lambda x: {k: sum(y["rule"] == k for y in x) for k in sorted({y["rule"] for y in x})}
     spread = lambda x: [round(float(v), 2) for v in np.quantile(x, (0., .5, 1.))] if len(x) else None
     out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], note=" ".join(__doc__.split("\n\n", 2)[2].split()), start={}, end={}, paces={}, late={})
+    out["ended_before_the_hand_came"] = {str(k): n for k, n in sorted(collections.Counter(str(y["rule"]) for k in ("start", "end") for y in rows(k) if not y["came"]).items())}       # by rule. None: the screen's first THERE was
+    #   gone again before the Enter, because a joint was at the end of its range, so the key ended it before any torque
     for k in ("start", "end"):
         for lo, hi in zip(FORCES, FORCES[1:]):
-            x = [y for y in rows(k) if lo <= y["N"] < hi]
+            x = [y for y in rows(k) if lo <= y["N"] < hi and y["came"]]
             alone = [y for y in x if y["rule"] != "key"]                    # the arm let go by itself, or held still in doubt
             out[k][f"{lo:.0f} to {hi:.0f} N"] = dict(runs=len(x), stopped_by=count(alone)) | (
                 dict(encoders_not_proved=sum("did not follow the trembling" in y["detail"] for y in alone), named=sum(y["named"] for y in x), enter_counts_s=spread([y["counts_s"] for y in x if y["counts_s"]])) if k == "start" else
                 dict(next_step=sum(y["again"] for y in x), next_step_without_load=sum(y["again"] and y["rule"] != "load" for y in x)))
         for n, name in enumerate(("one hand, at the forearm", "a second one at the jaw"), 1):
-            x = [y for y in rows(k) if y["hand"]["hands"] == n]
+            x = [y for y in rows(k) if y["hand"]["hands"] == n and y["came"]]
             out[k][name] = dict(runs=len(x), stopped_by=count([y for y in x if y["rule"] != "key"]))
     held = [y["proved_s"] for y in rows("start") if y["proved_s"]]
     out["start"]["proved_s"] = dict(runs=len(held), spread=spread(held))

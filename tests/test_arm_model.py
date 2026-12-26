@@ -19,8 +19,8 @@ class Copies(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT / s["file"]).read_bytes()).hexdigest(), s["sha256"], s["file"])
         for s in SOURCES["copied"]:
             self.assertEqual(s["sha256"] == s["source_sha256"], not s["edits"], s["file"])
-            if s["file"].startswith("arm/bridge/") and s["file"].removeprefix("arm/bridge/") not in ("server.py", "drivers/__init__.py", "drivers/base.py", "drivers/feetech.py"):
-                self.assertFalse(s["edits"], "only these four differ from robot-sim")
+            if s["file"].startswith("arm/bridge/") and s["file"].removeprefix("arm/bridge/") not in ("server.py", "drivers/__init__.py", "drivers/base.py", "drivers/feetech.py", "drivers/mock.py"):
+                self.assertFalse(s["edits"], "only these five differ from robot-sim")
 
     def test_every_copy_is_listed(self):
         listed = {s["file"] for s in SOURCES["copied"] + SOURCES["generated"]}

@@ -23,11 +23,14 @@ from collections import deque
 from contextlib import contextmanager
 import datetime
 import getpass
+import glob
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
 import sys
+import time
 import traceback
 
 import numpy as np
@@ -56,19 +59,26 @@ CARRIES = .04                           # share of full scale that a joint must 
 SCALE, FIRST = (.67, 1.45), (.3, 3.)      # how far a load reading may be from that of the calibration, and before there is one from the model's
 
 
-LET_GO_S = 5.                           # s with torque, and again after every Enter that came too early, in which Enter starts nothing: a key pressed twice must not start an arm that somebody still holds
+LET_GO_S = 6.                           # s with torque, and again after every Enter that came too early, in which Enter starts nothing: a key pressed twice must not start an arm that somebody still holds
 WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and waits for a hand before it lets go by itself, and between two beeps. With no thermometer in one servo nobody knows its heat: one
 #   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
 LATER = " Wait ten seconds and type the same command again."
 SHOW = "Do not run it again. Switch the arm's power off, pull its USB cable, and show the agent the sentence above."          # what the red box of the page says after a stop. The last line after every stop but one, see again
+STIFF = "did not follow the trembling"   # what ``Held.follows`` says of a joint that stood still. If nobody held the arm, one more start shows nothing new, and each lets the arm fall
+NOBODY = ("  Did nobody hold or touch the arm? Then do not start it again to see whether it happens again. Either its joints are stiffer than this program expects, or one of them is broken. Its log says which: "
+          "for every joint how far it was asked to move and how far it moved.")
 HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason sends a hand to the arm, whatever its pose, see in_words
 CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
 AFTER = "after the motion"              # the event that holds the last seconds of the hold after a motion
-WARN_S = 3.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
-#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation every healthy joint had followed after 1.0 to 1.7 s, with a hand still on the arm after 2.6 at the latest
-#   (arm/results/firm.json). Whether real servos follow so small a trembling is not known: if they do not, every start ends here, with torque off and the joints named
+WARN_S = 4.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
+#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation, with servos as others have measured them, every joint of 200 healthy arms had
+#   followed after 1.2 to 4.1 s; with the smaller trembling and the 5 s of before, 126 of 200 starts ended here (arm/results/shake.json). How these servos do is not known: if they do not follow, every start
+#   ends here, with torque off and the joints named
+LEANS_S = 3.                            # s in the hold before the motion in which nothing can tremble, because a joint pushes too hard for it, before the torque goes. Nobody would see an encoder that froze meanwhile: in 1 of 120 runs
+#   on made-up arms (pkg4-shake01) its servo had pushed its joint so far off, before it counted as stuck, that the trembling ended, and the arm stood 137 mm beside its place until the key came
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
-#   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s
+#   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s, and even if nothing trembles for
+#   at most Limits.numb[1]
 AWAY = "\a*** STAY AWAY. THE ARM HOLDS STILL, FOLDED BACK OR IN A POSE THAT IS NOT CERTAIN: "
 # An arm that holds still in doubt gets a hand only if the program can show that it knows where the arm is (Held.hand_may_come). Staying away is the default: these are the doubts and the stages
 # that allow a hand, and whatever is not named here keeps everybody away, a rule too that somebody adds to arm/robot.py one day.
@@ -261,6 +271,7 @@ class Held:
         self.since, self.early, self.counts = None, False, False        # since when nobody has pressed Enter; has it come too early once? does it count by now?
         self.todo = [("to start", self.q0, False), ("weigh", self.q0, True), ("lean back", self.q0 + LEAN, False), ("weigh again", self.q0 + LEAN, True), ("back", self.q0, False)]
         self.on, self.named = None, False           # since when there is torque; has the screen named a joint that does not follow yet?
+        self.quiet, self.warned = 0., False         # s for which not every joint trembled once Enter counted, less those in which they did; has the screen said so?
         self.trim = None                            # what the goals lead the command by at the start pose. Folded back the sag is another one, and with that the hand came down up to 10 mm beside the plate
         self.scales = {}                            # servo: what it says, what its share of the arm's weight asks for, both in shares of full scale
         self.known = arm.config.profile.get("loadScale", {})
@@ -290,7 +301,7 @@ class Held:
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.since = self.on = r.t
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself, trembling a little on purpose. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
                           "  If you go on holding it, and above all if you push or lift it, it may let go by itself.\n"
                           f"  Enter does nothing for the first {LET_GO_S:.0f} seconds. It counts only once every joint has followed the trembling, and the screen says when; if one has not by then, the torque goes and the arm falls.\n"
                           "  ANY other key cuts the torque: the arm falls.")
@@ -298,8 +309,12 @@ class Held:
         dt, self.t = min(r.t - self.t, .1), r.t
         if self.stage == "hold":
             self.follows(r.t - self.on)
+            self.leans(dt)
             if self.keys.enter.is_set():
-                if self.counts:
+                if self.counts and self.quiet:
+                    self.arm.tell("  Not now: the arm does not tremble. Hands off the arm, and wait until it does.")
+                    self.keys.wait()
+                elif self.counts:
                     self.turn(r)
                 else:
                     if not self.early or r.t - self.since > .5:       # said once while the key is held down
@@ -337,13 +352,28 @@ class Held:
             return
         a, load = self.arm, np.mean([x[2] for x in self.arm.lately], axis=0) if self.arm.lately else np.zeros(6)
         k = int(np.argmax(np.abs(load) / a.touch))
-        still = not a.gate.any() and abs(load[k]) >= a.touch[k]      # arm/robot.py lets nothing tremble while a joint pushes so hard: then no joint had a chance to follow, and none may be blamed
+        still = not a.gate[np.isin(a.ids[:6], dumb)].any() and abs(load[k]) >= a.touch[k]       # arm/robot.py lets no joint tremble that has not followed yet while one pushes so hard: then it had no chance, and none may be blamed
         if on >= LET_GO_S:
             a.trip("frozen", f"in the first {LET_GO_S:.0f} seconds with torque nothing could tremble, because {named([a.ids[k]])} pushed with load {load[k]:+.2f} all the time: something leans on the arm, or its load readings are too large"
-                   if still else f"{named(dumb)} did not follow the trembling in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff for so small a movement, or its encoder is stuck")
+                   if still else f"{named(dumb)} {STIFF} in the first {LET_GO_S:.0f} seconds with torque: held fast, too stiff, or its encoder, horn or gears are broken")
         if not self.named:
             self.named = True
-            a.tell(f"  Not yet: {'the arm cannot tremble, because something leans on it' if still else named(dumb) + ' did not follow the trembling so far'}. If you still hold the arm, hands off now and step back. If that does not change within {LET_GO_S - on:.0f} seconds, the torque goes and the arm falls.")
+            a.tell(f"  Not yet: {'the arm cannot tremble, because something leans on it' if still else named(dumb) + f' {STIFF} so far'}. If you still hold the arm, hands off now and step back. If that does not change within {LET_GO_S - on:.0f} seconds, the torque goes and the arm falls.")
+
+    def leans(self, dt):
+        """Enter counts already and the owner has not pressed it yet. Does the arm go on trembling? If a joint pushes too hard for that, no encoder shows any more that it lives"""
+        a = self.arm
+        self.quiet = max(0., self.quiet + (-dt if (a.gate >= 1.).all() else dt)) if self.counts else 0.
+        if self.quiet < 1.:
+            self.warned = self.warned and self.quiet > 0.
+            return
+        load = np.mean([x[2] for x in a.lately], axis=0) if a.lately else np.zeros(6)
+        k = int(np.argmax(np.abs(load) / a.touch))
+        if self.quiet >= LEANS_S:
+            a.trip("frozen", f"for {LEANS_S:.0f} seconds nothing could tremble, because {named([a.ids[k]])} pushed with load {load[k]:+.2f}: something leans on the arm, or an encoder stands still")
+        if not self.warned:
+            self.warned = True
+            a.tell(f"  The arm cannot tremble any more, because {named([a.ids[k]])} pushes against something. If your hand is on it, take it away and step back. If that does not change within {LEANS_S - self.quiet:.0f} seconds, the torque goes and the arm falls.")
 
     def look_back(self):
         """Has every encoder of the arm proved itself? Judged once, at the first doubt: the arm trembles on while it waits, and an encoder that proves itself only then must not turn a no into a yes."""
@@ -441,8 +471,27 @@ def now():
 
 
 def free_id(folder, name):
-    """An id is used once: after 03 broke off comes 03b, then 03c."""
-    return next(name + s for s in ("", *"bcdefghijklmnopqrstuvwxyz") if not (Path(folder) / f"{name}{s}.jsonl").exists())
+    """An id is used once: after 03 broke off comes 03b, then 03c, after 03z comes 03aa, and so on without an end."""
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    ends = itertools.chain(["", *letters[1:]], ("".join(x) for n in itertools.count(2) for x in itertools.product(letters, repeat=n)))
+    there = {p.name for p in Path(folder).glob(f"{glob.escape(name)}*.jsonl")}
+    return next(name + s for s in ends if f"{name}{s}.jsonl" not in there)
+
+
+def set_aside(path):
+    """The log of a run whose motion never began goes to the folder not-started, so that its id stays free. Unlike a rename a link never takes the place of a file that is there -> where it is now"""
+    folder = path.parent / "not-started"
+    folder.mkdir(exist_ok=True)
+    for _ in range(100):
+        new = folder / f"{path.stem}-{datetime.datetime.now():%Y%m%d%H%M%S%f}.jsonl"
+        try:
+            os.link(path, new)
+        except FileExistsError:
+            time.sleep(.001)
+            continue
+        path.unlink()
+        return new
+    return path                                     # it stays where it is, and the next run gets another id
 
 
 def filmed(trial, ask):
@@ -487,9 +536,12 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     except (OSError, ValueError) as e:
         arm.tell(f"The log could not be finished: {e}")
     if not held.went:
-        aside = path.parent / "not-started" / f"{trial}-{datetime.datetime.now():%H%M%S%f}.jsonl"
-        aside.parent.mkdir(exist_ok=True)
-        path = path.rename(aside)
+        try:
+            path = set_aside(path)
+        except OSError as e:                        # it stays where it is, and the next run gets another id
+            arm.tell(f"The log stays at {near(path)}: {e}")
+    if arm.rule == "frozen" and held.stage == "hold" and STIFF in arm.why[1]:
+        arm.tell(NOBODY)
     if not again(arm, why):
         print(f"  For the agent, later: python -m arm.run why {near(path)}", flush=True)
     if broke:
@@ -608,12 +660,12 @@ def placing(test):
     return f"{test['object']} on {test['pick']}, {how}; goal {test['goal']}"
 
 
-def rehearse(kind, ask=input):
-    """The owner's whole try without the arm: the same questions, keys and records, on a mock arm behind the same bridge code. Kept apart, in private/rehearsal."""
+def rehearse(kind, ask=input, out=None):
+    """The owner's whole try without the arm: the same questions, keys and records, on a mock arm behind the same bridge code. Kept apart, in private/rehearsal, or in ``out``: tests use no name of the owner's."""
     import tempfile
     test = {"block": dict(object="block", pick="P4", goal="P6", turn=90), "spoon": dict(object="spoon", pick="P5", goal="P8", turn=90),
             "plate": dict(object="plate", pick="P4", goal="P4", turn=0)}[kind]
-    folder, options = HERE.parent / "private" / "rehearsal", predict.OPTIONS.get(kind, {})
+    folder, options = Path(out or HERE.parent / "private" / "rehearsal"), predict.OPTIONS.get(kind, {})
     folder.mkdir(parents=True, exist_ok=True)
     config, sheet = setup.mock_config(), trial.nominal_sheet()
     world, _ = trial.scene(test, {}, 1, sheet)
@@ -815,7 +867,7 @@ def day(p):
             told, seen = predict.job(job), f["measured"]
             k, tests = [a["worked"] for a in told["arms"]], told["tests"]
             words = ([fit.steady(seen["servo"])] if "servo" in seen else []) + ([fit.grip(seen["mu_scale"])] if kind == "block" and "mu_scale" in seen else [])
-            words += [fit.spoon(seen["servo"])] if kind == "spoon" and "servo" in seen else []
+            words += [fit.spoon(seen["servo"], f.get("like"))] if kind == "spoon" and "servo" in seen else []
             words += [expects(kind, dict(expected_rate=np.mean(k) / TRIES, twenty_tries_90=[min(k), max(k)]))] if tests else []
             runs = [trial.run(t, config, condition, 1000 * p["seed"] + i, np.array(f["sheet"]), name="arm-day", index=i, true_sheet=page, options=told["options"], servos=setup.mock_profile()) for i, t in enumerate(tests)]
             out["objects"][kind] = dict(predict.counts(runs), expected_rate=round(float(np.mean(k)) / TRIES, 3) if tests else None, per_arm=k, places_refused=told["places_refused"], ranges=job["ranges"], assumed=job["assumed"],
@@ -839,7 +891,7 @@ def main():
     ap.add_argument("log", nargs="?", help="for why: a log, a folder of logs or a trial's id; without one the newest log under private")
     ap.add_argument("--prediction")
     ap.add_argument("--object", choices=trial.OBJECTS)
-    ap.add_argument("--out", help="for tries on a mock arm only; the real ones go to private/tries")
+    ap.add_argument("--out", help="for rehearsals and tries on a mock arm only; the real ones go to private/tries")
     ap.add_argument("--url", default="ws://127.0.0.1:8765")
     ap.add_argument("--owner-at-the-switch", action="store_true")
     ap.add_argument("--hidden-arm", type=int, help="use a mock arm with errors drawn by this seed")
@@ -866,7 +918,9 @@ def main():
         print("Keep this terminal open while the arm has power. Closing it or Ctrl-C cuts the torque, and the arm falls.", flush=True)
         return bridge()
     if a.do == "rehearse":
-        rehearse(a.object or "block")
+        if a.out and Path(a.out).resolve().is_relative_to(OUT.resolve()):
+            raise setup.Refused("Rehearsals never go where the real tries are: leave out --out, or name another folder.")
+        rehearse(a.object or "block", out=a.out)
         return None
     if a.out and a.hidden_arm is None:
         raise setup.Refused(f"Real tries go to {OUT} and nowhere else, so that none can be left out.")

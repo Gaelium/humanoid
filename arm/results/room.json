@@ -1,18 +1,18 @@
 {
  "batch": [
-  "pkg4-room60"
+  "pkg4-room71"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "19db33cfd4649e5772f25d968a0e93fcd8ec1271"
+  "3209ce28bcfd08120198fb12f221365667d88848"
  ],
  "code": [
-  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
  ],
  "jobs": [
-  6,
-  6
+  1,
+  1
  ],
  "edge_mm": 80,
  "note": "mm from the turning axis, any part of the arm: farthest behind it; to a side, and in a straight line, of what is behind it; above the table; below it.",
@@ -405,113 +405,113 @@
  },
  "away": {
   "encoder 1": {
-   "runs": 32,
-   "stopped": 32,
+   "runs": 31,
+   "stopped": 31,
    "with_torque": {
-    "behind": 247,
-    "aside": 187,
-    "straight": 247,
-    "above": 519,
-    "below": 0
-   },
-   "falling": {
-    "behind": 387,
-    "aside": 365,
-    "straight": 387,
-    "above": 511,
-    "below": 7
-   },
-   "to_stop_ms": [
-    450,
-    821
-   ]
-  },
-  "encoder 2": {
-   "runs": 32,
-   "stopped": 32,
-   "with_torque": {
-    "behind": 276,
-    "aside": 156,
-    "straight": 281,
-    "above": 531,
-    "below": 0
-   },
-   "falling": {
-    "behind": 382,
-    "aside": 163,
-    "straight": 388,
-    "above": 537,
-    "below": 6
-   },
-   "to_stop_ms": [
-    345,
-    491
-   ]
-  },
-  "encoder 3": {
-   "runs": 32,
-   "stopped": 32,
-   "with_torque": {
-    "behind": 272,
-    "aside": 156,
-    "straight": 277,
+    "behind": 256,
+    "aside": 198,
+    "straight": 266,
     "above": 518,
     "below": 0
    },
    "falling": {
-    "behind": 383,
-    "aside": 164,
-    "straight": 389,
-    "above": 509,
-    "below": 4
+    "behind": 406,
+    "aside": 279,
+    "straight": 413,
+    "above": 508,
+    "below": 6
    },
    "to_stop_ms": [
-    320,
-    491
+    1120,
+    2440
    ]
   },
-  "encoder 4": {
-   "runs": 32,
-   "stopped": 32,
+  "encoder 2": {
+   "runs": 31,
+   "stopped": 31,
    "with_torque": {
-    "behind": 251,
-    "aside": 156,
-    "straight": 258,
-    "above": 556,
+    "behind": 294,
+    "aside": 160,
+    "straight": 299,
+    "above": 532,
     "below": 0
    },
    "falling": {
-    "behind": 424,
+    "behind": 382,
     "aside": 166,
-    "straight": 440,
-    "above": 540,
-    "below": 12
+    "straight": 390,
+    "above": 532,
+    "below": 9
    },
    "to_stop_ms": [
-    418,
-    1642
+    345,
+    2310
+   ]
+  },
+  "encoder 3": {
+   "runs": 30,
+   "stopped": 30,
+   "with_torque": {
+    "behind": 301,
+    "aside": 158,
+    "straight": 307,
+    "above": 518,
+    "below": 0
+   },
+   "falling": {
+    "behind": 466,
+    "aside": 166,
+    "straight": 467,
+    "above": 510,
+    "below": 86
+   },
+   "to_stop_ms": [
+    248,
+    1840
+   ]
+  },
+  "encoder 4": {
+   "runs": 30,
+   "stopped": 30,
+   "with_torque": {
+    "behind": 281,
+    "aside": 158,
+    "straight": 285,
+    "above": 518,
+    "below": 0
+   },
+   "falling": {
+    "behind": 432,
+    "aside": 167,
+    "straight": 443,
+    "above": 508,
+    "below": 4
+   },
+   "to_stop_ms": [
+    782,
+    2224
    ]
   },
   "encoder 5": {
-   "runs": 32,
-   "stopped": 32,
+   "runs": 31,
+   "stopped": 31,
    "with_torque": {
-    "behind": 243,
-    "aside": 160,
-    "straight": 248,
+    "behind": 248,
+    "aside": 163,
+    "straight": 255,
     "above": 520,
     "below": 0
    },
    "falling": {
     "behind": 395,
-    "aside": 164,
-    "straight": 410,
-    "above": 519,
-    "below": 3
+    "aside": 167,
+    "straight": 399,
+    "above": 520,
+    "below": 0
    },
    "to_stop_ms": [
-    320,
-    491
+    240,
+    2082
    ]
   }
  }

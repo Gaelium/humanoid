@@ -557,6 +557,7 @@ class BridgeServer:
             try:
                 servos = await self._run_bus(lambda: self._connect(msg["port"], int(msg["baud"]), ids))
                 offsets = await self._run_bus(lambda: self._bus.read_homing_offsets(ids))
+                loop = await self._run_bus(lambda: self._bus.read_loop(ids))
             except BaseException:
                 self._bus = None
                 try:
@@ -575,6 +576,8 @@ class BridgeServer:
                 entry = s.to_json()
                 if s.id in offsets:
                     entry["homingOffset"] = offsets[s.id]
+                if s.id in loop:
+                    entry["loop"] = list(loop[s.id])
                 servo_json.append(entry)
             return {
                 "servos": servo_json,

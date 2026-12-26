@@ -34,6 +34,7 @@ from .bf.arm import ArmKinematics as TouchArm, TouchTool, offsets_to_zero_ticks
 from .bf.capture import load_touches
 from .bf.grid import GRID_LABELS, SHEET_Z_M, TOUCH_NOISE_PRIOR_M, fit_grid, grid_points_S
 from .bf.servo_log import ticks_to_rad
+from . import simbus
 from .simbus import OBJECTS
 
 TOOL = TouchTool("grip_edge", (-.010, 0., .104), "tip edge of the fixed finger's grip face, mid-width; the same in both jaw models")
@@ -48,6 +49,8 @@ PLAY = .015                         # rad: a joint whose own weight, not the han
 STEPS = (.4, .03)                   # goals arrive every 40 ms, a slow ramp is a staircase and each stair adds a push:
                                     # mock arms with 0.100 N m read up to 0.15, so friction and load scale get at least this half-width
 NO_DELAY_S = .098                    # what this fit reads on a mock arm whose servos have no delay: the loop's own, and the servo's way of speeding up. At 43 ms per cycle; half of a longer one adds to it
+SOFT, EMF_S = 50., .060              # P values up to here belong to servos in the factory's range; the older simulator's would need 60 and more. And how much less than NO_DELAY_S this fit reads on such a servo, beside what its back EMF
+#                                   delays: 4 slow motions of 2 mock arms, delays then came out within 5 ms
 LOADS = (.65, 1.6)                  # what the load readings may say, times what the arm's weight asks for: a guess about how well the data sheet's torques hold. Mock arms came to 0.73 to 1.22. Servo 4 has
 #                                   no word in this: it carries as little as its own friction, and the scale of mock arms came to 0.58
 PLACE_MM = 2.                       # how well a person sets an object on a pencil outline; an assumption until measured
@@ -236,9 +239,14 @@ def fit_excite(rows, jaw):
     return out, unknown
 
 
-def spoon(servo):
+def spoon(servo, like=None):
     """What the slow motion says about the spoon. On the mock arm (pkg4-sweep50) it worked in 15 of 20 tries with 3 times the friction and in 20 with 120 ms more delay
-    than drawn, in 1 of 20 with 5 times and in 9 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s."""
+    than drawn, in 1 of 20 with 5 times and in 9 of 20 with 200 ms more. This fit reads a mock arm without delay as 0.10 s. That was counted with the older simulated servos.
+    like: for servos whose P value is known, how much later than one without delay and how many times as stiff as others measured it: their friction in N m is larger, and so is what they push with."""
+    if like:
+        good = like["late_ms"] <= 120. and like["friction"] <= 3.
+        return (f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint answers {like['late_ms']:.0f} ms later than a servo without delay (up to 120 is fine), and the stiffest has {like['friction']:.1f} times the friction that "
+                "others measured (up to 3). How often it will work, the forecast says.")
     late, stiff = max(s["delay_s"]["value"] for s in servo.values()), max(s["friction_N_m"]["value"] for s in servo.values())
     good = late <= .22 and stiff <= .30
     return f"The spoon {'is' if good else 'is NOT'} worth trying: the latest joint follows {late:.2f} s behind (up to 0.22 is fine), the stiffest has {stiff:.2f} N m of friction (up to 0.30)."
@@ -312,7 +320,7 @@ def fit(folder):
         unknown["zero_mrad.shoulder_pan"] = "turning the arm equals turning the sheet; it does not matter for objects placed on the sheet"
     else:
         unknown.update({k: "no touches" for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")})
-    ranges["read_ms"] = None
+    ranges["read_ms"] = ranges["gain"] = None
     if rows := finished(folder):
         out["source"] = rows[0]["source"]
         if read := (rows[0].get("cycle") or {}).get("read_ms"):         # then the forecast's arms answer as slowly as this one
@@ -326,11 +334,17 @@ def fit(folder):
         unknown["servo"] = "no excitation log"
     if len(seen.get("servo", {})) >= 4:             # then the forecast is made of arms that follow as late and as stiffly as this one
         late, stiff = (np.array([s[k]["value"] for s in seen["servo"].values()]) for k in ("delay_s", "friction_N_m"))
-        nominal = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6]))
+        nominal, gains = float(np.median(K.ArmKinematics("stock").model.dof_frictionloss[:6])), [x[0] for x in (rows[0].get("loop") or {"": [0.]}).values()]
         own = NO_DELAY_S + .5 * (float(np.median(np.diff([r["t"] for r in rows if r["kind"] == "cmd"]))) - .043)
+        soft = 0. < max(gains) <= SOFT                  # servos as somebody has measured them, and not those of the older simulator (simbus.Published)
+        ranges["gain"] = [min(gains), max(gains)] if soft else [0., 0.]
+        if soft:                                    # their friction in shares of what they can do, and the lag that comes of their own back EMF is no delay
+            stiff = np.array([s["friction_N_m"]["value"] / K.servos()[n] for n, s in seen["servo"].items()]) * simbus.Published.SMALL
+            nominal, own = simbus.Published.FRICTION, own - EMF_S + 1. / (.178 * simbus.Published.SPEED * float(np.median(gains)))
         ranges["delay_ms"] = [max(0., 1e3 * (late.min() - own) - 10.), max(20., 1e3 * (late.max() - own) + 10.)]
         # One number for all six in the simulator. The middle one of them came to 1.04 to 1.37 times the truth on 24 mock arms (pkg4-cal40, pkg4-cal50), the largest to 1.11 to 1.64 times. Until pkg4-day50 this went from 0.7 of the
         # smallest to 1.6 of the largest: half the arms of a forecast were then stiffer than any the arm at hand could be, and 12 of 12 forecasts for stiff arms were more than 15 points too low (14 of all 30 were near enough). Since then 25 of 30 are (pkg4-day51, new arms), 10 of 15 for stiff ones.
+        out["like"] = dict(P=[min(gains), max(gains)], late_ms=1e3 * float(late.max() - own), friction=float(stiff.max() / nominal)) if soft else None
         ranges["friction_scale"] = [.7 * float(np.median(stiff)) / nominal, 1.25 * stiff.max() / nominal]
         loud = np.array([s["load_noise"]["value"] for s in seen["servo"].values()])
         ranges["load_noise"] = [.8 * float(loud.min()), 1.25 * float(loud.max())]
@@ -439,7 +453,10 @@ if __name__ == "__main__":
             setup.remember(profile=folder / "profile.json")
     print(json.dumps(dict(ranges=result["ranges"], unknown=result["unknown"]), indent=1))
     if "servo" in result["measured"]:
-        print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"]))
+        print("\n" + steady(result["measured"]["servo"]) + "\n" + spoon(result["measured"]["servo"], result.get("like")))
+        if result.get("like"):
+            low, high = result["like"]["P"]
+            print(f"  For the agent: the servos hold their places with P {low:.0f}{f' to {high:.0f}' if high > low else ''}. The factory writes 32, the software of the arm's kit 16. At 16 they push half as hard and sag twice as far.")
         if "weighed" in result["measured"]:
             print(loads(result["measured"]["weighed"]))
     if "mu_scale" in result["measured"]:

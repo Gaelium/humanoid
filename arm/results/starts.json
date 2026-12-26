@@ -1,14 +1,14 @@
 {
  "batch": [
-  "pkg4-starts01"
+  "pkg4-room71"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "ab634da1d38d76d87ce5e07fdcb1ee73de7e7b66"
+  "3209ce28bcfd08120198fb12f221365667d88848"
  ],
  "code": [
-  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
  ],
  "jobs": [
   1,
@@ -32,7 +32,7 @@
    },
    "seconds": [
     3.6,
-    9.6
+    9.3
    ],
    "least_moved_mrad": [
     13,
@@ -57,7 +57,7 @@
    },
    "seconds": [
     3.6,
-    11.6
+    11.4
    ],
    "least_moved_mrad": [
     174,
@@ -78,7 +78,7 @@
    "there": 48,
    "asked_for_more": 47,
    "joints": {
-    "shoulder_pan": 2,
+    "shoulder_pan": 1,
     "wrist_yaw_joint": 26,
     "wrist_roll": 44
    },
@@ -110,7 +110,7 @@
    },
    "seconds": [
     8.850000000000001,
-    13.2
+    14.6
    ],
    "least_moved_mrad": [
     174,
@@ -133,7 +133,7 @@
    "joints": {},
    "seconds": [
     3.3,
-    9.6
+    9.3
    ],
    "least_moved_mrad": [
     38,
@@ -156,7 +156,7 @@
    "joints": {},
    "seconds": [
     3.3,
-    11.6
+    11.4
    ],
    "least_moved_mrad": [
     174,
@@ -208,7 +208,7 @@
    },
    "seconds": [
     8.75,
-    13.2
+    14.6
    ],
    "least_moved_mrad": [
     174,

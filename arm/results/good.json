@@ -1,0 +1,87 @@
+{
+ "batch": [
+  "pkg4-now03"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "3209ce28bcfd08120198fb12f221365667d88848"
+ ],
+ "code": [
+  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
+ ],
+ "jobs": [
+  2,
+  2
+ ],
+ "note": "Mock arms, on made-up time but for \"clock\". to_stop_ms: median and longest time from the fault to the loop's stop, or to its holding still. tip_mm: median and largest distance of the fingertip from where the goals wanted it, unnoticed faults too. table_N: highest force on the table.",
+ "good": {
+  "ordinary": {
+   "block": {
+    "tries": 30,
+    "worked": 28,
+    "needless": 0,
+    "hit": 2,
+    "why": {
+     "load, leave": 2
+    },
+    "stands_s": 1.56
+   },
+   "spoon": {
+    "tries": 30,
+    "worked": 8,
+    "needless": 1,
+    "hit": 1,
+    "why": {
+     "frozen, lift": 1,
+     "load, leave": 1
+    },
+    "stands_s": 1.72
+   },
+   "plate": {
+    "tries": 30,
+    "worked": 15,
+    "needless": 2,
+    "hit": 2,
+    "why": {
+     "frozen, lift": 1,
+     "stuck, back": 1,
+     "load, lift": 2
+    },
+    "stands_s": 1.32
+   }
+  },
+  "older servos": {
+   "block": {
+    "tries": 30,
+    "worked": 30,
+    "needless": 0,
+    "hit": 0,
+    "why": {},
+    "stands_s": 0.66
+   },
+   "spoon": {
+    "tries": 30,
+    "worked": 29,
+    "needless": 0,
+    "hit": 0,
+    "why": {},
+    "stands_s": 0.8
+   },
+   "plate": {
+    "tries": 30,
+    "worked": 28,
+    "needless": 0,
+    "hit": 1,
+    "why": {
+     "load, close": 1
+    },
+    "stands_s": 0.76
+   }
+  }
+ },
+ "pace": {},
+ "clock": {},
+ "rules": {},
+ "quiet": {}
+}

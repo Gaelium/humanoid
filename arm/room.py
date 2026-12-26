@@ -231,10 +231,10 @@ def dies(bus, j):
     bus.cold, bus.scaled = {*bus.cold, j}, {j: 0.}
 
 
-def then(first, second):
-    """Two faults, the second up to 1.5 s after the first"""
+def then(first, second, s=None):
+    """Two faults, the second s seconds after the first, or up to 1.5 s"""
     def both(bus, r):
-        t, gap, advance, todo = bus.clock(), float(r.uniform(0., 1.5)), bus.advance, [second]
+        t, gap, advance, todo = bus.clock(), float(r.uniform(0., 1.5)) if s is None else s, bus.advance, [second]
         first(bus, r)
 
         def on():
@@ -530,7 +530,9 @@ def still(p):
 
 
 def job(p):
-    """simq entry. p: do (falls, away, words, starts or still) and what that takes"""
+    """simq entry. p: do (falls, away, words, starts or still) and what that takes, or parts: several of these in one job"""
+    if "parts" in p:
+        return dict(parts=[job(x) for x in p["parts"]])
     return dict(p, code=trial.plays_hash(), rows=dict(falls=falls, away=away, words=words, starts=starts, still=still)[p["do"]](p))
 
 
@@ -538,11 +540,13 @@ CASES = ([EDGE, True, None], [EDGE, False, None], [.4, True, None], [EDGE, True,
 
 
 def jobs():
-    yield dict(do="still", seeds=100, deg=[3., 6., 15., 25.])
-    for a in (98001, 98021, 98041):
-        yield dict(do="falls", arms=list(range(a, a + 20)), cases=CASES)
-    for a in (98101, 98105):
-        yield dict(do="away", arms=list(range(a, a + 4)), encoders=[1, 2, 3, 4, 5])
+    """One job, with the lifts of start_jobs in it: together they take about a quarter of an hour"""
+    yield dict(parts=[dict(do="still", seeds=100, deg=[3., 6., 15., 25.]), dict(do="falls", arms=list(range(98001, 98061)), cases=CASES), dict(do="away", arms=list(range(98101, 98109)), encoders=[1, 2, 3, 4, 5]), *start_jobs()])
+
+
+def records(got, *kinds):
+    """What the finished jobs of a list returned, part by part, of these kinds"""
+    return [x for g in got if g["status"] == "done" for x in g["record"].get("parts", [g["record"]]) if x["do"] in kinds]
 
 
 def word_jobs():
@@ -562,8 +566,8 @@ def start_jobs():
 def lifted(batch, got):
     """Healthy simulated arms that a made-up hand lifts from where they fell to the start pose: how often did arm.run.guide ask for a joint that had not moved yet, before it said THERE? sway: how much the hand sways, mm
     and degrees rms, an assumption. least_moved_mrad: per joint, the smallest way in all lifts"""
-    done = [g["record"] for g in got if g["status"] == "done"]
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], moved_mrad=1e3 * run.MOVED, note=" ".join(lifted.__doc__.split()), ways=[])
+    done = records(got, "starts")
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[sum(g["status"] == "done" for g in got), len(got)], moved_mrad=1e3 * run.MOVED, note=" ".join(lifted.__doc__.split()), ways=[])
     for sway in sorted({tuple(s) for g in done for s in g["sways"]}):
         for grip in GRIPS:
             x = [r for g in done for r in g["rows"] if (tuple(r["sway"]), r["grip"]) == (sway, grip)]
@@ -579,11 +583,11 @@ def table(batch, got):
     unnoticed: the owner's key ended it, at the end of the motion.
     first_2_s: a servo that loses its place in the first 2 s after the torque, alone, with its other readings, or within 1.5 s of a doubt: was a hand ever asked for?
     checked: an arm in doubt checked itself, and the torque went before the screen had asked for anybody: after so many s at most"""
-    done = [g["record"] for g in got if g["status"] == "done"]
+    done = records(got, "words")
     rows = [r for g in done for r in g["rows"] if r["came"]]
     cut = [r["checked_s"] for r in rows if r.get("checked_s") is not None and robot.RULES[r["rule"]][0] == "cut"]
     most = lambda x, k: max((r[k] if k == "hand" else r[k][0] for r in x), default=None)
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], lost=[f"arms from {g['params']['arms'][0]}: {str(g.get('error')).strip()}" for g in got if g["status"] != "done"], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[sum(g["status"] == "done" for g in got), len(got)], lost=[f"arms from {g['params']['arms'][0]}: {str(g.get('error')).strip()}" for g in got if g["status"] != "done"], arms=len({r["arm"] for r in rows}), faults=len(rows), ran_mm={k: max(r["ran"] for r in rows if r["fault"] == k) for k in FAULTS if any(r["fault"] == k for r in rows)},
                note=" ".join(table.__doc__.split()), orders={}, by_rule={}, by_fault={}, first_2_s={}, checked=dict(runs=len(cut), longest_s=max(cut, default=None)))
     for name, faults in (("one encoder", "freezes"), ("a whole servo", "dies")):
         x = [r for r in rows if r["when"] == "first 2 s" and r["fault"] not in PAIRS and r["fault"].endswith(faults)]
@@ -610,11 +614,11 @@ NAMES = ("behind", "aside", "straight", "above", "below")
 
 
 def summary(batch, got):
-    done = [g["record"] for g in got if g["status"] == "done"]
+    done = records(got, "falls", "away", "still")
     rows = lambda do: [r for g in done if g["do"] == do for r in g["rows"]]
     still_, = (g["rows"] for g in done if g["do"] == "still")
     most = lambda x: dict(zip(NAMES, map(int, np.max(x, axis=0)))) if len(x) else None
-    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], edge_mm=round(1e3 * EDGE),
+    out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[sum(g["status"] == "done" for g in got), len(got)], edge_mm=round(1e3 * EDGE),
                note="mm from the turning axis, any part of the arm: farthest behind it; to a side, and in a straight line, of what is behind it; above the table; below it.",
                reach_mm=still_["reach_mm"], high_mm=still_["high_mm"], horns=still_["horns"], fold=dict(most(still_["path"]), with_object={k: dict(zip(NAMES, v)) for k, v in still_["held"].items()}), near_mm=still_["near_mm"], falls={}, away={})
     for case in CASES:

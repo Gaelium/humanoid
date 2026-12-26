@@ -34,7 +34,9 @@ OPTIONS = {"spoon": {"feel": True}}     # of arm/player.py: a 5 mm thick handle 
 BY_EYE = 50.                        # mrad, 3 degrees: how well somebody sees that two links are in line
 ASSUMED = dict(pos_mm=[0., 5.], low_mm=[-3., 3.], zero_mrad=[0., 5.], play_mrad=[0., 15.], mu_scale=[.7, 1.],
                delay_ms=[0., 60.], load_noise=[.005, .03], friction_scale=[.5, 2.], jaw_zero_mrad=[-20., 20.], roll_mrad=[-30., 30.],
-               read_ms=[5., 58.])       # guesses. read_ms: one reading of all seven servos, so that a cycle of the program lasts 40 to 62 ms
+               read_ms=[5., 58.],       # guesses. read_ms: one reading of all seven servos, so that a cycle of the program lasts 40 to 62 ms
+               gain=[16., 32.], big_Nm=[9.3, 20.6], gear_load=[0., .28], gear_mrad=[0., 15.], dead_ticks=[1., 1.])      # simbus.Published. gain: 16 is what the software of the arm's kit writes, 32 what the
+#   factory does; the bridge reads it, so after the first connection it is known. gear_mrad: the data sheet promises at most 8.7, a bench measured 15
 
 
 def frozen(kind, jaw="stock", sheet=None, size=None, zeros=None):
