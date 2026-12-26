@@ -464,6 +464,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   A count from 130 to 137 is "within 5 points" by the rule, but its interval is quoted beside it. The branch `int-pkg6` (`79b91ca`) is ready and waits for the claim to be read.
 - **Prices with the new controller** include a load cell in each hand. The servo price at which AhaRobot falls under 5,000 dollars is then 14.83, not 15.34.
 
+**Track orders, 26 December 2026, 15:35 UTC (lead), after the sixth round of package 4 was merged (`a28ed60`).** Merge `integration`.
+
+- **The arm.** The separate reader still allows plugging in and torque, by the page of this commit and the conditions in `STATUS.md`. New: the labels of all seven servos are read before the
+  supply goes on for the first time, because the only data sheet found for the three large ones says 6 to 9 V.
+- **Forecast.** Hash `8a61d0b5`. The made-up servos now follow published measurements: block 356, plate 183, spoon 120 of 400. Nobody quotes 398, 364 and 390 any more, and the clips
+  `6-mock-block` and `6-mock-spoon` are drawn again after the next round.
+- **Known gaps:** a wrist roll whose frozen encoder flickers by 3 or 4 ticks, short bad contacts, and freezes in the first two seconds with torque. The next round (running) works on them.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
