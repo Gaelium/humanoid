@@ -19,6 +19,16 @@ flickers    the same, but its last digit goes on changing by up to so many ticks
 creeps      the same, but the number creeps away by itself, 0.02 to 0.06 rad/s, always the same way
 shows 30    an encoder shows 30 percent of what its joint does. The servo believes it and turns the joint three times as far, so its number follows every goal: no trembling can find that
 freezes     an encoder stands still 3.9 s after the torque came on, when it has already followed: how long until the torque goes (after_s), and how far is the fingertip off by then?
+
+A second table asks of the same arms, one by one, what changed when a reading had to move with its goal and not only to move (robot.Limits.alike, lone, leads and roll, 26 December 2026):
+
+    python -m arm.shake pairs > FILE        entry arm.shake:pairs, arms that nobody used before
+    python -m arm.shake pairs NAME... > arm/results/alike.json
+
+before      the program of a28ed60, now: as it is. gears: drawn as above, or friction at twice the bench value on all of them
+start, hand, slow, try      healthy arms: a start that nobody holds, up to the first half second of the motion, one with a made-up hand on the arm for 1 to 12 s, the slow motion, a whole try. stopped: a rule ended it
+sick        whoever starts the arm waits 3 s before Enter, 9 s after the torque came on, and the encoder of one joint fails as the torque comes on ("early": it freezes 0.5 to 2 s later)
+roll        the wrist roll's encoder fails in the slow motion: as the torque comes on, in the way to the first pose, and while that joint moves alone. turned_deg: how far it really turned away from its goal
 """
 import dataclasses
 import json
@@ -33,22 +43,25 @@ from . import firm, predict, robot, room, run, trial, watch
 NEVER = (np.inf,) * 3                               # for robot.Limits.numb: nobody counts how long a reading stands still
 BEFORE = dict(grows=(1., 0., 0.), numb=NEVER)       # a joint that stands still gets the same trembling again
 ODD = ("frozen", "flickers by 1", "flickers by 2", "creeps", "shows 30", "freezes")
+EARLIER = dict(lone=np.inf, alike=(1.6, -9., .012, .05, 1.1), leads=np.inf, roll=np.pi)     # robot.Limits as they were at a28ed60: every reading that changes passes for one that follows
+WORSE = ("flickers by 3", "flickers by 4", "creeps", "frozen", "early", "shows 50")
+MOMENTS = (("hold", 0.), ("move:0", 2.), ("ramp:5:0.1:0", .3))
 
 
 def sick(kind, k):
     """A fault for firm.attempt: what the encoder of joint k (0 to 5) shows from now on, to whoever reads it and to the servo itself"""
     def fault(bus, r):
-        if kind == "shows 30":
-            place, true = bus.angles()[k], bus.angles
+        if kind.startswith("shows"):
+            place, true, share = bus.angles()[k], bus.angles, .01 * int(kind.split()[1])
 
             def angles():
                 q = true()
-                q[k] = place + .3 * (q[k] - place)
+                q[k] = place + share * (q[k] - place)
                 return q
             bus.angles = angles
             return
         bus.stick([next(i for i, (n, _) in bus.map.items() if n == k)])
-        if kind not in ("frozen", "freezes"):
+        if kind not in ("frozen", "freezes", "early"):
             place, read, began = bus.stuck[k], bus.read_positions, bus.d.time
             most, rate = (int(kind[-1]), 0.) if kind != "creeps" else (0, float(r.choice([-1., 1.]) * r.uniform(.02, .06)))
 
@@ -74,11 +87,16 @@ def slow(a, gain, fault=None, phase=None, s=0., limits=robot.Limits()):
     config, q0 = setup.mock_config(), player.home(trial.kinematics("stock"))
     world, _ = trial.scene(dict(object="block", pick="P1", goal="P2", turn=90), dict(predict.draw(predict.ASSUMED, a), gain=gain), a, trial.nominal_sheet())
     arm, bus = trial.direct(config, world, q0, limits)
-    eyes = watch.Eyes(run.Held(calibrate.Excite(arm.spec, q0), arm, watch.Hands(arm), q0), arm, bus, fault, phase, s)
+    eyes, cycle, far = watch.Eyes(run.Held(calibrate.Excite(arm.spec, q0), arm, watch.Hands(arm), q0), arm, bus, fault, phase, s), arm._cycle, [0.]
+
+    def cycled(command):
+        cycle(command)
+        far[0] = max(far[0], abs(bus.d.qpos[bus.qa][5] - arm.goal[5]))       # how far the wrist roll really is from its goal
+    arm._cycle = cycled
     why = play.run(arm, eyes)
     arm.close()
     out = dict(arm=a, gain=gain, why=why, rule=arm.rule, detail=arm.why[1], seconds=round(arm.reading.t, 1), stands=eyes.stands)
-    return dict(out, came=eyes.at is not None, after_s=eyes.at and round((arm.held_at or arm.stopped_at) - eyes.at, 2), off_mm=round(1e3 * eyes.tip_m)) if fault else out
+    return dict(out, came=eyes.at is not None, after_s=eyes.at and round((arm.held_at or arm.stopped_at) - eyes.at, 2), off_mm=round(1e3 * eyes.tip_m), turned_deg=round(float(np.degrees(far[0])), 1)) if fault else out
 
 
 STAGES = {"hold": (run.LET_GO_S + .1, run.LET_GO_S + 1.4), "to start": (0., 1.), "weigh": (0., 4.), "lean back": (0., 3.), "weigh again": (0., 4.), "back": (0., 3.), "go": (0., 15.), "end": (0., 3.),
@@ -128,6 +146,77 @@ def job(p):
 def jobs():
     for gain in (32., 16.):
         yield dict(gain=gain, healthy=list(range(99901, 100001)), sick=list(range(100001, 100011)), slow=list(range(100021, 100033)), stages=list(range(100041, 100053)), of=5, without=2, draws=40)
+
+
+def pair(p, a, gain, old):
+    """One run of each kind that p asks for, on arm a: with the program of a28ed60 or with the one of now"""
+    limits, gears = dataclasses.replace(robot.Limits(), **(EARLIER if old else {})), dict(gain=gain, **p.get("gears", {}))
+    row, wait = lambda x, names, **more: dict({n: x[n] for n in ("rule", "detail", *names)}, arm=a, gain=gain, old=old, **more), {"Enter starts the motion now": (3., "enter")}
+    with mock.patch.object(trial.direct, "__defaults__", (limits,)):
+        if p["do"] == "start":
+            yield row(firm.attempt(a, gears=gears, first=True, keys=wait, until="to start")[0], ("stage", "proved_s"))
+        elif p["do"] == "hand":
+            r = np.random.default_rng([a, 89])
+            hand = dict(firm.drawn(r), **{"for": float(r.uniform(1., 12.))})
+            yield row(firm.attempt(a, hand=hand, gears=gears, first=True, keys={"Enter starts the motion now": (max(1.5, hand["for"] - run.LET_GO_S + 1.5), "x")})[0], ("stage",), hand=hand)
+        elif p["do"] == "slow":
+            yield row(slow(a, gain, limits=limits), ("stands", "seconds"))
+        elif p["do"] == "try":
+            from . import setup
+            o = trial.OBJECTS[a % 3]
+            good, _ = trial.tests(o, robot.spec_for(setup.mock_config()))
+            yield row(watch.one(good[int(np.random.default_rng([a, 90]).integers(len(good)))], dict(predict.draw(predict.ASSUMED, a), **gears), 1000 * a, a, predict.OPTIONS.get(o, {}), limits=limits)[0], ("object", "worked", "phase", "stands"))
+        else:
+            for kind in p["kinds"]:
+                if p["do"] == "roll":
+                    for phase, s in MOMENTS:
+                        yield row(slow(a, gain, lambda bus, _: sick(kind, 5)(bus, np.random.default_rng([a, 92])), phase, s, limits), ("came", "after_s", "off_mm", "turned_deg"), kind=kind, moment=phase)
+                    continue
+                for k in range(6):
+                    s = float(np.random.default_rng([a, k, 93]).uniform(.5, 2.)) if kind == "early" else 0.
+                    x = firm.attempt(a, sick(kind, k), s=s, gears=gears, first=True, keys=wait, until="to start")[0]
+                    yield row(x, ("came", "after_s", "began"), off_mm=x["ran_mm"], kind=kind, joint=k + 1)
+
+
+def pairs(p):
+    """simq entry. do: start, hand, slow, try, sick or roll; arms, gains; gears: more of simbus.GEARS; kinds: of fault"""
+    return dict(p, code=trial.plays_hash(), rows=json.loads(json.dumps([x for a in p["arms"] for gain in p.get("gains", (32., 16.)) for old in (True, False) for x in pair(p, a, gain, old)], default=float)))
+
+
+def paired():
+    """First the lists that take long"""
+    several = lambda first, n: list(range(first, first + n))
+    yield from (dict(do="try", arms=several(a, 7)) for a in (111001, 111008, 111015))
+    yield from (dict(do="slow", arms=several(a, 12)) for a in (111101, 111113, 111125))
+    yield from (dict(do="sick", arms=several(111201, 10), kinds=k) for k in (WORSE[:3], WORSE[3:]))
+    yield dict(do="roll", arms=several(111301, 6), kinds=("flickers by 3", "flickers by 4", "creeps", "frozen"))
+    yield dict(do="hand", arms=several(111401, 60))
+    yield from (dict(do="start", arms=several(a, 120), gears=g) for a, g in ((111501, {}), (111701, dict(friction_scale=2.))))
+
+
+def compared(batch, got):
+    done, out = [g["record"] for g in got if g["status"] == "done"], {}
+    spread = lambda x: [round(float(v), 2) for v in np.quantile(x, (0., .5, .9, 1.))] if len(x) else None
+    for g in done:
+        for x in g["rows"]:
+            twice = ", friction 2" if g.get("gears", {}).get("friction_scale") == 2. else ""
+            name = f"{g['do']}{twice}" + (f", {x['kind']}" if "kind" in x else "") + (f", {x['moment']}" if "moment" in x else "")
+            out.setdefault(name, {}).setdefault(f"P {x['gain']:.0f}", {}).setdefault("before" if x["old"] else "now", []).append(x)
+    for name, by in out.items():
+        for P, both in by.items():
+            for when, x in both.items():
+                stopped = [y for y in x if y["rule"] not in (None, "key")]
+                y = dict(runs=len(x), stopped=len(stopped), by={r: sum(z["rule"] == r for z in stopped) for r in sorted({z["rule"] for z in stopped})})
+                if "off_mm" in x[0]:
+                    y.update(after_s=spread([z["after_s"] for z in stopped if z["after_s"] is not None]), fingertip_off_mm=spread([z["off_mm"] for z in x]), over_200_mm=sum(z["off_mm"] > 200 for z in x), over_100_mm=sum(z["off_mm"] > 100 for z in x))
+                else:
+                    y["arms"] = sorted({z["arm"] for z in stopped})
+                if "turned_deg" in x[0]:
+                    y["turned_deg"] = spread([z["turned_deg"] for z in x])
+                if "worked" in x[0]:
+                    y["worked"] = sum(z["worked"] for z in x)
+                both[when] = y
+    return dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], note="See arm/shake.py, second table. Quantiles: 0, 50, 90 and 100 percent.", **out)
 
 
 def table(batch, got):
@@ -194,10 +283,11 @@ def alone(gain, friction, play, n, seconds=5.):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["jobs"]:
-        print("\n".join(json.dumps(j) for j in jobs()))
-    elif sys.argv[1:] and not sys.argv[1].startswith("-"):
+    names = [x for x in sys.argv[1:] if x != "pairs"]
+    if sys.argv[1:] in (["jobs"], ["pairs"]):
+        print("\n".join(json.dumps(j) for j in (jobs() if names else paired())))
+    elif names and not names[0].startswith("-"):
         from simq import store
-        print(json.dumps(table(sys.argv[1:], [g for b in sys.argv[1:] for g in store.results(b)]), indent=1))
+        print(json.dumps((table if names == sys.argv[1:] else compared)(names, [g for b in names for g in store.results(b)]), indent=1))
     else:
         raise SystemExit(__doc__)

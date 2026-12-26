@@ -19,6 +19,7 @@ from .bf.servo_log import ticks_to_rad
 
 PRIVATE = K.HERE.parent / "private"
 LAST_S = 2.
+FOLLOWS = robot.SWUNG * 651.9           # ticks to and fro within a second, from which on a joint has followed its goal
 STILL = 2                               # ticks between which the last digit of a joint at rest may flicker
 SPEED = trial.link.BRIDGE["speed"] / 651.9        # rad/s that the bridge allows a servo
 JUMP = .04                              # rad that a reading may move beyond that from one reading to the next
@@ -46,13 +47,13 @@ CAUSES = {                              # from the most to the least harmless: w
 OTHERS = {                              # rule or reason: what it is, what to check, may the arm be started again
     "thermometer": ("the thermometer of a servo is dead. The servo may work well, but nobody would see it grow hot", "Is that servo warmer than the others? Its plug", "no: the next start ends the same way until that servo is changed"),
     "temperature": ("a servo grew hot", "Let it cool for half an hour. Does its joint rub, or does a cable pull at it?", "no: let it cool, and " + FIRST + ". A servo that turns against its own broken gears grows hot too"),
-    "volts": ("the supply sagged", "The supply's plug, its label (12 V, 5 A or more), and that nothing else hangs on it", "no: first the plug and the label of the supply. A servo that is jammed or broken pulls a supply down too, so " + FIRST),
+    "volts": ("the supply sagged", "The supply's plug, its label (12 V, 4 A or more, as the maker of the arm lists it), and that nothing else hangs on it", "no: first the plug and the label of the supply. A servo that is jammed or broken pulls a supply down too, so " + FIRST),
     "late": ("the program, the laptop or the connection was late. The arm is well", "Other programs open on the laptop? Charger in, lid open, suspend off?", "yes, after a restart of the laptop with nothing else open"),
     "program": ("the program itself broke off, or refused to go on. The arm is well as far as the log goes", "Nothing", "no: an agent reads the sentence first and finds out why"),
     "command": ("the program asked for something impossible. The arm is well", "Nothing", "no: this is a fault of the program, and the next start may repeat it"),
 }
 SAME = dict(overtemp="temperature", low_voltage="volts", deadman="late", disconnect="late", internal="program", overload="load", bus_hang="cable", bus_error="cable", servo_restart="settings", lost_messages="silent", joint_limit="limits")
-SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("has read the same place for", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
+SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("has read the same place for", "frozen"), ("not gone along with its goal", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
         ("is as far behind its goal", "lying"), ("rad behind its goal", "follow"), ("has weighed itself", "weighed"), ("no load reading has changed", "same"), ("the load reading of servo", "same"), ("colder than", "thermometer"), (r"servos \[.*\] silent", "silent"),
         ("it restarted, or another program", "settings"), (r"^servo \d at load ", "load"), ("^supply at ", "volts"), ("^no command for ", "late"), ("computer slept for ", "late"), ("^command: ", "command"), ("^reading: ", "limits"), ("^at power-on: ", "limits"), ("^stop key", "key"))
 #   patterns for what stands behind the reason ("joint_limit: ..."). "unread" is no rule of arm/robot.py: arm.run.guide says it, before there is any torque
@@ -165,7 +166,7 @@ def measure(out, head, seen, ids):
         w = np.flatnonzero(last)
         out["joints"].append(dict(
             servo=i, joint=[*K.JOINTS, "jaw"][k].removesuffix("_joint").replace("_", " "), goal_deg=float(np.degrees(np.ptp(goal[last, k]))), went_deg=float(np.degrees(np.ptp(at[last, k]))),
-            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), ticks=int(np.ptp(ticks[t >= t[-1] - 1., k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])), friction=float((robot.Limits.grows[1] + robot.Limits.grows[2] * abs(weight[-1, k])) / stiff[k] * 651.9) if k < 6 and loop else 6.,
+            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), ticks=int(np.ptp(ticks[t >= t[-1] - 1., k])), asked=int(np.ptp(asked[t >= t[-1] - 1., k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])), friction=float((robot.Limits.grows[1] + robot.Limits.grows[2] * abs(weight[-1, k])) / stiff[k] * 651.9) if k < 6 and loop else 6.,
             dead=bool(len(cold) > 2 and np.ptp(ticks[cold, k]) == 0 and t[cold[-1]] - t[cold[0]] > .2), load=float(load[last, k].mean()), peak=float(load[w[np.argmax(np.abs(load[last, k]))], k]),
             lag_peak=float(lag[-12:, k][np.argmax(np.abs(lag[-12:, k]))]) if k < 6 else None, lag_asks=float(lag[last, k].mean()) if k < 6 and np.ptp(asked[last, k]) < CALM and np.ptp(ask[last, k]) < REST else None, weight_asks=float(weight[last, k].mean()) if k < 6 else None, same_load=bool(np.ptp(load[-12:, k]) == 0. and len(t) >= 12), temp_c=float(seen[-1]["temp_c"][k]),
             jumped_deg=float(np.degrees(np.ptp(ticks[n:n + 2, k]) / 651.9)) if far[n] > 0. else 0., jumped_s=float(t[-1] - t[n + 1]) if far[n] > 0. else None))
@@ -241,13 +242,20 @@ def think(out):
             say("held", fits, "; ".join(f"servo {i} did move a little in the last second, by {j[i]['ticks'] / 11.4:.1f} degrees" for i in who) + ": its encoder is alive, and a hand, friction or a weak servo kept it back")
             say("encoder", possible, "an encoder that stands still may flicker in its last digit")
         elif len(who) == 1:
-            text = f"servo {who[0]} read the same place for longer than a healthy joint does, whatever the others did" if "has read the same place" in (out["sentence"] or "") else f"servo {who[0]} alone stood still while its goal moved; the others followed"
-            say("encoder", fits, text)
-            say("held", fits if hand or pushed else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else ""))
+            others = [x for x in six if x["servo"] not in who and x["asked"] > max(6, x["friction"])]
+            stiff = [x["servo"] for x in others if x["ticks"] <= FOLLOWS]        # the sentence names one joint, the one that stood still the longest. Did the others really follow?
+            most = len(stiff) > .5 * len(others)
+            text = (f"the last digits of servo {who[0]} went on jumping, but not as its goal went: an encoder that froze does that" if "not gone along" in (out["sentence"] or "") else
+                    f"servo {who[0]} read the same place for longer than a healthy joint does" if "has read the same place" in (out["sentence"] or "") else f"servo {who[0]} stood still while its goal moved")
+            along = [x["servo"] for x in others if x["servo"] not in stiff]
+            text += (f". {of_(along).capitalize()} followed" if along else "") + (f"{',' if along else '. But'} {of_(stiff)} hardly moved either, by {max(j[i]['ticks'] for i in stiff) / 11.4:.1f} degrees at most" if stiff else "") if others else ". The goals of the others rested, so the log does not say whether they follow" if js else ". The log holds no readings, so it does not say whether the others followed"
+            say("encoder", possible if most else fits, text + (". One encoder that fails does not hold the others back" if most else ""))
+            say("held", fits if hand or pushed or most else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else "") +
+                (f". {of_(sorted(who + stiff)).capitalize()} stood still or nearly so, all at once: an arm that is held, or stiff all over, looks like that" if most else ""))
         else:
             say("held", fits, f"{of_(who)} stood still together: a hand or an obstacle does that, two encoders hardly fail at once")
             say("encoder", possible, "one of them may have an encoder that stands still while a hand held the others")
-        if "did not follow" in (out["sentence"] or ""):
+        if "did not follow" in (out["sentence"] or "") or out["stage"] == "hold" and "nothing could" not in (out["sentence"] or ""):
             why["held"].append(f"If nobody held it: no series of further starts. Look at the table ASKED AND MOVED. Before it gave up the program had made the trembling as wide as it may, up to {np.degrees(robot.Limits.widest):.0f} degrees to "
                                "either side, and in simulation, with the friction and play that others have measured on such servos, that was enough for every joint (arm/results/shake.json). Several joints that moved a little, and more as they were asked for more, mean an arm stiffer than any of those. One that stood still while the "
                                "others went along means that joint: encoder, horn or gears. A wider trembling (Limits.grows and widest in arm/robot.py) is the lead's decision and makes the forecast out of date")
