@@ -1,7 +1,10 @@
 """The scored comparison: job lists, the entry on other bodies, the count request by request. Nothing here moves a robot."""
 import copy
 import json
+import sys
+import types
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -68,6 +71,34 @@ class Comparison(unittest.TestCase):
             self.assertIn(words.rsplit(" of ")[0], rule)
             self.assertEqual([len(x) for x in (a, b, c)], [len(base), len(other), 2])
             self.assertEqual(trial.paired(a, b), {key: want})
+
+
+class Switches(unittest.TestCase):
+    """Planner switches (score/controllers.py) on another body: allowed on the flat one, whose arm is that of the reference body."""
+
+    def test_the_other_arms_refuse_them(self):
+        for body in ("aharobot", "xlerobot"):
+            for given in ((dict(roomy=True), None, 0.), ({}, None, 3.)):
+                with self.assertRaisesRegex(ValueError, f"No planner switches on {body}"):
+                    trial.answer(dict(design=body), {}, given[0], controllers._plan, given[2])
+
+    def test_the_flat_body_is_planned_by_the_usual_planner_with_its_switches(self):
+        """In the closed process too, and with the seconds that a switch of seeing took. They were lost there once, and every camera run of the list p3i-swaps0 broke off."""
+        asked, room, seen = [], dict(item="cup"), dict(item="cup", side=1)
+
+        def usual(case, room, options, think_s=0.):
+            asked.append((case["design"], options, think_s))
+            return controllers.Plan(refusal="no_route", believed=room, info=dict(fast="c"))
+        closed = types.ModuleType("controllers")
+        closed.Plan, closed._plan = controllers.Plan, usual
+        closed.camera = lambda case, room, **options: closed._plan(case, seen, options, 2.5)
+        closed.known = lambda case, room, **options: closed._plan(case, room, options)
+        for name, options, believed, think_s in (("camera", dict(roomy=True), seen, 2.5), ("camera", {}, seen, 2.5), ("known", dict(edge=True), room, 0.)):
+            closed._plan = usual
+            with patch.dict(sys.modules, controllers=closed):
+                prog, refusal, back, info = trial._closed(name, (dict(design="outboard155_flat"), room), options)
+            self.assertEqual((prog, refusal, back, info), (None, "no_route", believed, dict(fast="c", body={})))
+            self.assertEqual(asked.pop(), ("outboard155_flat", options, think_s))
 
 
 class Entry(unittest.TestCase):
