@@ -109,11 +109,12 @@ def found(name):
         own = dict(z["first_try"], hidden_arm=z["seed"], worked=r["delivered"], cause=r["cause"])
         of = dict(worked=z["worked"], tries=z["tries"], strict=sum(k["strict"] for k in z["runs"]), expected_rate=z["expected_rate"], per_arm=z["per_arm"],
                   right=sum(k["record"]["within_15_points"] for k in lines), predictions=len(lines))
-    own.update(batch=entry["batch"], commit=x["commit"], options=r["options"], log=str(WORK / own["log"]))
+    own.update(batch=entry["batch"], commit=x["commit"], options=r["options"])
     if other := {z.get("source", "mock") for z in (listed, r)} - {"mock"}:
         raise SystemExit(f"{name}: {LIST.name} or the record says {', '.join(map(str, other))}, and this clip says MOCK ARM on every frame")
     if not entry.get("final") and {*(entry.get("beside") or {})} != {*NOTES}:
         raise SystemExit(f"{name}: {LIST.name} has no hashes of {' and '.join(NOTES)} beside the log. Write it again: python -m film list REHEARSALS FAULTS WIDER")
+    own["log"] = str(WORK / own["log"])
     if own != (told := {k: v for k, v in entry.items() if k != "beside"}):        # logged looks after the notes
         raise SystemExit(f"{name}: the rule gives {short(own['log'])} of {own['batch']}, and {LIST.name} says {short(entry['log'])}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
     if what != "injected fault":
