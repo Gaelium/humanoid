@@ -9,10 +9,11 @@ A job: object, arms (seeds of arm.predict.draw), tries (numbers of the 20 frozen
 import json
 from pathlib import Path
 import sys
+from unittest import mock
 
 import numpy as np
 
-from arm import predict, setup, trial
+from arm import predict, setup, simbus, trial
 from . import probe
 
 NONE = dict(pos_mm=0., low_mm=0., zero_mrad=0., play_mrad=0., mu_scale=1., delay_ms=0., load_noise=.008, friction_scale=1., jaw_zero_mrad=0., roll_mrad=0., read_ms=18.)
@@ -21,7 +22,10 @@ CHANGES = {                 # what replaces the drawn values of an arm
     "P 16": dict(gain=16.), "P 32": dict(gain=32.), "no friction": dict(friction_scale=0., gear_load=0.), "friction 1, no load part": dict(friction_scale=1., gear_load=0.), "half friction": dict(friction_scale=.5),
     "no gear play": dict(gear_mrad=0.), "no hidden play": dict(play_mrad=0.), "no play": dict(gear_mrad=0., play_mrad=0.), "no delay": dict(delay_ms=0.), "quiet loads": dict(load_noise=.005),
     "calibrated": dict(zero_mrad=0., roll_mrad=0., jaw_zero_mrad=0.), "no roll error": dict(roll_mrad=0.), "no zero error": dict(zero_mrad=0.), "placed exactly": dict(pos_mm=0., low_mm=0.), "fast reading": dict(read_ms=5.),
-    "big 9.3": dict(big_Nm=9.3), "big 20.6": dict(big_Nm=20.6), "grip as believed": dict(mu_scale=1.)}
+    "big 9.3": dict(big_Nm=9.3), "big 20.6": dict(big_Nm=20.6), "grip as believed": dict(mu_scale=1.),
+    "large by its 12 V sheet": dict(big_Nm=36.), "large by its 12 V sheet, play once": dict(big_Nm=36., play_mrad=0.)}
+SHEET_SPEED = np.r_[[3.25] * 3, [4.9] * 4]      # rad/s without load. STS3095-C002 (12 V): 31 turns per minute, stall current 9.8 A. Voltage / speed x stall current is the torque at full voltage of an ideal motor: 6.9 N m for the
+#   STS3215 (12 V, 45 turns per minute, 2.7 A), where others measured 6.0 to 7.2, and 36 N m for the STS3095, where the forecast assumes 9.3 to 20.6
 
 
 def short(o, arm, i, change, options, r, e):
@@ -30,7 +34,9 @@ def short(o, arm, i, change, options, r, e):
     if e is None:
         return out
     k = {n: m.get(n) for n in ("lift_mm", "off_mm", "lean_deg", "higher_mm", "crept_mm", "hand_off", "table_N", "touch_N", "stop", "detail", "outcome", "phase", "felt_mm")}
-    return dict(out, **k, seconds=round(r["duration_s"], 2), at={p: x for p, x in e.at.items() if p.split(" (")[0] in probe.KEEP}, peak={p: np.round(x, 3).tolist() for p, x in e.peak.items()}, more=getattr(e.c, "notes", None))
+    k["stands"] = bool(m.get("stands") and m.get("stop") == "done" and m.get("outcome") == "finished")       # the plate judged by its own axis (arm.trial.ROLLS); of the others the same as worked
+    k.update({n: m[n] for n in ("axis_deg", "rolled_deg") if n in m})
+    return dict(out, **k, seconds=round(r["duration_s"], 2), at={p: x for p, x in e.at.items() if p.split(" (")[0] in probe.KEEP}, peak={p: np.round(x, 3).tolist() for p, x in e.peak.items()}, knock={p: x for p, x in e.knock.items() if x}, more=getattr(e.c, "notes", None))
 
 
 def tries(p, done=()):
@@ -42,7 +48,8 @@ def tries(p, done=()):
                 if (p["object"], a, i, change, json.dumps(options, sort_keys=True)) in done:
                     continue
                 c = dict(predict.draw(predict.ASSUMED, a), **CHANGES[change], **p.get("condition", {}))
-                r, e = probe.one(tests[i], config, c, 1000 * a + i, a, options)
+                with mock.patch.object(simbus.Published, "SPEED", SHEET_SPEED if "12 V sheet" in change else simbus.Published.SPEED):
+                    r, e = probe.one(tests[i], config, c, 1000 * a + i, a, options)
                 yield short(p["object"], a, i, change, options, r, e)
 
 

@@ -22,7 +22,7 @@ class Eyes:
         self.kin = trial.kinematics("stock")
         self.hand, self.at, self.phase, self.trace = player.Hand(self.kin), {}, None, None
         self.table = self.bus.scene["errors"]["raise_m"]
-        self.worst, self.peak = {}, {}
+        self.rows, self.peak, self.knock = 0, {}, {}
 
     def __getattr__(self, name):
         return getattr(self.c, name)
@@ -51,10 +51,14 @@ class Eyes:
         if phase != self.phase and self.phase is not None and was is not None:
             self.at[self.phase] = self.look(was)
         self.phase = phase
+        rows = self.bus.rows
+        while self.rows < len(rows):                # hardest press of the hand on table or rack, N, by phase
+            self.knock[phase] = max(self.knock.get(phase, 0.), rows[self.rows]["table"])
+            self.rows += 1
         load = np.abs(np.r_[reading.load[TAG], reading.jaw_load[TAG]])
         self.peak[phase] = np.maximum(self.peak.get(phase, 0.), load)
         if self.trace is not None and out is not None:
-            self.trace.append((reading.t, phase, self.look(out.q[TAG])))
+            self.trace.append((reading.t, phase, self.look(self.c.last)))
         return out
 
     def after(self, a, _):

@@ -8,6 +8,12 @@ arrived, and passes every command through ``adjust``, where a controller can cor
 After closing it looks at the jaw: closed on nothing means go home and say so. It feels for the table only if asked to
 (option "feel") and does not retry; package 3's controller can take its place.
 
+Four options for servos that rub and push as softly as others have measured them (study of 26 December 2026, study_servo/, all simulated), off by default:
+"level"   the encoders show how far each joint stays behind the plan. That much is added to its goal, while it moves and while it rests, and the hand waits before it closes and before it lets go until the encoders say it is there
+"calm"    the fastest joint moves at this many rad/s instead of SPEED
+"feel": "patient"   a touch is believed only once the fingertip has followed its command down and then stops
+"again"   closed on nothing: open, go down by AGAIN_M and close once more, so many times
+
 The hinge jaw's moving tip swings on an arc. It reaches up to 3.7 mm further than the fixed tip while it closes, so every
 height is taken over the whole swing from the kinematics, and the hand leans: 4.9 degrees towards the fixed finger for a
 block, whose side then lies flat on that finger, and 7 degrees the other way for a spoon, which levels the two tips
@@ -38,6 +44,21 @@ FEEL_N, FEEL_SIGMAS = 2.0, 4.       # the mean of the last readings (NOW) above 
 FEEL_LAG = .001                     # m that the tip stays further behind its command than on the way down is the table too, whatever the loads say
 TARE = (.17, .68, 10)               # s of the descent, and readings at least, that give both zeros and the noise; friction has settled into the direction of motion by then
 NOW = (.12, 3)                      # s, and readings at least, that a push is judged by
+# Feeling "patient". A servo that rubs does not begin to move before its goal is some mm away, and until then both signs above say "table" in free air.
+RAN = (.6, .6)                      # s, and share of its command, that the tip has come down before anything counts as a touch
+HALT = .35                          # and the table is where it then comes down by less than that share of its command in the same time,
+PRESS_M, PRESS_N = .0015, 1.5       # with the tip that much further behind than when it moved, or the loads up by that force and by FEEL_SIGMAS times their noise
+HOP_M, HOP_S = .008, (.35, 1.2)     # m that the hand goes up after it, and s for the way up, at once, before the joints begin to tremble again, and down: standing on the table no joint shows where it is, and the play that no encoder sees lies the other way round,
+ABOVE_M = .0008                     # so it closes that much higher than without all this
+ONSET_M = .0007                     # it began to touch when it fell behind by that much more
+STUCK_M = .012                      # a tip that has never moved and is so far behind stands on something, too
+# Option "level"
+GAIN, REST_GAIN = 2., 1.            # 1/s: how fast the goals take over what the joints stay behind, moving and resting (there arm.robot trims as well)
+MOST = .09                          # rad that they may take over in all. A P value of 16 and a weak shoulder servo leave .07 to the arm's own weight
+LEAN_ON = (.42, .25)                # share of full scale, large and small servos, from which it grows no more: such a joint stands against something
+CLOSE_TO, LONGER = (.0008, .0015), 4.      # m that the mean fingertip may be off in height and sideways before the jaw closes or opens, and s that this may take beyond the plan
+SWING = .8                          # s: a resting joint trembles (arm.robot), so its place is the mean over about a whole swing
+AGAIN_M = .0025
 # m, unless a test brings its own "size": length, width, height; plate: diameter, height, foot diameter, wall. Block and
 # spoon are the nominal articles of robot/home_layout.py. The plate is smaller than theirs (210 mm): it must stand upright.
 SIZES = {"block": (.043, .034, .052), "spoon": (.175, .0126, .005), "plate": (.160, .014, .096, .005)}
@@ -135,7 +156,7 @@ def grasps(kind, size, pick, own=0.):
     return out
 
 
-def plan(test, spec, kin, feel=False):
+def plan(test, spec, kin, feel=False, calm=None):
     """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS."""
     kind = test["object"]
     if kind not in SIZES:
@@ -215,7 +236,7 @@ def plan(test, spec, kin, feel=False):
                 Seg("open", land[-1:], min(jaw.max_open, width + gap), None, .7), Seg("leave", off, opened), Seg("home", leave, opened)]
         for s in segs:
             if len(s.path) > 1:
-                s.seconds = s.seconds if s.phase in ("+feel table", "back off") else max(s.seconds, .4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / SPEED)
+                s.seconds = s.seconds if s.phase in ("+feel table", "back off") else max(s.seconds, .4, 1.6 * float(np.abs(np.diff(s.path, axis=0)).max(1).sum()) / (calm or SPEED))
         return segs
     raise why
 
@@ -241,8 +262,11 @@ def along(path, s):
 
 
 class ArmPlayer(play.Player):
-    def __init__(self, segs, spec, kin):
+    def __init__(self, segs, spec, kin, level=False, patient=False, again=0):
         self.segs, self.spec, self.kin = segs, spec, kin
+        self.level, self.patient, self.again = level, patient, again
+        self.shift, self.places, self.before, self.floor = np.zeros(6), [], None, None      # rad added to the plan; the last places read, with what the plan wanted there; lowest goal of the fingertip
+        self.ran, self.met, self.notes = None, None, dict(waited=[], again=0)
         width = next(s.width for s in segs if s.phase == "close")
         self.empty = .5 * (width + spec.notes["closed_m"])      # a jaw that closes further than this holds nothing,
         self.wide = width + .010                                # and one still open wider than this has not reached the object
@@ -259,6 +283,7 @@ class ArmPlayer(play.Player):
                 return None
         s = self.segs[self.k]
         if t - self.since >= s.seconds and self.arrived(reading, s, t):
+            self.notes["waited"].append([s.phase, round(t - self.since - s.seconds, 2)])
             self.finished(s, reading)
             self.k += 1
             self.since = t
@@ -275,13 +300,80 @@ class ArmPlayer(play.Player):
             q = np.array([np.interp((t - self.since) / s.seconds, np.linspace(0., 1., len(q)), q[:, j]) for j in range(6)])     # steady speed
             self.touches[-1:] = [(self.since, t)]
         self.last = q
-        c = api.Command(t=t, q={TAG: q}, jaw={TAG: api.Grip(s.open_m, s.force)}, phase=s.phase)
+        c = api.Command(t=t, q={TAG: self.levelled(q, s, reading) if self.level else q}, jaw={TAG: api.Grip(s.open_m, s.force)}, phase=s.phase)
         return self.adjust(c, reading)
+
+    def levelled(self, q, s, reading):
+        """The plan and what the joints stay behind it. Not while the hand feels for the table, closes or opens: then it only keeps what it had."""
+        dt = 0. if self.before is None else min(reading.t - self.before[0], .1)
+        if reading.fresh and self.before is not None:
+            off = self.before[1] - reading.q[TAG]
+            self.places = [x for x in self.places if reading.t - x[0] < SWING] + [(reading.t, reading.q[TAG], self.before[1])]
+            rests = np.ptp([x[2] for x in self.places], axis=0) < .002
+            whole = reading.t - self.places[0][0] > .8 * SWING
+            mean = np.mean([x[2] - x[1] for x in self.places], axis=0) if whole else np.zeros(6)
+            more = np.where(rests, REST_GAIN * np.where(np.abs(mean) > .002, mean, 0.), GAIN * off)
+            against = (np.abs(reading.load[TAG]) > np.repeat(LEAN_ON, 3)) & (more * reading.load[TAG] > 0.)
+            if s.phase not in ("+feel table", "close", "open") + ("back off",) * self.patient:         # the last is the hop off the table: the joints turn round there and stand still for a moment
+                self.shift = np.clip(self.shift + dt * np.where(against, 0., more), -MOST, MOST)
+        self.before = reading.t, q
+        lower, upper = np.array([(j.lower, j.upper) for j in self.spec.arms[TAG]]).T
+        out = q + self.shift
+        if self.floor is not None:                  # the hand has felt the table: until it lifts, no goal lies lower than the one that it stood there with, so nothing presses harder either
+            if s.phase in ("lift", "home"):
+                self.floor = None
+            elif (low := self.floor - self.fingertip(out)[2]) > 0.:
+                out = self.kin[TAG].nudge(out, [0., 0., low])[0]
+                self.shift = out - q
+        return np.clip(out, lower + 1e-6, upper - 1e-6)
+
+    def there(self, reading, s):
+        """By the encoders and over a whole swing: is the fixed fingertip where the plan wants it?"""
+        q = [x[1] for x in self.places if reading.t - x[0] < SWING]
+        if len(q) < 4 or np.ptp([x[2] for x in self.places], axis=0).max() > .002:
+            return False
+        off = self.fingertip(np.mean(q, axis=0)) - self.fingertip(s.path[-1])
+        return abs(off[2]) < CLOSE_TO[0] and np.hypot(*off[:2]) < CLOSE_TO[1]
+
+    def fingertip(self, x):
+        p, R = self.kin[TAG].fk(x)
+        return p + self.spec.notes["finger"][0] * R[:, 1] + self.spec.notes["finger"][1] * R[:, 0]
+
+    def stands(self, reading, s):
+        """Option feel "patient": the tip has come down with its command, and now it does not, although the command goes on."""
+        q, load = reading.q[TAG], reading.load[TAG] * np.array([j.effort for j in self.spec.arms[TAG]])
+        self.down.append((reading.t - self.since, load, self.fingertip(q)[2], self.fingertip(self.last)[2], q.copy(), self.last.copy()))
+        t, (span, share) = self.down[-1][0], RAN
+        now = [x for x in self.down if t - x[0] <= span + 1e-6]
+        if t < span:
+            return False
+        fell, asked = (np.mean([x[k] for x in now[:3]]) - np.mean([x[k] for x in now[-3:]]) for k in (2, 3))
+        lag = np.mean([x[2] - x[3] for x in now[-3:]])
+        if fell > share * asked:
+            self.ran = (lag, now) if self.ran is None or lag < self.ran[0] + 5e-4 else self.ran
+            return False
+        if self.ran is None:
+            return lag > STUCK_M
+        J = np.array([self.fingertip(q + d) - self.fingertip(q) for d in 1e-4 * np.eye(6)]) / 1e-4
+        up = -np.linalg.pinv(J)[2]
+        free, push = np.array([x[1] for x in self.ran[1]]) @ up, np.array([x[1] for x in now[-5:]]) @ up
+        pushed = (push.mean() - free.mean()) / max(PRESS_N, FEEL_SIGMAS * free.std() * np.sqrt(1. / len(push) + 1. / len(free)))
+        if not (fell < HALT * asked and (lag - self.ran[0] > PRESS_M or pushed > 1.) or pushed > 2. and lag - self.ran[0] > .5 * PRESS_M):
+            return False
+        # The table is where the tip began to stay behind. Until this is certain the goal has gone on, and the play that no encoder sees has turned over: both would put the table too low
+        first = next((x for x in self.down[::-1] if x[2] - x[3] < self.ran[0] + ONSET_M), now[0])
+        self.met = first[4], first[5]
+        return True
 
     def on_table(self, reading, s):
         """The table's push from what the loads changed since the descent began. If it is there, everything after is moved to its height."""
         if not reading.fresh:
             return False
+        if self.patient:
+            if not self.stands(reading, s):
+                return False
+            self.lay(reading, s)
+            return True
         q, load = reading.q[TAG], reading.load[TAG] * np.array([j.effort for j in self.spec.arms[TAG]])
 
         def tip(x):
@@ -301,15 +393,26 @@ class ArmPlayer(play.Player):
         force = (now.mean() - free.mean()) / max(FEEL_N, FEEL_SIGMAS * free.std() * np.sqrt(1. / len(now) + 1. / len(free)))
         if np.hypot(max(force, 0.), max(lag, 0.)) < 1.:     # two signs of the same touch: either is enough, or less of both
             return False
+        self.lay(reading, s)
+        return True
+
+    def lay(self, reading, s):
+        """The table is where the hand stands: everything that follows is moved to its height."""
+        q, goal = self.met or (reading.q[TAG], self.last)
         self.felt = Hand(self.kin[TAG]).low(q, s.open_m)
+        self.floor = self.fingertip(goal + self.shift)[2] if self.level else None
         moved = []
         for n in self.segs[self.k + 1:]:
             if n.phase != "home":
-                n.path = np.array([self.kin[TAG].nudge(x, [0., 0., self.felt])[0] for x in n.path])
+                n.path = np.array([self.kin[TAG].nudge(x, [0., 0., self.felt + ABOVE_M * self.patient])[0] for x in n.path])
                 moved.append(n)
         self.segs[self.k + 1].path[0] = self.last
         self.segs[-1].path[0] = moved[-1].path[-1]
-        return True
+        if self.patient:
+            off, to = self.segs[self.k + 1], self.segs[self.k + 1].path[-1]
+            up = self.kin[TAG].nudge(to, [0., 0., HOP_M])[0]
+            off.path, off.seconds = np.array([self.last, up]), HOP_S[0]
+            self.segs.insert(self.k + 2, Seg("settle", np.array([up, to]), off.open_m, None, HOP_S[1]))
 
     def arrived(self, reading, s, t):
         """At the segment's end: within 2 mrad (about 0.6 mm at the tip) before closing and setting down, else 20 mrad. Or a second has passed."""
@@ -317,10 +420,29 @@ class ArmPlayer(play.Player):
             self.seen = [(a, g) for a, g in self.seen if t - a < .5] + [(t, reading.jaw[TAG])]
             still = t - self.seen[0][0] > .3 and abs(self.seen[0][1] - reading.jaw[TAG]) < .0005
             return still or t - self.since > 25.      # a jaw with a late servo closes at 5 mm/s
+        if self.patient and self.segs[self.k + 1:] and self.segs[self.k + 1].phase == "+feel table":
+            return True                             # straight on: every joint now rubs the way it will rub on the way down. After a rest the shoulder needed up to 3 s to come through its friction again, and the tip seemed to stand
+        if self.level and s.phase in ("reach", "settle", "lower") + ("back off",) * (not self.patient):
+            return self.there(reading, s) or t - self.since > s.seconds + LONGER
         near = .002 if s.phase in ("approach", "reach", "carry") else .02
         return np.abs(reading.q[TAG] - s.path[-1]).max() < near or t - self.since > s.seconds + 1.
 
+    def once_more(self, s, reading):
+        """Closed on nothing: open where the hand is, go down by AGAIN_M and close again. All that follows is that much lower."""
+        rest = self.segs[self.k:]
+        for n in rest:
+            if n.phase != "home":
+                n.path = np.array([self.kin[TAG].nudge(x, [0., 0., -AGAIN_M])[0] for x in n.path])
+        rest[-1].path[0] = rest[-2].path[-1]
+        there = Seg("settle", np.array([self.last, rest[0].path[0]]), s.open_m, None, 1.)
+        self.segs[self.k:] = [Seg("open", np.array([self.last]), s.open_m, None, .7), Seg("open", np.array([self.last]), s.open_m, None, .7), there, *rest]
+        self.seen = []
+
     def finished(self, s, reading):
+        if s.phase == "close" and self.again > self.notes["again"] and reading.jaw[TAG] < self.empty:
+            self.notes["again"] += 1
+            self.once_more(s, reading)
+            return
         if s.phase in ("close", "carry") and not self.empty <= reading.jaw[TAG] <= self.wide:
             self.outcome = "missed" if s.phase == "close" else "dropped"
             here = reading.q[TAG]
@@ -329,9 +451,11 @@ class ArmPlayer(play.Player):
             self.segs[self.k + 1:] = [back]
 
 
-def make(test, spec, kin, feel=False, **options):
+def make(test, spec, kin, feel=False, level=False, calm=None, again=0, **options):
     """The controller for one test, in the manner of control.make: options are off by default."""
     if options:
         raise ValueError(f"Unknown controller options {sorted(options)}")
-    return ArmPlayer(plan(test, spec, kin[TAG], feel), spec, kin)
+    if feel not in (False, True, "patient"):
+        raise ValueError(f"feel is False, True or patient, not {feel}")
+    return ArmPlayer(plan(test, spec, kin[TAG], bool(feel), calm), spec, kin, level=bool(level), patient=feel == "patient", again=int(again))
 
