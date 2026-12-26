@@ -35,7 +35,38 @@ def kept():
             yield dict(set="dev150", index=index, controller=controller, conditions=["none", "firstbuild", "rough"], **side)
 
 
-LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), kept=("plant.guard:one", kept))
+BREAKS = dict(known=(4, 3, 20, 25, 26), camera=(46, 87, 32, 96))
+CELLS = {c: dict(side, options=dict(side["options"], cells=True)) for c, side in SIDES["candidate"].items()}
+
+
+def breaks(side):
+    """DECIDES whether a broken cell can still make the hand press blindly. Spoon, plate, block, handoff, bin; mug, sink, bowl, scrubber: one request each, among them the two on which
+    the gaps were found (known 4 and 3). Four kinds of fault, once in every phase of the program. breaks0 without the option cells, breaks1 with it. faults.phases"""
+    for controller, more in side.items():
+        for index in BREAKS[controller]:
+            for kinds in ("dead", "gone"), ("stuck", "noisy"):
+                yield dict(set="dev150", index=index, controller=controller, conditions=["firstbuild"], study=True, kinds=kinds, **more)
+
+
+def sound():
+    """DECIDES whether the option cells may ever join a candidate: how many good runs it stops, with 0 as the goal. The four conditions of p3h-r4 on 30 requests, two of each task, that
+    gave no reading to set the limits by, except 58. The other side is p3h-r4 itself: every run that does not stop has to end in the same state to the last bit. guard.one"""
+    for controller, more in CELLS.items():
+        for index in range(30, 60):
+            yield dict(set="dev150", index=index, controller=controller, conditions=CONDITIONS, **more)
+
+
+def score():
+    """DECIDES whether the printed hand may take the place of the common hand in the score. The first 60 requests of dev150, both controllers, none and firstbuild. wrist.loads, for both
+    hands, so that only the hand differs"""
+    for hand in HANDS:
+        for controller, more in SIDES["candidate"].items():
+            for index in range(60):
+                yield dict(FLAT, index=index, controller=controller, hand=hand, conditions=["none", "firstbuild"], **more)
+
+
+LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
+             breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score))
 
 if __name__ == "__main__":
     for job in LISTS[sys.argv[1]][1]():

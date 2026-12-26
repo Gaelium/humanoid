@@ -1,0 +1,283 @@
+"""A load cell that breaks during a run: notice it, and stop before a hand presses without knowing how hard.
+
+The hand feels for the table by its load cell, gives way by it while the jaws close, and sets down by it. When the cell breaks, those parts either took the last jump for the table or
+pressed as if nothing were there (what is left of the check of 26 December 2026, plant/candidate.py). This part stands around the controller, looks at every reading before the
+controller does and changes no command as long as it finds nothing. So a run with sound cells is the same to the last bit with it and without it. It finds
+
+  silent   no number for ``silent`` s
+  dead     one and the same number for ``same`` s, 0 N or any other. A live cell never repeats itself for longer than 0.02 s
+  noisy    jumps from value to value that no arm makes, over ``window`` s. While the hand feels, ``quiet`` is the limit, otherwise ``rough``
+  poor     the part that grips or sets down (control/gentle.py) says itself that it can't use its tare. Before, it went on without
+  touch    a touch that was none. The hand hears of the table 50 ms late, so on a real one the force goes on rising after it was told to stop, and it is gone when the hand has risen
+  lag      whatever the cell says: the lift of a hand that grips or sets down stays so far behind its goal that the hand must be pressing
+
+A cell counts only as long as something in this program still uses it: up to the end of the search for the table, of the grip or of the set-down, for each hand by itself. After that a
+broken cell changes nothing and is only written down. A hand that is level when it sets down does not go by its cell but by the loads of its motors.
+
+What the arm does then depends on where it is. While it feels, that hand goes straight up. On the way in and in the grip the jaws open and the hands go back the way they came. While
+something is set down, the hands that hold it lift it a little and keep it. Everywhere else, for example with the article in the air, the arm stands still. Then the run ends with the
+reason. It is lost, and the article may still be in the hand.
+
+All limits are seconds and newtons, never numbers of readings. The most that sound cells showed stands beside each.
+"""
+from collections import deque
+from dataclasses import dataclass, replace
+
+import numpy as np
+
+from rig import api
+
+UP = ("Place", "Land")          # phases in which a held article may stand on something
+OUT = ("Enter", "Grip")         # phases in which open or closing jaws are around the article
+FEELING = "the hand feels for the table by it"
+FEELS = ("+feel", "+Back", "+Probe", "+Edge")       # first words of the phases in which a hand looks for the table
+
+
+@dataclass(frozen=True)
+class Settings:
+    silent: float = .1          # s without a number
+    same: float = .06           # s with the same number
+    window: float = .2          # s over which the jumps are judged. It takes the middle one of them, so half of all values have to be wild: one blow is none
+    least: int = 16             # values that they are judged from at least. A slower robot needs longer for them: with 8, at 40 ms per cycle, the grip of a dish looked like noise
+    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65
+    quiet: float = .6           # N, the same while the hand feels for the table. A false touch needs less noise than a wrong set-down
+    grew: float = 2.            # N that a real touch shows at least within ``after`` s
+    after: float = .1           # s
+    apart: float = .15          # s after the touch from which on the jumps are judged by ``quiet`` again, from new values alone
+    gone: float = 1.            # N that may be left of it
+    clear: tuple = (.25, .35)   # s after the touch in which the hand is in the air again
+    lag: float = .002           # m that the lift may stay behind all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm
+    late: float = .1            # s
+    long: float = .1            # s that it has to last
+    back: tuple = (.02, .04)    # m and m/s, out of the grip, as control/gentle.py leaves
+    rise: tuple = (.008, .02)   # m and m/s, up from the table while feeling
+    lift: tuple = (.003, .01)   # m and m/s, up with the article
+    open: float = .15           # s for which the jaws open before the hands go back
+    rest: float = .3            # s of standing still before the run ends
+
+
+class Cell:
+    """What one load cell said lately."""
+
+    def __init__(self, s):
+        self.s = s
+        self.heard = self.last = self.since = None      # s of the last number, the number, and since when it is the same
+        self.values = deque()                           # (s, N), only those that differ from the one before
+        self.begin = None                               # s from which on the jumps are judged afresh: a touch is a real jump, at 40 ms per cycle several of them
+
+    def __call__(self, t, f, feels):
+        """-> None, or what is wrong with it in plain words"""
+        s = self.s
+        if self.begin is not None and t >= self.begin:
+            self.values.clear()
+            self.begin = None
+        feels = feels and self.begin is None
+        self.heard = t if self.heard is None else self.heard
+        if f is None or not np.isfinite(f):
+            return "gives no value" if t - self.heard >= s.silent - 1e-9 else None
+        self.heard = t
+        if f != self.last:
+            self.last, self.since = f, t
+            self.values.append((t, f))
+            while len(self.values) > s.least and self.values[0][0] < t - s.window:
+                self.values.popleft()
+        elif t - self.since >= s.same - 1e-9:
+            return "is dead, it says 0 N all the time" if f == 0. else f"is stuck, it has said {f:.2f} N and nothing else for {t - self.since:.2f} s"
+        if len(self.values) >= s.least and t - self.values[0][0] >= .8 * s.window:
+            x = np.array([v for _, v in self.values])
+            jump = float(np.median(np.abs(x[2:] - 2. * x[1:-1] + x[:-2])))
+            if jump > (s.quiet if feels else s.rough):
+                return f"is too noisy, it jumps by {jump:.1f} N from one value to the next"
+
+
+class Touch:
+    """One descent that looks for the table: was what ended it a touch?"""
+
+    def __init__(self, s, t):
+        self.s, self.begin, self.end = s, t, None
+        self.tare, self.last, self.most, self.left = [], None, -np.inf, []
+
+    def __call__(self, t, f, feels):
+        """``feels``: does the hand still go down? -> None, or what is wrong"""
+        s = self.s
+        if f is None or not np.isfinite(f):
+            return None
+        if feels:
+            if .1 <= t - self.begin < .32:              # control.feel.Settings.tare
+                self.tare.append(f)
+            self.last = f
+            return None
+        if self.end is None:
+            self.end = t
+            if len(self.tare) < 3 or self.last - np.mean(self.tare) < .5:
+                self.tare = []                          # it met nothing, or gave up before
+        if not self.tare:
+            return None
+        zero, late = float(np.mean(self.tare)), t - self.end
+        if late <= s.after:
+            self.most = max(self.most, self.last - zero, f - zero)
+        elif self.most < s.grew:
+            return f"showed a touch that was none, the force never rose above {self.most:.1f} N"
+        if s.clear[0] <= late <= s.clear[1]:
+            self.left.append(f - zero)
+        elif late > s.clear[1]:
+            left, self.tare = float(np.mean(self.left)) if self.left else 0., []
+            if abs(left) > s.gone:
+                return f"showed a touch that was none, {left:+.1f} N are left although the hand has risen"
+
+
+def uses(ctl):
+    """{hand: [(number of the last segment of the program in which something goes by its load cell, what goes by it), ...]}, the earliest first"""
+    segs, out = ctl.prog.segments, {}
+    names = [x.name for x in segs]
+
+    def until(tags, name, text):
+        if name in names:
+            for k in tags:
+                out.setdefault(k, []).append((len(names) - 1 - names[::-1].index(name), text))
+    before = names[names.index("Release") - 1] if "Release" in names[1:] else names[-1]
+    for part in getattr(ctl, "parts", ()):
+        kind = type(part).__name__
+        if kind == "Edge":
+            until({x["tag"] for x in part.places}, part.at.name, FEELING)
+        elif kind == "Feel" and part.active:
+            until([part.probe["tag"] if part.probe else part.tag], "Enter" if part.probe else part.at, FEELING)
+        elif kind == "Gentle":
+            if part.s.stop:
+                until(ctl.arms, "Enter", "it tells when the hand runs into something")
+            if part.grips:
+                until(ctl.arms, "Grip", "the hand gives way by it while the jaws close")
+            down = [k for k in part.placing if ctl.spec.wrist_force and points_down(ctl, k)]
+            until(down, before, "the hand sets down by it")
+    if getattr(ctl.prog, "feedback", None):
+        until({k for x in segs for k in x.grip}, before, "the hand sets down or presses by it")
+    return {k: sorted(x) for k, x in out.items()}
+
+
+def points_down(ctl, k):
+    """Does this hand set down by its cell? As control/gentle.py decides it, at the end of "Place"."""
+    from .gentle import DOWN
+    q = next(x.q1 for x in ctl.prog.segments if x.name == "Place")["ab".index(k)]
+    return -ctl.kin[k].fk(q)[1][2, 0] >= DOWN
+
+
+class Checked:
+    """A controller with this part around it."""
+
+    def __init__(self, ctl, spec, kin, settings=Settings()):
+        self.ctl, self.spec, self.kin, self.s = ctl, spec, kin, settings
+        self.on = bool(spec.wrist_force)
+        self.uses = uses(ctl) if self.on else {}
+        self.until = {k: x[-1][0] for k, x in self.uses.items()}
+        self.cells = {k: Cell(settings) for k in self.until}
+        self.touches, self.goals, self.behind = {}, deque(), {}
+        self.sets = {k for x in getattr(ctl, "parts", ()) if type(x).__name__ == "Gentle" and (x.grips or x.lands) for k in {*ctl.arms, *x.placing}}      # hands whose lift is watched
+        self.last = self.leaving = None
+        self.note = dict(on=bool(self.until), why=None if self.until else "nothing in this program goes by a load cell" if self.on else "this robot has no load cells",
+                         until={k: ctl.prog.segments[n].name for k, n in self.until.items()})
+
+    @property
+    def log(self):
+        return {**(getattr(self.ctl, "log", None) or {}), "cells": self.note}
+
+    def step(self, reading):
+        if self.leaving is None and self.last is not None:
+            found = self.look(reading)
+            if found:
+                self.note.update(stopped=found[1], t=round(reading.t, 4), phase=self.last.phase)
+                self.leaving = self.leave(*found)
+        if self.leaving is not None:
+            return next(self.leaving)
+        c = self.ctl.step(reading)
+        if c is not None:
+            self.last = c
+            self.goals.append((reading.t, {k: self.lift(c.q[k], k) for k in self.sets}))
+        return c
+
+    def lift(self, q, k):
+        return float(q[0]) if self.spec.arms[k][0].role == "lift" else 0.
+
+    def look(self, r):
+        """-> None or (hand, reason)"""
+        phase, first = self.last.phase, self.last.phase.split(" ")[0]
+        segs = self.ctl.prog.segments
+        here = self.ctl.prog.index(round(max(0, min(self.ctl.k, self.ctl.ticks) - 1) * self.ctl.step_s, 7))
+        if not r.fresh:
+            for k, cell in self.cells.items():
+                if cell.heard is not None and here <= self.until[k] and r.t - cell.heard >= self.s.silent - 1e-9:
+                    return k, f"the load cell of hand {k} gives no new value, and {self.what(k, here, first)}"
+            return None
+        for k, cell in self.cells.items():
+            f, feels = r.wrist_N[k], first in FEELS
+            wrong = cell(r.t, f, feels)
+            going = first == "+feel"
+            touch = self.touches.get(k)
+            if going and (touch is None or touch.end is not None):
+                touch = self.touches[k] = Touch(self.s, r.t)
+            said = touch(r.t, f, going) if touch else None
+            if touch and touch.end == r.t:
+                cell.begin = r.t + self.s.apart
+            if here > self.until[k]:
+                if wrong:
+                    self.note.setdefault("unused", {}).setdefault(k, f"{wrong}, from {r.t:.2f} s on")
+                continue
+            if wrong:
+                return k, f"the load cell of hand {k} {wrong}, and {self.what(k, here, first)}"
+            if said:
+                return k, f"the load cell of hand {k} {said}"
+        bad = ((getattr(self.ctl, "log", None) or {}).get("gentle") or {}).get("bad") or {}
+        for k, text in bad.items():
+            if text.startswith("load cell") and here <= self.until.get(k, -1):
+                return k, f"hand {k} can't {'set down' if segs[here].name in UP else 'grip'} by its {text}"
+        return self.presses(r, segs[here].name)
+
+    def what(self, k, here, first):
+        """What goes by this cell now or next, in words."""
+        still = [text for n, text in self.uses[k] if n >= here]
+        return FEELING if first in FEELS and FEELING in still else still[0]
+
+    def presses(self, r, name):
+        """The lift of a hand that grips or sets down, against all goals that it had in the last ``late`` s."""
+        while len(self.goals) > 1 and self.goals[1][0] <= r.t - r.age - self.s.late:
+            self.goals.popleft()
+        if name not in ("Grip", *UP) or self.last.phase[:1] == "+":
+            self.behind = {}
+            return None
+        for k in self.sets:
+            above = self.lift(r.q[k], k) - max(g[k] for _, g in self.goals)
+            self.note["behind_mm"] = round(max(self.note.get("behind_mm", 0.), 1e3 * above), 2)
+            if above <= self.s.lag:
+                self.behind.pop(k, None)
+            elif r.t - self.behind.setdefault(k, r.t) >= self.s.long - 1e-9:
+                f = r.wrist_N[k]
+                return k, f"hand {k} presses: its lift stays {1e3 * above:.1f} mm above its goal, whatever the load cell says"
+
+    def leave(self, tag, why):
+        """Generator: the commands that take the hands off, and then the end of the run."""
+        ctl, s, last = self.ctl, self.s, self.last
+        dt, first, waits = ctl.step_s, last.phase.split(" ")[0], last.phase[:1] == "+"
+        holds = [k for k, g in last.jaw.items() if g.force_N is not None]
+        way, jaw, late, good = {}, last.jaw, 0., {}
+        if first in FEELS:
+            way, (far, speed) = {tag: np.array([0., 0., 1.])}, s.rise
+        elif last.phase in OUT:
+            way = {k: -ctl.kin[k].fk(last.q[k])[1][:, 0] for k in (holds or [tag])}
+            (far, speed), late = s.back, s.open * bool(holds)
+            jaw = {k: api.Grip(ctl.prog.gap) if k in holds else g for k, g in last.jaw.items()}
+        elif last.phase in UP:
+            way, (far, speed) = {k: np.array([0., 0., 1.]) for k in holds or [tag]}, s.lift
+        else:
+            far, speed = 0., 1.
+        label = ("+Edge" if last.phase in ("+Edge", "+feel edge") else "+Back off") if first in FEELS else last.phase
+        for n in range(1, round((late + far / speed + s.rest) / dt) + 1):
+            if not waits:                               # the program's clock goes on for the names of its phases alone, so that the record stays in step
+                if ctl.k >= ctl.ticks:
+                    break
+                label = ctl.prog.at(round(ctl.k * dt, 7))[0]
+                ctl.k += 1
+            gone, q = min(far, max(0., n * dt - late) * speed), dict(last.q)
+            for k, d in way.items():
+                new, ok = ctl.kin[k].nudge(last.q[k], gone * d)
+                q[k] = good[k] = new if ok else good.get(k, last.q[k])         # out of reach: as far as it goes
+            yield replace(last, t=round(last.t + n * dt, 7), phase=label, q=q, jaw=jaw, base=last.base and (last.base[0], 0.))
+        raise api.Stopped("internal", why)
