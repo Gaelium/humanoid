@@ -476,6 +476,13 @@ in this phase unless you are package 1; if one would help, describe it under req
   `6-mock-block` and `6-mock-spoon` are drawn again after the next round.
 - **Known gaps:** a wrist roll whose frozen encoder flickers by 3 or 4 ticks, short bad contacts, and freezes in the first two seconds with torque. The next round (running) works on them.
 
+**Track orders, 26 December 2026, 18:20 UTC (lead), after the licence and the films of the newest design were merged.** Merge `integration`.
+
+- **Others' work.** New code, tables or drawings from outside go into `NOTICE` in the same commit. After the claim is read, `robot/pendulum.py`, `robot/elastic.py` and `robot/shaft_stop.py` get one line
+  each that names BAM and says what was changed.
+- **Package 3, printed hand.** In the filmed mug run (dev150 request 1, known, `firstbuild`) the slim hand stayed 2.30 to 2.45 mm less open than planned (104 mm) during all three edge touches, where
+  `score/observe.py` allows 2 mm, so touches of 0.7 to 0.9 N failed it. The limit stays. Find out how often this happens in `p3i-score` before anything is changed.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

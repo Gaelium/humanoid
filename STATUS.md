@@ -34,9 +34,11 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 6 Body | Decision table ready on its branch, merged once the claim is read. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge (licence, no program changed) five test modules pass and 60 of 60 regression runs kept their final state.
+- After the last merge (films, no program of the robot changed) three test modules pass and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
-- Fifteen clips in `work/films/sim/`. The two of the mock arm with block and spoon show the older program and the older forecast: don't share them before they are redrawn.
+- Twenty clips in `work/films/sim/`. New: `8-new-design` (a model, no run) and four runs of the newest design with the new hands and the round 4 controller, picked by a rule
+  committed before they ran: 2 of 4 delivered with touch, which is no score. The two of the mock arm with block and spoon show the older program and the older forecast: don't share
+  them before they are redrawn.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
