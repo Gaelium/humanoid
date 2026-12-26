@@ -34,7 +34,7 @@ import numpy as np
 from rig import api
 from . import kin as K, setup
 from .bf.servo_log import mapping_from_profile, rad_to_ticks, ticks_to_rad
-from .link import BRIDGE, LinkError
+from .link import BRIDGE, DUTY, LinkError
 
 FADE = dict(silent=3.)   # a bad reading counts for the time since the one before; good ones take back a third of theirs if a servo was silent, else a quarter. So
                         # a fault that shows in only every second, third or (servo silent: not) fourth reading adds up and stops too
@@ -57,6 +57,7 @@ RULES = {               # rule: (what it does, reason in the record, why that)
     "thermometer": ("hold", "bad_reading", "no thermometer works there. The arm is cool enough to hold still for the minutes until a hand is there, and the other six still tell their heat"),
 }
 FLICKER = 2.5 / 651.9   # rad, two and a half ticks: the last digit of a resting encoder flickers
+SWUNG = 4.5 / 651.9     # and by so much a reading must change before it counts as having followed the trembling: an encoder that stands still and flickers by 2 ticks to either side never does
 BESIDE_S = .004         # that a cycle needs besides the reading: sending the goals, and thinking
 HIGH = 2.               # how much worse a tremble of the fingertips up and down is than one sideways
 CUT_POWER = "*** STOPPED, TORQUE MAY STILL BE ON. Owner: switch the arm's power off now. ***"
@@ -87,8 +88,13 @@ class Limits:
     lying: float = .2           # share of full scale by which a servo's lag may say more than its load reading does. Good mock arms came to .13
     same: tuple = (.9, 1.5, .06)        # s in which the arm moved and no load changed in its last digit; s for one joint alone, if its lag speaks of at least that share of full scale
     shake: tuple = (.012, .022, .12)    # rad, rad, rad/s: a goal that rests goes to and fro by at least and at most so much, see _shake. Zero switches it off
+    grows: tuple = (1.42, .10, .6)      # a joint that stands still while its goal trembles gets a trembling so many times as wide, again and again, until the servo gives so much of its full voltage at the turning points, and
+    #   so many times the share of full scale that the arm's weight asks of it on top: friction grows with what the gears carry. What servos really have of both: arm/results/shake.json
+    widest: float = .052        # rad to either side, 3 degrees: no joint ever trembles further, however soft its servo
+    still: tuple = (.45, .15, .6)       # s that it may stand still before that: at least the first, or half a swing and the second; and at the widest the third, or half a swing and .2, before it counts as stuck
     frozen: tuple = (2.2, .45, .9)      # a joint's reading may then stand still for so many times the longest that it did before, but between so many and so many s
-    proven: tuple = (.2, .5)    # s for which it must have gone along before that counts: in this rest, or, for the last of those numbers, in all of them
+    proven: tuple = (.2, .5, .8)        # s for which it must have gone along before that counts: in this rest, or, for the second of those numbers, in all of them. Once it has gone along for the third in this rest, with
+    #   every swing, it gets no wider trembling any more when it stops: friction is no excuse then, and an encoder that froze was noticed only after up to 2.4 s that way
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
@@ -134,7 +140,12 @@ class ArmRobot(api.Robot):
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
         m, act = kinematics.model, [kinematics.model.actuator(n).id for n in K.JOINTS]
-        self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model
+        self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model until the servos have told their P values (_loops)
+        self.loop, self.dead = None, np.zeros(6)    # servo: P, D, I and both dead zones in ticks; the wider dead zone in rad
+        self.least, self.widest, self.wider, self.pending = np.full(6, limits.shake[0]), np.zeros(6), np.zeros(6, bool), np.zeros(6, bool)      # rad that each joint swings at least now, and may at most; has it been
+        #   given more since it last moved, and is more on its way to it?
+        self.soft = np.ones(7)                      # servos that push half as hard for the same way lag twice as far behind, and what they may lag and lead grows with that. Never less than for P 32
+        self.span_of_swing, self.swung, self.whole = None, np.zeros(6), np.zeros(6, bool)        # lowest and highest reading since the last whole swing; how far the reading went in that one; did the joint tremble all through it?
         self.push, self.touch = (np.array([x[K.servos()[n] < 5.] for n in K.JOINTS]) for x in (limits.push, limits.touch))
         self.asleep, self.slept = asleep if clock is time.monotonic else lambda: 0., 0.
         self.key_at = self.reading = None
@@ -147,6 +158,7 @@ class ArmRobot(api.Robot):
         self.doubt = self.rule = self.held_at = self.off_at = self.listener = None       # rule: the name in RULES that spoke. off_at: when torque went off, by the bridge's word if it says so
         self.comes = None if hold else 3.
         self.trim = np.zeros(6)
+        self.squeezed = False                       # did servo 7 have a force to give in the last cycle, and no place?
         self.off = []                               # lately, by how much the readings missed the command
         self.jaw_seen, self.pushing, self.grip_at = [], 0., None        # grip_at: since when the jaw has pushed against something
         self.span = np.array([[getattr(j, k) for j in self.spec.arms[TAG]] for k in ("lower", "upper")])
@@ -156,8 +168,8 @@ class ArmRobot(api.Robot):
         self.shook = np.zeros(6)                    # rad, on top of the goals now
         self.wave, self.gate, self.way, self.tip_goes = 0., np.zeros(6), np.zeros(6), 0.
         self.swing, self.turned = 4. * limits.shake[0] / limits.shake[2] if limits.shake[0] else .4, None        # s of the last whole swing, when it was at its top
-        self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: last reading that differed, s for which it has gone along in this rest, and s for which it has not
-        self.longest, self.proved = np.zeros(6), np.zeros(6)
+        self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: lowest and highest reading since it last went along, s for which it has gone along in this rest, and s for which it has not
+        self.longest, self.proved, self.gone = np.zeros(6), np.zeros(6), np.zeros((2, 6))      # gone: s for which it went along upwards, and downwards
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -195,12 +207,23 @@ class ArmRobot(api.Robot):
         if sorted(s["id"] for s in found) != sorted(self.ids):
             self.fail("lost_messages", f"the bridge found servos {sorted(s['id'] for s in found)}, not {self.ids}")
         self.offsets = {s["id"]: s.get("homingOffset") for s in found}
+        self._loops({s["id"]: s.get("loop") for s in found})
         first = self.config.profile.get("calibrated") is not True       # before the joint check there is nothing to compare with, and no torque either
         moved = [] if first or self.config.source == "mock" and not any(j.get("homingOffsetRef") is not None for j in self.config.profile["joints"]) else setup.moved_zeros(self.config.profile, self.offsets)
         if moved:
             self.fail("internal", "the calibration no longer holds: " + "; ".join(moved))
         self.state = "idle"
         self._time_reads()
+
+    def _loops(self, loop):
+        """How hard does a servo push for every bit that it is off? It works that out from the P value in its memory, and reports it as its load. The factory writes 32, the software of the arm's kit 16. Nothing here changes it."""
+        silent = [i for i in self.ids if not loop.get(i) or not loop[i][0] > 0.]
+        if silent:
+            self.fail("lost_messages", f"servos {silent} do not say how hard they hold their places (P value, registers 21 to 27)")
+        self.loop = {i: tuple(loop[i]) for i in self.ids}
+        per_rad = DUTY * np.array([self.loop[i][0] for i in self.ids])
+        self.soft = np.maximum(1., 32. / np.array([self.loop[i][0] for i in self.ids]))
+        self.stiff, self.dead, self.jaw_kp = per_rad[:6], np.array([max(self.loop[i][3:5]) for i in self.ids[:6]]) / 651.9, per_rad[6] * self.jaw_full
 
     def _time_reads(self, n=20):
         """Torque off: how long do these servos, this cable and adapter take for one reading, and so what will a cycle last? Writes nothing: a goal may wake a servo."""
@@ -386,7 +409,7 @@ class ArmRobot(api.Robot):
             self.off = [x for x in self.off if now - x[0] < swing - .25 * dt] + [(now, off)]
             mean = 1.5 * np.mean([x for _, x in self.off], axis=0) if now - self.off[0][0] > .8 * swing else np.zeros(6)
             mean[np.abs(mean) < 1.5 * .0015] = 0.               # near enough: a joint with friction would hunt for ever
-            self.trim = np.clip(self.trim + min(dt, .1) * np.where(np.abs(self.reading.load[TAG]) > self.push, 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim, self.limits.trim)
+            self.trim = np.clip(self.trim + min(dt, .1) * np.where(np.abs(self.reading.load[TAG]) > self.push, 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim * self.soft[:6], self.limits.trim * self.soft[:6])
         else:
             self.off = []
         self.asked = np.array(command.q[TAG], dtype=float)
@@ -413,20 +436,29 @@ class ArmRobot(api.Robot):
         each in the direction and as far as leaves the fingertips where they are, above all in height (_still_tip). That is chosen when the first of them begins,
         and again when others have joined or left and it is no longer good. It goes on while the jaw grips, although that turns a standing plate a little: without
         it an encoder that froze then was noticed up to 2.8 s later, and the fingertip came up to 433 mm away instead of 138 (30 faults each, two mock arms)."""
-        least, _, rate = self.limits.shake
+        least, most, rate = self.limits.shake
         if not least:
             return
+        swing = 4. * least / rate * np.sqrt(max(1., np.abs(self.way).max() / most))        # a wide trembling takes longer, but goes faster too
         self.rests = [x for x in self.rests if now - x[0] < .4] + [(now, self.goal[:6].copy())]
         still = np.ptp([g for _, g in self.rests], axis=0) < .015 if now - self.rests[0][0] > .3 and phase[:1] != "+" else np.zeros(6, bool)
         if self.lately:                             # not while the fingers stand on something. The mean of a whole swing says so
             still &= (np.abs(np.mean([x[2] for x in self.lately], axis=0)) < self.touch).all()
-        after = self.wave + .5 * rate * dt / least
+        after = self.wave + 2. * dt / swing
         top = np.floor(self.wave + .5) + .5         # where it turns next. It gets there and no further, whatever the cycle: so a slow loop trembles as widely as a fast one, and a swing is a whole number of cycles
         if after >= top - 1e-9:
             after = top
             if int(np.floor(top)) % 2 == 0:
-                self.swing = now - self.turned if self.turned is not None and .3 < now - self.turned < .8 else self.swing
+                self.swing = now - self.turned if self.turned is not None and .3 < now - self.turned < 1.3 else self.swing
                 self.turned = now
+                if self.span_of_swing is not None:
+                    self.swung, whole = np.where(self.whole, np.ptp(self.span_of_swing, axis=0), 0.), self.whole & (self.gate >= 1.) & ~self.pending
+                    big = whole & (self.swung > 2. * most) & (self.least > least)       # it had grown, and now the joint swings further than the first trembling ever moves one: back by a step
+                    self.least[big] = np.maximum(least, self.least[big] / self.limits.grows[0])
+                    small = whole & (self.swung > SWUNG) & (self.swung < 2. * SWUNG) & (np.abs(self.way) < .95 * self.widest) & (self.limits.grows[0] > 1.)      # it hardly follows: up by a step, before friction stops it altogether
+                    self.least[small] = self._wider()[small]
+                    self.pending |= big | small
+                self.span_of_swing, self.whole = None, self.gate >= 1.
         if not self.gate.any() or int(after) > int(self.wave):          # the swing passes its middle
             q, dx = self.reading.q[TAG], self.spec.notes["finger"][1]
 
@@ -434,20 +466,32 @@ class ArmRobot(api.Robot):
                 p, R = self.kin[TAG].fk(x)
                 return p + dx * R[:, 0]
             J = np.array([tip(q + d) - tip(q) for d in 1e-4 * np.eye(6)]).T / 1e-4 * [[1.], [1.], [HIGH]] * still
-            if not self.gate.any() or np.linalg.norm(J @ self.way) > 1.5 * self.tip_goes + 3e-4:
+            if not self.gate.any() or self.pending.any() or np.linalg.norm(J @ self.way) > 1.5 * self.tip_goes + 3e-4:
+                _, base, more = self.limits.grows
+                self.widest = np.maximum(1.5 * least, np.minimum(self.limits.widest, (base + more * np.abs(self.kin[TAG].gravity(q)) / [j.effort for j in self.spec.arms[TAG]]) / self.stiff + self.dead))
+                self.least = np.minimum(self.least, self.widest)
                 new, self.tip_goes = self._still_tip(J)
-                self.stood[new * self.way <= 0.] = 0.                   # half a swing twice: that joint stands still for longer
+                grown = self.pending & (np.abs(new) > 1.1 * np.abs(self.way))
+                self.stood[self.pending], self.pending[:] = 0., False
+                self.followed[grown], self.longest[grown] = 0., 0.      # nor does how it followed a smaller one
+                turned = new * self.way <= 0.
+                self.stood[turned], self.followed[turned] = 0., 0.      # half a swing twice, and then the way through its friction and play again: that joint stands still for longer than ever before
                 self.followed[np.abs(new) < .9 * np.abs(self.way)] = 0.  # a smaller swing: how long it stood still in the larger one says nothing about this one
                 self.way = new
         self.wave = after if self.gate.any() else 0.
         self.gate = np.clip(self.gate + np.where(still, 1., -1.) * dt / .1, 0., 1.)
         self.shook = 2. / np.pi * np.arcsin(np.sin(np.pi * self.wave)) * self.gate * self.way
 
+    def _wider(self, steps=1):
+        """The next step of the trembling, joint by joint, or the one after it"""
+        a = self.limits.grows[0] ** steps * np.abs(self.way)
+        return np.where(1.2 * a > self.widest, self.widest, a)
+
     def _still_tip(self, J):
         """-> how far each joint swings, with its sign, so that the fingertips move least, and by how much they still do: least squares between the two bounds, by
         small steps downhill, for every combination of directions."""
-        least, most, _ = self.limits.shake
-        A, a = WAYS[:, None, :] * J, np.full(WAYS.shape, least)
+        least, most = self.least, np.maximum(self.limits.shake[1], self.least)
+        A, a = WAYS[:, None, :] * J, np.tile(least, (len(WAYS), 1))
         step = 1. / max(np.linalg.norm(J, 2) ** 2, 1e-9)
         for _ in range(60):
             a = np.clip(a - step * np.einsum("nji,nj->ni", A, np.einsum("nji,ni->nj", A, a)), least, most)
@@ -457,18 +501,35 @@ class ArmRobot(api.Robot):
 
     def _moves(self, dt):
         """Does every joint that is shaken follow? Whether a real servo follows so small a goal is not known, and one that does not must not make the arm fall. So
-        a joint is watched once it has gone along for Limits.proven[0] seconds of this rest, and, with more patience, if it has done so for longer in earlier ones."""
+        a joint is watched once it has gone along for Limits.proven[0] seconds of this rest, and, with more patience, if it has done so for longer in earlier ones. By what
+        others have measured (arm/results/shake.json) a healthy one often cannot follow the first trembling: friction and play in the gears take all of it. So a joint that stands
+        still first gets a wider one, step by step (Limits.grows), and counts as stuck only once the widest has not moved it either."""
         q, on = self.reading.q[TAG], self.gate >= 1.
-        self.felt = q.copy() if self.felt is None else self.felt
-        went = np.abs(q - self.felt) > FLICKER
-        self.felt[went] = q[went]
+        self.felt = np.array([q, q]) if self.felt is None else self.felt
+        self.felt = np.array([np.minimum(self.felt[0], q), np.maximum(self.felt[1], q)])
+        went = np.ptp(self.felt, axis=0) > SWUNG
+        self.span_of_swing = np.array([q, q]) if self.span_of_swing is None else np.array([np.minimum(self.span_of_swing[0], q), np.maximum(self.span_of_swing[1], q)])
+        up = q >= self.felt[1]
+        self.felt[:, went], self.wider[went] = q[went], False
         self.longest = np.where(went & on & (self.followed > 0.), np.maximum(self.longest, self.stood), self.longest)
         along = np.where(went & on, np.minimum(self.stood + dt, .1), 0.)
-        self.followed, self.proved = np.where(on, self.followed + along, 0.), self.proved + along
+        self.followed = np.where(on, self.followed + along, 0.)
+        self.gone += np.array([along * up, along * ~up])
+        self.proved = np.minimum(self.gone.sum(0), 3. * self.gone.min(0))          # to and fro: a reading that only drifts away proves nothing
         self.stood = np.where(went | ~on, 0., self.stood + dt)
+        half = .5 * self.swing_s()
+        first, beside, last = self.limits.still
+        full = (np.abs(self.way) >= .95 * self.widest) | (self.limits.grows[0] <= 1.)
+        steady = (self.followed >= self.limits.proven[2]) & (self.longest <= half + .12) & (self.swung > 2. * SWUNG)       # with every swing, and well. One that hardly follows is held back by friction, and may stop for that alone
+        grow = on & ~self.pending & ~full & ~steady & (self.stood > max(first, half + beside, 4. * dt))
+        self.least[grow] = np.where(self.proved >= self.limits.proven[1], self._wider(2), self._wider())[grow]     # one that had followed before gets two steps at once: if its encoder froze, its servo is on its way
+        self.pending |= grow                        # it gets that when the swing next passes its middle (_shake)
+        self.wider |= grow
         times, least, most = self.limits.frozen
-        may = np.where(self.followed >= self.limits.proven[0], np.clip(times * self.longest, least, most), np.where(self.proved >= self.limits.proven[1], most, np.inf))
-        late = self.stood > np.maximum(may, 4. * dt)            # in seconds, but never on fewer than four readings
+        least = max(least, half + .2)
+        may = np.where(self.followed >= self.limits.proven[0], np.clip(times * self.longest, least, max(least, most)), np.where(self.proved >= self.limits.proven[1], max(least, most), np.inf))
+        may = np.where(self.wider & np.isfinite(may), np.minimum(may, max(last, half + .2)), may)
+        late = ~self.pending & (full | steady | ~on) & (self.stood > np.maximum(may, 4. * dt))      # in seconds, but never on fewer than four readings
         if late.any():
             self.trip("frozen", f"servo {self.ids[int(np.argmax(late))]} reads the same place while its goal goes to and fro: held fast, or its encoder is stuck")
 
@@ -484,16 +545,20 @@ class ArmRobot(api.Robot):
             return
         t, q = self.clock(), np.r_[self.reading.q[TAG], self._joint7(self.raw)]
         gap, rest = np.abs(self.goal - q), t - self.moved > .6
-        over = gap / np.r_[np.where(rest[:6], self.limits.behind[1], self.limits.behind[0]), self.limits.behind_jaw if opening and rest[6] else np.inf]
+        wide = np.maximum(0., np.abs(self.way) - self.limits.shake[1])         # a trembling that had to grow swings by so much more round its goal
+        over = gap / np.r_[np.where(rest[:6], self.limits.behind[1] * self.soft[:6] + wide, self.limits.behind[0]), self.limits.behind_jaw if opening and rest[6] else np.inf]
         k = int(np.argmax(over))
         self._strike("follow", over[k] > 1., f"servo {self.ids[k]} stays {gap[k]:.2f} rad behind its goal")
         was, goal, since, last = self.seen
+        if opening and self.squeezed:
+            goal[6] = q[6]                          # the jaw had pushed by leading its goal. The way back to where it stands is no way that it ought to have gone
+        self.squeezed = not opening
         changed = np.abs(q - was) > FLICKER
         was[changed], goal[changed], last[changed] = q[changed], self.goal[changed], t
         away = np.abs(self.goal - goal)
         since[changed | (away < .02)] = t
         self.blind = (t - last > .07) & (away > .006)           # its place has not changed although its goal went on
-        still = (away > self.limits.stuck[0]) & (t - since > self.limits.stuck[1]) & np.r_[np.ones(6, bool), opening]
+        still = (away > self.limits.stuck[0] * self.soft) & (t - since > self.limits.stuck[1]) & np.r_[np.ones(6, bool), opening]
         k = int(np.argmax(still))
         self._strike("stuck", bool(still[k]), f"servo {self.ids[k]} reads the same place while its goal moved {away[k]:.2f} rad: blocked, or its encoder is stuck")
 

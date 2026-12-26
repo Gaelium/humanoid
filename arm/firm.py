@@ -90,15 +90,15 @@ def drawn(r):
     return dict(stiff=log(500., 10000.), up=float(r.uniform(0., 30.) * (r.random() < .7)), mm=log(1., 10.), hands=int(r.integers(1, 3)))
 
 
-def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}, first=False):
+def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None, keys={}, first=False, gears=None, until=None):
     """One try with the block as the owner starts it. fault(bus, r) comes s seconds after ``stage`` began ("end": the hold after the motion), and so does the hand: "for" s it holds on. keys: other (s, key) for a
-    sentence of room.Reader.KEYS. first: the arm was never weighed before. -> what happened, the log"""
-    r, c = np.random.default_rng([a, 87]), predict.draw(predict.ASSUMED, a)
+    sentence of room.Reader.KEYS. first: the arm was never weighed before. gears: its servos, see simbus.GEARS. until: a stage; the owner's key ends the try a moment after it began. -> what happened, the log"""
+    r, c = np.random.default_rng([a, 87]), dict(predict.draw(predict.ASSUMED, a), **(gears or {}))
     if read:
         c["read_ms"] = read
     config = setup.mock_config()
     if not first:
-        config.profile["loadScale"] = watch.calibrated(json.dumps(predict.draw(predict.ASSUMED, a)), a, robot.Limits())
+        config.profile["loadScale"] = watch.calibrated(json.dumps(dict(predict.draw(predict.ASSUMED, a), **(gears or {}))), a, robot.Limits())
     spec = robot.spec_for(config)
     kin = trial.kin_for(spec)
     q0, low = player.home(kin), player.Hand(kin)
@@ -114,6 +114,9 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     arm.tell, arm.hold, arm.comes = reader.tell, run.hold, run.WAITS_S
     seen, cycle, watching, grips = dict(stage=None, born=None, came=None, counts=None, proved=None, ran=0., hand=-9e9, began=False), arm._cycle, bus.watch, []
     palm, was = room.Outline(bus.m, but=room.HANDLESS), bus.zero.copy()
+    fore, wrist, fixed = (bus.m.body(n).id for n in ("Lower_Arm", "Wrist_Pitch_Roll", "Fixed_Jaw"))
+    parts = [(fore, .5 * bus.d.xmat[fore].reshape(3, 3).T @ (bus.d.xpos[wrist] - bus.d.xpos[fore])), (fixed, np.array([-.010, 0., .104]))]
+    wags = []                                       # where the middle of the forearm and a fingertip are while the arm holds its first pose
     if hand:
         way = moves(r, hand["up"], hand["mm"])
         grips = [Grip(bus, part, hand["stiff"], way) for part in ("Lower_Arm", "Fixed_Jaw")[:hand["hands"]]]
@@ -124,6 +127,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
 
     def cycled(command):
         reader.look()
+        if until and seen["stage"] == until and arm.clock() - seen["born"] > .5 and arm.key_at is None:
+            arm.key()
         now, t = "end" if shown[0].went and command.phase == "hold" else shown[0].stage, arm.clock()
         if now != seen["stage"]:
             seen.update(stage=now, born=t, began=seen["began"] or now != "hold")
@@ -146,6 +151,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     def watched():
         watching()
         bus.next_truth -= .03
+        if bus.on and seen["stage"] == "hold" and arm.gate.all() and not any(g.on for g in grips):
+            wags.append([bus.d.xpos[b] + bus.d.xmat[b].reshape(3, 3) @ x for b, x in parts])
         if bus.on and arm.state == "enabled" and seen["came"] is not None:
             seen["ran"] = max(seen["ran"], 1e3 * float(np.linalg.norm(tip((bus.d.qpos[bus.qa] + was)[:6]) - tip(arm.goal[:6]))))
             seen["hand"] = max(seen["hand"], 1e3 * palm(bus.d)[:, 1].max())
@@ -164,7 +171,8 @@ def attempt(a, fault=None, stage="hold", s=0., hand=None, read=None, folder=None
     since = lambda t: None if t is None or seen["came"] is None else round(t - seen["came"], 2)
     text = "\n".join(reader.said)
     return dict(arm=a, came=seen["came"] is not None, why=why, rule=arm.rule, detail=arm.why[1][:200], stage=seen["stage"], went=went, began=seen["began"], again=bool(run.again(arm, why)), after_s=since(arm.stopped_at), counts_s=seen["counts"] and round(seen["counts"], 2),
-                proved_s=seen["proved"] and round(seen["proved"], 2), named="Not yet: servo" in text, order="come" if run.HOLDS in text else "away" if run.AWAY in text else None, ran_mm=round(seen["ran"]), hand_mm=round(max(seen["hand"], -9e3)), N=round(max((g.peak for g in grips), default=0.))), rows
+                proved_s=seen["proved"] and round(seen["proved"], 2), named="Not yet: servo" in text, order="come" if run.HOLDS in text else "away" if run.AWAY in text else None, ran_mm=round(seen["ran"]), hand_mm=round(max(seen["hand"], -9e3)), N=round(max((g.peak for g in grips), default=0.)),
+                swings_mm=np.linalg.norm(1e3 * np.ptp(wags, axis=0), axis=-1).round(1).tolist() if wags else None, widest_mrad=(1e3 * arm.least).round(1).tolist(), unproved=[int(i) for i in shown[0].dumb()] if shown else None), rows
 
 
 def start(p):

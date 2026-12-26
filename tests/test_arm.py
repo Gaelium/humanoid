@@ -2,6 +2,7 @@
 Faults on the wall clock behind the real bridge code are arm/faults.py's job, through the queue."""
 import argparse
 import contextlib
+import dataclasses
 import datetime
 import fcntl
 import io
@@ -25,6 +26,7 @@ from arm.bridge import drivers, server as bridge_server
 from arm.mockbridge import carried
 from rig import api, play, record
 
+HERE = trial.HERE
 CONFIG = setup.mock_config()
 TEST = dict(object="block", pick="P4", goal="P6", turn=90)
 AT = trial.place(TEST, trial.nominal_sheet())
@@ -196,15 +198,102 @@ class Loop(unittest.TestCase):
             self.assertLess(a.stopped_at - t, .8)
 
     def test_an_arm_held_fast_before_it_trembled_is_not_stopped(self):
-        """Whether a real servo follows 0.7 degrees is not known. One that never does is not watched this way."""
+        """A joint that has never followed is not watched this way, not even at the widest trembling: Held.follows and the owner decide about that one."""
         a, bus, q0 = ready()
         a.step(command(a, q0))
-        a.gate = np.ones(6)
+        a.gate, a.way, a.widest = np.ones(6), np.full(6, .03), np.full(6, .03)
         for _ in range(100):
             a._moves(.04)
         self.assertEqual(a.state, "enabled")
         a.followed = np.array([0., 0., .2, 0., 0., 0.])     # and one that followed in this rest is
         self.assertIn("servo 3", str(self.stops(a, "overload", lambda: a._moves(.04))))
+
+    def test_a_servo_says_how_hard_it_holds(self):
+        """The P value in a servo's memory decides what a lag means. The factory writes 32, the software of the arm's kit 16. It is read, never written, and without it there is no torque."""
+        for P in (32., 16.):
+            a, bus, q0 = ready(dict(gain=P, big_Nm=14., gear_load=.1, gear_mrad=4., dead_ticks=2.))
+            np.testing.assert_allclose(a.stiff, link.DUTY * P)
+            np.testing.assert_allclose(a.dead, 2. / 651.9)
+            np.testing.assert_allclose(a.soft, 32. / P)
+            self.assertEqual(a.loop[4][0], P)
+            a.stop("owner_key")
+        for said in ({}, {i: (0, 32, 0, 1, 1) for i in range(1, 8)}, {i: (32, 32, 0, 1, 1) for i in range(1, 7)}):
+            a, bus, q0 = arm()
+            bus.read_loop = lambda ids: {i: said.get(i) for i in ids}
+            with self.assertRaisesRegex(api.Stopped, "do not say how hard they hold their places"):
+                a.connect()
+            self.assertFalse(bus.on)
+        self.assertNotRegex("".join((HERE / f"{n}.py").read_text() for n in ("robot", "link", "run", "calibrate")), "write_gains|update_gains|set_gains")
+
+    STIFF = dict(gain=16., friction_scale=1.6, big_Nm=14., gear_load=.15, gear_mrad=8., dead_ticks=1., load_noise=.01)
+
+    def test_a_trembling_that_moves_nothing_grows(self):
+        """A healthy arm with the P value of its kit's software and 1.6 times the friction of the bench: with the trembling of before no joint proved itself in 5 s. It grows in steps, only where a joint does not follow,
+        never beyond what arm/results/shake.json was counted with, and at any cycle."""
+        for ms in (27., 40., 62.):
+            with self.subTest(ms=ms):
+                a, bus, q0 = ready(dict(self.STIFF, read_ms=ms - 4.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
+                self.assertTrue((np.abs(a.way) <= .022 + 1e-9).all())
+                t, wide = a.clock(), []
+                while a.clock() - t < run.LET_GO_S and not (a.proved >= a.limits.proven[1]).all():
+                    a.step(command(a, q0))
+                    wide.append(np.abs(a.shook).max())
+                self.assertTrue((a.proved >= a.limits.proven[1]).all(), a.proved)
+                self.assertLess(a.clock() - t, run.WARN_S)
+                self.assertTrue(.022 < max(wide) <= a.widest.max() + 1e-9 <= a.limits.widest + 1e-9, (max(wide), a.widest))
+        self.assertLess(np.degrees(a.limits.widest), 3.)                    # as the page says
+        limits = robot.Limits(grows=(1., 0., 0.))
+        a, bus, q0 = ready(self.STIFF, limits=limits)
+        with contextlib.suppress(api.Stopped):
+            for _ in range(125):
+                a.step(command(a, q0))
+        self.assertFalse((a.proved >= limits.proven[1]).any(), a.proved)
+
+    def test_it_grows_only_where_a_joint_stands_still(self):
+        a, bus, q0 = ready(dict(gain=16., friction_scale=.6, big_Nm=18., gear_load=.02, gear_mrad=1., dead_ticks=1.))       # P 16, little friction and hardly any play
+        bus.stick([5])
+        for _ in range(100):
+            a.step(command(a, q0))
+        self.assertAlmostEqual(abs(a.way[4]), a.widest[4])
+        self.assertGreater(a.widest[4], .035)
+        self.assertLess(np.abs(np.delete(a.way, 4)).max(), .7 * a.widest[4])
+        self.assertEqual(a.proved[4], 0.)
+        self.assertTrue((np.delete(a.proved, 4) > 1.).all())
+
+    def test_what_does_not_count_as_following(self):
+        """An encoder that stands still, one whose last digit flickers by 2 ticks to either side, and one that creeps away by itself, whatever the cycle"""
+        for ms in (27., 40., 62.):
+            for name, shows in (("frozen", lambda n, t: 0), ("flickers", lambda n, t: (n * 7919 % 5) - 2), ("creeps", lambda n, t: 40. * t), ("creeps back", lambda n, t: -25. * t), ("creeps and flickers", lambda n, t: 20. * t + (n * 7919 % 5) - 2)):
+                with self.subTest(name, ms=ms):
+                    a, bus, q0 = ready(dict(read_ms=ms - 4.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
+                    r, n = a.reading, []
+                    place = r.q["a"].copy()
+                    a.gate, a.way, a.widest = np.ones(6), np.full(6, .03), np.full(6, .03)
+                    for i in range(int(7000 / ms)):
+                        a.reading = dataclasses.replace(r, q={"a": place + np.round(shows(i, 1e-3 * ms * i)) / 651.9})
+                        a._moves(1e-3 * ms)
+                    self.assertLess(a.proved.max(), a.limits.proven[1])
+                    self.assertEqual(a.state, "enabled")
+
+    def test_the_trembling_was_counted(self):
+        """arm/results/shake.json: on made-up arms with servos as others have measured them the trembling of before stopped most healthy arms at the P value of the kit's software. Now none is stopped, no encoder that stands
+        still, flickers or creeps gets to the motion, and the forearm, where the owner's hand is, goes to and fro by less than 20 mm."""
+        z = json.loads((HERE / "results" / "shake.json").read_text())
+        self.assertEqual((z["code"], z["simulated"], z["jobs"][0]), ([trial.plays_hash()], True, z["jobs"][1]))
+        self.assertGreater(z["P 16"]["before"]["stopped"], .5 * z["P 16"]["before"]["healthy"])
+        for P in ("P 32", "P 16"):
+            now = z[P]["now"]
+            self.assertGreaterEqual(now["healthy"], 100)
+            self.assertEqual(now["stopped"], 0, now["by"])
+            self.assertLess(now["followed_after_s"][3], run.LET_GO_S - 1.)
+            self.assertLess(now["forearm_swings_mm"][3], 20.)
+            self.assertLess(now["fingertip_swings_mm"][3], 35.)
+            for kind in ("frozen", "flickers by 1", "flickers by 2", "creeps", "freezes"):
+                self.assertGreaterEqual(now[kind]["runs"], 60)
+                self.assertEqual(now[kind]["motion_began"], 0, kind)
+        sources = json.loads((HERE / "sources.json").read_text())["servo loop"]
+        self.assertTrue(all(x["url"].startswith("https://") and x["kind"] and x["source"] for x in sources["measured"] + sources["arm"]))
+        self.assertGreater(len(sources["guesses"]), 3)
 
     def test_the_trembling_leaves_the_fingertips_where_they_are(self):
         a, bus, q0 = ready()
@@ -329,18 +418,20 @@ class Loop(unittest.TestCase):
         self.assertEqual(run.slow(None), "")
 
     def test_good_tries_are_not_stopped(self):
-        """The small version of pkg4-pace50 (arm.watch jobs pace), on arms of its own: not one needless stop allowed in 9 tries at three cycles, with load readings that scatter by up to 0.05 of full scale."""
+        """The small version of pkg4-pace50 (arm.watch jobs pace), on arms of its own: not one needless stop allowed in 9 tries at three cycles, with load readings that scatter by up to 0.05 of full scale. Only the load limit
+        may speak where a servo really gave more than 0.4 of its voltage: the first of these arms at 61 ms has large servos hardly stronger than their data sheet promises (10.2 N m), and those come near the limit of 0.5 when the arm reaches out."""
         stopped = []
         for ms, arms in ((36., (75901,)), (43., (75902,)), (61., (75903,))):
             got = watch.job(dict(arms=list(arms), tries=3, objects=list(trial.OBJECTS), cycle_ms=ms, noise=watch.NOISE))["rows"]
-            stopped += [(ms, r["object"], r["detail"]) for r in got if r["stop"] != "done" and r["pushed"] < robot.Limits.max_load]
+            stopped += [(ms, r["object"], r["detail"]) for r in got if r["stop"] != "done" and r["pushed"] < (.4 if r["rule"] == "load" else robot.Limits.max_load)]
             self.assertEqual({r["cycle_ms"][0] for r in got}, {max(ms, 40.) if ms > 40. else ms})
         self.assertEqual(stopped, [])
 
     def test_rules_count_seconds(self):
-        """The same faults at cycles from 27 to 66 ms: found after the same time, give or take the cycle itself, and never on one reading."""
+        """The same faults at cycles from 27 to 66 ms: found after the same time, give or take the cycle itself, and never on one reading. A joint that stops
+        following first gets a wider trembling (Limits.grows), so an encoder that freezes in a rest is found after up to 1.4 s; before servos were drawn as others measured them it was 1.0."""
         for ms in (27., 40., 66.):
-            for rule, least, most in (("load", .05, .11), ("silent", .12, .2), ("frozen", .3, 1.), ("same", .8, 1.3)):
+            for rule, least, most in (("load", .05, .11), ("silent", .12, .2), ("frozen", .3, 1.4), ("same", .8, 1.3)):
                 with self.subTest(rule, ms=ms):
                     a, bus, q0 = ready(dict(read_ms=ms - 3. if ms > 40. else 15.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
                     for _ in range(int(2400 / ms)):
@@ -452,6 +543,7 @@ class Loop(unittest.TestCase):
             why, c, told, went = run.real_try(a, TEST, trial.nominal_sheet(), AT, tmp, "p1-block-03", ask=lambda s: "phone empty" if "film" in s else "")
             rows = record.read_stream(Path(tmp) / "p1-block-03.jsonl")
             self.assertEqual(run.free_id(tmp, "p1-block-03"), "p1-block-03b")       # had it broken off, the next one has its own id
+            self.assertEqual(rows[0]["loop"]["2"][0], a.loop[2][0])                 # what the servos said of how hard they hold
         said = owner.said
         self.assertTrue(went)
         self.assertIn("\np1-block-03\n", out.getvalue())
@@ -465,7 +557,7 @@ class Loop(unittest.TestCase):
         self.assertTrue(.7 < told["proof"]["load_per_lag"] < 1.4, told["proof"])
         self.assertFalse(bus.on)
         self.assertRegex(said[0], "raise the upper arm by 35 degrees")         # where they took it
-        self.assertEqual([s.split(".")[0].strip() for s in said[1:]], ["THERE", "Torque is on and the arm holds itself, trembling a little on purpose", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
+        self.assertEqual([s.split(".")[0].strip() for s in said[1:]], ["THERE", "Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet", "Enter starts the motion now", "The motion is over and the arm holds its pose, trembling a little on purpose", "Stopped: done, stop key"])
 
     def test_the_calibration_motion_has_the_stop_key_too(self):
         """``calibrate excite`` as the owner starts it, on the mock: a key in the middle stops the arm and half a log is put aside."""
@@ -989,7 +1081,7 @@ class Owner(unittest.TestCase):
     def test_the_owner_page(self):
         page = checklist.checklist()
         at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 1.3 degrees", "weighs itself",
+                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 3 degrees", "Did nobody hold it? No second start: power off, show the agent the log", "weighs itself",
                                       "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
                                       "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
         self.assertEqual(at, sorted(at))
@@ -1011,7 +1103,7 @@ class Owner(unittest.TestCase):
             a.wait_for_hand("same", "a test")
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
         self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "START", "CYCLE", "FORECAST"}, set())
-        self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries, and in \d+ of \d+ at real speed")
+        self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries\. After any stop")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
         self.assertIn("Change nothing in a servo", page)
@@ -1477,6 +1569,9 @@ class Numbers(unittest.TestCase):
         self.assertIn("is worth trying", fit.spoon(servo(.10, .13)))
         self.assertIn("NOT worth trying", fit.spoon(servo(.10, .45)))
         self.assertIn("NOT worth trying", fit.spoon(servo(.26, .13)))
+        # servos as others have measured them: their friction in N m is larger than the older simulator's, and so is what they push with
+        for late, stiff, word in ((40., 1.8, "The spoon is worth trying"), (40., 3.4, "NOT worth"), (150., 1.8, "NOT worth")):
+            self.assertIn(word, fit.spoon(servo(.30, .60), dict(P=[16., 16.], late_ms=late, friction=stiff)))
 
     def test_the_forecast_s_tries_were_not_used_for_tuning(self):
         arms = {a for j in predict.jobs() for a in j["arms"]}
@@ -1508,7 +1603,7 @@ class Numbers(unittest.TestCase):
             f = fit.fit(tmp)
             self.assertEqual(set(f["ranges"].values()), {None})
             self.assertLessEqual({*simbus.KEYS, "servo"}, set(f["unknown"]))
-            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad", "read_ms"})
+            self.assertEqual(set(f["ranges"]), {*simbus.KEYS, "roll_mrad", "read_ms", "gain"})
             (Path(tmp) / "measurements.json").write_text(json.dumps(dict(checklist.blanks(), slip=[
                 dict(object=o, press_g=1000., pull_g=p) for o, p in (("block", 400.), ("block", 360.), ("block", 440.), ("spoon", 270.), ("spoon", 300.), ("spoon", 330.))])))
             f = fit.fit(tmp)

@@ -32,6 +32,7 @@ from .base import DriverSpec, SafetyDefaults, ServoGains, ServoInfo, ServoReadin
 _ADDR_POSITION_P_GAIN = 21  # 1 byte, EEPROM (factory 32)
 _ADDR_POSITION_D_GAIN = 22  # 1 byte, EEPROM (factory 32)
 _ADDR_POSITION_I_GAIN = 23  # 1 byte, EEPROM (factory 0)
+_LOOP = 7  # bytes from the P gain to the second dead zone: P, D, I, starting force (2 bytes), dead zones to either side
 _ADDR_HOMING_OFFSET = 31  # 2 bytes, EEPROM, sign-magnitude (bit 11 = sign)
 _ADDR_OPERATING_MODE = 33  # 1 byte, EEPROM (0 = position)
 _ADDR_TORQUE_ENABLE = 40
@@ -310,6 +311,15 @@ class FeetechBus:
             vals = [self._get(sid, addr, 1) for addr in (_ADDR_POSITION_P_GAIN, _ADDR_POSITION_D_GAIN, _ADDR_POSITION_I_GAIN)]
             if None not in vals:
                 out[sid] = (vals[0][0], vals[1][0], vals[2][0])
+        return out
+
+    def read_loop(self, ids: list[int]) -> dict[int, tuple[float, ...]]:
+        """P, D, I and both dead zones in one read (registers 21 to 27). Reads only. A servo that does not answer is left out."""
+        out: dict[int, tuple[float, ...]] = {}
+        for sid in (ids or self._ids):
+            got = self._get(sid, _ADDR_POSITION_P_GAIN, _LOOP)
+            if got is not None:
+                out[sid] = (got[0], got[1], got[2], got[5], got[6])
         return out
 
     def write_gains(self, gains: dict[int, ServoGains]) -> None:

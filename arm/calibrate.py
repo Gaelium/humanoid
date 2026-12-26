@@ -12,6 +12,7 @@ With --mock the same questions are asked about a mock arm that somebody seems to
 import argparse
 from contextlib import contextmanager
 import datetime
+import itertools
 import json
 from pathlib import Path
 import time
@@ -507,7 +508,7 @@ def excited(open_arm, folder, watched):
     from . import run
     with open_arm as arm:
         q0 = _home()
-        c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in range(100))
+        c, names = Excite(arm.spec, q0), (f"{folder.name}-excite-{n:02d}" for n in itertools.count())
         with run.plain_end():
             why, told, went = watched(arm, c, q0, folder, next(x for x in names if not (folder / f"{x}.jsonl").exists()), input, controller="arm.calibrate.Excite")
         ended = run.never(told) if not went else "The motion broke off" if why != "done" else "The motion is complete"

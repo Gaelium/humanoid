@@ -132,7 +132,7 @@ class ArmStream(record.Stream):
 
 def header(arm, controller, **more):
     return dict(source=arm.spec.source, robot=robot.record_spec(arm), controller=controller, commit=commit(),
-                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, reading=arm.link.bridge.get("reading"), cycle=arm.cycle, **more)
+                calibrated=arm.spec.notes["calibrated"], bridge=link.BRIDGE, reading=arm.link.bridge.get("reading"), cycle=arm.cycle, loop=arm.loop, **more)
 
 
 def judge(kind, truth, goal, touches=()):

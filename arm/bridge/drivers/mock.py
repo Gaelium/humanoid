@@ -254,6 +254,10 @@ class MockBus:
         # Feetech factory defaults until written.
         return {sid: self._gains.get(sid, (32, 32, 0)) for sid in (ids or self._ids)}
 
+    def read_loop(self, ids: list[int]) -> dict[int, tuple[float, ...]]:
+        """The three gains and both dead zones: 1 tick each from the factory."""
+        return {sid: (*g, 1, 1) for sid, g in self.read_gains(ids).items()}
+
     def write_gains(self, gains: dict[int, ServoGains]) -> None:
         self._bus_call("write_gains")
         for sid, g in gains.items():

@@ -1,7 +1,9 @@
 """How good the arm's own watches are: how often they stop a good try, and how soon they notice what goes wrong quietly.
 
-    python -m arm.watch jobs good|pace|clock|quiet|rules > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
-    python -m arm.watch NAME... > arm/results/watch.json
+    python -m arm.watch jobs good|now|pace|clock|quiet|rules > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
+    python -m arm.watch NAME... > arm/results/watch.json             (that of "now": arm/results/good.json)
+
+arm/results/watch.json is of 24 December 2026, from before simbus.Published: its arms have the older, stiffer servos, and their trembling did not grow yet. "now" is one job of ordinary arms with servos as others measured them.
 
 "good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
 "pace": the same at seven cycle times, with load noise up to 0.05 of full scale. "clock": the same behind the real bridge, on the wall clock. A stop there is needless, except when the simulator
@@ -252,7 +254,9 @@ def jobs(kind):
     """good: 120 ordinary arms with three tries each and 36 of every worse kind; pace: 20 arms with three tries each at every cycle time; clock: 24 arms, three tries each; quiet: every fault at every
     moment on 15 arms; rules: every rule at two moments on 10 arms. New arms, none was used to set a number."""
     all_ = dict(tries=3, objects=list(trial.OBJECTS))
-    if kind == "good":
+    if kind == "now":
+        yield dict(all_, arms=list(range(92201, 92231)))
+    elif kind == "good":
         yield from (dict(all_, arms=list(range(a, a + 30))) for a in range(92001, 92121, 30))
         yield from (dict(all_, arms=list(range(a, a + 12)), hard=k) for a, k in zip((93001, 93101, 93201), HARD))
     elif kind == "pace":
@@ -300,7 +304,7 @@ def summary(batch, got):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in ([k] for k in ("good", "pace", "clock", "quiet", "rules")):
+    if sys.argv[1:2] == ["jobs"] and sys.argv[2:] in ([k] for k in ("good", "now", "pace", "clock", "quiet", "rules")):
         print("\n".join(json.dumps(j) for j in jobs(sys.argv[2])))
     elif len(sys.argv) > 1 and sys.argv[1] != "jobs":
         from simq import store

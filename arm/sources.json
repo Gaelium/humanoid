@@ -217,8 +217,8 @@
    "path": "packages/robot-sim-bridge/bridge/server.py",
    "licence": "Apache-2.0",
    "source_sha256": "5806f3d187c6e10cadffe9faeff3d9dd1fba3fd3f65143aff29d9a988c309b38",
-   "sha256": "1012203f41622f32d99c82e203044237142a9ef505f6248cebfa1324c356f2b6",
-   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force. Third round, 24 December: a good reading takes back only a quarter of a bad one, so that a fault in every second or third reading stops the arm; a computer that slept with torque on is a stop; the answer to connect names the way of reading. Fourth round: the answer to estop says when torque went off. 25 December: the console line about low voltage, printed while the arm may still have torque, sends nobody to the wiring before the power is off."
+   "sha256": "cec3441cd96b053c1887e7b0b20c6f4578cfd98173f536a221635b5a2c582e6f",
+   "edits": "Safety, 23 December 2026. One paired client at a time and one connect per client. Torque off is asked for again until every servo confirms it, and the console says so while none does. The bridge also stops on low voltage, on a servo that lost its limits or its torque, on Ctrl-C, SIGTERM and SIGHUP, and when no goal follows torque on. A connection is refused when a servo is silent or does not confirm its limits. Torque comes on for the whole arm only. The answer to connect names all limits in force. Third round, 24 December: a good reading takes back only a quarter of a bad one, so that a fault in every second or third reading stops the arm; a computer that slept with torque on is a stop; the answer to connect names the way of reading. Fourth round: the answer to estop says when torque went off. 25 December: the console line about low voltage, printed while the arm may still have torque, sends nobody to the wiring before the power is off. 25 December, later: the answer to connect also names P, D, I and the dead zones of every servo."
   },
   {
    "file": "arm/bridge/requirements.txt",
@@ -247,8 +247,8 @@
    "path": "packages/robot-sim-bridge/bridge/drivers/base.py",
    "licence": "Apache-2.0",
    "source_sha256": "a56bfe7ddae4a481971d012737b6fc2d92cafe4de273265444f0562294ce3787",
-   "sha256": "dccdabf70362c2fa8dffa804caf1377d4d15bf7e90afbec32138f5b6e2e5a1b1",
-   "edits": "A reading also carries torque, torque limit, acceleration and goal speed. New error Unconfirmed."
+   "sha256": "16220fa6af7b64edfc4f52367664076d60d8e57b9574a4d2d749f52d4d1a08b4",
+   "edits": "A reading also carries torque, torque limit, acceleration and goal speed. New error Unconfirmed. read_loop: P, D, I and both dead zones."
   },
   {
    "file": "arm/bridge/drivers/feetech.py",
@@ -257,8 +257,8 @@
    "path": "packages/robot-sim-bridge/bridge/drivers/feetech.py",
    "licence": "Apache-2.0",
    "source_sha256": "f2eea3df4927cfd2c23e4b35b78d42f9bc5684dfae48082d30101f28b1c82847",
-   "sha256": "407e4706d1f0faaa270b46aa9ac823227b1eef031967b2af20d05a07495cef88",
-   "edits": "The owner's guard stands before the port and before torque. Torque, limits and mode are read back after they are written, torque off is repeated and named by servo when it is not confirmed. Readings bring the settings a servo loses when it restarts. No torque while a goal lies far from its joint. The kit's port is freed and its input emptied before every packet. Servo gains are never written. Third round, 24 December: the servo kit is opened from its own folder and only after the guard. The short reading asks the servo that was asked longest ago for its settings, again when it said something new, and all of them before torque comes on, so that a restart is seen."
+   "sha256": "88132e6453edc103d169a0b4af1e012ae1698de0e63505b8ba86084e4c57cf79",
+   "edits": "The owner's guard stands before the port and before torque. Torque, limits and mode are read back after they are written, torque off is repeated and named by servo when it is not confirmed. Readings bring the settings a servo loses when it restarts. No torque while a goal lies far from its joint. The kit's port is freed and its input emptied before every packet. Servo gains are never written. Third round, 24 December: the servo kit is opened from its own folder and only after the guard. The short reading asks the servo that was asked longest ago for its settings, again when it said something new, and all of them before torque comes on, so that a restart is seen. 25 December: read_loop reads registers 21 to 27 at connection. UNTESTED on a real servo; one that does not answer keeps the torque off."
   },
   {
    "file": "arm/bridge/drivers/mock.py",
@@ -267,8 +267,8 @@
    "path": "packages/robot-sim-bridge/bridge/drivers/mock.py",
    "licence": "Apache-2.0",
    "source_sha256": "ac8f5c267b176d72272e3381c873d81dd829d6bf78cb19789f38296ab1481756",
-   "sha256": "ac8f5c267b176d72272e3381c873d81dd829d6bf78cb19789f38296ab1481756",
-   "edits": ""
+   "sha256": "0b791d6809e632e6b43c251fd8575197f1cdaca0d38876e549f8f5d3b89d679b",
+   "edits": "read_loop: the gains and a dead zone of one tick."
   },
   {
    "file": "arm/bridge/LICENSE",
@@ -337,5 +337,111 @@
    "licence": "MIT",
    "what": "excitation steps; the fit itself is new"
   }
- ]
+ ],
+ "servo loop": {
+  "read": "25 December 2026. Nobody has put this arm on a bench. Everything here was measured on other people's servos of the same type, or is said to be a guess.",
+  "arm": [
+   {
+    "what": "servos 1 to 3: Feetech STS3095, 12 V; servos 4 to 7: STS3215, 12 V, 1:345",
+    "value": "as the maker lists them",
+    "kind": "maker's parts list",
+    "source": "AM-ARM, am-arm200/bom.md at 5b03af1",
+    "url": "https://github.com/liyiteng/AM-ARM/blob/5b03af1ef6c80595bd988e0137cf8e7c35811eb6/am-arm200/bom.md"
+   },
+   {
+    "what": "P value that the kit's own software writes",
+    "value": "16 (I 0, D 32). The factory writes 32. The bridge of this project writes neither, it reads what is there",
+    "kind": "read in the code: so_follower.py lines 204 to 208, alohamini.py lines 545 to 549",
+    "source": "liyiteng/lerobot_alohamini, to which the arm's readme sends every owner for the calibration",
+    "url": "https://github.com/liyiteng/lerobot_alohamini"
+   }
+  ],
+  "measured": [
+   {
+    "what": "share of full voltage per radian of lag and unit of P",
+    "value": ".166 (oscilloscope), .171 to .184 after the fit; 5.4 to 5.9 of full voltage per rad at P 32, half that at 16",
+    "kind": "measured, STS3215",
+    "source": "Rhoban BAM, bam/feetech and the fitted models",
+    "url": "https://github.com/Rhoban/bam"
+   },
+   {
+    "what": "starting force, dead zone, P, D, I as delivered",
+    "value": "P 32, D 32, I 0, starting force 16 thousandths, dead zone 1 step to each side",
+    "kind": "read from two new 12 V STS3215, firmware 3.10",
+    "source": "commanderfun/STS3215",
+    "url": "https://github.com/commanderfun/STS3215/blob/main/REGISTER_REFERENCE.md"
+   },
+   {
+    "what": "what a goal becomes",
+    "value": "error in steps x P/4 thousandths of full voltage, plus the starting force, less the dead zone; the reported load is that share of voltage, not a torque",
+    "kind": "firmware written anew from the servo's behaviour, not the maker's",
+    "source": "0o8o0-blip/sts3215-firmware",
+    "url": "https://github.com/0o8o0-blip/sts3215-firmware",
+    "careful": "its own presets have a dead zone of 2 and I 4"
+   },
+   {
+    "what": "dry friction, STS3215 12 V",
+    "value": "0.137 to 0.200 N m without load, 0.155 to 0.257 more per N m that the gears pass on, 0.145 to 0.21 per N m of the motor",
+    "kind": "fitted to bench logs, six models",
+    "source": "Rhoban BAM, params/feetech_sts3215_12V",
+    "url": "https://github.com/Rhoban/bam"
+   },
+   {
+    "what": "dry friction and stiffness at P 16",
+    "value": "0.19 N m; 21.6 N m/rad; full force 7.15 N m",
+    "kind": "fitted on a bench servo and replayed on 12 arms, which answer 110 to 190 ms late",
+    "source": "mujoco_menagerie, issue 368",
+    "url": "https://github.com/google-deepmind/mujoco_menagerie/issues/368"
+   },
+   {
+    "what": "torque at full voltage, STS3215 12 V",
+    "value": "6.0 to 7.2 N m from torque constant and resistance; the data sheet promises 2.94 at stall",
+    "kind": "computed from fitted values",
+    "source": "Rhoban BAM; mujoco_menagerie, issue 368",
+    "url": "https://github.com/Rhoban/bam"
+   },
+   {
+    "what": "play in the gears, STS3215",
+    "value": "0.87 degrees (15 mrad)",
+    "kind": "measured on a bench",
+    "source": "Robonine",
+    "url": "https://robonine.com/testing-of-feetech-sts3215-servomotor-backlash-repeatability-and-torque/"
+   },
+   {
+    "what": "how far from the goal a joint stops, pan joint of 193 arms with STS3215",
+    "value": "0.41 degrees in the middle, half of them 0.19 to 0.71",
+    "kind": "computed from public recordings of real arms",
+    "source": "bluvtx09/partgap",
+    "url": "https://github.com/bluvtx09/partgap"
+   },
+   {
+    "what": "encoder step",
+    "value": "4096 per turn: 0.088 degrees, 1.53 mrad",
+    "kind": "data sheet",
+    "source": "Feetech STS3215-C047",
+    "url": "https://files.seeedstudio.com/products/Feetech/108090003_FEETECH_ST-3215-C047-Datasheet.pdf"
+   },
+   {
+    "what": "play in the gears, both types",
+    "value": "0.5 degrees (8.7 mrad) at the most",
+    "kind": "data sheet, a promise and no measurement",
+    "source": "Feetech STS3215-C047 and STS3095-C001",
+    "url": "https://cdn.shopify.com/s/files/1/0673/6848/5000/files/STS3095_PRODUCT_SPECIFICATION.pdf?v=1756297595"
+   },
+   {
+    "what": "stall torque, STS3095",
+    "value": "95 kg cm (9.3 N m) at 7.4 V; 35 turns per minute without load",
+    "kind": "data sheet of the 7.4 V version",
+    "source": "Feetech STS3095-C001",
+    "url": "https://cdn.shopify.com/s/files/1/0673/6848/5000/files/STS3095_PRODUCT_SPECIFICATION.pdf?v=1756297595"
+   }
+  ],
+  "guesses": [
+   "No measurement of an STS3095 was found. Its torque at full voltage is drawn from 9.3 N m (data sheet) to 20.6 (2.2 times that, as the STS3215 turned out), its friction and its rotor as much larger than the small servo's as it is stronger.",
+   "That the STS3095 turns a lag into the same share of voltage as the STS3215: same maker, same registers.",
+   "That friction of a built arm lies between 0.5 and 2 times the bench value: arms in use are looser or tighter than one servo in a vice.",
+   "That the encoder sits behind the gears, on the shaft that carries the horn. If it sat before them, the play would hide from it.",
+   "What a commanded step of 12 to 22 mrad does to a real STS servo nobody has published. arm/results/shake.json works it out from the values above."
+  ]
+ }
 }
