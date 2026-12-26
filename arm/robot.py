@@ -100,7 +100,6 @@ class Limits:
     lone: float = 1.            # s that a joint may stand still at the widest trembling, whatever it did before, once the other five have gone along: healthy ones came to .56 with twice the friction and P 16. Before, an encoder that
     #   froze in the first two seconds had until arm.run.LET_GO_S, and its servo drove the arm away meanwhile
     alike: tuple = (1.6, .3, .012, .05, 1.1)        # s, share, rad, rad, times: how a reading must go along with its goal over the last so many s, see _alike
-    leads: float = .6           # s for which a reading may not have gone along with its goal before that lead stops growing, see _cycle
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
@@ -420,7 +419,7 @@ class ArmRobot(api.Robot):
             self.off = [x for x in self.off if now - x[0] < swing - .25 * dt] + [(now, off)]
             mean = 1.5 * np.mean([x for _, x in self.off], axis=0) if now - self.off[0][0] > .8 * swing else np.zeros(6)
             mean[np.abs(mean) < 1.5 * .0015] = 0.               # near enough: a joint with friction would hunt for ever
-            self.trim = np.clip(self.trim + min(dt, .1) * np.where((np.abs(self.reading.load[TAG]) > self.push) | (self.numb > self.limits.leads), 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim * self.soft[:6], self.limits.trim * self.soft[:6])
+            self.trim = np.clip(self.trim + min(dt, .1) * np.where(np.abs(self.reading.load[TAG]) > self.push, 0., np.where(self.gate > 0., mean, 4. * off)), -self.limits.trim * self.soft[:6], self.limits.trim * self.soft[:6])
         else:
             self.off = []
         self.asked = np.array(command.q[TAG], dtype=float)
@@ -556,7 +555,7 @@ class ArmRobot(api.Robot):
     def _alike(self, q):
         """Does a reading move WITH its goal, or does it only move? The last digits of an encoder that froze may jump by 3 or 4 ticks, or its number creeps, and either passes for a joint that lives. So the goals of the last
         Limits.alike[0] seconds are laid over the readings, 0 to 0.24 s earlier, because servos answer late. Of a goal that trembles, the best of these must explain at least so great a share of how the reading went to and
-        fro beside its straight line; of one that travels, the reading must have gone at least that share of the way. A goal that rests says nothing: then the last answer stands. A stiff joint may go to and fro much later than
+        fro beside its straight line; of one that travels, or trembles widely, the reading must have gone at least that share of the way. A goal that rests says nothing: then the last answer stands. A stiff joint may go to and fro much later than
         its goal, or be carried along by its neighbours. But it goes smoothly, where last digits jump from one reading to the next; so only a reading that jumps, or hardly leaves its line, is said to be unlike its goal."""
         span, share, small, far, jumps = self.limits.alike
         t = self.clock()

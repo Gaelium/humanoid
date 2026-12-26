@@ -20,7 +20,7 @@ creeps      the same, but the number creeps away by itself, 0.02 to 0.06 rad/s, 
 shows 30    an encoder shows 30 percent of what its joint does. The servo believes it and turns the joint three times as far, so its number follows every goal: no trembling can find that
 freezes     an encoder stands still 3.9 s after the torque came on, when it has already followed: how long until the torque goes (after_s), and how far is the fingertip off by then?
 
-A second table asks of the same arms, one by one, what changed when a reading had to move with its goal and not only to move (robot.Limits.alike, lone, leads and roll, 26 December 2026):
+A second table asks of the same arms, one by one, what changed when a reading had to move with its goal and not only to move (robot.Limits.alike, lone and roll, 26 December 2026):
 
     python -m arm.shake pairs > FILE        entry arm.shake:pairs, arms that nobody used before
     python -m arm.shake pairs NAME... > arm/results/alike.json
@@ -43,7 +43,7 @@ from . import firm, predict, robot, room, run, trial, watch
 NEVER = (np.inf,) * 3                               # for robot.Limits.numb: nobody counts how long a reading stands still
 BEFORE = dict(grows=(1., 0., 0.), numb=NEVER)       # a joint that stands still gets the same trembling again
 ODD = ("frozen", "flickers by 1", "flickers by 2", "creeps", "shows 30", "freezes")
-EARLIER = dict(lone=np.inf, alike=(1.6, -9., .012, .05, 1.1), leads=np.inf, roll=np.pi)     # robot.Limits as they were at a28ed60: every reading that changes passes for one that follows
+EARLIER = dict(lone=np.inf, alike=(1.6, -9., .012, .05, 1.1), roll=np.pi)     # robot.Limits as they were at a28ed60: every reading that changes passes for one that follows
 WORSE = ("flickers by 3", "flickers by 4", "creeps", "frozen", "early", "shows 50")
 MOMENTS = (("hold", 0.), ("move:0", 2.), ("ramp:5:0.1:0", .3))
 
@@ -186,12 +186,12 @@ def pairs(p):
 def paired():
     """First the lists that take long"""
     several = lambda first, n: list(range(first, first + n))
-    yield from (dict(do="try", arms=several(a, 7)) for a in (111001, 111008, 111015))
-    yield from (dict(do="slow", arms=several(a, 12)) for a in (111101, 111113, 111125))
-    yield from (dict(do="sick", arms=several(111201, 10), kinds=k) for k in (WORSE[:3], WORSE[3:]))
-    yield dict(do="roll", arms=several(111301, 6), kinds=("flickers by 3", "flickers by 4", "creeps", "frozen"))
-    yield dict(do="hand", arms=several(111401, 60))
-    yield from (dict(do="start", arms=several(a, 120), gears=g) for a, g in ((111501, {}), (111701, dict(friction_scale=2.))))
+    yield from (dict(do="try", arms=several(a, 7)) for a in (112001, 112008, 112015))
+    yield from (dict(do="slow", arms=several(a, 12)) for a in (112101, 112113, 112125))
+    yield from (dict(do="roll", arms=several(a, 2), kinds=("flickers by 3", "flickers by 4", "creeps", "frozen")) for a in (112301, 112303))
+    yield from (dict(do="sick", arms=several(112201, 6), kinds=k) for k in (WORSE[:3], WORSE[3:]))
+    yield dict(do="hand", arms=several(112401, 40))
+    yield from (dict(do="start", arms=several(a, n), gears=g) for a, n, g in ((112701, 100, dict(friction_scale=2.)), (112501, 60, {})))
 
 
 def compared(batch, got):

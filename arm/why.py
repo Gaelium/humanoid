@@ -166,10 +166,18 @@ def measure(out, head, seen, ids):
         w = np.flatnonzero(last)
         out["joints"].append(dict(
             servo=i, joint=[*K.JOINTS, "jaw"][k].removesuffix("_joint").replace("_", " "), goal_deg=float(np.degrees(np.ptp(goal[last, k]))), went_deg=float(np.degrees(np.ptp(at[last, k]))),
-            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), ticks=int(np.ptp(ticks[t >= t[-1] - 1., k])), asked=int(np.ptp(asked[t >= t[-1] - 1., k])), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])), friction=float((robot.Limits.grows[1] + robot.Limits.grows[2] * abs(weight[-1, k])) / stiff[k] * 651.9) if k < 6 and loop else 6.,
+            behind_deg=float(np.degrees(behind[w[np.argmax(np.abs(behind[last, k]))], k])), ticks=int(np.ptp(ticks[t >= t[-1] - 1., k])), asked=int(np.ptp(asked[t >= t[-1] - 1., k])), lately=int(np.ptp(ticks[t >= t[-1] - .7, k])), jumps=jumps(t[t >= t[-1] - 1.6], ticks[t >= t[-1] - 1.6, k]), still_s=float(t[-1] - t[n0]), goal_since=int(np.ptp(asked[n0:, k])), friction=float((robot.Limits.grows[1] + robot.Limits.grows[2] * abs(weight[-1, k])) / stiff[k] * 651.9) if k < 6 and loop else 6.,
             dead=bool(len(cold) > 2 and np.ptp(ticks[cold, k]) == 0 and t[cold[-1]] - t[cold[0]] > .2), load=float(load[last, k].mean()), peak=float(load[w[np.argmax(np.abs(load[last, k]))], k]),
             lag_peak=float(lag[-12:, k][np.argmax(np.abs(lag[-12:, k]))]) if k < 6 else None, lag_asks=float(lag[last, k].mean()) if k < 6 and np.ptp(asked[last, k]) < CALM and np.ptp(ask[last, k]) < REST else None, weight_asks=float(weight[last, k].mean()) if k < 6 else None, same_load=bool(np.ptp(load[-12:, k]) == 0. and len(t) >= 12), temp_c=float(seen[-1]["temp_c"][k]),
             jumped_deg=float(np.degrees(np.ptp(ticks[n:n + 2, k]) / 651.9)) if far[n] > 0. else 0., jumped_s=float(t[-1] - t[n + 1]) if far[n] > 0. else None))
+
+
+def jumps(t, ticks):
+    """Ticks by which the last digits jump from one reading to the next, as those of an encoder that froze may, or 0. A joint that moves, however little, goes on from where it was. As in robot.ArmRobot._alike"""
+    if len(t) < 8 or np.ptp(ticks) < 2:
+        return 0
+    y = ticks - np.polyval(np.polyfit(t, ticks, 1), t)
+    return int(np.ptp(ticks)) if (np.diff(y) ** 2).sum() > robot.Limits.alike[4] * (y ** 2).sum() else 0
 
 
 def limp_(x):
@@ -236,22 +244,25 @@ def think(out):
         say("held", possible if odd else fits, f"{of_(named)} pushed all the time, so something leaned on the arm or held it")
     elif rule in ("frozen", "stuck") and not dead and not jumped:
         who = named or [x["servo"] for x in stands]
-        # A joint that never followed far enough, but whose number still changes in the last second. Only at the start: one that did follow and then stood still is another matter
-        alive = "did not follow" in (out["sentence"] or "") and bool(who) and all(j[i]["ticks"] >= 2 for i in who)
-        if alive:
-            say("held", fits, "; ".join(f"servo {i} did move a little in the last second, by {j[i]['ticks'] / 11.4:.1f} degrees" for i in who) + ": its encoder is alive, and a hand, friction or a weak servo kept it back")
+        # A joint that never followed far enough, but whose number still changes at the end, and not by jumps. Only at the start: later on it may have moved until the moment in which its encoder froze
+        shaken = "did not follow" in (out["sentence"] or "") or out["stage"] == "hold" and "goes to and fro" in (out["sentence"] or "")
+        moves = lambda x: shaken and x["lately"] >= 2 and not x["jumps"]
+        # The sentence names one joint, the one that stood still the longest. Did the others really follow, and how far? Of healthy ones at least one goes further than 0.4 of the way, also at twice the bench's friction and P 16
+        others = [x for x in six if x["servo"] not in who and x["asked"] > max(6, x["friction"])]
+        stiff = [x["servo"] for x in others if x["ticks"] <= FOLLOWS]
+        most, share = len(stiff) > .5 * len(others), max((x["ticks"] / x["asked"] for x in others), default=1.)
+        poor = f". None of the others went further than {share:.0%} of the way that they were asked: an arm that is stiff all over looks like that" if share < .4 else ""
+        if who and all(i in j and moves(j[i]) for i in who):
+            say("held", fits, "; ".join(f"servo {i} did move a little in the last second, by {j[i]['ticks'] / 11.4:.1f} degrees" for i in who) + ": its encoder is alive, and a hand, friction or a weak servo kept it back" + poor)
             say("encoder", possible, "an encoder that stands still may flicker in its last digit")
         elif len(who) == 1:
-            others = [x for x in six if x["servo"] not in who and x["asked"] > max(6, x["friction"])]
-            stiff = [x["servo"] for x in others if x["ticks"] <= FOLLOWS]        # the sentence names one joint, the one that stood still the longest. Did the others really follow?
-            most = len(stiff) > .5 * len(others)
-            text = (f"the last digits of servo {who[0]} went on jumping, but not as its goal went: an encoder that froze does that" if "not gone along" in (out["sentence"] or "") else
-                    f"servo {who[0]} read the same place for longer than a healthy joint does" if "has read the same place" in (out["sentence"] or "") else f"servo {who[0]} stood still while its goal moved")
+            text = (f"the last digits of servo {who[0]} went on jumping, but not as its goal went: an encoder that froze does that" if "not gone along" in (out["sentence"] or "") or js and j[who[0]]["jumps"] >= 4 else
+                    f"servo {who[0]} read the same place for longer than a healthy joint does" if "has read the same place" in (out["sentence"] or "") else f"servo {who[0]} stood still for the last {j[who[0]]['still_s']:.1f} s while its goal moved" if js else f"servo {who[0]} stood still while its goal moved")
             along = [x["servo"] for x in others if x["servo"] not in stiff]
-            text += (f". {of_(along).capitalize()} followed" if along else "") + (f"{',' if along else '. But'} {of_(stiff)} hardly moved either, by {max(j[i]['ticks'] for i in stiff) / 11.4:.1f} degrees at most" if stiff else "") if others else ". The goals of the others rested, so the log does not say whether they follow" if js else ". The log holds no readings, so it does not say whether the others followed"
+            text += (f". {of_(along).capitalize()} followed" + (", but not far" if poor else "") if along else "") + (f"{',' if along else '. But'} {of_(stiff)} hardly moved either, by {max(j[i]['ticks'] for i in stiff) / 11.4:.1f} degrees at most" if stiff else "") if others else ". The goals of the others rested, so the log does not say whether they follow" if js else ". The log holds no readings, so it does not say whether the others followed"
             say("encoder", possible if most else fits, text + (". One encoder that fails does not hold the others back" if most else ""))
-            say("held", fits if hand or pushed or most else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else "") +
-                (f". {of_(sorted(who + stiff)).capitalize()} stood still or nearly so, all at once: an arm that is held, or stiff all over, looks like that" if most else ""))
+            say("held", fits if hand or pushed or most or poor else possible, "a joint that is held fast or jammed reads the same" + (", and a hand is expected at the arm at this stage" if hand else "") +
+                (f". {of_(sorted(who + stiff)).capitalize()} stood still or nearly so, all at once: an arm that is held, or stiff all over, looks like that" if most else poor))
         else:
             say("held", fits, f"{of_(who)} stood still together: a hand or an obstacle does that, two encoders hardly fail at once")
             say("encoder", possible, "one of them may have an encoder that stands still while a hand held the others")

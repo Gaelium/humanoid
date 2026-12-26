@@ -61,7 +61,7 @@ STOP = (
     "One stop is different: the program doubts a reading, beeps, and the arm holds still. STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. "
     "Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
     "Only if the screen says THE ARM HOLDS STILL AND WAITS FOR YOU may a hand come. Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key. "
-    "Else, within half a minute, take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand. After LETSGO seconds, or sooner, it lets go by itself",
+    "Else, within half a minute, take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand. Both times: after LETSGO seconds, or sooner, it lets go by itself",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does something unexpected: switch off its power. It falls then too",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",
