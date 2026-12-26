@@ -60,6 +60,13 @@ arm/mockbridge.py, arm/fit.py and arm/checklist.py (sheet of crosses)
   Copyright (c) 2026 the bimanual-fold authors, MIT. https://github.com/Gaelium/bimanual-fold
   Commits and changes: arm/sources.json. Text: arm/bf/LICENSE
 
+arm/link.py (method request), fable/cloth/audit.py (function point_triangle_distance)
+  Copyright (c) 2026 the bimanual-fold authors, MIT. https://github.com/Gaelium/bimanual-fold
+  at 485dcd9c4a4da0171d8552be77c08daddc58a9ed. Text: arm/bf/LICENSE
+  The first is adapted from BridgeClient.request in real.calibration.capture: own time limits, stop reasons and a stop
+  key were added. The second is almost the same as _point_triangle_distance in training.cloth.layering. That it was
+  taken from there is inferred, not recorded.
+
 cxreal/sgbm.py (unchanged), cxreal/stereo.py (adapted)
   Copyright (c) 2026 the bimanual-fold authors, MIT. Commit: cxreal/SOURCES.md. Text: cxreal/NOTICE.MIT
 
@@ -79,15 +86,18 @@ bodies/model.py (body xlerobot), bodies/data/bodies.json (same body), bodies/dat
   Changed by Gaelium: computed as numbers from their MuJoCo file. No mesh or model file of theirs is here.
   Text: bodies/data/XLEROBOT_LICENSE
 
-fable/cloth/ipn_kernels.py, fable/cloth/audit.py
-  Closest points on triangles and segments, after Christer Ericson, Real-Time Collision Detection (2005),
-  sections 5.1.5 and 5.1.9. Gaelium claims no right in the book or its listings.
+fable/cloth/ipn_kernels.py, fable/cloth/audit.py, fable/cloth/audit2.py, fable/exact.py, rig/planner.c,
+cx/trajectory_warp.py
+  Closest points on triangles (the first two files) and between segments (all but the second), after Christer Ericson,
+  Real-Time Collision Detection (2005), sections 5.1.5 and 5.1.9. Gaelium claims no right in the book or its listings.
 
 
 DATA AND MEASUREMENTS OF OTHERS
 ===============================
 
-Apache 2.0 and CERN-OHL-P-2.0 give no right to them.
+Apache 2.0 and CERN-OHL-P-2.0 give no right to them. In the programs, tests, texts and design files listed here only the
+values and tables taken from others are meant. Gaelium's own code and text in those files stay under Apache 2.0 or
+CERN-OHL-P-2.0, as the first section says.
 
 cxcloth/fabrics.csv, fable/cloth/fabricdata.py
   Slavenka Petrak, Maja Mahnić Naglić, Dubravko Rogale and Jelka Geršak, Analysis of Polygonal Computer Model
@@ -100,13 +110,16 @@ cxcloth/fabrics.csv, fable/cloth/fabricdata.py
   fable/evidence/fxcloth02.json.
 
 evidence/cotton.md, evidence/markers.md, evidence/startup.md, evidence/footprint.md, evidence/marker_load.md and
-evidence/residual.md, with the tables, figures, settings and runs that belong to them
+evidence/residual.md, with the tables, figures, settings and runs that belong to them. Also, of evidence/earlier.md,
+evidence/earlier.csv and evidence/figures/earlier.svg, only study F26g (batch restcpu), with its run and settings
+evidence/runs/restcpu.0000.jsonl, evidence/configs/restcpu.json and evidence/configs/restcuda.json
   Computed from recordings of moving cloth: Franco Coltraro, Júlia Borràs, Maria Alberich-Carramiñana and
   Carme Torras, Tracking cloth deformation, https://doi.org/10.5281/zenodo.14644526
   CC BY-NC-SA 4.0 by the licence file in their archive, https://creativecommons.org/licenses/by-nc-sa/4.0/
   The recordings are not in this repository. Changed: simulated cloth was compared with them, and errors,
   statistics and curves were worked out. As far as these files are adapted from the recordings, that licence
   applies to them and not Apache 2.0: name the authors, no commercial use, pass on under the same licence.
+  The same holds wherever these results are quoted, for example in BENCHMARKS.md, design/ and paper/.
 
 evidence/pendulum.md, evidence/pendulum.csv, evidence/figures/pendulum.svg, with their settings and runs
   Computed from 97 servo logs that the GitHub account T-K-233 had published (release sts3215-12v-bam-data-v1, not
