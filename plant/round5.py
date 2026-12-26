@@ -16,10 +16,13 @@ HANDS = "cad_pair", "broad"
 SWAPS = 10, 40, 100, 145        # the hand-overs of dev150 that the printed hand lost with the program as it was before round 5
 
 
-def swaps():
-    """DECIDES whether the program waits long enough for the printed hand at the first and at the second grip. Run once before the change and once after it. wrist.loads"""
+def swaps(controllers=("known", "camera")):
+    """DECIDES whether the program waits long enough for the printed hand at the first and at the second grip. Run once before the change and once after it. The camera twice, because an
+    argument was missing in bodies/trial.py the first time. wrist.loads"""
     for index in SWAPS:
         for controller, side in SIDES["candidate"].items():
+            if controller not in controllers:
+                continue
             yield dict(FLAT, index=index, controller=controller, hand="cad_pair", conditions=CONDITIONS, **side)
 
 
@@ -65,7 +68,7 @@ def score():
                 yield dict(FLAT, index=index, controller=controller, hand=hand, conditions=["none", "firstbuild"], **more)
 
 
-LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
+LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), swapsc=("hardware.hand.wrist:loads", lambda: swaps(("camera",))), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
              breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score))
 
 if __name__ == "__main__":
