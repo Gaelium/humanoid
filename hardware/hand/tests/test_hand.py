@@ -24,11 +24,13 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
+from hardware.hand import cell, grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parents[1]
+# all STL files of coupons and hands as somebody else read them with the page, commit 6afd3a9, and the numbers of the page at that time, in the order of order.TYPED
+READ = "71bf66e0f1686167a75ac0112d61374228cad38e113f3047a5c147f2476355c6", ("0.15", "9.1", "0.0", "0.15", "2.5", "6.2", "6.1", "0.25", "7.0", "1500.0")
 
 
 def free_hand(hand, spring="ideal"):
@@ -99,6 +101,11 @@ def holds(left, g):
     return (g > a if m[1] else g >= a) and (g < b if m[3] else g <= b)
 
 
+def cad_names(data):
+    """Everything that has a printing file."""
+    return [*data["coupons"], *(n for h in data["hands"].values() for n in h["parts"])]
+
+
 def flat(text):
     """Without the line breaks."""
     return " ".join(text.split())
@@ -109,8 +116,8 @@ class Hand(unittest.TestCase):
         self.assertEqual(drift(mjcf.manifest()), [])
 
     def test_cad_source_unchanged(self):
-        """An edit of cad.py or spring.py without a new export fails here."""
-        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))
+        """An edit of cad.py, wristcad.py or spring.py without a new export fails here."""
+        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py", "hardware/hand/wristcad.py"))
         self.assertEqual(mjcf.manifest()["source_sha256"], hashlib.sha256(source).hexdigest())
 
     def test_drift_is_caught(self):
@@ -785,6 +792,84 @@ class Hand(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch("sys.argv", ["order", "--write", folder]):
             order.main()
             self.assertIn(f"Print folder    {Path(folder).resolve()}", (Path(folder) / "PRINTING_ORDER.txt").read_text())
+
+    def test_cell_is_bypassed(self):
+        """However hard the blow, the pins take what is beyond the play, and the cell stays under a third of its rated load. The loads of a robot that never tips over
+        go through the leaves. What the controllers ask about lies inside the stops, also with the least play."""
+        self.assertLess(cell.most(), P.CELL["rated"] / 3.)
+        for push in (100., 343., 1000., 5000.):
+            for play in (P.STOP - cell.SLACK, P.STOP, P.STOP + cell.SLACK):
+                on_cell, on_pins = cell.held(-push, play)
+                self.assertLessEqual(on_cell, cell.most() + 1e-9)
+                if push > cell.stops(play):
+                    self.assertAlmostEqual(on_pins + cell.stops(play), push)
+            self.assertGreater(on_pins, push - 110.)
+        self.assertLess(cell.pins(343.), 50.)                       # aluminium plates, one pin alone
+        self.assertGreater(cell.stops(P.STOP - cell.SLACK), 1.1 * max(map(abs, cell.NEED)))
+        for name in cell.cases():
+            for sensor in (True, False):
+                r = cell.strength(name, sensor)
+                self.assertLess(max(r["leaf"], r["strip"]), .85 * P.LEAF_YIELD, (name, sensor))
+                self.assertLess(r["across"], .08 * r["leaf_N"], name)      # what the M3 screw passes on sideways
+                self.assertLess(2. * r["leaf_N"], min(cell.buckles(), 2. * cell.clamps()), name)
+            self.assertLess(1.4 * max(cell.bearings(name)), cell.RACE_N, name)
+        self.assertLess(cell.strength("never tips over, x 1.5", False)["leaf"], P.LEAF_YIELD / 3.)
+        self.assertGreaterEqual(cell.cases()["never tips over, x 1.5"]["bend"], joint.SAFETY * joint.seat_load() - 1e-9)
+
+    def test_leaves_against_the_textbook(self):
+        """The frame of cell.py against guided beams by hand: two leaves alone, then what the strip adds."""
+        guided = lambda wide, thick, long: 12. * P.E_STEEL * wide * thick**3 / 12. / long**3
+        n, L = P.LEAVES, P.LEAVES["z"][1] - P.LEAVES["z"][0]
+        two = 2. * guided(n["wide"], n["t"], L)
+        self.assertAlmostEqual(cell.along(False)[0] / two, 1., 2)
+        whole, share = cell.along()
+        self.assertAlmostEqual(share * whole, whole - cell.along(False)[0], 1)
+        strip = guided(P.STRIP["wide"], P.STRIP["t"], P.STRIP["z"][1] - P.STRIP["z"][0])
+        self.assertTrue(.25 * strip < share * whole < strip)        # its lower end leans a little, because the M3 screw bends: between a free and a guided end
+        lone = cell.Unit(sensor=False)
+        _, ends = lone.solve([two * P.STOP, 0., 0., 0., 0., 0.])
+        self.assertAlmostEqual(cell.stress(ends["front"], n["wide"], n["t"]) / (3. * P.E_STEEL * n["t"] * P.STOP / L**2), 1., 1)
+        _, ends = lone.solve(cell.at_axis(bend=1., lean=90.))       # 1 N m around z or y: the leaves are 39 mm apart
+        _, turned = lone.solve(cell.at_axis(bend=1., lean=0.))
+        self.assertAlmostEqual(abs(turned["front"][0][1][0]), 1000. / (n["x"][1] - n["x"][0]), 0)
+        self.assertAlmostEqual(np.hypot(*ends["front"][0][1][1:3]), 1000. / (n["x"][1] - n["x"][0]), 0)
+
+    def test_what_the_sensor_gets_wrong(self):
+        """Less noise than the simulated sensor, and two errors that the simulation doesn't have. Parallel leaves let next to nothing through."""
+        self.assertLess(max(cell.noise().values()), .21)            # force_noise of rig/g7.py
+        self.assertLess(cell.leak(0.)[0], .03)
+        self.assertTrue(.05 < cell.leak()[0] < .3)
+        self.assertLess(cell.gain(20.), .02)
+
+    def test_wrist_concept(self):
+        """From the solids. Nothing touches at rest, at either stop with the most play, or without the sensor; every part would fit the printer; the cables have room at both stops; the unit
+        turns inside the yoke of the simulated robot."""
+        w = mjcf.manifest()["wrist"]
+        self.assertIn("NOT FOR PRINTING", w["note"])
+        self.assertEqual(w["overlaps"], [])
+        g, far = w["gaps_mm"], P.STOP + cell.SLACK
+        self.assertAlmostEqual(g["pins to the carriage plates"], P.STOP, 2)
+        for name in ("leaves to what they pass", "strip to what it passes", "head of the M3 screw to the clamp in front of it"):
+            self.assertGreater(g[name], far, name)
+        self.assertGreater(g["wires of the cell to the carriage"], far + 1.)
+        self.assertGreater(g["servo cable to the hub and the wires"], far)
+        self.assertGreaterEqual(min(w["palm_mm"].values()), .5 - 1e-6)
+        self.assertLess(w["reach_mm"], P.SWING - 5.)
+        self.assertLess(max(-w["box_mm"][0], w["box_mm"][1]), P.SWING)
+        for name, p in w["parts"].items():
+            self.assertLess(max(p["box_mm"]), 200., name)           # 256 mm less the strip and the corner that the printer keeps free
+        self.assertEqual({n for n, p in w["parts"].items() if p["made"] == "printed"}, {"housing", "ring", "tray"})
+        self.assertTrue(300. < w["pitching"]["g"] < 500.)           # the simulated robot has 92 g there: a rerun is due before any claim about the arm
+        self.assertFalse({"housing", "tray"} & set(cad_names(mjcf.manifest())))
+        self.assertNotIn("housing", order.text() + order.assembly())
+
+    def test_printing_files_are_those_of_the_page(self):
+        """Page and coupons were read by somebody else at commit 6afd3a9. Work on the wrist must not move them. Whoever changes a coupon on purpose changes this number and needs a new reader."""
+        data = mjcf.manifest()
+        if any(data["numbers"][k] != v for k, v in dict(zip(order.TYPED, READ[1])).items()):
+            self.skipTest("the owner has typed a number: the coupons follow it")
+        rows = [f"{g}/{n} {p['stl_sha256']}" for g, parts in (("coupons", data["coupons"]), *((h, x["parts"]) for h, x in data["hands"].items())) for n, p in sorted(parts.items())]
+        self.assertEqual(hashlib.sha256("\n".join(rows).encode()).hexdigest(), READ[0])
 
     def test_parts_list(self):
         rows = list(csv.DictReader((HERE / "parts.csv").read_text().splitlines()))

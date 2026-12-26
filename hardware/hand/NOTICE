@@ -38,6 +38,8 @@ Also used
   STS3215 case dimensions: measured on the servo in the same STEP assembly. Its back with the idle horn and the recess for the two bus plugs:
   measured on ST3215.step of Waveshare (files.waveshare.com, read 23 December 2026). That file is not included here.
   Gear and rack flanks: robot/tooth.py of this repository.
+  Load cell 3134 of Phidgets Inc. in wristcad.py: outside dimensions, holes and the shape of its eye, read from the maker's drawing and STEP file
+  (www.phidgets.com, product 3134, read 26 December 2026). Neither file is included here. The wrist around it is new and uses standard elements.
   From bimanual-fold, commit 485dcd9, hardware/gripper (MIT, Copyright (c) 2026 the bimanual-fold authors):
   the formula for guided spring blades, printed PETG and TPU data, the 60 % torque share, and the idea of a
   fixed time stamp in the STEP header. No file was copied. The cloth gripper there is not a Robonine design.
