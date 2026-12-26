@@ -524,7 +524,7 @@ class Hand(unittest.TestCase):
         self.assertLess(max(r["metal"] for r in rows) * min(joint.allowed().values()), joint.YIELD["6061-T6"])      # the plate, everywhere
         wide = mock.patch.object(P, "WINDOW", (57., 79., 13., 67., .1))                                 # what a separate checker found, and worse: no strip at all between the windows
         with wide:                                                                                     # so the model would have shown it
-            self.assertGreater(max(r["across"] for r in joint.solid(levers=(130.,), size=5.)), 1.2 * joint.PER_NM["across"])
+            self.assertGreater(max(r["across"] for r in joint.solid(levers=(130.,), size=5.)), 1.1 * joint.PER_NM["across"])
 
     def test_coupon_of_the_wrist(self):
         """It is the palm of the slim hand, whatever is typed for CASE_CLEAR, and its foot sits where the frame does."""

@@ -24,7 +24,8 @@ KEEP = ("pull", "side", "bend", "twist")
 #   pkg5-plate06   12 runs, six of these requests again with the metal plate, 36 g more per hand and the seat of today: the same 12 verdicts
 #   chk5w-loads01  10 runs of a separate checker, the same hand: what a rougher reading, wrist_Nm, that every scored run keeps, had shown as the highest
 # In these 78 runs wrist_Nm was never less than .97 times the bending, and up to 1.8 times. The nine highest of the 260 runs of pkg5-dev75 that moved were read
-# by this meter, the next one had a wrist_Nm of 4.6. The openings beside the plate have changed since, with 12 g more per palm: no run was made with it.
+# by this meter, the next one had a wrist_Nm of 4.6. The openings beside the plate have changed since, with 12 g more per palm: of the
+# rows below only the first was run once more with it, the same collision at the same moment and 10.26 N m.
 # bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; errors: the condition; t: s; wrong: s when the run had gone wrong, None if
 # it never did; tips: s when the whole robot began to fall over.
 TOP = tuple(dict(zip(("bend", "side", "at", "request", "errors", "rooms", "task", "phase", "t", "wrong", "tips", "outcome"), r)) for r in (

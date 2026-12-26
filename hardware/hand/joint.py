@@ -23,8 +23,9 @@ WORST CASE of the M6: 30 % less tension than the torque should give, and the ten
 IN SOLID ELEMENTS. 20-node bricks of the whole palm, from two halves. It is held at the front faces of its four M3 nuts and nowhere else, without any tension in these screws
 beforehand; its bars press on a rigid frame, and the plate on the web, only where they touch. PER_NM is what one newton metre does, the worst of all directions.
 Left out: 5 mm around an M5, where the pressure of the heads counts.
-How sure: across the layers bricks of 4 to 5 mm give .7 to .8 MPa, and up to .94 with lines 1 mm beside the edges of the plate. Cubes of .9 and 1.2 mm cut from the STL
-file, a program of the separate checker, give .5 to .7 beside the windows, .75 at the nuts and .9 at the rim of an M5 head, where the layers are pressed together. PER_NM takes .9.
+How sure: across the layers bricks of 4 to 5 mm give .7 to .8 MPa, and up to .94 with lines 1 mm beside the edges of the plate. Cubes of 1.2, .9 and .72 mm cut from the STL
+file, a program of the separate checker, give .5 to .7 beside the windows, and up to .92 at the nuts and at the rim of an M5 head, where the layers are pressed together: more the
+finer they are, and most with the short lever of a blow on the frame. PER_NM takes .95.
 SHARP EDGES. At an inner edge the peak grows with every finer mesh, so what counts is what a whole cubic millimetre reaches. That is strict: between two layers of printed
 PETG a crack needs 1.48 MPa m^.5 (mdpi.com/2076-3417/16/19/9401, one printer), so it starts where the strength is reached .7 to 1.5 mm away from the edge, for 23 and 15 MPa.
 THE FALL. The arm goes limp and the hand comes down on the edge of a table. ``MOVING`` kg move with it, everything gives like one spring, no damping: the force
@@ -45,7 +46,7 @@ SAFETY = 1.5                # times the largest load of the runs, that of the ro
 TORQUE = 6.                 # N m on the M6: a 4 mm key with the whole hand. Nothing here counts on the tension of the M5
 NUT_FACTOR = .2             # tension = torque / (factor * diameter), the usual estimate for dry steel, +-30 %
 PROOF = .8 * 20.1 * 830.    # N, M6 10.9 with a countersunk head: 80 % of the proof load
-PER_NM = dict(along=1.3, across=.9, bolt=42., nut=16., tilt=1.8)     # solid(): MPa in the printed palm, N on one M5 and one M3, mrad between axle and frame. test_hand.py calculates them again
+PER_NM = dict(along=1.3, across=.95, bolt=42., nut=16., tilt=1.8)     # solid(): MPa in the printed palm, N on one M5 and one M3, mrad between axle and frame. test_hand.py calculates them again
 CREEP = .5                  # share of its tension that a screw through plastic is taken to keep
 MOVING = 1.                 # kg: the hand, .6, and part of the forearm. Assumed
 FALL = 50.                  # mm the hand drops freely before it hits. Assumed
