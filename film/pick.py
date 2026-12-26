@@ -32,7 +32,7 @@ def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
     c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "pressed", "waits") + ("batch",) * ("steps" in who)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted", "room")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -80,10 +80,14 @@ def runs(who, condition):
     left = table.unfinished([batch])
     if left:
         raise Waits(f"{batch} has {left} jobs that are not finished")
+    if "commit" in who and not table_path(batch).is_file():
+        raise Waits(f"{batch} has not run yet")
     if why := next(filter(None, map(shoot.later, table.lines(batch))), None):
         raise SystemExit(why)
     got = [r for r in table.load([batch])[0] if r["controller"] == who["controller"] and r["condition"]["name"] == condition
            and (fits_steps(who["steps"], r["options"]) if "steps" in who else r["options"] == who.get("options", {}))]
+    if other := {(k, r[k]) for r in got for k in ("body", "hand", "commit") if k in who and r[k] != who[k]}:
+        raise SystemExit(f"{batch} holds runs of another {', '.join(f'{k} ({v})' for k, v in sorted(other))} than film/shots.json asks for")
     if not got:
         raise Waits(f"{batch} has no runs of {who['controller']} with {who['steps'] if 'steps' in who else who.get('options')} under {condition}")
     if len({json.dumps(r["options"], sort_keys=True) for r in got}) > 1:
@@ -126,10 +130,19 @@ def fits(r, want, top):
     return True
 
 
+def first_of(rule):
+    """The first request of a task in the development set, of familiar rooms, of unfamiliar ones, or of either. It is known before anything has run."""
+    return next(i for i, r in enumerate(sets.dev()) if r["task"] == rule["first_of"] and rule.get("familiar") in (None, sets.identity(sets.DEV, i)["familiar"]))
+
+
 def choose(rule, sides):
     """Request indices the rule picks. sides: {name: {index: record}}, all of one condition."""
     first = next(iter(sides.values()))
     shared = [i for i in sorted(first) if all(i in s for s in sides.values())]
+    if set(rule) <= {"first_of", "familiar"} and "first_of" in rule:
+        if first_of(rule) not in shared:
+            raise Waits(f"request {first_of(rule)} is not in the batch")
+        return [first_of(rule)]
     if set(rule) <= {"first", "familiar"} and "first" in rule:
         lost = [i for i in range(rule["first"]) if i not in shared]
         if lost:
@@ -149,6 +162,19 @@ def choose(rule, sides):
     if lost:
         raise Waits(f"request {lost[0]} may be the first that fits, and not every batch has it")
     return found
+
+
+LIST = 30               # requests: what is run less often than this is a trial and no count
+
+
+def lists_of(who):
+    """Finished lists that hold runs of this very body, hand and controller, whoever made them and with whatever entry. The clips of an entry that is "unscored" are not true any more then."""
+    from simq import store
+    same = [who["batch"], who["controller"], who["body"], who["hand"]]
+    rows = store.connect().execute("select batch, params from jobs where status = 'done' and batch != ? and json_extract(params, '$.controller') = ? and coalesce(json_extract(params, '$.body'), 'outboard155') = ? "
+                                   "and json_extract(params, '$.hand') = ? and json_extract(params, '$.set') is not null", same).fetchall()
+    n = Counter(b for b, _ in {(x["batch"], p["index"]) for x in rows for p in [json.loads(x["params"])] if table.options(p) == who["options"]})
+    return sorted(b for b, k in n.items() if k >= LIST and not table.unfinished([b]))
 
 
 def count(rs, first, task=None):
@@ -181,12 +207,42 @@ def answer(name, plan):
     chosen = choose(clip["rule"], sides)
     if not chosen:
         raise Waits("no request fits the rule")
+    for n in clip["of"]:
+        if plan["who"][n].get("unscored") and (lists := lists_of(plan["who"][n])):
+            raise SystemExit(f"{n} is called not scored yet, and {', '.join(lists)} has counted this body, hand and controller: give the count in film/shots.json and draw the clip again")
     batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
     counted = by_one_rule(sides, rule(*batches))
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
-                            **dict(count=[0, 0], uncounted=True) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
+                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
+
+
+def jobs(name, plan):
+    """Parameters of bodies.trial:one for an entry that names its commit, and so for runs that nobody has made yet: one job for every request that a rule of its clips chooses. No result is
+    needed for that."""
+    who = plan["who"][name]
+    if "commit" not in who:
+        raise SystemExit(f"{name} names no commit, so its runs come from a list of the queue")
+    wanted = {}
+    for c in plan["clips"].values():
+        if name in c["of"] and c["kind"] != "design":
+            wanted.setdefault(first_of(c["rule"]), set()).add(c["condition"])
+    options = dict(who["options"])
+    planner = options.pop("planner", {})
+    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options) for i, z in sorted(wanted.items())]
+
+
+def run(name, priority=None):
+    """Put the runs of such an entry into the queue, in the commit that it names. The rule has to be committed, and a batch that has begun is not added to."""
+    from simq import store
+    plan = shots()
+    fixed()
+    who = plan["who"].get(name) or {}
+    todo = jobs(name, plan)
+    if store.connect().execute("select count(*) from jobs where batch = ?", [who["batch"]]).fetchone()[0]:
+        raise SystemExit(f"{who['batch']} is in the queue already")
+    shoot.submit(who["batch"], "bodies.trial:one", todo, f"runs for the clips of {name}: the rule is in film/shots.json", who["commit"], priority)
 
 
 def make(name, plan=None):
@@ -294,6 +350,9 @@ def picked(name):
 def main(names):
     plan = shots()
     for name in names or plan["clips"]:
+        if plan["clips"][name].get("kind") == "design":
+            print(f"{name}: shows the model, so there is no run to pick")
+            continue
         try:
             p = keep(make(name, plan))
         except Waits as why:

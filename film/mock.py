@@ -24,7 +24,7 @@ from rig import record
 from score import table
 from simq import store
 
-from . import MUJOCO, REAL, ROOT, SIM, beside, clip, draw, match, named, pick, proof, safe, shoot, view
+from . import MUJOCO, REAL, ROOT, SIM, WORK, beside, clip, draw, match, named, pick, proof, safe, shoot, view
 from .clip import AMBER, FPS, GREEN, GREY, INK, RED, TEAL, W, WHITE, put
 
 LIST, RULE = ROOT / "film" / "clip6.json", "arm/collect.py"
@@ -51,6 +51,11 @@ def beside_log(log):
     return {n: shoot.sha(path) if (path := shoot.Path(log).with_name(n)).is_file() else None for n in NOTES}
 
 
+def short(log):
+    """How film/clip6.json names a log: from the folder that holds the worktrees, not from the root of this laptop."""
+    return str(shoot.Path(log).relative_to(WORK)) if shoot.Path(log).is_relative_to(WORK) else str(log)
+
+
 def collect(rehearsals, faults, wider):
     """Write the list for these finished batches, by package 4's rule. The first film that shows a list fixes it: commit it before you draw. wider: a batch of arm.run:day, see others"""
     from arm import collect as package4
@@ -61,14 +66,15 @@ def collect(rehearsals, faults, wider):
     for entry in out["clips"].values():
         if entry["final"] is None:
             entry["beside"] = beside_log(entry["log"])
+        entry["log"] = short(entry["log"])
     out["wider"] = wider
     safe(LIST).write_text(json.dumps(out, indent=1) + "\n")
     print(f"{LIST}: {', '.join(e['log'] for e in out['clips'].values())}\nCommit it, then: python -m film pick {' '.join(out['clips'])}")
 
 
 def others(batch, thing, r, mine):
-    """What the program of this try did on other hidden arms, by a batch of arm.run:day: the card of one arm has to say it. Nothing is chosen: all arms of the batch count, those that were made worse
-    on purpose too, and it has to be the same program, by its hash. mine: the arm of the try, which is none of them."""
+    """What the program of this try did on other hidden arms, by a batch of arm.run:day: the card of one arm has to say it. No arm of the batch is left out, not even those that were made worse
+    on purpose, and it has to be the same program, by its hash. Which batch it is stands in film/clip6.json, under wider: somebody chose it. mine: the arm of the try, which is none of them."""
     from arm import collect as package4
     lines = table.lines(batch) if batch else []
     if not lines or table.unfinished([batch]) or any(x["status"] != "done" for x in lines):
@@ -86,7 +92,7 @@ def others(batch, thing, r, mine):
 def found(name):
     """One clip of the list. -> (its entry, the record of the try, the count that the try belongs to). The rule is applied here a second time."""
     listed = json.loads(LIST.read_text())
-    entry, what = listed["clips"][name], pick.shots()["clips"][name]["rule"]["first_try"]
+    entry, what = dict(listed["clips"][name], log=str(WORK / listed["clips"][name]["log"])), pick.shots()["clips"][name]["rule"]["first_try"]
     lines = table.lines(entry["batch"])
     if table.unfinished([entry["batch"]]) or any(x["status"] != "done" for x in lines) or not lines:
         raise pick.Waits(f"{entry['batch']} is not finished")
@@ -108,8 +114,9 @@ def found(name):
         raise SystemExit(f"{name}: {LIST.name} or the record says {', '.join(map(str, other))}, and this clip says MOCK ARM on every frame")
     if not entry.get("final") and {*(entry.get("beside") or {})} != {*NOTES}:
         raise SystemExit(f"{name}: {LIST.name} has no hashes of {' and '.join(NOTES)} beside the log. Write it again: python -m film list REHEARSALS FAULTS WIDER")
+    own["log"] = str(WORK / own["log"])
     if own != (told := {k: v for k, v in entry.items() if k != "beside"}):        # logged looks after the notes
-        raise SystemExit(f"{name}: the rule gives {own['log']} of {own['batch']}, and {LIST.name} says {entry['log']}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
+        raise SystemExit(f"{name}: the rule gives {short(own['log'])} of {own['batch']}, and {LIST.name} says {short(entry['log'])}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
     if what != "injected fault":
         of["wider"] = others(listed.get("wider"), what, r, own["hidden_arm"])
     return entry, r, of

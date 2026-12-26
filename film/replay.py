@@ -1,7 +1,7 @@
 """Repeats one scored run in the commit of its record and saves what the drawing needs. Called by film/shoot.py as a script in its
 own process, so that all code it imports (score, rig, control, robot, fable, bodies, plant) is that of the record, not of this tree.
 
-    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new or an empty folder), run (parameters of score.run:one)
+    python -s film/replay.py scored JOB.json      JOB: root (an exported commit), out (a new or an empty folder), entry and run (score.run:one or bodies.trial:one and its parameters)
     python -s film/replay.py arm JOB.json         JOB: root (a commit with package 4), out, log (robot-run/1); see film/beside.py
     python -s film/replay.py tried JOB.json       JOB: root (the commit of the record), out, clip (an entry of arm/results/clip6.json); see film/mock.py
 
@@ -44,7 +44,8 @@ def empty(out):
     return out
 
 
-def scored(root, out, run):
+def scored(root, out, run, entry="score.run:one"):
+    import importlib
     import mujoco as mj
     import numpy as np
     from score import run as runner
@@ -56,7 +57,8 @@ def scored(root, out, run):
 
     runner.build = build
     try:
-        record = runner.one(run)["runs"][0]
+        module, name = entry.split(":")
+        record = getattr(importlib.import_module(module), name)(run)["runs"][0]          # bodies.trial:one calls score.run:one as well
     finally:
         runner.build = make
     watch = [z for z in seen if z.t]                    # the robot of the leak check never moves
@@ -210,7 +212,7 @@ def main():
     import mujoco as mj
     if mj.__version__ != job["mujoco"]:
         raise SystemExit(f"MuJoCo {mj.__version__}, but the record was made with {job['mujoco']}")
-    said = dict(scored=lambda: scored(root, out, job["run"]), arm=lambda: arm(root, out, job["log"]), tried=lambda: tried(root, out, job["clip"]))[kind]()
+    said = dict(scored=lambda: scored(root, out, job["run"], job.get("entry", "score.run:one")), arm=lambda: arm(root, out, job["log"]), tried=lambda: tried(root, out, job["clip"]))[kind]()
     (out / "said.json").write_text(json.dumps(said))
 
 
