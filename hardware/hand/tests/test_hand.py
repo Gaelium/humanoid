@@ -708,7 +708,11 @@ class Hand(unittest.TestCase):
         self.assertEqual({(c["object"], c["hand"]) for c in cases if c.get("mu") == .02}, set(product(grip.OBJECTS, P.HANDS)))
 
     def test_closing_law(self):
-        """Quick for 9 mm, slow until the fingers stop, then to the force asked for, up or down, in .2 s."""
+        """Quick for 9 mm, slow until the fingers stop, then to the force asked for, up or down, in .2 s. That fits in the planner's 1.7 s as long as the fingers have 13 mm to go.
+        NOT REPAIRED: in handoffs 10 and 145 of dev150 the second hand has 23 to 27 mm to go a side, and the first lets go .4 and .7 s before it touches. The carton falls 46 to 60 mm
+        on the support, 0 of 8 delivered. Pads, friction and force have no part in it. The same 8 runs with one change delivered 6, as many as with the common hand: either the quick
+        way ended 4 mm a side before the carton, or the program waited .8 s, and twice 1.1 s, longer. Simulated, tried by a patch from outside. The other eight handoffs of dev150 have at
+        most 15 mm to go when the box changes hands."""
         for force in (5., 19.):
             law, gap, sent = mjcf.Closing(), .02, []
             for _ in range(340):                            # 1.7 s, the planner's time for a grip
