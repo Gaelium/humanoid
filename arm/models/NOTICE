@@ -30,3 +30,24 @@ Modified files (Apache-2.0 section 4(b)), by the bimanual-fold project:
   cited prior, and the inertials of the links that hold servos raised to the
   servos' datasheet masses (docs/decisions/003-arm-mass-and-actuator-priors.md).
 - assets/left_*.STL: unmodified upstream meshes.
+
+----------------------------------------------------------------------
+Added in this repository, 26 December 2026. The text above is unchanged.
+The URDF and the STL files that it names are not here.
+
+Modified files (Apache-2.0 section 4(b)), by Gaelium, made from the
+AM-ARM200 model above with arm/build_model.py:
+- stock.xml: MuJoCo model of one arm. Every mesh became its bounding box,
+  the two fingers became convex hulls of their upstream meshes, and the
+  names lost their side prefix.
+- stock_jaw.json: opening and tip height against joint 7, computed from
+  the two upstream jaw meshes.
+- parallel48.xml: the same arm with the printed 48 mm jaw, from
+  models/rig-cloth/rig.xml of bimanual-fold. The jaw is that project's.
+  It sits on the upstream gripper body (OB_F_J7_Gripper.stp), which that
+  project cut and drilled.
+
+Not under the Apache License but under the MIT license, Copyright (c)
+2026 the bimanual-fold authors, text in arm/bf/LICENSE: servos.json,
+joint-limits.json, park_poses.json, profiles/, recorded_kinematics.json
+and the printed jaw in parallel48.xml.

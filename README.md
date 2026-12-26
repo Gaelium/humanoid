@@ -329,3 +329,13 @@ start with empty hands over an ordinary continuous surface. The
 second experiment follows both hems through lift, opening and
 withdrawal. These are simulated guide and contact tests. The
 arm-reach checks alone cannot qualify a full robot.
+
+## License
+
+Copyright 2026 Gaelium. The code is under the [Apache License 2.0](LICENSE).
+The robot and hand designs, mainly `hardware/`, `design/` and `fable/design/`,
+are under [CERN-OHL-P-2.0](LICENSES/CERN-OHL-P-2.0.txt). Both come without
+any warranty. Some files contain work or data of others and keep their terms.
+Results computed from published cloth recordings may not be free for
+commercial use. [NOTICE](NOTICE) says which folder is under which licence
+and lists the parts of others.
