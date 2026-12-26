@@ -60,6 +60,10 @@ rate the simulator predicted. Work that doesn't move toward that waits.
 
 9. **Films.** Make progress clips of the simulated runs and film every real trial (23 December 2026). Plan below.
 
+10. **Licence.** Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright line "Copyright 2026 Gaelium" (26 December 2026). Public files carry
+    no other name and no e-mail address of the owner. Whoever brings in code, a model, a table or a drawing of somebody else adds it to `NOTICE` in the same commit, with holder,
+    licence, source commit and changes; `tests/test_licences.py` checks that the paths there exist.
+
 ## Film plan (owner answer 9)
 
 Films are for the owner's resume and for finding faults. They stay on this laptop, outside every worktree, in `work/films/sim/` and

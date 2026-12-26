@@ -33,7 +33,8 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 5 Hand | Merged. The three coupon plates may be printed, by the page; then one slim hand for the bench if every coupon is good. No hand on a robot. The wrist joint does not cover a robot that tips over. A pair costs about $312 with tax and duty | "Ready to merge" on these conditions |
 | 6 Body | Decision table ready on its branch, merged once the claim is read. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
-- After the last merge (arm) six test modules pass and 60 of 60 regression runs kept their final state.
+- **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
+- After the last merge (licence, no program changed) five test modules pass and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - Fifteen clips in `work/films/sim/`. The two of the mock arm with block and spoon show the older program and the older forecast: don't share them before they are redrawn.
 
@@ -64,6 +65,7 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
   axis. Keep 650 mm round the axis free on all sides, and 750 mm upwards.
 - **Film every real trial** in one take, failures too. **To print, any evening after that:** the coupon plates only, by `work/print/hand/PRINTING_ORDER.txt`. Wear glasses for the wrist test.
 - **When you like:** a written price for about 30 servos (STS3215, 12 V) with shipping and duty. Order nothing yet.
-- **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
+- **Choices, not urgent:** the 10 N limit for touches and hits; when a claim may open the final set of 1,500 requests; whether `evidence/figures/pendulum.svg` stays public (it draws two
+  seconds of somebody else's servo measurement, for which no licence was found); and whether you are the only author of `bimanual-fold` (its parts stay MIT until you say so).
 
 Uncommitted owner files, left alone: 27 that exist only in `robotics/humanoid` (names: `git show 89bff45:STATUS.md`).
