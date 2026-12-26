@@ -2,11 +2,13 @@
 from collections import Counter
 import contextlib
 import io
+import json
+from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from score import table, verdict, why
+from score import controllers, press, table, verdict, why
 from tests.test_score_run import batch
 from tests.test_score_verdict import run as made
 
@@ -53,6 +55,14 @@ class Groups(unittest.TestCase):
         r["metrics"]["observed"]["touches"][0].update(end=4.9, deliberate=True, geom="alnose", phase="+feel")
         self.assertEqual(why.first(r)[0], why.END)
 
+    def test_an_article_that_slid_without_a_push(self):
+        """Request 106 of base04, known, firstbuild: dragged over its support while no push stands in the record. The words for the part that pushed asked None for it."""
+        still = dict(pushed_mm=0., turned_deg=0., dragged_mm=60., scrapes=0, slid_mm=0., from_s=8.)
+        for push, said in ((None, "dragged 60 mm over its support"), (dict(t=12.3, held=True, part=None), "dragged 60 mm over its support"), (dict(t=12.3, held=False, part="alpad"), "pushed 60 mm over its support by alpad")):
+            r = made(hits=[], way=dict(still, push=push), press=dict(press.NOTHING))
+            z, = [w for _, g, w in why.moments(r) if g == why.END and "over its support" in w]
+            self.assertEqual(z, "set down elsewhere and " + said)
+
     def test_only_what_the_errors_spoil(self):
         runs = []
         for i, (free, wrong) in enumerate(((True, True), (True, False), (False, False), (True, None))):
@@ -67,6 +77,18 @@ class Groups(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch("sys.argv", ["why", batch(d, "a", runs)]), contextlib.redirect_stdout(io.StringIO()) as out:
             why.main()
         self.assertIn("simulated: 1 of the 2 requests delivered with none fail with firstbuild. What went wrong first: wrong end place 1", out.getvalue())
+        self.assertNotIn("ASSUMED", out.getvalue())
+
+    def test_what_a_switch_assumes_stands_above_the_reasons_and_the_presses(self):
+        runs = [verdict.judge(made([]))]
+        runs[0]["options"] = dict(planner=dict(tops=True))
+        with tempfile.TemporaryDirectory() as d:
+            file = Path(d) / "why.json"
+            for tool, more in ((why, ["--out", str(file)]), (press, [])):
+                with patch("sys.argv", ["x", batch(d, "a", runs), *more]), contextlib.redirect_stdout(io.StringIO()) as out:
+                    tool.main()
+                self.assertEqual(out.getvalue().splitlines().count("ASSUMED: " + controllers.ASSUMES["tops"]), 1)
+            self.assertEqual(json.loads(file.read_text())["assumes"], [controllers.ASSUMES["tops"]])
 
     def test_against_the_grouping_by_hand(self):
         from simq import store

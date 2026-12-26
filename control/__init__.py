@@ -13,11 +13,15 @@ retry   True, or a dict of control.retry.Settings: check the grip and try a miss
         feels for the surface when ``feel`` is off. Otherwise the height is known by then. STUDIES ONLY
 clear   True: first move the canister that control.clear.plan put into the program
 centre  True, or a dict of control.centre.Settings: two hands on a dish or bin give way sideways while the jaws close
+gentle  True, or a dict of control.gentle.Settings: hands give way upward while the support pushes back, and set down slowly
+guard   True, or a dict of control.guard.Settings: stand still and end the run when the joints, the loads of the wrist, the load cell of the hand or the wheels show a push that good
+        runs never show in such a phase. It saves no run: one that it stops is a failure. For the home robot; the AM-ARM200 has stops of its own in arm/robot.py
 
 retry, look and eye brought nothing that could be measured and are put aside: no scored run may have them (score/verdict.py, STUDY RUNS).
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
-still for that time first. The planner switches themselves are in score.controllers.
+still for that time first. One whose planner says where to feel for the edges of the supporting surface (``prog.notes["edge"]``, control/edge.py) makes it do that
+before it reaches for the article. The planner switches themselves are in score.controllers.
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -30,11 +34,17 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
-    thought = getattr(prog, "notes", {}).get("think_s")
-    if not (look or feel or retry or clear or centre or eye or thought):
+    if guard:                                       # around whatever the other options make
+        from . import guard as g
+        return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(g.Settings, guard))
+    thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
+    if not (look or feel or retry or clear or centre or eye or gentle or edge or thought):
+        if getattr(prog, "feedback", None):
+            from .core import Playback
+            return Playback(prog, spec, kin)
         from rig.play import HookPlayer
         return HookPlayer(prog, spec, kin)
     from . import feel as f
@@ -49,6 +59,11 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if clear:
         from .clear import Clear
         ctl.parts.append(Clear(ctl))
+    if edge:
+        from .edge import Edge
+        ctl.parts.append(Edge(ctl, _settings(f.Settings, feel or True)))        # it touches as feel does, always with its net
+        if touch:
+            touch.edge = ctl.parts[-1]
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
@@ -64,6 +79,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if centre:
         from . import centre as c
         ctl.parts.append(c.Centre(ctl, _settings(c.Settings, centre)))
+    if gentle:
+        from . import gentle as g
+        ctl.parts.append(g.Gentle(ctl, _settings(g.Settings, gentle)))
     if retry:
         from . import retry as r
         ctl.parts.append(r.Retry(ctl, _settings(r.Settings, retry)))

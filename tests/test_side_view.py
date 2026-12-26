@@ -25,6 +25,21 @@ class LocalWall(unittest.TestCase):
         self.assertTrue(result["bounded"])
         self.assertAlmostEqual(result["height"],.971)
 
+    def test_of_two_planes_the_nearest_is_taken_only_when_asked(self):
+        """The inner face beside the camera has few points. The slice through the front end of the same return, 36 mm farther out, has more and looks like a face too."""
+        x,z=np.meshgrid(np.linspace(.62-.15,.62-.03,6),np.linspace(.40,.90,8))
+        face=np.stack([x.ravel(),np.full(x.size,-.44),z.ravel()],axis=-1)
+        x,z=np.meshgrid(np.linspace(.62-.15,.62-.03,8),np.linspace(.40,.90,8))
+        end=np.stack([x.ravel(),np.full(x.size,-.476),z.ravel()],axis=-1)
+        cloud=np.vstack([face,end])
+        far,=s.panels(cloud,.62,1.25)
+        near,=s.panels(cloud,.62,1.25,nearest=True)
+        self.assertAlmostEqual(far["inner"],.476,delta=.004)
+        self.assertAlmostEqual(near["inner"],.44,delta=.004)
+        self.assertAlmostEqual(near["clear"],near["inner"]-.006)
+        for alone in (face,end):                    # one plane alone is what it is
+            self.assertEqual(s.panels(alone,.62,1.25),s.panels(alone,.62,1.25,nearest=True))
+
     def test_supplemented_estimate_never_moves_world(self):
         cases=expand(sides())
         c=next(k for k in cases if k["task"]=="cupboard" and k["cell"]=="room")

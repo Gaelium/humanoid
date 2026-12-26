@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from score import verdict
+from score import controllers, verdict
 
 TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the green ring", bowl="Turn the bowl and set it on the green ring",
              plate="Turn the plate and set it on the green ring", spoon="Move the spoon to the green ring", block="Move the block to the green ring",
@@ -26,7 +26,12 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
           "Clear lip": "move the hand out", "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
 # The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
 STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
-             cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera")
+             cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
+             mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
+             guard="stops when something pushes back")
+WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
+ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
+               edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")   # by switch, on every end card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
@@ -112,8 +117,14 @@ def steps(take):
                 text += " and centre the hands" * bool((parts.get("centre") or {}).get("on"))
                 text = "second attempt: " * again + text
                 gripped, felt = True, False
+        elif name == "+feel edge":                                  # control/edge.py. It ends before the hand goes to the article
+            text = f"feel for the edge of the {ground}"
         elif first == "feel":
             text, felt = f"feel for the {ground}", True
+        elif first == "Edge":
+            text = f"take the hand to and from the edge of the {ground}"
+        elif first == "Halt":
+            text = "stop: something is in the way"
         elif first == "Look":
             text = "look again from close by"
         elif first == "Think":
@@ -139,8 +150,14 @@ def room(r):
 def switches(options):
     """The switches that are on, those of the planner among them: {name: settings or True}"""
     flat = {**{k: v for k, v in options.items() if k != "planner"}, **(options.get("planner") or {})}
+    flat = {k: v for k, v in flat.items() if (k, v) != ("mug", "direct")}      # the usual way to see a mug, by its name
     order = [*STEPS, *sorted({*flat} - {*STEPS})]
     return {k: flat[k] for k in order if flat.get(k)}
+
+
+def plain(k, v):
+    """What a switch adds, for a stranger. A guard that only watches stops nothing."""
+    return WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k)
 
 
 def controller(r, short=False):
@@ -149,12 +166,15 @@ def controller(r, short=False):
     on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
     if short and len(on) > 1:
         return f"{r['controller']} controller + {', '.join([*on, *more])}"
-    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(STEPS.get(k, k) for k in on), *more])
+    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])
 
 
-def added(r):
-    """The switches in one sentence, for the line under a grid. Empty when there are none."""
-    on = [STEPS.get(k, k) for k in switches(r["options"])]
+def added(r, short=False):
+    """The switches in one sentence, for the line under a grid. Empty when there are none. short: with their names alone, when there are more than one line holds."""
+    on = switches(r["options"])
+    if short and on:
+        return f"Added, by the names of the switches: {', '.join(on)}"
+    on = [plain(k, v) for k, v in on.items()]
     return f"Added: the robot {' and '.join(filter(None, (', '.join(on[:-1]), on[-1])))}" if on else ""
 
 
@@ -162,6 +182,11 @@ def settings(r):
     """Switches that run with numbers of their own, for the small print"""
     said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items())
     return ", ".join(said(k, v) for k, v in switches(r["options"]).items() if isinstance(v, dict))
+
+
+def assumed(r):
+    """What the controller of this run took for true without having seen it, as sentences: ASSUMES in score/controllers.py for a stranger."""
+    return [ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])]
 
 
 def injected(c):
@@ -523,4 +548,4 @@ def said(take, moments, ref):
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), source=source(take))
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))

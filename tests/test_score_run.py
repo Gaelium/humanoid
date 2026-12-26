@@ -687,6 +687,14 @@ class Comparing(unittest.TestCase):
                 for r in rs.values():
                     r["options"] = dict(planner=dict(tops=True))
             self.assertEqual(said(a, b), ["  ASSUMED in the second: " + controllers.ASSUMES["tops"]])
+            for rs in b.values():
+                for r in rs.values():
+                    r["options"] = dict(planner=dict(tops=True, ample=True, edge=True))
+            self.assertEqual(said(a, b), ["  ASSUMED in the second: " + controllers.ASSUMES["tops"]])       # these runs are those of known
+            for rs in b.values():
+                for r in rs.values():
+                    r["controller"] = "camera"
+            self.assertEqual(said(a, b), ["  ASSUMED in the second: " + x for x in sorted(controllers.ASSUMES.values())])
 
     def test_what_cannot_be_paired(self):
         with tempfile.TemporaryDirectory() as d:
@@ -1138,7 +1146,8 @@ class Counting(unittest.TestCase):
     def test_what_a_switch_assumes_stands_beside_its_numbers(self):
         """In the table, in its file and in a comparison, once per switch and only where a run has it."""
         words = controllers.ASSUMES["tops"]
-        self.assertIn("level", words)
+        for said in ("level", "steps up", "Thin objects", "not seen"):
+            self.assertIn(said, words)
         for planner, there in ((dict(tops=True, board=True), True), (dict(tops="strip"), False), (dict(tops=False, cabinet=True), False), (None, False)):
             rs = self.runs()
             for r in rs:
@@ -1149,6 +1158,28 @@ class Counting(unittest.TestCase):
                     table.main()
                 self.assertEqual(json.loads(file.read_text())["assumes"], [words] * there)
             self.assertEqual(out.getvalue().splitlines().count("ASSUMED: " + words), int(there), planner)
+
+    def test_where_the_worktop_ends_is_assumed_by_the_camera_alone(self):
+        """edge feels for ends that the camera's room has from the simulated kitchens. An old record without the sentence gets it in the table as well, known never, and without edge not a letter of
+        the table changes."""
+        words = controllers.ASSUMES["edge"]
+        for said in ("0.66 m", "draining board", "known measures of the simulated kitchens", "not from the picture", "error of the arm"):
+            self.assertIn(said, words)
+        shown = {}
+        for who in ("known", "camera"):
+            for name, planner in (("edge", dict(ample=True, edge=True)), ("off", dict(ample=True, edge=False)), ("tops", dict(tops=True))):
+                rs = self.runs()
+                for r in rs:
+                    r["controller"], r["options"] = who, dict(planner=planner)
+                    self.assertNotIn("seen", r["metrics"])
+                with tempfile.TemporaryDirectory() as d:
+                    file = Path(d) / "out.json"
+                    with contextlib.redirect_stdout(io.StringIO()) as out, patch.object(sys, "argv", ["table", batch(d, "a", rs), "--out", str(file)]):
+                        table.main()
+                    lines = [x for x in out.getvalue().splitlines() if "ASSUMED" in x]
+                    shown[who, name] = lines, json.loads(file.read_text())["assumes"]
+        self.assertEqual(shown, {(who, name): ([f"ASSUMED: {x}" for x in xs], xs) for who in ("known", "camera") for name, xs in (("edge", [words] * (who == "camera")), ("off", []), ("tops", [controllers.ASSUMES["tops"]]))})
+        self.assertEqual(controllers.assumes({}, "camera") + controllers.assumes(dict(planner=None, feel=True), "camera") + controllers.assumes(dict(planner=dict(tops="strip")), "camera"), [])
 
     def test_requests_out_of_reach_are_named_and_still_counted(self):
         rs = self.runs()

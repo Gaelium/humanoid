@@ -8,9 +8,13 @@
   "sha256": "266c4f9df34519238d9bb671592065b5210b739667ef15168ddb54c063d3c24e"
  },
  "once01": {
+  "at": "2026-12-26T02:53:32",
   "bytes": 21758,
   "cases": 150,
+  "claim": "once01-d51bd1ad039e",
+  "commit": "21337930e37f8f60ed96d6ac96927b987730288b",
   "kind": "once",
+  "say": "Set once01, 150 requests, column delivered with touch, condition firstbuild, two-sided sign test over the 150 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant ends the list, and what stands behind it is not claimed: (1) camera, candidate against the base controller without options; (2) known, the same; (3) camera, candidate against the options of p3d-steps; (4) known, candidate against the options of p3d-steps; everything else (none, mid, firstbuild-high, gentle, delivered, strict, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "0eaa20eafad488c3dd048551f9c858ba2f0d83e043c1e152cc1491ba77baff24"
  }
 }
