@@ -64,13 +64,16 @@ def first_seen():
     return {k: (r.get("url") or "", (r.get("checked") or "2026-12-14")[:10]) for k, r in refs.items()}
 
 
-def lines(body):
-    """Every line of one body, zero quantities left out."""
+def lines(body, change=None):
+    """Every line of one body, zero quantities left out. ``change``: {line: dict(qty, and usd, link, checked if the price changes too)} for a
+    version of the body that isn't one of ROBOTS (data/decision.json)."""
+    change = change or {}
     old = earlier()[1]
     new = {r["id"]: r for r in read("prices.csv")}
     out = []
     for s in read("scope.csv"):
-        key, quantity = s["id"], D(s[body])
+        key, other = s["id"], change.get(s["id"], {})
+        quantity = D(str(other.get("qty", s[body])))
         if not quantity:
             continue
         if key in new:
@@ -85,15 +88,17 @@ def lines(body):
             if o["basis"] == "carried":
                 row["link"], row["checked"] = first_seen()[key]
         row["checked"] = row["checked"] or GUESSED
+        if "usd" in other:
+            row.update(unit_usd=D(str(other["usd"])), basis=other["class"], link=other["link"], checked=other["checked"])
         out.append(dict(id=key, group=s["group"], qty=quantity, usd=quantity * row["unit_usd"], china=s["from_china"] == "1",
                         why=s["why"], confirmed=row["basis"] == "listing", **row))
     return out
 
 
-def total(body, hand_usd=None, percent=None):
+def total(body, hand_usd=None, percent=None, change=None):
     """Delivered cost. ``hand_usd`` replaces the goods of both common hands and must hold any duty on the new ones.
-    ``percent``: another duty rate for the lines from China than the one in force."""
-    rate, rows = rates(), lines(body)
+    ``percent``: another duty rate for the lines from China than the one in force. ``change``: as in ``lines``."""
+    rate, rows = rates(), lines(body, change)
     if hand_usd is not None:
         rows = [r for r in rows if r["group"] != "hand"]
         rows.append(dict(id="hand", group="hand", qty=D(1), usd=D(str(hand_usd)), china=False, basis="estimate", confirmed=False))
@@ -107,7 +112,7 @@ def total(body, hand_usd=None, percent=None):
         basis[r["basis"]] = basis.get(r["basis"], D(0)) + r["usd"]
         group[r["group"]] = group.get(r["group"], D(0)) + r["usd"]
     reserved = cents(delivered * (1 + rate["reserve"]))
-    ends = [] if percent is not None else [total(body, hand_usd, rate[k])["with_reserve"] for k in ("duty_low", "duty_high")]
+    ends = [] if percent is not None else [total(body, hand_usd, rate[k], change)["with_reserve"] for k in ("duty_low", "duty_high")]
     return dict(body=body, lines=len(rows), goods=cents(goods), tax=cents(tax), freight=cents(freight), duty=cents(duty),
                 delivered=delivered, with_reserve=reserved, ceiling=rate["ceiling_usd"], under=reserved < rate["ceiling_usd"],
                 basis={k: cents(v) for k, v in sorted(basis.items())}, groups={k: cents(v) for k, v in sorted(group.items())},

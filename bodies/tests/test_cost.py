@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import bodies
-from bodies import cost, model, table
+from bodies import cost, decision, model, table
 from bodies.tests.test_bodies import compiled
 from tests.test_score_verdict import run as judged
 
@@ -169,6 +169,63 @@ class Table(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 table.show(t)
             self.assertIn(t["hits"], out.getvalue())
+
+
+class Decision(unittest.TestCase):
+    """The owner's table: its words must quote the numbers that the command works out."""
+
+    def setUp(self):
+        self.t = {c: decision.build(c) for c in ("none", "firstbuild")}
+
+    def test_every_body_ran_the_same_150_requests(self):
+        doc, lists = json.loads((model.DATA / "decision.json").read_text()), decision.compared()
+        self.assertEqual(set(doc["lists"]), set(bodies.ROBOTS))
+        used = decision.lists_of(doc, lists)
+        for name in (*(used[b] for b in bodies.ROBOTS), *doc["later"].values()):
+            self.assertEqual({k: (r["task"], r["familiar"]) for k, r in lists[name].items()}, {k: (r["task"], r["familiar"]) for k, r in lists["base02"].items()})
+            self.assertEqual(len(lists[name]), 150)
+        for body in bodies.ROBOTS:
+            self.assertEqual({r["body"] for r in lists[used[body]].values()}, {body})
+
+    def test_counts_and_gains_agree(self):
+        ours = self.t["firstbuild"]["rows"]["outboard155"]["success"]["won"]
+        self.assertEqual(ours, 72)                              # base02, STATUS.md
+        for body, r in self.t["firstbuild"]["rows"].items():
+            if r["paired"]:
+                self.assertEqual(r["success"]["won"] - ours, r["paired"]["gains"] - r["paired"]["losses"])
+                at = (r["success"]["won"] - ours) / 150
+                for low, high in (r["paired"]["by_request"], r["paired"]["by_task"]):
+                    self.assertTrue(low <= at <= high)
+
+    def test_the_rule_names_no_body_and_the_words_say_so(self):
+        for t in self.t.values():
+            self.assertIsNone(t["rule"]["pick"])
+        t = self.t["firstbuild"]
+        self.assertLessEqual(len(t["recommendation"]), 5)
+        self.assertTrue(all(text.count(". ") == 0 for text in t["recommendation"]))         # one sentence each
+        said = " ".join(t["recommendation"])
+        prices = [t["rows"][b]["reserve_new_hand"] for b in ("outboard155", "aharobot", "xlerobot")] + [t["versions"][-1]["reserve"]]
+        for usd in prices:
+            self.assertIn(f"{usd:,.0f}", said)
+        self.assertIn(f"{t['rows']['outboard155_flat']['success']['won']} against {t['rows']['outboard155']['success']['won']} of 150", said)
+
+    def test_versions_take_real_lines_and_only_one_arm_is_under(self):
+        self.assertEqual([v["under"] for v in self.t["none"]["versions"]], [False] * 4 + [True])
+        ids = {r["id"] for r in cost.lines("outboard155")}
+        for v in json.loads((model.DATA / "decision.json").read_text())["versions"]:
+            self.assertLessEqual(set(v["change"]), ids)
+            for key, z in v["change"].items():
+                self.assertTrue("usd" not in z or z["link"] and z["checked"], key)
+        self.assertEqual(cost.total("outboard155", 1., None, {}), cost.total("outboard155", 1.))
+        z = self.t["firstbuild"]["versions"][-1]["at_most"]
+        self.assertGreater(100 * (z["steps"][1] - z["steps"][0]) / z["steps"][2], 5)        # with the better controller one arm is far behind
+
+    def test_the_licence_stands_in_the_table(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            decision.show(self.t["firstbuild"])
+        for text in ("prohibits ANY commercial use", "Apache-2.0", "Simulated only", "Don't buy yet", "by task"):
+            self.assertIn(text, out.getvalue())
 
 
 if __name__ == "__main__":
