@@ -18,7 +18,7 @@ PARTS = SIM / "parts"
 HANDS = dict(cad_pair=dict(a="slim", b="broad"), cad_broad=dict(a="broad", b="broad"), cad_slim=dict(a="slim", b="slim"))      # name of a hand: its parts on the left and on the right arm
 SIMPLE = "[ab](palm|carrier|guide|[lr](stem|pad|strip|nose))"          # the boxes that are left out where the parts are drawn
 COLOURS = dict(servo=(.10, .11, .13), steel=(.74, .77, .80), tpu=(.96, .49, .09))
-SAID = "The hands are drawn in the shapes of their printed parts. The simulation knows them as simple boxes"
+SAID = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 
 
 @lru_cache(maxsize=1)
@@ -52,9 +52,9 @@ def fits(m, tag, hand):
     wrong, ends = [], lambda name: np.array([m.geom(name).pos - m.geom(name).size, m.geom(name).pos + m.geom(name).size])
     for side in "lr":
         skin, box = corners(f"{hand}-{side}-tpu.stl").reshape(-1, 3), ends(f"{tag}{side}pad")
-        wrong += [f"{tag}{side} heel"] * (np.abs([skin.min(0)[[0, 2]] - box[0][[0, 2]], skin.max(0)[[0, 2]] - box[1][[0, 2]]]).max() > 1e-3)
+        wrong += [f"{tag}{side} heel"] * bool(np.abs([skin.min(0)[[0, 2]] - box[0][[0, 2]], skin.max(0)[[0, 2]] - box[1][[0, 2]]]).max() > 1e-3)
         toe, box = corners(f"{hand}-{side}tip-tpu.stl").reshape(-1, 3), ends(f"{tag}{side}strip")
-        wrong += [f"{tag}{side} toe"] * (abs(toe[:, 0].max() - m.geom(f"{tag}{side}nose").pos[0] - m.geom(f"{tag}{side}nose").size[0]) > 1e-3 or np.abs([toe[:, 2].min() - box[0][2], toe[:, 2].max() - box[1][2]]).max() > 1e-3)
+        wrong += [f"{tag}{side} toe"] * bool(abs(toe[:, 0].max() - m.geom(f"{tag}{side}nose").pos[0] - m.geom(f"{tag}{side}nose").size[0]) > 1e-3 or np.abs([toe[:, 2].min() - box[0][2], toe[:, 2].max() - box[1][2]]).max() > 1e-3)
     return wrong
 
 

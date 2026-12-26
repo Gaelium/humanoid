@@ -13,7 +13,8 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = Path("/home/cap/Desktop/robotics/claude/work")
+# The folder that holds every worktree, the queue and the films. This file lies in a worktree of it, or in a commit that the queue has copied to simq/src
+WORK = next((p for p in ROOT.parents if (p / "simq").is_dir() and (p / "films").is_dir()), ROOT.parent)
 FILMS = Path(os.environ.get("FILM_HOME") or WORK / "films")
 SIM, REAL = FILMS / "sim", FILMS / "real"
 MUJOCO = "3.3.7"            # the only version that scores, so the only one that replays

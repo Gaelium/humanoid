@@ -31,8 +31,8 @@ STEPS = dict(feel="feels for the table", look="looks again", centre="centres the
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back")
-HANDS = dict(broad="the older, common hand on both arms", cad_pair="the printed hands, slim left, broad right", cad_broad="the printed broad hand on both arms", cad_slim="the printed slim hand on both arms",
-             sprung="the older hand with sprung tips", eyed="the older hand with a camera")          # bodies/__init__.py
+HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
+             sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")   # by switch, on every end card
@@ -175,7 +175,7 @@ def controller(r, short=False):
 
 def robot(r):
     """Which robot this is: its body and its hands."""
-    return f"Body {r['body']}", f"Hands: {HANDS.get(r['hand'], r['hand'])}"
+    return f"Body {r['body']}", HANDS.get(r["hand"], f"Hands: {r['hand']}")
 
 
 def drawn(r):

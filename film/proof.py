@@ -475,9 +475,9 @@ SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres 
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
                 guard="stops when something pushes back")
-FITTED = dict(broad="the older, common hand on both arms", cad_pair="the printed hands, slim left, broad right", cad_broad="the printed broad hand on both arms", cad_slim="the printed slim hand on both arms",
-              sprung="the older hand with sprung tips", eyed="the older hand with a camera")
-BOXES = "The hands are drawn in the shapes of their printed parts. The simulation knows them as simple boxes"
+FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
+              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
+BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
@@ -569,7 +569,7 @@ def sentences(z, take, ref, words):
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
     out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']} controller + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1))
-    out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | Hands: {FITTED.get(r['hand'])}"))
+    out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]

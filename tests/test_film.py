@@ -24,7 +24,7 @@ import numpy as np
 import control
 import film as package
 from film.__main__ import main as package_main
-from film import beside, board, check, clip, draw, match, mock, pick, proof, reel, replay as again, shoot, view, words
+from film import beside, board, check, clip, design, draw, look, match, mock, pick, proof, reel, replay as again, shoot, view, words
 from plant import candidate
 from rig import g7 as sim, record
 from robot.home import state_hash
@@ -983,6 +983,32 @@ class Pictures(unittest.TestCase):
                 _, d = clip.canvas()
                 self.assertLessEqual(len(clip.lines(d, words.ASSUMED[name] + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
 
+    def test_every_frame_of_one_run_says_which_body_and_hands(self):
+        """The newest robot at work: its hands stand on every frame, and its end card says what is drawn and that nobody has counted it."""
+        import bodies
+        self.assertEqual(({*words.HANDS}, words.HANDS), ({*bodies.HANDS}, proof.FITTED))
+        fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=(), moments=[], first=None))
+        eye = lambda take, cam, w, h, *a: SimpleNamespace(picture=lambda *a: Image.new("RGB", (w, h)), camera=lambda t: None, cam=None, now=lambda t: None, close=lambda: None, size=(w, h))
+        cam, shown, pill, put = SimpleNamespace(azimuth=0, elevation=0, distance=1.), [], draw.pill, clip.put
+        who = pick.shots()["who"]["new"]
+        ref = dict(count=[0, 0], uncounted=True, unscored=True, label=who["label"])
+        for hand in words.HANDS:
+            r = made(task="mug", end_mm=2.)
+            r.update(options=who["options"], controller="known", condition=conditions.CONDITIONS["firstbuild"].record(), hand=hand)
+            take, frames = fake(self.take(r)), []
+            with patch.object(draw.view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Eye", eye), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: (frame(3., False), ending(frame(3., False)))), \
+                    patch.object(draw, "pill", lambda d, x, y, text, *a, **k: shown.append(text) or pill(d, x, y, text, *a, **k)), patch.object(draw, "put", lambda d, x, y, text, *a, **k: shown.append(text) or put(d, x, y, text, *a, **k)):
+                shown.clear()
+                draw.single(take, ref, "x.mp4")
+            self.assertTrue({"SIMULATED", "Body outboard155", words.HANDS[hand]} <= {*shown}, shown)
+            self.assertTrue(any("newest controller, not verified, not scored yet" in x and "known controller" in x for x in shown), shown)
+            self.assertIn("Not scored yet: nobody has counted this body, these hands and this controller together.", shown)
+            self.assertEqual(any(x.startswith(look.SAID) for x in shown), hand in look.HANDS)
+            self.assertEqual(proof.clip(self.take(r), ref), [])
+            with patch.dict(words.HANDS, {hand: "real ones"}):
+                self.assertRegex(" ".join(proof.clip(self.take(r), ref)), "robot: ")
+        self.assertRegex(" ".join(proof.clip(self.take(r), dict(ref, count=[3, 4]))), "count: ")             # a count beside "not scored yet" is refused
+
     def test_every_switch_of_the_candidate_and_both_sentences_fit_on_every_end_card(self):
         fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=()))
         side = lambda n: {who: dict(z.get("options", {}), **({"planner": z["planner"]} if "planner" in z else {})) for who, z in candidate.SIDES[n].items()}
@@ -1242,7 +1268,7 @@ class Pictures(unittest.TestCase):
         mj.mj_forward(m, v)
 
         class Fake(dict):
-            t, grip = np.array([0., 1.]), 0.
+            t, grip, look = np.array([0., 1.]), 0., None
 
             def at(self, t):
                 return v
@@ -1965,6 +1991,113 @@ class Mock(unittest.TestCase):
                 self.assertEqual(look(a, "bare")[1]["note"], ["there is no note beside it"])
                 (a.home / "bare.json").write_text("{")
                 self.assertIn("can't be read", look(a, "bare")[1]["note"][0])
+
+
+class Design(unittest.TestCase):
+    """The film that shows the model and no run, and the printed parts that the pictures of the newest robot show."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.who, cls.request = design.order()
+        cls.m, cls.v = design.build(cls.who, cls.request)
+        cls.facts = design.numbers(cls.m, cls.who)
+
+    def test_every_number_is_the_one_of_its_file(self):
+        z = {x["says"]: (x["text"], x["value"]) for x in self.facts}
+        body = {k: x["value"] for k, x in json.loads((ROOT / "bodies/data/bodies.json").read_text())["bodies"]["outboard155"]["fields"].items()}
+        from hardware.hand import params as P
+        self.assertEqual(z["Mass"], (f"about {body['mass_kg']:.0f} kg", body["mass_kg"]))
+        self.assertEqual(z["Reach of each arm"], (f"{body['upper_m'] + body['fore_m']:.2f} m", body["upper_m"] + body["fore_m"]))
+        self.assertEqual(z["Height of the wrists"], ("{:.2f} to {:.2f} m".format(*body["lift_m"]), body["lift_m"]))
+        self.assertEqual(z["Opening of each hand"], (f"{P.BROAD.opening:.0f} mm", [P.SLIM.opening, P.SLIM.heel, P.BROAD.heel]))
+        self.assertEqual(P.SLIM.opening, P.BROAD.opening)
+        price, = re.findall(r"with the new hand: ours|with 10% reserve and the new hand: ours \d+ \(\$([\d,]+)\)", (ROOT / "STATUS.md").read_text())
+        self.assertEqual(z["Parts for one robot"][0], f"${price}")
+        self.assertIn("load cell", next(x["more"] for x in self.facts if x["says"] == "Parts for one robot"))
+        self.assertEqual(z["Height"][0], "1.365 m")
+
+    def test_a_number_that_changes_is_noticed(self):
+        note = dict(numbers=json.loads(json.dumps(self.facts)), shape=design.shape(self.m), parts="p", body=self.who["body"], hand=self.who["hand"], banner=design.BANNER, shapes=design.SHAPES)
+        with patch.object(look, "identity", lambda: "p"), patch.object(design, "build", lambda *a: (self.m, self.v)):
+            self.assertEqual(design.today(note), ([], []))
+            self.assertRegex(design.today(dict(note, parts="q"))[0][0], "printed parts have other shapes")
+            self.assertRegex(design.today(dict(note, shape="0"))[1][0], "another shape")
+            self.assertRegex(design.today(dict(note, hand="broad"))[1][0], "says hand 'broad', today it is 'cad_pair'")
+            with tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                for name in ("STATUS.md", "bodies/data/bodies.json", "bodies/data/rates.json", "hardware/hand/NOTICE"):
+                    (root / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy(ROOT / name, root / name)
+                with patch.object(design, "ROOT", root):
+                    self.assertEqual(design.today(note), ([], []))
+                    status, about = (root / "STATUS.md").read_text(), (root / "bodies/data/bodies.json").read_text()
+                    price = next(z["text"] for z in self.facts if z["says"] == "Parts for one robot")
+                    (root / "STATUS.md").write_text(status.replace(price, "$6,001"))
+                    self.assertRegex(design.today(note)[1][0], r"Parts for one robot: the film says \$[\d,]+, STATUS.md, package 6 says \$6,001")
+                    (root / "STATUS.md").write_text(status.replace("prices with 10% reserve", "prices"))
+                    self.assertRegex(design.today(note)[1][0], "does not say the price")
+                    (root / "STATUS.md").write_text(status)
+                    z = json.loads(about)
+                    z["bodies"]["outboard155"]["fields"]["mass_kg"]["value"] = 60.
+                    (root / "bodies/data/bodies.json").write_text(json.dumps(z))
+                    self.assertRegex(design.today(note)[1][0], "mass: 60 in its file, 51")
+                    (root / "bodies/data/bodies.json").write_text(about)
+                    (root / "hardware/hand/NOTICE").write_text("made by us")
+                    self.assertRegex(design.today(note)[1][0], "origin of the hand")
+
+    def test_every_frame_says_model_and_none_has_a_count(self):
+        said, put, pill = [], clip.put, draw.pill
+        texts = lambda *a, **k: (said.append(a[3]), put(*a, **k))[1]
+        labels = lambda *a, **k: (said.append(a[3]), pill(*a, **k))[1]
+        with patch.object(draw, "pill", labels), patch.object(draw, "put", texts), patch.object(design, "put", texts), patch.object(design, "pill", labels):
+            for hand in ("", "a", "b"):
+                said.clear()
+                picture, pen = clip.canvas()
+                design.labels(pen, self.facts, self.who, hand, .063)
+                self.assertEqual(said[0], "MODEL, NOTHING IS BUILT YET")
+                self.assertTrue({design.SHAPES, design.STILL} <= {*said})
+                self.assertEqual([x for x in said if "mm open" in x], {"": [], "a": ["Left hand, slim: 63 mm open, at most 105 mm"], "b": ["Right hand, broad: 63 mm open, at most 105 mm"]}[hand])
+                self.assertEqual([x for x in said if re.search(r"\d+ of \d+|deliver|success|SIMULATED", x)], [])
+            card = design.card(picture, self.facts, self.who, self.request)
+        self.assertEqual((card.size, card.crop((0, 0, 700, 128)).tobytes()), ((clip.W, clip.H), picture.crop((0, 0, 700, 128)).tobytes()))       # the banner stands on the card too
+        self.assertIn("Nothing of this robot is built yet.", said)
+        self.assertLess(design.column(clip.canvas()[1], self.facts), clip.H)
+
+    def test_the_camera_goes_round_once_and_both_hands_open_and_close(self):
+        scene = design.Scene(self.m, mj.MjData(self.m))
+        times = np.arange(0., scene.length, .05)
+        path = [scene.camera(t) for t in times]
+        jumps = [np.abs(np.subtract([*a[0], a[1]], [*b[0], b[1]])).max() for a, b in zip(path, path[1:])]
+        self.assertLess(max(jumps), .15)
+        self.assertTrue(20 <= scene.length + design.CARD + 2. <= 40)                            # s, as the film was ordered
+        angles = [z[2] for z, t in zip(path, times) if t < design.TURN]
+        self.assertAlmostEqual(angles[-1] - angles[0], 360., delta=3.)
+        self.assertGreater(min(np.diff(angles)), 0.)
+        for hand in "ab":
+            wide = [scene.opening(t)[hand] for t, z in zip(times, path) if z[4] == hand]
+            self.assertTrue(min(wide) < .002 and max(wide) > .103)
+            scene.pose({hand: .04})
+            self.assertAlmostEqual(sum(scene.v.qpos[k] for k in scene.jaws[hand]), .04)
+
+    @unittest.skipUnless((look.PARTS / "parts.json").is_file(), "the shapes of the printed parts are not made: film/parts.py")
+    def test_the_printed_parts_lie_where_the_simulated_hand_is(self):
+        """Only the picture changes: every other shape is where the simulation has it, and the boxes of the hands are replaced and not moved."""
+        z = look.of(self.m, "cad_pair")
+        v = mj.MjData(self.m)
+        for q in (0., .02, .0525):
+            v.qpos[:] = self.v.qpos
+            for name in ("al", "ar", "bl", "br"):
+                v.qpos[self.m.joint(name).qposadr[0]] = q
+            mj.mj_kinematics(self.m, v)
+            seen = z.at(v)
+            for n, k in z.id.items():
+                self.assertLess(np.abs(v.geom_xpos[n] - seen.geom_xpos[k]).max(), 1e-6, self.m.geom(n).name)
+        gone = {self.m.geom(n).name for n in range(self.m.ngeom) if n not in z.id}
+        self.assertEqual(sorted(gone), sorted(["acarrier", "apalm", "bguide", "bpalm", *(t + s + k for t in "ab" for s in "lr" for k in ("stem", "pad", "strip", "nose"))]))
+        self.assertEqual((z.m.ngeom - len(z.id), int(z.m.geom_contype.sum())), (sum(len(look.listed()[h]) for h in ("slim", "broad")), 0))
+        self.assertIsNone(look.of(self.m, "broad"))
+        with patch.dict(look.HANDS, cad_pair=dict(a="broad", b="slim")), self.assertRaisesRegex(SystemExit, "not where the simulated hand is"):
+            look.of(self.m, "cad_pair")
 
 
 class Files(unittest.TestCase):

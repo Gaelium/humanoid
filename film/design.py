@@ -21,17 +21,17 @@ from score import controllers, sets
 
 from . import ROOT, SIM, clip, look, no_real, pick, safe, view
 from .board import drawing
-from .clip import AMBER, FPS, GREY, H, INK, TEAL, W, WHITE, put
+from .clip import AMBER, GREY, H, INK, TEAL, W, WHITE, put
+from .draw import Clock, bare, header, pill, place, roll
 
 BANNER = "MODEL, NOTHING IS BUILT YET"
 TITLE = "Kitchen robot with two arms: the newest design"
-SHAPES = "Both hands are drawn in the shapes of their parts, printed and bought. Base, posts, arms and wrists are only simple shapes."
+SHAPES = "Both hands are drawn in the shapes of the parts that will be printed or bought. Base, posts, arms and wrists are only simple shapes."
 STILL = "This is a drawing of the model. No program moves it, and nothing is measured."
 PICTURE = (1310, 822)
 BACK = -.62             # m the robot stands back from the place where it works, so that the turn shows it whole
-TURN, GLIDE, HAND = 15., 1.5, 5.5       # s: once round the robot, from one place to the next, and at each hand
+TURN, GLIDE, HAND = 15., 2., 5.5       # s: once round the robot, from one place to the next, and at each hand
 CARD = 5.
-NAMES = dict(slim="slim", broad="broad")
 
 
 def order(plan=None):
@@ -124,8 +124,8 @@ class Scene:
         self.most = 2. * float(m.joint("al").range[1])
         v.qpos[m.joint("chassis").qposadr[0]] = BACK
         self.pose({t: self.most for t in "ab"})
-        middle = lambda t: .6 * v.xpos[m.body(t + "wrist").id] + .4 * v.site(t + "tcp").xpos
-        self.stops = [((BACK + .02, 0., .78), 3.05, 205., -16.), (middle("a") + [0, 0, -.03], .62, 215., -9.), (middle("b") + [0, 0, -.03], .62, 145., -9.)]
+        middle = lambda t: .45 * v.xpos[m.body(t + "wrist").id] + .55 * v.site(t + "tcp").xpos
+        self.stops = [((BACK + .05, 0., .72), 2.55, 55., -15.), (middle("b"), .44, 505., -11.), (middle("a"), .44, 575., -11.)]         # always turning the same way
         self.length = TURN + 2 * (GLIDE + HAND)
 
     def pose(self, opening):
@@ -137,21 +137,21 @@ class Scene:
 
     def camera(self, t):
         """-> (look at, distance, azimuth, elevation, the hand that is shown or "")"""
-        start, left, right = self.stops
+        start, right, left = self.stops
         between = lambda a, b, s: tuple((1. - s) * np.asarray(p) + s * np.asarray(q) for p, q in zip(a, b))
+        at, far, azimuth, tilt = start
         if t < TURN:
-            at, far, azimuth, tilt = start
-            return at, far, azimuth - 360. * steady(t / TURN), tilt, ""
+            return at, far, azimuth + 360. * steady(t / TURN), tilt, ""
         t -= TURN
         if t < GLIDE + HAND:
-            return *between(start, left, ease(t / GLIDE)), "a" * (t >= .6 * GLIDE)
+            return *between((at, far, azimuth + 360., tilt), right, ease(t / GLIDE)), "b" * bool(t >= .6 * GLIDE)
         t -= GLIDE + HAND
-        return *between(left, right, ease(t / GLIDE)), "ab"[t >= .5 * GLIDE]
+        return *between(right, left, ease(t / GLIDE)), "ba"[bool(t >= .5 * GLIDE)]
 
     def opening(self, t):
-        """m between the fingers of the left and of the right hand: open, once closed and open again, twice."""
+        """m between the fingers of each hand: first the right one closes and opens twice, then the left one."""
         out = {}
-        for n, hand in enumerate("ab"):
+        for n, hand in enumerate("ba"):
             s = (t - TURN - GLIDE - n * (GLIDE + HAND)) / HAND
             out[hand] = self.most * (.5 + .5 * np.cos(4. * np.pi * np.clip(s, 0., 1.)))
         return out
@@ -174,7 +174,7 @@ def ghost(m, scene, ids, camera_x):
             g.rgba[3], g.transparent = 0., 1
 
 
-def column(draw, facts, words):
+def column(draw, facts):
     """The numbers beside the picture."""
     x, y, wide = PICTURE[0] + 34, 140, W - PICTURE[0] - 58
     for z in facts:
@@ -222,19 +222,33 @@ def today(note):
     return parts, facts + [f"{k}: the film says it, and no file does any more" for k in old if k not in [z["says"] for z in now]]
 
 
+def labels(draw, facts, who, hand, wide):
+    """All that is written on a frame. hand: the one that is shown close, and how wide it is open, in m"""
+    hands = look.HANDS[who["hand"]]
+    header(draw, TITLE, f"Body {who['body']}, hands to be printed: {hands['a']} on the left arm, {hands['b']} on the right", "a model, no run", says=BANNER)
+    if hand:
+        pill(draw, 20, 146, f"{dict(a='Left', b='Right')[hand]} hand, {hands[hand]}: {rounded(1e3 * wide, 0)} mm open, at most {next(z['text'] for z in facts if z['says'] == 'Opening of each hand')}", 34, INK, WHITE)
+    column(draw, facts)
+    y = put(draw, 24, 962, SHAPES, 30, WHITE, width=PICTURE[0] - 30, most=2)
+    put(draw, 24, y, STILL, 28, GREY, width=PICTURE[0] - 30)
+
+
 def draw_all(out, watch, stills=None):
-    from .draw import bare, header, pill, roll, Clock
     who, request = order()
     m, v = build(who, request)
     facts, _ = numbers(m, who), supplied()
     m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = W, H, 8
-    m.vis.quality.shadowsize, m.vis.map.shadowclip = 8192, 3.4 / m.stat.extent
+    m.vis.quality.shadowsize, m.vis.map.shadowclip = 8192, 3.  # a narrower one speckles the floor behind the room
+    lamp = np.array([.7, -1.5, 4.6])                            # nearer to the robot's axis than the room's own, so that its shadows are whole and sharp
+    m.light_pos[0], m.light_dir[0] = lamp, (np.array([-.25, 0., .5]) - lamp) / np.linalg.norm(np.array([-.25, 0., .5]) - lamp)
+    m.mat_reflectance[:] = np.minimum(m.mat_reflectance, .06)
     m.vis.map.fogstart, m.vis.map.fogend, m.vis.rgba.fog[:] = 4.5 / m.stat.extent, 11. / m.stat.extent, [.66, .76, .82, 1.]
     seen, scene, option = look.of(m, who["hand"]), Scene(m, v), bare()
     ids = {seen.id[n]: m.geom(n).name for n in seen.id if m.geom_bodyid[n] == 0 and m.geom(n).name != "floor"}
     ids.update({seen.id[n]: "article" for n in seen.id if m.body_rootid[m.geom_bodyid[n]] == m.body("article").id})
-    renderer, hands = mj.Renderer(seen.m, height=PICTURE[1], width=PICTURE[0]), look.HANDS[who["hand"]]
-    second = f"Body {who['body']}, printed hands: {hands['a']} on the left arm, {hands['b']} on the right"
+    renderers = [mj.Renderer(seen.m, height=PICTURE[1], width=PICTURE[0])]
+    seen.m.vis.map.shadowclip = .9                              # finer for the hands, where no floor behind the room is seen
+    renderers.append(mj.Renderer(seen.m, height=PICTURE[1], width=PICTURE[0]))
 
     def frame(t, still):
         picture, draw = clip.canvas()
@@ -242,22 +256,18 @@ def draw_all(out, watch, stills=None):
         wide = scene.opening(t)
         scene.pose(wide)
         cam = view.camera(place[0], float(place[1]), (float(place[2]), float(place[3])))
+        renderer = renderers[bool(hand)]
         renderer.update_scene(seen.at(v), camera=cam, scene_option=option)
         renderer.scene.flags[mj.mjtRndFlag.mjRND_FOG] = 1
         ghost(m, renderer.scene, ids, float(view.eye(cam.lookat, cam.distance, (cam.azimuth, cam.elevation))[0]))
         picture.paste(Image.fromarray(renderer.render()), (0, 128))
-        header(draw, TITLE, second, "a model, no run", says=BANNER)
-        if hand:
-            side = dict(a="Left", b="Right")[hand]
-            pill(draw, 20, 146, f"{side} hand, {hands[hand]}: {rounded(1e3 * wide[hand], 0)} mm open, at most {facts[4]['text']}", 34, INK, WHITE)
-        column(draw, facts, words=None)
-        y = put(draw, 24, 962, SHAPES, 30, WHITE, width=PICTURE[0] - 30, most=2)
-        put(draw, 24, y, STILL, 28, GREY, width=PICTURE[0] - 30)
+        labels(draw, facts, who, hand, wide.get(hand))
         return picture
     try:
         film, more = roll(out, Clock(scene.length, 1.), frame, lambda last: card(last, facts, who, request), watch, stills, event=TURN + GLIDE + .25 * HAND, card_s=CARD + 2.)
     finally:
-        renderer.close()
+        for x in renderers:
+            x.close()
     return film, dict(more, numbers=facts, shape=shape(m), parts=look.identity(), body=who["body"], hand=who["hand"], banner=BANNER, shapes=SHAPES, room=dict(set=request["set"], index=request["index"]))
 
 
@@ -265,7 +275,6 @@ def main(a):
     name = a.clip
     commit, date = pick.fixed(name)
     out, stills = no_real(a.name or name), [float(x) for x in a.stills.split(",")] if a.stills else None
-    from .draw import place
     out = place(out, name, a)
     with drawing(pick.shots()["quiet"]) as watch:
         film, more = draw_all(out, watch, stills)
