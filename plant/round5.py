@@ -68,8 +68,20 @@ def score():
                 yield dict(FLAT, index=index, controller=controller, hand=hand, conditions=["none", "firstbuild"], **more)
 
 
+AGAIN = [90 + k + 15 * (k % 2) for k in range(15)]      # each task once, in familiar and in unfamiliar rooms by turns, and none of them in the list sound
+
+
+def again():
+    """DECIDES whether the candidate of the claim still runs to the last bit as in p3h-r4 (hashes.final) with everything of round 5 switched off. 15 requests: 5 with both controllers, 5 with
+    each one alone. score.run:one"""
+    for controller, more in SIDES["candidate"].items():
+        for index in AGAIN[:5] + (AGAIN[5:10] if controller == "known" else AGAIN[10:]):
+            yield dict(set="dev150", index=index, controller=controller, conditions=CONDITIONS, contacts="all", **more)
+
+
 LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), swapsc=("hardware.hand.wrist:loads", lambda: swaps(("camera",))), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
-             breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score))
+             breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score),
+             again=("score.run:one", again))
 
 if __name__ == "__main__":
     for job in LISTS[sys.argv[1]][1]():
