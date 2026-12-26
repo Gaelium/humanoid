@@ -11,7 +11,7 @@ Writes nothing. A film that is not true any more is drawn again with --replace, 
 """
 import json
 
-from . import SIM, match, mock, pick, proof, shoot
+from . import SIM, beside, match, mock, pick, proof, shoot
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -71,10 +71,12 @@ def chosen(note, plan):
         return [f"film/shots.json has no clip {note['clip']} any more"]
     now = [r for row in pick.answer(note["clip"], plan) for r in row]
     out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}"] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
-    for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now})):
-        old = {r["who"]: r[k] for r in note["runs"]}
+    for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now}),
+                   ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
+        old = {r["who"]: r.get(k, "") for r in note["runs"]}
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
-    return out
+    often = pick.common(plan["clips"][note["clip"]])
+    return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 
 def tried(note):
@@ -91,7 +93,7 @@ def tried(note):
         mock.logged(p)
     except shoot.Differs as why:
         record.append(str(why))
-    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "final", "count")}, dict(batch=entry["batch"], commit=entry["commit"], log=entry["log"], log_sha256=entry["sha256"], final=entry["final"], count=of)
+    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "beside", "final", "count")}, dict(beside=entry.get("beside"), batch=entry["batch"], commit=entry["commit"], log=entry["log"], log_sha256=entry["sha256"], final=entry["final"], count=of)
     record += [f"the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
     if take and not takes:
         record += [f"it says what is not borne out: {x}" for x in proof.tried(take, dict(note["words"], steps=mock.said(take)["steps"])) if not x.startswith("end: ")]
@@ -99,11 +101,26 @@ def tried(note):
 
 
 def pair(note):
-    """A phone's film beside its replay: is the log still the one, is the film, and are both still tied when it says REAL ARM?"""
+    """A phone's film beside its replay: is the log still the one, is the film, and are they still what they were called, a real film of this very trial or one that nothing ties to a real trial?"""
     film, log = shoot.Path(note["film"]["file"]), shoot.Path(note["log"]["file"])
     gone = [f"{path} is gone or was changed" for path, digest in ((film, note["film"]["sha256"]), (log, note["log"]["sha256"])) if not path.is_file() or shoot.sha(path) != digest]
     where = SIM / "takes" / "arm" / f"{log.stem}-{note['log']['sha256'][:8]}"
-    return [f"no take in {where}"] * (load(where) is None), gone or (why_not(lambda: match.certain(film, log) and []) if note["real"] else [])
+
+    def called():
+        now = beside.LABEL[beside.whose(film, log)[0] is not None]
+        says = note.get("label") if note["real"] == (note.get("label") == beside.LABEL[True]) else None          # an older version of the tool said TEST FILM
+        return [f"its left half says {says or 'what nobody had checked'!r}, and today that is {now!r}"] * (says != now)
+    return [f"no take in {where}"] * (load(where) is None), gone or why_not(called)
+
+
+def program(note):
+    """A remark when the program of the mock arm has changed since: the film stays true, but it does not show what the arm does today."""
+    from arm import trial
+    try:
+        then, now = mock.found(note["clip"])[1]["hashes"].get("code"), trial.plays_hash()
+    except (SystemExit, pick.Waits, KeyError):
+        return []
+    return [f"it shows the arm's program {str(then)[:8]}, and today's is {now[:8]}: newer tries are needed if it is to show what the arm does now"] * (then != now)
 
 
 def arm_moved(note):
@@ -126,6 +143,7 @@ def one(path):
             z["note"] += spliced(note)
         else:
             z["take"], z["record"] = dict(arm=tried, beside=pair).get(note["kind"], scored)(note)
+        remarks += program(note) if note["kind"] == "arm" else []
         z["real arm"] = in_reel(note) if note["kind"] == "reel" else arm_moved(note)
     except FileNotFoundError:
         return dict(note=["there is no note beside it"], take=None, record=None, **{"real arm": None}), []
@@ -173,6 +191,8 @@ def main(names=()):
         if lines:
             bad[path.stem] = json.loads(path.with_suffix(".json").read_text()).get("clip") if path.with_suffix(".json").is_file() and "can't be read" not in lines[0] else None
     print(f"{len(paths) - len(bad)} of {len(paths)} finished films are true today" + f". To be drawn again, or put away: {', '.join(bad)}" * bool(bad))
+    if bad:
+        print(f"  python -m film away {' '.join(map(repr, bad))}")
     plan = pick.shots()["clips"]
     for name, clip in bad.items():
         if clip == name and name in plan:
