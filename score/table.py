@@ -175,7 +175,7 @@ def named_apart(z):
 
 def assumed(runs):
     """What the planner switches of these runs take for true without having seen it (score/controllers.py, ASSUMES)."""
-    return sorted({x for r in runs for x in controllers.assumes(r["options"])})
+    return sorted({x for r in runs for x in controllers.assumes(r["options"], r["controller"])})
 
 
 def cell(rs):

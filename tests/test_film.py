@@ -902,26 +902,58 @@ class Pictures(unittest.TestCase):
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
         self.assertEqual(words.controller(r, True), "camera controller + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
 
-    def test_what_tops_takes_for_true_stands_on_every_card(self):
-        """Only with that switch, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where it does not belong."""
-        for planner, there in ((dict(tops=True, board=True, mug="either"), True), (dict(cabinet=True, rears=True), False), (dict(tops="strip"), False), (dict(mug="direct"), False), (None, False)):
+    def test_what_a_switch_takes_for_true_stands_on_every_card(self):
+        """Only with tops, and with edge for the controller that sees, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where
+        it does not belong."""
+        both = dict(tops=True, board=True, mug="either", ample=True, edge=True)
+        for who, planner, there in (("camera", dict(tops=True, board=True, mug="either"), ["tops"]), ("camera", dict(cabinet=True, rears=True), []), ("camera", dict(tops="strip"), []), ("camera", dict(mug="direct"), []),
+                                    ("camera", None, []), ("camera", both, ["tops", "edge"]), ("camera", dict(ample=True, edge=True), ["edge"]), ("camera", dict(ample=True, edge=False), []), ("known", dict(ample=True, edge=True), [])):
             r = made(end_mm=5., acquired_ms=120.)
-            r["options"], r["controller"] = dict(centre=True, **({"planner": planner} if planner else {})), "camera"
-            take = self.take(r)
-            self.assertEqual((words.assumed(r), proof.clip(take, self.ref)), (words.ASSUMED * there, []), planner)
+            r["options"], r["controller"] = dict(centre=True, **({"planner": planner} if planner else {})), who
+            take, want = self.take(r), [words.ASSUMED[k] for k in there]
+            self.assertEqual((words.assumed(r), proof.clip(take, self.ref)), (want, []), (who, planner))
             rows = draw.last_card(type("T", (dict,), dict(moments=[]))(take), self.ref)
-            self.assertEqual([row[0] for row in rows if row[0].startswith("Assumed")], [words.ASSUMED + "."] * there)
-            draw.card(Image.new("RGB", (clip.W, clip.H)), rows, True)
-            with patch.object(words, "assumed", lambda r: "" if there else words.ASSUMED):
-                self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("assumed: ")]), 1)
+            self.assertEqual([row[0] for row in rows if row[0].startswith("Assumed")], [x + "." for x in want])
+            draw.full_card(Image.new("RGB", (clip.W, clip.H)), rows, True)
+            for wrong in ([], [words.ASSUMED["tops"]], [words.ASSUMED["edge"]], [*words.ASSUMED.values()]):
+                with patch.object(words, "assumed", lambda r: wrong):
+                    self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("assumed: ")]), int(wrong != want))
             said = words.controller(r)
-            for name in ("tops", "board", "mug"):
-                self.assertEqual(words.STEPS[name] in said, bool(planner) and planner.get(name) not in (None, "direct"), (planner, name))
-        self.assertIn("level", words.ASSUMED)
-        self.assertIn("Thin things", words.ASSUMED)
-        for width, size in ((860, 28), (clip.W - 48, 28)):                 # half of a pair, and a grid
-            _, d = clip.canvas()
-            self.assertLessEqual(len(clip.lines(d, words.ASSUMED + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
+            for name in ("tops", "board", "mug", "edge"):
+                self.assertEqual(words.STEPS[name] in said, bool(planner) and planner.get(name) not in (None, False, "direct"), (planner, name))
+        for name, some in dict(tops=("level", "Thin things"), edge=("table", "draining board", "simulated kitchens", "moved wrong")).items():
+            for x in some:
+                self.assertIn(x, words.ASSUMED[name])
+            for width, size in ((860, 28), (clip.W - 48, 28)):             # half of a pair, and a grid
+                _, d = clip.canvas()
+                self.assertLessEqual(len(clip.lines(d, words.ASSUMED[name] + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
+
+    def test_every_switch_of_the_candidate_and_both_sentences_fit_on_every_end_card(self):
+        fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=()))
+        side = lambda n: {who: dict(z.get("options", {}), **({"planner": z["planner"]} if "planner" in z else {})) for who, z in candidate.SIDES[n].items()}
+        cam, drawn, put = SimpleNamespace(azimuth=0, elevation=0, distance=1.), [], clip.put
+        eye = lambda take, cam, w, h, *a: SimpleNamespace(picture=lambda *a: Image.new("RGB", (w, h)), camera=lambda t: None, cam=None, now=lambda t: None, close=lambda: None, size=(w, h))
+        bad = dict(t=1.2, text="The left hand did not get a firm grip on the cup", at=(), bad=True, counts=True, missed="", short="did not get a firm grip", brief=False, hard=False)
+        for who in ("camera", "known"):
+            takes = []
+            for n in ("base", "candidate"):
+                r = made([("place", 16.)], task="sink", end_mm=126.4, acquired_ms=120.)
+                r.update(options=side(n)[who], controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
+                takes.append(fake(self.take(r)))
+                takes[-1].moments, takes[-1].first = [bad], bad
+            want = [words.ASSUMED[k] + "." for k in ("tops", "edge")] * (who == "camera")
+            with patch.object(draw.view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Eye", eye), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: ending(frame(3., False))), \
+                    patch.object(draw, "put", lambda d, x, y, text, *a, **k: drawn.append(text) or put(d, x, y, text, *a, **k)):
+                draw.pair(takes, [dict(count=[57, 150], label="baseline"), dict(count=[125, 150], label="all steps of round 4, a load cell in each hand")], "x.mp4")
+                self.assertEqual([x for x in dict.fromkeys(drawn) if x.startswith("Assumed")], want)
+                drawn.clear()
+                draw.single(takes[1], dict(count=[125, 150], often=[14, 26], rule=1, label="all steps of round 4, a load cell in each hand"), "x.mp4")
+                self.assertEqual([x for x in drawn if x.startswith("Assumed")][-len(want) or len(drawn):], want)
+                drawn.clear()
+                draw.grid(takes[1:] * 15, [dict(count=[12, 15], whole=[125, 150], aside="as a first build", batch="p3h-r4", label="all steps of round 4, a load cell in each hand")] * 15, "x.mp4")
+                self.assertEqual([x for x in drawn if x.startswith("Assumed")], want)
+                self.assertIn(words.added(takes[1]["record"], True) + ".", drawn)
+                drawn.clear()
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
         """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its

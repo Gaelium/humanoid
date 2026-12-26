@@ -475,7 +475,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres 
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
                 guard="stops when something pushes back")
-TAKEN = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"        # of the switch tops, and only of it
+TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
+             edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
@@ -569,7 +570,8 @@ def sentences(z, take, ref, words):
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
-    out.append(("assumed", s["assumed"], s["assumed"] == TAKEN * (on.get("tops") in (True, "level"))))
+    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN["edge"]] * (r["controller"] == "camera" and "edge" in on)          # who is told the room knows its edges
+    out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:

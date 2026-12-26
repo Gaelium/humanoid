@@ -7,7 +7,9 @@ camera.py   the camera on the hand behind Reading.look. Option look: the old mod
 views.py    compares the places found in the pictures with the true ones and with rays. Development only
 returns.py  how far the believed height and the believed inner face of a side return are from the true ones, and what the planner does with it. Development only, no physics
 unseen.py   public G7 requests that nobody used, and the fixed draw of 40 of them that decides about ample and edge for the camera
-candidate.py  the options of the round 4 candidate, and the lists plant/jobs/r4.jsonl (dev150) and claim-r4.jsonl (once01) made from them. How the lead uses the second
+candidate.py  the options of the round 4 candidate, the claim about it, and the lists plant/jobs/r4.jsonl (dev150) and claim-r4.jsonl (once01, three sides) made from them. How the lead uses
+              the second, and what the separate check found
+claimed.py    the plan of evaluation of that claim: four comparisons in a fixed order, then everything else as secondary. Reads finished batches, refuses incomplete ones
 faults.py   a study entry: runs with a broken load cell
 guard.py    runs that keep every command and reading, and the guard (control/guard.py) played over them: what good runs show, which it would stop, how soon it stops a hit
 clear.py    scene variant in which the canister that blocks the goal can be moved, with its own request list and table
@@ -42,7 +44,9 @@ steps-eye-retry  the same, and a second attempt after a failed grip (control/ret
                  size that it saw: with the 1.5 mm of the known room it let go of a block that it held well (camera, block 5, 4 of 4 runs)
 r4               the candidate of round 4, both controllers, to be compared with steps04 and base04: roomy, wide with near (a far end place only when nothing nearer
                  plans with as much room), ample (the plan that stands most errors, control/ample.py), edge (feel where the supporting surface ends, control/edge.py) and land for both,
-                 and the seeing switches of steps-camera for the camera; feel with its net, centre, gentle, and the guard watching
+                 and the seeing switches of steps-camera for the camera; feel with its net, centre, gentle, and the guard watching. ASSUMED for the camera, besides the tops of the returns:
+                 the ends of the worktop and the place of the draining board, which edge feels for, are those of the simulated kitchens (score/controllers.py, ASSUMES)
+claim-r4         three sides on once01: r4, the options of steps04 and no options, 900 jobs. Nobody submits it before score.sets claim has given its jobs their number
 Compare steps-eye and steps-eye-retry with steps, not only with base04. centre can change bowl, plate and bin only, wide only what is refused today. rears
 builds on cabinet, so compare the two. tuned.json says which requests were looked at for which step. None of dev150 is untouched: all 150 were run with prototypes.
 unreachable.json names five requests that no pose of this body reaches; score.table names them beside the headline and counts them all the same.

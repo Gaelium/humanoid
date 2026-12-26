@@ -14,6 +14,9 @@ not stand when nothing is known, the height, or the height and one axis. ``plan`
 part ``Edge`` goes there. No contact with anything but the supporting surface is meant: the net of control/feel.py is always on here, and a hand that points down and moves
 through the air ends the run at the first push above ``knock``.
 
+ASSUMED, with the camera: the frame shows the front of the worktop, but not where it ends to the left and right, nor the draining board. Their places in the believed room are measures
+of the simulated kitchens (robot/home_room.py). A real one that ends elsewhere would be read as an error of the arm (score/controllers.py, ASSUMES).
+
 One arm only. So of control/gentle.py it meets the slow set-down (the correction stays the same through "Land") and never the step off the rim of a dish.
 """
 from collections import Counter

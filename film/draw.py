@@ -294,6 +294,16 @@ def card(picture, rows, good):
     return dark
 
 
+def full_card(picture, rows, good):
+    """card, with smaller letters below the verdict where there are more words than room: a run with every switch has two sentences about what was assumed."""
+    for less in range(0, 13, 2):
+        try:
+            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good)
+        except ValueError as why:
+            wrong = why
+    raise wrong
+
+
 def fit(draw, x, y, text, size, color, width, low):
     """Bold text that ends above ``low``, in smaller letters where it has to."""
     while size >= clip.LEAST:
@@ -356,7 +366,7 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.ruled(r, ref), words.assumed(r)]
+    more = [words.ruled(r, ref), *words.assumed(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -394,7 +404,7 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
     rows = last_card(take, ref)
     clock = Clock(end, speed, first and first["t"])
     try:
-        return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
+        return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
                     cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
@@ -495,7 +505,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
-            for more in filter(None, (words.ruled(r, ref), words.assumed(r))):
+            for more in filter(None, (words.ruled(r, ref), *words.assumed(r))):
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
@@ -533,7 +543,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     cols, rows = shape(len(takes))
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
-    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + [x for x in [words.assumed(takes[0]["record"])] if x]
+    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"])
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2

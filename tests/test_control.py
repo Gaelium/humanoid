@@ -1,9 +1,13 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
 from collections import Counter
+import contextlib
 import copy
+import io
 import json
 from dataclasses import replace
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -17,10 +21,11 @@ import control
 from control import clear, core, eye, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
 import plant
-from plant import attempts, camera, candidate, clear as scene
+from plant import attempts, camera, candidate, claimed, clear as scene
 from rig import api, g7, play
 from robot import depth, home_view
-from score import conditions, controllers, leaks, looks, run, sets, table
+from score import conditions, controllers, leaks, looks, press, run, sets, table, way
+from tests.test_score_verdict import run as made
 
 
 def spoon():
@@ -904,6 +909,9 @@ class Seen(unittest.TestCase):
                 seen = controllers.camera(brief, *frame, cabinet=True, rears=True, tops=asked).info["seen"]
                 self.assertEqual(seen.get("assumes"), [controllers.ASSUMES["tops"]] if flat else None)      # the record says what was taken for true
             self.assertNotIn("assumes", controllers.camera(brief, *frame, cabinet=True, rears=True, board=True).info["seen"])
+            for more, want in ((dict(ample=True, edge=True), ["edge"]), (dict(ample=True, edge=True, tops=True), ["tops", "edge"]), (dict(ample=True, edge=dict(axes="x"), rears=True), ["edge"]), (dict(ample=True, edge=False), None)):
+                self.assertEqual((controllers.camera(brief, *frame, **more).info.get("seen") or {}).get("assumes"), want and [controllers.ASSUMES[k] for k in want], more)
+            self.assertNotIn("seen", controllers.known(case, case["room"], ample=True, edge=True).info)          # it is told where the worktop ends
             with self.assertRaises(ValueError):
                 controllers.camera(brief, *frame, tops="low")
 
@@ -923,19 +931,37 @@ class Lists(unittest.TestCase):
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
             self.assertEqual(jobs, [dict(b, options=want[name], **hand, **self.study(want[name])) for b in base], name)
 
-    def test_the_lists_of_the_fourth_round_come_from_one_place_and_the_claim_holds_both_sides(self):
+    def test_the_lists_of_the_fourth_round_come_from_one_place_and_the_claim_holds_three_sides(self):
         dev, claim = ([json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{n}.jsonl").read_text().splitlines()] for n in ("r4", "claim-r4"))
-        self.assertEqual((dev, claim), (list(candidate.jobs("dev150")), list(candidate.jobs("once01", True))))
-        self.assertEqual((len(dev), len(claim), len({json.dumps(p, sort_keys=True) for p in claim})), (300, 600, 600))
+        self.assertEqual((dev, claim), (list(candidate.jobs("dev150")), list(candidate.jobs("once01", candidate.SIDES))))
+        self.assertEqual((len(dev), len(claim), len({json.dumps(p, sort_keys=True) for p in claim})), (300, 900, 900))
         entry = json.loads((Path(sets.__file__).parent / "scenes/index.json").read_text())["once01"]
         self.assertNotIn("claim", entry)                                    # still shut, and nothing here opens it
         for p in claim:                                                     # what score.sets.claim asks of a list
             self.assertTrue(p["set"] == "once01" and p["index"] in range(entry["cases"]) and isinstance(p["conditions"], list) and "claim" not in p)
         self.assertLessEqual({c for p in claim for c in p["conditions"]}, set(conditions.CONDITIONS))
-        sides = Counter((p["controller"], bool(p.get("planner"))) for p in claim)
-        self.assertEqual(sides, dict.fromkeys([(c, on) for c in ("known", "camera") for on in (True, False)], 150))
-        self.assertEqual([p for p in claim if "planner" not in p], [dict(set="once01", index=i, controller=c, conditions=candidate.CONDITIONS, contacts="all") for i in range(150) for c in ("known", "camera")])
+        by = lambda name: [p for p in claim if {k: v for k, v in p.items() if k in ("options", "planner")} == candidate.SIDES[name][p["controller"]]]
+        base = [dict(set="once01", index=i, controller=c, conditions=candidate.CONDITIONS, contacts="all") for i in range(150) for c in ("known", "camera")]
+        self.assertEqual(by("base"), base)
+        self.assertEqual(by("candidate"), [dict(p, set="once01") for p in dev])
+        # p3d-steps: the list that it ran from, without its fifth condition and with the ticks kept, as steps04 had it
+        steps = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs/steps.jsonl").read_text().splitlines()]
+        same = lambda ps: sorted(json.dumps(dict(p, set="", conditions="", contacts=""), sort_keys=True) for p in ps)
+        self.assertEqual(same(by("steps")), same(steps))
+        for p in by("steps"):
+            self.assertEqual(p, dict(p, set="once01", conditions=candidate.CONDITIONS, contacts="all"))
         self.assertFalse({"retry", "look", "eye"} & set(candidate.OPTIONS))
+
+    def test_the_claim_is_one_sentence_and_fits(self):
+        self.assertLessEqual(len(candidate.SAY), 900)
+        self.assertNotRegex(candidate.SAY[:-1], r"\.\s|\n")
+        order = [candidate.SAY.index(x) for x in ("(1) camera, candidate against the base controller without options", "(2) known, the same", "(3) camera, candidate against the options of p3d-steps",
+                                                  "(4) known, candidate against the options of p3d-steps", "never as the claim.")]
+        self.assertEqual((order, claimed.ORDER), (sorted(order), (("camera", "base"), ("known", "base"), ("camera", "steps"), ("known", "steps"))))
+        for x in ("once01, 150 requests", "delivered with touch", f"condition {claimed.MAIN}", "two-sided sign test", f"level {100 * claimed.LEVEL:.0f} percent", "first comparison that is not significant ends the list"):
+            self.assertIn(x, candidate.SAY)
+        out = subprocess.run([sys.executable, "-m", "plant.candidate", "say"], cwd=Path(sets.__file__).parents[1], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out, candidate.SAY + "\n")
 
     def study(self, options):
         """The options that are put aside run in studies alone, and their lists say so."""
@@ -1082,6 +1108,110 @@ class Clear(unittest.TestCase):
         robot.v.joint("canister").qpos[3:] = (.7071, .7071, 0., 0.)
         mj.mj_kinematics(robot.m, robot.v)
         self.assertLessEqual({"canister", "place"}, set(robot.score()["events"]))
+
+
+class Claim(unittest.TestCase):
+    """plant/claimed.py on made-up batches: what it refuses, and where the list ends."""
+
+    def batch(self, d, name, side, lost, name_of="dev150", change=None, **request):
+        """One side as a finished batch. ``lost``: {controller: requests that fail at firstbuild}. ``change``: gets the rows before they are written."""
+        plain = made(hits=[], hit_count=0, way=dict(way.NOTHING), press=dict(press.NOTHING))
+        failed = made([("place", 16.)], hits=[], hit_count=0, way=dict(way.NOTHING), press=dict(press.NOTHING))
+        rows = []
+        for p in candidate.jobs(name_of, (side,)):
+            runs = []
+            for c in p["conditions"]:
+                r = copy.deepcopy(failed if c == "firstbuild" and p["index"] in lost.get(p["controller"], ()) else plain)
+                r.update(controller=p["controller"], options=table.options(p), condition=conditions.CONDITIONS[c].record())
+                r["request"].update(set=name_of, index=p["index"], seed=p["index"], salt="s", task=("cup", "mug", "sink")[p["index"] % 3], cell=("same", "both")[p["index"] // 3 % 2], familiar=p["index"] // 3 % 2 == 0, **request)
+                runs.append(r)
+            rows.append(dict(status="done", commit="c" * 40, machine="m", params=p, record=dict(runs=runs)))
+        if change:
+            change(rows)
+        path = Path(d) / name
+        path.write_text("".join(json.dumps(x) + "\n" for x in rows))
+        return str(path)
+
+    def three(self, d, candidate=None, steps=None, base=None, **more):
+        many = dict(known=range(30, 90), camera=range(30, 90))
+        return [self.batch(d, n, n, z, **more) for n, z in (("candidate", candidate or dict(known=range(30, 34), camera=range(30, 38))), ("steps", steps or dict(known=range(30, 50), camera=range(30, 60))), ("base", base or many))]
+
+    def test_four_comparisons_in_their_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            text, data = claimed.report(self.three(d))
+            lines = text.splitlines()
+            at = [next(i for i, x in enumerate(lines) if x.startswith(f"({n}) {who}")) for n, who in ((1, "camera"), (2, "known"), (3, "camera"), (4, "known"))]
+            self.assertEqual((data["stands"], at, data["simulated"], data["claim"]), ([1, 2, 3, 4], sorted(at), True, None))
+            self.assertIn("90 -> 142 of 150, won 52, lost 0, p = 4.4e-16; +34.7 points, 95% by request", lines[at[0]])
+            self.assertIn("130 -> 146 of 150, won 16, lost 0, p = 3.1e-05", lines[at[3]])
+            self.assertTrue(lines[1].startswith("NO CLAIM. dev150 is a development set"), lines[1])
+            self.assertLess(lines.index("PRIMARY, in the fixed order"), at[0])
+            self.assertLess(at[3], next(i for i, x in enumerate(lines) if x.startswith("SECONDARY")))
+            for k in ("tops", "edge"):
+                self.assertEqual(lines.count("ASSUMED, camera, the candidate: " + controllers.ASSUMES[k]), 1)
+            self.assertFalse([x for x in lines if x.startswith("ASSUMED, known")])
+            with patch.object(sys, "argv", ["claimed", *(str(Path(d) / n) for n in ("base", "candidate", "steps")), "--out", str(Path(d) / "out/x.json")]), contextlib.redirect_stdout(io.StringIO()) as out:
+                claimed.main()                                              # the order of the batches says nothing
+            self.assertEqual(out.getvalue().splitlines()[2:], lines[2:])
+            self.assertEqual([z["number"] for z in json.loads((Path(d) / "out/x.json").read_text())["comparisons"]], [1, 2, 3, 4])
+
+    def test_the_first_that_is_not_significant_ends_the_list(self):
+        some = dict(known=range(30, 90), camera=range(30, 90))
+        with tempfile.TemporaryDirectory() as d:
+            for name, more, stands, ends in (("the second", dict(candidate=dict(known=range(30, 85), camera=range(30, 38))), [1], "NOT SIGNIFICANT"),                  # 5 to 0, p = .06
+                                             ("the first, the wrong way round", dict(candidate=dict(known=(), camera=range(0, 100)), steps=some), [], "the candidate delivers LESS"),
+                                             ("the third", dict(steps=dict(known=range(30, 50), camera=range(30, 38))), [1, 2], "NOT SIGNIFICANT")):
+                text, data = claimed.report(self.three(d, **more))
+                first, second = text.split("SECONDARY")
+                self.assertEqual((data["stands"], first.count("THE LIST ENDS HERE"), first.count("NOT CLAIMED, because the list ended above")), (stands, 1, 3 - len(stands)), name)
+                self.assertIn(ends, first)
+                self.assertEqual([f"\n({n}) " in second for n in (1, 2, 3, 4)], [n not in stands for n in (1, 2, 3, 4)], name)        # their numbers are not hidden, but stand below
+
+    def test_what_is_not_complete_is_refused(self):
+        def fail(rows):
+            rows[7].update(status="error", error="died", record=None)
+        def stopped(rows):
+            rows[7].update(status="timeout", error="", record=None)
+        def short(rows):
+            rows[7]["record"]["runs"].pop()
+        def double(rows):
+            rows.append(copy.deepcopy(rows[7]))
+        def other(rows):
+            rows[7]["record"]["runs"][0]["options"] = dict(feel=True)
+        def old(rows):
+            for r in rows[7]["record"]["runs"]:
+                del r["metrics"]["way"]
+        def here(rows):
+            rows[7]["record"]["runs"][0]["metrics"]["closed"] = controllers.HERE
+        with tempfile.TemporaryDirectory() as d:
+            whole = self.three(d)
+            for change, why in ((fail, "1 jobs left no result, the first: error"), (stopped, "1 jobs left no result, the first: timeout"), (short, "Missing: 1 of 150 requests of steps, camera, firstbuild-high"),
+                                (lambda rows: rows.pop(7), "Missing: 1 of 150 requests of steps, camera, none"), (double, "twice|double"), (other, "Not a side of the claim: 1 runs of camera feel=true"),
+                                (old, "older ones"), (here, "beside what is hidden")):
+                broken = self.batch(d, "broken", "steps", dict(known=(), camera=()), change=change)
+                with self.assertRaisesRegex(ValueError, why):
+                    claimed.report([whole[0], broken, whole[2]])
+            with self.assertRaisesRegex(ValueError, "Missing: 150 of 150 requests of steps, known, none"):
+                claimed.report([whole[0], whole[2]])
+            with patch.object(claimed.table, "unfinished", lambda names: 3), self.assertRaisesRegex(ValueError, "3 jobs of .* are not finished"):
+                claimed.report(whole)
+            with patch.object(sys, "argv", ["claimed", whole[0]]), self.assertRaisesRegex(SystemExit, "REFUSED. Not complete"):
+                claimed.main()
+
+    def test_a_claimed_set_is_read_only_with_its_own_claim(self):
+        entry = dict(kind="once", cases=150, sha256="x")
+        opened = dict(entry, claim="once01-abc", commit="c" * 40, say=candidate.SAY)
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(sets, "listed", lambda: dict(once01=opened)):
+                text, data = claimed.report(self.three(d, name_of="once01", claim="once01-abc"))
+                self.assertEqual((data["claim"], text.splitlines()[1]), ("once01-abc", f"claim once01-abc: {candidate.SAY}"))
+                self.assertNotIn("NO CLAIM", text)
+                self.assertIn("What stands: (1), (2), (3), (4)\n", text)
+            names = [str(Path(d) / n) for n in ("candidate", "steps", "base")]
+            for z, why in ((entry, "names no claim on once01"), (dict(opened, claim="once01-other"), "3600 of 3600 runs don't carry claim once01-other"), (dict(opened, commit="d" * 40), "not from its commit"),
+                           (dict(opened, say="known is better"), "opened for another claim: known is better")):
+                with patch.object(sets, "listed", lambda: dict(once01=z)), self.assertRaisesRegex(ValueError, why):
+                    claimed.report(names)
 
 
 if __name__ == "__main__":

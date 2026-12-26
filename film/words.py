@@ -5,7 +5,7 @@ import re
 
 import numpy as np
 
-from score import verdict
+from score import controllers, verdict
 
 TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the green ring", bowl="Turn the bowl and set it on the green ring",
              plate="Turn the plate and set it on the green ring", spoon="Move the spoon to the green ring", block="Move the block to the green ring",
@@ -30,7 +30,8 @@ STEPS = dict(feel="feels for the table", look="looks again", centre="centres the
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back")
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
-ASSUMED = "Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed"     # goes with the switch tops, on every end card
+ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
+               edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")   # by switch, on every end card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
@@ -184,8 +185,8 @@ def settings(r):
 
 
 def assumed(r):
-    """What the controller of this run took for true without having seen it: ASSUMES in score/controllers.py for a stranger. "strip" is a study that assumes nothing."""
-    return ASSUMED if switches(r["options"]).get("tops") not in (None, "strip") else ""
+    """What the controller of this run took for true without having seen it, as sentences: ASSUMES in score/controllers.py for a stranger."""
+    return [ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])]
 
 
 def injected(c):
