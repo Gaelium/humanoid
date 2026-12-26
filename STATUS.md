@@ -33,7 +33,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 | 3 Last centimetres | Merged, four rounds, all off by default. One claim is running on 150 unseen requests (`once01`), against the baseline and against the step above | Verified gain above. Round 4: "ready to merge" |
 | 4 Real arm | **Five rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. New: Enter counts only once every joint has followed a small trembling. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. Running: do real servos follow so small a trembling, and better advice after a stop | "Ready to merge", plugging in and torque allowed by the printed page: 0 of 1,005 faults newly ask for a hand, 288 of 288 frozen encoders stopped |
 | 5 Hand | Merged, with a new wrist joint. **All three coupon plates may be printed, by the page.** After that one slim hand for the bench, if every coupon is good and `coupon_wrist` held its 7 kg. No hand on a robot. The joint holds 15.8 N m by calculation, 1.8 times the 8.6 in the 106 metered runs that stayed on their wheels; a robot that tips over (up to 32.8) is not covered. The new hand still drops hand-overs because it closes slower than the program expects. A pair costs about $312 with tax and duty | "Ready to merge", coupons and bench hand allowed on these conditions |
-| 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Known, old rules, first build, of 150: ours 72, ours flat 73, AhaRobot 71. XLeRobot delivers 3 of 150 even without errors; whether our model of it is at fault is being checked, so no recommendation yet | Sums, licences, models, tipping |
+| 6 Body | Decision table ready on its branch, merged once the claim is read. **Don't buy a body yet.** Known, older controller, first build, of 150, with prices including 10% reserve and the new hand: ours 72 ($5,638), ours with flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, out: its arms are too short). AhaRobot falls under $5,000 only if a servo costs less than about $15; the one confirmed shop price is $20.63. Open: AhaRobot and the flat forearm with package 3's newer controller (300 jobs queued) | "Ready to merge": scores, prices and licences worked out again; the rerun through the queue is still waiting |
 
 - After each of the last four merges (arm, films, hand, controller) the tests that belong to them pass and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
@@ -42,7 +42,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 ## Next, until about 1 January 2027 (owner away from the robot)
 
 1. Package 3: read the claim, then a separate agent checks it. Until then nothing that moves the robot or scores it is merged.
-2. Package 4: the round on the trembling. Package 5: hand-overs with the new hand. Package 6: XLeRobot, then the recommendation.
+2. Package 4: the round on the trembling. Package 5: hand-overs with the new hand. Package 6: AhaRobot with the newer controller, then the final recommendation.
 3. The last clip, a reel of 60 to 90 seconds.
 
 ## Blocked until the owner is back
@@ -66,6 +66,7 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
   behind the axis. Keep 650 mm round the axis free on all sides, behind the base too, and 750 mm upwards.
 - **Film every real trial** in one take, failures too. **To print, any evening after that:** the coupon plates only, by `work/print/hand/PRINTING_ORDER.txt`. Wear glasses for the wrist test.
 - **After your restart in step 4 the queue is off.** The next agent session starts it again; you needn't do anything.
+- **When you like:** a written price for about 30 servos (STS3215, 12 V) with shipping and duty. It decides whether AhaRobot can fall under your $5,000. Order nothing yet.
 - **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
 
 Uncommitted owner files, left alone: 27 that exist only in `robotics/humanoid` (names: `git show 89bff45:STATUS.md`).

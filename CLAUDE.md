@@ -456,6 +456,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   the first grip and at the second. The two load cell gaps are closed in the same round.
 - **Printing.** Page and coupons of `6afd3a9` are allowed. Any later change to the page needs a new reader. A robot that tips over is not covered by the wrist joint.
 
+**Track orders, 26 December 2026, 12:05 UTC (lead), written before `p6-r4-aharobot`, `p6-r4-flat` and `once01-r4` have a single result.**
+
+- **A run that fails through one jump of the simulated contact force** (thousands of newtons for a moment while the hand moves slowly, for example flat forearm, rack 28, 11,902 N) stays a miss,
+  as the scorer says, for every body and controller. It is listed by name beside the count, and no headline is corrected for it.
+- **Package 6.** AhaRobot needs at least 130 of 150 as a first build with the controller of round 4, against 137 of ours, or at most 7 fewer than the flat forearm if that is the best body.
+  A count from 130 to 137 is "within 5 points" by the rule, but its interval is quoted beside it. The branch `int-pkg6` (`79b91ca`) is ready and waits for the claim to be read.
+- **Prices with the new controller** include a load cell in each hand. The servo price at which AhaRobot falls under 5,000 dollars is then 14.83, not 15.34.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
