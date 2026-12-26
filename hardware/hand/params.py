@@ -114,7 +114,7 @@ ROOM = .4                   # pocket around it, per side
 BOLTS = 20., 13.5           # |y| and |z| of the four M5x12 countersunk, heads behind, nuts in front. A longer screw reaches the jaw servo
 AXLE_SEAT = PALM[0] + WEB   # the axle's end on the plate
 METAL_FRONT = AXLE_SEAT + METAL[2]       # the plug of the jaw servo begins .5 mm in front of it: neither web nor plate can be thicker
-WINDOW = 57., 70., 13., 32., 4.     # x from, to, |y| from, to and the cut across the corners of the four openings beside the plate, for a spanner and cables. No other
+WINDOW = 57., 70., 13., 32., 4.     # x from, to, |y| from, to and the cut across the corners of the four openings beside the plate, for cables. No other
                             # opening in these walls: what lies outside of it, |y| 32 to 75, carries the pull to the frame screws
 FOOT = dict(thick=9., under=5.6, long=110., wide=30., hole=(50., 13.), clamp=84.)    # coupon_foot, in place of the frame: thickness, what is left under the heads of
                             # its M3x12, half length, half width, half size of its opening, and |y| from which a clamp finds room beside the palm
@@ -162,7 +162,9 @@ TRY = dict(SEAT=(9., 9.1, 9.2), BORE=(6.1, 6.2, 6.3, 6.4), GEAR_PLAY=(.10, .15, 
 LIMITS = dict(GEAR_PLAY=(.05, .35), SEAT=(9., 9.3), CAP_CLEAR=(0., .3), SLIDE=(.10, .20), THREAD3=(2.4, 2.6), BORE=(6., 6.5),
               ROD_HOLE=(6., 6.2), CASE_CLEAR=(.15, .35), HORN=(6.8, 7.2), E_PETG=E_RANGE)      # smallest and largest number the page allows. All can be exported
 
-# --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026. The M5 nuts take an 8 mm spanner
+# --- bought screws: hexagon key or driver, by ISO 7380, 4762, 10642 and 4026. The M5 nuts are held from the front, step 6 of order.py:
+# in the CAD, both hands, with the roll servos in place, long-nose pliers and a socket 12 mm wide on an 8 mm bar pass 1 to 2 degrees off straight, a bar of 11.6 mm or a nut
+# driver of 11 mm 4 to 5 degrees. An open spanner, head 17.5 to 20 mm wide and 3.8 mm thick, fits through WINDOW at 26 to 30 degrees on the +z side and 18 to 22 on the other
 KEYS = dict(set3="1.5 mm", button25="1.5 mm", button3="2 mm", flat3="2 mm", socket3="2.5 mm", flat5="3 mm", flat6="4 mm", tap2="Phillips PH0 or PH1, shaft at most 3 mm thick")
 FACE_SCREWS = (131., 8.), (139., 12.)       # x and length of the countersunk M3 through face and heel
 ENCODER = 4096, 2048        # counts of the servo in one turn, and the count its command "set middle" gives to the present position

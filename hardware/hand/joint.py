@@ -10,8 +10,16 @@ the M6, so creep can't loosen it. The palm turns with the axle and the roll gear
 FROM THE PLATE TO THE FRAME. The two 3 mm walls beside the plate carry the bending to the four M3 of the frame, at |y| 61 or 65. Until 25 December 2026 they had two
 windows on either side, and a strip of 8 mm between these took all of it: a separate checker found that it gives way at 8 to 10 N m, while this file said 18, because it held
 the bars along their whole front. The outer windows are closed now, the inner ones shorter and without sharp corners.
-LOADS. The largest of the simulated runs, wrist.TOP: one while the robot tips over, and the largest of a robot on its wheels. Those of the older palm were read 2.4 mm
-further out than the present seat: seat_load() adds that lever in full.
+LOADS. wrist.TOP: the largest loads in the simulated runs that were metered. That list is no limit: other requests, another controller or a blow shorter than 5 ms can ask for
+more. Those of the older palm were read 2.4 mm further out than the present seat: seat_load() adds that lever in full.
+NOT COVERED: A ROBOT THAT TIPS OVER (decided by the lead, 25 December 2026). In runs in which it does the load is higher than what the palm holds in the worst case. The joint is
+judged by the largest load of a robot that never tips over in its run, SAFETY. A run in which it tips later doesn't count for that either, wherever its largest load came:
+in request 14 that is .06 s before the robot begins to tip.
+WHEN THE JOINT OPENS. The M6 presses the axle's end on the plate. Above opens() this pressure is gone at one edge, and the edge lifts off. That doesn't break the joint: the rest of
+the end presses harder, and allowed() counts with it. It gives a little more, and the lifted edge rubs. The load stretches the screw itself only from stretches() on, when half of
+the end has lifted. It would matter if it came in every cycle: the rim would wear, the M6 lose tension and at last break from fatigue. The metered runs that delivered stay below
+opens(), all of them. The loads above it came in runs that had gone wrong or in which the robot tipped over. So it is a matter of single crashes, after which somebody tries
+whether the shaft has play. How many cycles the joint lasts is not calculated: nobody has measured it.
 STRENGTH OF THE PLASTIC, MPa, across the layers and along them. Every calculation takes the lower of the two spools that the page allows, PETG HF:
   SHEET    tension by its data sheet, 23 and 34 (store.bblcdn.com/ce12d65176a94f1086e6aefa238e62e2.pdf, ISO 527, printed with 100 % infill and dried)
   P.BEND   bending by the same sheet, 48 and 64 (ISO 178). Higher, because plastic yields at the surface before it breaks
@@ -42,7 +50,7 @@ from . import params as P, wrist
 
 SHEET, WORST = (23., 34.), (15., 30.)
 YIELD = {"7075-T6": 503., "6061-T6": 276.}
-SAFETY = 1.5                # times the largest load of the runs, that of the robot tipping over, that the worst case has to hold
+SAFETY = 1.5                # times the largest metered load of a robot that never tips over in its run, that the worst case has to hold
 TORQUE = 6.                 # N m on the M6: a 4 mm key with the whole hand. Nothing here counts on the tension of the M5
 NUT_FACTOR = .2             # tension = torque / (factor * diameter), the usual estimate for dry steel, +-30 %
 PROOF = .8 * 20.1 * 830.    # N, M6 10.9 with a countersunk head: 80 % of the proof load
@@ -62,10 +70,11 @@ def ring(inner, outer, n=60, m=180):
     return r * np.cos(angle), r * (outer - inner) / n * 2. * pi / m
 
 
-def seat_load(tipping=True):
-    """N m of bending at the end of the axle: the largest of the simulated runs, with the lever between the place where it was read and this one.
-    ``tipping``: also while the whole robot falls over."""
-    return max(r["bend"] + 1e-3 * r["side"] * (r["at"] - P.AXLE_SEAT) for r in wrist.TOP if tipping or r["tips"] is None or r["t"] < r["tips"])
+def seat_load(runs="stands"):
+    """N m of bending at the end of the axle: the largest of the metered runs, with the lever between the place where it was read and this one. ``runs``: stands, the robot
+    never tips over in that run, not even after this load; tips, it does; delivered, the run did its task."""
+    asked = dict(stands=lambda r: r["tips"] is None, tips=lambda r: r["tips"] is not None, delivered=lambda r: r["outcome"] == "delivered")[runs]
+    return max(r["bend"] + 1e-3 * r["side"] * (r["at"] - P.AXLE_SEAT) for r in wrist.TOP if asked(r))
 
 
 # --- the metal: axle, M6 and plate -----------------------------------------------------------------------------------------
@@ -77,6 +86,23 @@ def opens(n, hole=3.2):
     """N m at which one edge of the axle's end lifts off, for a screw tension of ``n`` newtons and a hole of this radius."""
     r = P.AXLE
     return 1e-3 * n * (r**2 + hole**2) / (4. * r)
+
+
+def lifted(bend, n, hole=3.2):
+    """Share of the axle's end that has left the plate at ``bend`` N m, if the tension stays ``n`` and the pressure falls in a straight line from rim to rim."""
+    x, a = ring(hole, P.AXLE)
+    low, high = -P.AXLE, 1e4                    # how far behind the screw the pressure ends, mm
+    for _ in range(60):
+        mid = .5 * (low + high)
+        p = np.maximum(0., x + mid) * a
+        low, high = (mid, high) if (p * x).sum() * n > 1e3 * bend * p.sum() else (low, mid)
+    return float(a[x + high <= 0.].sum() / a.sum())
+
+
+def stretches(n, hole=3.2):
+    """N m at which half of the end has lifted. The line runs through the screw then, and every load above this one stretches it."""
+    x, a = (v[ring(hole, P.AXLE)[0] > 0.] for v in ring(hole, P.AXLE))
+    return 1e-3 * n * float((x * x * a).sum() / (x * a).sum())
 
 
 def tips(n, strength=YIELD["7075-T6"]):
@@ -180,7 +206,7 @@ def ideas():
         ("one M5 through a printed floor, as until now", floor(WORST[1]), small, "too weak, and the plastic under the screw creeps"),
         ("the same, printed on its side", floor(WORST[1]), small, "no gain: the floor is crushed, not pulled apart. And supports in both servo seats"),
         (f"no screws: the axle deeper in the palm, {deep:.1f} mm", 1e-3 * WORST[1] * 2. * P.AXLE * deep**2 / 6., 0., "contact alone. The plug of the jaw servo leaves no more depth, and any play is felt at the tips"),
-        ("large steel washers on both sides of the floor, one M6", tips(soft), opens(soft), "cheapest. But it opens at a third of the largest load, because the plastic in its grip creeps"),
+        ("large steel washers on both sides of the floor, one M6", tips(soft), opens(soft), "cheapest. But it opens at a load that a run which delivers asks for, because the plastic in its grip creeps"),
         ("metal plate, four M5 through the web, M6 metal on metal", min(now.values()), opens(tension(.7)), "DRAWN. The screws stand far apart and all plastic is pressed"),
         ("the same with nylon screws as a weak point", nylon(NYLON[0])[0], None, "see WEAK POINT")]
 
@@ -363,25 +389,29 @@ def solid(hand="slim", levers=(70., 130., LEVER), size=4., e=1500., nu=.38):
 
 
 def text():
-    load, stands, now, top = seat_load(), seat_load(False), allowed(), best()
+    load, over, clean, now, top = seat_load(), seat_load("tips"), seat_load("delivered"), allowed(), best()
+    shut = tension(.7)
     need, least = SAFETY * load, min(now.values())
     low, high = nylon(NYLON[0])[0], nylon(NYLON[1])[1]
     show = lambda d: ", ".join(f"{dict(m6='axle on plate', plate='plate', palm='printed palm')[k]} {v:.1f}" for k, v in d.items())
-    out = [f"Largest bending in the simulated runs, at this seat: {load:.2f} N m while the robot tips over, {stands:.2f} N m on its wheels. The worst case has to hold {SAFETY:g} times the first, {need:.1f} N m.", "",
+    out = [f"Largest bending in the {wrist.RUNS} simulated runs that were metered, at this seat: {load:.2f} N m where the robot never tips over, {over:.2f} N m where it does, "
+           f"{clean:.2f} N m where it delivers. That is no limit.", f"The worst case has to hold {SAFETY:g} times the first, {need:.1f} N m. A robot that tips over is NOT covered.", "",
            "IDEAS                                                       worst case holds   opens at   N m"]
     out += [f"  {name:58}{holds:12.1f}{'' if gap is None else f'{gap:13.1f}':13}   {why}" for name, holds, gap, why in ideas()]
-    out += ["", f"THE JOINT, N m. Worst case: {show(now)}. So {least:.1f}, {least / load:.1f} times the load of the robot that tips over and {least / stands:.1f} times the other. "
-            f"Data sheets and a screw that stretches: {show(top)}.",
-            f"With a plate of 6061-T6 the worst case is {min(allowed('6061-T6').values()):.1f}. The M6 keeps the joint closed up to {opens(tension(.7)):.1f} N m, above every load of a robot on its wheels. "
-            f"When it tips over, one edge of the axle lifts off for a moment. At {stands:.1f} N m the hand leans by {PER_NM['tilt'] * stands:.0f} mrad, {1e-3 * PER_NM['tilt'] * stands * (P.TIP - P.AXLE_SEAT):.1f} mm at the toes.", ""]
+    out += ["", f"THE JOINT, N m. Worst case: {show(now)}. So {least:.1f}, {least / load:.1f} times the load of a robot that never tips over, and {least / over:.2f} times that of one that does: "
+            f"it can break the palm. Data sheets and a screw that stretches: {show(top)}.",
+            f"With a plate of 6061-T6 the worst case is {min(allowed('6061-T6').values()):.1f}. At {load:.1f} N m the hand leans by {PER_NM['tilt'] * load:.0f} mrad, "
+            f"{1e-3 * PER_NM['tilt'] * load * (P.TIP - P.AXLE_SEAT):.1f} mm at the toes.",
+            f"THE M6 keeps the joint closed up to {opens(shut):.1f} N m in the worst case, {opens(tension()):.1f} with the tension that {TORQUE:g} N m should give. At {load:.1f} N m {lifted(load, shut):.0%} of the "
+            f"axle's end has lifted off in the worst case, and the screw is stretched from {stretches(shut):.0f} N m on. Runs that deliver stay below: {clean:.1f}. So it opens in a crash and not in every cycle.", ""]
     for hit in HITS:
         force, bend = fall(hit)
         out.append(f"FALL of {FALL:.0f} mm on the {hit}: {force:.0f} N, {bend:.0f} N m. Worst case holds {survives(hit, least):.0f} mm, data sheets {survives(hit, min(top.values())):.0f} mm. "
                    f"The old joint: {survives(hit, floor(P.BEND[0], True)):.1f} mm at best.")
     out += ["", f"WEAK POINT. It has to hold {need:.1f} N m in its worst case and let go before anything else gives way, below {least:.1f}. Four nylon screws let go somewhere between {low:.0f} and {high:.0f} N m, "
             f"so nobody can say what breaks first. And whatever lets go at {low:.0f} N m does so in a drop of {survives('frame', low):.0f} mm on the frame. DROPPED: the cheap part that breaks is the printed palm.",
-            "", f"COUPON. {PASS:g} kg on the shaft, {LEVER:.0f} mm from the printed back, is {pull():.1f} N m: {pull() / load:.1f} times the load of the robot that tips over, {pull() / stands:.1f} times the other, "
-            f"and {pull() / least:.0%} of what the palm holds in the worst case. The foot holds {foot(WORST[1]):.0f} N m."]
+            "", f"COUPON. {PASS:g} kg on the shaft, {LEVER:.0f} mm from the printed back, is {pull():.1f} N m: {pull() / load:.1f} times the load of a robot that never tips over, less than the {over:.1f} of one "
+            f"that does, and {pull() / least:.0%} of what the palm holds in the worst case. The foot holds {foot(WORST[1]):.0f} N m."]
     return "\n".join(out)
 
 

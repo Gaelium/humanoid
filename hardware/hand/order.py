@@ -111,7 +111,7 @@ Print folder    {prints}
 Tools           caliper, kitchen scales, a short light ruler, kitchen foil, sharp knife, small Phillips screwdriver with
                 a shaft of at most {shaft:g} mm, hexagon keys {keys} mm, and the countersunk M3x{m3short:.0f} and
                 M3x{m3long:.0f} of the parts list (hardware/hand/parts.csv). For the wrist joint also a luggage scale, two screw
-                clamps, a vise, an 8 mm spanner, a drill and a 90 degree countersink bit for metal, 12 to 13 mm wide.
+                clamps, a vise, long-nose pliers, a drill and a 90 degree countersink bit for metal, 12 to 13 mm wide.
                 No arm, no power.
 
 SETTINGS (names as in Bambu Studio 2.9)
@@ -163,8 +163,9 @@ SETTINGS (names as in Bambu Studio 2.9)
    Hook the luggage scale to the shaft {lever:.0f} mm from the printed back. Pull slowly to {kilos:g} KILOGRAMS ({pounds:.0f} lb) and hold it for
    a minute: towards one clamp, the other, and both other sides, always square to the shaft. Wear glasses, and stand so
    that you don't fall if it breaks. The hook may move {moves:.0f} mm meanwhile.
-   Good: no crack, no noise, no gap between metal and plastic, and afterwards the shaft is back within 1 mm. This is
-   {margin:.1f} times the largest load of the simulated runs, that of a robot tipping over. Not good: no hand. Ask.
+   Good: no crack, no noise, no gap between metal and plastic, and afterwards the shaft is back within 1 mm. Not
+   good: no hand. Ask. The {kilos:g} kg are {pulled:.1f} N m, {margin:.1f} times the largest load of a robot that never tipped over in
+   the {runs} simulated runs that were metered, {load:.1f}. A robot that tips over is not covered: there {over:.1f} was metered.
 
    THE SPRING ON KITCHEN SCALES. Press it this one way only, or the grams mean nothing:
 
@@ -275,15 +276,24 @@ is the piece called cartridge.
     degree bit in a drill at its slowest, a drop of oil. Lay the M6x12 in after every few turns. Stop when its head is
     level with the metal or the countersink is {wide:g} mm wide, whichever comes first: only {left:.1f} mm of metal stay below it.
     Tilt the plate through the opening in front and lay it into its pocket, flat on the plastic, the countersunk side to
-    the front. Four M5x12 countersunk from the back, nuts on the plate. Tighten them until the heads are level with the
-    back, no further: the roll wheel passes {wheel:g} mm behind them.
+    the front. Four M5x12 countersunk from the back, a nut on each in front, all four by hand first, with a drop of
+    thread locker in the nut. Then turn only the screws, crosswise and in two rounds, until the heads are level with the
+    back, no further: the roll wheel passes {wheel:g} mm behind them. Meanwhile hold the nut from the front with long-nose
+    pliers across two of its flats. An 8 mm socket will do too, 12 mm wide at most and on a bar of at most 8 mm. Both
+    go in almost straight, 1 to 2 degrees off. An open spanner won't do: through the openings beside the plate it
+    comes in at a slant of 18 to 30 degrees and grips the nut with the ends of its jaws only.
     Then the 12 mm axle from the back, through the plastic onto the metal, and M6x12 countersunk from the front, about
-    {torque:g} Nm: hold the axle in a vise between two pieces of wood and pull the 4 mm key with your whole hand. A drop of
-    thread locker on every one of these threads, none on the plastic: it can crack it.
-    By calculation the joint holds {worst:.0f} N m of bending. The simulated runs asked for {asked:.1f} at most, while the robot
-    tipped over, and for {stands:.1f} on its wheels. But a fall of the hand on a table edge can break it from {drop:.0f} mm on. After a
-    fall take the hand apart, look for cracks in the palm and lay a ruler on the metal plate. Replace what is bent or
-    cracked, don't glue it.
+    {torque:g} Nm: hold the axle in a vise between two pieces of wood and pull the 4 mm key with your whole hand. Thread
+    locker here too, but none on the plastic: it can crack it. It holds no nut while you turn, it has to set first:
+    leave the joint alone for a day before you load it.
+    By calculation the joint holds {worst:.0f} N m of bending. In the {runs} simulated runs that were metered, the largest load of
+    a robot that never tipped over was {load:.1f}. Other runs can ask for more. A ROBOT THAT TIPS OVER IS NOT COVERED: there
+    {over:.1f} was metered, and the palm can break. A fall of the hand on a table edge can break it from {drop:.0f} mm on. After a fall
+    or a tip-over take the hand apart, look for cracks in the palm and lay a ruler on the metal plate. Replace what is
+    bent or cracked, don't glue it.
+    Above {opens:.1f} N m the axle lifts off the metal at one edge. By calculation that does no harm once, but it wears the
+    joint if it comes again and again. The metered runs that did their task stayed below it, at {clean:.1f}. After any crash
+    move the shaft by hand. If it has play, take the hand apart and set the M6 again, with new thread locker.
  7. Gear. Turn four M3x4 set screws through the horn of the jaw servo from behind until 1.5 mm stand out. Press the
     gear on, hub first. Put horn and gear on the servo and clamp both with one M3x8 button head through the middle of
     the gear.
@@ -459,7 +469,7 @@ def keys():
 
 
 def text(out=None):
-    from . import joint
+    from . import joint, wrist
     first, bought = table()
     prints, (low, high), base = Path(out).resolve() if out else PRINTS, fine(), 44.
     command = COMMAND.format(project=PROJECT, prints=prints, python=CAD_PYTHON)
@@ -469,7 +479,7 @@ def text(out=None):
                        base=base, mesh=P.RACK_BACK + P.BEARING_GAP + 17., off=OFF[0], short=base - OFF[1], long=base + OFF[1], short_share=100. * (1. - OFF[1] / base),
                        long_share=100. * (1. + OFF[1] / base), count=len(TYPED), rows=first, bought=bought, gap=P.BEARING_GAP, rack=number("GEAR_PLAY"), give=P.GIVE,
                        hook=P.OUT, minutes=MINUTES, opening=P.BROAD.opening, fine_low=low, fine_high=high, sheet=PAPER, paper=short_by(PAPER), grams=gram_table(),
-                       lever=joint.LEVER, kilos=joint.PASS, pounds=joint.PASS / .4536, margin=joint.pull() / joint.seat_load(), moves=ceil(joint.GIVES * joint.pull() * 1e-3 * joint.LEVER),
+                       lever=joint.LEVER, kilos=joint.PASS, pounds=joint.PASS / .4536, margin=joint.pull() / joint.seat_load(), pulled=joint.pull(), load=joint.seat_load(), over=joint.seat_load("tips"), runs=wrist.RUNS, moves=ceil(joint.GIVES * joint.pull() * 1e-3 * joint.LEVER),
                        blade=P.BLADE_T, thin=P.BLADE_T - .05, thick=P.BLADE_T + .05, wider=.05, more=spring.thicker(.05) - 1., again=AGAIN, tell=TELL)
 
 
@@ -478,7 +488,7 @@ PAPER = .1      # mm, a sheet for the printer. Kitchen foil has a fifth of that 
 
 
 def assembly():
-    from . import joint
+    from . import joint, wrist
     holds = min(joint.allowed().values())
     mark, side = P.MARK * P.PITCH, 1 if P.FIRST == "l" else -1
     long = {n: P.rack_y(h, side)[1] - P.rack_y(h, side)[0] for n, h in P.HANDS.items()}
@@ -496,7 +506,8 @@ def assembly():
                            slim=P.rod_length(P.SLIM), hidden={1: "one", 2: "two", 3: "all"}[sum(hypot(*h) < P.ROLL_TIP[1] for h in P.SERVO_HOLES)], torque=joint.TORQUE,
                            hole=P.HORN_HOLE, wires=P.SERVO_REAR - PLUG - P.METAL_FRONT, near=near, far=far, proud=P.SKIN + .1 + far - P.SLIM.root, half=mark, mark=2. * mark,
                            first=P.INSERT[0], last=P.INSERT[1], opening=P.BROAD.opening, turn=turn, middle=P.BROAD.opening / 2., centre=centre, shaft=SHAFT,
-                           worst=floor(holds), asked=joint.seat_load(), stands=joint.seat_load(False), wide=2. * (3.2 + P.SINK), left=P.METAL[2] - P.SINK,
+                           worst=floor(holds), runs=wrist.RUNS, load=joint.seat_load(), over=joint.seat_load("tips"), clean=joint.seat_load("delivered"),
+                           opens=joint.opens(joint.tension(.7)), wide=2. * (3.2 + P.SINK), left=P.METAL[2] - P.SINK,
                            drop=floor(min(joint.survives(hit, holds) for hit in joint.HITS)), wheel=P.PALM[0] - P.ROLL_GEAR[1], **{f"id{i}": n for i, n in enumerate(NUMBERS, 1)},
                            least=centre - turn / 720. * counts, most=centre + turn / 720. * counts)
 

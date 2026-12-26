@@ -169,8 +169,13 @@ def variants():
 class Closing:
     """The hand's own way to close, between a program's force command and the motor. The programs open a hand 13 mm wider than the article on each
     side and then command the grip force at once, which hits it with up to 15 mm/s. Here: 9 mm at up to 15 mm/s, then about 6 mm/s with 7 N of
-    push until the fingers stop, then the force rises to the one asked for in 0.2 s. All of it fits in the 1.7 s that the planner allows for
-    a grip. It uses only the opening that the servo reports."""
+    push until the fingers stop, then the force rises to the one asked for in 0.2 s. For those 13 mm all of it fits in the 1.7 s that the planner
+    allows for a grip. It uses only the opening that the servo reports.
+    TOO SLOW FOR A HAND-OVER, not repaired yet. A carton is taken from a hand that is open by up to 27 mm a side, and fable/skills_handoff.py reckons with 15 mm/s all the
+    way. Here only 9 mm go that fast. In handoffs 10 and 145 of dev150 the first hand lets go .4 and .7 s before the second one touches the carton, and it falls 40 to 60 mm
+    on the support: 0 of 8 delivered. Pads, friction and force have no part in it. The same 8 runs with one change delivered 6, as many as with the common hand: either the
+    quick way ended 4 mm a side before the carton (AHEAD from its width), or the program waited .8 s, and twice 1.1 s, longer. Tried by a patch from outside, simulated.
+    Of the ten handoffs of dev150 only these two hand over with more than 15 mm to close a side."""
     AHEAD, QUICK, SLOW, RISE, TICK = .009, 14., 7., .2, .005
 
     def __init__(self):

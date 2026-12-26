@@ -473,27 +473,37 @@ class Hand(unittest.TestCase):
             self.assertIn(name, data["plates"])
 
     def test_axle_joint(self):
-        """A calculation, not a measurement. The worst case holds half as much again as the largest load of the runs, stays closed as long as the robot stands, and survives no fall."""
-        load, stands, holds = joint.seat_load(), joint.seat_load(False), joint.allowed()
-        self.assertEqual((round(load, 1), round(stands, 1)), (10.4, 6.0))
+        """A calculation, not a measurement. The worst case holds half as much again as the largest metered load of a robot that never tips over in its run. It does NOT hold that of one
+        that tips over, and it survives no fall. The M6 keeps the joint closed in the runs that delivered, not in every crash."""
+        load, over, clean, holds, shut = joint.seat_load(), joint.seat_load("tips"), joint.seat_load("delivered"), joint.allowed(), joint.tension(.7)
+        self.assertEqual((round(load, 1), round(over, 1), round(clean, 1)), (8.6, 17.0, 3.8))
         older = dict(wrist.TOP[0], at=53.2)
         with mock.patch.object(wrist, "TOP", (older,)):
-            self.assertAlmostEqual(joint.seat_load(), older["bend"] + 2.4e-3 * older["side"], 6)        # the seat moved back, away from the force
+            self.assertAlmostEqual(joint.seat_load("tips"), older["bend"] + 2.4e-3 * older["side"], 6)  # the seat moved back, away from the force
+        early = [dict(older, bend=b, tips=tips, t=1.) for b, tips in ((9., 2.), (5., None))]
+        with mock.patch.object(wrist, "TOP", early):                                                    # a load before the robot tips over is one of a run in which it does
+            self.assertLess(joint.seat_load(), 9.)
         for metal in joint.YIELD:
             self.assertGreater(min(joint.allowed(metal).values()), joint.SAFETY * load, metal)
-        self.assertGreater(joint.opens(joint.tension(.7)), stands)
+        self.assertLess(min(holds.values()), over)                                                      # not covered, and the page says so
+        opens = joint.opens(shut)
+        self.assertTrue(clean < opens < load < joint.stretches(shut) < holds["m6"])                     # it opens in a crash, but the screw isn't stretched
+        self.assertEqual(joint.lifted(.99 * opens, shut), 0.)
+        self.assertTrue(0. < joint.lifted(load, shut) < .5)
+        self.assertAlmostEqual(joint.lifted(joint.stretches(shut), shut), .5, delta=.02)
         for k, v in joint.best().items():
             self.assertGreater(v, holds[k])
         self.assertGreater(joint.axle(300.), min(holds.values()))                                       # a mild steel shaft
         *others, drawn, nylon = joint.ideas()
         self.assertEqual(drawn[1], min(holds.values()))
-        for name, bend, opens, _ in others:
-            self.assertTrue(bend < joint.SAFETY * load and opens < stands, name)
+        for name, bend, gap, _ in others:
+            self.assertTrue(bend < joint.SAFETY * load and gap < clean, name)
         self.assertGreater(joint.nylon(joint.NYLON[1])[1], min(holds.values()))                         # a weak point that may be the strongest piece
         for hit in joint.HITS:
             self.assertGreater(joint.fall(hit)[1], min(holds.values()))
             self.assertAlmostEqual(joint.fall(hit, joint.survives(hit, 7.))[1], 7.)
-        self.assertTrue(1.2 * load < joint.pull() < .8 * min(joint.allowed("6061-T6").values()))        # the coupon proves the load and isn't harmed by it
+        self.assertTrue(1.2 * load < joint.pull() < .8 * min(joint.allowed("6061-T6").values()))        # the coupon proves this load and isn't harmed by it
+        self.assertLess(joint.pull(), over)                                                             # but not the load of a robot that tips over
         self.assertGreater(joint.foot(joint.WORST[1]), min(holds.values()))                             # and its foot is stronger than the palm
         self.assertGreaterEqual(P.FOOT["clamp"], P.PALM_Y + 4.)
         self.assertGreaterEqual(P.SERVO_REAR - P.METAL_FRONT, P.PLUG_ROOM)
@@ -507,7 +517,15 @@ class Hand(unittest.TestCase):
             self.assertTrue(part["solid"] and part["print_g"] == part["solid_g"])
         self.assertIn(f"{joint.LEVER:.0f} mm from the printed back. Pull slowly to {joint.PASS:g} KILOGRAMS", page)
         self.assertIn("Sparse infill density 100%, answer Yes as for TPU: palm, coupon_wrist and coupon_foot", page)
-        self.assertIn(f"holds {int(min(holds.values()))} N m of bending. The simulated runs asked for {load:.1f} at most, while the robot tipped over, and for {stands:.1f} on its wheels", steps)
+        self.assertIn(f"holds {int(min(holds.values()))} N m of bending. In the {wrist.RUNS} simulated runs that were metered, the largest load of a robot that never tipped over was {load:.1f}. "
+                      f"Other runs can ask for more. A ROBOT THAT TIPS OVER IS NOT COVERED: there {over:.1f} was metered, and the palm can break", steps)
+        self.assertIn(f"Above {opens:.1f} N m the axle lifts off the metal at one edge. By calculation that does no harm once, but it wears the joint if it comes again and again. "
+                      f"The metered runs that did their task stayed below it, at {clean:.1f}", steps)
+        self.assertIn(f"{joint.pull() / load:.1f} times the largest load of a robot that never tipped over in the {wrist.RUNS} simulated runs that were metered, {load:.1f}. "
+                      f"A robot that tips over is not covered: there {over:.1f} was metered", page)
+        for words in (page, steps, flat(joint.text())):                                                 # a list of runs is no limit
+            self.assertNotRegex(words, r"asked for [\d.]+ at most|on its wheels")
+        self.assertIn("hold the nut from the front with long-nose pliers", steps)
         bit = next(r for r in price.rows() if r["id"] == "countersink")                                 # no shop for so small a plate: by hand
         self.assertEqual(bit["group"], "test")
         self.assertLessEqual(2. * (3.2 + P.SINK), float(re.search(r"([\d.]+) mm", bit["component"])[1]))
@@ -537,9 +555,11 @@ class Hand(unittest.TestCase):
     def test_working_loads(self):
         """Which loads came after a run had gone wrong, and a table that says so."""
         self.assertEqual([r["bend"] for r in wrist.TOP], sorted((r["bend"] for r in wrist.TOP), reverse=True))
-        self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [22, 13, 7])
-        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None and r["t"] > r["tips"]], [144, 47])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [121, 22, 13, 7])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None], [14, 121, 144, 119, 47])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None and r["t"] < r["tips"]], [14])       # still counted as a run that tips over
         self.assertEqual(len({r["request"] for r in wrist.TOP}), len(wrist.TOP))
+        self.assertEqual({r["controller"] for r in wrist.TOP}, {"known", "camera"})
         run = lambda accident, drop: dict(metrics=dict(observed=dict(accident_s=accident, drop=drop)))
         self.assertEqual([wrist.wrong(run(*x)) for x in ((None, None), (3., None), (3., dict(t=2.)), (None, dict(t=5.)))], [None, 3., 2., 5.])
         self.assertEqual([wrist.when(1., x).split(",")[0] for x in (None, 2., .5)], ["never went wrong", "BEFORE it went wrong", "after it went wrong"])
