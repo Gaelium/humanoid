@@ -16,11 +16,12 @@ import sys
 import tempfile
 
 from score import sets, table
+from score.regress import CLOCK
 from simq import store
 
 from . import MUJOCO, ROOT, SIM, named, safe
 
-FREE = ("plan_s", "sim_s", "metrics.order")     # what a repeat may change: two clocks, and the place among the conditions of its job
+FREE = (*CLOCK, "metrics.order")                # what a repeat may change: how long this computer took, by the scorer's own list, and the place among the conditions of its job
 FILES = {"take.json", "model.mjb", "take.npz"}  # all that a take holds
 ENTRIES = ("score.run:one", "bodies.trial:one") # what makes a scored run. The second installs the body and the hand first, which the printed hands need
 
