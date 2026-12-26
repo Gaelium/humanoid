@@ -878,7 +878,9 @@ class Hand(unittest.TestCase):
             if r["class"] in ("listing", "search result"):
                 self.assertTrue(r["source"].startswith("https://") and r["checked"], r)
         a, b = price.total(), price.total(cell=True)
-        self.assertAlmostEqual(b["goods"] - a["goods"], 2 * (3.95 + 5.95))
+        self.assertAlmostEqual(b["goods"] - a["goods"], 2 * (7. + 5.95) + 5.95)
+        self.assertGreater(sum(r["group"] == "concept" for r in rows), 5)
+        self.assertAlmostEqual(b["goods"], sum(r["usd"] for r in price.rows() if r["group"] not in ("test", "concept")), 2)          # nothing of the concept is in a sum
         self.assertAlmostEqual(a["all"], a["goods"] * 1.08 + 2 * 20.63 * .419, 1)
         have = {r["id"]: r for r in rows}
         rods = sum(4 * P.rod_length(h) for h in P.HANDS.values())

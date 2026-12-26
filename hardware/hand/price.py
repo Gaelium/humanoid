@@ -2,7 +2,7 @@
 
 Reads parts.csv. Only the class "listing" counts as confirmed: a public price page opened on that date. It is not a quotation, and
 nothing has been bought. Tax and duty stand apart; both rates are package 6's (bodies/data/rates.json of 23 December 2026). Printing,
-assembly, postage, the scale that tests coupon_wrist and the countersink bit are not in it. For python -m bodies.cost --hand-usd take the line
+assembly, postage, the scale that tests coupon_wrist and the countersink bit are not in it, nor is the wrist: it is a concept (wristcad.py), and its rows make a sum of their own. For python -m bodies.cost --hand-usd take the line
 "for package 6": goods with the duty on the new parts, without the PETG that package 6 has in its own line.
 """
 import csv
@@ -19,7 +19,10 @@ def rows():
 
 def total(cell=False):
     """USD for the pair. ``cell``: with a load cell and its converter in each wrist."""
-    use = [r for r in rows() if r["group"] != "test" and (cell or r["group"] != "cell")]
+    return sums([r for r in rows() if r["group"] not in ("test", "concept") and (cell or r["group"] != "cell")])
+
+
+def sums(use):
     goods = sum(r["usd"] for r in use)
     china = sum(r["usd"] for r in use if r["china"] == "1")
     filament = sum(r["usd"] for r in use if r["id"] == "petg")
@@ -34,8 +37,9 @@ def main():
     for r in rows():
         print(f"{r['id']:11} {r['buy_pair']:>2} x {r['unit_usd']:>5} = {r['usd']:6.2f}  {'confirmed' if r['class'] == 'listing' else r['class']:13} "
               f"{r['checked'] or '-':10}  {r['component']}  {r['source']}")
-    for name, cell in (("pair without wrist force", False), ("pair with a load cell in each wrist", True)):
-        print(f"{name}: " + ", ".join(f"{k} {v}" for k, v in total(cell).items()))
+    concept = sums([r for r in rows() if r["group"] == "concept"])
+    for name, x in (("pair without wrist force", total()), ("pair with a load cell for each wrist", total(cell=True)), ("CONCEPT, not in these: two wrists without gears and servos, mostly estimates", concept)):
+        print(f"{name}: " + ", ".join(f"{k} {v}" for k, v in x.items() if x is not concept or k != "for package 6"))
 
 
 if __name__ == "__main__":
