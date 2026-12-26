@@ -74,7 +74,7 @@ def moments(r):
     if verdict.pushed(r):
         z, far = way["push"], max(way["pushed_mm"], way["slid_mm"], way["dragged_mm"])
         out.append((z["t"] if z else way["from_s"], END, f"scraped along something in {way['scrapes']} pieces of its way" if not z and way["scrapes"] > verdict.SCRAPES else
-                    f"set down elsewhere and {'dragged' if not z or z['held'] else 'pushed'} {far:.0f} mm over its support" + f" by {z['part']}" * bool(z and z["part"])))
+                    f"set down elsewhere and {'dragged' if not z or z['held'] else 'pushed'} {far:.0f} mm over its support" + (f" by {z['part']}" if z and z["part"] else "")))
     if verdict.far(r):
         out.append((seen["at_release"]["t"], END, f"let go {seen['at_release']['off_mm']:.0f} mm from its goal"))
     if verdict.bore(r):

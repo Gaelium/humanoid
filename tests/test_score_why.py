@@ -55,6 +55,14 @@ class Groups(unittest.TestCase):
         r["metrics"]["observed"]["touches"][0].update(end=4.9, deliberate=True, geom="alnose", phase="+feel")
         self.assertEqual(why.first(r)[0], why.END)
 
+    def test_an_article_that_slid_without_a_push(self):
+        """Request 106 of base04, known, firstbuild: dragged over its support while no push stands in the record. The words for the part that pushed asked None for it."""
+        still = dict(pushed_mm=0., turned_deg=0., dragged_mm=60., scrapes=0, slid_mm=0., from_s=8.)
+        for push, said in ((None, "dragged 60 mm over its support"), (dict(t=12.3, held=True, part=None), "dragged 60 mm over its support"), (dict(t=12.3, held=False, part="alpad"), "pushed 60 mm over its support by alpad")):
+            r = made(hits=[], way=dict(still, push=push), press=dict(press.NOTHING))
+            z, = [w for _, g, w in why.moments(r) if g == why.END and "over its support" in w]
+            self.assertEqual(z, "set down elsewhere and " + said)
+
     def test_only_what_the_errors_spoil(self):
         runs = []
         for i, (free, wrong) in enumerate(((True, True), (True, False), (False, False), (True, None))):
