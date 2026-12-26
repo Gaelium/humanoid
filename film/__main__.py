@@ -12,6 +12,9 @@
   python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
   python -m film check [NAME ...]                      are the finished films still true today: their notes, takes and records, and the words that no real arm has
                                                       moved? Names those to draw again. Run it after the first real trial, and before a film leaves the laptop
+  python -m film away NAME ...                         put finished films aside into work/films/sim/older, with their notes. Nothing is deleted
+  python -m film list REHEARSALS FAULTS WIDER          write film/clip6.json, the tries of the mock arm that clip 6 shows, by package 4's rule from two finished batches, and the batch
+                                                      of other hidden arms (arm.run:day) whose count stands beside that of the one arm
   python -m film look FILE                             stills of a clip: start, middle, event, end
   python -m film match [--tries DIR ...]               tie the films in work/films/real to the logs of real trials
   python -m film confirm FILM TRIAL                    for the owner: this film shows this trial (or none). Goes into the index, renames nothing
@@ -45,6 +48,11 @@ def main():
     r.add_argument("--drop-missing", action="store_true")
     r.add_argument("--replace", action="store_true", help="write over the finished reel")
     sub.add_parser("check").add_argument("names", nargs="*", metavar="NAME")
+    sub.add_parser("away").add_argument("names", nargs="+", metavar="NAME")
+    n = sub.add_parser("list")
+    n.add_argument("rehearsals")
+    n.add_argument("faults")
+    n.add_argument("wider")
     k = sub.add_parser("look")
     k.add_argument("file", type=Path)
     k.add_argument("--at", help="seconds, for example 0,3.5,12")
@@ -90,6 +98,12 @@ def main():
     if a.do == "check":
         from . import check
         return check.main(a.names)
+    if a.do == "away":
+        from . import clip
+        return clip.away(a.names)
+    if a.do == "list":
+        from . import mock
+        return mock.collect(a.rehearsals, a.faults, a.wider)
     if a.do == "look":
         from . import clip
         return print(*clip.look(a.file, a.at and [float(x) for x in a.at.split(",")]), sep="\n")

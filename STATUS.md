@@ -18,32 +18,32 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 - **First verified gain, in simulation only** (`p3d-steps`, `304a000`, against `base03`). As a first build, known gains 36 points (95% interval 28 to 44; 16 to 57 when
   whole tasks are drawn again) and camera 32 (24 to 40; 18 to 46). A separate agent reran 900 runs: all equal. Newly drawn errors gave the gain again.
 - **What it needs.** A load cell in each hand. Read from motor loads instead, 8 of 8 runs that felt for the table failed.
-- **What the score leaves out.** Some dishes are pressed on the table with up to 48 N. If a press above 10 N counted as a failure on both sides, known would be 112
-  against 70 and camera 96 against 54.
-- **New baseline list `base04`** (stricter rules, every contact kept): the same headline in all eight cells, 0 runs lost to the new rules. Without a press above 10 N it is
-  64 (known) and 46 (camera) as a first build. The same list for package 3 (`steps04`) is running.
+- **What the score leaves out.** Some dishes are pressed on the table with up to 48 N. If a press above 10 N counted as a failure on both sides, known would be 97
+  against 64 and camera 82 against 46 (corrected; earlier versions said 112 to 70 and 96 to 54).
+- **Run again under the stricter rules** (`base04`, `steps04`): the same headline in every cell, 0 runs lost to the new rules, 1,500 of 1,500 package 3 runs with the same end.
+- **Not verified yet:** package 3's next candidate (`p3h-r4`), same 150 requests, some of them used for tuning: known 137 and camera 125 as a first build. A separate agent is checking it.
 - **Brief's targets, on this set only:** known meets both (mid 90%, first build 83%), camera misses both (78%, 70%). The final set is unopened.
 
 ## Packages
 
 | Package | State | Checked by a separate agent |
 |---|---|---|
-| 1 Fast simulation | Merged, four rounds. 4 workers. New: a memory limit for every queue job, after hung jobs closed programs of the owner on 25 December | "Ready to merge": 40 of 40 verdicts equal, no row lost in 82 rehearsed jobs |
-| 2 Score | Merged, eight rounds. What can still win without a clean delivery is listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, three rounds and half of the fourth, all off by default. The second half (gentle set-down, sideways correction, a guard that stops the arm) has run in full and is being checked. Then one claim on 150 unseen requests | Verified gain above. First half of round 4: "ready to merge", no gain claimed |
-| 4 Real arm | **Four rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. A last small round is running | "Ready to merge", plugging in and torque allowed by the printed page |
-| 5 Hand | Merged: CAD, 8 print plates, printing order. **The coupon plates may be printed when the owner is back; no whole hand yet.** A pair costs about $221 with tax and duty, plus a $5 servo board | Coupons may be printed |
-| 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. First comparison, known, old rules, first build: AhaRobot 71 of 150, ours 72. Two bodies are still queued, so no recommendation yet | Sums, licences, models, tipping |
+| 1 Fast simulation | Merged, four rounds. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal, no row lost in 82 rehearsed jobs |
+| 2 Score | Merged, eight rounds. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
+| 3 Last centimetres | Merged, three rounds and half of the fourth, all off by default. The second half is being checked, then one claim on 150 unseen requests | Verified gain above. First half of round 4: "ready to merge", no gain claimed |
+| 4 Real arm | **Five rounds merged, mock arm only.** When a reading is in doubt the arm holds still and the screen says who may come near. New: Enter counts only once every joint has followed a small trembling. Forecast before calibration, 20 made-up arms: block 398 of 400, spoon 390 of 400. Running: do real servos follow so small a trembling, and better advice after a stop | "Ready to merge", plugging in and torque allowed by the printed page: 0 of 1,005 faults newly ask for a hand, 288 of 288 frozen encoders stopped |
+| 5 Hand | Merged: CAD, 8 print plates, printing order. **Print nothing until the corrected page is merged;** then the test pieces first. The wrist joint is redesigned with a metal plate: 15.8 N m by calculation, against 8.6 in the metered runs that stayed on their wheels and 17.0 in one that tipped over. A pair costs about $312 with tax and duty | New parts sound, numbers on the page not yet |
+| 6 Body | Merged. With 10% reserve: `outboard155` $5,988, AhaRobot $5,595 (no commercial use), XLeRobot $3,558. Known, old rules, first build: AhaRobot 71 of 150, ours 72. The flat version of ours does as well as ours (72 against 71 of the 148 requests run so far). XLeRobot is still queued, so no recommendation yet | Sums, licences, models, tipping |
 
-- After the merges of packages 4 and 1: 338 tests of the arm, the films, the robot interface, the score's leak guard and the queue ran, all OK. Both times 60 of 60 regression runs kept their final state.
+- After the last two merges (package 4, films): all tests that belong to them pass, and 60 of 60 regression runs kept their final state both times.
 - Cross-machine check: 158 of 159 rows equal so far, 284 queued, bar 435 of 443.
-- Clips in `work/films/sim/`; `python -m film check` lists which are still true.
+- Fifteen clips in `work/films/sim/`, checked by a separate agent; `python -m film check` lists which are still true.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
 1. Package 3: check, merge, then the claim on the unseen set, run by a separate agent.
-2. Package 4: the last small round. Package 6: the two bodies still queued, then the recommendation.
-3. Clips of the verified steps.
+2. Package 4: the round on the trembling. Package 5: the corrected printing page. Package 6: XLeRobot, then the recommendation.
+3. The last clip, a reel of 60 to 90 seconds.
 
 ## Blocked until the owner is back
 
@@ -59,9 +59,12 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
   it, fingers out of the joints and the jaw. Nobody else is within 650 mm, and nobody is ever behind the base. Go to the arm only when the screen asks for your hand;
   otherwise stay at YOUR PLACE, one hand at the power switch. If the last line says "Do not run it again", switch the power off, pull the USB cable and show an agent the
   sentence above that line, even if the arm looks fine. Step 10 needs the forecast from step 9.
+- **If the arm lets go after 5 seconds** and says that a joint "did not follow the trembling" although nobody held it, don't start it again: show an agent the log.
+  A YES from `python -m arm.run why` is not leave for another start either. After a stop, first feel with the power off that the named joint resists turning like its
+  neighbours and that its horn screw is tight, then do the joint check of step 5 again.
 - **Mounting:** the base flat on the table, nothing under it, its turning axis 80 mm from the table's rear edge. Clamp only the rear part of each side wing, 24 to 47 mm
   behind the axis. Keep 650 mm round the axis free on all sides, behind the base too, and 750 mm upwards.
-- **Film every real trial** in one take, failures too. **To print, any evening after that:** the test pieces only, by `work/print/hand/PRINTING_ORDER.txt`.
+- **Film every real trial** in one take, failures too. **To print:** the test pieces only, by `work/print/hand/PRINTING_ORDER.txt`, once package 5 above says so.
 - **After your restart in step 4 the queue is off.** The next agent session starts it again; you needn't do anything.
 - **Two choices, not urgent:** the 10 N limit for touches and hits, and when a claim may open the final set of 1,500 requests.
 

@@ -154,18 +154,33 @@ def switches(options):
     return {k: flat[k] for k in order if flat.get(k)}
 
 
+def plain(k, v):
+    """What a switch adds, for a stranger. A guard that only watches stops nothing."""
+    return WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k)
+
+
 def controller(r, short=False):
     """The controller with its switches, for example: camera: works from one camera picture + feels for the table. short: for a line that is full, with the
     names of the switches alone."""
     on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
     if short and len(on) > 1:
         return f"{r['controller']} controller + {', '.join([*on, *more])}"
-    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k) for k, v in on.items()), *more])
+    return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])
+
+
+def added(r, short=False):
+    """The switches in one sentence, for the line under a grid. Empty when there are none. short: with their names alone, when there are more than one line holds."""
+    on = switches(r["options"])
+    if short and on:
+        return f"Added, by the names of the switches: {', '.join(on)}"
+    on = [plain(k, v) for k, v in on.items()]
+    return f"Added: the robot {' and '.join(filter(None, (', '.join(on[:-1]), on[-1])))}" if on else ""
 
 
 def settings(r):
-    """Switches that run with numbers of their own, for the small print: feel with beside 0.015"""
-    return ", ".join(f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items()) for k, v in switches(r["options"]).items() if isinstance(v, dict))
+    """Switches that run with numbers of their own, for the small print"""
+    said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items())
+    return ", ".join(said(k, v) for k, v in switches(r["options"]).items() if isinstance(v, dict))
 
 
 def assumed(r):
@@ -363,6 +378,8 @@ def moments(take):
     for z in seen["touches"]:
         if z["deliberate"] and z["peak_N"] <= verdict.TOUCH_N:
             add(z["start"], f"The {SIDE[z['hand']]} hand feels for the {ground(take, z)}: {z['peak_N']:.1f} N, {verdict.TOUCH_N:.0f} N is allowed", "feels for it", False)
+    if lost and "disturb" in r["events"] and seen.get("windows"):          # no contact is recorded for it, because fingertips may touch the object. Told at the grip, the latest it can have been
+        add(seen["windows"]["grip"], f"The {noun(r)} was moved {m['prior_mm']:.0f} mm before the fingers closed", "moved it too early", at=["article"])
     if lost:
         if seen.get("drop"):
             add(seen["drop"]["t"], f"The {noun(r)} fell {seen['drop']['fall_mm']:.0f} mm", "dropped it", at=["article"], counts=True)
@@ -457,6 +474,11 @@ def cause(r):
     return f"Cause: {why}, {said}"
 
 
+def often(ref):
+    """For a clip that shows the most common failure: how common it is"""
+    return " This is the most common cause of the failures left, {} of {}.".format(*ref["often"]) if ref.get("often") else ""
+
+
 def misjudged(pose, it):
     off = dict(pose, height_mm=pose["size_error_mm"][2])
     first = next((k for k, most in SEEN.items() if abs(off[k]) > most), "xy_mm")
@@ -504,8 +526,8 @@ def asked(r):
 # --- the run among others ----------------------------------------------------------------------------
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
-    done, of = ref["count"]
-    return f"{done} of {of} requests delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({ref['label']})" if ref.get("label") else "") if of else "There is no count yet: the batch is not finished"
+    (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
+    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
 
 def ruled(r, ref):
@@ -524,5 +546,5 @@ def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
-                errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r),
+                errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))

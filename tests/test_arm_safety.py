@@ -23,7 +23,7 @@ from unittest import mock
 
 import numpy as np
 
-from arm import calibrate, fit, kit, link, mockbridge, player, robot, run, setup, trial, watch
+from arm import calibrate, firm, fit, kit, link, mockbridge, player, robot, run, setup, trial, watch, why
 from arm.bridge.drivers import Unconfirmed, feetech
 from arm.kin import HERE, WAYS
 from rig import api, record
@@ -706,7 +706,7 @@ class Terminal(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, Owner_s_hands(a, Enter_starts_the_motion_now=b"q") as owner, mock.patch("builtins.print", lambda *x, **_: owner.said.append(" ".join(map(str, x)))):
             run.watched(a, player.make(AT, a.spec, a.kin), q0, tmp, "p-block-00", ask=lambda s: "no phone" if "film" in s else "", controller="arm.player", test=TEST, sheet=trial.nominal_sheet())
         text = "\n".join(owner.said)
-        order = [text.index(x) for x in ("look from YOUR PLACE: is anybody or anything BEHIND the base", "never lean over it or walk round it to look", "Take it with one hand", "THERE", "Torque is on", "go back to YOUR PLACE", "Enter starts the motion now")]
+        order = [text.index(x) for x in ("look from YOUR PLACE: is anybody or anything BEHIND the base", "never lean over it or walk round it to look", "Take it by the forearm with one hand, fingers out of the joints and the jaw", "THERE", "Go on holding it by the forearm", "Torque is on", "go back to YOUR PLACE", "Enter starts the motion now")]
         self.assertEqual(order, sorted(order))
         self.assertNotRegex(text[text.index("Torque is on"):], r"(?i)\blook|behind")
 
@@ -963,8 +963,8 @@ class Terminal(unittest.TestCase):
         for name, says, more in (
                 ("a dead thermometer while the arm is held", r"^The motion never began\. Stopped by bad_reading: servos \[3\] say they are colder", dict(change=cold, stage="hold", s=3.)),
                 ("the same, let go by a key", r"^The motion never began\. Stopped by bad_reading: servos \[3\] say they are colder", {"change": cold, "stage": "hold", "s": 3., run.CHECKS: b"x"}),
-                ("a wrong load scale", r"^The motion never began\. Stopped by bad_reading: the arm has weighed itself, and servo 2 reports", dict(change=half, stage="hold", s=1., before=known)),
-                ("a stuck encoder on the way back over the base", r"^The motion never began\. Stopped by overload: servo 2 ", dict(change=stuck, stage="lean back", s=.5)),
+                ("a wrong load scale", r"^The arm was stopped while it weighed itself, before the motion itself\. Stopped by bad_reading: the arm has weighed itself, and servo 2 reports", dict(change=half, stage="hold", s=1., before=known)),
+                ("a stuck encoder on the way back over the base", r"^The arm was stopped while it weighed itself, before the motion itself\. Stopped by overload: servo 2 ", dict(change=stuck, stage="lean back", s=.5)),
                 ("a dead thermometer in the motion", r"^The motion broke off\. Stopped by bad_reading: servos \[3\] say they are colder", dict(change=cold, stage="go", s=2.)),
                 ("a stuck encoder in the motion", r"^The motion broke off\. Stopped by overload: servo 2 ", dict(change=stuck, stage="go", s=2.)),
                 ("a dead thermometer while the arm waits for the hand at the end", r"^The motion is complete\. Stopped by bad_reading: servos \[3\] say they are colder", {"step": at_the_end, "The motion is over": b""}),
@@ -1067,6 +1067,46 @@ class Terminal(unittest.TestCase):
             self.assertFalse(h.hand_may_come())
             a.proved[k] += 9.                       # the arm trembles on
             self.assertFalse(h.hand_may_come())
+        for shy, may in ((None, True), (0, False), (5, False)):          # when the arm has checked itself every joint must tremble, else nobody would see an encoder that freezes while somebody walks there
+            h, a.proved, a.gate, a.held_at = run.Held(None, a, None, q0), np.full(6, a.limits.proven[1]), np.zeros(6), a.clock()
+            h.trusted, a.rule = q0, "thermometer"
+            self.assertTrue(h.checking() and h.hand_may_come())           # too early to judge
+            a.gate[:], a.held_at = 1., a.clock() - run.CHECK_S - .1
+            if shy is not None:
+                a.gate[shy] = .9
+            self.assertEqual(h.hand_may_come(), may)
+            a.gate[:] = float(not may)
+            self.assertEqual(h.hand_may_come(), may)    # judged once: a hand that takes hold ends the trembling, and that must not call it back
+
+    def test_no_enter_counts_before_every_encoder_has_followed(self):
+        """An encoder that freezes as the torque comes on, after its joint was moved by hand: Enter never counts, pressed too early or not, the screen names the joint, and the torque goes LET_GO_S after it came on. (After the
+        separate check's chk5e-enter01: before, the motion began in 157 of 178 such runs.)"""
+        for servo, name, early in ((1, "shoulder pan", ()), (6, "wrist roll", (1., 4.)), (None, "", ())):
+            with self.subTest(name):
+                a, bus, q0 = arm()
+                bus.hand = "start"
+                with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
+                    a.connect()
+                    h = run.Held(player.make(AT, a.spec, a.kin), a, keys, q0)
+                    a.enable()
+                    if servo:
+                        bus.stick([servo])
+                    r, todo, named, on = a.step(h.step(a.reading)), list(early), None, a.clock()
+                    try:
+                        while not h.counts:
+                            if todo and a.clock() - on >= todo[0]:
+                                todo.pop(0), owner.press(b"\n"), self.assertTrue(keys.enter.wait(5.))
+                            r = a.step(h.step(r))
+                            named = named or (a.clock() - on if any("Not yet" in x for x in owner.said) else None)
+                    except api.Stopped as e:
+                        self.assertEqual((e.reason, e.torque_cut, h.counts, h.stage, bus.on), ("overload", True, False, "hold", False))
+                        self.assertIn(f"servo {servo} ({name}) did not follow the trembling in the first {run.LET_GO_S:.0f} seconds with torque", e.detail)
+                        self.assertAlmostEqual(named, run.WARN_S, delta=.1)
+                        self.assertIn(f"Not yet: servo {servo} ({name}) did not follow", " ".join(owner.said))
+                        self.assertNotIn("Enter starts the motion now", " ".join(owner.said))
+                    self.assertEqual((h.counts, named is None), (servo is None, servo is None))
+                    self.assertAlmostEqual(a.clock() - on, run.LET_GO_S, delta=.1)
+                    a.stop("owner_key")
 
     def test_a_second_doubt_calls_the_hand_back(self):
         """The thermometer dies and a hand is asked for. Then a servo is far behind its goal: from now on nobody knows where the arm is."""
@@ -1238,6 +1278,123 @@ class Terminal(unittest.TestCase):
         self.assertIn('"stop": "owner_key"', text)              # it had begun, so the questions came and the try counts
         self.assertNotIn("The motion is over", text)
         self.assertNotIn("Traceback", text)
+
+
+class Why(unittest.TestCase):
+    """python -m arm.run why, which an agent runs after a stop"""
+
+    @classmethod
+    def setUpClass(cls):
+        """Eight stops with a known cause, on simulated arms"""
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.logs = {}
+        for a, name in ((8, "held as the torque comes on"), (9, "held or pushed after the motion"), (7, "encoder freezes as the torque comes on"), (7, "loads 0.4 of what they were"), (9, "loads 2.5 times what they were"),
+                        (12, "loads 2.5 times what they were"), (7, "cable, servos k to 7 silent"), (9, "horn slips in the motion")):
+            x, rows = firm.happened(a, name)
+            path = Path(cls.tmp.name) / "cal1" / f"{len(cls.logs)}.jsonl"
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("".join(json.dumps(dict(r, started_at=f"2027-01-02T10:0{len(cls.logs)}") if r["kind"] == "header" else r) + "\n" for r in rows))
+            cls.logs[name if name not in cls.logs else name + ", so nothing trembles"] = path
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_it_names_the_cause_and_says_when_it_cannot(self):
+        for name, fits, sensible, there in (
+                ("held as the torque comes on", ["held"], "YES", ("servo 3 reported +0.5", "so the push was real", "both hands off the arm", "no third start", "stage: hold", "servo 3 at load")),
+                ("held or pushed after the motion", ["held"], "YES", ("stage: after the motion", "4 wrist flex")),
+                ("encoder freezes as the torque comes on", ["held", "encoder"], "YES", ("THE LOG CANNOT TELL these apart: an arm that was held or pushed and an encoder that stands still", "servo 5 (wrist yaw) did not follow", "is not known")),
+                ("loads 0.4 of what they were", ["scale"], "NO", ("0.40 (servo 2)", "one common scale, nothing broken", "the lead's decision")),
+                ("loads 2.5 times what they were", ["scale"], "NO", ("the loads were 2.", "RULE    load (cuts the torque at once)")),
+                # A healthy arm whose loads read too large: nothing trembles then, so no joint can follow. The screen must not blame six joints for that
+                ("loads 2.5 times what they were, so nothing trembles", ["scale"], "NO", ("in the first 5 seconds with torque nothing could tremble, because servo 4 (wrist flex) pushed with load", "took the arm's own weight for a push")),
+                ("cable, servos k to 7 silent", ["cable"], "NO", ("from servo 6 to the end of the chain, so look first at the cable between servos 5 and 6", "Each plug")),
+                ("horn slips in the motion", ["horn"], "NO", ("jumped by", "in a NEW folder"))):
+            with self.subTest(name):
+                got, text = why.judge(record.read_stream(self.logs[name])), why.report(self.logs[name])
+                self.assertEqual(got["fits"], fits)
+                self.assertIn(f"ANOTHER START? {sensible}: ", text)
+                for x in ("a MOCK arm, simulated. Nothing here is about the real one", "THE LAST 2 SECONDS", "LIKELY CAUSES, the harmless ones first", "arm power off and USB out", *there):
+                    self.assertIn(x.lower(), text.lower())
+                order = [text.index(CAUSE[0]) for CAUSE in why.CAUSES.values()]
+                self.assertEqual(order, sorted(order))                      # always from the most to the least harmless
+                self.assertEqual(len(re.findall(r"^  [1-7] ", text, flags=re.M)), 7)
+
+    def test_a_joint_that_moves_too_little_is_no_stuck_encoder(self):
+        """Whether real servos follow so small a trembling is not known. If one moves by less than the program asks for, its number still changes, and the agent is told that; one that stood still to the last tick may be stuck. An
+        encoder that followed and then stopped in the motion is never taken for a hand."""
+        rows = record.read_stream(self.logs["encoder freezes as the torque comes on"])
+        self.assertEqual(why.judge(rows)["fits"], ["held", "encoder"])
+        n = 0
+        for r in rows:
+            if r["kind"] == "read" and r["raw"]:
+                n += 1
+                r["raw"][4] += n // 8 % 3                   # two ticks to and fro, 0.2 degrees
+        got = why.judge(rows)
+        self.assertEqual((got["fits"], got["possible"], got["start"][0]), (["held"], ["encoder"], "yes"))
+        self.assertIn("servo 5 did move a little in the last second, by 0.2 degrees: its encoder is alive", got["because"]["held"][0])
+        self.assertIn("is not known", got["because"]["held"][1])
+        x, rows = firm.happened(8, "encoder freezes in the motion")
+        got = why.judge(rows)
+        self.assertEqual((got["fits"], got["start"][0]), (["encoder"], "no"))
+
+    def test_it_only_reads(self):
+        """No socket, no bridge, no port, no program, no file written, and nobody is asked for the owner's flag. Also with a log that says it is of the real arm."""
+        path = Path(self.tmp.name) / "real.jsonl"
+        rows = record.read_stream(self.logs["held as the torque comes on"])
+        path.write_text("".join(json.dumps(dict(r, source="real") if r["kind"] == "header" else r) + "\n" for r in rows))
+        no, opened, real_open = mock.Mock(side_effect=AssertionError("it only reads")), [], io.open
+
+        def reading(name, mode="r", *a, **k):
+            opened.append(mode)
+            return real_open(name, mode, *a, **k)
+        with mock.patch("socket.socket", no), mock.patch("subprocess.Popen", no), mock.patch.object(link, "Link", no), mock.patch.object(run, "owner_arm", no), mock.patch.object(setup, "guard", no), mock.patch.object(setup, "owner_config", no), \
+                mock.patch("builtins.open", reading), mock.patch("os.open", no), mock.patch("sys.argv", ["", "why", str(path)]), contextlib.redirect_stdout(io.StringIO()) as out:
+            run.main()
+        self.assertTrue(opened and set(opened) <= {"r", "rb"}, opened)
+        self.assertIn("the REAL arm", out.getvalue())
+        self.assertIn("No agent starts the arm", out.getvalue())
+        self.assertNotIn("--owner", out.getvalue())
+        path.unlink()
+
+    def test_which_log(self):
+        """The one that is named, by its path, its folder or its id; else the newest under private. One without an end says so, and a mock arm never hides that it is one."""
+        folder = Path(self.tmp.name) / "cal1"
+        self.assertEqual(why.find(folder)[0], self.logs["horn slips in the motion"])
+        with mock.patch.object(why, "PRIVATE", Path(self.tmp.name)):
+            self.assertEqual(why.find()[0], self.logs["horn slips in the motion"])
+            self.assertIn("None of them is of the real arm", why.find()[1])
+            self.assertEqual(why.find("3")[0], folder / "3.jsonl")
+            with self.assertRaisesRegex(SystemExit, "No log of a motion at p1-block-00"):
+                why.find("p1-block-00")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(why, "PRIVATE", Path(tmp)):
+            with self.assertRaisesRegex(SystemExit, "Name one"):
+                why.find()
+            half = Path(tmp) / "half.jsonl"
+            half.write_text(self.logs["horn slips in the motion"].read_text()[:200000] + '\n{"kind": "read", "t"')
+            text = why.report(half)
+            self.assertIn("the log has no end", text)
+            self.assertIn("ANOTHER START? UNKNOWN", text)
+            empty = Path(tmp) / "head.jsonl"
+            empty.write_text(half.read_text().splitlines()[0] + "\n")         # it broke off before the first reading
+            self.assertIn("nobody knows how", why.report(empty))
+
+    def test_every_rule_and_every_stop_of_the_bridge_is_known(self):
+        """A sentence of arm/robot.py leads back to its rule, also in a log from before the rule was stored, and none leaves the agent without an answer"""
+        source = (HERE / "robot.py").read_text()
+        self.assertEqual({rule for _, rule in why.SAID} | {why.SAME["overtemp"]}, set(robot.RULES))        # "servo 3 at 61 C" has no words of its own, but a reason of its own
+        for rule in robot.RULES:
+            for stage in ("hold", "weigh", "go"):
+                rows = [dict(kind="header", source="mock", robot=dict(name="am-arm200-stock", mapping=[dict(servoId=i) for i in IDS])), dict(kind="end", t=1., stop=robot.RULES[rule][1], sentence=f"{robot.RULES[rule][1]}: servo 3", rule=rule, stage=stage)]
+                got = why.judge(rows)
+                self.assertTrue(rule == "key" or got["fits"] or got["possible"], rule)
+                self.assertIn(got["start"][0], ("yes", "no", "unknown"))
+        for reason in ("overtemp", "overload", "deadman", "disconnect", "low_voltage", "servo_restart", "bus_hang", "bus_error", "internal", "lost_messages", "joint_limit", "owner_key"):
+            rows = [rows[0], dict(kind="end", t=1., stop=reason, sentence=f"{reason}: something new", stage="go")]
+            self.assertTrue(why.judge(rows)["start"][1], reason)
+        for words, rule in why.SAID:
+            self.assertTrue(words in source or words in (HERE / "run.py").read_text(), words)
 
 
 @contextlib.contextmanager

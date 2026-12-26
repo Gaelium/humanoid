@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished and a separate agent has reproduced it. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -18,7 +18,7 @@
    "label": "baseline"
   },
   "all": {
-   "batch": null,
+   "batch": "p3d-steps",
    "controller": "known",
    "steps": [
     "feel",
@@ -26,33 +26,39 @@
     "roomy",
     "wide"
    ],
-   "label": "added steps together",
+   "label": "four added steps, a load cell in each hand",
+   "aside": "{gentle} if pressing an object down with more than 10 N failed a run",
+   "pressed": [
+    "press-steps",
+    "steps04",
+    "film-press01"
+   ],
    "waits": "p3d-steps, once it is finished and a separate agent has rerun it: python -m film fill all=p3d-steps",
    "which": "The controller of clips 2 and 5: the list of the claim in CLAUDE.md, 23 December 2026, 17:40 UTC, also if a list with one step alone delivers more. No look and no retry.",
    "list": "p3d-steps"
   },
   "feel": {
-   "batch": null,
+   "batch": "film-feel01",
    "controller": "known",
    "steps": [
     "feel"
    ],
-   "label": "feeling alone",
-   "waits": "p3d-feel15, once it is finished and a separate agent has rerun it: python -m film fill feel=p3d-feel15",
-   "which": "The step of clip 3 alone, so that the clip shows what this step changes and no other.",
-   "list": "p3d-feel15"
+   "label": "feeling alone, count not yet checked",
+   "waits": "film-feel01, once it is finished: python -m film fill feel=film-feel01",
+   "which": "The step of clip 3 alone, so that the clip shows what this step changes and no other. On 25 December 2026, before any job of either list had run, film-feel01 took the place of p3d-feel15: the same jobs at the same commit (304a000), but only the ten spoons, known, firstbuild. p3d-feel15 has 300 jobs of five conditions and waits behind about 700 others. The clip can take the count over all 150 requests once that list is finished.",
+   "list": "film-feel01"
   },
   "cabinet": {
-   "batch": null,
+   "batch": "film-rears01",
    "controller": "camera",
    "steps": [
     "cabinet",
     "rears"
    ],
-   "label": "looking for cabinet and side walls",
-   "waits": "p3d-rears, once it is finished and a separate agent has rerun it: python -m film fill cabinet=p3d-rears",
-   "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. No list with cabinet alone is planned. Not second, which has another camera.",
-   "list": "p3d-rears"
+   "label": "looking for cabinet and side walls, not yet checked",
+   "waits": "film-rears01, once it is finished: python -m film fill cabinet=film-rears01",
+   "which": "The view step of clip 4, software only: the switches that look for the wall cabinet and the side walls in the frame that the robot takes anyway. Not second, which has another camera. The failure of the first version alone picks the request, so one run decides nothing and is enough. On 25 December 2026, before any job of either list had run, film-rears01 took the place of p3d-rears: the same job at the same commit (304a000) for that request alone, without injected errors. When p3d-rears is finished, the clip can take its count over all 150 requests.",
+   "list": "film-rears01"
   },
   "arm": {
    "label": "mock arm"
@@ -174,7 +180,8 @@
      }
     }
    },
-   "count_first": 150
+   "count_first": 150,
+   "count_task": "spoon"
   },
   "4-cabinet-failure": {
    "kind": "single",
@@ -211,7 +218,10 @@
      }
     }
    },
-   "count_first": 150
+   "count_first": 150,
+   "uncounted": [
+    "cabinet"
+   ]
   },
   "5-still-failing": {
    "kind": "single",

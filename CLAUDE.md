@@ -326,7 +326,7 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **`control/arm.py` is gone** (lead's decision, after the comparison 151 against 110 of 160 on the mock arm). Feeling on the arm lives in `arm/player.py`.
 - **Forecast.** A change to a file covered by `trial.plays_hash()` makes the arm's forecast out of date: run `pkg4-cast` again.
 - **Package 3's claim is verified, with limits** (24 December, 05:40 UTC; two separate agents, `chk5-*` and `chk6-*`). `p3d-steps` against `base03`, `firstbuild`: known 124
-  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 112 against 70 and 96 against 54 if pressing
+  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 97 against 64 and 82 against 46 (corrected on 26 December from `steps04` and `base04`) if pressing
   an object on its support above 10 N counted as a failure on both sides.
 - **`plant/tuned.json` is wrong.** All 81 requests it lists as untouched had been run at `firstbuild` with the prototype (`chk4-room01`, `chk4-best01`), and the 1.5 mm in
   `ABOVE` came from two of them (78, 93). Package 3 corrects the file. Nobody quotes the 81 as unseen.
@@ -435,6 +435,15 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Starting the queue** is the lead's step, always with the cap: `systemd-run --user --scope --collect --unit=simq-TIME -p MemoryMax=14G -p MemorySwapMax=0 python -m simq run` from the exported
   source folder (`simq.store.export`). After the owner's restart in step 4 of the page it has to be started again. Never put `mem_floor_mib` into `machine.json` for it.
 - **`base04` is the baseline of new claims.** Same headline as `base03` in every cell; the new rules took 0 runs.
+
+**Track orders, 25 December 2026, 22:50 UTC (lead), after the fifth round of package 4 was merged (`7498af4`).** Merge `integration`.
+
+- **The arm.** The separate reader still allows plugging in and torque, by the page of this commit only. Conditions beside the page: a YES from `python -m arm.run why` is not leave for
+  another start; after a stop by follow, lying, limits, frozen, stuck or load an agent passes it on only when the owner has felt, with the power off, that the named joint resists turning like
+  its neighbours and that its horn screw is tight, and when the joint check of step 5 has passed again. If the first start ends with "did not follow the trembling" although nobody held the
+  arm, the lead reads the log before any further start.
+- **Next round of package 4** (running): whether real servos follow the trembling of 0.7 to 1.3 degrees, by published measurements; the advice of `arm.run why`; rehearsals that run out of names.
+  It may change `arm/robot.py` and with it the hash and the forecast.
 
 ## Standing limits
 

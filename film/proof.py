@@ -295,6 +295,11 @@ def presses(z, t, side, thing, force):
     return bool(fits) and float(force) > TOUCH_N and (not on or any(z.is_it(thing, b) for b in on))
 
 
+@rule(r"The (.+) was moved (\d+) mm before the fingers closed")
+def shoved(z, t, thing, mm):
+    return "disturb" in z.r["events"] and thing == OBJECT[z.task] and z.m["prior_mm"] > 8. and number(mm, z.m["prior_mm"]) and (t is None or near(t, z.w["grip"]))
+
+
 @rule(r"The (.+) ended ([\d.]+) mm from its goal, 25 mm is allowed")
 def placed(z, t, thing, mm):
     return thing == OBJECT[z.task] and number(mm, z.m["end_mm"]) and (float(mm) > OFF_MM) == ("place" in z.r["events"])
@@ -440,7 +445,7 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
-       "ended too early": lambda z: bool(early(z, None)),
+       "ended too early": lambda z: bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
        "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}
@@ -577,6 +582,8 @@ def sentences(z, take, ref, words):
     if r["cause"] != "none":
         out.append(("cause", s["cause"], judge(z, "cause", s["cause"])))
         out.append(("tile", s["short"], few(z, s["short"])))
+        got = re.fullmatch(r" This is the most common cause of the failures left, (\d+) of (\d+)\.", s["often"])      # of the failures in the count that stands below it
+        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or bool(got) and not ref.get("count_task") and 0 < int(got[1]) <= int(got[2]) == ref["count"][1] - ref["count"][0]))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
         ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
@@ -586,6 +593,8 @@ def sentences(z, take, ref, words):
         h = z.hits[0]
         said = [x["text"] for x in s["moments"] if tells(z, h, x)]
         out.append(("tells of the hard hit", f"{h['part']} on {h['thing']} at {h['start']:.2f} s: {s['reason']}", any(x in s["reason"] for x in said)))
+    if r["executed"] and not r["delivered_with_touch"] and "disturb" in r["events"]:
+        out.append(("tells that it was moved before the grip", str(z.m["prior_mm"]), any(" before the fingers closed" in x["text"] for x in s["moments"])))
     first = z.m.get("interference") or z.hits and (z.hits[0]["part"], z.hits[0]["thing"])
     if r["executed"] and first and first[1] in z.unseen:
         out.append(("names what the robot had not seen", s["reason"], ", which the robot had not seen" in s["reason"]))
@@ -596,7 +605,8 @@ def sentences(z, take, ref, words):
         out.append(("tells of the grip", str(z.first), any("grip on the" in x["text"] for x in s["moments"])))
     (done, of), c = ref["count"], r["condition"]
     under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
-    out.append(("count", s["count"], bool(re.fullmatch(rf"{done} of {of} requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"].startswith("There is no count yet")))
+    only = f"{OBJECT[z.task]} " * bool(ref.get("count_task"))                       # a count over one task names it, and it is the task of this run
+    out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"] == "There is no count yet: " + ("this list holds only the run that is shown here" if ref.get("uncounted") else "the batch is not finished")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
     return out
 
@@ -670,6 +680,12 @@ def noisy(z, x):
     return number(x, 100 * z["entry"]["scene"]["errors"]["noise"])
 
 
+@arm_rule(r"one look at all servos takes (\d+) ms")
+def slow_reading(z, x):
+    asked = z["record"]["condition"].get("read_ms", 18.)
+    return number(x, asked) and near(1e3 * z["entry"]["scene"]["errors"]["read"], asked) and abs(asked - 18.) > 1e-6
+
+
 @arm_rule(r"AM-ARM200 model with the stock hinge jaw")
 def which_arm(z):
     return same(z["record"]["body"], "am-arm200", z["record"]["hand"], "stock", z["record"]["source"], "mock", z["log"]["source"], "mock")
@@ -700,10 +716,10 @@ def will(z, thing, what):
     return z["test"]["object"] == thing and what == ARM_FAULTS[fault(z)["kind"]][0]
 
 
-@arm_rule(r"(\d+)% of the tries work")
+@arm_rule(r"([\d.]+)% of the tries work")
 def predicted(z, x):
     k = z["of"]["per_arm"]
-    return number(x, 100 * z["of"]["expected_rate"]) and near(sum(k) / len(k) / z["of"]["tries"], z["of"]["expected_rate"], 6e-4)
+    return (float(x) not in (0, 100) or z["of"]["expected_rate"] in (0, 1)) and number(x, 100 * z["of"]["expected_rate"]) and near(sum(k) / len(k) / z["of"]["tries"], z["of"]["expected_rate"], 6e-4)
 
 
 @arm_rule(r"(\d+) of (\d+) tries worked, (\d+) of (\d+) without touching the table by accident")
@@ -716,7 +732,19 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
-@arm_rule(r"After its calibration and before its first try the simulator had predicted (\d+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
+@arm_rule(r"(\d+) of (\d+) tries worked on (\d+) arms|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+def elsewhere(z, k, n, arms, arms2, worse, k2, n2, thing, clean):
+    w = z["of"]["wider"]
+    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
+        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"], int(worse), w["worse"])) and w["strict"] <= w["worked"] <= w["tries"]
+
+
+@arm_rule(r"(\d+) of the (\d+) predictions for them came within 15 points")
+def told_before(z, k, n):
+    return same(int(k), z["of"]["wider"]["right"], int(n), z["of"]["wider"]["predictions"])
+
+
+@arm_rule(r"After its calibration and before its first try the simulator had predicted ([\d.]+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
 def foretold(z, x, k, n, arms):
     per = z["of"]["per_arm"]
     return predicted(z, x) and same(int(k), sum(per), int(n), z["of"]["tries"] * len(per), int(arms), len(per))
@@ -740,7 +768,7 @@ def tail(z, force):
     return bool(late) and late == [*range(late[0], len(rows))] and late[0] > 0 and rows[-1][0] - rows[late[0] - 1][0] < .051 * len(late) and number(force, max(rows[k][1] for k in late)) and not z["record"]["strict"]
 
 
-@arm_rule(r"The hand also touched the table by accident, with ([\d.]+) N")
+@arm_rule(r"(?:The hand also touched the table by accident, with|The hand touches the table by accident: up to) ([\d.]+) N")
 def brushes(z, force):
     return number(force, z["record"]["metrics"]["table_N"]) and float(force) > 0
 
@@ -781,10 +809,11 @@ def stopped(z, k, n, k2, n2, kinds, times):
     return same(int(k or k2), z["of"]["ok"], int(n or n2), z["of"]["of"]) and (kinds is None or same(int(kinds), z["of"]["kinds"], int(times), z["of"]["moments"], int(kinds) * int(times), int(n2)))
 
 
-@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points")
-def again(z, batch, arm, k, n, commit, version, right, of):
-    e = z["entry"]
-    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"],
+@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points, "
+          r"(\d+) of (\d+) for the other arms, batch (\S+)")
+def again(z, batch, arm, k, n, commit, version, right, of, right2, of2, batch2):
+    e, w = z["entry"], z["of"]["wider"]
+    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"], int(right2), w["right"], int(of2), w["predictions"], batch2, w["batch"],
                 z["replay"]["final"], e["final"], e["final"], z["record"]["hashes"]["final"], z["replay"]["log"]["same"], True, z["same_final_state"], True)
 
 
@@ -824,24 +853,29 @@ def tried(z, said):
     """What a clip of the mock arm would say wrongly, or leave out. z: its take, said: everything in film/mock.py's words"""
     r, e, f = z["record"], z["entry"], fault(z)
     good = halted(z) if f else r["delivered"]
-    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction",) * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
+    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
     texts = [(k, said.get(k, "nothing is said")) for k in places]
-    texts += [(k, x) for k in ("errors", "reason", "counted") for x in said[k]] + [("told", x[2]) for x in said["told"]]
+    texts += [(k, x) for k in ("errors", "reason", "counted", *("wider",) * (not f)) for x in said.get(k, ["nothing is said"])] + [("told", x[2]) for x in said["told"]]
     out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
     word = ("STOPPED AS IT SHOULD" if good else "DID NOT STOP AS IT SHOULD") if f else "WORKED" if good else "DID NOT WORK"
     out += [f"verdict: {said['verdict']}"] * (said["verdict"] != word) + [f"verdict: the record calls this stop {'good' if f.get('ok') else 'no good stop'}, and what was written down while it happened says otherwise"] * (bool(f) and bool(f.get("ok")) != good)
-    # a caption stands at the moment that it tells of: the first deliberate touch, the fault, the end of the torque
+    # a caption stands at the moment that it tells of: the first deliberate touch, the accidental one with the highest force where it is no tail of a deliberate one, the fault, the end of the torque
     want = [z["about"]["bridge"][k] for k in ("injected", "torque_off")] if f else [next((t for t, _, meant in z["about"]["table"] if meant), None)] * bool(r["metrics"]["touch_N"])
+    if not f and r["metrics"]["table_N"]:
+        rows = z["about"]["table"]
+        top = max((k for k in range(len(rows)) if not rows[k][2]), key=lambda k: rows[k][1])
+        start = next((k for k in range(top, 0, -1) if rows[k][0] - rows[k - 1][0] >= .051 or rows[k - 1][2]), 0)
+        want += [rows[start][0]] * (start == 0 or rows[start][0] - rows[start - 1][0] >= .051)
     out += [f"told: at {[x[0] for x in said['told']]} s, and it happened at {want}"] * (len(want) != len(said["told"]) or not all(near(x[0], t, 1e-6) for x, t in zip(said["told"], want)))
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
     c = e["scene"]["errors"]
-    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"])))
+    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
     out += [f"errors: {len(said['errors'])} told, the arm had {many}"] * (len({*said["errors"]}) != many)
     story = ". ".join(said["reason"])
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
-        out += ["the goal is not told"] * ("from the middle of its goal" not in story)
+        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the count over the other arms is not told"] * (len(said.get("wider", ())) != 2)
     else:
         out += ["the stop is not told"] * ("torque was off" not in story)
     return out
