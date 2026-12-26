@@ -17,7 +17,7 @@ from . import shoot
 
 TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
-OFF_MM, TOUCH_N, HIT_N = 25., 10., 10.
+OFF_MM, TOUCH_N, HIT_N, PRESS_N = 25., 10., 10., 10.
 PUSHES = dict(pushed_mm=10., turned_deg=10., dragged_mm=25., slid_mm=50., scrapes=3)          # what score/way.py may find at most in a run that is delivered with touch
 TOOL_N, SLIDING = 30., ("drawer", "cupboard", "scrubber", "palmbrush")                       # on brush and sponge, their weight included; the tasks whose object slides by itself
 FIRM_MS, JUST = 108. - 1e-3, .15        # robot/home.py asks for this much hold before the lift; score/verdict.py calls a hold lost sooner none
@@ -386,9 +386,35 @@ def broke(z, t, what):
     return event in z.r["event_s"] and (t is None or near(t, z.r["event_s"][event]))
 
 
-@rule(r"No collision, no drop, and nothing was pressed too hard")
+@rule(r"No collision and no drop")
 def clean(z, t):
     return z.r["delivered_with_touch"] and z.accident is None and not z.o.get("drop") and not z.taps and not z.hits and not z.wrong and not z.moved
+
+
+def press(z):
+    """The hardest press of the object on its support without its weight, 0 for what is fixed to its frame, None when the record holds none."""
+    p = z.m.get("press") or {}
+    return 0. if z.task in ("drawer", "cupboard") else p["peak_N"] if "push_N" in p else None
+
+
+@rule(r"No collision, no drop, and nothing was pressed too hard")
+def soft(z, t):
+    return clean(z, t) and press(z) is not None and press(z) <= PRESS_N
+
+
+@rule(r"How hard the (.+) was pressed on its support was not recorded")
+def unweighed(z, t, it):
+    return it == OBJECT[z.task] and press(z) is None
+
+
+@rule(r"The (.+) pressed on the (.+) with up to ([\d.]+) N, above 10 N for ([\d.]+) ms")
+def leaned(z, t, it, thing, force, ms):
+    return it == OBJECT[z.task] and press(z) is not None and float(force) > PRESS_N and number(force, press(z)) and z.is_it(thing, z.m["press"]["thing"]) and near(float(ms), z.m["press"]["over_ms"], 5e-3)
+
+
+@rule(r"That is not gentle, but it fails no run")
+def rough(z, t):
+    return clean(z, t) and (press(z) or 0.) > PRESS_N
 
 
 @rule(r"The end state is right, but that alone counts as a failure")
@@ -596,6 +622,8 @@ def sentences(z, take, ref, words):
         ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
         named = any(x["bad"] and x["counts"] and x["text"] in s["reason"] for x in s["moments"])
         out.append(("says why it failed", s["reason"], ended if z.wrong else named))
+    if r["delivered_with_touch"] and (press(z) is None or press(z) > PRESS_N):
+        out.append(("says how hard it was pressed", s["reason"], " was not recorded." in s["reason"] if press(z) is None else " fails no run." in s["reason"]))
     if z.hits and not r["delivered_with_touch"]:            # also when the hit is the accident itself: something else may be told first
         h = z.hits[0]
         said = [x["text"] for x in s["moments"] if tells(z, h, x)]

@@ -451,12 +451,24 @@ def decided(r, moments):
     return next((z for z in moments if z["bad"]), None), next((z for z in moments if z["bad"] and z["counts"]), None)
 
 
+def pressed(r):
+    """How hard the object was pressed on what carries it, for a run that was delivered: a press above PRESS_N is in no verdict, so the card has to say it."""
+    peak, it = verdict.press_N(r), noun(r)
+    if peak is None and r["request"]["task"] not in OPEN:
+        return f"No collision and no drop. How hard the {it} was pressed on its support was not recorded"
+    if (peak or 0.) <= verdict.PRESS_N:
+        return "No collision, no drop, and nothing was pressed too hard"
+    z = r["metrics"]["press"]
+    return (f"No collision and no drop. The {it} pressed on the {thing(z['thing'], (), r['request']['task'])} with up to {beside(peak, verdict.PRESS_N)} N, above {verdict.PRESS_N:.0f} N for {z['over_ms']:g} ms. "
+            "That is not gentle, but it fails no run")
+
+
 def reason(r, moments):
     """A few sentences under the word FAILED or DELIVERED."""
     if not r["executed"]:
         return "The robot did not move."
     if r["delivered_with_touch"]:
-        return f"No collision, no drop, and nothing was pressed too hard. {goal(r)}." + "".join(f" {z['text']}, too briefly {'and too lightly ' * verdict.knows_hits(r)}to count." for z in moments if z["brief"])
+        return f"{pressed(r)}. {goal(r)}." + "".join(f" {z['text']}, too briefly {'and too lightly ' * verdict.knows_hits(r)}to count." for z in moments if z["brief"])
     first, touch = decided(r, moments)
     told = [z for z in ([first] if touch in (None, first) else [first, touch]) if z]
     what = [z["text"] for z in told + [z for z in moments if z["hard"] and z not in told]]

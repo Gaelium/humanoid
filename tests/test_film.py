@@ -678,7 +678,7 @@ class Pictures(unittest.TestCase):
         self.assertEqual([(x["t"], x["text"]) for x in z], [(5.6, "The left forearm hit the wall cabinet, which the robot had not seen")])      # brushed and hit: one event, at its first touch
         fine = made(interference=["aupper", "side_return"], end_mm=5.)
         z = words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))
-        self.assertEqual(([x["bad"] for x in z], words.reason(fine, z)), ([False], "No collision, no drop, and nothing was pressed too hard. The mug ended 5 mm from its goal, 25 mm is allowed. "
+        self.assertEqual(([x["bad"] for x in z], words.reason(fine, z)), ([False], "No collision and no drop. How hard the mug was pressed on its support was not recorded. The mug ended 5 mm from its goal, 25 mm is allowed. "
                                                                                    "The left upper arm touched the side panel, too briefly to count."))
         fine = made(interference=["aupper", "side_return"], end_mm=5., hits=[])         # a newer record knows that it was no hard hit either
         self.assertIn("The left upper arm brushed the side panel, too briefly and too lightly to count.", words.reason(fine, words.moments(self.take(fine, [(5.6, "aupper", "side_return")]))))
@@ -765,6 +765,21 @@ class Pictures(unittest.TestCase):
         take, z = self.struck(("lefttire", "panel-1", 12.501, 30., 1040.), events=[("collision", 12.5)], looks=wheel, interference=["lefttire", "panel-1"])
         self.assertEqual((words.reason(take["record"], z), proof.clip(take, self.ref)), ("The left wheel hit the cabinet below. The end state is right, but that alone counts as a failure.", []))
 
+    def test_a_card_tells_of_a_press_that_no_verdict_counts(self):
+        """Requests 18 and 25 of film-new02: delivered, with 12.33 N on the table for 0.25 ms. The card said that nothing was pressed too hard."""
+        hard = "No collision and no drop. The mug pressed on the table with up to 12 N, above 10 N for 0.25 ms. That is not gentle, but it fails no run. The mug ended 5 mm from its goal, 25 mm is allowed."
+        for peak, text in ((12.33, hard), (10.004, hard.replace("up to 12 N", "up to 10.004 N")), (9.96, "No collision, no drop, and nothing was pressed too hard. The mug ended 5 mm from its goal, 25 mm is allowed.")):
+            take, z = self.moved(pressed=dict(peak_N=peak, over_ms=.25 * (peak > 10.), thing="surface"))
+            self.assertEqual((take["record"]["delivered_with_touch"], words.reason(take["record"], z), proof.clip(take, self.ref)), (True, text, []))
+            for other in ("No collision, no drop, and nothing was pressed too hard", "No collision and no drop. How hard the mug was pressed on its support was not recorded"):
+                if other not in text:
+                    with patch.object(words, "pressed", lambda r: other):
+                        self.assertTrue(proof.clip(take, self.ref), other)
+        for wrong in ("The mug pressed on the table with up to 13 N, above 10 N for 0.25 ms", "The mug pressed on the table with up to 12 N, above 10 N for 2 ms", "The mug pressed on the dish rack with up to 12 N, above 10 N for 0.25 ms",
+                      "The cup pressed on the table with up to 12 N, above 10 N for 0.25 ms"):
+            self.assertIs(proof.judge(proof.Run(self.moved(pressed=dict(peak_N=12.33, over_ms=.25, thing="surface"))[0]["record"]), "", wrong), False, wrong)
+        self.assertIn("nothing was pressed too hard", words.reason(*(lambda take, z: (take["record"], z))(*self.moved(task="drawer"))))
+
     def test_the_checker_asks_for_the_hard_hit(self):
         take, z = self.struck(("abeltcase", "upper_unit", 4.58325, 1.5, 260.62), events=[("place", 16.)], end_mm=60.)
         r = proof.Run(take["record"])
@@ -776,9 +791,9 @@ class Pictures(unittest.TestCase):
         with patch.object(words, "hard", lambda *_: None):                          # the words of before said nothing of it
             self.assertTrue(any(x.startswith("tells of the hard hit") for x in proof.clip(take, self.ref)))
 
-    def moved(self, task="mug", events=(), tool=None, **found):
+    def moved(self, task="mug", events=(), tool=None, pressed={}, **found):
         """A made-up run whose way holds these numbers. -> (its take, its moments)"""
-        off, z = found.pop("off", 0.), dict(press.NOTHING, push_N=0., weight_N=1.5)
+        off, z = found.pop("off", 0.), dict(press.NOTHING, **{"push_N": 0., "weight_N": 1.5, **pressed})
         if tool:
             z["parts"] = dict(place=dict(peak_N=tool - 1.5, t=12.4, phase="Release", thing="surface"), way=dict(peak_N=20., t=9., phase="Lift", thing="surface"))
         slides = task in ("drawer", "cupboard")
