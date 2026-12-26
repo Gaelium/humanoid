@@ -8,6 +8,7 @@ import numpy as np
 import control
 from control import cells
 from rig import api
+from tests.test_control import spoon
 from tests.test_gentle import Support, cup
 
 CYCLES = .005, .01, .027, .04
@@ -127,6 +128,39 @@ class SetDown(unittest.TestCase):
                 self.assertTrue(all(g.force_N for g in [said[-1].jaw[world.tag]]))          # it keeps what it holds
                 self.assertFalse(any(c.phase[:1] == "+" for c in said))                     # the scorer's clock never waits after the grip
 
+    def test_out_of_the_grip_it_goes_back_the_way_it_came(self):
+        """Straight out along the hand is another way: it ended in a wall cabinet with 145 to 150 N, 8 of 8 (known block 20)."""
+        for name, far in (("Enter", .02), ("Grip", .02)):
+            _, ctl, said, stop = self.broken(name, .7, lambda f: 0.)
+            self.assertIn("is dead", stop.detail)
+            at = next(i for i, c in enumerate(said) if c.t >= ctl.log["cells"]["t"] - 1e-9)
+            went, back = [np.r_[c.q["a"], c.q["b"]] for c in said[:at] if c.phase in ("Enter", "Grip")], [np.r_[c.q["a"], c.q["b"]] for c in said[at:]]
+            for q in back:
+                self.assertLess(min(np.abs(q - x).max() for x in went), 2e-3)               # between two commands that it had sent before
+            k = next(iter(ctl.until))
+            place = lambda c: ctl.kin[k].fk(c.q[k])[0]
+            self.assertAlmostEqual(float(np.linalg.norm(place(said[-1]) - place(said[at - 1]))), far, delta=2e-3)
+            self.assertTrue(all(g.force_N is None and g.open_m >= self.prog.gap for g in said[-1].jaw.values() if g is said[-1].jaw[k]))
+
+    def test_a_feeling_hand_goes_up_to_where_the_descent_began(self):
+        world = Support(self.prog, 0.)
+        for deep, up in ((.008, .008), (.0015, .003)):
+            ctl = control.make(copy.deepcopy(self.prog), world.robot.spec, world.robot.kin, gentle=True, cells=True)
+            k, q = world.tag, {k: np.array(q) for k, q in world.first.q.items()}
+            for n in range(100):
+                c = api.Command(t=.005 * n, q={**q, k: q[k] - np.eye(6)[0] * deep * n / 99}, jaw=dict.fromkeys("ab", api.Grip(.05)), phase="+feel")
+                ctl.remember(c.t, c)
+                ctl.last = c
+            ctl.goals.append((c.t, {}))
+            out = []
+            with self.assertRaises(api.Stopped):
+                for x in ctl.leave("made up"):
+                    out.append(x)
+            self.assertAlmostEqual(float(out[-1].q[k][0] - c.q[k][0]), up, places=6)
+            np.testing.assert_array_equal(out[-1].q["b" if k == "a" else "a"], q["b" if k == "a" else "a"])
+            self.assertEqual({x.phase for x in out}, {"+Back off"})
+            self.assertLessEqual(max(np.diff([x.q[k][0] for x in out])), .02 * .005 + 1e-9)
+
     def test_after_the_set_down_nobody_needs_it(self):
         for value in (lambda f: 0., lambda f: None):
             _, ctl, _, stop = self.broken("Release", .1, value)
@@ -161,6 +195,19 @@ class SetDown(unittest.TestCase):
                 else:
                     self.assertTrue(.5 + late - 1e-9 <= at <= .5 + late + 2 * cycle, (cycle, at))
                     self.assertEqual(said, (k, f"hand {k} presses: its lift stays 2.5 mm above its goal, whatever the load cell says"))
+
+
+class Words(unittest.TestCase):
+    def test_the_reason_names_what_goes_by_the_cell_now(self):
+        """A spoon: the hand comes down by its cell, feels for the table just before the grip, gives way in it and sets down."""
+        _, prog = spoon()
+        robot = Support(prog, 0.).robot
+        ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, feel=True, gentle=True, cells=True)
+        names, (k,) = [x.name for x in ctl.ctl.prog.segments], ctl.until
+        for phase, first, text in (("Reach", "Reach", "it tells when the hand runs into something"), ("Enter", "+feel", cells.FEELING), ("Enter", "+Back", cells.FEELING),
+                                   ("Grip", "Grip", "the hand gives way by it while the jaws close"), ("Lift", "Lift", "the hand sets down by it")):
+            self.assertEqual(ctl.what(k, names.index(phase), first), text, phase)
+        self.assertEqual(ctl.log["cells"]["until"], {k: "Place"})
 
 
 class Making(unittest.TestCase):

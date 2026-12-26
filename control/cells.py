@@ -14,9 +14,10 @@ controller does and changes no command as long as it finds nothing. So a run wit
 A cell counts only as long as something in this program still uses it: up to the end of the search for the table, of the grip or of the set-down, for each hand by itself. After that a
 broken cell changes nothing and is only written down. A hand that is level when it sets down does not go by its cell but by the loads of its motors.
 
-What the arm does then depends on where it is. While it feels, that hand goes straight up. On the way in and in the grip the jaws open and the hands go back the way they came. While
-something is set down, the hands that hold it lift it a little and keep it. Everywhere else, for example with the article in the air, the arm stands still. Then the run ends with the
-reason. It is lost, and the article may still be in the hand.
+What the arm does then depends on where it is. A hand that feels goes straight up to where that descent began. On the way in and in the grip the jaws open and the arms go back the way
+they came, command by command: straight out along the hand, as the first version did, drove the arm into a wall cabinet with 145 to 150 N in 8 of 8 runs (known block 20, p3i-break1).
+While something is set down, the arms go back a little in the same way and keep it. Everywhere else, for example with the article in the air, they stand still. Then the run ends with
+the reason. It is lost, and the article may still be in the hand.
 
 All limits are seconds and newtons, never numbers of readings. The most that sound cells showed in 131 delivered runs (p3g-honest01 and p3i-kept, simulated) stands beside each. The
 same readings at 20 and 40 ms per cycle stopped 0 and 1 of the 131 (python -m plant.cells play).
@@ -29,7 +30,6 @@ import numpy as np
 from rig import api
 
 UP = ("Place", "Land")          # phases in which a held article may stand on something
-OUT = ("Enter", "Grip")         # phases in which open or closing jaws are around the article
 FEELING = "the hand feels for the table by it"
 FEELS = ("+feel", "+Back", "+Probe", "+Edge")       # first words of the phases in which a hand looks for the table
 
@@ -50,9 +50,10 @@ class Settings:
     lag: float = .002           # m that the lift may stay above all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm. The most in good runs was 0.5 mm
     late: float = .1            # s
     long: float = .1            # s that it has to last
-    back: tuple = (.02, .04)    # m and m/s, out of the grip, as control/gentle.py leaves
-    rise: tuple = (.008, .02)   # m and m/s, up from the table while feeling
-    lift: tuple = (.003, .01)   # m and m/s, up with the article
+    back: tuple = (.02, .04)    # m and m/s, out of the grip, as far and as fast as control/gentle.py leaves
+    rise: tuple = (.003, .02)   # m, at least, and m/s, up from the table while feeling
+    near: float = .5            # s after a descent for which the hand may still be close to the table
+    lift: tuple = (.003, .01)   # m and m/s, back with the article
     open: float = .15           # s for which the jaws open before the hands go back
     rest: float = .3            # s of standing still before the run ends
 
@@ -179,6 +180,9 @@ class Checked:
         self.touches, self.goals, self.behind = {}, deque(), {}
         self.sets = {k for x in getattr(ctl, "parts", ()) if type(x).__name__ == "Gentle" and (x.grips or x.lands) for k in {*ctl.arms, *x.placing}}      # hands whose lift is watched
         self.last, self.leaving, self.felt = None, None, []
+        names = [x.name for x in ctl.prog.segments]
+        self.into = names[names.index("Grip") - 1] if "Grip" in names[1:] else None       # the way in
+        self.came, self.fell = [], None             # the commands of the way in or of the set-down so far; the last descent: (s of its last command, {hand: (highest, lowest)})
         self.note = dict(on=bool(self.until), why=None if self.until else "nothing in this program goes by a load cell" if self.on else "this robot has no load cells",
                          until={k: ctl.prog.segments[n].name for k, n in self.until.items()})
 
@@ -192,17 +196,32 @@ class Checked:
             found = self.look(reading)
             if found:
                 self.note.update(stopped=found[1], t=round(reading.t, 4), phase=self.last.phase)
-                self.leaving = self.leave(*found)
+                self.leaving = self.leave(found[1])
         if self.leaving is not None:
             return next(self.leaving)
         c = self.ctl.step(reading)
         if c is not None:
+            self.remember(reading.t, c)
             self.last = c
             self.goals.append((reading.t, {k: self.lift(c.q[k], k) for k in self.sets}))
         return c
 
     def lift(self, q, k):
         return float(q[0]) if self.spec.arms[k][0].role == "lift" else 0.
+
+    def height(self, q, k):
+        return float(self.kin[k].fk(q)[0][2])
+
+    def remember(self, t, c):
+        """What a retreat needs: the way that the arms came, and how deep a feeling hand went."""
+        if c.phase in (self.into, "Place"):
+            if self.came and self.came[-1].phase != c.phase:
+                self.came = []
+            self.came.append(replace(c, q=dict(c.q)))
+        elif c.phase.startswith("+feel"):
+            z = {k: self.height(q, k) for k, q in c.q.items()}
+            old = self.fell[1] if self.fell and self.last.phase == c.phase else {k: (x, x) for k, x in z.items()}
+            self.fell = t, {k: (max(old[k][0], x), min(old[k][1], x)) for k, x in z.items()}
 
     def look(self, r):
         """-> None or (hand, reason)"""
@@ -244,7 +263,7 @@ class Checked:
     def what(self, k, here, first):
         """What goes by this cell now or next, in words."""
         still = [text for n, text in self.uses[k] if n >= here]
-        return FEELING if first in FEELS and FEELING in still else still[0]
+        return FEELING if first in FEELS and FEELING in still else next((x for x in still if x != FEELING), FEELING)
 
     def presses(self, r, name):
         """The lift of a hand that grips or sets down, against all goals that it had in the last ``late`` s."""
@@ -262,32 +281,52 @@ class Checked:
                 f = r.wrist_N[k]
                 return k, f"hand {k} presses: its lift stays {1e3 * above:.1f} mm above its goal, whatever the load cell says"
 
-    def leave(self, tag, why):
+    def path(self):
+        """[(m that the fastest hand has gone, joint goals, place of the base)] from the last command back along the way that the arms came."""
+        out, at = [], {k: self.kin[k].fk(q)[0] for k, q in self.last.q.items()}
+        far = 0.
+        for c in [self.last, *reversed(self.came)]:
+            here = {k: self.kin[k].fk(q)[0] for k, q in c.q.items()}
+            far += max(float(np.linalg.norm(here[k] - at[k])) for k in at)
+            at = here
+            if not out or far > out[-1][0]:
+                out.append((far, c.q, c.base and c.base[0]))
+        return out
+
+    def leave(self, why):
         """Generator: the commands that take the hands off, and then the end of the run."""
-        ctl, s, last = self.ctl, self.s, self.last
-        dt, first, waits = ctl.step_s, last.phase.split(" ")[0], last.phase[:1] == "+"
-        holds = [k for k, g in last.jaw.items() if g.force_N is not None]
-        way, jaw, late, good = {}, last.jaw, 0., {}
-        if first in FEELS:
-            way, (far, speed) = {tag: np.array([0., 0., 1.])}, s.rise
-        elif last.phase in OUT:
-            way = {k: -ctl.kin[k].fk(last.q[k])[1][:, 0] for k in (holds or [tag])}
-            (far, speed), late = s.back, s.open * bool(holds)
-            jaw = {k: api.Grip(ctl.prog.gap) if k in holds else g for k, g in last.jaw.items()}
+        ctl, s, last, t0 = self.ctl, self.s, self.last, self.goals[-1][0]
+        dt, waits, feels = ctl.step_s, last.phase[:1] == "+", last.phase.split(" ")[0] in FEELS
+        label, way, up, jaw, late, far, speed = last.phase, None, {}, last.jaw, 0., 0., 1.
+        if feels:
+            label = "+Edge" if last.phase in ("+Edge", "+feel edge") else "+Back off"
+            if self.fell and t0 - self.fell[0] < s.near:
+                goal = {k: max(top, low + s.rise[0]) - self.height(last.q[k], k) for k, (top, low) in self.fell[1].items() if top - low > 1e-5}
+                up, speed = {k: x for k, x in goal.items() if x > 0.}, s.rise[1]
+                far = max(up.values(), default=0.)
+        elif last.phase in (self.into, "Grip"):
+            holds = any(g.force_N is not None for g in last.jaw.values())
+            way, (far, speed), late = self.path(), s.back, s.open * holds
+            jaw = {k: g if g.force_N is None else api.Grip(ctl.prog.gap) for k, g in last.jaw.items()}
         elif last.phase in UP:
-            way, (far, speed) = {k: np.array([0., 0., 1.]) for k in holds or [tag]}, s.lift
-        else:
-            far, speed = 0., 1.
-        label = ("+Edge" if last.phase in ("+Edge", "+feel edge") else "+Back off") if first in FEELS else last.phase
+            way, (far, speed) = self.path(), s.lift
+        if way:
+            far = min(far, way[-1][0])
         for n in range(1, round((late + far / speed + s.rest) / dt) + 1):
             if not waits:                               # the program's clock goes on for the names of its phases alone, so that the record stays in step
                 if ctl.k >= ctl.ticks:
                     break
                 label = ctl.prog.at(round(ctl.k * dt, 7))[0]
                 ctl.k += 1
-            gone, q = min(far, max(0., n * dt - late) * speed), dict(last.q)
-            for k, d in way.items():
-                new, ok = ctl.kin[k].nudge(last.q[k], gone * d)
-                q[k] = good[k] = new if ok else good.get(k, last.q[k])         # out of reach: as far as it goes
-            yield replace(last, t=round(last.t + n * dt, 7), phase=label, q=q, jaw=jaw, base=last.base and (last.base[0], 0.))
+            gone, q, x = min(far, max(0., n * dt - late) * speed), dict(last.q), last.base and last.base[0]
+            for k, most in up.items():
+                new, ok = ctl.kin[k].nudge(last.q[k], (0., 0., min(gone, most)))
+                q[k] = new if ok else last.q[k]
+            if way and gone > 0.:
+                i = next(i for i, w in enumerate(way) if w[0] >= gone - 1e-12)
+                (a, qa, xa), (b, qb, xb) = way[i - 1], way[i]
+                u = (gone - a) / (b - a)
+                q = {k: qa[k] + u * (qb[k] - qa[k]) for k in q}
+                x = xa and xa + u * (xb - xa)
+            yield replace(last, t=round(last.t + n * dt, 7), phase=label, q=q, jaw=jaw, base=last.base and (x, 0.))
         raise api.Stopped("internal", why)
