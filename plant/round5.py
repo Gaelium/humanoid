@@ -51,6 +51,12 @@ def breaks(side):
                 yield dict(set="dev150", index=index, controller=controller, conditions=["firstbuild"], study=True, kinds=kinds, **more)
 
 
+def late():
+    """DECIDES the same for the sink, whose two jobs of the second breaks1 list ran into the limit of 3600 s: one kind of fault per job. faults.phases"""
+    for kind in "dead", "gone", "stuck", "noisy":
+        yield dict(set="dev150", index=87, controller="camera", conditions=["firstbuild"], study=True, kinds=[kind], **CELLS["camera"])
+
+
 def sound():
     """DECIDES whether the option cells may ever join a candidate: how many good runs it stops, with 0 as the goal. The four conditions of p3h-r4 on 30 requests, two of each task, that
     gave no reading to set the limits by, except 58. The other side is p3h-r4 itself: every run that does not stop has to end in the same state to the last bit. guard.one"""
@@ -81,7 +87,7 @@ def again():
 
 LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), swapsc=("hardware.hand.wrist:loads", lambda: swaps(("camera",))), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
              breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score),
-             again=("score.run:one", again))
+             late=("plant.faults:phases", late), again=("score.run:one", again))
 
 if __name__ == "__main__":
     for job in LISTS[sys.argv[1]][1]():
