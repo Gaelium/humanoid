@@ -54,8 +54,8 @@ STOP = (
     f"With torque on, everybody, you too, stays {FREE_MM} mm away from the turning axis, except when steps 8 to 11 ask for your hand, and NOBODY IS EVER BEHIND THE BASE. The arm can move while it only holds "
     "its pose: a part that fails can make it run off, in simulation by up to RUNS before the program stops it. When you leave it, even for a minute: arm power off AND its USB cable out",
     "Every motion begins with about 20 seconds in which the arm folds back over its own base, to weigh itself. A stop in that time drops it BACKWARDS over the rear edge of the table, in simulation up to DROPS mm behind the turning axis",
-    "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm for "
-    "nothing too, in simulation NEEDLESS",
+    "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm "
+    "too, in simulation NEEDLESS",
     "One stop is different: the program doubts a reading, beeps, and the arm holds still. STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. "
     "Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
     "Only if the screen says THE ARM HOLDS STILL AND WAITS FOR YOU may a hand come. Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key. "
@@ -109,9 +109,9 @@ STEPS = (
         "Close the browser and all other programs: a hitch of half a second cuts the torque, and the arm falls. If a command says that another program controls the arm, wait ten seconds and type it again. "
         "Laptop and you go back to YOUR PLACE",
         "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, take it by the forearm, fingers out of the joints and the jaw, and bring it to the start pose, every joint a little to and fro. The screen says how, until THERE. The hand is then about START",
-        "Hold it there, press Enter with the other hand. Torque comes on and the arm holds itself, trembling, by up to 3 degrees in a joint that is slow to move: so each shows "
-        "that it follows. Let go now: pushed, it may drop. Hands away, back to YOUR PLACE, one hand at the power switch",
-        "Enter starts the motion, but not in the first LETGO seconds: the screen says when. If a joint does not follow by then, the arm drops. Did nobody hold it? No second start: power off, show the agent the log. First the arm weighs itself, here and before every try: it waits, folds back over its base, hand to the left, waits, comes back",
+        "Hold it there, press Enter with the other hand. Torque comes on and the arm holds itself, trembling by up to 3 degrees, so that every joint shows it follows. "
+        "Let go now: pushed, it may drop. Hands away, back to YOUR PLACE, one hand at the power switch",
+        "Enter starts the motion, but only once the screen says so. If a joint does not follow within LETGO seconds, the arm drops. Did nobody hold it? No second start: power off, show the agent the log. First the arm weighs itself, as before every try: it folds back, hand to the left",
         "When it is done it holds still and says so. Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before. Then press any key. When it says STAY AWAY, stay away. `python -m arm.fit private/cal1` again: it says whether the load readings are good enough and whether block and spoon are worth trying")),
     ("The forecast, FORECAST without the arm", "No try starts without it, and only an agent can make it. The arm does not wait for it with power on.", (
         "Arm power off, USB cable out, `python -m simq resume`. Open an agent, give it sheets K5 and K3 and tell it \"cal1 is done, see private/cal1/fit.json\". It commits the forecast "
@@ -175,10 +175,11 @@ def runs_away():
 
 
 def needless():
-    """How often a healthy simulated arm was stopped although it pushed against nothing (arm/watch.py, "now"): ordinary arms, their servos as others have measured them"""
+    """How often a rule stopped a healthy simulated arm (arm/watch.py, "now"): ordinary arms, their servos as others have measured them. Also where a servo really pushed harder than the limit: the weakest large servos that are
+    plausible do that when the arm reaches out, with nothing in its way"""
     own = json.loads((HERE / "results" / "good.json").read_text())["good"]["ordinary"]
     n = lambda k: sum(x[k] for x in own.values())
-    return f"in {n('needless')} of {n('tries')} tries. After any stop but your own key, do what the last line says"
+    return f"in {n('needless') + n('hit')} of {n('tries')} tries. After any stop but your own key, do what the last line says"
 
 
 def filled(text):

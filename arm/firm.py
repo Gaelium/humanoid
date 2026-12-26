@@ -12,6 +12,7 @@ known   one cause at a time, and what arm/why.py makes of the log alone
 How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and in about half of the runs a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying
 by 1 to 10 mm. All of that is assumed, so the counts are given by the force that came of it.
 """
+import collections
 import contextlib
 import io
 import json
@@ -265,15 +266,17 @@ def table(batch, got):
     count = lambda x: {k: sum(y["rule"] == k for y in x) for k in sorted({y["rule"] for y in x})}
     spread = lambda x: [round(float(v), 2) for v in np.quantile(x, (0., .5, 1.))] if len(x) else None
     out = dict(batch=batch, source="mock", simulated=True, commit=sorted({g["commit"] for g in got}), code=sorted({g["code"] for g in done}), jobs=[len(done), len(got)], note=" ".join(__doc__.split("\n\n", 2)[2].split()), start={}, end={}, paces={}, late={})
+    out["ended_before_the_hand_came"] = {str(k): n for k, n in sorted(collections.Counter(str(y["rule"]) for k in ("start", "end") for y in rows(k) if not y["came"]).items())}       # by rule. None: the screen's first THERE was
+    #   gone again before the Enter, because a joint was at the end of its range, so the key ended it before any torque
     for k in ("start", "end"):
         for lo, hi in zip(FORCES, FORCES[1:]):
-            x = [y for y in rows(k) if lo <= y["N"] < hi]
+            x = [y for y in rows(k) if lo <= y["N"] < hi and y["came"]]
             alone = [y for y in x if y["rule"] != "key"]                    # the arm let go by itself, or held still in doubt
             out[k][f"{lo:.0f} to {hi:.0f} N"] = dict(runs=len(x), stopped_by=count(alone)) | (
                 dict(encoders_not_proved=sum("did not follow the trembling" in y["detail"] for y in alone), named=sum(y["named"] for y in x), enter_counts_s=spread([y["counts_s"] for y in x if y["counts_s"]])) if k == "start" else
                 dict(next_step=sum(y["again"] for y in x), next_step_without_load=sum(y["again"] and y["rule"] != "load" for y in x)))
         for n, name in enumerate(("one hand, at the forearm", "a second one at the jaw"), 1):
-            x = [y for y in rows(k) if y["hand"]["hands"] == n]
+            x = [y for y in rows(k) if y["hand"]["hands"] == n and y["came"]]
             out[k][name] = dict(runs=len(x), stopped_by=count([y for y in x if y["rule"] != "key"]))
     held = [y["proved_s"] for y in rows("start") if y["proved_s"]]
     out["start"]["proved_s"] = dict(runs=len(held), spread=spread(held))

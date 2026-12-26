@@ -1,0 +1,636 @@
+{
+ "batch": [
+  "pkg4-shake02"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "2292add7bc7715027fbd86186f433221e4504dd7"
+ ],
+ "code": [
+  "9e84816af682f1d74d2dd8864677f41b3329a00bac342e653dc7d53a8aa7a21a"
+ ],
+ "jobs": [
+  2,
+  2
+ ],
+ "note": "Made-up arms whose servos are drawn as others have measured them (simbus.Published, predict.ASSUMED, sources: arm/sources.json, \"servo loop\"), once with the P value of the factory, 32, and once with the 16 that the software of the arm's kit writes. \"before\" is the trembling as it was at d5b571a: 12 to 22 mrad, never more, and a reading had followed once it changed by more than 2 ticks, in 5 s. \"now\" grows it (robot.Limits.grows), wants more than 4 ticks to and fro, and has 6 s. alone one joint without an arm, with the weight that it carries at the start pose: how many of so many draws had not followed the trembling of before after 5 s, by friction (times the bench value) and play (mrad) healthy a whole start, and nobody holds the arm: how many end because a joint did not follow, and which joints were it? swings_mm: how far the middle of the forearm and a fingertip go to and fro, from end to end slow the owner's slow motion on healthy arms: what stopped it? frozen an encoder stands still from the moment the torque comes on flickers the same, but its last digit goes on changing by up to so many ticks to either side creeps the same, but the number creeps away by itself, 0.02 to 0.06 rad/s, always the same way shows 30 an encoder shows 30 percent of what its joint does. The servo believes it and turns the joint three times as far, so its number follows every goal: no trembling can find that freezes an encoder stands still 3.9 s after the torque came on, when it has already followed: how long until the torque goes (after_s), and how far is the fingertip off by then?",
+ "P 32": {
+  "alone": {
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "of": 480,
+   "not_followed_in_5_s": [
+    195,
+    62,
+    228,
+    206,
+    18,
+    125
+   ],
+   "by_friction": {
+    "0.5": {
+     "of": 120,
+     "late": [
+      0,
+      0,
+      13,
+      0,
+      0,
+      0
+     ]
+    },
+    "1.0": {
+     "of": 120,
+     "late": [
+      5,
+      0,
+      42,
+      14,
+      0,
+      0
+     ]
+    },
+    "1.5": {
+     "of": 120,
+     "late": [
+      77,
+      7,
+      69,
+      74,
+      0,
+      32
+     ]
+    },
+    "2.0": {
+     "of": 120,
+     "late": [
+      113,
+      55,
+      104,
+      118,
+      18,
+      93
+     ]
+    }
+   },
+   "by_play": {
+    "0.0": {
+     "of": 160,
+     "late": [
+      75,
+      20,
+      76,
+      68,
+      13,
+      63
+     ]
+    },
+    "8.7": {
+     "of": 160,
+     "late": [
+      48,
+      21,
+      72,
+      72,
+      1,
+      36
+     ]
+    },
+    "15.0": {
+     "of": 160,
+     "late": [
+      72,
+      21,
+      80,
+      66,
+      4,
+      26
+     ]
+    }
+   }
+  },
+  "slow": {
+   "runs": 12,
+   "finished": 12,
+   "stopped_by": []
+  },
+  "before": {
+   "healthy": 100,
+   "stopped": 31,
+   "by": {
+    "frozen": 31
+   },
+   "joints_that_did_not_follow": [
+    6,
+    7,
+    26,
+    20,
+    0,
+    8
+   ],
+   "followed_after_s": [
+    1.04,
+    1.46,
+    1.85,
+    2.75
+   ],
+   "forearm_swings_mm": [
+    1.2,
+    3.4,
+    4.51,
+    6.5
+   ],
+   "fingertip_swings_mm": [
+    3.5,
+    6.25,
+    9.51,
+    11.9
+   ],
+   "widest_mrad": [
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0
+   ],
+   "flickers by 1": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     13.5,
+     171.1,
+     257.0
+    ]
+   },
+   "flickers by 2": {
+    "runs": 60,
+    "motion_began": 40,
+    "fingertip_off_mm": [
+     6.0,
+     40.5,
+     172.25,
+     258.0
+    ]
+   },
+   "creeps": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     208.5,
+     435.15,
+     494.0
+    ]
+   },
+   "shows 30": {
+    "runs": 60,
+    "motion_began": 28,
+    "fingertip_off_mm": [
+     5.0,
+     11.5,
+     22.0,
+     22.0
+    ]
+   },
+   "freezes": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     0.0,
+     4.5,
+     17.05,
+     18.0
+    ],
+    "after_s": [
+     0.42,
+     0.48,
+     0.54,
+     1.08
+    ]
+   }
+  },
+  "now": {
+   "healthy": 100,
+   "stopped": 0,
+   "by": {},
+   "joints_that_did_not_follow": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "followed_after_s": [
+    1.16,
+    1.71,
+    2.19,
+    2.79
+   ],
+   "forearm_swings_mm": [
+    3.5,
+    4.9,
+    6.51,
+    7.7
+   ],
+   "fingertip_swings_mm": [
+    3.6,
+    7.3,
+    10.81,
+    12.7
+   ],
+   "widest_mrad": [
+    19.9,
+    24.9,
+    35.1,
+    29.0,
+    21.8,
+    20.6
+   ],
+   "frozen": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     26.5,
+     166.5,
+     258.0
+    ]
+   },
+   "flickers by 1": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     25.5,
+     178.4,
+     258.0
+    ]
+   },
+   "flickers by 2": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     36.0,
+     213.55,
+     259.0
+    ]
+   },
+   "creeps": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     4.0,
+     193.0,
+     392.35,
+     494.0
+    ]
+   },
+   "shows 30": {
+    "runs": 60,
+    "motion_began": 60,
+    "fingertip_off_mm": [
+     8.0,
+     15.0,
+     22.05,
+     23.0
+    ]
+   },
+   "freezes": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     2.0,
+     13.5,
+     84.3,
+     119.0
+    ],
+    "after_s": [
+     0.32,
+     0.48,
+     1.41,
+     1.55
+    ]
+   }
+  }
+ },
+ "P 16": {
+  "alone": {
+   "joints": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "of": 480,
+   "not_followed_in_5_s": [
+    357,
+    315,
+    450,
+    413,
+    237,
+    337
+   ],
+   "by_friction": {
+    "0.5": {
+     "of": 120,
+     "late": [
+      5,
+      0,
+      90,
+      54,
+      0,
+      0
+     ]
+    },
+    "1.0": {
+     "of": 120,
+     "late": [
+      112,
+      75,
+      120,
+      119,
+      11,
+      97
+     ]
+    },
+    "1.5": {
+     "of": 120,
+     "late": [
+      120,
+      120,
+      120,
+      120,
+      106,
+      120
+     ]
+    },
+    "2.0": {
+     "of": 120,
+     "late": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ]
+    }
+   },
+   "by_play": {
+    "0.0": {
+     "of": 160,
+     "late": [
+      122,
+      106,
+      153,
+      142,
+      81,
+      118
+     ]
+    },
+    "8.7": {
+     "of": 160,
+     "late": [
+      114,
+      106,
+      148,
+      137,
+      74,
+      111
+     ]
+    },
+    "15.0": {
+     "of": 160,
+     "late": [
+      121,
+      103,
+      149,
+      134,
+      82,
+      108
+     ]
+    }
+   }
+  },
+  "slow": {
+   "runs": 12,
+   "finished": 12,
+   "stopped_by": []
+  },
+  "before": {
+   "healthy": 100,
+   "stopped": 95,
+   "by": {
+    "frozen": 95
+   },
+   "joints_that_did_not_follow": [
+    41,
+    56,
+    92,
+    90,
+    29,
+    66
+   ],
+   "followed_after_s": [
+    1.56,
+    1.76,
+    2.4,
+    2.48
+   ],
+   "forearm_swings_mm": [
+    0.4,
+    2.4,
+    4.0,
+    5.2
+   ],
+   "fingertip_swings_mm": [
+    1.5,
+    6.9,
+    10.33,
+    15.4
+   ],
+   "widest_mrad": [
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0
+   ],
+   "flickers by 1": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     10.0,
+     141.6,
+     258.0
+    ]
+   },
+   "flickers by 2": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     10.0,
+     166.3,
+     240.0
+    ]
+   },
+   "creeps": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     7.0,
+     143.0,
+     388.3,
+     467.0
+    ]
+   },
+   "shows 30": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     5.0,
+     9.0,
+     16.05,
+     19.0
+    ]
+   },
+   "freezes": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     0.0,
+     0.0,
+     6.0,
+     7.0
+    ],
+    "after_s": [
+     0.36,
+     0.36,
+     0.36,
+     0.36
+    ]
+   }
+  },
+  "now": {
+   "healthy": 100,
+   "stopped": 0,
+   "by": {},
+   "joints_that_did_not_follow": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "followed_after_s": [
+    1.76,
+    2.8,
+    3.46,
+    4.1
+   ],
+   "forearm_swings_mm": [
+    3.7,
+    6.5,
+    9.31,
+    11.2
+   ],
+   "fingertip_swings_mm": [
+    6.7,
+    11.85,
+    15.91,
+    20.0
+   ],
+   "widest_mrad": [
+    38.3,
+    49.8,
+    52.0,
+    52.0,
+    41.6,
+    39.5
+   ],
+   "frozen": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     6.0,
+     31.5,
+     178.4,
+     258.0
+    ]
+   },
+   "flickers by 1": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     6.0,
+     29.5,
+     178.4,
+     258.0
+    ]
+   },
+   "flickers by 2": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     6.0,
+     32.5,
+     178.4,
+     259.0
+    ]
+   },
+   "creeps": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     7.0,
+     213.5,
+     450.85,
+     493.0
+    ]
+   },
+   "shows 30": {
+    "runs": 60,
+    "motion_began": 60,
+    "fingertip_off_mm": [
+     9.0,
+     17.0,
+     26.05,
+     29.0
+    ]
+   },
+   "freezes": {
+    "runs": 60,
+    "motion_began": 0,
+    "fingertip_off_mm": [
+     3.0,
+     12.0,
+     42.6,
+     160.0
+    ],
+    "after_s": [
+     0.36,
+     0.56,
+     1.36,
+     1.83
+    ]
+   }
+  }
+ }
+}

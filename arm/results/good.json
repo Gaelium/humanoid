@@ -1,0 +1,55 @@
+{
+ "batch": [
+  "pkg4-now01"
+ ],
+ "source": "mock",
+ "simulated": true,
+ "commit": [
+  "2292add7bc7715027fbd86186f433221e4504dd7"
+ ],
+ "code": [
+  "9e84816af682f1d74d2dd8864677f41b3329a00bac342e653dc7d53a8aa7a21a"
+ ],
+ "jobs": [
+  1,
+  1
+ ],
+ "note": "Mock arms, on made-up time but for \"clock\". to_stop_ms: median and longest time from the fault to the loop's stop, or to its holding still. tip_mm: median and largest distance of the fingertip from where the goals wanted it, unnoticed faults too. table_N: highest force on the table.",
+ "good": {
+  "ordinary": {
+   "block": {
+    "tries": 30,
+    "worked": 28,
+    "needless": 0,
+    "hit": 2,
+    "why": {
+     "load, leave": 2
+    }
+   },
+   "spoon": {
+    "tries": 30,
+    "worked": 9,
+    "needless": 0,
+    "hit": 1,
+    "why": {
+     "load, leave": 1
+    }
+   },
+   "plate": {
+    "tries": 30,
+    "worked": 15,
+    "needless": 2,
+    "hit": 2,
+    "why": {
+     "frozen, lift": 1,
+     "stuck, back": 1,
+     "load, lift": 2
+    }
+   }
+  }
+ },
+ "pace": {},
+ "clock": {},
+ "rules": {},
+ "quiet": {}
+}

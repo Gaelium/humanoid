@@ -71,9 +71,10 @@ HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm
 CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
 AFTER = "after the motion"              # the event that holds the last seconds of the hold after a motion
 WARN_S = 4.                             # s with torque after which the screen names a joint that has not followed the trembling yet. After LET_GO_S the torque goes: an encoder that froze after its joint was moved
-#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation, with servos as others have measured them, SHAKEN
-#   (arm/results/shake.json). How these servos do is not known: if they do not follow, every start ends here, with torque off and the joints named
-LEANS_S = 3.                            # s in the hold before the motion in which nothing can tremble, because a joint pushes too hard for it, before the torque goes. Nobody would see an encoder that froze meanwhile: in 1 of 60 runs
+#   by hand would show only once the motion has begun, and then the arm runs off first. In simulation, with servos as others have measured them, every joint of 200 healthy arms had
+#   followed after 1.2 to 4.1 s; with the smaller trembling and the 5 s of before, 126 of 200 starts ended here (arm/results/shake.json). How these servos do is not known: if they do not follow, every start
+#   ends here, with torque off and the joints named
+LEANS_S = 3.                            # s in the hold before the motion in which nothing can tremble, because a joint pushes too hard for it, before the torque goes. Nobody would see an encoder that froze meanwhile: in 1 of 120 runs
 #   on made-up arms (pkg4-shake01) its servo had pushed its joint so far off, before it counted as stuck, that the trembling ended, and the arm stood 137 mm beside its place until the key came
 CHECK_S = 3.                            # s that it trembles on before the screen asks for a hand. A whole servo that dies says 0 C after 0.1 s and betrays its lost place only after 0.5; and one fault may bring the next.
 #   By then an encoder that froze before the doubt, or up to 1.5 s after it, has cut the torque: arm/robot.py waits for a sign of life for at most Limits.frozen[2], once the arm has rested for 0.5 s

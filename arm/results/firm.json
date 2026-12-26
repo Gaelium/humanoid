@@ -1,147 +1,154 @@
 {
  "batch": [
-  "pkg4-firm01",
-  "pkg4-why02"
+  "pkg4-firm02",
+  "pkg4-why03"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "c8c0e91641fd0b7e7073f026393573ca8aeb262e",
-  "e733fcd3c3ecdeef4046f4cb239fc6b89599a207"
+  "2292add7bc7715027fbd86186f433221e4504dd7"
  ],
  "code": [
-  "1892f55d57032bb35be6319851a464ef25a84b5dea8e65b1c0b5afd01bd45c62"
+  "9e84816af682f1d74d2dd8864677f41b3329a00bac342e653dc7d53a8aa7a21a"
  ],
  "jobs": [
-  3,
-  3
+  2,
+  2
  ],
  "note": "start healthy simulated arms that somebody goes on holding after the torque came on: does the program stop them, by which rule, and when does Enter count? end the same at the end of a motion, when the screen asks for a hand: does the arm let go before the key, and may the owner go on with the next step (arm.run.again)? paces healthy arms that nobody holds, at 8 to 55 ms per reading: when does Enter count? late one encoder freezes as the torque comes on, after its joint has moved: how far does the arm get before the torque goes? known one cause at a time, and what arm/why.py makes of the log alone How firmly people hold is not known. The hand here is a spring at the middle of the forearm, and in about half of the runs a second one at the jaw: 0.5 to 10 N per mm, 80 N each at most, lifting by up to 30 mm and swaying by 1 to 10 mm. All of that is assumed, so the counts are given by the force that came of it.",
  "start": {
   "0 to 15 N": {
-   "runs": 28,
+   "runs": 27,
    "stopped_by": {
-    "load": 2
+    "frozen": 3
    },
    "encoders_not_proved": 0,
    "named": 0,
    "enter_counts_s": [
-    5.0,
-    5.0,
-    5.04
+    6.0,
+    6.03,
+    6.05
    ]
   },
   "15 to 30 N": {
-   "runs": 24,
+   "runs": 19,
    "stopped_by": {
-    "frozen": 3,
-    "load": 8,
-    "lying": 1
+    "frozen": 4,
+    "load": 1
    },
    "encoders_not_proved": 0,
    "named": 0,
    "enter_counts_s": [
-    5.0,
-    5.01,
-    5.04
+    6.0,
+    6.03,
+    6.05
    ]
   },
   "30 to 45 N": {
-   "runs": 18,
+   "runs": 16,
    "stopped_by": {
-    "frozen": 1,
-    "load": 11
+    "follow": 1,
+    "frozen": 4,
+    "load": 1
    },
    "encoders_not_proved": 0,
-   "named": 0,
+   "named": 1,
    "enter_counts_s": [
-    5.0,
-    5.02,
-    5.03
+    6.0,
+    6.03,
+    6.04
    ]
   },
   "45 to 200 N": {
-   "runs": 26,
+   "runs": 34,
    "stopped_by": {
-    "load": 21
+    "follow": 13,
+    "frozen": 4,
+    "load": 5
    },
    "encoders_not_proved": 0,
    "named": 0,
    "enter_counts_s": [
-    5.0,
-    5.0,
-    5.03
+    6.0,
+    6.03,
+    6.05
    ]
   },
   "one hand, at the forearm": {
    "runs": 46,
    "stopped_by": {
-    "frozen": 2,
-    "load": 11
+    "follow": 2,
+    "frozen": 7,
+    "load": 2
    }
   },
   "a second one at the jaw": {
    "runs": 50,
    "stopped_by": {
-    "frozen": 2,
-    "load": 31,
-    "lying": 1
+    "follow": 12,
+    "frozen": 8,
+    "load": 5
    }
   },
   "proved_s": {
-   "runs": 65,
+   "runs": 77,
    "spread": [
-    1.08,
     1.32,
-    2.56
+    1.99,
+    3.5
    ]
   }
  },
  "end": {
   "0 to 15 N": {
-   "runs": 31,
+   "runs": 32,
    "stopped_by": {
-    "load": 1
+    "frozen": 4
    },
-   "next_step": 31,
-   "next_step_without_load": 30
+   "next_step": 32,
+   "next_step_without_load": 32
   },
   "15 to 30 N": {
-   "runs": 43,
+   "runs": 28,
    "stopped_by": {
-    "load": 15
+    "frozen": 7
    },
-   "next_step": 43,
+   "next_step": 28,
    "next_step_without_load": 28
   },
   "30 to 45 N": {
-   "runs": 19,
+   "runs": 18,
    "stopped_by": {
-    "frozen": 1,
-    "load": 11
+    "follow": 2,
+    "frozen": 4
    },
-   "next_step": 19,
-   "next_step_without_load": 8
+   "next_step": 18,
+   "next_step_without_load": 18
   },
   "45 to 200 N": {
-   "runs": 27,
+   "runs": 34,
    "stopped_by": {
-    "load": 12
+    "follow": 8,
+    "frozen": 3,
+    "load": 3
    },
-   "next_step": 27,
-   "next_step_without_load": 15
+   "next_step": 34,
+   "next_step_without_load": 31
   },
   "one hand, at the forearm": {
-   "runs": 53,
+   "runs": 50,
    "stopped_by": {
-    "frozen": 1,
-    "load": 4
+    "follow": 1,
+    "frozen": 4,
+    "load": 2
    }
   },
   "a second one at the jaw": {
-   "runs": 67,
+   "runs": 62,
    "stopped_by": {
-    "load": 35
+    "follow": 9,
+    "frozen": 14,
+    "load": 1
    }
   }
  },
@@ -150,56 +157,56 @@
    "runs": 32,
    "stopped_by": {},
    "proved_s": [
-    1.08,
-    1.24,
-    1.51
+    1.28,
+    2.21,
+    3.44
    ],
    "enter_counts_s": [
-    5.0,
-    5.0,
-    5.0
+    6.03,
+    6.03,
+    6.03
    ]
   },
   "18 ms": {
    "runs": 32,
    "stopped_by": {},
    "proved_s": [
-    1.04,
-    1.32,
-    1.48
+    1.36,
+    2.3,
+    3.48
    ],
    "enter_counts_s": [
-    5.0,
-    5.0,
-    5.0
+    6.03,
+    6.03,
+    6.03
    ]
   },
   "36 ms": {
    "runs": 32,
    "stopped_by": {},
    "proved_s": [
-    1.08,
-    1.28,
-    1.48
+    1.32,
+    2.4,
+    3.72
    ],
    "enter_counts_s": [
-    5.0,
-    5.0,
-    5.0
+    6.0,
+    6.0,
+    6.0
    ]
   },
   "55 ms": {
    "runs": 32,
    "stopped_by": {},
    "proved_s": [
-    1.16,
-    1.28,
-    1.68
+    1.45,
+    2.5,
+    3.65
    ],
    "enter_counts_s": [
-    5.05,
-    5.05,
-    5.05
+    6.03,
+    6.03,
+    6.03
    ]
   }
  },
@@ -212,12 +219,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    5.0,
-    5.0,
-    5.04
+    6.0,
+    6.02,
+    6.04
    ],
-   "fingertip_ran_mm": 140,
-   "hand_behind_mm": -94
+   "fingertip_ran_mm": 25,
+   "hand_behind_mm": -93
   },
   "encoder 2": {
    "runs": 16,
@@ -227,12 +234,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    5.0,
-    5.0,
-    5.04
+    6.0,
+    6.02,
+    6.04
    ],
-   "fingertip_ran_mm": 96,
-   "hand_behind_mm": -71
+   "fingertip_ran_mm": 166,
+   "hand_behind_mm": -94
   },
   "encoder 3": {
    "runs": 16,
@@ -242,84 +249,90 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    5.0,
-    5.0,
-    5.04
+    4.24,
+    6.01,
+    6.04
    ],
-   "fingertip_ran_mm": 118,
-   "hand_behind_mm": -94
+   "fingertip_ran_mm": 226,
+   "hand_behind_mm": -77
   },
   "encoder 4": {
    "runs": 16,
    "stopped_by": {
-    "frozen": 6,
-    "load": 10
+    "frozen": 16
    },
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    0.88,
-    4.08,
-    5.04
+    6.0,
+    6.02,
+    6.04
    ],
-   "fingertip_ran_mm": 95,
-   "hand_behind_mm": -94
+   "fingertip_ran_mm": 108,
+   "hand_behind_mm": -79
   },
   "encoder 5": {
    "runs": 16,
    "stopped_by": {
-    "frozen": 14,
-    "load": 2
+    "frozen": 16
    },
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    0.68,
-    5.0,
-    5.04
+    6.0,
+    6.02,
+    6.04
    ],
-   "fingertip_ran_mm": 93,
-   "hand_behind_mm": -94
+   "fingertip_ran_mm": 30,
+   "hand_behind_mm": -91
   },
   "encoder 6": {
    "runs": 16,
    "stopped_by": {
-    "frozen": 15,
-    "load": 1
+    "frozen": 16
    },
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    2.48,
-    5.0,
-    5.04
+    6.0,
+    6.02,
+    6.04
    ],
-   "fingertip_ran_mm": 7,
-   "hand_behind_mm": -94
+   "fingertip_ran_mm": 12,
+   "hand_behind_mm": -91
   }
+ },
+ "ended_before_the_hand_came": {
+  "None": 1,
+  "frozen": 4,
+  "load": 3
  },
  "known": {
   "held as the torque comes on": {
    "cause": "held",
    "runs": 44,
    "stopped_by": {
-    "load": 44
+    "follow": 11,
+    "frozen": 3,
+    "load": 30
    },
-   "it_fits": 43,
-   "alone": 41,
+   "it_fits": 44,
+   "alone": 40,
    "at_least_possible": 44,
-   "another_start": 43
+   "another_start": 0
   },
   "held or pushed after the motion": {
    "cause": "held",
    "runs": 44,
    "stopped_by": {
-    "load": 33
+    "follow": 12,
+    "frozen": 16,
+    "load": 4
    },
-   "it_fits": 33,
-   "alone": 31,
-   "at_least_possible": 33,
-   "another_start": 33
+   "it_fits": 30,
+   "alone": 16,
+   "at_least_possible": 32,
+   "another_start": 0
   },
   "loads 0.4 of what they were": {
    "cause": "scale",
@@ -336,8 +349,7 @@
    "cause": "scale",
    "runs": 12,
    "stopped_by": {
-    "frozen": 3,
-    "load": 9
+    "load": 12
    },
    "it_fits": 12,
    "alone": 12,
@@ -370,11 +382,12 @@
    "cause": "scale",
    "runs": 12,
    "stopped_by": {
-    "same": 12
+    "frozen": 1,
+    "same": 11
    },
-   "it_fits": 12,
-   "alone": 12,
-   "at_least_possible": 12,
+   "it_fits": 11,
+   "alone": 11,
+   "at_least_possible": 11,
    "another_start": 0
   },
   "cable, servos k to 7 silent": {
@@ -403,23 +416,23 @@
    "cause": "encoder",
    "runs": 12,
    "stopped_by": {
-    "frozen": 9,
-    "load": 3
+    "frozen": 12
    },
    "it_fits": 12,
    "alone": 0,
    "at_least_possible": 12,
-   "another_start": 12
+   "another_start": 0
   },
   "encoder freezes in the motion": {
    "cause": "encoder",
    "runs": 12,
    "stopped_by": {
-    "frozen": 11,
+    "frozen": 9,
+    "load": 2,
     "stuck": 1
    },
-   "it_fits": 12,
-   "alone": 12,
+   "it_fits": 11,
+   "alone": 10,
    "at_least_possible": 12,
    "another_start": 0
   },
@@ -427,24 +440,22 @@
    "cause": "horn",
    "runs": 12,
    "stopped_by": {
-    "load": 11,
-    "lying": 1
+    "load": 11
    },
-   "it_fits": 12,
-   "alone": 11,
-   "at_least_possible": 12,
+   "it_fits": 11,
+   "alone": 10,
+   "at_least_possible": 11,
    "another_start": 0
   },
   "horn slips in the motion": {
    "cause": "horn",
    "runs": 12,
    "stopped_by": {
-    "load": 11,
-    "lying": 1
+    "load": 11
    },
-   "it_fits": 12,
+   "it_fits": 11,
    "alone": 11,
-   "at_least_possible": 12,
+   "at_least_possible": 11,
    "another_start": 0
   },
   "thermometer dead": {

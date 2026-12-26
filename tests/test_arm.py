@@ -1081,7 +1081,7 @@ class Owner(unittest.TestCase):
     def test_the_owner_page(self):
         page = checklist.checklist()
         at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "up to 3 degrees", "Did nobody hold it? No second start: power off, show the agent the log", "weighs itself",
+                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "trembling by up to 3 degrees", "within 6 seconds, the arm drops. Did nobody hold it? No second start: power off, show the agent the log", "weighs itself",
                                       "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
                                       "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
         self.assertEqual(at, sorted(at))
@@ -1103,7 +1103,7 @@ class Owner(unittest.TestCase):
             a.wait_for_hand("same", "a test")
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
         self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "START", "CYCLE", "FORECAST"}, set())
-        self.assertRegex(box, r"stop a healthy arm for nothing too, in simulation in \d+ of \d+ tries\. After any stop")
+        self.assertRegex(box, r"stop a healthy arm too, in simulation in \d+ of \d+ tries\. After any stop")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
         self.assertIn("Change nothing in a servo", page)
@@ -1193,16 +1193,15 @@ class Owner(unittest.TestCase):
             self.assertLess(x["fingertip_ran_mm"], 200, k)
 
     def test_what_the_agent_is_told_after_a_stop(self):
-        """arm/results/firm.json: stops with one known cause on simulated arms that were not used to write arm/why.py. The true cause is nearly always among those that it says fit, and another start is advised only
-        where a hand is among them."""
+        """arm/results/firm.json: stops with one known cause on simulated arms that were not used to write arm/why.py. The true cause is nearly always among those that it says fit, and another start is never
+        advised: behind each of these stops a slipped horn or stripped gears can hide."""
         z = json.loads((trial.HERE / "results" / "firm.json").read_text())["known"]
         self.assertEqual(set(z), set(firm.KNOWN))
         stopped = lambda x: sum(x["stopped_by"].values())
         self.assertGreater(sum(map(stopped, z.values())), 150)
         for name, x in z.items():
             self.assertGreaterEqual(x["at_least_possible"], .9 * stopped(x), name)
-            if x["cause"] not in ("held", "encoder"):
-                self.assertEqual(x["another_start"], 0, name)
+            self.assertEqual(x["another_start"], 0, name)
 
     def test_nobody_comes(self):
         """An arm in doubt beeps and counts down, and lets go by itself in time. With one thermometer dead and that servo warming by 1 degree per second, an imposed rate, it is at 60 degrees when the page wants a hand there."""

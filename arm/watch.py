@@ -3,7 +3,7 @@
     python -m arm.watch jobs good|now|pace|clock|quiet|rules > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
     python -m arm.watch NAME... > arm/results/watch.json             (that of "now": arm/results/good.json)
 
-arm/results/watch.json is of 24 December 2026, from before simbus.Published: its arms have the older, stiffer servos, and their trembling did not grow yet. "now" is one job of ordinary arms with servos as others measured them.
+arm/results/watch.json is of 24 December 2026, from before simbus.Published: its arms have the older, stiffer servos, and their trembling did not grow yet. "now" is ordinary arms with servos as others measured them, and the same arms with the older ones.
 
 "good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
 "pace": the same at seven cycle times, with load noise up to 0.05 of full scale. "clock": the same behind the real bridge, on the wall clock. A stop there is needless, except when the simulator
@@ -31,6 +31,7 @@ from .robot import TAG
 HARD = {                    # arms worse than the forecast believes in: each differs in one thing from what predict.draw gives
     "slippery": dict(mu_scale=.5), "late": dict(delay_ms=130., load_noise=.05), "stiff": dict(friction_scale=3.5),
 }
+OLDER = {"older servos": dict(gain=0.)}      # the servo model from before simbus.Published: what of a change is the servos' and what the program's?
 REST, MOVE = (("hold", 1.6), ("close", .2), ("close", 1.2), ("grip", .1), ("end", 1.2)), (("approach", .5), ("carry", .4), ("lower", .2))      # phase and s after its begin; "grip": the jaw
 #   has met something and nothing trembles, "end": the arm waits for the owner's hand
 WAIT_S = 20.                # how long the owner lets the arm of "rules" wait
@@ -228,7 +229,7 @@ def job(p):
         how["limits"] = robot.Limits(period_s=min(1e-3 * pace, robot.Limits.period_s), cycle_s=(0., 1.))
     out, good = [], {o: trial.tests(o, robot.spec_for(setup.mock_config()))[0] for o in p.get("objects", ("block", "spoon"))}
     for n, arm in enumerate(p["arms"]):
-        condition = dict(predict.draw(predict.ASSUMED, arm), **HARD.get(p.get("hard"), {}))
+        condition = dict(predict.draw(predict.ASSUMED, arm), **{**HARD, **OLDER}.get(p.get("hard"), {}))
         if "noise" in p:
             condition["load_noise"] = float(np.random.default_rng([arm, 79]).uniform(*p["noise"]))
         what = [(name, phase, delay) for name in ([k for k in QUIET if k.startswith("rule ") == (p["faults"] == "rules")] if p["faults"] in ("all", "rules") else p["faults"]) for phase, delay in QUIET[name][1]] if "faults" in p else [()] * p["tries"]
@@ -255,7 +256,7 @@ def jobs(kind):
     moment on 15 arms; rules: every rule at two moments on 10 arms. New arms, none was used to set a number."""
     all_ = dict(tries=3, objects=list(trial.OBJECTS))
     if kind == "now":
-        yield dict(all_, arms=list(range(92201, 92231)))
+        yield from (dict(all_, arms=list(range(92201, 92231)), **more) for more in ({}, dict(hard="older servos")))
     elif kind == "good":
         yield from (dict(all_, arms=list(range(a, a + 30))) for a in range(92001, 92121, 30))
         yield from (dict(all_, arms=list(range(a, a + 12)), hard=k) for a, k in zip((93001, 93101, 93201), HARD))
