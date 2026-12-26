@@ -109,13 +109,15 @@ PALM_WALL = 4.              # outer walls beside the roll servos
 AXLE = 6.                   # its radius
 WEB = 3.6                   # printed web behind the metal plate: whole layers. The axle passes it without touching
 METAL = 26., 19., 3.18      # half width (y), half height (z) and thickness of the plate, 7075-T6, sold as .125 inch. Also a 52 mm piece of 1/8 x 1 1/2 inch flat bar
+SINK = 2.8                  # depth of the 90 degree countersink of the M6 in its front, 12 mm wide there
 ROOM = .4                   # pocket around it, per side
 BOLTS = 20., 13.5           # |y| and |z| of the four M5x12 countersunk, heads behind, nuts in front. A longer screw reaches the jaw servo
 AXLE_SEAT = PALM[0] + WEB   # the axle's end on the plate
 METAL_FRONT = AXLE_SEAT + METAL[2]       # the plug of the jaw servo begins .5 mm in front of it: neither web nor plate can be thicker
-AXLE_CLEAR = 13.            # |y| from which a window may cut the walls beside the plate
-WRIST_COUPON = dict(foot=7., side=41., wall=4., depth=74., reach=66., clamp=46.)     # coupon_wrist: thickness of its foot, half width and side walls of its box,
-                            # x where it ends, half length of the foot, and |y| from which a clamp may press on it
+WINDOW = 57., 70., 13., 32., 4.     # x from, to, |y| from, to and the cut across the corners of the four openings beside the plate, for a spanner and cables. No other
+                            # opening in these walls: what lies outside of it, |y| 32 to 75, carries the pull to the frame screws
+FOOT = dict(thick=9., under=5.6, long=110., wide=30., hole=(50., 13.), clamp=84.)    # coupon_foot, in place of the frame: thickness, what is left under the heads of
+                            # its M3x12, half length, half width, half size of its opening, and |y| from which a clamp finds room beside the palm
 FRAME_SCREW = 4., 21.5      # the four M3x12 through the frame: distance from its inner side wall, |z|
 NUT = (89., 91.6)           # slot for their nuts, open to the outside
 

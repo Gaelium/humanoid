@@ -467,30 +467,35 @@ class Hand(unittest.TestCase):
         for hand, x in data["hands"].items():
             self.assertEqual(sorted(seen[hand]), sorted(n for n, p in x["parts"].items() for _ in range(p["count"])))
         self.assertEqual(sorted(seen["coupons"]), sorted(data["coupons"]))
-        self.assertEqual([p["name"] for p in data["plates"]["coupons_petg_2"]["pieces"]], ["coupon_wrist"])          # it needs bought parts and another infill
+        self.assertEqual([p["name"] for p in data["plates"]["coupons_petg_2"]["pieces"]], list(order.WRIST)[::-1])          # they need bought parts and another infill
         for name in ("slim_petg_1", "slim_petg_2", "slim_tpu_1", "coupons_petg_1", "coupons_petg_2", "coupons_tpu_1"):
             self.assertIn(name, order.text())
             self.assertIn(name, data["plates"])
 
     def test_axle_joint(self):
-        """A calculation, not a measurement. The worst case holds half as much again as the largest load of the runs, stays closed under it, and survives no fall."""
-        load, holds = joint.seat_load(), joint.allowed()
-        self.assertGreater(load, max(r["bend"] for r in wrist.TOP))                                     # the seat moved back, away from the force
+        """A calculation, not a measurement. The worst case holds half as much again as the largest load of the runs, stays closed as long as the robot stands, and survives no fall."""
+        load, stands, holds = joint.seat_load(), joint.seat_load(False), joint.allowed()
+        self.assertEqual((round(load, 1), round(stands, 1)), (10.4, 6.0))
+        older = dict(wrist.TOP[0], at=53.2)
+        with mock.patch.object(wrist, "TOP", (older,)):
+            self.assertAlmostEqual(joint.seat_load(), older["bend"] + 2.4e-3 * older["side"], 6)        # the seat moved back, away from the force
         for metal in joint.YIELD:
             self.assertGreater(min(joint.allowed(metal).values()), joint.SAFETY * load, metal)
-        self.assertGreater(joint.opens(joint.tension(.7)), load)
+        self.assertGreater(joint.opens(joint.tension(.7)), stands)
         for k, v in joint.best().items():
             self.assertGreater(v, holds[k])
         self.assertGreater(joint.axle(300.), min(holds.values()))                                       # a mild steel shaft
         *others, drawn, nylon = joint.ideas()
         self.assertEqual(drawn[1], min(holds.values()))
         for name, bend, opens, _ in others:
-            self.assertTrue(bend < joint.SAFETY * load or opens < load, name)
+            self.assertTrue(bend < joint.SAFETY * load and opens < stands, name)
         self.assertGreater(joint.nylon(joint.NYLON[1])[1], min(holds.values()))                         # a weak point that may be the strongest piece
         for hit in joint.HITS:
             self.assertGreater(joint.fall(hit)[1], min(holds.values()))
             self.assertAlmostEqual(joint.fall(hit, joint.survives(hit, 7.))[1], 7.)
-        self.assertTrue(joint.SAFETY * load < joint.pull() < .8 * min(holds.values()))                  # the coupon proves the load and isn't harmed by it
+        self.assertTrue(1.2 * load < joint.pull() < .8 * min(joint.allowed("6061-T6").values()))        # the coupon proves the load and isn't harmed by it
+        self.assertGreater(joint.foot(joint.WORST[1]), min(holds.values()))                             # and its foot is stronger than the palm
+        self.assertGreaterEqual(P.FOOT["clamp"], P.PALM_Y + 4.)
         self.assertGreaterEqual(P.SERVO_REAR - P.METAL_FRONT, P.PLUG_ROOM)
         self.assertAlmostEqual(P.WEB / P.LAYER, round(P.WEB / P.LAYER), 6)
         floor, head = joint.pressure(0., 1000.)
@@ -498,29 +503,43 @@ class Hand(unittest.TestCase):
         self.assertAlmostEqual(head, 1000. / (np.pi * (4.65**2 - 2.7**2)), 1)
         self.assertIsNone(joint.pressure(20., 1000., False))                                            # nothing pulls on the floor: with this tension the axle tips over
         data, page, steps = mjcf.manifest(), flat(order.text()), flat(order.assembly())
-        for part in (data["coupons"]["coupon_wrist"], *(h["parts"]["palm"] for h in data["hands"].values())):
+        for part in (*(data["coupons"][n] for n in order.WRIST), *(h["parts"]["palm"] for h in data["hands"].values())):
             self.assertTrue(part["solid"] and part["print_g"] == part["solid_g"])
         self.assertIn(f"{joint.LEVER:.0f} mm from the printed back. Pull slowly to {joint.PASS:g} KILOGRAMS", page)
-        self.assertIn("Sparse infill density 100%, answer Yes as for TPU: palm and coupon_wrist", page)
-        self.assertIn(f"holds {int(min(holds.values()))} N m of bending, and the simulated runs asked for {load:.1f} at most", steps)
+        self.assertIn("Sparse infill density 100%, answer Yes as for TPU: palm, coupon_wrist and coupon_foot", page)
+        self.assertIn(f"holds {int(min(holds.values()))} N m of bending. The simulated runs asked for {load:.1f} at most, while the robot tipped over, and for {stands:.1f} on its wheels", steps)
+        bit = next(r for r in price.rows() if r["id"] == "countersink")                                 # no shop for so small a plate: by hand
+        self.assertEqual(bit["group"], "test")
+        self.assertLessEqual(2. * (3.2 + P.SINK), float(re.search(r"([\d.]+) mm", bit["component"])[1]))
+        self.assertIn("First countersink the middle hole of the plate by hand", steps)
 
     def test_axle_joint_in_solid_elements(self):
-        """The numbers of joint.PER_NM, palm and coupon, about a minute. What one newton metre does to the coupon is what it does to the palm, or more."""
-        most = lambda rows, k: max(r[k] for r in rows)
-        palm = joint.solid("y", size=4.) + joint.solid("z", size=4.)
-        coupon = joint.solid("y", joint.LEVER, True, 4.) + joint.solid("z", joint.LEVER, True, 4.)
+        """The numbers of joint.PER_NM for both hands, about four minutes: held by the four M3 alone, and nothing that touches can pull. The coupon is the palm of the slim hand."""
+        rows = [r for hand in P.HANDS for r in joint.solid(hand, size=5.)]
+        self.assertEqual(len(rows), 18)
         for k, v in joint.PER_NM.items():
-            self.assertTrue(.6 * v < most(palm, k) < v, (k, v, most(palm, k)))
-            self.assertGreater(most(coupon, k), .95 * most(palm, k), k)
-        self.assertLess(most(coupon, "tilt"), joint.GIVES)
-        for k, limit in zip(("across", "along"), joint.WORST):
-            self.assertLess(joint.pull() * most(coupon, k), .8 * limit)                                 # so it isn't the box around the joint that gives way
-        self.assertLess(10.5 * min(joint.allowed().values()), joint.YIELD["6061-T6"])                   # the plate, everywhere
+            most = max(r[k] for r in rows)
+            self.assertTrue(.75 * v < most < v, (k, v, most))
+        self.assertGreater(joint.GIVES, joint.PER_NM["tilt"])
+        self.assertLess(max(r["metal"] for r in rows) * min(joint.allowed().values()), joint.YIELD["6061-T6"])      # the plate, everywhere
+        wide = mock.patch.object(P, "WINDOW", (57., 79., 13., 67., .1))                                 # what a separate checker found, and worse: no strip at all between the windows
+        with wide:                                                                                     # so the model would have shown it
+            self.assertGreater(max(r["across"] for r in joint.solid(levers=(130.,), size=5.)), 1.2 * joint.PER_NM["across"])
+
+    def test_coupon_of_the_wrist(self):
+        """It is the palm of the slim hand, whatever is typed for CASE_CLEAR, and its foot sits where the frame does."""
+        data, near = mjcf.manifest(), lambda a, b: self.assertAlmostEqual(a, b, delta=.005 * b)
+        near(data["coupons"]["coupon_wrist"]["volume_mm3"], data["hands"]["slim"]["parts"]["palm"]["volume_mm3"])
+        y, z = P.palm_screws(P.SLIM)
+        self.assertTrue(P.FOOT["hole"][0] + 5. < y < P.FOOT["clamp"] - 5. and P.FOOT["hole"][1] + 5. < z < P.FOOT["wide"] - 5.)
+        self.assertTrue(83. < P.PALM[3] + P.FOOT["under"] - 12. < P.NUT[0])                             # the same M3x12 fills its nut
 
     def test_working_loads(self):
         """Which loads came after a run had gone wrong, and a table that says so."""
         self.assertEqual([r["bend"] for r in wrist.TOP], sorted((r["bend"] for r in wrist.TOP), reverse=True))
-        self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [22, 13, 7, 3, 2])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [22, 13, 7])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None and r["t"] > r["tips"]], [144, 47])
+        self.assertEqual(len({r["request"] for r in wrist.TOP}), len(wrist.TOP))
         run = lambda accident, drop: dict(metrics=dict(observed=dict(accident_s=accident, drop=drop)))
         self.assertEqual([wrist.wrong(run(*x)) for x in ((None, None), (3., None), (3., dict(t=2.)), (None, dict(t=5.)))], [None, 3., 2., 5.])
         self.assertEqual([wrist.when(1., x).split(",")[0] for x in (None, 2., .5)], ["never went wrong", "BEFORE it went wrong", "after it went wrong"])
@@ -706,7 +725,7 @@ class Hand(unittest.TestCase):
         for n, part in data["coupons"].items():
             self.assertTrue(part["try"], n)
         needs = {n for n, part in data["coupons"].items() if part["needs"] not in ("", "kitchen scales")}
-        self.assertEqual(needs, {"coupon_frame", "coupon_pinion", "coupon_pocket", "coupon_wrist", *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))})
+        self.assertEqual(needs, {"coupon_frame", "coupon_pinion", "coupon_pocket", *order.WRIST, *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))})
         self.assertIn(f"{P.rod_length(P.SLIM):.0f} mm for the slim", order.assembly())
         self.assertEqual(data["coupon_fit"]["overlaps"], [])
         self.assertAlmostEqual(data["coupon_fit"]["rack_to_bearing"], P.BEARING_GAP, 2)

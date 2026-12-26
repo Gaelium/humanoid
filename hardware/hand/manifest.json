@@ -1,6 +1,6 @@
 {
  "format": "hand/1",
- "params_sha256": "1b91a84d2f10b6595cebaecb77342bd4f416c5ef6ba393ab197e65963718be38",
+ "params_sha256": "6434e72f536bce198e5af1974e3383e23b7dc7f8f376f9a846a9e2a2afd213b9",
  "numbers": {
   "EFFICIENCY": "0.82",
   "RADIUS": "0.01",
@@ -72,12 +72,13 @@
   "AXLE": "6.0",
   "WEB": "3.6",
   "METAL": "[26.0, 19.0, 3.18]",
+  "SINK": "2.8",
   "ROOM": "0.4",
   "BOLTS": "[20.0, 13.5]",
   "AXLE_SEAT": "50.800000000000004",
   "METAL_FRONT": "53.980000000000004",
-  "AXLE_CLEAR": "13.0",
-  "WRIST_COUPON": "{\"foot\": 7.0, \"side\": 41.0, \"wall\": 4.0, \"depth\": 74.0, \"reach\": 66.0, \"clamp\": 46.0}",
+  "WINDOW": "[57.0, 70.0, 13.0, 32.0, 4.0]",
+  "FOOT": "{\"thick\": 9.0, \"under\": 5.6, \"long\": 110.0, \"wide\": 30.0, \"hole\": [50.0, 13.0], \"clamp\": 84.0}",
   "FRAME_SCREW": "[4.0, 21.5]",
   "NUT": "[89.0, 91.6]",
   "SKIN": "1.0",
@@ -119,7 +120,7 @@
   "FACE_SCREWS": "[[131.0, 8.0], [139.0, 12.0]]",
   "ENCODER": "[4096, 2048]"
  },
- "source_sha256": "7cb1c83fc541c92192d29989512a7ff656b8482a546070abf4ce96a26413c7ea",
+ "source_sha256": "ecb901de355ebafe2390ca9d920c6186fd8383d88a1a5295fc7c6f9adcdfd96f",
  "cadquery": "2.6.1",
  "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
  "print_settings": {
@@ -197,27 +198,27 @@
    },
    "bodies": {
     "palm": {
-     "g": 287.558,
+     "g": 299.704,
      "mm": [
-      66.27,
+      66.397,
       -0.0,
-      0.192
+      0.141
      ],
      "g_mm2": [
       [
-       700163.6,
+       734672.2,
        -0.0,
-       -3498.7
+       -3445.5
       ],
       [
        -0.0,
-       118526.2,
-       -71.7
+       125300.1,
+       -71.5
       ],
       [
-       -3498.7,
-       -71.7,
-       712421.0
+       -3445.5,
+       -71.5,
+       741069.0
       ]
      ]
     },
@@ -378,19 +379,19 @@
      "material": "petg",
      "count": 1,
      "down": "x-",
-     "volume_mm3": 83325.45,
-     "solid_g": 105.82,
-     "print_g": 105.82,
+     "volume_mm3": 92889.45,
+     "solid_g": 117.97,
+     "print_g": 117.97,
      "print_box_mm": [
       52.0,
       159.0,
       47.3
      ],
-     "hanging_mm2": 1000.9,
+     "hanging_mm2": 580.9,
      "supports": false,
      "brim_mm": 0,
      "solid": true,
-     "stl_sha256": "9df6003905f9072de055b2ccf4086b649abcc5adf771779d924636e2e8536448"
+     "stl_sha256": "a34e2da711a7904b24683a97debf8dfc2e7ccf66cfa62c4026c9057b9904d103"
     },
     "frame": {
      "material": "petg",
@@ -672,27 +673,27 @@
    },
    "bodies": {
     "palm": {
-     "g": 285.564,
+     "g": 297.71,
      "mm": [
-      66.097,
+      66.232,
       -0.0,
-      0.214
+      0.161
      ],
      "g_mm2": [
       [
-       688863.0,
+       723392.6,
        -0.0,
-       -3623.6
+       -3566.5
       ],
       [
        -0.0,
-       116470.1,
-       -71.7
+       123261.9,
+       -71.5
       ],
       [
-       -3623.6,
-       -71.7,
-       700875.7
+       -3566.5,
+       -71.5,
+       729554.6
       ]
      ]
     },
@@ -853,19 +854,19 @@
      "material": "petg",
      "count": 1,
      "down": "x-",
-     "volume_mm3": 81755.45,
-     "solid_g": 103.83,
-     "print_g": 103.83,
+     "volume_mm3": 91319.45,
+     "solid_g": 115.98,
+     "print_g": 115.98,
      "print_box_mm": [
       52.0,
       159.0,
       47.3
      ],
-     "hanging_mm2": 1000.9,
+     "hanging_mm2": 580.9,
      "supports": false,
      "brim_mm": 0,
      "solid": true,
-     "stl_sha256": "b8d4418485ebba7628328030063e4f957a0465a9f30f4abc640fa15bd5f57610"
+     "stl_sha256": "5fc6edeaf768801ff745187ab5362b63c5f32b4868c755706779bcce81a79a2a"
     },
     "frame": {
      "material": "petg",
@@ -1511,21 +1512,41 @@
    "material": "petg",
    "count": 1,
    "down": "x-",
-   "volume_mm3": 56228.79,
-   "solid_g": 71.41,
-   "print_g": 71.41,
+   "volume_mm3": 91319.45,
+   "solid_g": 115.98,
+   "print_g": 115.98,
    "print_box_mm": [
-    54.6,
-    132.0,
-    26.8
+    52.0,
+    159.0,
+    47.3
    ],
-   "hanging_mm2": 264.2,
+   "hanging_mm2": 580.9,
    "supports": false,
    "brim_mm": 0,
    "solid": true,
-   "stl_sha256": "7618cf5189018960826f72727f73edc24b870d3ca95a41ebd765815008d210f6",
-   "try": "the joint of palm and wrist axle, loaded over a lever: the kilograms are on the page. Print it with 100 % infill",
-   "needs": "metal plate, 12 mm shaft with M6 thread, M6x12 and M5x12 countersunk, M5 nuts, luggage scale"
+   "stl_sha256": "5fc6edeaf768801ff745187ab5362b63c5f32b4868c755706779bcce81a79a2a",
+   "try": "a whole palm of the slim hand on coupon_foot, pulled at a lever on its axle: the kilograms are on the page. Print it with 100 % infill",
+   "needs": "metal plate, 12 mm shaft with M6 thread, M6x12 and M5x12 countersunk, M5 nuts, M3x12 and M3 nuts, luggage scale"
+  },
+  "coupon_foot": {
+   "material": "petg",
+   "count": 1,
+   "down": "x-",
+   "volume_mm3": 94731.34,
+   "solid_g": 120.31,
+   "print_g": 120.31,
+   "print_box_mm": [
+    60.0,
+    220.0,
+    9.0
+   ],
+   "hanging_mm2": 0.0,
+   "supports": false,
+   "brim_mm": 0,
+   "solid": true,
+   "stl_sha256": "2f358c745bf570b5e563c8c2c6da543579f4a9866fe0c51756bc02d17776efe5",
+   "try": "takes the place of the frame under coupon_wrist, for two clamps. Print it with 100 % infill",
+   "needs": "M3x12 and M3 nuts, two screw clamps"
   }
  },
  "coupon_fit": {
@@ -1805,21 +1826,35 @@
   "coupons_petg_2": {
    "pieces": [
     {
-     "name": "coupon_wrist",
+     "name": "coupon_foot",
      "x_mm": [
       23.0,
-      155.0
+      243.0
      ],
      "y_mm": [
       15.0,
-      69.6
+      75.0
+     ],
+     "brim_mm": 0.0,
+     "supports": false,
+     "solid": true
+    },
+    {
+     "name": "coupon_wrist",
+     "x_mm": [
+      5.0,
+      164.0
+     ],
+     "y_mm": [
+      80.0,
+      132.0
      ],
      "brim_mm": 0.0,
      "supports": false,
      "solid": true
     }
    ],
-   "stl_sha256": "0f7f615a21f3f7b4107343b3843f686acbba33076847dc68ed33563b4b05fff6"
+   "stl_sha256": "8cc3adfa9b6650ecb167833dc42043e5abd65f0a6f7b5b60b1c13ef9ffcc688e"
   },
   "coupons_tpu_1": {
    "pieces": [
@@ -1997,7 +2032,7 @@
      "solid": false
     }
    ],
-   "stl_sha256": "ff4b51c2b2e1cf6be06bc23135e867ddbf28d8684cdf8c84ac58c1cf394a21b4"
+   "stl_sha256": "38e9650ef9af6e0017bdcaf27a9d11fb2c4ebe917c6ced5199509a7e00e780d6"
   },
   "broad_petg_2": {
    "pieces": [
@@ -2320,7 +2355,7 @@
      "solid": false
     }
    ],
-   "stl_sha256": "bc7fde0c91ed7be36f41634eeefc64013d194ef488b807acd0225ed8162987ed"
+   "stl_sha256": "13336cdc8fd603fc1017c53ba46f8d8947a80e5e63f3d51f8797fa64e9521da1"
   },
   "slim_petg_2": {
    "pieces": [

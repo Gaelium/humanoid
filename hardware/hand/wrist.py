@@ -19,21 +19,27 @@ import numpy as np
 from . import params as P
 
 KEEP = ("pull", "side", "bend", "twist")
-# The ten largest of the 56 runs of pkg5-wrist03: baseline controller with the exact room (known), 30 requests of dev150, none and firstbuild. All ten are firstbuild.
-# With the metal plate, 36 g more per hand and the seat of today six of these requests gave the same 12 verdicts and at most 5.47 N m (pkg5-plate06).
-# A rougher reading that every scored run keeps, wrist_Nm, is up to 1.8 times the bending. In the 260 runs of pkg5-dev75 that moved it reached 14.7, while the robot tipped over.
-# bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; t: s; wrong: s when the run had gone wrong, None if it never did.
-TOP = tuple(dict(zip(("bend", "side", "at", "request", "rooms", "task", "phase", "t", "wrong", "outcome"), r)) for r in (
-    (5.43, 34.4, 53.2, 10, "unfamiliar", "handoff", "Withdraw", 41.18, 32.12, "box fell 59 mm at the hand-over"),
-    (5.35, 44.9, 53.2, 18, "familiar", "plate", "Release", 18.74, 7.28, "collision while reaching"),
-    (5.10, 34.4, 53.2, 17, "familiar", "bowl", "Clear", 18.86, 11.66, "collision while carrying"),
-    (4.06, 28.6, 53.2, 22, "familiar", "drawer", "Pull", 12.63, 13.71, "collision a second after this load"),
-    (3.69, 14.7, 53.2, 13, "familiar", "rack", "Enter", 5.39, None, "delivered"),
-    (3.40, 30.9, 53.2, 7, "unfamiliar", "drawer", "Pull", 11.89, None, "delivered"),
-    (3.31, 19.3, 53.2, 25, "familiar", "handoff", "Withdraw", 29.40, 27.30, "collision while letting go"),
-    (2.90, 18.8, 53.2, 3, "unfamiliar", "plate", "Grip", 15.79, 17.50, "collision two seconds after this load"),
-    (2.85, 15.5, 53.2, 2, "unfamiliar", "bowl", "Place", 16.23, None, "delivered"),
-    (2.15, 30.1, 53.2, 11, "unfamiliar", "bin", "Enter", 9.76, 9.76, "this load is the collision")))
+# The largest load of twelve requests, out of all 78 runs that this meter has read, requests of dev150, baseline controller:
+#   pkg5-wrist03   56 runs, the first 30 requests, none and firstbuild, the older palm
+#   pkg5-plate06   12 runs, six of these requests again with the metal plate, 36 g more per hand and the seat of today: the same 12 verdicts
+#   chk5w-loads01  10 runs of a separate checker, the same hand: what a rougher reading, wrist_Nm, that every scored run keeps, had shown as the highest
+# In these 78 runs wrist_Nm was never less than .97 times the bending, and up to 1.8 times. The nine highest of the 260 runs of pkg5-dev75 that moved were read
+# by this meter, the next one had a wrist_Nm of 4.6. The openings beside the plate have changed since, with 12 g more per palm: no run was made with it.
+# bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; errors: the condition; t: s; wrong: s when the run had gone wrong, None if
+# it never did; tips: s when the whole robot began to fall over.
+TOP = tuple(dict(zip(("bend", "side", "at", "request", "errors", "rooms", "task", "phase", "t", "wrong", "tips", "outcome"), r)) for r in (
+    (10.37, 84.7, 50.8, 144, "firstbuild", "unfamiliar", "shelf", "Advance", 17.98, 17.35, 17.58, "collision while reaching, and the robot tips over"),
+    (6.02, 36.6, 50.8, 55, "firstbuild", "unfamiliar", "handoff", "Withdraw", 30.30, 28.00, None, "collision while carrying"),
+    (5.43, 34.4, 53.2, 10, "firstbuild", "unfamiliar", "handoff", "Withdraw", 41.18, 32.12, None, "box fell 59 mm at the hand-over"),
+    (5.41, 40.4, 50.8, 48, "mid", "unfamiliar", "plate", "Release", 25.25, 10.22, None, "collision while reaching"),
+    (5.35, 44.9, 53.2, 18, "firstbuild", "familiar", "plate", "Release", 18.74, 7.28, None, "collision while reaching"),
+    (5.10, 34.4, 53.2, 17, "firstbuild", "familiar", "bowl", "Clear", 18.86, 11.66, None, "collision while carrying"),
+    (5.02, 28.6, 50.8, 115, "firstbuild", "unfamiliar", "handoff", "Withdraw", 30.87, 28.95, None, "collision while letting go"),
+    (4.49, 34.2, 50.8, 47, "firstbuild", "unfamiliar", "bowl", "Release", 19.50, 12.45, 19.43, "collision while gripping, and the robot tips over"),
+    (4.09, 31.1, 50.8, 107, "firstbuild", "unfamiliar", "bowl", "Release", 18.29, 11.17, None, "collision while carrying"),
+    (4.06, 28.6, 53.2, 22, "firstbuild", "familiar", "drawer", "Pull", 12.63, 13.71, None, "collision a second after this load"),
+    (3.69, 14.7, 53.2, 13, "firstbuild", "familiar", "rack", "Enter", 5.39, None, None, "delivered"),
+    (3.40, 30.9, 53.2, 7, "firstbuild", "unfamiliar", "drawer", "Pull", 11.89, None, None, "delivered")))
 
 
 class Meter:
@@ -132,7 +138,7 @@ def main():
         from simq import store
         return table(store.results(a.batch))
     for r in TOP:
-        print(f"{r['bend']:.2f} N m, {r['side']:.0f} N   {r['request']} {r['task']}, {r['rooms']}, {r['phase']} at {r['t']:.1f} s; {when(r['t'], r['wrong'])}: {r['outcome']}")
+        print(f"{r['bend']:.2f} N m, {r['side']:.0f} N   {r['request']} {r['task']}, {r['rooms']}, {r['errors']}, {r['phase']} at {r['t']:.1f} s; {when(r['t'], r['wrong'])}: {r['outcome']}")
 
 
 if __name__ == "__main__":

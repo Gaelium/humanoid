@@ -77,12 +77,13 @@ SETTINGS = dict(printer="Bambu Lab X1, 0.4 mm hardened nozzle", layer_mm=.2, wal
                 petg="Bambu PETG HF on the textured plate, dried", tpu="Bambu TPU 95A HF from the outside spool, solid (100 % infill)",
                 supports="only where a part says supports: from the build plate only", solid="100 % infill where a part says solid", brim="only where a part gives brim_mm")
 SUPPORTS = {"frame", "coupon_frame"}        # the seat of the servo starts 1 mm above the bed
-SOLID = {"palm", "coupon_wrist"}            # printed with 100 % infill: the strength in joint.py holds for nothing less
+WRIST = "coupon_wrist", "coupon_foot"       # the test of the wrist joint, a plate of its own
+SOLID = {"palm", *WRIST}                    # printed with 100 % infill: the strength in joint.py holds for nothing less
 BRIM = 5.
 BRIMS = {"toe", "cap", "sleeve", "coupon_toe", *(f"coupon_cap{i}" for i in (1, 2, 3)), *(f"coupon_sleeve{i}" for i in (1, 2, 3, 4))}
-TIMES = dict(mesh_minutes=20, petg_hours=2.5, tpu_minutes=20, hand_hours=9, wrist_hours=1.8)       # Bambu Studio 2.9.2.65 on the X1's 0.4 mm profile, PETG Basic, without
+TIMES = dict(mesh_minutes=20, petg_hours=2.5, tpu_minutes=20, hand_hours=9, wrist_hours=5)       # Bambu Studio 2.9.2.65 on the X1's 0.4 mm profile, PETG Basic, without
                                             # supports: 20 min, 2 h 30, 21 min, and 5 h 44, 1 h 43 and 1 h 03 for the slim hand. Its solid
-                                            # palm takes 17 min more, coupons_petg_2 1 h 45. PETG HF is 4 to 11 % faster
+                                            # palm takes 18 min more, coupons_petg_2 5 h 05, of which the foot 2 h 19. PETG HF is 4 to 11 % faster
 AGAIN = "Coupons to print again:"           # export.py ends with it, and the page sends the owner there
 TELL = "tell Claude which numbers you typed, so that they are committed the same day."
 E_UNTYPED = 1500.                           # E_PETG before a spring was weighed. With any other number the page tells nobody to type it again
@@ -110,7 +111,8 @@ Print folder    {prints}
 Tools           caliper, kitchen scales, a short light ruler, kitchen foil, sharp knife, small Phillips screwdriver with
                 a shaft of at most {shaft:g} mm, hexagon keys {keys} mm, and the countersunk M3x{m3short:.0f} and
                 M3x{m3long:.0f} of the parts list (hardware/hand/parts.csv). For the wrist joint also a luggage scale, two screw
-                clamps, a vise and an 8 mm spanner. No arm, no power.
+                clamps, a vise, an 8 mm spanner, a drill and a 90 degree countersink bit for metal, 12 to 13 mm wide.
+                No arm, no power.
 
 SETTINGS (names as in Bambu Studio 2.9)
   Process   Start from "0.20mm Standard" for the 0.4 mm nozzle and leave its line widths. Wall loops {walls}, Sparse infill
@@ -131,8 +133,8 @@ SETTINGS (names as in Bambu Studio 2.9)
               red      Enable support, On build plate only: frame and coupon_frame, nothing else
               orange   Brim type "Outer brim only" ("Auto" gave none), Brim width {brim:.0f} mm: toe, cap, sleeve and their
                        coupons. Cut it off with the knife.
-              blue     Sparse infill density 100%, answer Yes as for TPU: palm and coupon_wrist. They carry the load of
-                       the hand, and the calculation holds for solid plastic only.
+              blue     Sparse infill density 100%, answer Yes as for TPU: palm, coupon_wrist and coupon_foot. They carry
+                       the load of the hand, and the calculation holds for solid plastic only.
             The slicer warns of a "floating cantilever". At a sleeve coupon leave supports OFF all the same: they would
             fill the bore.
   Preview   Each thin blade of the spring is two lines side by side, without a gap and without a third one.
@@ -154,13 +156,15 @@ SETTINGS (names as in Bambu Studio 2.9)
    ledges with its teeth in the gear. It slides without force; the CAD leaves {gap:g} mm between rack and bearing.
    It jams: see Flow below, then print coupon_frame once more.
 
-   THE WRIST JOINT, plate coupons_petg_2 (about {wrist_hours:g} hours). coupon_wrist is the middle of the real palm.
-   Put metal plate and shaft on it as in step 6 of the next page. Lay its foot on a sturdy table, the printed back level
-   with the edge and the shaft out over it, and hold each end of the foot with a screw clamp. Feet away from below.
+   THE WRIST JOINT, plate coupons_petg_2 (about {wrist_hours:g} hours). coupon_wrist is a whole palm of the slim hand,
+   coupon_foot takes the place of the frame. Put metal plate and shaft on the palm as in step 6 of the next page. Then
+   four M3 nuts into its outside slots, and the foot against its open side with four M3x12. Lay the foot on a sturdy
+   table, the shaft straight up, and hold each end of the foot with a screw clamp close to the palm.
    Hook the luggage scale to the shaft {lever:.0f} mm from the printed back. Pull slowly to {kilos:g} KILOGRAMS ({pounds:.0f} lb) and hold it for
-   a minute: down, up, left and right, always square to the shaft. The hook may move {moves:.0f} mm meanwhile.
+   a minute: towards one clamp, the other, and both other sides, always square to the shaft. Wear glasses, and stand so
+   that you don't fall if it breaks. The hook may move {moves:.0f} mm meanwhile.
    Good: no crack, no noise, no gap between metal and plastic, and afterwards the shaft is back within 1 mm. This is
-   {margin:.1f} times the largest load of the simulated runs. Not good: no hand. Ask.
+   {margin:.1f} times the largest load of the simulated runs, that of a robot tipping over. Not good: no hand. Ask.
 
    THE SPRING ON KITCHEN SCALES. Press it this one way only, or the grams mean nothing:
 
@@ -203,6 +207,7 @@ SETTINGS (names as in Bambu Studio 2.9)
 4. ONE SLIM HAND, FOR THE BENCH ONLY: slim_petg_1, slim_petg_2, slim_tpu_1 (about {hand_hours:g} hours together). Print it when all
    of this is true: every coupon of both tables is good, coupon_wrist held its {kilos:g} kg, and Claude says that this page has
    been checked by somebody who did not write it. No robot gets it: the wrist behind the hand is not designed yet.
+   If you typed no CASE_CLEAR, the palm that held may go into it: delete palm from slim_petg_1 and save 3 hours.
    Put it together as the next page says. It is good when the fingers slide over the whole {opening:.0f} mm by hand without a
    tight spot, both toes spring back, and both tips are level within 0.5 mm. The broad plates wait: ask then.
 
@@ -266,15 +271,19 @@ is the piece called cartridge.
     back, ALL before its roll pinion goes on: the pinion then covers {hidden} of the three. For a trial without a wrist
     leave out both servos and step 6.
  6. Metal plate and axle, only for a hand on a wrist, and for coupon_wrist. Do it now: jaw servo and gear cover it from
-    step 10 on. Tilt the plate through the opening in front and lay it into its pocket, flat on the plastic, the side
-    where the middle hole is countersunk to the front. Four M5x12 countersunk from the back, nuts on the plate. Tighten
-    them until the heads are level with the back, no further: the roll wheel passes {wheel:g} mm behind them.
+    step 10 on. First countersink the middle hole of the plate by hand, on one side: plate clamped on wood, the 90
+    degree bit in a drill at its slowest, a drop of oil. Lay the M6x12 in after every few turns. Stop when its head is
+    level with the metal or the countersink is {wide:g} mm wide, whichever comes first: only {left:.1f} mm of metal stay below it.
+    Tilt the plate through the opening in front and lay it into its pocket, flat on the plastic, the countersunk side to
+    the front. Four M5x12 countersunk from the back, nuts on the plate. Tighten them until the heads are level with the
+    back, no further: the roll wheel passes {wheel:g} mm behind them.
     Then the 12 mm axle from the back, through the plastic onto the metal, and M6x12 countersunk from the front, about
     {torque:g} Nm: hold the axle in a vise between two pieces of wood and pull the 4 mm key with your whole hand. A drop of
     thread locker on every one of these threads, none on the plastic: it can crack it.
-    By calculation the joint holds {worst:.0f} N m of bending, and the simulated runs asked for {asked:.1f} at most. But a fall of the
-    hand on a table edge can break it from {drop:.0f} mm on. After a fall take the hand apart, look for cracks in the palm and
-    lay a ruler on the metal plate. Replace what is bent or cracked, don't glue it.
+    By calculation the joint holds {worst:.0f} N m of bending. The simulated runs asked for {asked:.1f} at most, while the robot
+    tipped over, and for {stands:.1f} on its wheels. But a fall of the hand on a table edge can break it from {drop:.0f} mm on. After a
+    fall take the hand apart, look for cracks in the palm and lay a ruler on the metal plate. Replace what is bent or
+    cracked, don't glue it.
  7. Gear. Turn four M3x4 set screws through the horn of the jaw servo from behind until 1.5 mm stand out. Press the
     gear on, hub first. Put horn and gear on the servo and clamp both with one M3x8 button head through the middle of
     the gear.
@@ -487,7 +496,8 @@ def assembly():
                            slim=P.rod_length(P.SLIM), hidden={1: "one", 2: "two", 3: "all"}[sum(hypot(*h) < P.ROLL_TIP[1] for h in P.SERVO_HOLES)], torque=joint.TORQUE,
                            hole=P.HORN_HOLE, wires=P.SERVO_REAR - PLUG - P.METAL_FRONT, near=near, far=far, proud=P.SKIN + .1 + far - P.SLIM.root, half=mark, mark=2. * mark,
                            first=P.INSERT[0], last=P.INSERT[1], opening=P.BROAD.opening, turn=turn, middle=P.BROAD.opening / 2., centre=centre, shaft=SHAFT,
-                           worst=floor(holds), asked=joint.seat_load(), drop=floor(min(joint.survives(hit, holds) for hit in joint.HITS)), wheel=P.PALM[0] - P.ROLL_GEAR[1], **{f"id{i}": n for i, n in enumerate(NUMBERS, 1)},
+                           worst=floor(holds), asked=joint.seat_load(), stands=joint.seat_load(False), wide=2. * (3.2 + P.SINK), left=P.METAL[2] - P.SINK,
+                           drop=floor(min(joint.survives(hit, holds) for hit in joint.HITS)), wheel=P.PALM[0] - P.ROLL_GEAR[1], **{f"id{i}": n for i, n in enumerate(NUMBERS, 1)},
                            least=centre - turn / 720. * counts, most=centre + turn / 720. * counts)
 
 

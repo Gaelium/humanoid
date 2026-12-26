@@ -244,7 +244,7 @@ def write_step(item, path):
 
 
 def drawing(path):
-    """Outline and holes of the metal plate in mm, for a laser cutter. The shop adds the countersink of the M6 hole on one side."""
+    """Outline and holes of the metal plate in mm, for a laser cutter. The countersink of the M6 hole is drilled by hand: such a shop has none for so small a part."""
     y, z, _ = P.METAL
     flat = cq.Workplane("XY").rect(2. * y, 2. * z).extrude(1.).cut(cq.Workplane("XY").circle(3.2).extrude(1.)).cut(cq.Workplane("XY").pushPoints(cad.bolts()).circle(2.75).extrude(1.))
     cq.exporters.export(flat.faces("<Z"), str(path), exportType="DXF")
@@ -318,12 +318,12 @@ def arrange(bed, corner=(0., 0.), front=0., gap=GAP):
             left = lambda y: corner[0] + gap if y < corner[1] else gap
             start = max(gap, front)
             n, x, y, row, sheet = 1, left(start), start, 0., []
-            alone = lambda name: group == "coupons" and name in order.SOLID          # a plate of its own: it needs bought parts and another infill
+            alone = lambda name: name in order.WRIST          # a plate of their own: they need bought parts and another infill
             for name, item, brim, w, d in sorted(rows, key=lambda r: (alone(r[0]), -r[4], -r[3], r[0])):
                 if x + w + gap > bed[0]:
                     y += row + gap
                     x, row = left(y), 0.
-                if y + d + gap > bed[1] or alone(name) and sheet:
+                if y + d + gap > bed[1] or alone(name) and any(not alone(other) for other, *_ in sheet):
                     made[f"{group}_{material}_{n}"], sheet, n, x, y, row = sheet, [], n + 1, left(start), start, 0.
                 sheet.append((name, item.translate(cq.Vector(x + brim, y + brim, 0)), brim))
                 x, row = x + w + gap, max(row, d)

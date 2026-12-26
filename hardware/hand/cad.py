@@ -102,9 +102,9 @@ def bolts():
 
 
 def plate(h=None):
-    """The metal plate in the palm. Not printed: its outline goes to a laser cutter as metal/wrist_plate.dxf, the 90 degree countersink of the M6 is on the front."""
+    """The metal plate in the palm. Not printed: its outline goes to a laser cutter as metal/wrist_plate.dxf. The 90 degree countersink of the M6, on the front, is drilled by hand."""
     (y, z, thick), front = P.METAL, P.METAL_FRONT
-    return solid(box(P.AXLE_SEAT, front, -y, y, -z, z).cut(rod("x", 3.2, P.AXLE_SEAT - 1, front + 1, 0., 0.), cq.Solid.makeCone(3.2, 6., 2.8, cq.Vector(front - 2.8, 0, 0), cq.Vector(1, 0, 0)),
+    return solid(box(P.AXLE_SEAT, front, -y, y, -z, z).cut(rod("x", 3.2, P.AXLE_SEAT - 1, front + 1, 0., 0.), cq.Solid.makeCone(3.2, 3.2 + P.SINK, P.SINK, cq.Vector(front - P.SINK, 0, 0), cq.Vector(1, 0, 0)),
                                                       *[rod("x", 2.75, P.AXLE_SEAT - 1, front + 1, *at) for at in bolts()]))
 
 
@@ -134,7 +134,9 @@ def palm(h, clear=None):
         for r in (1, -1):
             cuts += [rod("x", 1.7, x2 - 5., x3 + 1, s * y, r * z), box(*P.NUT, s * y - 2.8, s * y + 2.8, *sorted((r * (z - 3.2), r * 30.)))]
         cuts.append(box(57., 79., *sorted((s * (w - 6), s * (w + 1))), -11., 11.))
-        cuts += [box(57., 79., *sorted((s * a, s * b)), -30., 30.) for a, b in ((P.AXLE_CLEAR, 32.), (40., 67.))]      # cables, screwdriver, weight
+        x5, x6, y5, y6, m = P.WINDOW
+        line = [(x5, y5 + m), (x5 + m, y5), (x6 - m, y5), (x6, y5 + m), (x6, y6 - m), (x6 - m, y6), (x5 + m, y6), (x5, y6 - m)]
+        cuts.append(cq.Workplane("XY", origin=(0, 0, -30)).polyline([(u, s * v) for u, v in line]).close().extrude(60.).val())
     return solid(parts[0].fuse(*parts[1:]).cut(*cuts))
 
 
@@ -430,13 +432,18 @@ def coupon_frame():
 
 
 def coupon_wrist():
-    """The middle of the real palm, printed the same way up, as a box on a foot for two clamps. Joint, plate and screws are those of the hand: joint.py. The clearance
-    of the servo seats is fixed here, so that a typed CASE_CLEAR doesn't ask for this coupon again."""
-    (x0, x1, *_), (lo, hi), c = P.PALM, P.PALM_Z, P.WRIST_COUPON
-    y, t, end = c["side"], c["wall"], c["depth"]
-    middle = palm(P.SLIM, .25).intersect(box(x0, x1, -y, y, lo, hi))
-    return solid(middle.fuse(box(x1 - .01, end, -y, y, hi - 3., hi), box(x1 - .01, end, -y, y, lo, lo + 3.), box(x1 - .01, end, y - t, y, lo, hi), box(x1 - .01, end, -y, t - y, lo, hi),
-                             box(x0, end, -c["reach"], c["reach"], lo - c["foot"], lo + .01)))
+    """The palm of the slim hand itself: only a whole palm, held by its four frame screws, is pulled where the hand is weakest. joint.py. The clearance of the servo
+    seats is fixed here, so that a typed CASE_CLEAR doesn't ask for this coupon again. As long as nobody types one, it can go into the hand."""
+    return palm(P.SLIM, .25)
+
+
+def coupon_foot():
+    """Stands where the frame of the slim hand sits, on the same four M3x12, and lies on the table with the shaft upright. A clamp presses on either end."""
+    f, x, (y, z) = P.FOOT, P.PALM[3], P.FOOT["hole"]
+    out = box(x, x + f["thick"], -f["long"], f["long"], -f["wide"], f["wide"]).cut(box(x - 1, x + 20, -y, y, -z, z))
+    for y, z in ((s * P.palm_screws(P.SLIM)[0], t * P.palm_screws(P.SLIM)[1]) for s in (1, -1) for t in (1, -1)):
+        out = out.cut(rod("x", 1.7, x - 1, x + 20, y, z), rod("x", 3.3, x + f["under"], x + 20, y, z))
+    return solid(out)
 
 
 def coupon_bar(play):
@@ -464,7 +471,7 @@ def coupons():
     out["coupon_spring"] = build("cartridge", "slim")               # the real one: a good one can go into the hand
     out["coupon_pocket"] = solid(finger(P.SLIM).intersect(box(P.HEEL + 2., P.HEEL_END, -1, 20, -40, 40)))
     out["coupon_face"] = face(P.SLIM)
-    out["coupon_wrist"] = coupon_wrist()
+    out["coupon_wrist"], out["coupon_foot"] = coupon_wrist(), coupon_foot()
     return out
 
 
@@ -495,5 +502,6 @@ COUPONS = {
     "coupon_pocket": ("petg", "y+", "with coupon_face screwed on, coupon_spring slides freely and without tilting: SLIDE. An M3 screw bites in "
                       "its holes", "M3x8 and M3x12 countersunk"),
     "coupon_face": ("petg", "y+", "covers coupon_pocket; four countersunk heads end flush", ""),
-    "coupon_wrist": ("petg", "x-", "the joint of palm and wrist axle, loaded over a lever: the kilograms are on the page. Print it with 100 % infill",
-                     "metal plate, 12 mm shaft with M6 thread, M6x12 and M5x12 countersunk, M5 nuts, luggage scale")}
+    "coupon_wrist": ("petg", "x-", "a whole palm of the slim hand on coupon_foot, pulled at a lever on its axle: the kilograms are on the page. Print it with 100 % infill",
+                     "metal plate, 12 mm shaft with M6 thread, M6x12 and M5x12 countersunk, M5 nuts, M3x12 and M3 nuts, luggage scale"),
+    "coupon_foot": ("petg", "x-", "takes the place of the frame under coupon_wrist, for two clamps. Print it with 100 % infill", "M3x12 and M3 nuts, two screw clamps")}
