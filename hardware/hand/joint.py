@@ -12,9 +12,9 @@ windows on either side, and a strip of 8 mm between these took all of it: a sepa
 the bars along their whole front. The outer windows are closed now, the inner ones shorter and without sharp corners.
 LOADS. wrist.TOP: the largest loads in the simulated runs that were metered. That list is no limit: other requests, another controller or a blow shorter than 5 ms can ask for
 more. Those of the older palm were read 2.4 mm further out than the present seat: seat_load() adds that lever in full.
-NOT COVERED: A ROBOT THAT TIPS OVER (decided by the lead, 25 December 2026). In runs in which it does the load is higher than what the palm holds in the worst case. The joint is
+NOT COVERED: A ROBOT THAT TIPS OVER (decided by the lead, 25 December 2026). In runs in which it does the load can be twice what the palm holds in the worst case. The joint is
 judged by the largest load of a robot that never tips over in its run, SAFETY. A run in which it tips later doesn't count for that either, wherever its largest load came:
-in request 14 that is .06 s before the robot begins to tip.
+in requests 14 and 76 that is .06 s before the robot begins to tip.
 WHEN THE JOINT OPENS. The M6 presses the axle's end on the plate. Above opens() this pressure is gone at one edge, and the edge lifts off. That doesn't break the joint: the rest of
 the end presses harder, and allowed() counts with it. It gives a little more, and the lifted edge rubs. The load stretches the screw itself only from stretches() on, when half of
 the end has lifted. It would matter if it came in every cycle: the rim would wear, the M6 lose tension and at last break from fatigue. The metered runs that delivered stay below
@@ -403,7 +403,7 @@ def text():
             f"With a plate of 6061-T6 the worst case is {min(allowed('6061-T6').values()):.1f}. At {load:.1f} N m the hand leans by {PER_NM['tilt'] * load:.0f} mrad, "
             f"{1e-3 * PER_NM['tilt'] * load * (P.TIP - P.AXLE_SEAT):.1f} mm at the toes.",
             f"THE M6 keeps the joint closed up to {opens(shut):.1f} N m in the worst case, {opens(tension()):.1f} with the tension that {TORQUE:g} N m should give. At {load:.1f} N m {lifted(load, shut):.0%} of the "
-            f"axle's end has lifted off in the worst case, and the screw is stretched from {stretches(shut):.0f} N m on. Runs that deliver stay below: {clean:.1f}. So it opens in a crash and not in every cycle.", ""]
+            f"axle's end has lifted off in the worst case, and the screw is stretched from {stretches(shut):.0f} N m on. Runs that deliver stay below: {clean:.1f}. So in these runs it opens in a crash and not in every cycle.", ""]
     for hit in HITS:
         force, bend = fall(hit)
         out.append(f"FALL of {FALL:.0f} mm on the {hit}: {force:.0f} N, {bend:.0f} N m. Worst case holds {survives(hit, least):.0f} mm, data sheets {survives(hit, min(top.values())):.0f} mm. "

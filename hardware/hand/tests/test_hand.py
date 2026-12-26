@@ -476,7 +476,7 @@ class Hand(unittest.TestCase):
         """A calculation, not a measurement. The worst case holds half as much again as the largest metered load of a robot that never tips over in its run. It does NOT hold that of one
         that tips over, and it survives no fall. The M6 keeps the joint closed in the runs that delivered, not in every crash."""
         load, over, clean, holds, shut = joint.seat_load(), joint.seat_load("tips"), joint.seat_load("delivered"), joint.allowed(), joint.tension(.7)
-        self.assertEqual((round(load, 1), round(over, 1), round(clean, 1)), (8.6, 17.0, 3.8))
+        self.assertEqual((round(load, 1), round(over, 1), round(clean, 1)), (8.6, 32.8, 3.8))
         older = dict(wrist.TOP[0], at=53.2)
         with mock.patch.object(wrist, "TOP", (older,)):
             self.assertAlmostEqual(joint.seat_load("tips"), older["bend"] + 2.4e-3 * older["side"], 6)  # the seat moved back, away from the force
@@ -556,8 +556,8 @@ class Hand(unittest.TestCase):
         """Which loads came after a run had gone wrong, and a table that says so."""
         self.assertEqual([r["bend"] for r in wrist.TOP], sorted((r["bend"] for r in wrist.TOP), reverse=True))
         self.assertEqual([r["request"] for r in wrist.TOP if r["wrong"] is None or r["t"] < r["wrong"]], [121, 22, 13, 7])
-        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None], [14, 121, 144, 119, 47])
-        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None and r["t"] < r["tips"]], [14])       # still counted as a run that tips over
+        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None], [88, 14, 58, 76, 121, 144, 119, 56, 47])
+        self.assertEqual([r["request"] for r in wrist.TOP if r["tips"] is not None and r["t"] < r["tips"]], [14, 76])   # still counted as a run that tips over
         self.assertEqual(len({r["request"] for r in wrist.TOP}), len(wrist.TOP))
         self.assertEqual({r["controller"] for r in wrist.TOP}, {"known", "camera"})
         run = lambda accident, drop: dict(metrics=dict(observed=dict(accident_s=accident, drop=drop)))

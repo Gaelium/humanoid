@@ -19,29 +19,39 @@ import numpy as np
 from . import params as P
 
 KEEP = ("pull", "side", "bend", "twist")
-RUNS = 109
+RUNS = 149
 # The largest load of every request that asked for 3.4 N m or more, out of all runs that this meter has read, RUNS of them: requests of dev150, baseline controllers, the hands
 # cad_pair on outboard155_flat, simulated. THAT IS NO LIMIT. The requests were picked, as the first of the set or by the rougher reading below, and nobody searched for the worst.
 #   pkg5-wrist03   56 runs, the first 30 requests, known, none and firstbuild, the older palm
 #   pkg5-plate06   12 runs, six of these requests again with the metal plate, 36 g more per hand and the seat of today: the same 12 verdicts
 #   chk5w-loads01  10 runs, 8 with known and 2 with camera, and chk5w-loads02, 31 runs, 5 and 26: a separate checker, requests with a high reading of the rougher kind
-# The rougher reading is wrist_Nm, that every scored run keeps: the whole torque at the wrist, twist too, at every step and not once per tick. Over the 109 runs it was
-# between .97 and 9.2 times the bending, and more than 1.8 times in 38 of them. So the runs with the highest wrist_Nm are the ones to read next, but it is no measure of the bending.
+#   pkg5-loads03   40 runs, 5 with known and 35 with camera, all five conditions of 8 requests: the highest in the rougher reading that had not been read. Not read, because the
+#                  planner finds no way for them on this body: camera 55, 57 and 63, known 28
+# In 106 of these runs the robot never tips over, and the largest load is that of request 115. In the other 43 ten loads are above 15.8 N m, what the palm holds in the worst
+# case. Four of the ten came with the blow itself, six 7 to 14 s after the robot began to tip, because the arm presses on.
+# The rougher reading is wrist_Nm, that every scored run keeps: the whole torque at the wrist, twist too, at every step and not once per tick. Over the 149 runs it was between
+# .77 and 9.2 times the bending, and more than 1.8 times in 44 of them. So it shows which runs to read next, but it is neither a measure of the bending nor a limit.
 # The openings beside the plate have changed since wrist03, plate06 and loads01, with 12 g more per palm: request 144, tried once more with it, had the same collision
 # at the same moment and 10.26 N m.
 # bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; errors: the condition; t: s; wrong: s when the run had gone wrong, None if
 # it never did; tips: s when the whole robot began to tip over, None if it never did in that run: the middle of the ground pressure came within 30 mm of the edge between the wheels.
 TOP = tuple(dict(zip(("bend", "side", "at", "request", "controller", "errors", "rooms", "task", "phase", "t", "wrong", "tips", "outcome"), r)) for r in (
+    (32.79, 202.1, 50.8, 88, "camera", "mid", "unfamiliar", "rack", "Grip", 14.01, 4.80, 4.86, "collision with something the camera missed, and the robot tips over. The arm presses on"),
     (16.98, 274.9, 50.8, 14, "camera", "firstbuild", "unfamiliar", "palmbrush", "Reach", 5.66, 5.66, 5.72, "collision with something the camera missed, and the robot tips over"),
+    (16.60, 39.4, 50.8, 58, "camera", "tuned", "unfamiliar", "rack", "Withdraw", 19.19, 5.03, 5.38, "collision with something the camera missed, and the robot tips over. The arm presses on"),
+    (15.86, 131.5, 50.8, 76, "camera", "firstbuild", "unfamiliar", "mug", "Reach", 4.42, 4.41, 4.47, "collision with something the camera missed, and the robot tips over"),
     (11.57, 41.1, 50.8, 121, "known", "firstbuild", "familiar", "mug", "Enter", 6.77, 6.95, 6.62, "the robot tips over, collision while reaching"),
     (10.37, 84.7, 50.8, 144, "known", "firstbuild", "unfamiliar", "shelf", "Advance", 17.98, 17.35, 17.58, "collision while reaching, and the robot tips over"),
     (8.61, 53.1, 50.8, 115, "camera", "firstbuild", "unfamiliar", "handoff", "Withdraw", 29.46, 20.61, None, "box fell 32 mm at the hand-over, then a collision"),
+    (6.62, 38.9, 50.8, 100, "known", "firstbuild", "familiar", "handoff", "Withdraw", 29.37, 27.09, None, "collision while carrying"),
     (6.02, 36.6, 50.8, 55, "known", "firstbuild", "unfamiliar", "handoff", "Withdraw", 30.30, 28.00, None, "collision while carrying"),
+    (5.48, 50.3, 50.8, 40, "camera", "firstbuild", "familiar", "handoff", "Withdraw", 31.55, 29.27, None, "collision while carrying"),
     (5.47, 44.6, 50.8, 18, "known", "firstbuild", "familiar", "plate", "Place", 16.40, 7.28, None, "collision while reaching"),
     (5.43, 34.4, 53.2, 10, "known", "firstbuild", "unfamiliar", "handoff", "Withdraw", 41.18, 32.12, None, "box fell 59 mm at the hand-over"),
     (5.41, 40.4, 50.8, 48, "known", "mid", "unfamiliar", "plate", "Release", 25.25, 10.22, None, "collision while reaching"),
     (5.28, 68.8, 50.8, 119, "camera", "firstbuild-high", "unfamiliar", "palmbrush", "Reach", 5.93, 4.45, 4.51, "collision with something the camera missed, and the robot tips over"),
     (5.19, 34.4, 50.8, 17, "known", "firstbuild", "familiar", "bowl", "Clear", 18.86, 11.66, None, "collision while carrying"),
+    (4.83, 27.1, 50.8, 56, "camera", "firstbuild-high", "unfamiliar", "bin", "Lower", 18.20, 7.90, 8.16, "collision with something the camera missed, and the robot tips over"),
     (4.49, 34.2, 50.8, 47, "known", "firstbuild", "unfamiliar", "bowl", "Release", 19.50, 12.45, 19.43, "collision while gripping, and the robot tips over"),
     (4.09, 31.1, 50.8, 107, "known", "firstbuild", "unfamiliar", "bowl", "Release", 18.29, 11.17, None, "collision while carrying"),
     (4.06, 28.6, 53.2, 22, "known", "firstbuild", "familiar", "drawer", "Pull", 12.63, 13.71, None, "collision a second after this load"),
@@ -135,7 +145,8 @@ def table(lines):
     bends, clean = sorted(map(bend, runs)), [bend(r) for r in runs if wrong(r) is None or r["metrics"]["axle"]["worst"]["t"] < wrong(r)]
     stands = [bend(r) for r in runs if r["event_s"].get("tip") is None]
     print(f"\nBend over all runs: median {bends[len(bends) // 2]:.2f}, largest {bends[-1]:.2f}, in the {len(stands)} runs in which the robot never tips over "
-          f"{max(stands, default=0.):.2f}, before a run went wrong {max(clean, default=0.):.2f}, in a delivered run {max((bend(r) for r in runs if r['delivered_with_touch']), default=0.):.2f} N m. The joint holds {min(joint.allowed().values()):.0f} in the worst case.")
+          f"{max(stands, default=0.):.2f}, before a run went wrong {max(clean, default=0.):.2f}, "
+          f"in a delivered run {max((bend(r) for r in runs if r['delivered_with_touch']), default=0.):.2f} N m. The joint holds {min(joint.allowed().values()):.0f} in the worst case.")
 
 
 def main():
@@ -146,7 +157,8 @@ def main():
         from simq import store
         return table(store.results(a.batch))
     for r in TOP:
-        print(f"{r['bend']:.2f} N m, {r['side']:.0f} N   {r['request']} {r['task']}, {r['rooms']}, {r['controller']}, {r['errors']}, {r['phase']} at {r['t']:.1f} s; {when(r['t'], r['wrong'])}: {r['outcome']}")
+        print(f"{r['bend']:.2f} N m, {r['side']:.0f} N   {r['request']} {r['task']}, {r['rooms']}, {r['controller']}, {r['errors']}, {r['phase']} at {r['t']:.1f} s; "
+              f"{when(r['t'], r['wrong'])}: {r['outcome']}")
 
 
 if __name__ == "__main__":

@@ -281,7 +281,7 @@ is the piece called cartridge.
     back, no further: the roll wheel passes {wheel:g} mm behind them. Meanwhile hold the nut from the front with long-nose
     pliers across two of its flats. An 8 mm socket will do too, 12 mm wide at most and on a bar of at most 8 mm. Both
     go in almost straight, 1 to 2 degrees off. An open spanner won't do: through the openings beside the plate it
-    comes in at a slant of 18 to 30 degrees and grips the nut with the ends of its jaws only.
+    comes in at a slant of 18 to 30 degrees, and two of the nuts it grips with the ends of its jaws only.
     Then the 12 mm axle from the back, through the plastic onto the metal, and M6x12 countersunk from the front, about
     {torque:g} Nm: hold the axle in a vise between two pieces of wood and pull the 4 mm key with your whole hand. Thread
     locker here too, but none on the plastic: it can crack it. It holds no nut while you turn, it has to set first:
