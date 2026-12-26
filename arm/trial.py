@@ -233,6 +233,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     q0, b = c.segs[0].path[0], None
     a, bus = direct(config, true, q0) if folder is None else mock(config, true, q0, folder)
     b = None if folder is None else bus
+    a.trims = not c.level
     log = stream and ArmStream(stream, header(a, "arm.player", test=test, sheet=sheet, **(head or {})), a)
     try:
         outer = wrap(c, a, b) if wrap else c

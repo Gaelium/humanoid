@@ -52,11 +52,12 @@ PRESS_M, PRESS_N = .0015, 1.5       # with the tip that much further behind than
 HOP_M, HOP_S = .008, (.7, 1.2)     # m that the hand goes up after it, and s for the way up, at once, before the joints begin to tremble again, and down: standing on the table no joint shows where it is, and play lies the other way round
 FREE_M = .002                       # so much higher than at the touch it is off the table, and the joints may tremble again
 ONSET_M = .0007                     # it began to touch when it fell behind by that much more
+GREW = .2                           # of full scale: a servo that pushes so much harder than on the way down stands on the table, too. A stiff one gets there before its tip is 1.5 mm behind
 STUCK_M = .012                      # a tip that has never moved and is so far behind stands on something, too
 # Option "level"
 BEHIND = np.array([[.17, .011, .12, 0.], [.115, .011, .12, 0.]])      # what a joint stays behind, large servos and small ones: rad per share of full scale that the arm's weight asks for, rad of friction, s, rad;
 UNSURE, NOISE = (.08, .008, .06, .008), .03                            # how unsure each of the four is, and rad by which one reading may be off
-REST_GAIN, FADES, QUICK = 1., .5, .3                                   # 1/s: how fast a resting joint makes up for the rest of it (arm.robot trims as well); s in which that fades when it moves on; rad/s that all this may change by
+REST_GAIN, FADES, QUICK = 1., .5, .3                                   # 1/s: how fast a resting joint makes up for the rest of it (whoever runs this sets ArmRobot.trims to False, or the two work against each other); s in which that fades when it moves on; rad/s that all this may change by
 MOST = .09                          # rad that they may take over in all. A P value of 16 and a weak shoulder servo leave .07 to the arm's own weight
 LEAN_ON = (.42, .25)                # share of full scale, large and small servos, from which it grows no more: such a joint stands against something
 CLOSE_TO, LONGER = (.0008, .0015), 4.      # m that the mean fingertip may be off in height and sideways before the jaw closes or opens, and s that this may take beyond the plan
@@ -389,19 +390,20 @@ class ArmPlayer(play.Player):
         now = [x for x in self.down if t - x[0] <= span + 1e-6]
         if t < span:
             return False
+        grew = np.abs(np.mean([x[1] for x in now[-3:]], axis=0) - np.mean([x[1] for x in (self.ran[1] if self.ran else self.down[:5])], axis=0)) / [j.effort for j in self.spec.arms[TAG]]
         fell, asked = (np.mean([x[k] for x in now[:3]]) - np.mean([x[k] for x in now[-3:]]) for k in (2, 3))
         lag = np.mean([x[2] - x[3] for x in now[-3:]])
-        if fell > share * asked:
+        if fell > share * asked and grew.max() < GREW:
             if self.ran is None or lag < self.ran[0] or fell > STEADY * asked:
                 self.ran = lag, now                 # the latest lag at which the tip kept up: in the first second it changes by some mm, while one joint after the other comes through its friction
             return False
         if self.ran is None:
-            return lag > STUCK_M
+            return lag > STUCK_M or grew.max() > GREW
         J = np.array([self.fingertip(q + d) - self.fingertip(q) for d in 1e-4 * np.eye(6)]) / 1e-4
         up = -np.linalg.pinv(J)[2]
         free, push = np.array([x[1] for x in self.ran[1]]) @ up, np.array([x[1] for x in now[-5:]]) @ up
         pushed = (push.mean() - free.mean()) / max(PRESS_N, FEEL_SIGMAS * free.std() * np.sqrt(1. / len(push) + 1. / len(free)))
-        if not (fell < HALT * asked and (lag - self.ran[0] > PRESS_M or pushed > 1.) or pushed > 2. and lag - self.ran[0] > .5 * PRESS_M):
+        if not (grew.max() > GREW or fell < HALT * asked and (lag - self.ran[0] > PRESS_M or pushed > 1.) or pushed > 2. and lag - self.ran[0] > .5 * PRESS_M):
             return False
         # The table is where the tip began to stay behind. Until this is certain the goal has gone on, and the play that no encoder sees has turned over: both would put the table too low
         first = next((x for x in self.down[::-1] if x[2] - x[3] < self.ran[0] + ONSET_M), now[0])
