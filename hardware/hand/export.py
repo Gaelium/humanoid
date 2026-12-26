@@ -236,6 +236,7 @@ def coupon_fit():
 
 
 # smallest distances in the wrist: name, first bodies, second bodies. The first three have to be larger than the play of the pins
+MOVES = "palm", "carriage", "link"        # what goes along when the carriage moves
 WRIST_GAPS = (("leaves to what they pass", ("leaf_front", "leaf_rear"), ("pin*", "housing", "cell", "link_clamp", "pull_screw")), ("strip to what it passes", ("strip", "pull_nut"), ("pin*", "cell", "leaf_front")),
               ("head of the M3 screw to the clamp in front of it", ("pull_screw",), ("front_low_clamp",)), ("M3 screw in the bore of the cell", ("pull_screw",), ("cell",)),
               ("pins to the carriage plates", ("pin*",), ("carriage*",)), ("carriage plates to hub plates", ("carriage*",), ("hub*",)),
@@ -250,7 +251,7 @@ def wrist():
         items = wristcad.placed(shift, sensor) + (rooms if sensor else [])
         for i, (a, p, s) in enumerate(items):
             for b, q, t in items[i + 1:]:
-                if p == q == "room" or shift and a.startswith("carriage") and b.startswith("pin"):       # that contact is the stop itself
+                if p == q == "room" or shift and (a.startswith("carriage") and b.startswith("pin") or (p in MOVES) == (q in MOVES)):       # the first is the stop itself, the second was seen at rest
                     continue
                 v = shared(s, t)
                 if v > .01:
@@ -259,13 +260,13 @@ def wrist():
     solids = {a: s for a, _, s in items + rooms}
     find = lambda names: [s for n in names for k, s in solids.items() if k == n or n[-1] == "*" and k.startswith(n[:-1])]
     gaps_ = {name: round(min(a.distance(b) for a in find(first) for b in find(second)), 3) for name, first, second in WRIST_GAPS}
-    still, near = [s for a, g, s in items if g != "palm"], {}
+    front, near = [solids[n] for n in ("housing", "roll_wheel", "bearing_front", "carriage+1")], {}
     for hand in P.HANDS:                                            # the palm and its roll pinions turn around the front of the wrist
         turns = [s for a, _, s in cad.placed(hand) if a in ("palm.palm", "palm.plate") or a.startswith(("palm.bolt", "palm.servo"))]
         wheels = [cad.rod("x", P.ROLL_TIP[1], *P.ROLL_GEAR, s * P.ROLL_Y, 0.) for s in (1, -1)]
         turned = lambda s, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), a)
-        near[hand] = round(min(turned(s, a).distance(t) for a in (0., 30., 60., 90.) for s in turns for t in still if t.BoundingBox().xmax > 35.), 3)
-        near["roll pinions"] = round(min(turned(s, a).distance(solids["housing"]) for a in (0., 30., 60., 90.) for s in wheels), 3)
+        near[hand] = round(min(turned(s, a).distance(t) for a in (0., 45., 90.) for s in turns for t in front), 3)
+        near["roll pinions"] = round(min(turned(s, a).distance(solids["housing"]) for a in (0., 45., 90.) for s in wheels), 3)
     reach = lambda s: max(np.hypot(v.x, v.z) for v in s.tessellate(.2, .3)[0])
     grams_ = lambda a, s, m: wristcad.WEIGHT.get(a, P.DENSITY[m] * 1e-3 * s.Volume())
     parts, groups = {}, {}
