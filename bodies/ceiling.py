@@ -1,7 +1,7 @@
 """How many requests could the arms of XLeRobot do at all? Counted without our planner and without our arm solver.
 
     python -m bodies.ceiling                               dev150, the common hand, our stops of the base
-    python -m bodies.ceiling --hand light --place free     the weight of the makers' jaw, the cart anywhere beside the furniture
+    python -m bodies.ceiling --hand light --place free     the weight of the makers' jaw, any one stop of the cart beside the furniture
     python -m bodies.ceiling --save                        all four, into data/xlerobot_ceiling.json (about 8 minutes, one core)
 
 40 million random joint angles go through the flat chain of the arm (two links, a hand, one pan axis; lengths and ranges from data/bodies.json,
@@ -15,9 +15,13 @@ what the one before it asks, and for more:
     2.942 ...   gravity asks no joint for more than that torque in N m: stall, what our model allows, what the servo is rated for
     clear       and some such posture touches nothing at either end, on MuJoCo's shapes. The torque stands beside it, "any" for no limit
 
-What it doesn't ask: a way into the grasp, a way between the two ends, the lift, a carry with two hands. So a count is about the most that
-any planner could plan, not what one will. It is an estimate and no proof: cells are 5 mm and 7.5 degrees wide, and an article thinner than that
-can be missed (two spoons that our planner plans are missing in the last counts). Standing still on paper, nothing here ran.
+What it doesn't ask: a way into the grasp, a way between the two ends, the lift, a carry with two hands. And it asks for one thing more than the task
+does: both ends are reached from ONE stop of the cart, as our planner has it on every body. So a count is about the most that a planner could plan which
+doesn't drive between picking and placing, not what one will. Where the last count here is 97 of 150 (common hand, any one stop, any torque), a
+separate reader's own count with the cart free to drive in between came to 107. It is an estimate and no proof: cells are 5 mm and 7.5 degrees wide,
+and an article thinner than that can be missed. No spoon is in the last counts, though our planner plans two of them, and none is in the 107; with the
+8 spoons whose places are in reach that makes about 115. All of these are under the 130 that the rule asks for without errors. Standing still on
+paper, nothing here ran.
 """
 import argparse
 import json

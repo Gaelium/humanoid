@@ -22,6 +22,7 @@ import numpy as np
 from fable import hardware, kin, plan, program, skills, skills_bimanual, skills_furniture, skills_handoff, skills_wipe
 from fable.plan import Context
 from fable.skills_furniture import Hold
+from fable.world import World, settings
 from robot import home_domain as domain
 from rig import planner as compiled
 from rig.reference import Reference
@@ -373,6 +374,11 @@ def plan_case(case, room):
     if short or not set(detail["stages"]) - {"stop", "reach", "fit"}:
         return None, "pose_unreachable", detail
     return None, "no_path", detail
+
+
+def standing(case, room, prog):
+    """``holding`` for a program that another planning step made in this room."""
+    return holding(World(settings(case, room)), prog)
 
 
 class Statics:

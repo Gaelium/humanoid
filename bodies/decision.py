@@ -7,7 +7,9 @@
 
 Counts come from data/compared.csv, one line per list and request, with "delivered with touch" under each condition. All lists of the comparison are
 judged by one rule (bodies/trial.py). The two later lists, base04 and steps04, are outboard155 with and without the controller of package 3; they are
-judged by the newer rules and are only compared with each other. Prices come from bodies/cost.py, the words from data/decision.json.
+judged by the newer rules and are only compared with each other. The same holds for the lists under round4: the candidate of package 3, round 4, on our own
+body and on the two others that may still be chosen. gather takes such a list as soon as all its jobs are done, and what a result will mean was written into
+data/decision.json before there was one. Prices come from bodies/cost.py, the words from data/decision.json.
 
 Two intervals stand beside each difference: by request, which answers for more requests of these 15 tasks, and by task, which draws whole tasks again
 (score/compare.py). A body counts as near only by the rule of the brief: its count is within 5 points of the best one, it costs less than outboard155,
@@ -30,25 +32,46 @@ TIP = 30.                                               # mm, the scorer's limit
 FIELDS = ("list", "body", "index", "task", "familiar", *CONDITIONS, "refusal", *(f"tip_{c}" for c in ("none", "firstbuild")))
 
 
-def gather():
+def finished(batch, wanted=150):
+    """Has every job of this list ended well?"""
     from score.table import unfinished
+    from simq import store
+    rows = store.results(batch)
+    return len(rows) >= wanted and all(r["status"] == "done" for r in rows) and not unfinished([batch])
+
+
+def round4_lists(doc, read, done):
+    """({list: its runs} of the controller of round 4, as far as they are finished, all by one rule, a sentence that says by which, [lists that are open]). ValueError when a list ran
+    with other options or other hidden errors than the one on outboard155."""
+    from . import trial
+    z = doc["round4"]
+    names = [n for n in z["lists"].values() if done(n)]
+    base, others, rule = trial.one_rule(read(z["base"]), [read(n) for n in names])
+    for other in others:
+        trial.paired(base, other)
+    return {z["base"]: base, **dict(zip(names, others))}, rule, [n for n in z["lists"].values() if n not in names]
+
+
+def gather():
     from simq import store
     from . import trial
     doc = json.loads((DATA / "decision.json").read_text())
     read = lambda batch: [r for r in table.runs(map(json.dumps, store.results(batch))) if r["controller"] == "known"]
     chosen = dict(doc["lists"])
     for body, batch in doc["newer"].items():
-        rows = store.results(batch)
-        wanted = 150 if body in ROBOTS else 1
-        if len(rows) >= wanted and all(r["status"] == "done" for r in rows) and not unfinished([batch]):
+        if finished(batch):
             chosen[body] = batch
         else:
-            print(f"{batch} is not finished: {body} keeps {chosen.get(body, 'no list')}")
+            print(f"{batch} is not finished: {body} keeps {chosen[body]}")
     names = list(chosen.values())
     base, others, rule = trial.one_rule(read(names[0]), [read(n) for n in names[1:]])
     lists = dict(zip(names, [base, *others]))
     first, (second,), later = trial.one_rule(read(doc["later"]["base"]), [read(doc["later"]["steps"])])
     lists.update({doc["later"]["base"]: first, doc["later"]["steps"]: second})
+    newest, rule4, waiting = round4_lists(doc, read, finished)
+    lists.update(newest)
+    for batch in waiting:
+        print(f"{batch} is not finished: nothing is said about that body under the controller of round 4")
     with open(DATA / "compared.csv", "w", newline="") as f:
         out = csv.writer(f, lineterminator="\n")
         out.writerow(FIELDS)
@@ -61,24 +84,24 @@ def gather():
             for index, by in sorted(rows.items()):
                 r = by["none"]
                 tip = [by[c]["metrics"].get("tip_mm") if by[c]["executed"] else None for c in ("none", "firstbuild")]
-                out.writerow([name, r["body"], index, r["request"]["task"], int(r["request"]["familiar"]), *(int(by[c]["delivered_with_touch"]) for c in CONDITIONS),
+                out.writerow([name, r["body"], index, r["request"]["task"], int(r["request"]["familiar"]), *(int(by[c]["delivered_with_touch"]) if c in by else "" for c in CONDITIONS),
                               r["refusal"] or "", *("" if t is None else round(t, 1) for t in tip)])
-    print(rule, later, sep="\n")
+    print(rule, later, rule4, sep="\n")
 
 
 def compared():
-    """{list: {request: row}}. The first column names the list."""
+    """{list: {request: row}}. The first column names the list. None for a condition that the list didn't ask for."""
     out = {}
     with open(DATA / "compared.csv", newline="") as f:
         for r in csv.DictReader(f):
-            row = dict(r, index=int(r["index"]), familiar=r["familiar"] == "1", **{c: int(r[c]) for c in CONDITIONS})
+            row = dict(r, index=int(r["index"]), familiar=r["familiar"] == "1", **{c: int(r[c]) if r[c] else None for c in CONDITIONS})
             out.setdefault(r["list"], {})[row["index"]] = row
     return out
 
 
 def lists_of(doc, lists):
     """{body: its list}: the newer one where gather found it finished."""
-    return {b: doc["newer"].get(b) if doc["newer"].get(b) in lists else doc["lists"].get(b) for b in {**doc["lists"], **doc["newer"]}}
+    return {b: doc["newer"][b] if doc["newer"].get(b) in lists else name for b, name in doc["lists"].items()}
 
 
 def share(rows, condition):
@@ -143,6 +166,44 @@ def needed(best, n, points):
     return ceil(best - points * n / 100 - 1e-9)
 
 
+def at_every_price(rates, hand):
+    """The rule of the brief for every known price of the servo, dearest first. ``rates``: {body: share delivered}. ``hand``: dollars for the goods of both hands."""
+    out = []
+    for s in cost.servos():
+        sums = {b: cost.total(b, hand, change=change(b, [], servo=s["price"])) for b in rates}
+        pick, why = table.rule({b: dict(rate=rates[b], delivered_usd=float(t["delivered"]), with_reserve=float(t["with_reserve"])) for b, t in sums.items()},
+                               cost.rates()["points_from_best"], cost.rates()["ceiling_usd"])
+        if pick and not SPEC[pick]["commercial_use"]:
+            why += "; only if the robot is never sold, by its licence"
+        out.append(dict(s["price"], usd=float(s["price"]["usd"]), who=s["who"], confirmed=s["confirmed"], reserve={b: float(t["with_reserve"]) for b, t in sums.items()},
+                        duty_range={b: [float(x) for x in t["reserve_range"]] for b, t in sums.items()}, pick=pick, why=why))
+    return out
+
+
+def turns(asked, body):
+    """The servo price under which this body falls under the ceiling, or None. ``asked``: from at_every_price."""
+    return switch(asked[0]["usd"], asked[-1]["usd"], (asked[0]["reserve"][body], asked[-1]["reserve"][body]), cost.rates()["ceiling_usd"])
+
+
+def round4(doc, lists, condition):
+    """The controller of round 4 on the three bodies that may still be chosen. ``found`` says whether AhaRobot is within the points of the rule, and stays None until all three have run,
+    because each of them can raise the count that the others have to come near to. The price has the load cells that this controller needs."""
+    z, points, hand = doc["round4"], cost.rates()["points_from_best"], doc["hand_usd"] + doc["hand_cell_usd"]
+    names = dict(outboard155=z["base"], **z["lists"])
+    waiting = [n for n in names.values() if n not in lists]
+    out = dict(lists=names, waiting=waiting, rows={}, found=None, **{k: z[k] for k in ("about", "decides", "open", "means", "smoke", "options")})
+    ran = {b: lists[n] for b, n in names.items() if n in lists and all(r[condition] is not None for r in lists[n].values())}
+    if "outboard155" in ran:                    # p3h-r4 has no runs under "tuned", so nothing can be compared there
+        ours = ran["outboard155"]
+        out["rows"] = {b: dict(success=share(rs.values(), condition), paired=None if rs is ours else against(ours, rs, condition)) for b, rs in ran.items()}
+        out["needed"] = needed(max(r["success"]["won"] for r in out["rows"].values()), len(ours), points)
+    asked = at_every_price({b: out["rows"][b]["success"]["won"] / out["rows"][b]["success"]["n"] if b in out["rows"] else None for b in names}, hand)     # without all three: prices alone
+    out.update(servo=asked, switch=turns(asked, "aharobot"))
+    if out["rows"].keys() == names.keys():
+        out["found"] = "within" if out["rows"]["aharobot"]["success"]["won"] >= out["needed"] else "not within"
+    return out
+
+
 def build(condition="firstbuild"):
     doc, lists, rates = json.loads((DATA / "decision.json").read_text()), compared(), cost.rates()
     used = lists_of(doc, lists)
@@ -159,19 +220,10 @@ def build(condition="firstbuild"):
                           unconfirmed=[new["unconfirmed_lines"], new["lines"]], commercial_use=SPEC[body]["commercial_use"], licence=SPEC[body]["licence"],
                           licence_link=SPEC[body]["licence_link"], **doc["bodies"][body])
     servos, points, most = cost.servos(), rates["points_from_best"], rates["ceiling_usd"]
-    asked = []
-    for s in servos:
-        sums = {b: cost.total(b, hand, change=change(b, [], servo=s["price"])) for b in ROBOTS}
-        pick, why = table.rule({b: dict(rate=rows[b]["success"]["won"] / rows[b]["success"]["n"], delivered_usd=float(t["delivered"]), with_reserve=float(t["with_reserve"]))
-                                for b, t in sums.items()}, points, most)
-        if pick and not rows[pick]["commercial_use"]:
-            why += "; only if the robot is never sold, by its licence"
-        asked.append(dict(s["price"], usd=float(s["price"]["usd"]), who=s["who"], confirmed=s["confirmed"], reserve={b: float(t["with_reserve"]) for b, t in sums.items()},
-                          duty_range={b: [float(x) for x in t["reserve_range"]] for b, t in sums.items()}, pick=pick, why=why))
+    asked = at_every_price({b: r["success"]["won"] / r["success"]["n"] for b, r in rows.items()}, hand)
     dear, cheap = asked[0], asked[-1]
     for b, r in rows.items():
-        r.update(reserve_cheap_servo=cheap["reserve"][b], duty_range_cheap_servo=cheap["duty_range"][b],
-                 switch=switch(dear["usd"], cheap["usd"], (dear["reserve"][b], cheap["reserve"][b]), most))
+        r.update(reserve_cheap_servo=cheap["reserve"][b], duty_range_cheap_servo=cheap["duty_range"][b], switch=turns(asked, b))
     best = max(r["success"]["won"] for r in rows.values())
     later = {k: lists[v] for k, v in doc["later"].items()}
     alone = lambda rs: sum(r[condition] for r in rs.values() if r["task"] not in PAIRS)
@@ -190,11 +242,36 @@ def build(condition="firstbuild"):
                     z["at_most"]["steps"] = [alone(later["steps"]), sum(r[condition] for r in later["steps"].values()), len(later["steps"])]
             made.append(z)
     steps = dict(base=share(later["base"].values(), condition), steps=share(later["steps"].values(), condition), paired=against(later["base"], later["steps"], condition))
-    light = lists.get(used["xlerobot_light"], {})
     ceiling = json.loads((DATA / "xlerobot_ceiling.json").read_text())
-    return dict(condition=condition, rows=rows, lists=used, servo=asked, servo_note=rates["servo_note"], versions=versions, new_controller=steps,
-                xlerobot=dict(needed=needed(best, len(ours), points), light=[sum(r[condition] for r in light.values()), len(light)], ceiling={k: dict(v["counts"], asked=v["asked"]) for k, v in ceiling.items() if k != "about"}),
+    return dict(condition=condition, rows=rows, lists=used, servo=asked, servo_note=rates["servo_note"], versions=versions, new_controller=steps, round4=round4(doc, lists, condition),
+                xlerobot=dict(needed=needed(best, len(ours), points), ceiling={k: dict(v["counts"], asked=v["asked"]) for k, v in ceiling.items() if k != "about"}),
                 **{k: doc[k] for k in ("compared", "explained", "turn", "recommendation", "not_yet", "sources")})
+
+
+def show_round4(z, condition):
+    points = lambda x: f"{100 * x[0]:.0f} to {100 * x[1]:.0f}"
+    dear, cheap = z["servo"][0], z["servo"][-1]
+    print(f"\nThe controller of round 4, {condition}, prices with its load cells\n  {z['about']}")
+    for b, name in z["lists"].items():
+        r = z["rows"].get(b)
+        said = "OPEN" if name in z["waiting"] else f"has no runs under {condition}" if not r else f"{r['success']['won']} of {r['success']['n']} ({points(r['success']['by_request'])}, by task {points(r['success']['by_task'])})"
+        if r and r["paired"]:
+            p = r["paired"]
+            said += f", against outboard155 +{p['gains']} -{p['losses']}: {points(p['by_request'])} points, by task {points(p['by_task'])}"
+        print(f"  {b:17} {name:15} {said}. Servo {dear['usd']:.2f}: {dear['reserve'][b]:,.0f}, servo {cheap['usd']:.2f}: {cheap['reserve'][b]:,.0f}")
+    if z["waiting"]:
+        print(f"  {z['open']}")
+    if "needed" in z:
+        print(f"  Within 5 points of the best of them: {z['needed']} of 150" + " or more, once all have run" * bool(z["waiting"]))
+    if z["found"]:
+        print(f"  AhaRobot is {z['found'].upper()} 5 points. " + " ".join(f"At {s['usd']:.2f} dollars a servo the rule says {s['pick'] or 'none'}." for s in z["servo"]))
+    print("  What the result means, written before there was one" + (f". It decides under {z['decides']}, not under {condition}" if condition != z["decides"] else ""))
+    for key, text in z["means"].items():
+        there = z["found"] and condition == z["decides"] and key.startswith(z["found"] + ",")
+        print(f"  {'=> ' if there else ''}{key}: {text}")
+    print(f"  {z['smoke']}\n  What each switch and option means on the other bodies. Nothing was tuned again")
+    for o in z["options"]:
+        print(f"    {o['option']}: {o['says']}")
 
 
 def show(t):
@@ -245,18 +322,17 @@ def show(t):
     print("Lists: " + ", ".join(f"{b} {n}" for b, n in t["lists"].items() if n))
     if t["lists"]["xlerobot"] in ("p6-cmp-xlerobot-known",):
         print("The count of xlerobot is from before the repair of our search. After it 9 of 150 are planned, so it can't be above 9 in any condition (p6-xle2-known, not finished). "
-              "Its 47 of 1500 in the wider screen are from before the repair too (p6-xle2-screen, not finished).")
-    if t["xlerobot"]["light"][1]:
-        print("xlerobot_light: {} of the {} requests that it can plan delivered; the other {} are refused".format(*t["xlerobot"]["light"], 150 - t["xlerobot"]["light"][1]))
+              "Its 47 of 1500 in the wider screen are from before the repair too, and that screen won't be repeated: it decides nothing any more.")
+    show_round4(t["round4"], t["condition"])
     for title, key in (("What was compared", "compared"), ("Why XLeRobot fails", "explained"), ("Could the new controller turn the order round", "turn"),
                        ("Recommendation", "recommendation"), ("Don't buy yet", "not_yet")):
         print(f"\n{title}")
         if key == "explained":
-            print(f"  Requests of 150 that its arms could hold at both ends, without a planner. It needs {t['xlerobot']['needed']} delivered to be within 5 points of the best body here")
+            print(f"  Requests of 150 that its arms could hold at both ends from one stop of the cart, without a planner. It needs {t['xlerobot']['needed']} delivered to be within 5 points of the best body here")
             print(f"  {'':48}{'any torque':>11} {'stall 2.942':>12} {'1.8 N m':>8} {'rated .981':>11}")
             for name, z in t["xlerobot"]["ceiling"].items():
                 hand, place = name.split("/")
-                print(f"  {('common hand' if hand == 'common' else 'weight of its own jaw') + ', ' + ('our stops of the base' if place == 'planner' else 'cart anywhere'):48}"
+                print(f"  {('common hand' if hand == 'common' else 'weight of its own jaw') + ', ' + ('our stops of the base' if place == 'planner' else 'any one stop'):48}"
                       f"{z['clear any']:>11} {z['clear 2.942']:>12} {z['clear 1.8']:>8} {z['clear 0.981']:>11}")
         for text in t[key]:
             print(f"  {text}")

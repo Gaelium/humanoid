@@ -9,8 +9,9 @@ from pathlib import Path
 from unittest import mock
 
 import bodies
-from bodies import cost, decision, model, table
+from bodies import ceiling, cost, decision, model, table, trial
 from bodies.tests.test_bodies import compiled
+from plant import candidate
 from tests.test_score_verdict import run as judged
 
 
@@ -255,12 +256,25 @@ class Decision(unittest.TestCase):
         self.assertIn(f"{rows['aharobot']['duty_range'][0]:,.0f}", text)
         self.assertIn(f"{rows['aharobot']['duty_range_cheap_servo'][1]:,.0f}", text)
 
-    def test_the_list_that_would_settle_it_is_named(self):
+    def test_the_price_of_one_arm_and_what_it_cannot_do(self):
+        """Half of the arm links go with the arm: 2 of 4 stay."""
+        doc = json.loads((model.DATA / "decision.json").read_text())
+        for body, two in (("outboard155", 4), ("outboard155_flat", 2)):
+            self.assertEqual({r["id"]: r["qty"] for r in cost.lines(body)}["links"], two)
+            self.assertEqual(decision.change(body, [doc["cuts"]["one arm"]])["links"]["qty"], D(two) / 2)
+        one = self.t["firstbuild"]["versions"]["outboard155"][-1]
+        self.assertEqual((one["name"], one["reserve"], one["reserve_cheap_servo"]), ("one arm, 8 kg ballast", 4341.02, 4275.43))
+        lost = [r for r in decision.compared()["base02"].values() if r["task"] in decision.PAIRS]
+        said, = (x for x in self.t["firstbuild"]["recommendation"] if "with one arm" in x)
+        for part in ("4,341", "4,275", "can't do bowl, plate, bin and handoff", f"{len(lost)} of the 150 requests"):
+            self.assertIn(part, said)
+
+    def test_the_lists_that_would_settle_it_are_named(self):
         text = self.t["firstbuild"]["turn"][3]
-        for part in ("options of steps04", "on aharobot", "none and firstbuild", "150 jobs"):
+        for part in ("p6-r4-aharobot", "p6-r4-flat", "none, tuned, mid and firstbuild", "150 jobs each", "against p3h-r4"):
             self.assertIn(part, text)
         for c, t in self.t.items():
-            self.assertIn(f"{decision.needed(t['new_controller']['steps']['won'], 150, 5)} {'of 150 without errors' if c == 'none' else 'as a first build'}", text)
+            self.assertIn(f"{decision.needed(t['round4']['rows']['outboard155']['success']['won'], 150, 5)} {'of 150 without errors' if c == 'none' else 'as a first build'}", text)
 
     def test_why_xlerobot_is_out(self):
         """The argument that holds, and the counts that speak for the body beside it."""
@@ -268,12 +282,21 @@ class Decision(unittest.TestCase):
         z = t["xlerobot"]["ceiling"]
         most = max(v["clear any"] for v in z.values())
         self.assertLess(most, t["xlerobot"]["needed"])
-        self.assertIn(f"needs {t['xlerobot']['needed']} of 150 without errors, and at most {most} ", said)
+        self.assertIn(f"needs {t['xlerobot']['needed']} of 150 without errors. With the cart at one stop for picking and placing at most {most} ", said)
         self.assertIn(f"As a first build it needs {self.t['firstbuild']['xlerobot']['needed']}", said)
         self.assertIn("{} and {} are left at 1.8 N m".format(*(z[f"light/{p}"]["clear 1.8"] for p in ("planner", "free"))), said)
         self.assertIn("{} and {} at stall torque".format(*(z[f"common/{p}"]["clear 2.942"] for p in ("planner", "free"))), said)
-        self.assertIn(f"about {72 / 135 * most:.0f}", said)
+        spoons = max(json.loads((model.DATA / "xlerobot_ceiling.json").read_text())[k]["tasks"]["place"]["spoon"] for k in z)
+        moving = 107 + spoons                                   # 107: a separate reader's count, not made by a command here
+        self.assertEqual(moving, 115)
+        self.assertLess(moving, t["xlerobot"]["needed"])
+        self.assertIn(f"the same share of {moving} is about {72 / 135 * moving:.0f}.", said)
+        self.assertLess(72 / 135 * moving, self.t["firstbuild"]["xlerobot"]["needed"])
         self.assertNotIn("no setting saves it", said)
+        for text in (said, t["recommendation"][2], t["turn"][1], ceiling.__doc__):          # the bound of the count stands wherever it is quoted
+            for part in ("one stop", str(most), "drive in between", f"about {moving}", "130"):
+                self.assertIn(part, " ".join(text.lower().split()))
+            self.assertNotIn("whatever the motors and the planner", text)
 
     def test_the_same_cuts_on_both_bodies(self):
         doc, t = json.loads((model.DATA / "decision.json").read_text()), self.t["firstbuild"]
@@ -297,6 +320,58 @@ class Decision(unittest.TestCase):
         z = t["versions"]["outboard155"][-1]["at_most"]
         self.assertGreater(100 * (z["steps"][1] - z["steps"][0]) / z["steps"][2], 5)        # with the better controller one arm is far behind
         self.assertNotIn("steps", t["versions"]["aharobot"][-1]["at_most"])                 # never run there
+
+    def test_what_the_open_lists_will_mean_is_fixed_and_adds_up(self):
+        """Written before the result. The numbers in the words are those that the command works out."""
+        for c, asks in (("firstbuild", "AhaRobot needs 130"), ("none", "No errors (134 needed)")):
+            z = self.t[c]["round4"]
+            self.assertEqual(z["lists"], dict(outboard155="p3h-r4", aharobot="p6-r4-aharobot", outboard155_flat="p6-r4-flat"))
+            ours = z["rows"]["outboard155"]["success"]["won"]
+            self.assertEqual(ours, dict(firstbuild=137, none=141)[c])
+            self.assertIn(asks, z["means"]["what counts"])
+            self.assertIn(str(decision.needed(ours, 150, 5)), asks)
+        price = z["means"]["price"]
+        for usd in (z["servo"][0]["reserve"]["aharobot"], z["servo"][-1]["reserve"]["aharobot"]):
+            self.assertIn(f"{usd:,.0f}", price)
+        self.assertIn(f"{z['switch']:.2f} dollars a servo, not {self.t['none']['rows']['aharobot']['switch']:.2f}", price)
+        self.assertTrue(z["switch"] < 15.30)
+        self.assertGreater(min(s["reserve"]["outboard155_flat"] for s in z["servo"]), 5000)
+        self.assertEqual(decision.build("tuned")["round4"]["rows"], {})         # p3h-r4 didn't ask for it
+        said = " ".join(o["option"] for o in z["options"])
+        for name in (*trial.SWITCHES, *candidate.OPTIONS):
+            self.assertIn(name, said)
+
+    def test_the_answer_when_the_lists_are_in(self):
+        doc, lists = json.loads((model.DATA / "decision.json").read_text()), decision.compared()
+        ours = lists["p3h-r4"]
+        lists = {k: v for k, v in lists.items() if not k.startswith("p6-r4")}
+
+        def like(n):
+            """Ours with n of its deliveries lost, or that many failures delivered."""
+            change = [k for k, r in ours.items() if r["firstbuild"] == (n > 0)][:abs(n)]
+            return {k: dict(r, firstbuild=1 - r["firstbuild"] if k in change else r["firstbuild"]) for k, r in ours.items()}
+        z = decision.round4(doc, dict(lists, **{"p6-r4-aharobot": like(5)}), "firstbuild")
+        self.assertEqual((z["found"], z["waiting"], z["rows"]["aharobot"]["paired"]["losses"], {s["pick"] for s in z["servo"]}), (None, ["p6-r4-flat"], 5, {None}))
+        for lost, more, found in ((7, 0, "within"), (8, 0, "not within"), (7, 1, "not within"), (-1, 0, "within")):
+            z = decision.round4(doc, dict(lists, **{"p6-r4-aharobot": like(lost), "p6-r4-flat": like(-more)}), "firstbuild")
+            self.assertEqual((z["found"], z["waiting"]), (found, []))
+            self.assertEqual([s["pick"] for s in z["servo"]], ["aharobot" if found == "within" and s["usd"] < z["switch"] else None for s in z["servo"]])
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                decision.show_round4(z, "firstbuild")
+            self.assertEqual([line.split(":")[0].strip() for line in out.getvalue().splitlines() if "=>" in line], [f"=> {found}, confirmed price", f"=> {found}, price under the turn"])
+
+    def test_gather_takes_a_list_when_it_is_done(self):
+        def runs(body, **other):
+            return [dict(r := judged(), body=body, request=dict(r["request"], index=k, salt="s", seed=k), **other) for k in range(2)]
+        doc = dict(round4=dict(base="ours", lists=dict(aharobot="aha", outboard155_flat="flat")))
+        have = dict(ours=runs("outboard155"), aha=runs("aharobot"), flat=runs("outboard155_flat"))
+        found, _, waiting = decision.round4_lists(doc, have.get, lambda n: n == "aha")
+        self.assertEqual((list(found), waiting), (["ours", "aha"], ["flat"]))
+        found, _, waiting = decision.round4_lists(doc, have.get, lambda n: False)
+        self.assertEqual((list(found), waiting, len(found["ours"])), (["ours"], ["aha", "flat"], 2))
+        have["aha"] = runs("aharobot", options=dict(feel=True))
+        with self.assertRaisesRegex(ValueError, "other options"):
+            decision.round4_lists(doc, have.get, lambda n: True)
 
     def test_the_licence_stands_in_the_table(self):
         out = io.StringIO()
