@@ -9,7 +9,9 @@ UTC, takes that rule from both. So base02 stays the base for the lists p6-cmp an
 
 Takes the parameters of ``score.run:one`` and returns its answer. outboard155 is planned as package 2 plans it. Any
 other body goes through ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and
-scoring stay package 2's. Planner switches are refused there, because they were written for the reference body.
+scoring stay package 2's. Planner switches (score/controllers.py) were written for the arm of the reference body. outboard155_flat has that arm, the same
+joints and links under a flatter forearm, and every switch asks the model of the body for its shape: there they are allowed, planned by package 2's own function. The
+other bodies have arms of their own, and refuse them.
 
 Where package 2 plans in its closed process (score.controllers.WHERE), ``known`` and ``camera`` below run in there. Before
 that they stand in for its ``_plan`` in this process.
@@ -32,18 +34,27 @@ def jobs(body, controllers=("known", "camera"), count=150):
     return [dict(body=body, conditions=list(CONDITIONS), controller=c, index=k, set="dev150") for c in controllers for k in range(count)]
 
 
-def answer(case, room, options):
-    """What score.controllers.Plan is made of: (program, refusal, believed room, info)."""
-    from . import planner
-    if options:
+def answer(case, room, options, usual=None):
+    """What score.controllers.Plan is made of: (program, refusal, believed room, info). ``usual``: package 2's planner, for a job with planner switches."""
+    from . import model, planner
+    if options and (usual is None or model.SPEC[case["design"]]["build"] != "flat"):
         raise ValueError(f"No planner switches on {case['design']}")
+    if options:
+        plan = usual(case, room, options)
+        refusal, detail = plan.refusal, {}
+        if plan.prog is not None:               # as in planner.plan_case: a plan that the drives can't hold still is none
+            from fable.world import World
+            detail["load"] = load = planner.holding(World(plan.prog.c), plan.prog)
+            refusal = None if load["ratio"] <= 1. else "payload_over_limit"
+        return plan.prog if refusal is None else None, refusal, plan.believed, dict(plan.info, body=detail)
     prog, refusal, detail = planner.plan_case(case, room)
     return prog, refusal, room, dict(fast=detail.get("fast", "python: no skill"), body=detail)
 
 
 def _closed(name, given, options):
     import controllers                          # package 2's file, under this name in its closed process
-    controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options))
+    usual = controllers._plan
+    controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options, usual))
     p = getattr(controllers, name)(*given, **options)
     return p.prog, p.refusal, p.believed, p.info
 
@@ -66,7 +77,7 @@ def one(p):
         elif hasattr(controllers, "WHERE"):
             controllers.WHERE.update({k: f"bodies.trial:{k}" for k in ("known", "camera")})
         else:
-            controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options))
+            controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options, keep))
         with bodies.using(body, hand):
             return run.one(p)
     finally:
