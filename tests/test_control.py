@@ -1,8 +1,13 @@
 """Package 3: the parts of the closed-loop controller, with as little physics as possible."""
+from collections import Counter
+import contextlib
 import copy
+import io
 import json
 from dataclasses import replace
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -16,10 +21,11 @@ import control
 from control import clear, core, eye, feel, roomy, see, sprung, wide
 from fable import hardware, skills, skills_bimanual
 import plant
-from plant import attempts, camera, clear as scene
+from plant import attempts, camera, candidate, claimed, clear as scene
 from rig import api, g7, play
 from robot import depth, home_view
-from score import conditions, controllers, leaks, looks, run, sets, table
+from score import conditions, controllers, leaks, looks, press, run, sets, table, way
+from tests.test_score_verdict import run as made
 
 
 def spoon():
@@ -99,6 +105,42 @@ class Fake:
 
     def wait(self, label):
         return self.kin["a"].nudge(self.plain.q["a"], self.trim["a"][:3])[0]
+
+
+class Cell(unittest.TestCase):
+    """A program that lands a dish by the load cell, and a cell without a value. rig/play.py can't go on then."""
+
+    def test_the_run_ends_with_its_reason_before_anything_moves(self):
+        case = sets.request("dev150", 18)
+        prog = controllers.known(controllers.brief(case, {}), case["room"]).prog
+        prog.c = dict(prog.c, mode="E")
+        robot = attempts.Robot(prog.c, prog)
+        first = robot.connect()
+        for options in ({}, dict(centre=True), dict(gentle=True, guard=True)):
+            for nothing in (None, float("nan")):
+                ctl = control.make(prog, robot.spec, robot.kin, **options)
+                with self.assertRaises(api.Stopped) as stop:
+                    for n in range(100):
+                        c = ctl.step(replace(first, t=.005 * n, wrist_N={"a": nothing, "b": -9.}))
+                        self.assertEqual(c.phase, "Stand by")
+                self.assertEqual(stop.exception.reason, "internal")
+                self.assertIn("the load cell of hand a gives no value", str(stop.exception))
+                self.assertLess(.005 * n, core.SILENT + .006)
+            ctl = control.make(prog, robot.spec, robot.kin, **options)
+            for n in range(200):                    # a gap shorter than that is bridged with the last value
+                self.assertIsNotNone(ctl.step(replace(first, t=.005 * n, wrist_N={"a": None if n % 40 < 15 and n else -9., "b": -9.})))
+
+    def test_a_program_that_does_not_need_the_cell_does_not_ask(self):
+        _, prog = spoon()
+        robot = attempts.Robot(prog.c, prog)
+        ctl = control.make(prog, robot.spec, robot.kin)
+        self.assertIs(type(ctl), play.HookPlayer)
+        r = replace(robot.connect(), wrist_N={"a": None, "b": None})
+        for n in range(100):
+            self.assertIsNotNone(ctl.step(replace(r, t=.005 * n)))
+        with self.assertRaises(api.Stopped) as stop:                # but a hand that feels by it does, with the net or without
+            feel.Force("axial", robot.spec, robot.kin, "a")(r)
+        self.assertIn("gives no value", str(stop.exception))
 
 
 class Feel(unittest.TestCase):
@@ -304,6 +346,20 @@ class Planned(unittest.TestCase):
         self.assertGreaterEqual(a.prog.screen, skills.FLOOR)
         self.assertEqual(a.prog.notes["think_s"], a.info["wide"]["think_s"])
         self.assertGreater(a.info["wide"]["checks"], 6000)
+        with patch.multiple(wide, DRAWS=3000, REFINED=3000, LESS=wide.LESS), patch.object(skills.PickPlace, "plan", lambda self: None):
+            case = sets.request("homesone", 62)
+            given = controllers.brief(case, {}), controllers.anonymous(case["room"])
+            a, late, same = (controllers.known(*given, wide=w) for w in (True, dict(near=True, left=1.), {"near": False}))
+            b, c = (controllers.known(*given, wide=dict(near=True)) for wide.LESS in (wide.LESS, 1.))      # with 1 m less of room allowed anything nearer will do
+        far, near = (x.prog.notes["place_shift_mm"] for x in (a, c))
+        self.assertGreater(far, 1e3 * wide.WORTH)                   # a nearer end place, if there is one, and never a farther one
+        self.assertLess(near, far - 1e3 * wide.WORTH)
+        self.assertEqual((c.info["wide"]["first_mm"], c.info["wide"]["nearer"]), (round(far, 1), True))
+        self.assertGreater(c.prog.notes["think_s"], a.prog.notes["think_s"])
+        self.assertGreaterEqual(c.prog.screen, skills.FLOOR)
+        self.assertEqual(b.info["wide"]["nearer"], b.prog.recipe() != a.prog.recipe())
+        self.assertGreaterEqual(b.prog.screen, a.prog.screen - .0005)                   # nearer never costs room
+        self.assertEqual((late.prog.recipe(), late.info["wide"]["nearer"], same.prog.recipe()), (a.prog.recipe(), False, a.prog.recipe()))
 
     def test_the_second_camera_hands_over_one_more_frame_and_keeps_the_article_of_the_first(self):
         got = []
@@ -789,7 +845,7 @@ class Seen(unittest.TestCase):
                 (_, low), = [(k, n["proved"]) for k, n in see.tops(room(), [frame])[1].items()]
                 self.assertAlmostEqual(low + see.SPARE, front["height"])
                 was = room(high=low - .005, height=low + .016, bounded=True)     # the estimate had seen this top: nothing changes
-                self.assertEqual(see.tops(was, [frame])[0], was)
+                self.assertEqual(see.tops(was, [frame])[0], dict(was, observed_sides=[dict(x, proved=True) for x in was["observed_sides"]]))
 
     def test_nothing_seen_above_a_side_return_never_makes_it_lower(self):
         side = dict(sign=-1, inner=.5, near=.76, high=.7, start=.72, end=1.5, clear=.494, points=99)
@@ -807,6 +863,22 @@ class Seen(unittest.TestCase):
                     new, note = see.tops(old, [frame], flat)
                     self.assertEqual([w["height"] for w in new["observed_sides"]], [see.TALL])
                     self.assertIsNone(note["-1"]["proved"])
+
+    def test_the_face_of_a_return_is_the_one_next_to_the_robot_with_tops_alone(self):
+        """Request 82 of homesfive: 65 points on a slice through the front end of the right return, 59 on its inner face. The arm then passed over it and pressed on it with 77 N."""
+        case = sets.request("homesfive", 82)
+        brief, room = dict(controllers.brief(case, {}), camera_mount=controllers.MOUNT), case["room"]
+        frame = controllers.picture(brief, room, conditions.hidden(sets.salt("homesfive"), case, "camera"))
+        out = lambda d: {w["sign"]: 1e3 * (w["clear"] - .5 * room["aisle"] + .021) for w in d["observed_sides"] if not w.get("partition")}      # mm that it is believed too far out
+        with patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=room)):
+            plain, more, new, strip = (controllers.camera(brief, *frame, **k).believed for k in ({}, dict(cabinet=True, rears=True, board=True), dict(cabinet=True, rears=True, tops=True), dict(tops="strip")))
+        for d in (plain, more):                                             # as it always was
+            self.assertAlmostEqual(out(d)[-1], 29.5, delta=.1)
+        for d in (new, strip):
+            self.assertTrue(-9. < out(d)[-1] < 0., out(d))
+            self.assertEqual(out(d)[1], out(plain)[1])
+        faces = {w["inner"] for w in new["observed_sides"] if w["sign"] == -1}
+        self.assertEqual((len(faces), len([w for w in new["observed_sides"] if w["sign"] == -1])), (1, 2))       # the partition behind it stands in the same plane
 
     def test_a_slice_of_the_back_wall_is_no_shelf_board(self):
         case = next(q for q in (sets.request("homesone", i) for i in range(75)) if q["task"] == "shelf" and q["cell"] == "same")
@@ -837,6 +909,9 @@ class Seen(unittest.TestCase):
                 seen = controllers.camera(brief, *frame, cabinet=True, rears=True, tops=asked).info["seen"]
                 self.assertEqual(seen.get("assumes"), [controllers.ASSUMES["tops"]] if flat else None)      # the record says what was taken for true
             self.assertNotIn("assumes", controllers.camera(brief, *frame, cabinet=True, rears=True, board=True).info["seen"])
+            for more, want in ((dict(ample=True, edge=True), ["edge"]), (dict(ample=True, edge=True, tops=True), ["tops", "edge"]), (dict(ample=True, edge=dict(axes="x"), rears=True), ["edge"]), (dict(ample=True, edge=False), None)):
+                self.assertEqual((controllers.camera(brief, *frame, **more).info.get("seen") or {}).get("assumes"), want and [controllers.ASSUMES[k] for k in want], more)
+            self.assertNotIn("seen", controllers.known(case, case["room"], ample=True, edge=True).info)          # it is told where the worktop ends
             with self.assertRaises(ValueError):
                 controllers.camera(brief, *frame, tops="low")
 
@@ -849,12 +924,44 @@ class Lists(unittest.TestCase):
         want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
         base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
         files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
-        self.assertEqual(set(files), {*want, *self.SECOND})
+        self.assertEqual(set(files), {*want, *self.SECOND, "r4", "claim-r4"})
         self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
         for name in want:
             jobs = [json.loads(x) for x in files[name].read_text().splitlines()]
             hand = {"hand": "sprung"} if name in ("sprung", "all") else {}
             self.assertEqual(jobs, [dict(b, options=want[name], **hand, **self.study(want[name])) for b in base], name)
+
+    def test_the_lists_of_the_fourth_round_come_from_one_place_and_the_claim_holds_three_sides(self):
+        dev, claim = ([json.loads(x) for x in (Path(attempts.__file__).parent / "jobs" / f"{n}.jsonl").read_text().splitlines()] for n in ("r4", "claim-r4"))
+        self.assertEqual((dev, claim), (list(candidate.jobs("dev150")), list(candidate.jobs("once01", candidate.SIDES))))
+        self.assertEqual((len(dev), len(claim), len({json.dumps(p, sort_keys=True) for p in claim})), (300, 900, 900))
+        entry = json.loads((Path(sets.__file__).parent / "scenes/index.json").read_text())["once01"]
+        self.assertNotIn("claim", entry)                                    # still shut, and nothing here opens it
+        for p in claim:                                                     # what score.sets.claim asks of a list
+            self.assertTrue(p["set"] == "once01" and p["index"] in range(entry["cases"]) and isinstance(p["conditions"], list) and "claim" not in p)
+        self.assertLessEqual({c for p in claim for c in p["conditions"]}, set(conditions.CONDITIONS))
+        by = lambda name: [p for p in claim if {k: v for k, v in p.items() if k in ("options", "planner")} == candidate.SIDES[name][p["controller"]]]
+        base = [dict(set="once01", index=i, controller=c, conditions=candidate.CONDITIONS, contacts="all") for i in range(150) for c in ("known", "camera")]
+        self.assertEqual(by("base"), base)
+        self.assertEqual(by("candidate"), [dict(p, set="once01") for p in dev])
+        # p3d-steps: the list that it ran from, without its fifth condition and with the ticks kept, as steps04 had it
+        steps = [json.loads(x) for x in (Path(attempts.__file__).parent / "jobs/steps.jsonl").read_text().splitlines()]
+        same = lambda ps: sorted(json.dumps(dict(p, set="", conditions="", contacts=""), sort_keys=True) for p in ps)
+        self.assertEqual(same(by("steps")), same(steps))
+        for p in by("steps"):
+            self.assertEqual(p, dict(p, set="once01", conditions=candidate.CONDITIONS, contacts="all"))
+        self.assertFalse({"retry", "look", "eye"} & set(candidate.OPTIONS))
+
+    def test_the_claim_is_one_sentence_and_fits(self):
+        self.assertLessEqual(len(candidate.SAY), 900)
+        self.assertNotRegex(candidate.SAY[:-1], r"\.\s|\n")
+        order = [candidate.SAY.index(x) for x in ("(1) camera, candidate against the base controller without options", "(2) known, the same", "(3) camera, candidate against the options of p3d-steps",
+                                                  "(4) known, candidate against the options of p3d-steps", "never as the claim.")]
+        self.assertEqual((order, claimed.ORDER), (sorted(order), (("camera", "base"), ("known", "base"), ("camera", "steps"), ("known", "steps"))))
+        for x in ("once01, 150 requests", "delivered with touch", f"condition {claimed.MAIN}", "two-sided sign test", f"level {100 * claimed.LEVEL:.0f} percent", "first comparison that is not significant ends the list"):
+            self.assertIn(x, candidate.SAY)
+        out = subprocess.run([sys.executable, "-m", "plant.candidate", "say"], cwd=Path(sets.__file__).parents[1], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(out, candidate.SAY + "\n")
 
     def study(self, options):
         """The options that are put aside run in studies alone, and their lists say so."""
@@ -1001,6 +1108,110 @@ class Clear(unittest.TestCase):
         robot.v.joint("canister").qpos[3:] = (.7071, .7071, 0., 0.)
         mj.mj_kinematics(robot.m, robot.v)
         self.assertLessEqual({"canister", "place"}, set(robot.score()["events"]))
+
+
+class Claim(unittest.TestCase):
+    """plant/claimed.py on made-up batches: what it refuses, and where the list ends."""
+
+    def batch(self, d, name, side, lost, name_of="dev150", change=None, **request):
+        """One side as a finished batch. ``lost``: {controller: requests that fail at firstbuild}. ``change``: gets the rows before they are written."""
+        plain = made(hits=[], hit_count=0, way=dict(way.NOTHING), press=dict(press.NOTHING))
+        failed = made([("place", 16.)], hits=[], hit_count=0, way=dict(way.NOTHING), press=dict(press.NOTHING))
+        rows = []
+        for p in candidate.jobs(name_of, (side,)):
+            runs = []
+            for c in p["conditions"]:
+                r = copy.deepcopy(failed if c == "firstbuild" and p["index"] in lost.get(p["controller"], ()) else plain)
+                r.update(controller=p["controller"], options=table.options(p), condition=conditions.CONDITIONS[c].record())
+                r["request"].update(set=name_of, index=p["index"], seed=p["index"], salt="s", task=("cup", "mug", "sink")[p["index"] % 3], cell=("same", "both")[p["index"] // 3 % 2], familiar=p["index"] // 3 % 2 == 0, **request)
+                runs.append(r)
+            rows.append(dict(status="done", commit="c" * 40, machine="m", params=p, record=dict(runs=runs)))
+        if change:
+            change(rows)
+        path = Path(d) / name
+        path.write_text("".join(json.dumps(x) + "\n" for x in rows))
+        return str(path)
+
+    def three(self, d, candidate=None, steps=None, base=None, **more):
+        many = dict(known=range(30, 90), camera=range(30, 90))
+        return [self.batch(d, n, n, z, **more) for n, z in (("candidate", candidate or dict(known=range(30, 34), camera=range(30, 38))), ("steps", steps or dict(known=range(30, 50), camera=range(30, 60))), ("base", base or many))]
+
+    def test_four_comparisons_in_their_order(self):
+        with tempfile.TemporaryDirectory() as d:
+            text, data = claimed.report(self.three(d))
+            lines = text.splitlines()
+            at = [next(i for i, x in enumerate(lines) if x.startswith(f"({n}) {who}")) for n, who in ((1, "camera"), (2, "known"), (3, "camera"), (4, "known"))]
+            self.assertEqual((data["stands"], at, data["simulated"], data["claim"]), ([1, 2, 3, 4], sorted(at), True, None))
+            self.assertIn("90 -> 142 of 150, won 52, lost 0, p = 4.4e-16; +34.7 points, 95% by request", lines[at[0]])
+            self.assertIn("130 -> 146 of 150, won 16, lost 0, p = 3.1e-05", lines[at[3]])
+            self.assertTrue(lines[1].startswith("NO CLAIM. dev150 is a development set"), lines[1])
+            self.assertLess(lines.index("PRIMARY, in the fixed order"), at[0])
+            self.assertLess(at[3], next(i for i, x in enumerate(lines) if x.startswith("SECONDARY")))
+            for k in ("tops", "edge"):
+                self.assertEqual(lines.count("ASSUMED, camera, the candidate: " + controllers.ASSUMES[k]), 1)
+            self.assertFalse([x for x in lines if x.startswith("ASSUMED, known")])
+            with patch.object(sys, "argv", ["claimed", *(str(Path(d) / n) for n in ("base", "candidate", "steps")), "--out", str(Path(d) / "out/x.json")]), contextlib.redirect_stdout(io.StringIO()) as out:
+                claimed.main()                                              # the order of the batches says nothing
+            self.assertEqual(out.getvalue().splitlines()[2:], lines[2:])
+            self.assertEqual([z["number"] for z in json.loads((Path(d) / "out/x.json").read_text())["comparisons"]], [1, 2, 3, 4])
+
+    def test_the_first_that_is_not_significant_ends_the_list(self):
+        some = dict(known=range(30, 90), camera=range(30, 90))
+        with tempfile.TemporaryDirectory() as d:
+            for name, more, stands, ends in (("the second", dict(candidate=dict(known=range(30, 85), camera=range(30, 38))), [1], "NOT SIGNIFICANT"),                  # 5 to 0, p = .06
+                                             ("the first, the wrong way round", dict(candidate=dict(known=(), camera=range(0, 100)), steps=some), [], "the candidate delivers LESS"),
+                                             ("the third", dict(steps=dict(known=range(30, 50), camera=range(30, 38))), [1, 2], "NOT SIGNIFICANT")):
+                text, data = claimed.report(self.three(d, **more))
+                first, second = text.split("SECONDARY")
+                self.assertEqual((data["stands"], first.count("THE LIST ENDS HERE"), first.count("NOT CLAIMED, because the list ended above")), (stands, 1, 3 - len(stands)), name)
+                self.assertIn(ends, first)
+                self.assertEqual([f"\n({n}) " in second for n in (1, 2, 3, 4)], [n not in stands for n in (1, 2, 3, 4)], name)        # their numbers are not hidden, but stand below
+
+    def test_what_is_not_complete_is_refused(self):
+        def fail(rows):
+            rows[7].update(status="error", error="died", record=None)
+        def stopped(rows):
+            rows[7].update(status="timeout", error="", record=None)
+        def short(rows):
+            rows[7]["record"]["runs"].pop()
+        def double(rows):
+            rows.append(copy.deepcopy(rows[7]))
+        def other(rows):
+            rows[7]["record"]["runs"][0]["options"] = dict(feel=True)
+        def old(rows):
+            for r in rows[7]["record"]["runs"]:
+                del r["metrics"]["way"]
+        def here(rows):
+            rows[7]["record"]["runs"][0]["metrics"]["closed"] = controllers.HERE
+        with tempfile.TemporaryDirectory() as d:
+            whole = self.three(d)
+            for change, why in ((fail, "1 jobs left no result, the first: error"), (stopped, "1 jobs left no result, the first: timeout"), (short, "Missing: 1 of 150 requests of steps, camera, firstbuild-high"),
+                                (lambda rows: rows.pop(7), "Missing: 1 of 150 requests of steps, camera, none"), (double, "twice|double"), (other, "Not a side of the claim: 1 runs of camera feel=true"),
+                                (old, "older ones"), (here, "beside what is hidden")):
+                broken = self.batch(d, "broken", "steps", dict(known=(), camera=()), change=change)
+                with self.assertRaisesRegex(ValueError, why):
+                    claimed.report([whole[0], broken, whole[2]])
+            with self.assertRaisesRegex(ValueError, "Missing: 150 of 150 requests of steps, known, none"):
+                claimed.report([whole[0], whole[2]])
+            with patch.object(claimed.table, "unfinished", lambda names: 3), self.assertRaisesRegex(ValueError, "3 jobs of .* are not finished"):
+                claimed.report(whole)
+            with patch.object(sys, "argv", ["claimed", whole[0]]), self.assertRaisesRegex(SystemExit, "REFUSED. Not complete"):
+                claimed.main()
+
+    def test_a_claimed_set_is_read_only_with_its_own_claim(self):
+        entry = dict(kind="once", cases=150, sha256="x")
+        opened = dict(entry, claim="once01-abc", commit="c" * 40, say=candidate.SAY)
+        with tempfile.TemporaryDirectory() as d:
+            with patch.object(sets, "listed", lambda: dict(once01=opened)):
+                text, data = claimed.report(self.three(d, name_of="once01", claim="once01-abc"))
+                self.assertEqual((data["claim"], text.splitlines()[1]), ("once01-abc", f"claim once01-abc: {candidate.SAY}"))
+                self.assertNotIn("NO CLAIM", text)
+                self.assertIn("What stands: (1), (2), (3), (4)\n", text)
+            names = [str(Path(d) / n) for n in ("candidate", "steps", "base")]
+            for z, why in ((entry, "names no claim on once01"), (dict(opened, claim="once01-other"), "3600 of 3600 runs don't carry claim once01-other"), (dict(opened, commit="d" * 40), "not from its commit"),
+                           (dict(opened, say="known is better"), "opened for another claim: known is better")):
+                with patch.object(sets, "listed", lambda: dict(once01=z)), self.assertRaisesRegex(ValueError, why):
+                    claimed.report(names)
 
 
 if __name__ == "__main__":

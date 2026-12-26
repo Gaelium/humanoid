@@ -7,7 +7,8 @@ estimate. Output: the same estimate with keys that robot/home_room.py draws and 
 cabinet   ``overhang`` and ``under``. The nearest flat upright face above the worktop with free space below it. When none shows, the lowest one that
           the frame does not rule out: 0.35 m deep, and as low as nothing was seen to pass below it. That guess can hang low in a room without one.
 tops      the height of a side return: lower only where rays really pass above it, and as high as one whose top is out of sight where nothing shows its top.
-          ASSUMED: its top is level over the first 40 to 440 mm beside the robot, which the picture does not show. A real return that steps up there would be hit.
+          ASSUMED: its top is level over the first 40 to 440 mm beside the robot, which the picture does not show. A real return that steps up there would be hit, and so would
+          most thin objects that stand on one: they are not seen. And its inner face: of several planes that could be it, the one next to the robot.
 board     the opening of a shelf whose board hangs above the picture.
 rears     a full-height partition beside the last 0.40 m before the back wall, on every side where a side return was found, or where
           a plane shows. That a return goes on as a partition holds for the generator of these rooms, not for every kitchen.
@@ -258,18 +259,18 @@ def tops(d, frames, flat=True):
         how = dict(was=w["height"], proved=low, strips=len(rays))
         note[str(w["sign"])] = how
         if low is not None and w["bounded"] and low < w["high"] + CONFIRMED:
-            new.append(w)
+            new.append(dict(w, proved=True))        # control/edge.py believes such a height, whatever few points the face has
         elif low is None or low + SPARE >= TALL:
             new.append(dict(w, height=TALL, bounded=False))
         elif w["bounded"]:
-            new.append(dict(w, height=max(w["height"], low + SPARE)))
+            new.append(dict(w, height=max(w["height"], low + SPARE), proved=True))
         else:
             boxes = [(w["start"], rays[-1][1], low)] if flat else rays
             at = w["start"]
             for a, b, z in boxes:
                 if a > at:
                     new.append(dict(w, start=at, end=a))
-                new.append(dict(w, start=a, end=b, height=z + SPARE, bounded=True))
+                new.append(dict(w, start=a, end=b, height=z + SPARE, bounded=True, proved=True))
                 at = b
             if at < w["end"]:
                 new.append(dict(w, start=at))
@@ -296,19 +297,19 @@ def board(d, frames):
     return (dict(d, headroom=float(low)) if low > d["headroom"] else d), note
 
 
-def sides(d, frames):
-    """The side returns once more, from all frames together (robot.side_view.include takes one). The article stays that of the first frame."""
+def sides(d, frames, nearest=False):
+    """The side returns once more, from all frames together (robot.side_view.include takes one). The article stays that of the first frame. ``nearest``: see robot.side_view.panels."""
     d = {k: x for k, x in d.items() if k != "observed_sides"}
     d["skirt"] = 0
-    found = side_view.panels(cloud(frames), d["front"] + d["drive"], d["wall"] + d["drive"])
+    found = side_view.panels(cloud(frames), d["front"] + d["drive"], d["wall"] + d["drive"], nearest)
     return dict(d, observed_sides=found, skirt=found[0]["sign"]) if found else d
 
 
 def more(d, frames, look, flat=True):
     """``look``: names of the steps that are switched on. ``flat``: see tops. -> (estimate, note with the seconds it takes)"""
     note = dict(think_s=THINK * len(frames), frames=len(frames))
-    if len(frames) > 1:
-        d = sides(d, frames)
+    if len(frames) > 1 or "tops" in look:       # before everything that goes by the face of a return
+        d = sides(d, frames, "tops" in look)
     if "cabinet" in look:
         d, note["cabinet"] = cabinet(d, frames)
     if "rears" in look:

@@ -12,6 +12,8 @@ from rig import api, play
 
 SETUP, CHECK = 1., .001         # s of robot time that a search takes during the run: once, and per collision check
                                 # (90,000 checks of a full plan take 75 s on this laptop)
+SILENT = .1                     # s without a number from a load cell that the program needs
+LONGEST = 150.                  # s, the most that a robot may stand still to think before it starts. The scorer has the same bound (plant/attempts.py, LIMIT)
 COMPILED, PAIR = .00025, .002   # s per check with rig/planner.c (0.07 to 0.22 ms on this laptop), and for two hands on a dish or bin (1.7 ms)
 
 
@@ -33,6 +35,41 @@ class Part:
 
     def during(self, name, u):
         """Called at each program tick, ``u`` from 0 to 1 within the segment. May change the trims."""
+
+
+class Cells:
+    """The feedback inside some programs (a dish that lands, a brush that is pressed) reads the load cell at every tick, and rig/play.py can't go on without a number. A cell that
+    gives none for SILENT seconds ends the run with its reason; until then the last number stands. Programs without such a feedback don't ask it here."""
+
+    def __init__(self, prog):
+        self.hands = "".join(sorted({k for s in prog.segments for k in s.grip})) if getattr(prog, "feedback", None) else ""
+        self.last, self.since = {}, None
+
+    def __call__(self, reading):
+        if not self.hands:
+            return reading
+        good = {k: f is not None and np.isfinite(f) for k, f in reading.wrist_N.items()}
+        self.last.update({k: reading.wrist_N[k] for k in good if good[k]})
+        if all(good.values()):
+            self.since = None
+            return reading
+        lost = "".join(k for k in good if not good[k] and k in self.hands)
+        self.since = None if not lost else reading.t if self.since is None else self.since
+        if lost and reading.t - self.since >= SILENT - 1e-9:
+            said = f"the load cell of hand {lost} gives" if len(lost) == 1 else "the load cells of both hands give"
+            raise api.Stopped("internal", f"{said} no value, and this program sets down or presses by it")
+        return replace(reading, wrist_N={k: f if good[k] else self.last.get(k, 0.) for k, f in reading.wrist_N.items()})
+
+
+class Playback(play.HookPlayer):
+    """What every option off means for a program with such a feedback: rig.play.HookPlayer, and an honest stop when the cell says nothing."""
+
+    def __init__(self, prog, spec, kin):
+        super().__init__(prog, spec, kin)
+        self.cells = Cells(self.prog)
+
+    def step(self, reading):
+        return super().step(self.cells(reading))
 
 
 class Think(Part):
@@ -72,10 +109,11 @@ class Controller(play.HookPlayer):
         self.attempt = 1
         self.redo = False                           # repeating the way in: the scorer's clock waits
         self.arms = next(s.grip for s in self.prog.segments if s.name == "Grip")
+        self.cells = Cells(self.prog)
         self.loop = self._run()
 
     def step(self, reading):
-        self.reading = reading
+        self.reading = self.cells(reading)
         return next(self.loop, None)
 
     def segment(self):

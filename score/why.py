@@ -3,7 +3,7 @@
     python -m score.why BATCH [BATCH ...] [--condition firstbuild] [--against none] [--out FILE]
 
 Every such failure gets the group of the FIRST thing in time that went wrong, and its line shows all of them in order, because the first is often not the
-only one. It reads records, also old ones, and runs nothing.
+only one. It reads records, also old ones, and runs nothing. A line ASSUMED is that of score/table.py.
 
     fingertip on table unfelt   a pad, strip or nose on the supporting surface that is no deliberate touch: above verdict.TOUCH_N, or for LONG seconds. Also a
                                 deliberate touch above that limit
@@ -74,7 +74,7 @@ def moments(r):
     if verdict.pushed(r):
         z, far = way["push"], max(way["pushed_mm"], way["slid_mm"], way["dragged_mm"])
         out.append((z["t"] if z else way["from_s"], END, f"scraped along something in {way['scrapes']} pieces of its way" if not z and way["scrapes"] > verdict.SCRAPES else
-                    f"set down elsewhere and {'dragged' if not z or z['held'] else 'pushed'} {far:.0f} mm over its support" + f" by {z['part']}" * bool(z and z["part"])))
+                    f"set down elsewhere and {'dragged' if not z or z['held'] else 'pushed'} {far:.0f} mm over its support" + (f" by {z['part']}" if z and z["part"] else "")))
     if verdict.far(r):
         out.append((seen["at_release"]["t"], END, f"let go {seen['at_release']['off_mm']:.0f} mm from its goal"))
     if verdict.bore(r):
@@ -121,7 +121,9 @@ def main():
         runs, _ = table.load(a.batches, table.ODD)
     except ValueError as error:
         raise SystemExit(str(error))
-    out = []
+    out, taken = [], table.assumed(runs)
+    for x in taken:
+        print(f"ASSUMED: {x}")
     for who in sorted({table.who(r) for r in runs}):
         found, n = spoiled([r for r in runs if table.who(r) == who], a.condition, a.against)
         if not n:
@@ -136,7 +138,7 @@ def main():
                 out.append(dict(who=who, condition=a.condition, task=r["request"]["task"], index=r["request"]["index"], group=g, moments=[dict(t=t, group=k, what=w) for t, k, w in all_]))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
-        a.out.write_text(json.dumps(dict(simulated=True, failures=out), indent=1) + "\n")
+        a.out.write_text(json.dumps(dict(simulated=True, assumes=taken, failures=out), indent=1) + "\n")
 
 
 if __name__ == "__main__":

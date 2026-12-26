@@ -5,8 +5,10 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy and wide (both controllers), cabinet, rears, tops, board, mug and second (camera only).
-Package 3 writes them. ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
+Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge and land (both controllers), cabinet, rears, tops, board, mug and second (camera only).
+Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
+control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
+``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
 
 What a planner gets is its arguments and nothing else: a brief without seed, cell or set name, and either a room
@@ -19,7 +21,17 @@ MOUNT = "right"
 WHERE = {}          # name of a controller -> "module:function" that plans in its place, called in the closed process (score/closed.py) with the
                     # same arguments. It returns a Plan or (program, refusal, believed room, info). For another entry, put back afterwards
 ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, "
-                    "but a real return that steps up there would be hit")      # by switch, what it takes for true without having seen it. Every number won with it says so
+                    "but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too",
+               edge="the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) "
+                    "and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the "
+                    "front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much")
+                    # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
+                    # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
+                    # edge: control/edge.py feels for the sides of the boxes "surface" and "draining_board" that robot/home_room.py builds into the believed room (furnishing: half = .66
+                    # at most, y - .331 and .154), and looks up to 21 mm to either side. The separate check of 26 December 2026 moved the true end of the worktop by 15 mm without any other error:
+                    # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
+                    # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
+LATER = 20.         # s of thinking that wide leaves for ample and edge
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -48,10 +60,11 @@ def anonymous(room):
     return dict(room, room_id="given", item_id="given")
 
 
-def assumes(options):
-    """What the switches of a run take for true, as sentences. ``options`` as in its record. The study tops="strip" assumes nothing of the kind."""
+def assumes(options, controller):
+    """What the switches of a run take for true, as sentences. ``options`` and ``controller`` as in its record. The study tops="strip" assumes nothing of the kind, and who is told
+    the true room (known) knows where the worktop and the draining board end."""
     on = options.get("planner") or {}
-    return [ASSUMES["tops"]] if on.get("tops") and on["tops"] != "strip" else []
+    return [ASSUMES["tops"]] * (on.get("tops") not in (None, False, "strip")) + [ASSUMES["edge"]] * (controller == "camera" and bool(on.get("edge")))
 
 
 def _plan(case, room, options, think_s=0.):
@@ -60,7 +73,10 @@ def _plan(case, room, options, think_s=0.):
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
-    fast, wide, extra = options.pop("fast", True), options.pop("wide", False), {}
+    fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
+    ample, edge = options.pop("ample", False), options.pop("edge", False)
+    if wide or ample or edge:
+        from control.core import LONGEST
     if fast:
         from rig.planner import accelerate
     if options.pop("roomy", False):             # package 3: ask for more clearance first
@@ -79,10 +95,21 @@ def _plan(case, room, options, think_s=0.):
                 search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)
     if prog is None and wide:                   # package 3: more grasps, stops and routes, only where the lists of the skill have none
         from control import wide as w
-        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **options)
+        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
         think_s += info["wide"].get("think_s", 0.)
+    if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
+        from control import ample as a
+        prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
+        think_s += info["ample"].get("think_s", 0.)
+    if prog is not None and edge:               # package 3: where to feel for the edges of the supporting surface, if the plan stands too little
+        from control import edge as e
+        info["edge"] = e.plan(prog, accelerate if fast else None, left=LONGEST - think_s, **(edge if isinstance(edge, dict) else {}))
+        think_s += info["edge"].get("think_s", 0.)
     if prog is not None and think_s:
         prog.notes["think_s"] = round(think_s, 2)
+    if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
+        from control import gentle
+        info["land_s"] = pause if gentle.land(prog, pause) else 0.
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
@@ -97,7 +124,7 @@ def known(case, room, **options):
 def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, tops=False, board=False, second=False, **options):
     """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
-    not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes). "strip" (a study) takes every strip along the return by itself and assumes nothing.
+    not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
     ``board``: a shelf board has to stand out. ``second``: and in ``other``, the calibration and image of the second camera."""
     from fable import sight
     from robot.depth_pose import Unseen
@@ -122,12 +149,15 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
     look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("board", board), ("tops", tops)) if on]
+    taken = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"))), "camera")
     if not look and not second:
-        return _plan(case, room, options)
+        plan = _plan(case, room, options)
+        if taken:
+            plan.info["seen"] = dict(assumes=taken)
+        return plan
     from control import see
     room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
     plan = _plan(case, room, options, note["think_s"])
-    taken = assumes(dict(planner=dict(tops=tops)))
     plan.info["seen"] = dict(note, **({"assumes": taken} if taken else {}))
     return plan
 

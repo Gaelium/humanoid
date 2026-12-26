@@ -224,7 +224,10 @@ def header(draw, title, second, right, below="", also=()):
     put(draw, x + 26, 18, title, 40, bold=True, width=W - x - 26 - wide - 60)
     draw.text((W - 24, 20), right, font=face(36, True), fill=TEAL, anchor="ra")
     wide = draw.textlength(below, font=face(30)) if below else 0
-    put(draw, 24, 82, second, 30, GREY, width=W - 72 - wide)
+    try:
+        put(draw, 24, 82, second, 30, GREY, width=W - 72 - wide)
+    except ValueError:                              # many switches: two lines of the smallest letters
+        put(draw, 24, 68, second, clip.LEAST, GREY, width=W - 72 - wide, most=2, step=1.1)
     if below:
         draw.text((W - 24, 82), below, font=face(30), fill=GREY, anchor="ra")
 
@@ -291,6 +294,16 @@ def card(picture, rows, good):
     return dark
 
 
+def full_card(picture, rows, good):
+    """card, with smaller letters below the verdict where there are more words than room: a run with every switch has two sentences about what was assumed."""
+    for less in range(0, 13, 2):
+        try:
+            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good)
+        except ValueError as why:
+            wrong = why
+    raise wrong
+
+
 def fit(draw, x, y, text, size, color, width, low):
     """Bold text that ends above ``low``, in smaller letters where it has to."""
     while size >= clip.LEAST:
@@ -308,6 +321,25 @@ def who(draw, r, size, width, most, bold=False):
         return words.controller(r)
     except ValueError:
         return words.controller(r, True)
+
+
+def told_who(draw, x, y, r, width):
+    """The controller under one half of a pair, in two lines. A robot with more switches than fit there gets three of the smallest letters, which take 12 px more. -> y below it"""
+    text = who(draw, r, 34, width, 2, True)
+    try:
+        return put(draw, x, y, text, 34, bold=True, width=width, most=2)
+    except ValueError:
+        return put(draw, x, y, text, clip.LEAST, bold=True, width=width, most=3)
+
+
+def told_added(draw, r):
+    """The line under a grid: what was added to the controller, in plain words where they fit, else with the names of the switches."""
+    text = words.added(r)
+    try:
+        clip.lines(draw, text, 28, W - 48, False, 1)
+        return text
+    except ValueError:
+        return words.added(r, True)
 
 
 # --- one run -----------------------------------------------------------------------------------
@@ -334,8 +366,8 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    rule = words.ruled(r, ref)
-    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(rule + ".", 32, WHITE, False)] * bool(rule) + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+    more = [words.ruled(r, ref), *words.assumed(r)]
+    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -372,7 +404,7 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
     rows = last_card(take, ref)
     clock = Clock(end, speed, first and first["t"])
     try:
-        return roll(out, clock, frame, lambda p: card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
+        return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
                     cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away))
     finally:
         for eye in eyes:
@@ -439,7 +471,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             elsewhere(draw, eye, t, x + 20)
             step = "The robot does not move" if not r["executed"] else f"Step: {take.step(t)}"
             pill(draw, x + 20, 146, step, clip.lines(draw, step, 30, HALF[0] - 68, True, 1)[1], INK, WHITE)
-            y = put(draw, x + 20, 128 + HALF[1] + 14, who(draw, r, 34, HALF[0] - 40, 2, True), 34, bold=True, width=HALF[0] - 40, most=2)
+            y = told_who(draw, x + 20, 128 + HALF[1] + 14, r, HALF[0] - 40)
             y = put(draw, x + 20, y, ref.get("label") or "not labelled", 28, GREY, width=HALF[0] - 40)
             bar(draw, min(t, take.end), max(take.end, 1e-3), first, y + 14, x + 20, x + HALF[0] - 20, take["about"]["phases"])
             over = t >= take.end - 1e-6
@@ -473,8 +505,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
-            if rule := words.ruled(r, ref):
-                y = put(draw, x, y, rule + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
+            for more in filter(None, (words.ruled(r, ref), *words.assumed(r))):
+                y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
         if less is None:
@@ -511,7 +543,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     cols, rows = shape(len(takes))
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
-    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of)
+    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"])
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -544,7 +576,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
     good = sum(z["record"]["delivered_with_touch"] for z in takes)
     title = f"{len(takes)} household tasks at once, {where}"
-    added, second = words.added(r0), heading(r0, label)
+    added, second = told_added(clip.canvas()[1], r0), heading(r0, label)
 
     def frame(t, still):
         picture, draw = clip.canvas()

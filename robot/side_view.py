@@ -8,14 +8,17 @@ import numpy as np
 from .depth_pose import peaks
 
 
-def panels(points,front,back):
+def panels(points,front,back,nearest=False):
+    """``nearest``: of the planes that could be the inner face of a return, take the one next to the robot instead of the one with most points. Beside the camera the inner face is
+    seen at a flat angle and has few points. A slice of 7 mm through the front end and the top of the same return, up to 36 mm farther out, can have more and passes as a face."""
     x,y,z=np.asarray(points).T
     region=(x>.21)&(x<1.80)&(z>.230)&(z<1.55)
     result=[]
     for sign in (1,-1):
         side=sign*y
         ok=region&(side>.410)&(side<.865)
-        for votes,inner in peaks(side[ok&(x<front-.018)],minimum=25):
+        found=peaks(side[ok&(x<front-.018)],minimum=25)
+        for votes,inner in sorted(found,key=lambda p:p[1]) if nearest else found:
             plane=ok&(np.abs(side-inner)<.005)
             u,w=x[plane],z[plane]
             lo,hi=np.percentile(u,[.7,99.6])
