@@ -44,6 +44,13 @@ def named(name):
     return str(name)
 
 
+def no_real(name):
+    """A name for a film that shows no real trial: it must not say real."""
+    if re.search(r"(?<![a-z])real(?![a-z])", str(name).lower()):
+        raise SystemExit(f"{str(name)!r}: this film shows no real trial, so its name does not say real")
+    return name
+
+
 def encoder():
     """imageio_ffmpeg: from work/venv if it is there, else the copy in work/tools/film, looked at last so that it hides nothing."""
     try:
