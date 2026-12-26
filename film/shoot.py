@@ -22,6 +22,7 @@ from . import MUJOCO, ROOT, SIM, named, safe
 
 FREE = ("plan_s", "sim_s", "metrics.order")     # what a repeat may change: two clocks, and the place among the conditions of its job
 FILES = {"take.json", "model.mjb", "take.npz"}  # all that a take holds
+ENTRIES = ("score.run:one", "bodies.trial:one") # what makes a scored run. The second installs the body and the hand first, which the printed hands need
 
 
 class Differs(RuntimeError):
@@ -61,7 +62,7 @@ def find(ref):
     hits = []
     for x in lines(ref["batch"]):
         p = x["params"]
-        if x["entry"] == "score.run:one" and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
+        if x["entry"] in ENTRIES and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
             if ref.get("options") in (None, table.options(p)):
                 hits.append(x)
     if len(hits) != 1:
@@ -85,7 +86,7 @@ def order(ref):
     if r["request"]["set"] == sets.FINAL:
         raise SystemExit("The final set is not filmed")
     ref = dict(ref, options=r["options"])
-    return dict(ref=ref, commit=x["commit"], root=str(store.export(x["commit"])), out=str(folder(ref)), record=r,
+    return dict(ref=ref, commit=x["commit"], root=str(store.export(x["commit"])), out=str(folder(ref)), record=r, entry=x["entry"],
                 run=dict(x["params"], conditions=[ref["condition"]]))
 
 

@@ -425,15 +425,36 @@ class Picks(unittest.TestCase):
             (Path(d) / "x").write_text("")
             for change, why in (({}, None), (dict(hand="broad"), r"another hand \(broad\)"), (dict(commit="0" * 40), "another commit"), (dict(body="outboard155_flat"), "another body")):
                 table = SimpleNamespace(unfinished=lambda names: 0, load=lambda names: ([dict(r, **change)], []), lines=lambda name: [])
-                with patch.object(pick, "table", table):
+                with patch.object(pick, "table", table), patch.object(pick, "lists_of", lambda who: []):
                     if why:
                         with self.assertRaisesRegex(SystemExit, why):
                             pick.runs(who, "firstbuild")
                     else:
                         (ref,), = pick.answer("8-new-mug", plan)
                         self.assertEqual((ref["index"], ref["count"], ref["unscored"]), (1, [0, 0], True))
+                        with patch.object(pick, "lists_of", lambda who: ["p9-all"]), self.assertRaisesRegex(SystemExit, "called not scored yet, and p9-all has counted"):
+                            pick.answer("8-new-mug", plan)
         with self.assertRaisesRegex(pick.Waits, "request 1 is not in the batch"):
             pick.choose(clip_["rule"], dict(new={18: r}))
+
+    def test_a_list_that_counts_the_new_design_is_found(self):
+        """Then "not scored yet" is not true any more: film/check.py asks for the count."""
+        who = pick.shots()["who"]["new"]
+        options = dict(who["options"])
+        job = dict(set=sets.DEV, controller="known", conditions=["firstbuild"], body=who["body"], hand=who["hand"], planner=options.pop("planner"), options=options)
+        with tempfile.TemporaryDirectory() as d, patch.object(pick.table, "unfinished", lambda names: 0):
+            from simq import store
+            with patch.object(store, "HOME", Path(d)):
+                db = store.connect()
+                lists = dict(whole=(range(40), {}), short=(range(5), {}), old_hand=(range(40), dict(hand="broad")), other=(range(40), dict(options={})), twice=([1] * 40, {}))
+                for name, (some, change) in lists.items():
+                    for n, i in enumerate(some):
+                        db.execute("insert into jobs(batch, key, params, status) values(?, ?, ?, 'done')", [name, f"{n}", json.dumps(dict(job, index=i, **change))])
+                own = {k: v for k, v in job.items() if k != "body"}                       # a list that names no body means outboard155
+                for i in range(40):
+                    db.execute("insert into jobs(batch, key, params, status) values('no_body', ?, ?, 'done')", [f"{i}", json.dumps(dict(own, index=i))])
+                self.assertEqual(pick.lists_of(who), ["no_body", "whole"])
+                db.close()
 
     def test_the_plan(self):
         plan = pick.shots()
@@ -458,13 +479,14 @@ class Picks(unittest.TestCase):
         self.assertEqual({k: c["rule"] for k, c in plan["clips"].items() if c["kind"] == "arm"}, {"6-mock-block": dict(first_try="block"), "6-mock-spoon": dict(first_try="spoon"), "6-mock-fault": dict(first_try="injected fault")})
         self.assertEqual({k for k, c in plan["clips"].items() if c["kind"] == "arm"}, {*json.loads(mock.LIST.read_text())["clips"]})
         for name, c in plan["clips"].items():
-            self.assertIn(c["kind"], ("single", "pair", "grid", "arm"), name)
+            self.assertIn(c["kind"], ("single", "pair", "grid", "arm", "design"), name)
             self.assertLessEqual({*c["of"]}, {*plan["who"]}, name)
+        self.assertEqual({k: {*c} for k, c in plan["clips"].items() if c["kind"] == "design"}, {"8-new-design": {"kind", "of", "room", "about"}})        # no rule, no condition, no count
         for part in plan["reel"]["parts"]:
             self.assertTrue(part["clip"] in plan["clips"], part)
         new = plan["who"]["new"]
         self.assertEqual({"planner": candidate.PLANNER["known"], **candidate.OPTIONS}, new["options"])                      # the newest controller, whole, and not called verified
-        self.assertTrue(new["unscored"] and "not verified" in new["label"])
+        self.assertTrue(new["unscored"] and "not verified" in new["label"] and "not scored yet" in new["label"])
         for who in plan["who"].values():                        # two separate agents reproduced it (STATUS.md, 23 December)
             if who.get("batch") == "base02":
                 self.assertEqual(who["label"], "baseline")

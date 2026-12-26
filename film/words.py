@@ -7,6 +7,8 @@ import numpy as np
 
 from score import controllers, verdict
 
+from . import look
+
 TASKS = dict(cup="Move the cup to the green ring", mug="Move the mug to the green ring", bowl="Turn the bowl and set it on the green ring",
              plate="Turn the plate and set it on the green ring", spoon="Move the spoon to the green ring", block="Move the block to the green ring",
              scrubber="Wipe the table with the sponge", drawer="Pull the drawer open", cupboard="Open the cupboard door",
@@ -29,6 +31,8 @@ STEPS = dict(feel="feels for the table", look="looks again", centre="centres the
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back")
+HANDS = dict(broad="the older, common hand on both arms", cad_pair="the printed hands, slim left, broad right", cad_broad="the printed broad hand on both arms", cad_slim="the printed slim hand on both arms",
+             sprung="the older hand with sprung tips", eyed="the older hand with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")   # by switch, on every end card
@@ -167,6 +171,16 @@ def controller(r, short=False):
     if short and len(on) > 1:
         return f"{r['controller']} controller + {', '.join([*on, *more])}"
     return f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + "".join(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])
+
+
+def robot(r):
+    """Which robot this is: its body and its hands."""
+    return f"Body {r['body']}", f"Hands: {HANDS.get(r['hand'], r['hand'])}"
+
+
+def drawn(r):
+    """What stands on an end card when the picture shows more than the simulation knows."""
+    return look.SAID if r["hand"] in look.HANDS else ""
 
 
 def added(r, short=False):
@@ -527,6 +541,8 @@ def asked(r):
 # --- the run among others ----------------------------------------------------------------------------
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
+    if ref.get("unscored"):
+        return "Not scored yet: nobody has counted this body, these hands and this controller together"
     (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
     return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
@@ -546,6 +562,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))

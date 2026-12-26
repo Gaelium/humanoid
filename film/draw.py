@@ -18,7 +18,7 @@ import numpy as np
 
 from rig import record as records
 
-from . import MUJOCO, SIM, clip, named, no_real, pick, proof, safe, shoot, view, words
+from . import MUJOCO, SIM, clip, look, named, no_real, pick, proof, safe, shoot, view, words
 from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
@@ -31,6 +31,7 @@ RING = 2.5              # s of the run that a ring stays
 
 class Take(dict):
     """take.json with the model and the positions. A take that is not the run of its record is refused here as well."""
+    look = None             # the model for the eye, for a hand whose printed parts are drawn (film/look.py)
 
     def __init__(self, folder):
         folder = Path(folder)
@@ -41,6 +42,7 @@ class Take(dict):
         if r["source"] != "sim" or "values" not in self.get("compared", ()) or r["executed"] and self["same_final_state"] is not True or self["mujoco"] != MUJOCO or mj.__version__ != MUJOCO:
             raise SystemExit(f"{folder} is not a replay that was compared with its whole record and has its final state. Make it again: python -m film shoot")
         z = self.load(folder)
+        self.look = look.of(self.m, r["hand"])
         self["touches"] = []
         name = lambda k: self.m.geom(int(k)).name if k >= 0 else ""
         self["touches"] = [(row[0], name(row[1]), name(row[2]), row[3:].tolist()) for row in z["touches"]]
@@ -122,7 +124,8 @@ class Eye:
 
     def __init__(self, take, cam, width, height, cuts=()):
         self.take, self.cam, self.size, self.cuts = take, cam, (width, height), cuts
-        self.r, self.bare, self.seen = mj.Renderer(take.m, height=height, width=width), bare(), {}
+        self.look = take.look
+        self.r, self.bare, self.seen = mj.Renderer(self.look.m if self.look else take.m, height=height, width=width), bare(), {}
         about = take["about"]
         self.ring = None if about["furniture"] else np.array(about["goal"])
 
@@ -144,11 +147,13 @@ class Eye:
         seen: it would lie around something else."""
         cam = self.camera(t)
         now = min(t, self.take.end)
-        self.r.update_scene(self.take.at(now), camera=cam, scene_option=self.bare)
+        v = self.take.at(now)
+        self.r.update_scene(self.look.at(v) if self.look else v, camera=cam, scene_option=self.bare)
         self.dress(self.r.scene)
         on = event and 0 <= t + 1e-6 - event["t"] < long
         if on and event.get("part"):                # a cabinet that fills half the picture looks like a wall
-            tint(self.r.scene, self.take.m.geom(event["part"]).id)
+            part = self.take.m.geom(event["part"]).id
+            tint(self.r.scene, self.look.id[part] if self.look else part)
         out = Image.fromarray(self.r.render())
         if on:
             for point, _ in self.spots(event, cam):
@@ -215,9 +220,9 @@ def pill(draw, x, y, text, size, fill, color=INK, pad=14):
     return x + wide + 2 * pad
 
 
-def header(draw, title, second, right, below="", also=()):
-    """The two lines on top of every frame. also: more words like SIMULATED"""
-    x = pill(draw, 24, 16, "SIMULATED", 38, AMBER)
+def header(draw, title, second, right, below="", also=(), says="SIMULATED"):
+    """The two lines on top of every frame. says: what it is, also: more words like that"""
+    x = pill(draw, 24, 16, says, 38, AMBER)
     for word in also:
         x = pill(draw, x + 12, 16, word, 38, AMBER)
     wide = draw.textlength(right, font=face(36, True))
@@ -366,7 +371,7 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the scored run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.ruled(r, ref), *words.assumed(r)]
+    more = [words.ruled(r, ref), *words.assumed(r), words.drawn(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -390,6 +395,8 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         else:
             header(draw, title, second, "still picture")
         side(draw, r, [z for z in so_far if z["bad"]])
+        for text, y in zip(words.robot(r), (490, 530)):                 # on the picture that shows the whole robot
+            pill(draw, 1324, y, text, clip.lines(draw, text, 26, WIDE[0] - 48, True, 1)[1], INK, WHITE)
         elsewhere(draw, eyes[0], t)
         pill(draw, 20, 146, f"Step: {take.step(t)}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = event or (so_far[-1] if so_far else None)
@@ -505,7 +512,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
-            for more in filter(None, (words.ruled(r, ref), *words.assumed(r))):
+            for more in filter(None, (words.ruled(r, ref), *words.assumed(r), words.drawn(r))):
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
@@ -543,7 +550,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     cols, rows = shape(len(takes))
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
-    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"])
+    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -660,9 +667,9 @@ def place(name, own, a):
 
 def main(a):
     a = SimpleNamespace(**dict(dict(name=None, replace=False), **vars(a)))
-    if a.clip and pick.shots()["clips"].get(a.clip, {}).get("kind") == "arm":
-        from . import mock
-        return mock.main(a)
+    if a.clip and (kind := pick.shots()["clips"].get(a.clip, {}).get("kind")) in ("arm", "design"):
+        from . import design, mock
+        return dict(arm=mock, design=design)[kind].main(a)
     want = dict(draw=None, grid="grid", pair="pair")[a.do]
     if a.clip and a.run or not (a.clip or a.run):
         raise SystemExit("Name a clip of film/shots.json, or runs with --run")

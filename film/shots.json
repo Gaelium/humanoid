@@ -61,7 +61,7 @@
    "list": "film-rears01"
   },
   "new": {
-   "batch": "film-new01",
+   "batch": "film-new02",
    "controller": "known",
    "body": "outboard155",
    "hand": "cad_pair",
@@ -86,9 +86,9 @@
      "edge": true
     }
    },
-   "label": "newest controller, not verified",
+   "label": "newest controller, not verified, not scored yet",
    "unscored": true,
-   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in the newest commit of int-pkg3, where the program waits as long as the printed hand needs to close. Written on 26 December 2026 before any of these runs was made. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished."
+   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in the newest commit of int-pkg3, where the program waits as long as the printed hand needs to close. Written on 26 December 2026 before any of these runs was made. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished. Its first submission, film-new01, stopped before anything was simulated, because the entry score.run:one does not install a printed hand: no run was made, and the rule stayed as it was."
   },
   "arm": {
    "label": "mock arm"
@@ -295,6 +295,17 @@
    "rule": {
     "first_try": "injected fault"
    }
+  },
+  "8-new-design": {
+   "kind": "design",
+   "of": [
+    "new"
+   ],
+   "room": {
+    "first_of": "rack",
+    "familiar": false
+   },
+   "about": "The model of the robot in a kitchen of the development set, turned round once, then both hands opening and closing. No run, no controller, no count. Every number on it is read from a file of the repo when it is drawn (film/design.py), and film check reads them again."
   },
   "8-new-mug": {
    "kind": "single",
