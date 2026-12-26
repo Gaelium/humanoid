@@ -326,7 +326,7 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **`control/arm.py` is gone** (lead's decision, after the comparison 151 against 110 of 160 on the mock arm). Feeling on the arm lives in `arm/player.py`.
 - **Forecast.** A change to a file covered by `trial.plays_hash()` makes the arm's forecast out of date: run `pkg4-cast` again.
 - **Package 3's claim is verified, with limits** (24 December, 05:40 UTC; two separate agents, `chk5-*` and `chk6-*`). `p3d-steps` against `base03`, `firstbuild`: known 124
-  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 112 against 70 and 96 against 54 if pressing
+  against 70 of 150, camera 105 against 57. Quote beside it: simulated, dev150, a load cell in each hand, and 97 against 64 and 82 against 46 (corrected on 26 December from `steps04` and `base04`) if pressing
   an object on its support above 10 N counted as a failure on both sides.
 - **`plant/tuned.json` is wrong.** All 81 requests it lists as untouched had been run at `firstbuild` with the prototype (`chk4-room01`, `chk4-best01`), and the 1.5 mm in
   `ABOVE` came from two of them (78, 93). Package 3 corrects the file. Nobody quotes the 81 as unseen.
