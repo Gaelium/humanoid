@@ -12,7 +12,8 @@ gives the quantity of each line on each body, data/prices.csv newer prices and t
 data/rates.json the tax, duty, reserve, the dated exchange rate for prices in yuan and the rules that hold for every body. Price classes: listing = a public price page seen on the date given;
 maker_bill = the price in the maker's own parts list; carried = taken over from the earlier bill, never confirmed;
 estimate = a judgement. Only a listing counts as confirmed, and even that is not a quotation. Nothing was bought.
-The import duty is given as a range (data/rates.json); totals use the rate in force and stand beside both ends.
+The import duty is given as a range (data/rates.json); totals use the rate in force and stand beside both ends. Every body pays the same price for
+the same servo. servo_prices in data/rates.json holds what else is asked for it, and ``servos`` gives the change for all bodies.
 """
 import argparse
 import csv
@@ -64,6 +65,16 @@ def first_seen():
     return {k: (r.get("url") or "", (r.get("checked") or "2026-12-14")[:10]) for k, r in refs.items()}
 
 
+@lru_cache(1)
+def servos():
+    """What is asked for the servo of every arm, dearest first: who, confirmed or not, and the ``price`` as ``lines`` takes it. The first is the one in the sums."""
+    out = []
+    for z in rates()["servo_prices"]:
+        usd = z["usd"] if "usd" in z else cents(z["rmb"] / rates()["rmb_per_usd"])
+        out.append(dict(who=z["who"], confirmed=z["class"] == "listing", price=dict({k: z[k] for k in ("class", "link", "checked")}, usd=usd)))
+    return out
+
+
 def lines(body, change=None):
     """Every line of one body, zero quantities left out. ``change``: {line: dict(qty, and usd, link, checked if the price changes too)} for a
     version of the body that isn't one of ROBOTS (data/decision.json)."""
@@ -95,25 +106,27 @@ def lines(body, change=None):
     return out
 
 
-def total(body, hand_usd=None, percent=None, change=None):
+def total(body, hand_usd=None, duty="duty_china", change=None):
     """Delivered cost. ``hand_usd`` replaces the goods of both common hands and must hold any duty on the new ones.
-    ``percent``: another duty rate for the lines from China than the one in force. ``change``: as in ``lines``."""
+    ``duty``: the rate of data/rates.json for the lines from China. duty_low is an exclusion for small motors, so it holds for the servos alone,
+    and every other line keeps the rate in force. ``change``: as in ``lines``."""
     rate, rows = rates(), lines(body, change)
     if hand_usd is not None:
         rows = [r for r in rows if r["group"] != "hand"]
         rows.append(dict(id="hand", group="hand", qty=D(1), usd=D(str(hand_usd)), china=False, basis="estimate", confirmed=False))
     goods = sum((r["usd"] for r in rows if r["group"] != "freight"), D(0))
     freight = sum((r["usd"] for r in rows if r["group"] == "freight"), D(0))
-    duty = sum((r["usd"] for r in rows if r["china"]), D(0)) * (rate["duty_china"] if percent is None else percent)
+    of = lambda r: rate["duty_china" if duty == "duty_low" and r["id"] not in rate["servo_lines"] else duty]
+    paid = sum((r["usd"] * of(r) for r in rows if r["china"]), D(0))
     tax = goods * rate["sales_tax"]
-    delivered = cents(goods + tax + freight + duty)
+    delivered = cents(goods + tax + freight + paid)
     basis, group = {}, {}
     for r in rows:
         basis[r["basis"]] = basis.get(r["basis"], D(0)) + r["usd"]
         group[r["group"]] = group.get(r["group"], D(0)) + r["usd"]
     reserved = cents(delivered * (1 + rate["reserve"]))
-    ends = [] if percent is not None else [total(body, hand_usd, rate[k], change)["with_reserve"] for k in ("duty_low", "duty_high")]
-    return dict(body=body, lines=len(rows), goods=cents(goods), tax=cents(tax), freight=cents(freight), duty=cents(duty),
+    ends = [total(body, hand_usd, k, change)["with_reserve"] for k in ("duty_low", "duty_high")] if duty == "duty_china" else []
+    return dict(body=body, lines=len(rows), goods=cents(goods), tax=cents(tax), freight=cents(freight), duty=cents(paid),
                 delivered=delivered, with_reserve=reserved, ceiling=rate["ceiling_usd"], under=reserved < rate["ceiling_usd"],
                 basis={k: cents(v) for k, v in sorted(basis.items())}, groups={k: cents(v) for k, v in sorted(group.items())},
                 unconfirmed_lines=sum(not r["confirmed"] for r in rows),

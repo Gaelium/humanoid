@@ -11,11 +11,15 @@ judged by the newer rules and are only compared with each other. Prices come fro
 
 Two intervals stand beside each difference: by request, which answers for more requests of these 15 tasks, and by task, which draws whole tasks again
 (score/compare.py). A body counts as near only by the rule of the brief: its count is within 5 points of the best one, it costs less than outboard155,
-and it lands under 5,000 dollars with a reserve of 10 percent. The rule looks at the count and not at the interval.
+and it lands under 5,000 dollars with a reserve of 10 percent. The rule looks at the count and not at the interval. It is asked again for every known
+price of the servo that all bodies share (servo_prices in data/rates.json), because that price alone can turn its answer. Cheaper versions are made
+with the same cuts on outboard155 and on aharobot.
 """
 import argparse
 import csv
 import json
+from decimal import Decimal as D
+from math import ceil
 
 from . import ROBOTS, cost, table
 from .model import DATA, SPEC
@@ -114,6 +118,31 @@ def tipping(rows, condition):
     return ([sum(x < TIP for x in found), len(found)], found[len(found) // 2]) if found else None
 
 
+def change(body, cuts, keep=(), servo=None):
+    """The ``cuts`` of data/decision.json on the lines that this body buys, as cost.lines takes them. Lines in ``keep`` stay. ``servo``: one price for all its servos."""
+    buys, out = {r["id"]: r["qty"] for r in cost.lines(body)}, {}
+    for cut in cuts:
+        for key, z in cut.items():
+            if key in buys and key not in keep:
+                mine = out.setdefault(key, dict(qty=buys[key]))
+                mine["qty"] = mine["qty"] * D(str(z.get("times", 1))) - z.get("less", 0)
+                mine.update({k: v for k, v in z.items() if k not in ("times", "less")})
+    for key in cost.rates()["servo_lines"] if servo else ():
+        out.setdefault(key, dict(qty=buys[key])).update(servo)
+    return out
+
+
+def switch(dear, cheap, reserves, ceiling):
+    """The servo price at which the sum with the reserve meets the ceiling, or None. It is a straight line in that price."""
+    price = dear - (reserves[0] - ceiling) * (dear - cheap) / (reserves[0] - reserves[1])
+    return price if 0 < price < dear else None
+
+
+def needed(best, n, points):
+    """The least count that is within so many points of the best one."""
+    return ceil(best - points * n / 100 - 1e-9)
+
+
 def build(condition="firstbuild"):
     doc, lists, rates = json.loads((DATA / "decision.json").read_text()), compared(), cost.rates()
     used = lists_of(doc, lists)
@@ -129,35 +158,65 @@ def build(condition="firstbuild"):
                           price_new_hand=float(new["delivered"]), reserve_new_hand=float(new["with_reserve"]), duty_range=[float(x) for x in new["reserve_range"]],
                           unconfirmed=[new["unconfirmed_lines"], new["lines"]], commercial_use=SPEC[body]["commercial_use"], licence=SPEC[body]["licence"],
                           licence_link=SPEC[body]["licence_link"], **doc["bodies"][body])
-    count = {b: dict(rate=r["success"]["won"] / r["success"]["n"], delivered_usd=r["price_new_hand"], with_reserve=r["reserve_new_hand"]) for b, r in rows.items()}
-    pick, why = table.rule(count, rates["points_from_best"], rates["ceiling_usd"])
+    servos, points, most = cost.servos(), rates["points_from_best"], rates["ceiling_usd"]
+    asked = []
+    for s in servos:
+        sums = {b: cost.total(b, hand, change=change(b, [], servo=s["price"])) for b in ROBOTS}
+        pick, why = table.rule({b: dict(rate=rows[b]["success"]["won"] / rows[b]["success"]["n"], delivered_usd=float(t["delivered"]), with_reserve=float(t["with_reserve"]))
+                                for b, t in sums.items()}, points, most)
+        if pick and not rows[pick]["commercial_use"]:
+            why += "; only if the robot is never sold, by its licence"
+        asked.append(dict(s["price"], usd=float(s["price"]["usd"]), who=s["who"], confirmed=s["confirmed"], reserve={b: float(t["with_reserve"]) for b, t in sums.items()},
+                          duty_range={b: [float(x) for x in t["reserve_range"]] for b, t in sums.items()}, pick=pick, why=why))
+    dear, cheap = asked[0], asked[-1]
+    for b, r in rows.items():
+        r.update(reserve_cheap_servo=cheap["reserve"][b], duty_range_cheap_servo=cheap["duty_range"][b],
+                 switch=switch(dear["usd"], cheap["usd"], (dear["reserve"][b], cheap["reserve"][b]), most))
     best = max(r["success"]["won"] for r in rows.values())
     later = {k: lists[v] for k, v in doc["later"].items()}
     alone = lambda rs: sum(r[condition] for r in rs.values() if r["task"] not in PAIRS)
-    versions = []
-    for v in doc["versions"]:
-        t = cost.total(v["base"], v["hand_usd"], None, v["change"])
-        z = dict(name=v["name"], price=float(t["delivered"]), reserve=float(t["with_reserve"]), under=bool(t["under"]), effect=v["effect"], open=v["open"])
-        if v.get("one_arm"):
-            z["at_most"] = dict(plain=[alone(ours), best, len(ours)], steps=[alone(later["steps"]), sum(r[condition] for r in later["steps"].values()), len(later["steps"])])
-        versions.append(z)
+    versions = {b: [] for b in ("outboard155", "aharobot")}
+    for body, made in versions.items():
+        for v in doc["versions"]:
+            cuts, keep = [doc["cuts"][k] for k in v["cuts"]], v.get("keep", {}).get(body, ())
+            sums = [cost.total(body, v.get("hand_usd", hand), change=change(body, cuts, keep, s["price"])) for s in (servos[0], servos[-1])]
+            both = [float(t["with_reserve"]) for t in sums]
+            z = dict(name=v["name"], price=float(sums[0]["delivered"]), reserve=both[0], under=bool(sums[0]["under"]), reserve_cheap_servo=both[1], under_cheap_servo=bool(sums[1]["under"]),
+                     switch=switch(dear["usd"], cheap["usd"], both, most), effect=v["effect"][body], open=v["open"][body])
+            if v.get("one_arm"):
+                mine = lists[used[body]]
+                z["at_most"] = dict(plain=[alone(mine), best, len(mine)])
+                if body == "outboard155":           # the only body that the later lists hold
+                    z["at_most"]["steps"] = [alone(later["steps"]), sum(r[condition] for r in later["steps"].values()), len(later["steps"])]
+            made.append(z)
     steps = dict(base=share(later["base"].values(), condition), steps=share(later["steps"].values(), condition), paired=against(later["base"], later["steps"], condition))
     light = lists.get(used["xlerobot_light"], {})
     ceiling = json.loads((DATA / "xlerobot_ceiling.json").read_text())
-    return dict(condition=condition, rows=rows, lists=used, rule=dict(pick=pick, why=why), versions=versions, new_controller=steps,
-                xlerobot=dict(light=[sum(r[condition] for r in light.values()), len(light)], ceiling={k: dict(v["counts"], asked=v["asked"]) for k, v in ceiling.items() if k != "about"}),
+    return dict(condition=condition, rows=rows, lists=used, servo=asked, servo_note=rates["servo_note"], versions=versions, new_controller=steps,
+                xlerobot=dict(needed=needed(best, len(ours), points), light=[sum(r[condition] for r in light.values()), len(light)], ceiling={k: dict(v["counts"], asked=v["asked"]) for k, v in ceiling.items() if k != "about"}),
                 **{k: doc[k] for k in ("compared", "explained", "turn", "recommendation", "not_yet", "sources")})
 
 
 def show(t):
     points = lambda x: f"{100 * x[0]:.0f} to {100 * x[1]:.0f}" if x else "-"
     print(f"Delivered with touch, condition {t['condition']}, simulated, exact room given\n")
-    print(f"{'body':17}{'count':>8} {'95% by request':>15} {'by task':>10}   {'against outboard155, points':34}{'price':>8} {'+10%':>7}   {'package 5 hand':>14} {'+10%':>7}  may be sold")
+    dear, cheap = t["servo"][0], t["servo"][-1]
+    print("Prices with the hand of package 5, tax, duty and a 10% reserve, for two prices of the servo that all bodies share")
+    print(f"{'body':17}{'count':>8} {'95% by request':>15} {'by task':>10}   {'against outboard155, points':35}{'servo ' + format(dear['usd'], '.2f'):>12} {'servo ' + format(cheap['usd'], '.2f'):>12}  may be sold")
     for body, r in t["rows"].items():
         s, p = r["success"], r["paired"]
-        change = "-" if not p else f"+{p['gains']} -{p['losses']}: {points(p['by_request'])}, by task {points(p['by_task'])}"
-        print(f"{body:17}{s['won']:>4}/{s['n']} {points(s['by_request']):>15} {points(s['by_task']):>10}   {change:34}{r['price']:>8,.0f} {r['reserve']:>7,.0f}   "
-              f"{r['price_new_hand']:>14,.0f} {r['reserve_new_hand']:>7,.0f}  {'yes' if r['commercial_use'] else 'NO'}")
+        moved = "-" if not p else f"+{p['gains']} -{p['losses']}: {points(p['by_request'])}, by task {points(p['by_task'])}"
+        print(f"{body:17}{s['won']:>4}/{s['n']} {points(s['by_request']):>15} {points(s['by_task']):>10}   {moved:35}"
+              f"{r['reserve_new_hand']:>12,.0f} {r['reserve_cheap_servo']:>12,.0f}  {'yes' if r['commercial_use'] else 'NO'}")
+    print("\nThe rule of the brief for every known price of the servo, with the reserve")
+    print(f"{'servo':>6} {'confirmed':9} {'who, read on':67}" + "".join(f"{b:>18}" for b in t["rows"]) + "  the rule says")
+    for z in t["servo"]:
+        print(f"{z['usd']:>6.2f} {'yes' if z['confirmed'] else 'no':9} {z['who'] + ', ' + z['checked']:67}" + "".join(f"{x:>18,.0f}" for x in z["reserve"].values()) + f"  {z['pick'] or 'none'}")
+    for body, r in t["rows"].items():
+        if r["switch"] and r["switch"] >= cheap["usd"]:
+            print(f"{body} falls under the ceiling below {r['switch']:.2f} dollars a servo. The two jaw servos are part of the hand's price and stay at {dear['usd']:.2f} in it")
+    print(f"At {dear['usd']:.2f}: {dear['why']}. At {cheap['usd']:.2f}: {cheap['why']}")
+    print(t["servo_note"])
     for body, r in t["rows"].items():
         s, tip = r["success"], r["tipping"]
         print(f"\n{body}")
@@ -165,18 +224,20 @@ def show(t):
         for key in ("payload", "reach"):
             print(f"  {key:12} {r[key]}")
         print(f"  stability    " + (f"{tip[0][0]} of {tip[0][1]} runs came within {TIP:.0f} mm of tipping, middle value {tip[1]:.0f} mm" if tip else "nothing ran"))
-        print(f"  price        8% tax and duty in it. With the hand of package 5, a 10% reserve and the lowest or highest duty {r['duty_range'][0]:,.0f} to {r['duty_range'][1]:,.0f}. "
+        print(f"  price        {r['price_new_hand']:,.0f} with 8% tax and duty, {r['reserve_new_hand']:,.0f} with the reserve, {r['duty_range'][0]:,.0f} to {r['duty_range'][1]:,.0f} at the lowest or highest duty "
+              f"(servo {cheap['usd']:.2f}: {r['duty_range_cheap_servo'][0]:,.0f} to {r['duty_range_cheap_servo'][1]:,.0f}). With the common hand that ran here {r['reserve']:,.0f}. "
               f"{r['unconfirmed'][0]} of {r['unconfirmed'][1]} lines unconfirmed")
         print(f"  left out     {r['left_out']}")
         print(f"  building     {r['effort']}")
         print(f"  risk         {r['risk']}")
         print(f"  licence      {r['licence']} {r['licence_link'] or ''}")
-    print("\nCheaper versions of outboard155")
-    for v in t["versions"]:
-        print(f"  {v['name']:42} {v['price']:>6,.0f}, with 10% {v['reserve']:>6,.0f}  {'under' if v['under'] else 'OVER'}")
-        print(f"    effect: {v['effect']}\n    open: {v['open']}")
-        if "at_most" in v:
-            for name, (won, best, n) in v["at_most"].items():
+    for body, made in t["versions"].items():
+        print(f"\nCheaper versions of {body}, the same cuts on both bodies. With the reserve, servo {dear['usd']:.2f} and {cheap['usd']:.2f}")
+        for v in made:
+            limit = f"  turns at {v['switch']:.2f} a servo" if v["switch"] and v["switch"] >= cheap["usd"] else ""
+            print(f"  {v['name']:42} {v['reserve']:>6,.0f} {'under' if v['under'] else 'OVER':5}  {v['reserve_cheap_servo']:>6,.0f} {'under' if v['under_cheap_servo'] else 'OVER':5}{limit}")
+            print(f"    effect: {v['effect']}\n    open: {v['open']}")
+            for name, (won, best, n) in v.get("at_most", {}).items():
                 print(f"    {'plain controller' if name == 'plain' else 'controller of package 3'}: at most {won} of {n}, best two-arm count {best}: {100 * (best - won) / n:.1f} points behind")
     z = t["new_controller"]
     print(f"\nController of package 3 on outboard155 (steps04 against base04, newer rules): {z['steps']['won']} against {z['base']['won']} of {z['base']['n']}, "
@@ -190,9 +251,15 @@ def show(t):
     for title, key in (("What was compared", "compared"), ("Why XLeRobot fails", "explained"), ("Could the new controller turn the order round", "turn"),
                        ("Recommendation", "recommendation"), ("Don't buy yet", "not_yet")):
         print(f"\n{title}")
+        if key == "explained":
+            print(f"  Requests of 150 that its arms could hold at both ends, without a planner. It needs {t['xlerobot']['needed']} delivered to be within 5 points of the best body here")
+            print(f"  {'':48}{'any torque':>11} {'stall 2.942':>12} {'1.8 N m':>8} {'rated .981':>11}")
+            for name, z in t["xlerobot"]["ceiling"].items():
+                hand, place = name.split("/")
+                print(f"  {('common hand' if hand == 'common' else 'weight of its own jaw') + ', ' + ('our stops of the base' if place == 'planner' else 'cart anywhere'):48}"
+                      f"{z['clear any']:>11} {z['clear 2.942']:>12} {z['clear 1.8']:>8} {z['clear 0.981']:>11}")
         for text in t[key]:
             print(f"  {text}")
-    print(f"\nBy the rule of the brief, on these counts: {t['rule']['pick'] or 'none'} ({t['rule']['why']})")
     for text in t["sources"]:
         print(f"Source: {text}")
 

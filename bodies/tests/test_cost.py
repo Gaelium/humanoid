@@ -40,7 +40,8 @@ class Cost(unittest.TestCase):
     def test_one_rule_for_every_body(self):
         """What data/rates.json calls the rules, checked on the quantities of every body."""
         rates = cost.rates()
-        self.assertEqual(len(rates["rules"]), 5)
+        self.assertEqual(len(rates["rules"]), 6)
+        self.assertEqual({r["unit_usd"] for b in bodies.ROBOTS for r in cost.lines(b) if r["id"] in rates["servo_lines"]}, {D("20.63")})
         for body in bodies.ROBOTS:
             with self.subTest(body=body):
                 buys = {r["id"]: r for r in cost.lines(body)}
@@ -72,6 +73,31 @@ class Cost(unittest.TestCase):
         for r in yuan:
             self.assertEqual(new[r["id"]]["unit_usd"], "", r["id"])         # one price, not two that can drift apart
             self.assertEqual(r["unit_usd"], cost.cents(D(r["rmb"]) / D("6.7065")))
+
+    def test_the_low_duty_is_for_the_servos_alone(self):
+        """The exclusion names small motors: slides, hub motors, drivers, profiles and magnets keep the rate in force. The high end is for every line."""
+        for body in bodies.ROBOTS:
+            china = {r["id"]: r["usd"] for r in cost.lines(body) if r["china"]}
+            servos = sum(china[k] for k in ("wrist", "wrist_extra"))
+            self.assertGreater(len(china), 2)
+            paid = {k: cost.total(body, duty=k)["duty"] for k in ("duty_low", "duty_china", "duty_high")}
+            self.assertEqual(paid["duty_low"], cost.cents(servos * D(".169") + (sum(china.values()) - servos) * D(".419")))
+            self.assertEqual(paid["duty_china"], cost.cents(sum(china.values()) * D(".419")))
+            self.assertEqual(paid["duty_high"], cost.cents(sum(china.values()) * D(".494")))
+            self.assertEqual(cost.total(body)["reserve_range"], [cost.total(body, duty=k)["with_reserve"] for k in ("duty_low", "duty_high")])
+        self.assertEqual(cost.total("aharobot", 272.72)["reserve_range"][0], D("5085.47"))        # as the separate check has it
+
+    def test_servo_prices(self):
+        """The first one is that of the sums and the only confirmed one; dearest first, each with a source and a date."""
+        asked, new = cost.servos(), {r["id"]: r for r in cost.read("prices.csv")}
+        usd = [z["price"]["usd"] for z in asked]
+        self.assertEqual(usd, sorted(usd, reverse=True))
+        self.assertEqual([z["confirmed"] for z in asked], [True] + [False] * (len(asked) - 1))
+        for key in cost.rates()["servo_lines"]:
+            self.assertEqual(D(new[key]["unit_usd"]), usd[0])
+        for z in asked:
+            self.assertRegex(z["price"]["checked"], r"^2026-12-\d\d$")
+            self.assertTrue(z["price"]["link"].startswith("https://"))
 
     def test_bridge_adds_up(self):
         b = cost.bridge()
@@ -197,34 +223,86 @@ class Decision(unittest.TestCase):
                 for low, high in (r["paired"]["by_request"], r["paired"]["by_task"]):
                     self.assertTrue(low <= at <= high)
 
-    def test_the_rule_names_no_body_and_the_words_say_so(self):
-        for t in self.t.values():
-            self.assertIsNone(t["rule"]["pick"])
-        t = self.t["firstbuild"]
+    def test_the_servo_price_turns_the_rule_and_the_words_say_so(self):
+        """No body qualifies at the confirmed price, AhaRobot does at the cheapest, in every condition. One price holds for all bodies."""
+        for t in (*self.t.values(), decision.build("tuned"), decision.build("mid")):
+            turn = t["rows"]["aharobot"]["switch"]
+            self.assertAlmostEqual(turn, 15.34, delta=.005)
+            self.assertEqual([z["pick"] for z in t["servo"]], [None if z["usd"] > turn else "aharobot" for z in t["servo"]])
+            self.assertIn("never sold", t["servo"][-1]["why"])
+        t, rows = self.t["firstbuild"], self.t["firstbuild"]["rows"]
+        for b in bodies.ROBOTS:
+            less = 1.1 * 1.499 * (20.63 - 14.) * (28 if b == "aharobot" else 12)            # reserve, tax and duty on every servo of the arms
+            self.assertAlmostEqual(rows[b]["reserve_new_hand"] - rows[b]["reserve_cheap_servo"], less, delta=.02)
+        exact = cost.total("aharobot", 272.72, change=decision.change("aharobot", [], servo=dict(cost.servos()[0]["price"], usd=turn)))
+        self.assertAlmostEqual(float(exact["with_reserve"]), 5000., delta=.02)
         self.assertLessEqual(len(t["recommendation"]), 5)
         self.assertTrue(all(text.count(". ") == 0 for text in t["recommendation"]))         # one sentence each
-        said = " ".join(t["recommendation"])
-        prices = [t["rows"][b]["reserve_new_hand"] for b in ("outboard155", "aharobot", "xlerobot")] + [t["versions"][-1]["reserve"]]
-        for usd in prices:
+        said, made = " ".join(t["recommendation"]), {b: {v["name"]: v for v in t["versions"][b]} for b in t["versions"]}
+        ours, theirs = made["outboard155"], made["aharobot"]
+        for usd in (*(rows[b]["reserve_new_hand"] for b in ("outboard155", "aharobot", "xlerobot")), rows["aharobot"]["reserve_cheap_servo"],
+                    ours["one lift and every cheaper source"]["reserve_cheap_servo"], ours["one arm, 8 kg ballast"]["reserve"]):
             self.assertIn(f"{usd:,.0f}", said)
-        self.assertIn(f"{t['rows']['outboard155_flat']['success']['won']} against {t['rows']['outboard155']['success']['won']} of 150", said)
+        for price in (turn, theirs["every cheaper source of 16 December"]["switch"]):
+            self.assertIn(f"{price:.2f}", said)
+        for b, other in (("outboard155_flat", "outboard155"), ("aharobot", "outboard155")):
+            self.assertIn(f"{rows[b]['success']['won']} against {rows[other]['success']['won']} of 150", said)
+        self.assertIn(f"{rows['outboard155_flat']['reserve_new_hand'] - rows['outboard155']['reserve_new_hand']:.0f} dollars more", said)          # with the reserve, as every price there
+        for word in ("licence forbids any commercial use", "no plan to sell", "buy nothing for either body yet"):
+            self.assertIn(word, said)
+        self.assertIn(f"{theirs['one lift for both arms']['reserve']:,.0f} even", t["turn"][1])
+        text = " ".join(t["not_yet"])
+        self.assertIn(f"{rows['aharobot']['duty_range'][0]:,.0f}", text)
+        self.assertIn(f"{rows['aharobot']['duty_range_cheap_servo'][1]:,.0f}", text)
 
-    def test_versions_take_real_lines_and_only_one_arm_is_under(self):
-        self.assertEqual([v["under"] for v in self.t["none"]["versions"]], [False] * 4 + [True])
-        ids = {r["id"] for r in cost.lines("outboard155")}
-        for v in json.loads((model.DATA / "decision.json").read_text())["versions"]:
-            self.assertLessEqual(set(v["change"]), ids)
-            for key, z in v["change"].items():
+    def test_the_list_that_would_settle_it_is_named(self):
+        text = self.t["firstbuild"]["turn"][3]
+        for part in ("options of steps04", "on aharobot", "none and firstbuild", "150 jobs"):
+            self.assertIn(part, text)
+        for c, t in self.t.items():
+            self.assertIn(f"{decision.needed(t['new_controller']['steps']['won'], 150, 5)} {'of 150 without errors' if c == 'none' else 'as a first build'}", text)
+
+    def test_why_xlerobot_is_out(self):
+        """The argument that holds, and the counts that speak for the body beside it."""
+        t, said = self.t["none"], " ".join(self.t["none"]["explained"])
+        z = t["xlerobot"]["ceiling"]
+        most = max(v["clear any"] for v in z.values())
+        self.assertLess(most, t["xlerobot"]["needed"])
+        self.assertIn(f"needs {t['xlerobot']['needed']} of 150 without errors, and at most {most} ", said)
+        self.assertIn(f"As a first build it needs {self.t['firstbuild']['xlerobot']['needed']}", said)
+        self.assertIn("{} and {} are left at 1.8 N m".format(*(z[f"light/{p}"]["clear 1.8"] for p in ("planner", "free"))), said)
+        self.assertIn("{} and {} at stall torque".format(*(z[f"common/{p}"]["clear 2.942"] for p in ("planner", "free"))), said)
+        self.assertIn(f"about {72 / 135 * most:.0f}", said)
+        self.assertNotIn("no setting saves it", said)
+
+    def test_the_same_cuts_on_both_bodies(self):
+        doc, t = json.loads((model.DATA / "decision.json").read_text()), self.t["firstbuild"]
+        self.assertEqual([v["name"] for v in t["versions"]["aharobot"]], [v["name"] for v in t["versions"]["outboard155"]])
+        for b, dear, cheap in (("outboard155", [0, 0, 0, 0, 0, 1], [0, 0, 0, 0, 1, 1]), ("aharobot", [0, 0, 1, 1, 1, 1], [1] * 6)):
+            self.assertEqual([[int(v[k]) for v in t["versions"][b]] for k in ("under", "under_cheap_servo")], [dear, cheap])
+        buys = {b: {r["id"]: r for r in cost.lines(b)} for b in t["versions"]}
+        for name, cut in doc["cuts"].items():
+            self.assertLessEqual(set(cut), {k for b in buys.values() for k in b}, name)     # no line that nobody buys
+            for key, z in cut.items():
                 self.assertTrue("usd" not in z or z["link"] and z["checked"], key)
-        self.assertEqual(cost.total("outboard155", 1., None, {}), cost.total("outboard155", 1.))
-        z = self.t["firstbuild"]["versions"][-1]["at_most"]
+        for v in doc["versions"]:
+            for b in buys:
+                changed = decision.change(b, [doc["cuts"][k] for k in v["cuts"]], v.get("keep", {}).get(b, ()))
+                self.assertTrue(all(0 <= z["qty"] for z in changed.values()))
+                self.assertTrue(all(changed[k]["qty"] < buys[b][k]["qty"] or "usd" in changed[k] or k == "mast" for k in changed))
+        for b, words in (("outboard155", "four of the five new prices are estimates"), ("aharobot", "three of the four new prices are estimates")):
+            new = [z["class"] for k, z in doc["cuts"]["cheaper sources"].items() if "usd" in z and k in buys[b]]
+            self.assertEqual((new.count("estimate"), len(new)), dict(outboard155=(4, 5), aharobot=(3, 4))[b])
+            self.assertIn(words, t["versions"][b][1]["open"])
+        z = t["versions"]["outboard155"][-1]["at_most"]
         self.assertGreater(100 * (z["steps"][1] - z["steps"][0]) / z["steps"][2], 5)        # with the better controller one arm is far behind
+        self.assertNotIn("steps", t["versions"]["aharobot"][-1]["at_most"])                 # never run there
 
     def test_the_licence_stands_in_the_table(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             decision.show(self.t["firstbuild"])
-        for text in ("prohibits ANY commercial use", "Apache-2.0", "Simulated only", "Don't buy yet", "by task"):
+        for text in ("prohibits ANY commercial use", "Apache-2.0", "Simulated only", "Don't buy yet", "by task", "servo 14.00", "falls under the ceiling below 15.34 dollars"):
             self.assertIn(text, out.getvalue())
 
 
