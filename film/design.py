@@ -125,7 +125,7 @@ class Scene:
         v.qpos[m.joint("chassis").qposadr[0]] = BACK
         self.pose({t: self.most for t in "ab"})
         middle = lambda t: .45 * v.xpos[m.body(t + "wrist").id] + .55 * v.site(t + "tcp").xpos
-        self.stops = [((BACK + .05, 0., .72), 2.55, 55., -15.), (middle("b"), .44, 505., -11.), (middle("a"), .44, 575., -11.)]         # always turning the same way
+        self.stops = [((BACK + .05, 0., .72), 2.55, 36., -15.), (middle("b"), .44, 505., -11.), (middle("a"), .44, 575., -11.)]         # always turning the same way
         self.length = TURN + 2 * (GLIDE + HAND)
 
     def pose(self, opening):
