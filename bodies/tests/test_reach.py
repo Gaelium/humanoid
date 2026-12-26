@@ -2,10 +2,11 @@
 import json
 import unittest
 
+import mujoco as mj
 import numpy as np
 
 import bodies
-from bodies import model, reach
+from bodies import ceiling, model, reach
 from fable import g7, kin, world
 from robot import home_domain as domain
 
@@ -49,6 +50,46 @@ class Search(unittest.TestCase):
         self.assertEqual((p["found_same_pitch"], p["control_found"]), (0, p["poses"]))
         self.assertEqual(len(saved["tasks"]), 15)
         self.assertIn("ratio to 1.80 N m, which is 1.83 times the rated 0.981 N m", saved["torque"])
+
+
+class Ceiling(unittest.TestCase):
+    """The count without planner and arm solver, against the makers' file and the compiled model."""
+
+    def test_its_chain_is_that_of_the_makers_file(self):
+        f = lambda key: model.number("xlerobot", key)
+        for row in json.loads((model.DATA / "xle_reference.json").read_text())["rows"]:
+            pan, *q = row["ours"]
+            ahead, shoulder = np.array([np.cos(pan), np.sin(pan), 0.]), np.array(row["shoulder"])
+            r, z, tilt = ceiling.chain(np.array(q), f("roll_x_m"))
+            got = np.array(row["roll"]) - shoulder
+            np.testing.assert_allclose((r - f("step_m"), z), (got @ ahead, got[2]), atol=.0015)
+            np.testing.assert_allclose((np.cos(tilt), -np.sin(tilt)), (np.array(row["axis"]) @ ahead, row["axis"][2]), atol=.002)
+
+    def test_its_torque_is_that_of_the_compiled_model(self):
+        rng = np.random.default_rng(2)
+        for body in ceiling.BODIES.values():
+            with self.subTest(body=body), bodies.using(body):
+                case = dict(g7.requests(blocks=(0,))[0], mode="M", **bodies.settings(body))
+                w = world.World(world.settings(case, domain.conditions(case)))
+                parts, hand = ceiling.weights(w)
+                self.assertAlmostEqual(hand, model.number("xlerobot", "hand_m"), places=3)
+                for _ in range(20):
+                    q = np.r_[0., rng.uniform(w.arms["a"].lower[1:5], w.arms["a"].upper[1:5]), 0.]
+                    w.set(q, w.stow["b"], (0., 0., 0.))
+                    w.v.qvel[:] = 0.
+                    mj.mj_forward(w.m, w.v)
+                    held = np.abs(w.v.qfrc_bias[[w.m.joint(f"apitch{k}").dofadr[0] for k in (1, 2, 3)]]).max()
+                    self.assertAlmostEqual(float(ceiling.torque(q[2:5], hand, parts, 0.)), held, delta=.03)
+
+    def test_it_finds_a_near_door_and_not_a_far_cup(self):
+        near, far = ceiling.count(requests=(8, 15), draws=4_000_000)
+        self.assertTrue(near["clear 1.8"])
+        self.assertFalse(far["place"])
+        doc = json.loads((model.DATA / "xlerobot_ceiling.json").read_text())
+        for name in ("common/planner", "common/free", "light/planner", "light/free"):
+            z = doc[name]
+            self.assertEqual((z["asked"], len(z["rows"])), (150, 150))
+            self.assertEqual([sum(r[1 + n] for r in z["rows"]) for n in range(len(z["counts"]))], list(z["counts"].values()))
 
 
 if __name__ == "__main__":

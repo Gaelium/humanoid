@@ -160,7 +160,7 @@ def show(t):
     print(f"Rule: cheaper than {PRESENT}, within {t['points']} points of the best body, under {t['ceiling']:,} dollars with the {t['reserve']:.0%} reserve.")
     ends = "; ".join(f"{b} {r['reserve_range'][0]:,.0f} to {r['reserve_range'][1]:,.0f}" for b, r in t["rows"].items())
     print(f"Simulation only. Cost with {t['tax']:.0%} tax and {t['duty_china']:.1%} duty on lines from China. With the reserve and "
-          f"{t['duty_range'][0]:.1%} or {t['duty_range'][1]:.1%} duty: {ends}.")
+          f"{t['duty_range'][0]:.1%} on the servos alone or {t['duty_range'][1]:.1%} on every line: {ends}.")
 
 
 def main():

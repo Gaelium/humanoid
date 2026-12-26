@@ -516,7 +516,7 @@ class Refusals(unittest.TestCase):
         self.assertEqual(len(first), 300)
         self.assertEqual({c["cell"] for c in first[:60]}, {"same", "item", "room", "both"})
         out = screen.one(dict(body="xlerobot", blocks=[0], start=7, count=2))         # a drawer and a cupboard
-        self.assertEqual([r["refusal"] for r in out["rows"]], ["pose_unreachable"] * 2)
+        self.assertEqual([r["refusal"] for r in out["rows"]], ["payload_over_limit", "pose_unreachable"])
         self.assertIs(kin.inverse, before)
         out = screen.one(dict(body="outboard155", blocks=[0], start=0, count=1))
         self.assertEqual(out["planned"], 1)
@@ -529,6 +529,38 @@ class Refusals(unittest.TestCase):
             doc = screen.save([line], .3, Path(folder))
             self.assertEqual(doc["batches"], {"b": dict(commit="c", jobs=1, done=1)})
             self.assertEqual(len((Path(folder) / "screen.csv").read_text().splitlines()), 2)
+
+    def test_five_axes_look_for_a_posture_that_the_joints_can_hold(self):
+        """Found on 26 December 2026: the search took the first clear motion and only then asked for its torque."""
+        from score import controllers, sets
+        request = sets.request("dev150", 134)                   # a brush
+        with bodies.using("xlerobot"):
+            case = controllers.brief(request, bodies.settings("xlerobot"))
+            prog, refusal, detail = planner.plan_case(case, request["room"])
+            with planner.ignoring():
+                skill, first, _ = planner.search(case, request["room"])
+            self.assertGreater(planner.holding(skill.w, first)["ratio"], 1.)
+        self.assertIsNone(refusal)
+        self.assertLessEqual(detail["load"]["ratio"], 1.)
+        self.assertEqual(planner.LOAD["most"], 1.)
+
+    def test_a_tilted_hand_keeps_its_pads_along_the_bar_of_a_drawer(self):
+        for yaw in (-.3, 0., .3):
+            for pitch in planner.TILTS:
+                axes = kin.hand_axes(np.array([0., 0., 0., yaw, pitch, .5 * np.pi + planner.turned(yaw, pitch)]))
+                self.assertAlmostEqual(axes[1, 1], 0., places=9)         # the jaws close across the bar, which lies along y
+
+    def test_the_light_xlerobot_weighs_what_its_makers_say(self):
+        with bodies.using("xlerobot"):
+            common = compiled("xlerobot")
+        with bodies.using("xlerobot_light"):
+            light = compiled("xlerobot_light")
+        self.assertIsNone(model.number("xlerobot", "hand_kg"))
+        hand = lambda w: sum(float(w.m.body_mass[w.m.body("a" + k).id]) for k in ("wrist", "rotor", "lfinger", "rfinger"))
+        self.assertAlmostEqual(hand(light), model.number("xlerobot", "stock_hand_kg"), places=6)
+        self.assertAlmostEqual(light.b.d.mass, 12., places=6)
+        self.assertAlmostEqual(float(light.m.body_mass.sum() - light.m.body("article").mass[0]), 12., places=6)
+        np.testing.assert_array_equal(light.m.geom_size, common.m.geom_size)
 
     def test_a_weight_the_drives_cannot_hold_is_refused(self):
         out = screen.one(dict(body="xlerobot", blocks=[0], start=12, count=1))["rows"][0]           # a sink
