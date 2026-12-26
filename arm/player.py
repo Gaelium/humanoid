@@ -43,12 +43,14 @@ FEEL_N, FEEL_SIGMAS = 2.0, 4.       # the mean of the last readings (NOW) above 
 FEEL_LAG = .001                     # m that the tip stays further behind its command than on the way down is the table too, whatever the loads say
 TARE = (.17, .68, 10)               # s of the descent, and readings at least, that give both zeros and the noise; friction has settled into the direction of motion by then
 NOW = (.12, 3)                      # s, and readings at least, that a push is judged by
+SEARCH = .008, .012, .007           # the same for "patient": m above, m below, m/s. Nothing trembles on that way, and an encoder that freezes there is not noticed before it is over (arm.robot), so it is kept short
 # Feeling "patient". A servo that rubs does not begin to move before its goal is some mm away, and until then both signs above say "table" in free air.
 RAN = (.6, .6)                      # s, and share of its command, that the tip has come down before anything counts as a touch
 STEADY = .85                        # with this share it keeps up,
 HALT = .35                          # and the table is where it then comes down by less than that share of its command in the same time,
 PRESS_M, PRESS_N = .0015, 1.5       # with the tip that much further behind than when it moved, or the loads up by that force and by FEEL_SIGMAS times their noise
 HOP_M, HOP_S = .008, (.7, 1.2)     # m that the hand goes up after it, and s for the way up, at once, before the joints begin to tremble again, and down: standing on the table no joint shows where it is, and play lies the other way round
+FREE_M = .002                       # so much higher than at the touch it is off the table, and the joints may tremble again
 ONSET_M = .0007                     # it began to touch when it fell behind by that much more
 STUCK_M = .012                      # a tip that has never moved and is so far behind stands on something, too
 # Option "level"
@@ -156,7 +158,7 @@ def grasps(kind, size, pick, own=0.):
     return out
 
 
-def plan(test, spec, kin, feel=False, calm=None):
+def plan(test, spec, kin, feel=False, calm=None, search=(FEEL_M, FEEL_M, FEEL_SPEED)):
     """-> list of Seg. Raises Refusal with one of rig.record.REFUSALS."""
     kind = test["object"]
     if kind not in SIZES:
@@ -207,9 +209,10 @@ def plan(test, spec, kin, feel=False, calm=None):
                     raise Refusal("no_path", "the table leaves the fingers nothing to hold")
                 seat = tips(z)
             at = pick + seat
+            above, below, slow = search
             look = feel and kind != "plate" and hand.low(q, opened, width) <= FEEL_M       # a table the search cannot reach is only ever found by mistake
-            down = line(kin, q0, at + before - back * a, at + before + [0., 0., FEEL_M * look], R)
-            search = line(kin, down[-1], at + before + [0., 0., FEEL_M], at + before - [0., 0., FEEL_M], R, .004) if look else None
+            down = line(kin, q0, at + before - back * a, at + before + [0., 0., above * look], R)
+            found = line(kin, down[-1], at + before + [0., 0., above], at + before - [0., 0., below], R, .004) if look else None
             # The rack holds the plate, so there the hand comes to it while closing; the others slide to the fixed finger,
             # and go straight up from where they then lie.
             held = hold if kind == "plate" else before
@@ -230,7 +233,7 @@ def plan(test, spec, kin, feel=False, calm=None):
         force = min(FORCE[kind], jaw.max_force)
         first = [Seg("approach", enter, opened), Seg("reach", down, opened)]
         if look:
-            first += [Seg("+feel table", search, opened, None, 2. * FEEL_M / FEEL_SPEED), Seg("back off", np.array([search[-1], shut[0]]), opened, None, .2)]
+            first += [Seg("+feel table", found, opened, None, (above + below) / slow), Seg("back off", np.array([found[-1], shut[0]]), opened, None, .2)]
         segs = [*first, Seg("close", shut, opened, force, 1.2 if kind == "plate" else .4, width),
                 Seg("lift", up, opened, force), Seg("carry", mid, opened, force), Seg("lower", land, opened, force),
                 Seg("open", land[-1:], min(jaw.max_open, width + gap), None, .7), Seg("leave", off, opened), Seg("home", leave, opened)]
@@ -327,8 +330,10 @@ class ArmPlayer(play.Player):
             q = np.array([np.interp((t - self.since) / s.seconds, np.linspace(0., 1., len(q)), q[:, j]) for j in range(6)])     # steady speed
             self.touches[-1:] = [(self.since, t)]
         self.last = q
+        if s.phase == "back off" and self.met is not None and self.fingertip(reading.q[TAG])[2] > self.fingertip(self.met[0])[2] + FREE_M:
+            self.met = None                         # it is off the table
         c = api.Command(t=t, q={TAG: self.levelled(q, s, reading) if self.level else q}, jaw={TAG: api.Grip(s.open_m, s.force)},
-                        phase="+feel table" if self.feeling(s) else s.phase)        # the hop belongs to it: nothing trembles before the fingertip is off the table (arm.robot), or it presses once more
+                        phase="+feel table" if self.feeling(s) else s.phase)        # the beginning of the hop belongs to it: nothing trembles before the fingertip is off the table (arm.robot), or it presses once more
         return self.adjust(c, reading)
 
     def levelled(self, q, s, reading):
@@ -361,8 +366,8 @@ class ArmPlayer(play.Player):
         return np.clip(out, lower + 1e-6, upper - 1e-6)
 
     def feeling(self, s):
-        """Nothing trembles then (arm.robot): on the way down to the table and, if patient, on the hop off it"""
-        return s.phase == "+feel table" or self.patient and s.phase == "back off"
+        """Nothing trembles then (arm.robot): on the way down to the table and, if patient, on the hop until it is off the table"""
+        return s.phase == "+feel table" or s.phase == "back off" and self.met is not None
 
     def there(self, reading, s):
         """By the encoders and over a whole swing: is the fixed fingertip where the plan wants it?"""
@@ -480,5 +485,5 @@ def make(test, spec, kin, feel=False, level=False, calm=None, **options):
         raise ValueError(f"Unknown controller options {sorted(options)}")
     if feel not in (False, True, "patient"):
         raise ValueError(f"feel is False, True or patient, not {feel}")
-    return ArmPlayer(plan(test, spec, kin[TAG], bool(feel), calm), spec, kin, level=bool(level), patient=feel == "patient")
+    return ArmPlayer(plan(test, spec, kin[TAG], bool(feel), calm, SEARCH if feel == "patient" else (FEEL_M, FEEL_M, FEEL_SPEED)), spec, kin, level=bool(level), patient=feel == "patient")
 
