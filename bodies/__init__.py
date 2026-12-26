@@ -12,7 +12,7 @@ inside this process, and puts everything back on exit. It does nothing for outbo
 other than outboard155 has its own design name, which the inherited code rejects, so a run that forgets ``using``
 stops instead of quietly measuring the wrong robot. Inside ``using``, a second one for the same body changes nothing.
 
-The cad_ hands are those of package 5 (hardware/hand), sprung puts the toe of package 5 on the present hand (control/sprung.py). Each needs its package.
+The cad_ hands are those of package 5 (hardware/hand). Their settings hold ``closing`` as well, the time that they need to close, from their own data. sprung puts the toe of package 5 on the present hand (control/sprung.py). Each needs its package.
 """
 import contextlib
 
@@ -29,6 +29,9 @@ def settings(body="outboard155", hand="broad"):
     if hand == "eyed":                          # the broad hand with a depth camera on it
         from control import eye
         eye.install()
+    if hand.startswith("cad_"):                 # these say themselves how long they take to close, and the planner waits for it
+        from hardware.hand import mjcf
+        return {**BODIES[body], **HANDS[hand], "closing": mjcf.Closing.times()}
     return {**BODIES[body], **HANDS[hand]}
 
 

@@ -476,7 +476,7 @@ class Wipe(PickPlace):
         for q in z["path"][1:]:
             prog.add("Reach", 1.2 * pace(z["near"]["transit"]), joints={tag: q["ab".index(tag)]})
         prog.add("Enter", 1.5 * pace(z["near"]["enter"]), cart={tag: (grip, branch)})
-        prog.add("Grip", 1.70, grip=tag)
+        prog.add("Grip", prog.shut("Grip", 1.70, z["grasp"].width), grip=tag)
         for n, pose in enumerate(legs):
             prog.add("Lift" if not n else "Carry", 1.3 * pace(near[n]), cart={tag: (pose, branch)}, grip=tag)
             if abs(pose[2] - grip[2]) >= RISE - 1e-6:
