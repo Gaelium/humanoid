@@ -445,6 +445,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Next round of package 4** (running): whether real servos follow the trembling of 0.7 to 1.3 degrees, by published measurements; the advice of `arm.run why`; rehearsals that run out of names.
   It may change `arm/robot.py` and with it the hash and the forecast.
 
+**Track orders, 26 December 2026, 08:25 UTC (lead), before `once01` is opened.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **The claim** is the sentence SAY in `plant/candidate.py`: four comparisons at `firstbuild`, delivered with touch, in a fixed order, the first that is not significant ends the list. It is read with
+  `python -m plant.claimed`. The frozen commit is the one that brings this paragraph.
+- **Two rules written before the opening.** (1) A job that has no result after one retry counts against the candidate: not delivered if it is the candidate's, delivered if it belongs to the step
+  `p3d-steps` or to the baseline. (2) A significant result the wrong way round ends the list as well.
+- **Nobody merges** a change to `score/`, `plant/`, `control/`, `robot/`, `rig/`, `fable/`, `bodies/` or `native/` into integration before the claim list has finished and has been read.
+- **After it, package 3 with package 5:** the new hand closes slower than the program reckons, so it drops hand-overs (10, 40, 100, 145). The program waits for the closing time that the hand's data name, at
+  the first grip and at the second. The two load cell gaps are closed in the same round.
+- **Printing.** Page and coupons of `6afd3a9` are allowed. Any later change to the page needs a new reader. A robot that tips over is not covered by the wrist joint.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
