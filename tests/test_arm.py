@@ -1206,6 +1206,8 @@ class Owner(unittest.TestCase):
         self.assertLessEqual(max(come["straight_mm"], away["straight_mm"]), setup.FREE_MM - 50)
         for k, x in z["by_fault"].items():
             self.assertEqual(sum(w["come"] for w in x.values()) > 0, k in ("thermometer dead", "loads dead", "loads stuck"), k)
+            if k.startswith("encoder") and k.endswith("freezes"):       # never found out: only if the owner's key ended the last hold in the next second
+                self.assertEqual({when for when, w in x.items() if w["unnoticed"]} - {"end"}, set(), k)
         self.assertEqual(z["lost"], [])
         self.assertEqual(set(z["first_2_s"]), {"one encoder", "a whole servo", *room.PAIRS})
         for k, x in z["first_2_s"].items():
@@ -1241,7 +1243,7 @@ class Owner(unittest.TestCase):
             self.assertGreaterEqual(x["runs"], 16)
             self.assertEqual((x["motion_began"], x["asked_for_a_hand"]), (0, 0), k)
             self.assertLess(x["hand_behind_mm"], -45, k)
-            self.assertLess(x["fingertip_ran_mm"], 250, k)      # 226 for the elbow in pkg4-firm02. It was 118 with the older servo model and 5 s to wait: a servo whose own encoder stands still pushes on until the torque goes
+            self.assertLess(x["fingertip_ran_mm"], 250, k)      # 226 for the elbow in pkg4-firm03. It was 118 with the older servo model and 5 s to wait: a servo whose own encoder stands still pushes on until the torque goes
 
     def test_how_often_a_healthy_arm_is_stopped(self):
         """arm/results/good.json: whole tries of healthy simulated arms, whose stops the page counts. The same arms with the servo model from before 25 December stand beside them: what is worse now comes from the servos, not from

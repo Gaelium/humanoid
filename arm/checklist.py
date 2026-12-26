@@ -170,7 +170,7 @@ def runs_away():
     """How far the fingertip got from its goal, at most, in the simulated tries in which an encoder stood still (arm/watch.py, arm/room.py words, arm/shake.py, the separate checks), rounded up to 50 mm."""
     z, shaken = json.loads((HERE / "results" / "watch.json").read_text())["quiet"], json.loads((HERE / "results" / "shake.json").read_text())
     seen = [x["tip_mm"][1] for k, m in z.items() if k.startswith("encoder") for x in m.values()] + [x for k, x in said()["ran_mm"].items() if k.endswith("freezes")]
-    seen += [x["fingertip_off_mm"][-1] for P in ("P 32", "P 16") for x in shaken[P]["now"].values() if isinstance(x, dict) and "fingertip_off_mm" in x]
+    seen += [x["fingertip_off_mm"][-1] for P in ("P 32", "P 16") for x in (*shaken[P]["now"].values(), *shaken[P]["stages"]["now"].values()) if isinstance(x, dict) and "fingertip_off_mm" in x]
     return f"{50 * int(np.ceil(max(*seen, CHECK_MM['RUNS']) / 50))} mm"
 
 

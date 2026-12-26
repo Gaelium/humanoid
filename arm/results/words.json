@@ -1,14 +1,14 @@
 {
  "batch": [
-  "pkg4-words05"
+  "pkg4-words06"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "2292add7bc7715027fbd86186f433221e4504dd7"
+  "3209ce28bcfd08120198fb12f221365667d88848"
  ],
  "code": [
-  "9e84816af682f1d74d2dd8864677f41b3329a00bac342e653dc7d53a8aa7a21a"
+  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
  ],
  "jobs": [
   4,
@@ -16,37 +16,37 @@
  ],
  "lost": [],
  "arms": 37,
- "faults": 2879,
+ "faults": 2890,
  "ran_mm": {
   "encoder 1 freezes": 477,
   "encoder 2 freezes": 247,
   "encoder 3 freezes": 609,
-  "encoder 4 freezes": 389,
-  "encoder 5 freezes": 253,
+  "encoder 4 freezes": 350,
+  "encoder 5 freezes": 248,
   "encoder 6 freezes": 74,
   "encoder 1 slips": 239,
   "encoder 2 slips": 238,
   "encoder 3 slips": 220,
   "encoder 4 slips": 139,
   "encoder 5 slips": 140,
-  "encoder 6 slips": 82,
+  "encoder 6 slips": 81,
   "thermometer dead": 81,
   "loads dead": 70,
   "loads stuck": 77,
   "loads halved": 83,
-  "servo 1 dies": 64,
+  "servo 1 dies": 93,
   "servo 2 dies": 208,
   "servo 3 dies": 286,
   "servo 4 dies": 140,
   "servo 5 dies": 92,
-  "servo 6 dies": 61,
+  "servo 6 dies": 48,
   "a doubt, then an encoder freezes": 244,
   "an encoder freezes, then a doubt": 291
  },
  "note": "What the screen said, and where the arm really was. hand_behind_mm: the hindmost corner of the hand while the arm waited, at most; below zero it is in front of the turning axis. waits, falls: how far any part came behind the axis, the elbow included, while it waited and after the key. ran_mm: how far the fingertip got from where the goals wanted it, at most, with torque on. straight, high: from the turning axis in any direction, and above the table. unnoticed: the owner's key ended it, at the end of the motion. first_2_s: a servo that loses its place in the first 2 s after the torque, alone, with its other readings, or within 1.5 s of a doubt: was a hand ever asked for? checked: an arm in doubt checked itself, and the torque went before the screen had asked for anybody: after so many s at most",
  "orders": {
   "come": {
-   "runs": 214,
+   "runs": 216,
    "called_back": 0,
    "hand_behind_mm": -66,
    "waits_mm": 105.0,
@@ -58,8 +58,8 @@
   "away": {
    "runs": 1008,
    "called_back": 0,
-   "hand_behind_mm": 320,
-   "waits_mm": 320.0,
+   "hand_behind_mm": 327,
+   "waits_mm": 327.0,
    "falls_mm": 448.0,
    "straight_mm": 456.0,
    "high_mm": 532.0,
@@ -78,12 +78,12 @@
     }
    },
    "away": {
-    "runs": 258,
+    "runs": 257,
     "hand_behind_mm": 279,
     "falls_mm": 423.0,
     "after": {
      "loads dead": 80,
-     "loads stuck": 82,
+     "loads stuck": 81,
      "a doubt, then an encoder freezes": 43,
      "an encoder freezes, then a doubt": 53
     }
@@ -91,23 +91,23 @@
   },
   "thermometer": {
    "come": {
-    "runs": 66,
+    "runs": 68,
     "hand_behind_mm": -71,
     "falls_mm": 116.0,
     "after": {
-     "thermometer dead": 66
+     "thermometer dead": 68
     }
    },
    "away": {
-    "runs": 686,
-    "hand_behind_mm": 320,
+    "runs": 685,
+    "hand_behind_mm": 327,
     "falls_mm": 448.0,
     "after": {
-     "thermometer dead": 91,
-     "servo 1 dies": 80,
+     "thermometer dead": 90,
+     "servo 1 dies": 81,
      "servo 2 dies": 77,
      "servo 3 dies": 79,
-     "servo 4 dies": 80,
+     "servo 4 dies": 79,
      "servo 5 dies": 75,
      "servo 6 dies": 82,
      "a doubt, then an encoder freezes": 68,
@@ -117,7 +117,7 @@
   },
   "weighed": {
    "away": {
-    "runs": 64,
+    "runs": 66,
     "hand_behind_mm": -29,
     "falls_mm": 110.0,
     "after": {
@@ -125,7 +125,7 @@
      "encoder 3 slips": 7,
      "encoder 4 slips": 4,
      "encoder 5 slips": 3,
-     "loads halved": 44
+     "loads halved": 46
     }
    }
   }
@@ -306,9 +306,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -398,9 +398,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -483,8 +483,8 @@
    "go": {
     "came": 3,
     "never_there": 0,
-    "cut": 1,
-    "unnoticed": 2,
+    "cut": 3,
+    "unnoticed": 0,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -566,8 +566,8 @@
    "back": {
     "came": 9,
     "never_there": 0,
-    "cut": 7,
-    "unnoticed": 2,
+    "cut": 9,
+    "unnoticed": 0,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -750,8 +750,8 @@
    "back": {
     "came": 9,
     "never_there": 0,
-    "cut": 7,
-    "unnoticed": 2,
+    "cut": 8,
+    "unnoticed": 1,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -788,8 +788,8 @@
    "torque on": {
     "came": 9,
     "never_there": 0,
-    "cut": 6,
-    "unnoticed": 2,
+    "cut": 7,
+    "unnoticed": 1,
     "come": 0,
     "away": 1,
     "really_behind": 0
@@ -1033,9 +1033,9 @@
     "really_behind": 0
    },
    "go": {
-    "came": 6,
+    "came": 5,
     "never_there": 0,
-    "cut": 5,
+    "cut": 4,
     "unnoticed": 1,
     "come": 0,
     "away": 0,
@@ -1055,8 +1055,8 @@
    "before": {
     "came": 9,
     "never_there": 0,
-    "cut": 4,
-    "unnoticed": 2,
+    "cut": 5,
+    "unnoticed": 1,
     "come": 0,
     "away": 3,
     "really_behind": 0
@@ -1091,8 +1091,8 @@
    "weigh": {
     "came": 9,
     "never_there": 0,
-    "cut": 7,
-    "unnoticed": 2,
+    "cut": 6,
+    "unnoticed": 3,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -1118,8 +1118,8 @@
    "back": {
     "came": 9,
     "never_there": 0,
-    "cut": 7,
-    "unnoticed": 2,
+    "cut": 8,
+    "unnoticed": 1,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -1134,9 +1134,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 9,
+    "came": 8,
     "never_there": 0,
-    "cut": 7,
+    "cut": 6,
     "unnoticed": 2,
     "come": 0,
     "away": 0,
@@ -1174,8 +1174,8 @@
    "to start": {
     "came": 9,
     "never_there": 0,
-    "cut": 7,
-    "unnoticed": 2,
+    "cut": 6,
+    "unnoticed": 3,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -1226,9 +1226,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 5,
+    "cut": 6,
     "unnoticed": 3,
     "come": 0,
     "away": 0,
@@ -1250,8 +1250,8 @@
     "never_there": 0,
     "cut": 2,
     "unnoticed": 0,
-    "come": 11,
-    "away": 8,
+    "come": 12,
+    "away": 7,
     "really_behind": 0
    },
    "to start": {
@@ -1297,21 +1297,21 @@
     "unnoticed": 0,
     "come": 1,
     "away": 20,
-    "really_behind": 9
+    "really_behind": 8
    },
    "go": {
-    "came": 12,
+    "came": 13,
     "never_there": 0,
     "cut": 0,
     "unnoticed": 0,
-    "come": 12,
+    "come": 13,
     "away": 0,
     "really_behind": 0
    },
    "end": {
-    "came": 20,
+    "came": 21,
     "never_there": 0,
-    "cut": 20,
+    "cut": 21,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1463,21 +1463,21 @@
     "unnoticed": 0,
     "come": 5,
     "away": 16,
-    "really_behind": 1
+    "really_behind": 2
    },
    "go": {
     "came": 13,
     "never_there": 0,
-    "cut": 2,
+    "cut": 3,
     "unnoticed": 0,
     "come": 8,
-    "away": 3,
+    "away": 2,
     "really_behind": 0
    },
    "end": {
-    "came": 18,
+    "came": 19,
     "never_there": 0,
-    "cut": 18,
+    "cut": 19,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1497,10 +1497,10 @@
    "hold": {
     "came": 9,
     "never_there": 0,
-    "cut": 1,
+    "cut": 0,
     "unnoticed": 0,
     "come": 0,
-    "away": 8,
+    "away": 9,
     "really_behind": 0
    },
    "to start": {
@@ -1524,10 +1524,10 @@
    "lean back": {
     "came": 8,
     "never_there": 0,
-    "cut": 1,
+    "cut": 0,
     "unnoticed": 0,
     "come": 0,
-    "away": 7,
+    "away": 8,
     "really_behind": 0
    },
    "weigh again": {
@@ -1542,26 +1542,26 @@
    "back": {
     "came": 9,
     "never_there": 0,
-    "cut": 1,
-    "unnoticed": 8,
+    "cut": 0,
+    "unnoticed": 9,
     "come": 0,
     "away": 0,
     "really_behind": 0
    },
    "go": {
-    "came": 5,
+    "came": 4,
     "never_there": 0,
     "cut": 0,
-    "unnoticed": 5,
+    "unnoticed": 4,
     "come": 0,
     "away": 0,
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
     "cut": 0,
-    "unnoticed": 8,
+    "unnoticed": 9,
     "come": 0,
     "away": 0,
     "really_behind": 0
@@ -1589,10 +1589,10 @@
    "hold": {
     "came": 9,
     "never_there": 0,
-    "cut": 5,
+    "cut": 4,
     "unnoticed": 0,
     "come": 0,
-    "away": 4,
+    "away": 5,
     "really_behind": 0
    },
    "to start": {
@@ -1641,9 +1641,9 @@
     "really_behind": 5
    },
    "go": {
-    "came": 3,
+    "came": 4,
     "never_there": 0,
-    "cut": 3,
+    "cut": 4,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1733,9 +1733,9 @@
     "really_behind": 3
    },
    "go": {
-    "came": 7,
+    "came": 8,
     "never_there": 0,
-    "cut": 7,
+    "cut": 8,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1780,9 +1780,9 @@
     "really_behind": 0
    },
    "to start": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1822,21 +1822,21 @@
     "unnoticed": 0,
     "come": 0,
     "away": 9,
-    "really_behind": 4
+    "really_behind": 3
    },
    "go": {
-    "came": 2,
+    "came": 3,
     "never_there": 0,
-    "cut": 2,
+    "cut": 3,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -1865,10 +1865,10 @@
    "hold": {
     "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
-    "away": 1,
+    "away": 0,
     "really_behind": 0
    },
    "to start": {
@@ -1914,7 +1914,7 @@
     "unnoticed": 0,
     "come": 0,
     "away": 9,
-    "really_behind": 2
+    "really_behind": 3
    },
    "go": {
     "came": 2,
@@ -1926,9 +1926,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -2006,21 +2006,21 @@
     "unnoticed": 0,
     "come": 0,
     "away": 9,
-    "really_behind": 2
+    "really_behind": 1
    },
    "go": {
-    "came": 4,
+    "came": 5,
     "never_there": 0,
-    "cut": 4,
+    "cut": 5,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
     "really_behind": 0
    },
    "end": {
-    "came": 8,
+    "came": 9,
     "never_there": 0,
-    "cut": 8,
+    "cut": 9,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -2080,7 +2080,7 @@
     "unnoticed": 0,
     "come": 0,
     "away": 9,
-    "really_behind": 7
+    "really_behind": 8
    },
    "weigh again": {
     "came": 9,
@@ -2110,9 +2110,9 @@
     "really_behind": 0
    },
    "end": {
-    "came": 9,
+    "came": 8,
     "never_there": 0,
-    "cut": 9,
+    "cut": 8,
     "unnoticed": 0,
     "come": 0,
     "away": 0,
@@ -2165,7 +2165,7 @@
   }
  },
  "checked": {
-  "runs": 299,
-  "longest_s": 2.88
+  "runs": 308,
+  "longest_s": 2.8
  }
 }

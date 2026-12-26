@@ -1,16 +1,14 @@
 {
  "batch": [
-  "pkg4-now01",
-  "pkg4-now02"
+  "pkg4-now03"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "07707f99e1bd7b352e8a51815590d2141a24819d",
-  "2292add7bc7715027fbd86186f433221e4504dd7"
+  "3209ce28bcfd08120198fb12f221365667d88848"
  ],
  "code": [
-  "9e84816af682f1d74d2dd8864677f41b3329a00bac342e653dc7d53a8aa7a21a"
+  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
  ],
  "jobs": [
   2,
@@ -26,16 +24,19 @@
     "hit": 2,
     "why": {
      "load, leave": 2
-    }
+    },
+    "stands_s": 1.56
    },
    "spoon": {
     "tries": 30,
-    "worked": 9,
-    "needless": 0,
+    "worked": 8,
+    "needless": 1,
     "hit": 1,
     "why": {
+     "frozen, lift": 1,
      "load, leave": 1
-    }
+    },
+    "stands_s": 1.72
    },
    "plate": {
     "tries": 30,
@@ -46,7 +47,8 @@
      "frozen, lift": 1,
      "stuck, back": 1,
      "load, lift": 2
-    }
+    },
+    "stands_s": 1.32
    }
   },
   "older servos": {
@@ -55,14 +57,16 @@
     "worked": 30,
     "needless": 0,
     "hit": 0,
-    "why": {}
+    "why": {},
+    "stands_s": 0.66
    },
    "spoon": {
     "tries": 30,
     "worked": 29,
     "needless": 0,
     "hit": 0,
-    "why": {}
+    "why": {},
+    "stands_s": 0.8
    },
    "plate": {
     "tries": 30,
@@ -71,7 +75,8 @@
     "hit": 1,
     "why": {
      "load, close": 1
-    }
+    },
+    "stands_s": 0.76
    }
   }
  },
