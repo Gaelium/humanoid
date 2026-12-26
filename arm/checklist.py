@@ -61,7 +61,7 @@ STOP = (
     "One stop is different: the program doubts a reading, beeps, and the arm holds still. STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. "
     "Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
     "Only if the screen says THE ARM HOLDS STILL AND WAITS FOR YOU may a hand come. Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key. "
-    "Else, within half a minute, take hold of it, from its RIGHT side only, carry its weight, press any key: it falls into your hand. Both times: after LETSGO seconds, or sooner, it lets go by itself",
+    "Else, within half a minute take hold of it, from its RIGHT side only, carry it, press any key: it falls into your hand. Both times, after LETSGO seconds or sooner, it lets go by itself",
     "If the screen says TORQUE MAY STILL BE ON, or the arm does something unexpected: switch off its power. It falls then too",
     "While the arm has power, never close the bridge's window or the laptop's lid, and never pull the USB cable. Nothing heavier than 0.5 kg in the jaw. Use only the commands on this page, never "
     "Simulo's own bridge from robot-sim: it has no guards",
@@ -69,7 +69,7 @@ STOP = (
 STEPS = (
     ("Read the labels, then fix the base", "Arm unplugged. The drawing shows the base from above.", (
         "Before its power supply is switched on for the first time, read the labels of all seven servos and of the supply. Servos 1 to 3, the large ones: 3095, and 12 V or C002. Servos 4 to 7, the small ones: 3215, and 12 V, C018 or C047. The supply, "
-        "beside OUTPUT: 12 V DC, 4 A or more. The same servos exist for 7.4 V (C001, C044, C046), look alike, and 12 V may destroy them. If one label says something else, or you cannot read it: the supply stays off, show an agent a photo",
+        "beside OUTPUT: 12 V DC, 4 A or more. The same servos exist for 7.4 V (C001, C044, C046), look alike, and 12 V may destroy them. If a label says something else or cannot be read, the supply stays off: show an agent a photo",
         f"Stand the base flat on the table that the objects will lie on, nothing under it, its turning axis {EDGE_MM} mm (75 to 85) from the table's rear edge and in the middle of its width. The arm reaches forward, over the side with the 40 mm notch",
         "One clamp on each side wing, from the rear edge, only on its rear part: 24 to 47 mm behind the turning axis, 30 to 69 mm out from the middle. Wood under the pads. Further forward the turning link hits them. "
         "No paper goes under a corner, and the base does not rock",
@@ -236,8 +236,8 @@ def forecast():
     if p["seed"] != SEED:
         return "The forecast for an arm that nobody has calibrated is being made anew, with places and arms that were not used for tuning."
     each = [f"{k} {o['worked']} of {o['of']}" + (f" ({o['different_places']} different places, repeated)" if o["different_places"] < TRIES else "") for k, o in p["objects"].items()]
-    return ("In simulation, over 20 imagined arms: " + ", ".join(each) +
-            ".")
+    return ("In simulation, over 20 imagined arms with errors that are guesses until step 6: " + ", ".join(each) +
+            ". None of these tries was used for tuning.")
 
 
 def checklist():
