@@ -3,7 +3,9 @@
     python -m plant.round6 used               writes plant/jobs/used-g7-27dec.json: every public request that a job of the queue, of any track, or attempts.jsonl names (plant/unseen.py)
     python -m plant.round6 jobs STEP SIDE     the list of a step, one job per request and four conditions. SIDE is before or after. Entry score.run:one
     python -m plant.round6 plans STEP [known] planning alone on once01 and dev150, the tasks that the step can act on, five requests per job. Entry plant.round6:plans
-    python -m plant.round6 same BATCH         these plans against the stored runs of the candidate of round 4 (p3h-r4, once01-r4): way, places to feel at, squeeze, seconds of thinking
+    python -m plant.round6 same BATCH [B ...] these plans against the stored runs of the candidate of round 4 (p3h-r4, once01-r4): way, places to feel at, squeeze, seconds of thinking.
+                                              B: the plans of steps that are kept already, which take the place of the stored ones
+    python -m plant.round6 changed STEP SIDE BATCH [B ...]   the list of the requests that differ there
     python -m plant.round6 read BEFORE AFTER  what a step won and lost, by condition and by name
 
 THE RULE OF THE DRAWS, written down on 27 December 2026 before any request was drawn. From the public sets homesthree (from index 60 on), homesfour and homesfive: drop every request in
@@ -35,8 +37,9 @@ STEPS = dict(
     force=(dict(force=True), [(("mug",), 8, ANY), (("shelf", "bowl", "plate", "bin"), 4, FAMILIAR), (("sink", "rack", "cup"), 4, ANY)], ("cup", "mug", "shelf", "sink", "rack", "bowl", "plate", "bin"), ("camera",)),
     unfold=(dict(unfold=True), [(("bowl", "plate", "bin"), 5, UNFAMILIAR), (("bowl", "plate", "bin"), 2, FAMILIAR)], ("bowl", "plate", "bin"), BOTH),
     stroke=(dict(stroke=True), [(("scrubber",), 8, ANY), (("palmbrush",), 4, ANY)], ("scrubber", "palmbrush"), BOTH),
+    walls=(dict(walls=True), [(("mug",), 6, FAMILIAR)], ("cup", "bowl", "plate", "bin", "mug", "spoon", "block", "sink", "rack", "scrubber", "palmbrush", "handoff"), ("camera",)),
 )
-KEPT = ("force", "unfold")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
+KEPT = ("force", "unfold", "stroke")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
     force="""Written before the draw. 36 requests: 8 mugs, 4 each of sink, rack and cup, and 4 each of shelf, bowl, plate and bin in familiar rooms: in the others no shelf plans, and the unused dishes there are
@@ -50,6 +53,10 @@ than today for the others, whose checks are compiled now. On once01 the camera p
     stroke="""Written before the draw. 12 requests, 8 scrubbers and 4 brushes. Nearly all of them get another plan, 160 mm of wiping in place of 136 or 150: of 23 development requests that were
 looked at all planned it. Today 1 to 3 of the scrubbers miss the 120 mm as a first build, by slip and play. One or two of them are won over mid and firstbuild together, none without errors.
 Brushes stay as they are, 8 of 8 over both conditions or the same as before. Lost: none; if one is lost, then because the longer way meets a canister. Runs get 1 to 5 s longer.""",
+    walls="""Written before the draw. First planning alone, the 240 requests of once01 and dev150 whose tasks it can act on, familiar rooms and others. In most familiar rooms one or both partitions are
+found now, but the way changes in at most 15 of the 240: they stand out of the way of nearly every plan. No place to feel at goes, no squeeze changes, nothing that plans is refused. once01 134
+gets another way and is won. Then the requests that changed, before and after, and 6 fresh mugs in familiar rooms, of which 5 or 6 stay as they are. So few fresh changes that the step will most
+likely be "not shown", and stay or go by the plans.""",
 )
 
 
@@ -85,8 +92,8 @@ def sides(step, controller="camera"):
     return dict(before=planner(done, controller), after=planner([*done, step], controller))
 
 
-def jobs(step, side):
-    for name, index in drawn(step):
+def jobs(step, side, these=None):
+    for name, index in these if these is not None else drawn(step):
         yield dict(set=name, index=index, controller="camera", conditions=candidate.CONDITIONS, contacts="all", options=candidate.OPTIONS, planner=sides(step)[side])
 
 
@@ -138,21 +145,31 @@ def stored(name, controller):
     return out
 
 
-def same(batch):
+def same(batch, *kept, show=True):
+    """-> [(set, index)] of the requests that are planned otherwise."""
     from simq import store
-    old, count, rows = {}, Counter(), 0
+    old, count, rows, moved = {}, Counter(), 0, []
+    for name in kept:
+        for x in store.results(name):
+            for r in x["record"]["plans"]:
+                key = x["params"]["set"], x["params"]["controller"]
+                old.setdefault(key, stored(*key))[r["index"]] = r
     for x in store.results(batch):
         p = x["params"]
         key = p["set"], p["controller"]
-        old.setdefault(key, stored(*key))
+        if key not in old:
+            old[key] = stored(*key)
         for new in (x["record"] or {}).get("plans", ()):
             was, rows = old[key][new["index"]], rows + 1
             differs = [k for k in ("refusal", "path", "edge") if was[k] != new[k]]
             slower = (new["think_s"] or 0.) - (was["think_s"] or 0.)
             count.update(differs), count.update(["squeeze"] * bool((new["info"].get("force") or {}).get("on")))
-            if differs or abs(slower) > .02:
+            moved += [(p["set"], new["index"])] * bool(differs)
+            if show and (differs or abs(slower) > .02):
                 print(*key, new["index"], p["task"], new["cell"], *(f"{k}: {str(was[k])[:12]} -> {str(new[k])[:12]};" for k in differs), f"thinks {was['think_s']} -> {new['think_s']} s,", f"squeeze {new['effort']}")
-    print(f"{rows} requests planned again. Other than stored: {dict(count) or 'nothing'}")
+    if show:
+        print(f"{rows} requests planned again. Other than stored: {dict(count) or 'nothing'}")
+    return sorted(moved)
 
 
 def read(before, after):
@@ -181,6 +198,9 @@ if __name__ == "__main__":
         USED.write_text(json.dumps(unseen.used()) + "\n")
     elif what in ("jobs", "plans"):
         for job in jobs(*given) if what == "jobs" else planning(*given):
+            print(json.dumps(job))
+    elif what == "changed":
+        for job in jobs(*given[:2], same(*given[2:], show=False)):
             print(json.dumps(job))
     else:
         dict(same=same, read=read)[what](*given)

@@ -74,8 +74,10 @@ class Settings:
 
 def edges(w):
     """[(axis, x or y of the edge, direction to the inside, range along it, height)] of the boxes that a fingertip may touch. The ends of the worktop only
-    in a room without side panels: beside a panel there is no room for the hand, and the frame of the camera doesn't show where the worktop ends."""
-    out, panels = [], w.d.get("skirt") or w.d.get("observed_sides")
+    in a room without side panels: beside a panel there is no room for the hand, and the frame of the camera doesn't show where the worktop ends. A partition far out beside the back
+    wall (control/see.py, walls) is no panel: ``careful`` fears one behind each end of the worktop already."""
+    seen = w.d.get("observed_sides") or ()
+    out, panels = [], (w.d.get("skirt") or seen) and not (seen and all(x.get("alone") for x in seen))
     for name in SUPPORTS:
         if name == "basin" or name not in w.names:
             continue

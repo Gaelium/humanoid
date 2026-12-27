@@ -6,8 +6,9 @@ from unittest import mock
 
 import numpy as np
 
-from control import core, force, unfold
+from control import core, edge, force, see, unfold
 from fable import kin, skills, skills_bimanual
+from fable.world import World, settings
 from plant import candidate, round6
 from score import conditions, controllers, run, sets
 
@@ -133,6 +134,35 @@ class Stroke(unittest.TestCase):
         a, b = (seen("dev150", 0, roomy=True, **more) for more in ({}, dict(stroke=True)))
         self.assertEqual((a.info["roomy"], a.prog.notes, run.sha(a.prog.recipe())), (b.info["roomy"], b.prog.notes, run.sha(b.prog.recipe())))
         self.assertNotIn("stroke", b.info)
+
+
+class Walls(unittest.TestCase):
+    def room(self, index, **more):
+        with mock.patch.object(controllers, "_plan", lambda case, room, options, think_s=0.: controllers.Plan(believed=room)):
+            return seen("dev150", index, cabinet=True, rears=True, tops=True, **more).believed
+
+    def test_partitions_farther_out_are_found_where_they_stand_and_take_no_edge_away(self):
+        found = 0
+        for index in range(30):
+            case = sets.request("dev150", index)
+            old, new = self.room(index), self.room(index, walls=True)
+            if old is None or case["task"] in ("shelf", "drawer", "cupboard"):
+                self.assertEqual(old, new)
+                continue
+            sides = [w for w in new.get("observed_sides", ()) if w.get("alone")]
+            self.assertEqual([w for w in new.get("observed_sides", ()) if not w.get("alone")], list(old.get("observed_sides", ())))
+            found += len(sides)
+            for w in sides:
+                self.assertTrue(see.FAR <= w["inner"] < see.FARTHER)
+                self.assertLess(abs(w["inner"] - (.5 * case["room"]["aisle"] - .019)), .010, (index, w["sign"]))         # its face in the true room
+            if sides and case["task"] in ("cup", "mug", "sink", "rack"):
+                a, b = (edge.edges(World(settings(controllers.brief(case, {}), d), .02)) for d in (old, new))
+                self.assertEqual(a, b)
+        self.assertGreater(found, 8)
+
+    def test_it_needs_the_nearer_ones(self):
+        with self.assertRaises(ValueError):
+            seen("dev150", 0, walls=True)
 
 
 class Draws(unittest.TestCase):

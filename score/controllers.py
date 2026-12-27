@@ -158,8 +158,9 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, tops=False, board=False, second=False, force=False, **options):
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, **options):
     """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+    ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
     not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
     ``board``: a shelf board has to stand out. ``force``: the squeeze for the worst weight and friction (control/force.py). ``second``: and in ``other``, the calibration and image of the
@@ -170,6 +171,8 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
         raise ValueError("mug is direct, fitted or either")
     if tops not in (False, True, "strip"):
         raise ValueError("tops is on, off or strip")
+    if walls and not rears:
+        raise ValueError("The switch walls goes with rears")
     if len(other) != 2 * bool(second):
         raise ValueError("The switch second goes with one further frame")
     try:
@@ -186,7 +189,7 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("board", board), ("tops", tops)) if on]
+    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
     taken, note = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"), force=force, stroke=options.get("stroke"))), "camera"), {}
     if look or second:
         from control import see
