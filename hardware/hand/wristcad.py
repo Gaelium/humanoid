@@ -1,308 +1,631 @@
-"""The wrist behind the palm, with the seat of the force sensor. A CONCEPT: NOT FOR PRINTING, not built, not tested. Same frame as cad.py, mm.
+"""The wrist behind the palm, from the axle to the forearm tube, with the seat of the force sensor. NOT RELEASED: calculated and drawn, nothing built. Same frame as cad.py, mm.
 
-  /path/to/cad/python -B -m hardware.hand.wristcad --out <folder>      STEP files in place, and pictures. No STL and no print plate on purpose
+  /path/to/cad/python -B -m hardware.hand.wristcad --out <folder>      drawings (DXF) of every sheet part, print plates and page of the printed ones, STEP files, pictures
 
-It goes where the simulated robot has a plain spindle and a trunnion, and fits both hands. The palm stays as it is. From the palm to the forearm:
-  axle      12 mm, turns with the palm, in two bearings 6901. A shaft collar between them takes push and pull
-  carriage  bearing housing (printed), the fixed 44-tooth roll wheel, two metal plates and three blocks
-  leaves    two strips of spring steel, 39 mm apart. Bending, side force and twist go through them
-  hub       two metal plates and two blocks between the pitch wheels. The wheels sit on stub axles, an M6 in each, as at the palm
-  cell      a 20 kg bar, upright between the leaves. Its upper end is screwed on the hub, a strip and an M3 screw pull and push the lower one
-  pins      two, fixed in the hub, with .45 mm of play in the plates of the carriage: the end stop in both directions
-Putting it together: STEPS. export.py moves every part in along its way, tries for every screw whether head and key have a free path, and for the nuts whether a spanner has. Nobody has
-tried it with parts in the hand. The screw in the cell is tightened first, on the bench, with a drop of thread locker on both threads of the adapter; the two nuts at the strip last,
-from below with two open spanners of 5.5 mm, by the rule ZERO AND SCALE in cell.py. The palm comes on the axle after all that, as today.
-The calculation is in cell.py, all numbers are in wristparams.py. Without the sensor the bar, the strip and the converter stay out and an M4 on each side ties the carriage to the hub.
-Not designed and not drawn: teeth, the arms that carry the stub axles, the yaw joint, both servo drives of the pitch, the forearm, and any cable beyond the hub. OPEN, TOO: how the
-cable of the jaw servo gets from the palm, which turns, to the wrist, which doesn't. The room kept free for it (room_bus) begins at a tie on the housing and says nothing about the way before.
-
-Where it comes from: hardware/BOM.md already asks for a load cell with an axial flexure per hand. A pair of parallel leaves and a single point cell are
-standard elements. No drawing of somebody else was used but the outside dimensions of the bought parts, see NOTICE.
+They go to a folder of their own, WRIST_NOT_RELEASED, and never beside the hands: export.py writes neither into the print folder. From the palm to the forearm:
+  palm      the 12 mm axle that turns with the palm, and a pinion with a disc on the horn of each roll servo
+  foot      two bearings for the axle, one in a plate, one in the fixed 44-tooth roll wheel, four spacers between the two, a printed spool for the cable; below, three sheets that hold both leaves
+  leaf      two strips of spring steel. Bending, side force and twist go through them
+  cell      a 50 kg bar that hangs behind the unit. Its lower end is screwed on the bracket of the foot, an M3 ties the upper one to the hub. It takes nearly all of a push or a pull
+  hub       three sheets above the leaves, two with legs that hold the M6 of the pitch axis between them, a bar with threads in front, and the two toothed pitch wheels
+  yoke      two arms with bearings and pitch servos, two cross plates, a tube as spindle, through which the cables go
+  forearm   a printed block on the end of the square tube, two bearings, two yaw servos on a plate, one belt
+Putting it together: STEPS. export.py moves every part in along its way and tries for every screw whether head and key have a free path, and for the nuts whether a spanner has. Nobody has
+tried it with parts in the hand. What each part holds: cell.py for the unit with the sensor, yoke.py for the rest. GRADE says what may be tried and what is an idea.
+Where it comes from: two parallel leaves and a single point cell are standard elements. The arms, cross plates and the one belt round three pulleys follow the simulated robot, robot/package.py.
+No drawing of somebody else was used but the outside dimensions of the bought parts, see NOTICE.
 """
 import argparse
 from functools import lru_cache
+from math import acos, asin, atan2, cos, pi, radians, sin, sqrt, tan
 from pathlib import Path
 
 import cadquery as cq
 
 from . import params as P, wristparams as W
-from .cad import HEAD, box, rod, solid
+from .cad import HEAD, box, extrude, rod, roll_servo, servo, solid
 
-HEADS = dict(HEAD, flat4=(4., 2.3))
-# name: (moves with, material, made how)
+HEADS = dict(HEAD, flat4=(4.48, 4.48 - 2.15), socket4=(3.5, 4.), socket5=(4.25, 5.), socket6=(5., 6.), nut4=(3.5, 3.2), nut5=(4., 4.7), nut6=(5., 5.))      # ISO 4762 and 10642: radius, height; ISO 4032: half of the width over the flats, height
+WEIGHT = dict(board=2.3, pitch_servo=P.SERVO_G, yaw_servo=P.SERVO_G, bearing_rear=6., bearing_front=6., ball=14., yaw_ball_low=18., belt=25., tube30=0.)      # g of bought parts, from catalogues. The forearm tube is not the wrist's
+G = dict(al7=2.81, al6=2.70, steel=7.85, spring=7.85, petg=1.27, alu=2.70, cell=2.78, brass=8.4)       # g/cm3
+FRONT_, BACK, UP, DOWN, LEFT, RIGHT = (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)
+# name: (moves with, material, how it is made, how many are alike). A name with +1 has a twin on the other side
 PARTS = {
-    "axle": ("palm", "steel", "bought, sawn"), "ring": ("palm", "petg", "printed"), "collar": ("palm", "steel", "bought"), "shim": ("palm", "steel", "bought"),
-    "bearing_rear": ("carriage", "steel", "bought"), "bearing_front": ("carriage", "steel", "bought"),
-    "housing": ("carriage", "petg", "printed"), "roll_wheel": ("carriage", "steel", "bought gear, bored"),
-    "carriage+1": ("carriage", "plate", "laser cut"), "carriage-1": ("carriage", "plate", "laser cut"),
-    "front_low": ("carriage", "plate", "sawn and drilled"), "rear_low": ("carriage", "plate", "sawn and drilled"), "link": ("carriage", "plate", "sawn and drilled"),
-    "front_low_clamp": ("carriage", "steel", "laser cut"), "rear_low_clamp": ("carriage", "steel", "laser cut"), "link_clamp": ("carriage", "steel", "laser cut"),
-    "leaf_front": ("leaves", "steel", "laser cut"), "leaf_rear": ("leaves", "steel", "laser cut"),
-    "strip": ("link", "steel", "laser cut"), "pull_nut": ("link", "steel", "bought"), "lock_nut": ("link", "steel", "bought"),
-    "cell": ("cell", "plate", "bought"), "adapter": ("cell", "steel", "bought"), "washer": ("cell", "steel", "bought"), "pull_screw": ("cell", "steel", "bought, shortened"),
-    "hub+1": ("hub", "plate", "laser cut"), "hub-1": ("hub", "plate", "laser cut"), "front_top": ("hub", "plate", "sawn and drilled"), "rear_top": ("hub", "plate", "sawn and drilled"),
-    "front_top_clamp": ("hub", "steel", "laser cut"), "rear_top_clamp": ("hub", "steel", "laser cut"), "pin_front": ("hub", "steel", "bought"), "pin_rear": ("hub", "steel", "bought"),
-    "pitch_wheel+1": ("hub", "plate", "bought gear, bored"), "pitch_wheel-1": ("hub", "plate", "bought gear, bored"), "stub+1": ("hub", "steel", "bought, sawn"), "stub-1": ("hub", "steel", "bought, sawn"),
-    "tray": ("hub", "petg", "printed"), "board": ("hub", "petg", "bought")}
-OPTIONAL = "strip", "pull_nut", "lock_nut", "cell", "adapter", "washer", "pull_screw", "link", "link_clamp", "tray", "board"        # stay out of a hand without the sensor
-PRINTED = {"housing": "x-", "ring": "x-", "tray": "z-"}             # and the side that would lie on the bed
-ROOMS = "room_board", "room_plug", "room_wire", "room_bus"         # air that has to stay free for the board, its plug, the wires of the cell and the servo cable
-WEIGHT = dict(board=2.3)                                            # g, its page
-SLIT = .15                                                          # between housing and plates, per side
-KEY_HOLE = 2.                                                       # radius of the hole in the housing for the 3 mm key of the collar. Its set screw sits in the collar before
-SPANNER = 13., 3.                                                   # width and thickness of the head of an open spanner of 5.5 mm. A usual size, not looked up
-FRONT, BACK, UP, DOWN, LEFT, RIGHT = (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0), (0, -1, 0)
-# step: (steps that it builds on, {part, or everything of a step: the side it comes from, None for what lies there first}, screws and nuts that are tightened then, by the start of their names)
-STEPS = {
-    "cell":     ((), dict(cell=None, adapter=BACK, washer=BACK, pull_screw=BACK), ("cell_screw",)),
-    "rear":     (("cell",), dict(rear_top=BACK, rear_low=BACK, leaf_rear=BACK, rear_top_clamp=BACK, rear_low_clamp=BACK), ("rear_",)),
-    "front":    ((), dict(front_top=None, leaf_front=FRONT, front_low=FRONT, front_top_clamp=FRONT, front_low_clamp=BACK), ("front_",)),
-    "link":     ((), dict(link=None, strip=FRONT, link_clamp=FRONT), ("strip_",)),
-    "body":     (("rear",), {"pull_nut": FRONT, "step link": FRONT, "lock_nut": FRONT, "step front": FRONT, "carriage+1": LEFT, "carriage-1": RIGHT}, ("plate_",)),
-    "bearings": ((), dict(housing=None, bearing_rear=FRONT, ring=FRONT, collar=FRONT, shim=FRONT, bearing_front=FRONT, axle=FRONT, roll_wheel=FRONT), ("wheel_", "collar_")),
-    "carriage": (("body",), {"step bearings": FRONT}, ("housing_",)),
-    "side+1":   ((), {"hub+1": None, "stub+1": LEFT}, ("stub+1",)),
-    "side-1":   ((), {"hub-1": None, "stub-1": RIGHT}, ("stub-1",)),
-    "hub":      (("carriage",), {"step side+1": LEFT, "step side-1": RIGHT, "pin_front": LEFT, "pin_rear": LEFT}, ("hub_",)),
-    "pitch":    (("hub",), {"pitch_wheel+1": LEFT, "pitch_wheel-1": RIGHT}, ("pitch_", "nut_")),
-    "tray":     (("pitch",), dict(tray=UP), ("tray_",)),
-    "board":    (("tray",), dict(board=UP), ())}
+    "axle": ("palm", "steel", "12 mm shaft with an M6 thread, sawn", 1), "roll_pinion+1": ("palm", "al7", ".250 sheet", 2), "disc+1": ("palm", "al6", ".090 sheet", 2),
+    "plate": ("foot", "al7", ".250 sheet", 1), "roll_wheel": ("foot", "al7", ".190 sheet", 1), "bearing_rear": ("foot", "steel", "bought", 1), "bearing_front": ("foot", "steel", "bought", 1),
+    "post0": ("foot", "alu", "bought", 4), "spool": ("foot", "petg", "printed", 1), "front": ("foot", "al7", ".190 sheet", 1),
+    "foot_a": ("foot", "al7", ".250 sheet", 3), "bracket": ("foot", "al7", ".250 sheet", 1), "pad_a": ("foot", "al7", ".250 sheet", 2), "cell": ("foot", "cell", "bought", 1),
+    "leaf_front": ("leaf", "spring", ".015 spring steel", 2),
+    "comb_a": ("hub", "al7", ".250 sheet", 2), "crown": ("hub", "al7", ".250 sheet", 1), "clamp_front": ("hub", "al7", ".125 sheet", 2), "nutbar": ("hub", "al7", ".250 sheet", 1), "tongue": ("hub", "al7", ".190 sheet", 1),
+    "tube": ("hub", "alu", "bought", 1), "pitch_wheel+1": ("hub", "al7", ".250 sheet", 2), "ring+1": ("hub", "steel", "bought", 2), "tray": ("foot", "petg", "printed", 1), "board": ("foot", "petg", "bought", 1),
+    "arm+1": ("yoke", "al6", ".250 sheet", 2), "ball+1": ("yoke", "steel", "bought", 2), "shim+1": ("yoke", "steel", "bought", 2), "cross_low": ("yoke", "al6", ".250 sheet", 2), "spindle": ("yoke", "alu", "tube, sawn", 1),
+    "pinion_a+1": ("yoke", "steel", ".190 sheet steel", 4), "pitch_servo+1": ("yoke", "petg", "bought", 2), "yaw_shim": ("yoke", "petg", "printed", 1), "pulley_yaw": ("yoke", "petg", "printed", 1),
+    "block": ("forearm", "petg", "printed", 1), "yaw_ball_low": ("forearm", "steel", "bought", 2), "servo_plate": ("forearm", "al6", ".125 sheet", 1), "strip": ("forearm", "al6", ".125 sheet", 1),
+    "yaw_servo+1": ("forearm", "petg", "bought", 2), "pulley+1": ("forearm", "petg", "printed", 2), "belt": ("forearm", "petg", "bought", 1), "tube30": ("forearm", "alu", "the forearm itself", 1)}
+TWINS = {"post1": "post0", "post2": "post0", "post3": "post0", "foot_b": "foot_a", "foot_c": "foot_a", "leaf_rear": "leaf_front", "comb_b": "comb_a", "clamp_rear": "clamp_front",
+         "cross_high": "cross_low", "pad_b": "pad_a", "yaw_ball_high": "yaw_ball_low", "pinion_b+1": "pinion_a+1"}
+PRINTED = {"block": "z+", "spool": "x-", "tray": "z-", "pulley_yaw": "z+", "pulley+1": "z-", "yaw_shim": "z-"}      # and the side that lies on the bed
+SOLID = "block", "pulley_yaw", "pulley+1", "yaw_shim"               # printed full
+SUPPORTS = "pulley+1",              # its flange hangs 1.6 mm over the bed
+ROOMS = "room_board", "room_wire", "room_coil", "room_lead", "room_bore"         # air that has to stay free
+KEY = 80.                   # mm of free way behind the head of a screw: a hexagon key and two fingers
+SPANNER = {3.: (13., 3.), 4.: (16., 3.5), 5.: (18., 4.), 6.: (22., 5.)}          # width and thickness of the head of an open spanner. Usual sizes, not looked up
 
 
-def csk(kind, length, core, at, way):
-    """Countersunk screw whose head ends flush at ``at``."""
-    r = HEADS[kind][0]
-    at, way = cq.Vector(*at), cq.Vector(*way)
-    return cq.Solid.makeCylinder(core / 2., length, at, way).fuse(cq.Solid.makeCone(r, core / 2., r - core / 2., at, way))
+def names():
+    """Every body of the wrist but the screws: (name, the part that it is a copy of)."""
+    out = []
+    for n in [*PARTS, *TWINS]:
+        like = TWINS.get(n, n)
+        out += [(n, like)] + ([(n[:-2] + "-1", like)] if n.endswith("+1") else [])
+    return out
 
 
-def cut_xz(points, y0, y1):
+def both(points):
+    """The +y half of a (y, z) outline, from the middle at the top to the middle at the bottom, and its mirror image."""
+    out = []
+    for q in [*points, *[(-y, z) for y, z in reversed(points)]]:
+        if not out or abs(q[0] - out[-1][0]) + abs(q[1] - out[-1][1]) > 1e-9:
+            out.append(q)
+    return out[:-1] if abs(out[0][0] - out[-1][0]) + abs(out[0][1] - out[-1][1]) < 1e-9 else out
+
+
+def upright(points, y0, y1):
     """An (x, z) outline between two y."""
-    return cq.Workplane("XZ", origin=(0, y1, 0)).polyline(points).close().extrude(y1 - y0).val()
+    return cq.Workplane("XZ", origin=(0, max(y0, y1), 0)).polyline([tuple(map(float, p)) for p in points]).close().extrude(abs(y1 - y0)).val()
 
 
+def flat(points, z0, z1):
+    """An (x, y) outline between two z."""
+    return cq.Workplane("XY", origin=(0, 0, z0)).polyline([tuple(map(float, p)) for p in points]).close().extrude(z1 - z0).val()
+
+
+def gear(teeth, play=W.PLAY, cuts=5):
+    """Outline of a wheel of module 1 with involute flanks of 20 degrees, a tooth on the first axis. The same rule as robot/tooth.py, for any number of teeth."""
+    a = pi / 9.
+    r, tip, root, base = teeth / 2., teeth / 2. + 1., teeth / 2. - 1.25, teeth / 2. * cos(a)
+    beta = (pi / 4. - play / 4.) / r + tan(a) - a                   # half angle of a tooth at the base circle
+    start = sqrt(max(0., (root / base)**2 - 1.))
+    roll = [start + (sqrt((tip / base)**2 - 1.) - start) * i / cuts for i in range(cuts + 1)]
+    side = [(base * sqrt(1. + t * t), beta - t + atan2(t, 1.)) for t in roll]
+    half = ([(root, side[0][1])] if root < base - 1e-9 else []) + side
+    gap = [(root, pi / teeth)]
+    tooth = [(q, -b) for q, b in gap + half] + [(tip, 0.)] + half[::-1]
+    return [(q * cos(b + 2. * pi * k / teeth), q * sin(b + 2. * pi * k / teeth)) for k in range(teeth) for q, b in tooth]
+
+
+def cone(r0, r1, length, at, way):
+    return cq.Solid.makeCone(r0, r1, length, cq.Vector(*at), cq.Vector(*way))
+
+
+# --- screws ------------------------------------------------------------------------------------------------------------
 def fasteners():
-    """Every screw of the unit: (name, moves with, kind of its head, length, thread, middle of the head, way of the tip). All heads are countersunk and flush: the plates pass each other .6 mm apart."""
-    out, (t, half) = [], (W.LEAVES["x"], .5 * W.LEAVES["t"])
-    y1, y3 = W.WRIST_Y[1], W.WRIST_Y[3]
-    long, y, z0 = W.WHEEL_SCREWS
-    heads = dict(front_low=(t[1] - half - W.CLAMP, 1), front_top=(t[1] + half + W.CLAMP, -1), rear_low=(t[0] - half - W.CLAMP, 1), rear_top=(t[0] - half - W.CLAMP, 1))
-    for name, (d, *at) in W.HOLD.items():                           # leaves on their blocks
-        x, way = heads[name]
-        for i, (v, z) in enumerate(at):
-            cell = name == "rear_top" and i == 2                    # through clamp, leaf and block into the cell
-            out.append((f"{name}_{i}", "hub" if name.endswith("top") else "carriage", f"flat{5 if cell else d:.0f}", 25. if cell else 10., 5. if cell else d, (x, v, z), (way, 0, 0)))
+    """Every screw as a dict: name, group it moves with, head, thread, length, seat (where its head rests), way of the tip, through (parts with a clearance hole), into (the part with its
+    thread), nut (|way| from the seat to the near face, kind) and extra nuts for the M3 of the cell."""
+    out = []
+    def put(name, group, head, d, long, seat, way, through=(), into=None, nut=None):
+        out.append(dict(name=name, group=group, head=head, d=d, long=long, seat=seat, way=way, through=through, into=into, nut=nut))
+    layers = "leaf_rear", "leaf_front"
+    for i, (y, z) in enumerate(W.HUB_M5):                           # from behind into one bar with three threads: no spanner would get at nuts there
+        put(f"hub{i}", "hub", "socket5", 5., 40., (-W.TONGUE[1], y, z), FRONT_, ("tongue", "clamp_rear", "comb_a", "comb_b", "crown", "clamp_front", *layers), "nutbar")
+    for i, (y, z) in enumerate(W.FOOT_M5):                          # from behind into the bearing plate
+        put(f"foot{i}", "foot", "socket5", 5., 40., (-W.BRACKET[1], y, z), FRONT_, ("bracket", "foot_a", "foot_b", "foot_c", "front", *layers), "plate")
+    for i, (y, z) in enumerate(W.POSTS):                            # from the front through the roll wheel. Countersunk by hand: the pinions and the palm pass in front
+        put(f"post{i}", "foot", "flat4", 4., 30., (W.WHEEL[1], y, z), BACK, ("roll_wheel",), "plate")
+    (front, back), low = W.cell_x(), W.PULL_Z - W.CELL["holes"]
+    put("cell_low", "foot", "socket5", 5., 30., (-W.OUTER, 0., low), BACK, ("bracket", "pad_a", "pad_b"), "cell")
+    put("cell_top", "hub", "button3", 3., 30., (back - W.WASHER[0], 0., W.PULL_Z), FRONT_, (), "tongue")
+    (a, y, z), (u, _, t), (p, q) = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"]
+    for i, (v, w) in enumerate(((1, 1), (-1, -1))):                 # two of its four holes are enough
+        put(f"board{i}", "foot", "button25", 2.5, 6., (a + u / 2. + v * p / 2., y + t, z + W.BOARD["size"][1] / 2. + w * q / 2.), RIGHT, (), "tray")
+    far = W.GEAR_Y[1] + W.RING[2]
+    put("axis", "hub", "socket6", 6., 80., (0., far, 0.), RIGHT, ("tube", "pitch_wheel+1", "pitch_wheel-1"), nut=(2. * far, "nut6"))
     for s, side in ((1, "+1"), (-1, "-1")):
-        put = lambda name, *rest: out.append((name + side, *rest))
-        for n, x, z in (("front", 15.5, -23.9), ("rear", -23.5, -23.9)):                           # carriage plates to the low blocks
-            put(f"plate_{n}", "carriage", "flat4", 10., 4., (x, s * y1, z), (0, -s, 0))
-        for i, z in enumerate((0., 6.1)):                           # and to the block of the strip
-            put(f"plate_link{i}", "link", "flat3", 6., 3., (1.2, s * y1, z), (0, -s, 0))
-        for i, (x, z) in enumerate(((26., 14.5), (36., 14.5), (26., -14.5), (36., -14.5))):        # housing on the plates, into the plastic behind them
-            put(f"housing_{i}", "carriage", "flat3", 10., 3., (x, s * 17., z), (0, -s, 0))
-        for i, (x, z) in enumerate(((7., 19.8), (-22., 23.), (-18.7, 14.5))):                      # hub plates to the top blocks
-            put(f"hub_{i}", "hub", "flat4", 10., 4., (x, s * y3, z), (0, -s, 0))
-        for i, (x, z) in enumerate(wheel_bolts()):                  # pitch wheel on the hub plate, from outside: it covers the screws of that plate
-            put(f"pitch_{i}", "hub", "flat4", 10., 4., (x, s * W.PITCH_GEAR[1], z), (0, -s, 0))
-        put("stub", "hub", "flat6", 12., 6., (0., s * W.WRIST_Y[2], 0.), (0, s, 0))                # stub axle, metal on metal
-        put("strip_", "link", "flat3", 8., 3., (7.5, s * 6.5, 4.6), (-1, 0, 0))
-        for i, z in enumerate((z0, -z0)):                           # the fixed roll wheel, from the front into the plastic of the housing
-            put(f"wheel_{i}", "carriage", "flat3", long, 3., (P.ROLL_GEAR[1], s * y, z), (-1, 0, 0))
-        put("tray_", "hub", "flat3", 8., 3., (-22., s * 5., 30.), (0, 0, -1))                      # tray on the rear block
+        put("roll_mid" + side, "palm", "button3", 3., 14., (W.ROLL_PINION[0], s * P.ROLL_Y, 0.), FRONT_, ("roll_pinion" + side, "disc" + side))
+        for i, (x, z) in enumerate(servo_holes()):
+            put(f"pitch_case{i}{side}", "yoke", "tap2", 2., 10., (x, s * W.ARM[0], z), (0, s, 0), ("arm" + side,))
+        put("pitch_mid" + side, "yoke", "button3", 3., 14., (0., s * W.PINION[0], W.AXIS), (0, s, 0), ("pinion_a" + side, "pinion_b" + side))
+        for name, (z0, z1) in zip(("cross_low", "cross_high"), W.CROSS):
+            put(f"{name}{side}", "yoke", "socket5", 5., 16., (0., s * W.ARM[1], .5 * (z0 + z1)), (0, -s, 0), ("arm" + side,), nut=(W.ARM[1] - 20.4, "nut5"))
+        put("pulley_mid" + side, "forearm", "button3", 3., 8., (W.PULLEY["x"], s * W.PULLEY["y"], W.SERVO_PLATE[1] + 4.2), DOWN)
+        for i, (x, y) in enumerate(servo_holes(True)):
+            put(f"yaw_case{i}{side}", "forearm", "tap2", 2., 6., (W.PULLEY["x"] + x, s * W.PULLEY["y"] + y, W.SERVO_PLATE[1]), DOWN, ("servo_plate",))
+        put("yaw_set" + side, "yoke", "set3", 3., 10., (0., s * 17.6, W.PULLEY["z"][1] - 2.5), (0, -s, 0), ("pulley_yaw",), "spindle")
+    for i, x in enumerate((-40., -66.)):
+        put(f"block{i}", "forearm", "socket5", 5., 55., (x, W.BLOCK["wide"], W.FORE_TUBE["z"]), RIGHT, ("block", "tube30"), nut=(2. * W.BLOCK["wide"], "nut5"))
+    for i, x in enumerate(W_PLATE_BOLTS):
+        put(f"plate{i}", "forearm", "socket5", 5., 45., (x, 0., W.SERVO_PLATE[1]), DOWN, ("servo_plate", "strip", "tube30"), nut=(W.SERVO_PLATE[1] - 105., "nut5"))
     return out
 
 
-def screws():
-    """[(moves with, solid)]: every one of them, as wide as its thread."""
-    return [(group, csk(kind, length, core, at, way)) for _, group, kind, length, core, at, way in fasteners()]
+W_PLATE_BOLTS = W.PULLEY["x"] + 40., W.PULLEY["x"] - 48.            # x of the two M5 that hold the servo plate, in slots: they set the tension of the belt
 
 
-def lock_places():
-    """The two M4 of a hand without the sensor, as in fasteners()."""
-    x, z = W.LOCK
-    return [("lock" + side, "lock", "flat4", W.LOCK_SCREW, 4., (x, s * W.WRIST_Y[3], z), (0, -s, 0)) for s, side in ((1, "+1"), (-1, "-1"))]
+def servo_holes(yaw=False):
+    """The three screws in the front of a case: (x, z) at the arm, long side up, or (x, y) from the shaft at the yaw plate, long side back."""
+    return [(-y, z) for y, z in P.SERVO_HOLES] if yaw else [(z, W.AXIS + y) for y, z in P.SERVO_HOLES]
 
 
-def paths():
-    """{name: (its own solids, the room that head, key or spanner need to get there)}, for the screws, the nuts at the strip and the set screw of the collar."""
-    out = {}
-    for name, _, kind, length, core, at, way in fasteners() + lock_places():
-        out[name] = ((), cq.Solid.makeCylinder(HEADS[kind][0], 80., cq.Vector(*at), cq.Vector(*way) * -1.))
-    low, under = -W.CELL["holes"] / 2., W.back() - W.WASHER[0]
-    out["cell_screw"] = (("pull_screw",), rod("x", HEAD["button3"][0], under - 80., under, 0., low))
-    x = .5 * (W.COLLAR[0] + W.COLLAR[1])
-    out["collar_"] = (("collar", "axle"), rod("z", 1.75, W.COLLAR[2] / 2., 80., x, 0.))
-    wide, thick = SPANNER
-    a, z = W.STRIP["x"] - W.STRIP["t"] / 2., W.STRIP["x"] + W.STRIP["t"] / 2.
-    for name, own, x0, x1 in (("nut_behind", ("pull_nut", "pull_screw"), a - thick, a), ("nut_in_front", ("lock_nut", "pull_screw"), z, z + thick)):
-        flat = box(x0, x1, -wide / 2., wide / 2., low - 80., low + 4.)
-        for turn in (-15., 0., 15.):                                # from flat to flat is 30 degrees, if it is turned over each time
-            out[f"{name}{turn:+.0f}"] = (own, flat.rotate(cq.Vector(0, 0, low), cq.Vector(1, 0, low), turn))
-    return out
+def shape(f):
+    """(shank with its head, its nuts) as solids. Shanks as thick as the thread."""
+    at, way = cq.Vector(*f["seat"]), cq.Vector(*f["way"])
+    parts = [cq.Solid.makeCylinder(f["d"] / 2., f["long"], at, way)]
+    if f["head"] != "set3":
+        r, tall = HEADS[f["head"]]
+        parts.append(cone(r, f["d"] / 2., r - f["d"] / 2., f["seat"], f["way"]) if f["head"].startswith("flat") else cq.Solid.makeCylinder(r, tall, at + way * -tall, way))
+    nuts = []
+    if f["nut"]:
+        r, tall = HEADS[f["nut"][1]]
+        u = cq.Vector(0, 1, 0) if f["way"][0] else cq.Vector(1, 0, 0)          # two flats look this way
+        face = cq.Workplane(cq.Plane(at + way * f["nut"][0], u, way)).polyline([(2. * r / sqrt(3.) * cos(radians(30. + 60. * k)), 2. * r / sqrt(3.) * sin(radians(30. + 60. * k))) for k in range(6)]).close()
+        nuts.append(face.extrude(tall).val().cut(cq.Solid.makeCylinder(f["d"] / 2., f["long"], at, way)))
+    return solid(parts[0].fuse(*parts[1:])) if len(parts) > 1 else solid(parts[0]), nuts
 
 
-def wheel_bolts():
-    return (10., -9.), (-6., 12.5), (-13., -6.)
+def cell_nuts():
+    """The two M3 nuts on the screw of the cell: (name, x from, x to). One clamps the cell against the head, the other locks the thread in the tongue."""
+    front = W.cell_x()[0] + W.WASHER[0]
+    return ("cell_nut", front, front + W.NUT3), ("tongue_nut", -W.TONGUE[1] - W.NUT3, -W.TONGUE[1])
 
 
-def lock_screws():
-    """The two M4 of a hand without the sensor, and the slotted shims below them."""
-    x, z = W.LOCK
-    y1, y2 = W.WRIST_Y[1:3]
-    out = [csk(*rest) for _, _, *rest in lock_places()]
-    for s in (1, -1):
-        out.append(rod("y", 4., *sorted((s * y1, s * y2)), x, z).cut(box(x - 5., x, -20., 20., z - 2.1, z + 2.1), rod("y", 2.1, -20., 20., x, z)))
-    return out
+def drilled(item, name):
+    """The holes of all screws in one part: clearance where a screw goes through, core where it has its thread, a cone below a flat head."""
+    cuts = []
+    for f in fasteners():
+        if name not in f["through"] and name != f["into"]:
+            continue
+        wide = W.HOLES[f["d"]][name == f["into"]] / 2.
+        at, way = cq.Vector(*f["seat"]), cq.Vector(*f["way"])
+        cuts.append(cq.Solid.makeCylinder(wide, f["long"] + (32. if f["head"] == "set3" or name == f["into"] else 60.), at + way * -30., way))
+        if f["head"].startswith("flat") and name == "roll_wheel":
+            r = HEADS[f["head"]][0]
+            cuts.append(cone(r, wide, r - wide, f["seat"], f["way"]))
+    return item.cut(*cuts) if cuts else item
+
+
+# --- parts -------------------------------------------------------------------------------------------------------------
+LAYERS = dict(comb_a=(-W.HALF, -W.CORE), comb_b=(W.CORE, W.HALF), crown=(-W.CORE, W.CORE), foot_a=(-W.HALF, -W.CORE), foot_b=(-W.CORE, W.CORE), foot_c=(W.CORE, W.HALF),
+              leaf_rear=(-W.OUTER, -W.HALF), leaf_front=(W.HALF, W.OUTER), clamp_rear=(-W.TONGUE[0], -W.OUTER), clamp_front=(W.OUTER, W.TONGUE[0]), tongue=(-W.TONGUE[1], -W.TONGUE[0]), nutbar=(W.TONGUE[0], W.TONGUE[0] + W.SHEET4),
+              bracket=(-W.BRACKET[1], -W.BRACKET[0]), front=W.FRONT_X, plate=W.PLATE_X, roll_wheel=W.WHEEL)
+low, high = W.LEAF["z"]
+FOOT_LINE = [(W.WIDE, low), (W.WIDE, -20.), (15., W.LOW), (0., W.LOW)]
+OUTLINES = dict(
+    comb=[(0., W.TOP), (17., W.TOP), (W.HUB_WIDE, W.TOP - 1.), (W.HUB_WIDE, W.TAB[1]), (W.GEAR_Y[1], W.TAB[1]), (W.GEAR_Y[1], W.TAB[0]), (W.HUB_WIDE, W.TAB[0]), (W.HUB_WIDE, W.LEGS[1]), (W.LEGS[0], W.LEGS[1]), (W.LEGS[0], high), (0., high)],
+    crown=[(0., W.TOP), (17., W.TOP), (W.HUB_WIDE, W.TOP - 1.), (W.HUB_WIDE, high), (0., high)],
+    clamp=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, high), (0., high)],
+    nutbar=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, 14.2), (0., 14.2)],
+    foot=[(0., low), *FOOT_LINE],
+    leaf=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, high + 1.5), (W.LEAF["wide"] / 2., high), (W.LEAF["wide"] / 2., low), (W.WIDE, low - 1.5), *FOOT_LINE[1:]],
+    tongue=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, high), (9., high), (6.5, 8.), (6.5, W.PULL_Z - 5.), (0., W.PULL_Z - 5.)],
+    bracket=[(0., low), (W.WIDE, low), (W.WIDE, -20.), (14.5, -33.), (8., W.PULL_Z - W.CELL["holes"] - 7.), (0., W.PULL_Z - W.CELL["holes"] - 7.)],
+    plate=[(0., 13.1), (6.5, 13.1), (9.5, 12.), (14., 12.), (W.WIDE, 9.5), *FOOT_LINE[0:]])
+
+
+def bush(axis, outer, bore, a, b, u, v):
+    return solid(rod(axis, outer / 2., a, b, u, v).cut(rod(axis, bore / 2., a - 1., b + 1., u, v)))
+
+
+def horn_pins(axis, a, b, u, v):
+    """Four 3.2 mm holes for the set screws that stand out of a servo horn, and the middle one."""
+    spots = [(P.HORN * cos(radians(t)), P.HORN * sin(radians(t))) for t in (0, 90, 180, 270)]
+    return [rod(axis, 1.6, min(a, b), max(a, b), u + p, v + q) for p, q in spots]
+
+
+def turn(item, axis, angle, at=(0., 0., 0.)):
+    return item.rotate(cq.Vector(*at), cq.Vector(*[a + b for a, b in zip(at, axis)]), angle)
+
+
+def mirrored(item):
+    return item.mirror("XZ")
 
 
 @lru_cache(maxsize=None)
 def build(name):
-    """One part at rest."""
-    y0, y1, y2, y3 = W.WRIST_Y
-    back, step, start, end = W.WRIST_X
-    b, c, half = W.BLOCKS, W.CLAMP, .5 * W.LEAVES["wide"]
+    """One part at rest, in its place."""
     side = -1 if name.endswith("-1") else 1
-    span = lambda a, z: sorted((side * a, side * z))
-    (bore, outer, wide), (rear, front) = W.RACE
-    r, x, t = bore / 2., W.CELL["x"], W.LEAVES["t"]
-    drilled = lambda item, *who: item.cut(*[s for group, s in screws() if group in who])
-    if name == "axle":
-        return solid(rod("x", r, rear - 1.2, P.AXLE_SEAT, 0., 0.).cut(rod("x", 3.01, P.AXLE_SEAT - 14., P.AXLE_SEAT + 1, 0., 0.)))
-    if name in ("ring", "collar", "shim"):
-        a, z, d = dict(ring=(rear + wide, W.COLLAR[0], 16.), collar=W.COLLAR, shim=(W.COLLAR[1], front, 16.))[name]
-        return solid(rod("x", d / 2., a, z, 0., 0.).cut(rod("x", r + (.1 if name == "ring" else 0.), a - 1, z + 1, 0., 0.)))
-    if name.startswith("bearing"):
-        a = rear if name.endswith("rear") else front
-        return solid(rod("x", outer / 2., a, a + wide, 0., 0.).cut(rod("x", r, a - 1, a + wide + 1, 0., 0.)))
-    if name == "roll_wheel":                                        # a lip in front holds the outer ring of the front bearing
-        a, z = P.ROLL_GEAR
-        return solid(drilled(rod("x", P.ROLL_TIP[0], a, z, 0., 0.).cut(rod("x", outer / 2., a - 1, front + wide, 0., 0.), rod("x", 10.5, a, z + 1, 0., 0.)), "carriage"))
-    if name == "housing":
-        a, z = P.ROLL_GEAR
-        out = box(start, 20.3, -17., 17., -13.5, 19.5).fuse(box(20.2, a, -17., 17., -19.5, 19.5), box(17., 25., -6., 6., 19.4, 23.5))
-        cuts = [rod("x", outer / 2., rear, a + 1, 0., 0.), rod("x", 10.5, start - 1, rear + 1, 0., 0.),        # one straight bore with a lip behind the rear bearing
-                box(40.8, a + 1, -30., 30., -30., 30.).cut(rod("x", 20.4, 40., a + 2, 0., 0.)),                # the roll pinions pass in front
-                rod("z", KEY_HOLE, 10., 30., .5 * (W.COLLAR[0] + W.COLLAR[1]), 0.), rod("y", 1.8, -10., 10., 21., 21.5)]          # key for the collar, and a cable tie for the servo cable
+    base = name[:-2] if name[-2:] in ("+1", "-1") else name
+    if side < 0:
+        return solid(mirrored(build(base + "+1")))
+    if base in LAYERS and base not in ("roll_wheel",):
+        kind = dict(comb_a="comb", comb_b="comb", foot_a="foot", foot_b="foot", foot_c="foot", front="foot", leaf_rear="leaf", leaf_front="leaf", clamp_rear="clamp", clamp_front="clamp").get(base, base)
+        out = extrude(both(OUTLINES[kind]), *LAYERS[base])
+        if base == "plate":
+            out = out.cut(rod("x", W.RACE[1] / 2., 0., 60., 0., 0.))
+        if kind not in ("leaf", "nutbar"):
+            y0, y1, z0, z1 = W.WINDOWS[kind in ("foot", "bracket", "plate")]
+            out = out.cut(*[box(-60., 60., *sorted((s * y0, s * y1)), z0, z1) for s in (1, -1)])
+        return solid(drilled(out, base))
+    if base == "roll_wheel":
+        return solid(drilled(extrude(gear(W.TEETH["roll"][0]), *W.WHEEL).cut(rod("x", W.RACE[1] / 2., 0., 60., 0., 0.)), base))
+    if base == "axle":
+        return solid(rod("x", P.AXLE, W.AXLE_END, P.AXLE_SEAT, 0., 0.).cut(rod("x", 2.5, P.AXLE_SEAT - 14., P.AXLE_SEAT + 1., 0., 0.)))
+    if base in ("bearing_rear", "bearing_front"):
+        a = W.REAR if base.endswith("rear") else W.FORE
+        return bush("x", W.RACE[1], W.RACE[0], a, a + W.RACE[2], 0., 0.)
+    if base.startswith("post"):
+        return bush("x", W.POST[1], W.POST[2], W.PLATE_X[1], W.WHEEL[0], *W.POSTS[int(base[4])])
+    if base == "spool":                                             # a flange against the bearing plate's side and four walls between the spacers
+        a, (r, _) = W.COIL["x"][0], W.COIL["r"]
+        out = rod("x", 26., a - 3., a, 0., 0.).fuse(rod("x", r, a - .01, W.WHEEL[0] - .2, 0., 0.)).cut(rod("x", r - 2.8, 0., 60., 0., 0.), *[rod("x", W.POST[1] / 2. + .15, 0., 60., *q) for q in W.POSTS])
+        out = out.fuse(*[rod("x", W.POST[1] / 2. + 1.6, a - 3., a, *q).cut(rod("x", W.POST[1] / 2. + .15, 0., 60., *q)) for q in W.POSTS])
+        out = out.intersect(rod("x", 26., a - 3., 60., 0., 0.)).cut(*[rod("x", 1.2, 0., 60., 23. * sin(radians(t + v)), 23. * cos(radians(t + v))) for t in (0., 180.) for v in (-5., 5.)])
+        return solid(out)
+    if base in ("pad_a", "pad_b"):
+        a, (w, z1) = -W.BRACKET[1] - W.SHEET4 * (1 + base.endswith("b")), W.PAD
+        return solid(drilled(box(a, a + W.SHEET4, -w, w, W.PULL_Z + 7.5 - W.CELL["long"], z1), base))
+    if base == "cell":
+        front, back = W.cell_x()
+        a, mid, (r, c, m), core = W.CELL["square"] / 2., W.PULL_Z - W.CELL["holes"] / 2., W.CELL["eye"], W.CELL["core"] / 2.
+        x = .5 * (front + back)
+        return solid(box(back, front, -a, a, mid - W.CELL["long"] / 2., mid + W.CELL["long"] / 2.).cut(
+            *[rod("y", q, -a - 1., a + 1., x, z) for q, z in ((r, mid + c), (r, mid - c), (m, mid))], *[rod("x", core, back - 1., front + 1., 0., mid + s * W.CELL["holes"] / 2.) for s in (1, -1)]))
+    if base == "tube":
+        return bush("y", *W.TUBE, -W.LEGS[0], W.LEGS[0], 0., 0.)
+    if base == "pitch_wheel":
+        return pitch_wheel()
+    if base == "ring":
+        return bush("y", W.RING[1], W.RING[0], W.GEAR_Y[1], W.GEAR_Y[1] + W.RING[2], 0., 0.)
+    if base == "shim":
+        return bush("y", 15., 9., W.GEAR_Y[1], W.GEAR_Y[1] + W.SHIM, 0., 0.)
+    if base == "ball":
+        return bush("y", W.BALL[1], W.BALL[0], W.ARM[0], W.ARM[0] + W.BALL[2], 0., 0.)
+    if base == "tray":                                              # a clip on the lower end of the cell, which stands still against the foot, with a cable tie round both. It ends 11 mm below the middle of the cell
+        (front, back), h, z0 = W.cell_x(), W.CELL["square"] / 2. + .1, W.PULL_Z + 7.5 - W.CELL["long"]
+        (a, y, z), (u, w, _), (p, q), top = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"], z0 + 13.
+        out = box(back - 2., front - 1., -h - 2., h + 2., z0, top).cut(box(back - .1, front, -h, h, z0 - 1., top + 1.), box(back - 3., front, -h - 3., -h - 1., z0 + 5., z0 + 9.))
+        out = out.fuse(box(a - .6, a + u + .6, h, h + 2., z, z + w - .6), *[rod("y", 2.6, h + 1.9, y, a + u / 2. + i * p / 2., z + w / 2. + j * q / 2.) for i in (1, -1) for j in (1, -1)])
+        return solid(drilled(out, "tray"))
+    if base == "board":
+        (a, y, z), (u, w, t), (p, q) = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"]
+        return solid(box(a, a + u, y, y + t, z, z + w).cut(*[rod("y", 1.25, y - 1., y + t + 1., a + u / 2. + i * p / 2., z + w / 2. + j * q / 2.) for i in (1, -1) for j in (1, -1)]))
+    if base == "roll_pinion":
+        out = turn(extrude(gear(W.TEETH["roll"][1]), *W.ROLL_PINION), (1, 0, 0), 180. / W.TEETH["roll"][1])
+        return solid(drilled(out.translate(cq.Vector(0, P.ROLL_Y, 0)).cut(*horn_pins("x", 30., 60., P.ROLL_Y, 0.)), name))
+    if base == "disc":
+        return solid(drilled(rod("x", 10.5, W.ROLL_PINION[1], W.ROLL_PINION[1] + W.DISC, P.ROLL_Y, 0.).cut(*horn_pins("x", 30., 60., P.ROLL_Y, 0.)), name))
+    if base in ("pinion_a", "pinion_b"):
+        a = W.PINION[0] + (W.SHEET19 if base[-1] == "b" else 0.)
+        teeth = [(u, v + W.AXIS) for u, v in turned(gear(W.TEETH["pitch"][1]), 180. / W.TEETH["pitch"][1])]
+        return solid(drilled(upright(teeth, a, a + W.SHEET19).cut(*horn_pins("y", 0., 60., 0., W.AXIS)), name))
+    if base == "pitch_servo":                                       # its horn looks inwards, the long side up
+        item = turn(turn(servo().translate(cq.Vector(-P.SERVO_FACE, -P.AXIS_Y, 0)), (0, 0, 1), -90.), (0, 1, 0), -90.)
+        return solid(item.translate(cq.Vector(0, W.ARM[1], W.AXIS)))
+    if base == "arm":
+        return arm()
+    if base in ("cross_low", "cross_high"):
+        return cross(*W.CROSS[base.endswith("high")])
+    if base == "spindle":
+        return solid(drilled(bush("z", *W.SPINDLE, W.CROSS[0][0], W.PULLEY["z"][1], 0., 0.), base))
+    if base == "yaw_shim":
+        return bush("z", 27., W.SPINDLE[0] + .2, W.CROSS[1][1], W.YAW_Z[0], 0., 0.)
+    if base.startswith("yaw_ball"):
+        z = W.YAW_Z[base.endswith("high")]
+        return bush("z", W.YAW_BALL[1], W.YAW_BALL[0], z, z + W.YAW_BALL[2], 0., 0.)
+    if base == "block":
+        return block()
+    if base in ("pulley_yaw", "pulley"):
+        return pulley(base)
+    if base == "servo_plate":
+        x, y, (z0, z1) = W.PULLEY["x"], W.PULLEY["y"], W.SERVO_PLATE
+        out = box(x - 54., x + 46., -42., 42., z0, z1)
+        out = out.cut(*[box(x + 14., x + 60., *sorted((s * 16., s * 60.)), z0 - 1., z1 + 1.) for s in (1, -1)], *[box(x - 60., x - 38., *sorted((s * 16., s * 60.)), z0 - 1., z1 + 1.) for s in (1, -1)])
         for s in (1, -1):
-            for v in (1, -1):
-                cuts.append(box(start - 1, a + 1, *sorted((s * (y0 - SLIT), s * (y1 + SLIT))), *sorted((v * (7.5 - SLIT), v * (17. + SLIT)))))
-        return solid(drilled(out.cut(*cuts), "carriage"))
-    if name.startswith("carriage"):
-        out = cut_xz([(back, -28.5), (step + 7.5, -28.5), (step + 7.5, -17.), (end, -17.), (end, 17.), (step, 17.), (step, 9.2), (back, 9.2)], *span(y0, y1)).cut(box(start, end + 1, -20., 20., -7.5, 7.5))
-        out = out.cut(*[rod("y", W.STOP_PIN / 2. + W.STOP, -20., 20., *at) for at in W.STOPS], rod("y", 2., -20., 20., *W.LOCK))
-        return solid(drilled(out, "carriage", "link"))
-    if name.startswith("hub"):
-        out = cut_xz([(back, -8.), (-20., -17.), (14.5, -17.), (14.5, 24.), (-8., 28.), (back, 28.)], *span(y2, y3))
-        out = out.cut(*[rod("y", W.STOP_PIN / 2., -20., 20., *at) for at in W.STOPS], rod("y", 2.1, -20., 20., *W.LOCK),
-                      cq.Solid.makeCone(4.2, 2.1, 2.1, cq.Vector(W.LOCK[0], side * y3, W.LOCK[1]), cq.Vector(0, -side, 0)))
-        return solid(drilled(out, "hub"))
-    if name in b:
-        w = y0 if name.endswith("low") or name == "link" else y2
-        x0, x1, z0, z1 = b[name]
-        out = box(x0, x1, -w, w, z0, z1)
-        if name == "link":
-            out = out.fuse(box(x0, W.LINK[0], -w, w, W.LINK[1], z0 + .01))
-        return solid(drilled(out, *(("carriage", "link") if w == y0 else ("hub",))))
-    if name.endswith("clamp"):
-        x0, x1, z0, z1 = b[name[:-6]]
-        a = dict(front_low_clamp=x0 - t - c, front_top_clamp=x1 + t, link_clamp=W.STRIP["x"] + W.STRIP["t"] / 2.).get(name, x0 - t - c)
-        w = W.STRIP["wide"] / 2. if name == "link_clamp" else half
-        return solid(drilled(box(a, a + (7.5 - a if name == "link_clamp" else c), -w, w, z0, min(z1, 25.)), "carriage", "hub", "link"))
-    if name.startswith("leaf"):
-        a = W.LEAVES["x"][name.endswith("front")]
-        z1 = b["front_top" if name.endswith("front") else "rear_top"][3]
-        return solid(drilled(box(a - t / 2., a + t / 2., -half, half, b["rear_low"][2], min(z1, 25.)), "carriage", "hub"))
-    if name == "strip":
-        a, u, w, (z0, z1) = W.STRIP["x"], W.STRIP["t"] / 2., W.STRIP["wide"] / 2., W.STRIP["z"]
-        return solid(drilled(box(a - u, a + u, -w, w, z1, b["link"][3]).fuse(box(a - u, a + u, -w, w, z0 - 1., z1 + .01), box(a - u, a + u, -4., 4., z0 - 4., z0)), "link").cut(rod("x", 1.5, 0., 9., 0., z0)))
-    low = -W.CELL["holes"] / 2.
-    if name == "pull_screw":                                        # from behind. Its head pulls the adapter against the back of the cell, so neither thread has any play
-        a = W.back() - W.WASHER[0]
-        return solid(rod("x", 1.5, a - .01, a + W.CELL_SCREW, 0., low).fuse(rod("x", HEAD["button3"][0], a - HEAD["button3"][1], a, 0., low)))
-    if name == "washer":
-        return solid(rod("x", W.WASHER[1] / 2., W.back() - W.WASHER[0], W.back(), 0., low).cut(rod("x", 1.5, W.back() - 1., W.back() + 1., 0., low)))
-    if name in ("pull_nut", "lock_nut"):
-        u, (thick, thin) = W.STRIP["t"] / 2., W.NUTS
-        a, z = (W.STRIP["x"] - u - thick, W.STRIP["x"] - u) if name == "pull_nut" else (W.STRIP["x"] + u, W.STRIP["x"] + u + thin)
-        return solid(rod("x", 3.1, a, z, 0., low).cut(rod("x", 1.5, a - 1, z + 1, 0., low)))
-    if name == "adapter":                                           # M5 outside, M3 inside, a little deeper than the back of the cell
-        a = W.back() + W.ADAPTER[1]
-        return solid(rod("x", W.CELL["core"] / 2., a, a + W.ADAPTER[0], 0., low).cut(rod("x", 1.5, a - 1, a + W.ADAPTER[0] + 1., 0., low)))
-    if name == "cell":
-        a, h, (e, d) = W.CELL["square"] / 2., W.CELL["long"] / 2., W.CELL["eye"]
-        out = box(x - a, x + a, -a, a, -h, h).cut(rod("y", e, -a - 1, a + 1, x, d), rod("y", e, -a - 1, a + 1, x, -d), rod("x", W.CELL["core"] / 2., x - a - 1, x + a + 1, 0., low))
-        return solid(drilled(out, "hub"))
-    if name.startswith("pin"):
-        return solid(rod("y", W.STOP_PIN / 2., -y3, y3, *W.STOPS[name.endswith("rear")]))
-    if name.startswith("pitch_wheel"):
-        a, z, tip = W.PITCH_GEAR
-        return solid(drilled(rod("y", tip, *span(a, z), 0., 0.).cut(rod("y", r + .02, -30., 30., 0., 0.)), "hub"))
-    if name.startswith("stub"):
-        return solid(rod("y", r, *span(y3, y3 + 16.), 0., 0.).cut(rod("y", 3.01, *span(y3 - 1., y3 + 12.), 0., 0.)))
-    (long, w, thick), (a, z), h = W.BOARD["size"], W.BOARD["at"], b["rear_top"][3]
-    if name == "board":
-        return solid(box(a, a + long, -w / 2., w / 2., z, z + thick))
-    if name == "tray":                                              # four posts under the corners. A hole lets the wires of the cell through
-        out = box(back, a + long + 1., -13., 13., h, h + 2.).fuse(*[rod("z", 2.4, h + 1.9, z, u, v) for u in (a + 2.5, a + long - 2.5) for v in (w / 2. - 2.5, 2.5 - w / 2.)], box(-3.5, 2., -4., 4., h, h + 2.))
-        return solid(drilled(out.cut(rod("z", 2.2, h - 1, h + 3, x, 0.), rod("z", 1.8, h - 1, h + 3, -.6, 2.), rod("z", 1.8, h - 1, h + 3, -.6, -2.)), "hub"))
+            out = out.cut(rod("z", 10.4, z0 - 1., z1 + 1., x, s * y), box(x - 34.6, x - 8.7, s * y - 7.3, s * y + 7.3, z0 - 1., z1 + 1.))
+        return solid(drilled(slots(out, z0, z1), base))
+    if base == "strip":
+        z0, z1 = W.SERVO_PLATE[0] - W.SHEET8, W.SERVO_PLATE[0]
+        return solid(slots(box(W.PULLEY["x"] - 54., W.PULLEY["x"] + 46., -14., 14., z0, z1).cut(box(W.PULLEY["x"] - 36., W.PULLEY["x"] + 28., -8., 8., z0 - 1., z1 + 1.)), z0, z1))
+    if base == "yaw_servo":                                         # horn up, long side back
+        item = turn(turn(servo().translate(cq.Vector(-P.SERVO_FACE, -P.AXIS_Y, 0)), (0, 1, 0), -90.), (0, 0, 1), 90.)
+        return solid(item.translate(cq.Vector(W.PULLEY["x"], W.PULLEY["y"], W.SERVO_PLATE[0])))
+    if base == "belt":
+        return belt()
+    if base == "tube30":
+        h, w, z = W.FORE_TUBE["size"] / 2., W.FORE_TUBE["size"] / 2. - W.FORE_TUBE["wall"], W.FORE_TUBE["z"]
+        return solid(drilled(box(-365., W.FORE_TUBE["front"], -h, h, z - h, z + h).cut(box(-366., 0., -w, w, z - w, z + w), box(-125., -95., -7., 7., z, z + 30.)), base))
     raise KeyError(name)
+
+
+def turned(points, degrees_):
+    c, s = cos(radians(degrees_)), sin(radians(degrees_))
+    return [(c * u - s * v, s * u + c * v) for u, v in points]
+
+
+def pitch_wheel():
+    """Teeth only where the pinion comes, KEEP. Slots for the tabs of the combs, which carry what friction does not."""
+    y0, y1 = W.GEAR_Y
+    a, b = W.KEEP
+    whole = upright(gear(W.TEETH["pitch"][0]), y0, y1)
+    fan = [(0., 0.)] + [(40. * cos(radians(a + (b - a) * i / 30.)), 40. * sin(radians(a + (b - a) * i / 30.))) for i in range(31)]
+    out = whole.intersect(upright(fan, y0 - 1., y1 + 1.)).fuse(rod("y", 13.5, y0, y1, 0., 0.))
+    holes = [upright([(u, v) for u, v in turned([(9.6, -4.), (16.6, -2.6 - 4.5), (16.6, 2.6 + 4.5), (9.6, 4.)], t)], y0 - 1., y1 + 1.) for t in (112., 150.)]
+    slot = [box(*sorted((s * (W.CORE - .1), s * (W.HALF + .1))), y0 - 1., y1 + 1., W.TAB[0] - .1, W.TAB[1] + .1) for s in (1, -1)]
+    return solid(drilled(out.cut(*slot), "pitch_wheel+1"))
+
+
+def arm():
+    (y0, y1), w = W.ARM, W.ARM_WIDE
+    top = W.CROSS[1][1] + 3.
+    line = [(-w, 0.), (w, 0.), (w, 65.), (21., 69.), (21., top), (-21., top), (-21., 69.), (-w, 65.)]
+    out = rod("y", 18., y0, y1, 0., 0.).fuse(upright(line, y0, y1))
+    cuts = [rod("y", W.BALL[1] / 2., 0., 60., 0., 0.), rod("y", 11.8, 0., 60., 0., W.AXIS), box(-7.3, 7.3, 0., 60., W.AXIS + 8.7, W.AXIS + 34.6)]
+    x, w = W.SLOTS
+    for z0, z1 in W.CROSS:
+        cuts += [box(s * x - w / 2. - .1, s * x + w / 2. + .1, 0., 60., z0 - .1, z1 + .1) for s in (1, -1)]
+    return solid(drilled(out.cut(*cuts), "arm+1"))
+
+
+def cross(z0, z1):
+    """Tabs into both arms. On each side a slot for an M5 that pulls the arm against the edge, and a pocket for its nut."""
+    x, w = W.SLOTS
+    out = box(-18., 18., -W.ARM[0], W.ARM[0], z0, z1).fuse(*[box(s * x - w / 2., s * x + w / 2., -W.ARM[1], W.ARM[1], z0, z1) for s in (1, -1)])
+    cuts = [rod("z", W.SPINDLE[0] / 2. + .05, z0 - 1., z1 + 1., 0., 0.)]
+    for s in (1, -1):
+        cuts += [box(-2.75, 2.75, *sorted((s * 14.5, s * 27.)), z0 - 1., z1 + 1.), box(-4.15, 4.15, *sorted((s * 15.4, s * 20.6)), z0 - 1., z1 + 1.)]
+    return solid(out.cut(*cuts))
+
+
+def block():
+    """One printed part on the end of the forearm tube, printed upside down. Both bearings go in from outside against a ledge. The pocket for the tube is a bridge of 30 mm in the print."""
+    x, w, (z0, z1), z2 = W.BLOCK["x"], W.BLOCK["wide"], W.BLOCK["z"], W.BLOCK["low"] - 2.5
+    t, size = W.FORE_TUBE, W.FORE_TUBE["size"] / 2. + .15
+    r, wide = W.YAW_BALL[1] / 2., W.YAW_BALL[2]
+    out = box(x, -26., -w, w, z0, z1).fuse(box(-26.01, 0., -w, w, z2, z1), rod("z", w, z2, z1, 0., 0.))
+    cuts = [box(x - 1., t["front"], -size, size, t["z"] - size, t["z"] + size), rod("z", r - 3., z0 - 1., z1 + 1., 0., 0.),
+            rod("z", r + .05, z0 - 1., W.YAW_Z[0] + wide, 0., 0.), rod("z", r + .05, W.YAW_Z[1], z1 + 1., 0., 0.), cone(r - 1.2, r - 3., 1.8, (0., 0., W.YAW_Z[1]), DOWN)]      # printed upside down the upper ledge hangs: 1.2 mm flat, the rest a cone
+    return solid(drilled(out.cut(*cuts), "block"))
+
+
+def slots(item, z0, z1):
+    """Slots of 8 mm for the two M5, along the forearm."""
+    return item.cut(*[box(x - 4., x + 4., -2.65, 2.65, z0 - 1., z1 + 1.).fuse(rod("z", 2.65, z0 - 1., z1 + 1., x - 4., 0.), rod("z", 2.65, z0 - 1., z1 + 1., x + 4., 0.)) for x in W_PLATE_BOLTS])
+
+
+def pulley(kind):
+    """HTD 5M, printed: round gaps of 1.6 mm radius for teeth of 1.5, and one flange, below at the servos and above at the spindle, so that the belt lies between them."""
+    yaw = kind == "pulley_yaw"
+    n, (z0, z1) = W.PULLEY["yaw" if yaw else "servo"], W.PULLEY["z"]
+    x, y = (0., 0.) if yaw else (W.PULLEY["x"], W.PULLEY["y"])
+    r = n * W.PULLEY["pitch"] / (2. * pi)
+    top, deep = r - .57, r - 1.02                                   # outside of the pulley, and where the middles of the round gaps lie
+    a = 1.6
+    edge = acos((deep**2 + a * a - top**2) / (2. * deep * a))  # where a gap meets the outside
+    line = [(x + deep * cos(t) - a * cos(t + w), y + deep * sin(t) - a * sin(t + w)) for k in range(n) for t in (2. * pi * k / n,) for w in [edge * (1. - i / 6.) for i in range(13)]]
+    out = flat(line, *((z0, z1 - 1.19) if yaw else (z0 + 1.19, z1))).fuse(rod("z", r + 2.6, *((z1 - 1.2, z1) if yaw else (z0, z0 + 1.2)), x, y))
+    if yaw:
+        out = out.fuse(rod("z", 11.8, W.YAW_Z[1] + W.YAW_BALL[2], z0 + .01, 0., 0.)).cut(rod("z", W.SPINDLE[0] / 2. + .1, 100., 200., 0., 0.))      # stands on the inner ring of the upper bearing
+        return solid(drilled(out, kind))
+    horn = W.SERVO_PLATE[0] + 3.2
+    out = out.fuse(rod("z", 10., horn, z0 + .01, x, y)).cut(*horn_pins("z", horn - 1., horn + 7., x, y), rod("z", 1.7, horn - 1., z1 + 1., x, y), rod("z", 3.2, W.SERVO_PLATE[1] + 4.2, z1 + 1., x, y))
+    return solid(out)
+
+
+def belt():
+    """The belt without its teeth, tight round the three pulleys."""
+    x, y, p = W.PULLEY["x"], W.PULLEY["y"], W.PULLEY["pitch"] / (2. * pi)
+    def hull(more):
+        q = sorted({(cx + (n * p + more) * cos(k * pi / 90.), cy + (n * p + more) * sin(k * pi / 90.)) for cx, cy, n in ((0., 0., W.PULLEY["yaw"]), (x, y, W.PULLEY["servo"]), (x, -y, W.PULLEY["servo"])) for k in range(180)})
+        def half(points):
+            h = []
+            for a in points:
+                while len(h) > 1 and (h[-1][0] - h[-2][0]) * (a[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (a[0] - h[-2][0]) <= 0.:
+                    h.pop()
+                h.append(a)
+            return h[:-1]
+        return half(q) + half(q[::-1])
+    return solid(flat(hull(1.17), *W.PULLEY["belt"]).cut(flat(hull(-.4), 100., 200.)))
+
+
+def belt_length(x):
+    """mm of a belt that lies tight when the servo shafts stand at x."""
+    y, r, b = W.PULLEY["y"], W.PULLEY["servo"] * W.PULLEY["pitch"] / (2. * pi), W.PULLEY["yaw"] * W.PULLEY["pitch"] / (2. * pi)
+    d = sqrt(x * x + y * y)
+    lean = asin(y / d) + asin((r - b) / d)
+    return 2. * sqrt(d * d - (b - r)**2) + 2. * y + b * (pi - 2. * lean) + 2. * r * (pi / 2. + lean)
 
 
 def rooms():
     """Air for the board, its plug and the cables, as solids: (name, solid)."""
-    (long, w, thick), (a, z), d = W.BOARD["size"], W.BOARD["at"], W.BOARD["wire"] / 2.
-    top, x, front = z + thick, W.CELL["x"], a + long + 2. * d + .3
-    l, u, v = W.BOARD["plug"]
-    wire = rod("z", d, W.CELL["long"] / 2., 32., x, 0.).fuse(rod("x", d, x, front, 0., 32.), rod("z", d, 32., top + 7., front, 0.), rod("x", d, front - 6., front, 0., top + 7.))
-    bus = rod("z", 2.5, 24., 40., 21., 0.).fuse(rod("x", 2.5, 4.5, 21., 0., 40.), rod("z", 2.5, 31., 40., 4.5, 0.))
-    return [("room_board", box(a, a + long, -w / 2., w / 2., top, top + W.BOARD["tall"])), ("room_plug", box(a - l, a, -u / 2., u / 2., z - .5, z - .5 + v)),
-            ("room_wire", wire), ("room_bus", bus)]
+    (a, y, z), (long, w, thick), (l, u, v), tall = W.BOARD["at"], W.BOARD["size"], W.BOARD["plug"], W.BOARD["tall"]
+    (r0, r1), (x0, x1) = W.COIL["r"], W.COIL["x"]
+    lead = 28.5
+    return [("room_board", box(a + 3., a + long - 3., y + thick, y + thick + tall, z + 6., z + w - 6.).fuse(box(a - l, a + 3.1, y + thick, y + thick + v, z + .5 * (w - u), z + .5 * (w + u)))),
+            ("room_wire", box(-38., -31., 6.4, 9.8, -21., -12.)),
+            ("room_coil", rod("x", r1, x0, x1, 0., 0.).cut(rod("x", r0, x0 - 1., x1 + 1., 0., 0.))),
+            ("room_lead", rod("x", 2., x1 - 3., P.WINDOW[0] + 3., 22., 26.).fuse(cq.Solid.makeSphere(2., cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -90, 90, 360).translate(cq.Vector(x1 - 3., 22., 26.)))),
+            ("room_bore", rod("z", 5.5, W.SWING - 2., W.PULLEY["z"][1] + 6., 0., 0.))]
 
 
-def placed(shift=0., sensor=True):
-    """Every body as (label, moves with, solid). ``shift`` moves carriage and axle along x; the leaves and the strip are left out then, because they bend."""
-    out = [(n, PARTS[n][0], build(n)) for n in PARTS if sensor or n not in OPTIONAL]
-    out += [(f"screw {f[0]}", g, s) for f, (g, s) in zip(fasteners(), screws()) if sensor or g != "link"]
-    if not sensor:
-        out += [(f"lock{i}", "lock", s) for i, s in enumerate(lock_screws())]
+def placed(shift=0.):
+    """Every body as (label, moves with, solid), the screws with their nuts. ``shift`` moves the foot and the palm along x. The leaves and the M3 of the cell bend then and stay out."""
+    out = [(n, PARTS[like][0], build(n)) for n, like in names()]
+    for f in fasteners():
+        body, nuts = shape(f)
+        out += [(f"screw {f['name']}", f["group"], body)] + [(f"nut {f['name']}", f["group"], s) for s in nuts]
+    front, back = W.cell_x()
+    out += [(n, "hub", bush("x", W.WASHER[1], 3.2, a, a + W.WASHER[0], 0., W.PULL_Z)) for n, a in (("washer_back", back - W.WASHER[0]), ("washer_front", front))]
+    out += [(f"nut {n}", "hub", bush("x", 6.2, 3., a, b, 0., W.PULL_Z)) for n, a, b in cell_nuts()]
     if shift:
-        moves = lambda n, g: g in ("palm", "carriage") or n in ("link", "link_clamp") or n.startswith("screw") and g == "link"
-        out = [(n, g, s.translate(cq.Vector(shift, 0, 0)) if moves(n, g) else s) for n, g, s in out if g != "leaves" and n not in ("strip", "pull_screw", "pull_nut", "lock_nut")]
+        out = [(n, g, s.translate(cq.Vector(shift, 0, 0)) if g in ("palm", "foot") else s) for n, g, s in out if g != "leaf" and n not in ("screw cell_top", "washer_back", "washer_front", "nut cell_nut")]
+    return out
+
+
+# --- putting it together ----------------------------------------------------------------------------------------------
+# step: (steps that it builds on, {part, or everything of a step: the side it comes from, None for what lies there first}, screws that are tightened then, by the start of their names)
+STEPS = {
+    "sensor":  ((), {"cell": None, "washer_back": BACK, "screw cell_top": BACK, "washer_front": FRONT_, "nut cell_nut": FRONT_, "nut tongue_nut": FRONT_, "tongue": FRONT_}, ()),
+    "stack":   ((), dict(clamp_rear=None, leaf_rear=FRONT_, bracket=BACK, comb_a=FRONT_, foot_a=FRONT_, crown=FRONT_, foot_b=FRONT_, tube=FRONT_, comb_b=FRONT_, foot_c=FRONT_, leaf_front=FRONT_, clamp_front=FRONT_, nutbar=FRONT_, front=FRONT_), ()),
+    "head":    ((), dict(plate=None, bearing_rear=FRONT_, post0=FRONT_, post1=FRONT_, post2=FRONT_, post3=FRONT_, spool=FRONT_, roll_wheel=FRONT_, bearing_front=FRONT_, axle=FRONT_), ("post",)),
+    "foot":    (("stack",), {"step head": FRONT_}, ("foot",)),
+    "unit":    (("foot",), {"pad_a": BACK, "pad_b": BACK, "step sensor": BACK}, ("hub", "cell_low", "cell_top")),
+    "board":   ((), dict(tray=None, board=LEFT), ("board",)),
+    "tray":    (("unit",), {"step board": BACK}, ()),
+    "side+1":  ((), {"arm+1": None, "pitch_servo+1": LEFT}, ("pitch_case0+1", "pitch_case1+1", "pitch_case2+1")),
+    "gear+1":  (("side+1",), {"pinion_b+1": RIGHT, "pinion_a+1": RIGHT, "ball+1": RIGHT}, ("pitch_mid+1",)),
+    "side-1":  ((), {"arm-1": None, "pitch_servo-1": RIGHT}, ("pitch_case0-1", "pitch_case1-1", "pitch_case2-1")),
+    "gear-1":  (("side-1",), {"pinion_b-1": LEFT, "pinion_a-1": LEFT, "ball-1": LEFT}, ("pitch_mid-1",)),
+    "yoke":    ((), {"cross_low": None, "cross_high": None, "spindle": UP, "nut cross_low+1": DOWN, "nut cross_low-1": DOWN, "nut cross_high+1": UP, "nut cross_high-1": UP, "step gear+1": LEFT, "step gear-1": RIGHT}, ("cross",)),
+    "wheels":  (("tray",), {"pitch_wheel+1": LEFT, "pitch_wheel-1": RIGHT}, ()),
+    "hung":    (("wheels", "yoke"), {"shim+1": None, "shim-1": None, "ring+1": LEFT, "ring-1": RIGHT}, ("axis",)),
+    "arm_end": ((), {"tube30": None, "block": FRONT_, "yaw_ball_low": DOWN, "yaw_ball_high": UP}, ("block",)),
+    "yaw":     (("arm_end",), {"yaw_shim": DOWN, "step yoke": DOWN, "pulley_yaw": UP}, ("yaw_set",)),
+    "servos":  ((), {"servo_plate": None, "yaw_servo+1": DOWN, "yaw_servo-1": DOWN}, ("yaw_case",)),
+    "drive":   (("servos",), {"pulley+1": UP, "pulley-1": UP}, ("pulley_mid",)),
+    "belt":    (("arm_end",), {"strip": UP, "step drive": UP}, ("plate",)),
+    "palm+1":  ((), {"disc+1": None, "roll_pinion+1": BACK}, ("roll_mid+1",)),
+    "palm-1":  ((), {"disc-1": None, "roll_pinion-1": BACK}, ("roll_mid-1",))}
+
+
+def paths():
+    """{name: (its own solids, the room that head, key or spanner need to get there)}"""
+    out = {}
+    for f in fasteners():
+        at, way, r = cq.Vector(*f["seat"]), cq.Vector(*f["way"]), 1.6 if f["head"] == "set3" else HEADS[f["head"]][0]
+        out[f["name"]] = ((f"screw {f['name']}", f"nut {f['name']}"), cq.Solid.makeCylinder(r, KEY, at, way * -1.))
+    wide, thick = SPANNER[3.]
+    for name, a, b in cell_nuts():                                  # the spanner comes from the side, where the pitch wheel sits later
+        x0, x1 = (b - thick, b) if name == "tongue_nut" else (a, a + thick)
+        out["cell_top " + name] = ((f"nut {name}", "screw cell_top"), box(x0, x1, -4., KEY, W.PULL_Z - wide / 2., W.PULL_Z + wide / 2.))
+    return out
+
+
+# --- what may be tried --------------------------------------------------------------------------------------------------
+GRADE = {
+    "try": "may be built once as a trial on the bench, after the owner has read the drawings: calculated, drawn, every screw has a way",
+    "idea": "still a concept: something in the list beside it is unknown and nobody should buy it yet",
+    "unit": ("try", "axle, bearings, leaves, cell, sheets and roll wheel. FIRST: the shop's answer on holes of 4.2 to 5.3 mm in .250 sheet, then the bench trials SCALE, BEND and ZERO of cell.py, before any palm goes on"),
+    "roll drive": ("try", "wheel and pinions, aluminium of .190 and .250. FIRST: mesh by hand on the bench, then an hour of turning under 1.5 N m. Nobody knows how fast laser-cut aluminium teeth wear"),
+    "pitch drive": ("idea", "the servo shaft carries the side load of its pinion alone, no data sheet names a limit. The spring brake that hardware/BOM.md asks for has no place in this drawing. All open points: yoke.py, OPEN"),
+    "yoke": ("try", "arms, cross plates and spindle. FIRST: a glued spindle joint loaded with 35 N m on the bench"),
+    "yaw joint": ("idea", "printed block, printed pulleys, one belt. The block needs a coupon for its bearing seats and for the pocket of the tube, whose ceiling of 30 mm is printed into the air. The belt works at the limit of its catalogue when both servos stall, its cover is not drawn"),
+    "cables": ("idea", "room is kept for the coil at the roll joint and for the bore of the spindle. Nobody has wound one, and the loop at the pitch axis is not drawn")}
+
+
+# --- files ---------------------------------------------------------------------------------------------------------------
+def sheet_parts():
+    """{part: (material, how many for one wrist)} of everything that a laser cuts."""
+    return {n: (p[2], p[3]) for n, p in PARTS.items() if "sheet" in p[2] or "spring" in p[2]}
+
+
+def outline(name):
+    """The flat part as its middle section, turned into the plane of the drawing."""
+    s = build(name)
+    b = s.BoundingBox()
+    if b.ylen < min(b.xlen, b.zlen):                                # lies across the pitch axis
+        s = turn(s, (1, 0, 0), 90.)
+    elif b.xlen < min(b.ylen, b.zlen):                              # across the roll axis
+        s = turn(turn(s, (0, 1, 0), 90.), (0, 0, 1), 90.)
+    b = s.BoundingBox()
+    return cq.Workplane("XY", origin=(0, 0, .5 * (b.zmin + b.zmax))).add(s).section(), b
+
+
+PAGE = """WRIST, NOT RELEASED. This page and this folder are NOT part of the coupon plates of the hand. Print nothing of it before STATUS.md says so.
+
+Nothing of this wrist has been printed, built, bought or measured. Everything is calculated. The coupon plates of the hand lie in another folder with a page of their own.
+
+GRADES
+{grades}
+
+PRINTED PARTS, PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls. Each plate fits a 256 x 256 mm bed with the corner of 18 x 28 mm and 15 mm along the front kept free.
+{printed}
+
+SHEET PARTS, one DXF file each, mm. The number behind it is for ONE wrist. Order nothing yet. FIRST ask the shop whether it cuts holes of 4.2 to 5.3 mm in .250 inch sheet: its pages disagree.
+All pieces of foot and hub that are .250 thick have to come from one sheet: that is what keeps the two leaves parallel.
+{sheets}
+By hand afterwards: threads, three M5 and four M4 in 'plate', three M5 in 'nutbar', one M3 in 'tongue'; four 90 degree countersinks in the front of 'roll_wheel', only until the heads are flush:
+wider ones reach the seat of the bearing; the ends of spindle and axle; an M3 thread on two sides of the spindle; the edges of every sheet that a leaf lies on have to be free of burr.
+
+PUTTING IT TOGETHER, in this order. Torque: M5 of the stack 10 N m (class 12.9), M5 of the bar 8, M4 4.5, M3 1.2, M6 of the pitch axis 7, M5 of the arms 3 and not more.
+{steps}
+In step unit the M3 of the bar comes last: turn it until its head just touches the bar, tighten the nut at the bar, then the one at the tongue, before the pitch wheels cover them.
+"""
+
+
+def write(folder):
+    """Everything for a trial build, in a folder that says what it is."""
+    from . import export
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "sheets").mkdir(exist_ok=True)
+    (folder / "step").mkdir(exist_ok=True)
+    (folder / "plates_wrist").mkdir(exist_ok=True)
+    rows = []
+    for name, (stock, count) in sheet_parts().items():
+        flat_, b = outline(name)
+        label = name.replace("+1", "")
+        cq.exporters.export(flat_, str(folder / "sheets" / f"{label}.dxf"), exportType="DXF")
+        rows.append(f"  {label:12} {count} x  {stock:18} {b.xlen:6.1f} x {b.ylen:5.1f} mm")
+    for name in PARTS:
+        export.write_step(build(name), folder / "step" / f"{name.replace('+1', '')}.step")
+    export.write_step(cq.Compound.makeCompound([s for _, _, s in placed()]), folder / "step" / "whole.step")
+    said = []
+    for name, sheet in plates().items():
+        cq.Compound.makeCompound([item for _, item, _ in sheet]).exportStl(str(folder / "plates_wrist" / f"{name}.stl"), export.TOLERANCE, export.ANGLE)
+        full = any(n in SOLID for n, _, _ in sheet)
+        export.picture(name + "  NOT RELEASED" + (", INFILL 100 % FOR EVERY PIECE" if full else ""), sheet, export.BED["size_mm"], export.BED["corner_mm"], export.BED["front_mm"], folder / "plates_wrist" / f"{name}.png")
+        hang = [n for n in dict.fromkeys(n for n, _, _ in sheet) if n in SUPPORTS]
+        said.append(f"  {name}.stl: " + ", ".join(sorted({n for n, _, _ in sheet})) + (". Infill 100 %" if full else ". Infill 35 %") + (f". Supports from the build plate under {', '.join(hang)}" if hang else ". No supports"))
+    words = {"try": "FIRST TRY", "idea": "CONCEPT"}
+    grades = [f"  {w:10} {GRADE[k]}" for k, w in words.items()] + [f"  {n:12} {words[g[0]]:10} {g[1]}" for n, g in GRADE.items() if isinstance(g, tuple)]
+    steps = [f"  {i + 1:2}. {n:9} " + ("on " + " and ".join(base) + ": " if base else "") + ", ".join(comes) + (". Tighten " + ", ".join(tight) if tight else "") for i, (n, (base, comes, tight)) in enumerate(STEPS.items())]
+    (folder / "READ_ME_WRIST_NOT_RELEASED.txt").write_text(PAGE.format(grades="\n".join(grades), printed="\n".join(said), sheets="\n".join(rows), steps="\n".join(steps)))
+    pictures(folder)
+
+
+def plates():
+    """{plate: [(part, solid on the bed, brim)]} of the printed parts of ONE wrist."""
+    from . import export
+    (wide, _), (cx, cy), front = export.BED["size_mm"], export.BED["corner_mm"], export.BED["front_mm"]
+    out = {}
+    for plate, use in (("wrist_solid", SOLID), ("wrist_light", [n for n in PRINTED if n not in SOLID])):
+        x, y, row, sheet = cx + 5., front + 5., 0., []
+        for name in use:
+            for _ in range(PARTS[name][3]):
+                item = export.lay(build(name), PRINTED[name])
+                b = item.BoundingBox()
+                if x + b.xlen + 5. > wide:
+                    x, y, row = cx + 5., y + row + 8., 0.
+                sheet.append((name, item.translate(cq.Vector(x, y, 0)), 0))
+                x, row = x + b.xlen + 8., max(row, b.ylen)
+        out[plate] = sheet
     return out
 
 
 def pictures(folder):
-    """Four views: whole, from behind with the cable room, cut in the middle, and open from one side."""
+    """Views of the whole wrist, of the unit with the sensor from several sides, cut, taken apart, and of the printed parts."""
     items = placed()
     room = [("room", s) for _, s in rooms()]
-    half = box(-200., 300., .01, 200., -200., 200.)
     paint = lambda pairs: [(COLOURS[g], s) for g, s in pairs]
-    draw(paint([(g, s) for _, g, s in items]), -40., 25., folder / "front.png", TITLE + "from the front and above")
-    draw(paint([(g, s) for _, g, s in items] + room), -150., 25., folder / "back.png", TITLE + "from behind, yellow is room for cables")
-    draw(paint([(g, c) for g, c in ((g, s.intersect(half)) for g, s in [(g, s) for _, g, s in items] + room) if c.Volume() > 1e-3]), -90., 0., folder / "cut.png", TITLE + "cut in the middle")
-    hidden = lambda n, s: n.endswith("-1") or n.startswith("screw") and s.Center().y < -8.
-    draw(paint([(g, s) for n, g, s in items if not hidden(n, s)]), -75., 12., folder / "open.png", TITLE + "without the plates of one side")
+    near = [(n, g, s) for n, g, s in items if g in ("palm", "foot", "leaf", "hub")]
+    tone = lambda n, g: "cell" if n.startswith("washer") or "cell" in n else "servo" if "servo" in n else "print" if PARTS.get(dict(names()).get(n), (0, 0, ""))[2] == "printed" else "gear" if "wheel" in n or "pinion" in n else "screw" if n.startswith(("screw", "nut ")) else g
+    show = lambda rows: paint([(tone(n, g), s) for n, g, s in rows])
+    half = box(-400., 300., .01, 200., -200., 300.)
+    cut = lambda rows: [(n, g, c) for n, g, c in ((n, g, s.intersect(half)) for n, g, s in rows) if c.Volume() > 1e-3]
+    for name, turn_, lift in (("unit_back", -145., 22.), ("unit_front", -38., 22.), ("unit_below", -120., -30.)):
+        draw(show(near), turn_, lift, folder / f"{name}.png", TITLE + name.replace("_", ", from the "))
+    draw(show(cut(near)), -90., 0., folder / "unit_cut.png", TITLE + "unit cut in the middle")
+    draw(show(cut(items)), -90., 0., folder / "whole_cut.png", TITLE + "whole wrist cut in the middle", 1900)
+    for name, turn_, lift in (("whole_front", -35., 20.), ("whole_back", -145., 28.)):
+        draw(show(items) + (paint(room) if "back" in name else []), turn_, lift, folder / f"{name}.png", TITLE + name.replace("_", ", from the ") + (", yellow is room for cables" if "back" in name else ""), 1900)
+    away = dict(cell=-76, tongue=-66, pad_a=-52, pad_b=-60, bracket=-40, clamp_rear=-32, leaf_rear=-24, comb_a=-12, foot_a=-12, crown=0, foot_b=0, tube=0, comb_b=12, foot_c=12, leaf_front=24, clamp_front=32, nutbar=40, front=34, plate=48, bearing_rear=60,
+                post0=62, post1=62, post2=62, post3=62, spool=74, roll_wheel=92, bearing_front=102, axle=122)
+    draw(show([(n, PARTS[dict(names())[n]][0], build(n).translate(cq.Vector(d, 0, 0))) for n, d in away.items()]), -58., 24., folder / "unit_apart.png", TITLE + "the unit taken apart along the roll axis", 1900)
+    draw(paint([("print", s.translate(cq.Vector(*at))) for s, at in zip([build(n) for n in PRINTED], ((0, 0, 0), (0, 80, 110), (60, 150, 110), (0, 160, -20), (330, 80, -20), (100, 60, 0)))]), -50., 35., folder / "printed.png", TITLE + "the printed parts", 1500)
     from .cad import placed as hand
     for name in P.HANDS:
         whole = [("hand", s) for n, _, s in hand(name, 60.) if n != "palm.gears" and ".plug" not in n]
-        draw(paint(whole + [(g, s) for _, g, s in items]), -50., 30., folder / f"with_{name}.png", TITLE + f"with the {name} hand")
+        draw(paint(whole) + show(items), -50., 25., folder / f"with_{name}.png", TITLE + f"with the {name} hand", 1900)
 
 
 def main():
-    from .export import write_step
     ap = argparse.ArgumentParser(prog="hardware.hand.wristcad", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, required=True)
-    folder = ap.parse_args().out / "CONCEPT_NOT_FOR_PRINTING"
-    folder.mkdir(parents=True, exist_ok=True)
-    for name in PARTS:
-        write_step(build(name), folder / f"{name}.step")
-    write_step(cq.Compound.makeCompound([s for _, _, s in placed()]), folder / "whole.step")
-    pictures(folder)
+    folder = ap.parse_args().out / "WRIST_NOT_RELEASED"
+    write(folder)
     print("written to", folder)
 
 
-TITLE = "CONCEPT, not for printing: "
-COLOURS = dict(palm="#c98a4b", carriage="#5b8fc9", leaves="#d9534f", link="#8e5bb5", cell="#3f9b57", hub="#9aa5b1", lock="#111111", room="#f2d64b", hand="#e6ddd0")
+TITLE = "NOT RELEASED, nothing built: "
+COLOURS = dict(palm="#c98a4b", foot="#5b8fc9", leaf="#d9534f", cell="#3f9b57", hub="#9aa5b1", yoke="#7d93a8", forearm="#b9c0c8", servo="#5a5148", print="#e0b84c", gear="#8f7fb8", screw="#33383d", room="#f2e27a", hand="#e6ddd0")
 
 
 def draw(items, turn, lift, path, title="", width=1500, scale=None):

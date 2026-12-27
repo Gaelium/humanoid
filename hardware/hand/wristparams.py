@@ -1,57 +1,106 @@
-"""Numbers of the wrist behind the palm: A CONCEPT, NOT FOR PRINTING. wristcad.py draws it, cell.py calculates it. Millimetres, newtons, frame of params.py.
+"""Numbers of the wrist behind the palm: NOT RELEASED, nothing of it built or measured. wristcad.py draws it, cell.py and yoke.py calculate it. Millimetres, newtons, frame of params.py.
 
-They stand apart from params.py on purpose: params.sha(), the numbers of the printing page and the list of sources in the manifest speak of the hands that are printed and
-simulated. A change here moves none of them, and the manifest keeps sha() of this file and of wristcad.py beside the wrist.
+They stand apart from params.py on purpose: params.sha(), the numbers of the printing page and the list of sources in the manifest speak of the hands that are printed and simulated. A
+change here moves none of them, and the manifest keeps sha() of this file and of wristcad.py beside the wrist.
 
-One unit for both hands, behind the palm of today. It takes the place of the plain spindle and trunnion of the simulated robot and holds the seat of the force sensor. Two frames of
-metal plates: the hub sits on the pitch wheels, the carriage holds the bearings of the axle and the fixed roll wheel. Two spring steel leaves tie the carriage to the hub. They are
-stiff in every direction but x, so they carry bending, side force and twist, and a load cell beside them reads the push. Two pins stop the carriage after STOP mm, before the cell has
-half of its rated load. Plates (x, z), blocks (x from, to, z from, to).
+One wrist for both hands, from the axle in the palm to the forearm tube. Almost everything is cut by a laser from flat sheet, all sheets of the pitching unit across the roll axis but the two
+pitch wheels. Sheets are named by their inch size, because that is how the shop sells them.
 """
 import hashlib
 import json
 
 from . import params as P
 
-WRIST_Y = 11., 14.2, 14.8, 18.      # |y|: carriage plates from, to, hub plates from, to. 3.2 mm sheet. The pitch wheels of the robot begin at 18
-WRIST_X = -32., 12.5, 15.7, 40.5    # back of all plates, step of the carriage plate, start of the bearing housing, end of the carriage plate
-LEAVES = dict(x=(-27.8175, 11.3175), t=.635, wide=21., z=(-14., 10.))    # middle of either leaf, thickness (.025 inch), width, free part between the clamps: hub on top, carriage below
-STRIP = dict(x=4.3175, t=.635, wide=20., z=(-20., 0.))         # the soft link to the cell, from the same sheet: from its M3 screw up to its clamp on the carriage
-SHEET = .0254               # mm by which this sheet may be thicker or thinner: +-.001 inch, the page named at LEAF_YIELD
-BLOCKS = dict(front_low=(11.635, 19.5, -28., -14.), rear_low=(-27.5, -19.5, -28., -14.), front_top=(3., 11., 10., 24.), rear_top=(-27.5, -16.2, 10., 28.), link=(-1., 4., 0., 9.2))
-LINK = 3.2, -2.4            # the block of the strip goes on below its clamp, for its screws, but there it stands back: front, lower end
-CLAMP = 3.                  # steel strip that presses a leaf on its block
-HOLD = dict(front_low=(5., (5.8, -18.65), (-5.8, -18.65)), rear_low=(5., (5.8, -18.65), (-5.8, -18.65)), front_top=(5., (5.8, 14.65), (-5.8, 14.65)),
-            rear_top=(4., (6.5, 14.4), (-6.5, 14.4), (0., 20.)))         # what holds a leaf in its clamp: M4 or M5, then (y, z) of each. The last one at the back is the M5 of the cell
-CELL = dict(long=55., square=12.65, holes=40., core=4.13, eye=(4.2, 3.45), x=-9.875, rated=196.1, most=235.4)      # Phidgets 3134, 20 kg, upright: its drawing and STEP file. x of its middle, N rated, N allowed
-CELL_SCREW = 23.5           # M3 button head from behind through a washer and the adapter to the strip: an M3x25, shortened. Its head presses the washer on the back of the cell
-WASHER = .5, 7.             # thickness and outside diameter. It has to lie on the cell and not on the adapter, else only one of the two threads is tight
-ADAPTER = 5., .3            # M5 outside, M3 inside: length, and how deep it lies below the back of the cell
-NUTS = 2.4, 1.8             # M3 behind the strip and thin M3 in front of it. Tightened against each other
-STOPS = (0., -11.), (-22., -3.)     # x and z of the two pins across the unit
-STOP_PIN, STOP = 6., .45    # their diameter, and their play in the holes of the carriage plates, to either side
-LOCK = -27.6, 5.4           # an M4 on each side ties hub and carriage together, with a slotted shim between them: a hand without the sensor, or for transport
-LOCK_SCREW = 6.             # its length, countersunk in the hub plate. A longer one reaches the rear leaf
-BOARD = dict(size=(25.3, 23., 1.6), at=(-29., 34.), tall=10., plug=(10., 8., 5.), wire=3.)     # NAU7802 board: x, y, thickness; its back edge and underside; room above it, behind it for the
-                            # STEMMA QT plug, and for the wires of the cell. Room above is a guess: the page gives 4.5 mm and says that a terminal block is soldered on
-RACE = (12., 24., 6.), (17., 38.7)  # bearings 6901: bore, outside, width; back of the rear and of the front one. The front one sits half in the roll wheel
-COLLAR = 26.2, 38.2, 22.    # shaft collar DIN 705 A 12 between them, from, to, diameter: it takes push and pull
-WHEEL_SCREWS = 25., 5., 16.2        # four M3 from the front through the roll wheel into the plastic of the housing: length, |y|, |z|
-PITCH_GEAR = 18., 25., 23.  # the 44-tooth pitch wheels of the simulated robot: |y| from, to, tip radius
-SWING = 69.                 # around the pitch axis nothing stands between |y| 0 and 18 up to here: the yoke of the simulated robot, robot/package.py
-E_STEEL, LEAF_YIELD = 205000., 800.  # MPa. Blue tempered 1095: 116 ksi, "not guaranteed", .025 +-.001 inch, oshcut.com/materialdetails/steel-1095-blue-spring-steel, read 26 December 2026. E assumed
+INCH = 25.4
+SHEET8, SHEET19, SHEET4 = .125 * INCH, .190 * INCH, .250 * INCH     # 3.175, 4.826 and 6.35 mm, 7075-T6 and 6061-T6
+CUT_TOL, LEAF_TOL = .127, .03           # mm: +-.005 inch of the laser cut, sendcutsend.com/materials/7075-aluminum, read 27 December 2026; and +-.0012 inch in the thickness of the spring steel:
+                                        # ASTM A682-02, table 5, from a scraped copy in a search result, not looked up in the standard
+
+# --- the pitching unit. Layers along x. The hub hangs on the pitch axis, the foot carries the bearings of the palm, two leaves join them
+LEAF = dict(t=.015 * INCH, wide=24., z=(-7., 11.))      # one spring leaf on each side: 1075 blue temper .015 inch, width and free height
+CORE = SHEET4 / 2.                      # the block is three sheets of .250 inch: the middle one, and one on each side of it
+HALF = 1.5 * SHEET4                     # half of the block: the leaves lie on it. All three layers of hub and foot come from one sheet, so the leaves stand parallel
+OUTER = HALF + LEAF["t"]                # outside of the leaves
+HUB_M5 = (12.9, 18.5), (-12.9, 18.5), (0., 18.5)        # (y, z) of the three M5 through the hub
+FOOT_M5 = (12.9, -17.), (-12.9, -17.), (0., -17.)       # and of the three through the foot
+TOP, LOW, WIDE, HUB_WIDE = 23., -22.4, 17.4, 18.        # upper end of the hub, lower end of the foot, half widths of the foot and of the hub
+WINDOWS = (4.5, 8.4, 14.8, 20.6), (4.5, 8.4, -19.6, -11.6)      # |y| and z of openings between the screws of hub and foot, to save weight. The leaves have none, and 3.8 mm stay beside their free part
+LEGS = 12.55, -5.6                      # inner side and lower end of the two legs of the hub that hold the pitch axle between them
+TAB = 4.6, 10.1                         # z of the tabs at these legs. They go through slots in the pitch wheels
+TONGUE = OUTER + SHEET8, OUTER + SHEET8 + SHEET19           # |x| of the plate behind the hub that holds the upper end of the cell
+BRACKET = OUTER, OUTER + SHEET4         # |x| of the plate behind the foot that holds its lower end
+FRONT_X = OUTER, OUTER + SHEET19        # spacer in front of the foot: room for the front leaf
+PLATE_X = FRONT_X[1], FRONT_X[1] + SHEET4               # bearing plate
+POST = 20., 8., 4.3                     # four spacers for M4 as bought: length, outside, bore
+POSTS = (13., 7.9), (-13., 7.9), (12.6, -8.5), (-12.6, -8.5)
+WHEEL = PLATE_X[1] + POST[0], PLATE_X[1] + POST[0] + SHEET19   # the fixed 44-tooth roll wheel
+RACE = 12., 21., 5.                     # bearing 6801: bore, outside, width
+REAR, FORE = PLATE_X[0] + .7, WHEEL[0]  # back of the rear and of the front one, both glued in
+AXLE_END = PLATE_X[0] - .3              # rear end of the axle
+
+# --- the load cell, Phidgets 3135, 50 kg: its drawing (55 x 12.65 x 12.65 mm, two M5 threads 40 mm apart) and STEP file
+CELL = dict(long=55., square=12.65, holes=40., core=4.134, eye=(2.91, 3.59, 1.5), rated=490.3, most=588.4)     # N rated and N allowed; eye: radius and |z| of the two holes, radius of the one between them
+PULL_Z = .5 * sum(LEAF["z"])            # height of the M3 that ties the cell to the hub: the middle of the leaves, about which the foot turns when something bends it. So bending does not pull on it
+PAD = 6.3, -32.                         # half width and upper end of the two pads of .250 sheet between bracket and cell. They go down to its lower end. Flat pads and no round spacer: a push of 343 N
+                                        # bends this joint with 12 N m. Above -32 the cell has to stay free, there it begins to bend
+CELL_GAP = 2. * SHEET4
+WASHER = .5, 7.                         # washer DIN 125 for M3: thickness, outside. One behind the cell and one in front of it: an M3 nut alone would stand on the rim of the M5 thread
+NUT3 = 2.4                              # height of an M3 nut
+BOARD = dict(size=(25.3, 23., 1.6), at=(-43.6, 11.6, -44.6), tall=5.5, plug=(10., 8., 5.), holes=(20.3, 17.8))        # NAU7802 board, Adafruit 4538, upright beside the lower end of the cell:
+                                        # x, z, thickness; its back lower corner; room beside it; its plug; distances of its holes, 2.5 mm
+
+TRAVEL = .5                             # mm that foot and palm may move against the hub, to either side, before anything touches. cell.moves() says .32 at most
+
+# --- pitch axis: an M6 through everything, two inner rings of needle bearings as seats of the ball bearings
+TUBE = 12., 6.4                         # spacer tube between the legs: outside, bore
+GEAR_Y = HUB_WIDE, HUB_WIDE + SHEET4    # |y| of the 44-tooth pitch wheels
+RING = 6., 9., 12.                      # IR 6x9x12: bore, outside, length
+TEETH = dict(pitch=(44, 20), roll=(44, 34))     # robot/wrist_load.py, module 1, 20 degrees
+PLAY = .15                              # lost motion cut into both flanks of a pair, mm
+KEEP = 18., 207.                        # degrees of the pitch wheel that carry teeth, from +x towards +z. The pinion touches at 90 with the hand level, at 193 with the hand 103 down, at 32 with it 58 up
+
+# --- roll drives: the pinion on the horn of each roll servo
+ROLL_PINION = P.ROLL_GEAR[1] - SHEET4, P.ROLL_GEAR[1]            # its front stays where the hand has it
+STALL_NM = 2.942                        # N m of one STS3215 at 12 V that is held fast: 30 kg cm, its page. robot/wrist_load.py lets it use 2.0
+HORN_X = P.ROLL_FACE - 3.2              # face of the horn. A disc of .090 inch fills the rest
+DISC = .090 * INCH
+
+# --- yoke: two arms, two cross plates, a tube as yaw spindle
+PITCH_HORN = 28.5                       # |y| of the horn face of the pitch servos, whose cases stand on the outside of the arms
+ARM = PITCH_HORN + 3.2 - SHEET4, PITCH_HORN + 3.2
+ARM_WIDE = 17.                          # half width of an arm: 5.2 mm of it stay on either side of the hole for the horn
+PINION = PITCH_HORN - 2. * SHEET19, PITCH_HORN          # two sheets of .190 inch steel on the horn
+AXIS = .5 * sum(TEETH["pitch"])         # 32 mm between pitch axis and servo shaft
+BALL = 9., 24., 7.                      # bearing 609 in each arm
+SHIM = 1.                               # washer 9 x 15 x 1 between pitch wheel and bearing
+CROSS = (69., 69. + SHEET4), (88., 88. + SHEET4)        # z of the two cross plates
+SLOTS = 12.5, 8.                        # |x| and width of their tabs in the arms
+SPINDLE = 20., 14.                      # aluminium tube, glued into both cross plates. The cables go through it
+SWING = 69.                             # nothing between |y| 0 and 18 stands closer to the pitch axis than this
+# --- yaw: a printed block on the end of the 30 mm forearm tube, two bearings 6804, one belt round both servos
+YAW_BALL = 20., 32., 7.
+YAW_Z = 98.7, 134.2                     # underside of the two bearings
+BLOCK = dict(x=-80., wide=23., z=(96.2, 142.), low=102.7)        # rear end, half width, z from, to; the round front part begins at low - 2.5
+FORE_TUBE = dict(size=30., wall=2., z=120., front=-24.)          # square tube, middle, and where it ends
+PULLEY = dict(yaw=27, servo=22, pitch=5., z=(143., 155.), belt=(144.5, 153.5), x=-247.1, y=28.)          # HTD 5M belt 675-5M-9
+SERVO_PLATE = 135. + SHEET8, 135. + 2. * SHEET8         # on a strip of the same sheet on the tube
+COIL = dict(r=(19.3, 28.4), x=(27.4, 40.3), turns=2.5, wires=(1.9, 1.9, 1.3))          # cable of roll and jaw servos round the four spacers: two 20 AWG and one 26 AWG with silicone, outside diameters
+
+# --- screws. thread: (clearance hole, core that is drilled for the thread, spanner), ISO 273 fine to medium
+HOLES = {2.: (2.4, 1.7), 2.5: (2.9, 2.1), 3.: (3.4, 2.5), 4.: (4.3, 3.3), 5.: (5.3, 4.2), 6.: (6.4, 5.)}
 
 NUMBERS = {k: v for k, v in globals().items() if k.isupper() and k != "P"}
 
 
-def back():
-    """x of the back of the cell."""
-    return CELL["x"] - CELL["square"] / 2.
+def cell_x():
+    """x of the front and of the back of the cell."""
+    front = -(BRACKET[1] + CELL_GAP)
+    return front, front - CELL["square"]
 
 
 def free():
-    """mm of the M3 screw between the adapter and the nut behind the strip, where it can bend."""
-    return STRIP["x"] - STRIP["t"] / 2. - NUTS[0] - (back() + ADAPTER[1] + ADAPTER[0])
+    """mm of the M3 between its two nuts, where it can bend."""
+    return -TONGUE[1] - NUT3 - (cell_x()[0] + WASHER[0] + NUT3)
 
 
 def sha():
@@ -63,17 +112,20 @@ def sha():
 
 def problems():
     """Rules that need no CAD, as text."""
-    out, (low, high, inner, outer), (_, front) = [], WRIST_Y, RACE[1]
-    if outer > PITCH_GEAR[0] or min(inner - high, low - LEAVES["wide"] / 2.) < .4:
-        out.append("no room between the plates, the leaves and the pitch wheels")
-    if abs(front + RACE[0][2] / 2. - P.ROLL_GEAR[0]) > 1e-9:
-        out.append("the front bearing has to sit half in the roll wheel")
-    at = [b[k] for b, k in ((BLOCKS["rear_low"], 0), (BLOCKS["rear_top"], 0), (BLOCKS["front_low"], 0), (BLOCKS["front_top"], 1))]
-    if max(abs(a - b) for a, b in zip(at, (LEAVES["x"][0] + LEAVES["t"] / 2., LEAVES["x"][0] + LEAVES["t"] / 2., LEAVES["x"][1] + LEAVES["t"] / 2., LEAVES["x"][1] - LEAVES["t"] / 2.))) > 1e-9:
-        out.append("a leaf does not lie on its blocks")
-    if abs(STRIP["x"] - STRIP["t"] / 2. - BLOCKS["link"][1]) > 1e-9 or STRIP["z"][1] != BLOCKS["link"][2]:
-        out.append("the strip does not lie on its block")
-    tip = back() - WASHER[0] + CELL_SCREW
-    if not 0. <= tip - (STRIP["x"] + STRIP["t"] / 2. + NUTS[1]) <= 1.:
-        out.append("the M3 screw of the cell is too short or too long for its thin nut")
+    out = []
+    if abs(sum(TEETH["roll"]) / 2. - P.ROLL_Y) > 1e-9 or abs(AXIS - 32.) > 1e-9:
+        out.append("wheels and pinions do not stand at the distance of their teeth")
+    if min(WHEEL[1], ROLL_PINION[1]) - max(WHEEL[0], ROLL_PINION[0]) < .9 * SHEET19:
+        out.append("roll wheel and pinions do not cover each other")
+    if min(GEAR_Y[1], PINION[1]) - max(GEAR_Y[0], PINION[0]) < 5.:
+        out.append("pitch wheels and pinions do not cover each other")
+    if WHEEL[1] > P.PALM[0] - .5 or P.AXLE_SEAT - AXLE_END < 30.:
+        out.append("roll wheel or axle miss the palm")
+    if free() < 5.:
+        out.append("no room for a spanner between the nuts of the cell")
+    if abs(HORN_X - ROLL_PINION[1] - DISC) > .05:
+        out.append("the disc does not fill the way from the horn to the roll pinion")
+    corner = max((x * x + z * z)**.5 for x in cell_x() for z in (PULL_Z + 7.5, PULL_Z + 7.5 - CELL["long"]))
+    if corner > SWING - 5.:
+        out.append("the cell comes too close to the yoke")
     return out
