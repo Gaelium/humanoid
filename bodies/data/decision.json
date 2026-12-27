@@ -1,0 +1,438 @@
+{
+ "v": 1,
+ "about": "Words and settings for python -m bodies.decision. Counts come from compared.csv, prices from bodies/cost.py, plans from screen.json. Everything here is simulated or calculated; no body was built, bought or measured.",
+ "lists": {
+  "outboard155": "base02",
+  "outboard155_flat": "p6-cmp-outboard155_flat-known",
+  "aharobot": "p6-cmp-aharobot-known",
+  "xlerobot": "p6-cmp-xlerobot-known"
+ },
+ "later": {
+  "base": "base04",
+  "steps": "steps04"
+ },
+ "round4": {
+  "about": "The candidate of package 3, round 4 (plant/candidate.py: python -m plant.candidate say), with the exact room, on the three bodies that may still be chosen. Simulated, 150 requests of dev150. Ours is the finished list p3h-r4 of package 3; the two others were submitted on 26 December 2026. The list of ours has no runs under tuned, so there is nothing to compare there.",
+  "base": "p3h-r4",
+  "lists": {
+   "aharobot": "p6-r4-aharobot",
+   "outboard155_flat": "p6-r4-flat"
+  },
+  "decides": "firstbuild",
+  "open": "OPEN on 26 December 2026: p6-r4-aharobot and p6-r4-flat, 150 jobs each, wait behind the claim on once01. python -m bodies.decision gather takes each of them when all its jobs are done. The answer comes when both are in.",
+  "means": {
+   "what counts": "Fixed on 26 December 2026, before either list had a result. The count delivered with touch as a first build (firstbuild) decides. Within 5 points means at most 7 of 150 requests fewer than the best of the three bodies. Ours delivered 137, so AhaRobot needs 130, and more if AhaRobot or the flat forearm beats 137. The intervals by request and by task stand beside the count and don't move the line. No errors (134 needed), mid and tuned are reported and decide nothing.",
+   "price": "This controller needs a load cell in each hand, about 24 dollars more: AhaRobot then lands at 5,268 dollars with the servo at the confirmed 20.63 and at 4,962 at 14, and the price that turns the rule is 14.83 dollars a servo, not 15.34. The known price of 15.30 is then too high.",
+   "within, confirmed price": "The rule still names nobody, because 5,268 is over 5,000 dollars. The score no longer stands in the way, and a written price for 28 servos alone decides.",
+   "within, price under the turn": "The rule names AhaRobot, as long as the robot is never sold. That means going on with it, not buying it: the same list on aharobot_66hz and aharobot_own comes first, because the model flatters its control rate and its damping, and a run with the hand of package 5, because its price is in these sums and it never ran on this body.",
+   "not within, confirmed price": "The rule names nobody, and AhaRobot is out twice, by its price and by its score.",
+   "not within, price under the turn": "The rule names nobody either. A cheap servo doesn't bring AhaRobot back, the written price no longer decides about the body, and our own body is the choice, over 5,000 dollars with two arms.",
+   "how sure a miss is": "A miss speaks about AhaRobot with this controller as it is. Some of its numbers were set on our body alone (see the options below), and all of it was tuned on these requests with our body, so a miss may be the tuning and not the robot. It stands until somebody sets those numbers for AhaRobot and repeats the comparison on requests that nobody has used. If the count misses the line but the interval by request still reaches above -5 points, the answer is the same and is called close.",
+   "the flat forearm": "It lands over 5,000 dollars at every known price of the servo, so the rule can't name it. Its count can only raise the line for AhaRobot, and it takes the place of 73 against 72 in the recommendation.",
+   "if the claim fails": "p3h-r4 is a development number. If the claim on once01 doesn't show the candidate to be better than the plain controller with the exact room, these lists compare the bodies under a controller that we may not keep, and they decide nothing: the counts of the plain controller, 71 against 72, stay the last word."
+  },
+  "smoke": "Smoke runs before the lists, which count for nothing: requests 3 plate, 4 spoon, 28 rack, 31 mug, 39 shelf and 40 handoff, none and firstbuild. AhaRobot delivered 11 of 12 runs (not plate 3, firstbuild), the flat forearm 10 of 12 (not plate 3, firstbuild, and not rack 28, none, where a fingertip on the very edge of the board gave 11,902 N for a moment; that looks like a fault of the contact model, and p3h-r4 has one such run too, with the camera, among its 178 runs that felt for an edge). Ours delivered all 12 in p3h-r4. The way through bodies.trial gave the stored rows of p3h-r4 again on our body, 9 of 9 runs, every recorded number but the wall times equal.",
+  "options": [
+   {
+    "option": "outboard155_flat, every switch and option",
+    "means": "the same",
+    "says": "The same on it. Links, wrist, hand, load cell, lift, drives and base stops are those of our body. Only the forearm has another shape and weighs 80 g more, and every collision check sees that shape."
+   },
+   {
+    "option": "roomy",
+    "means": "the same",
+    "says": "The same on aharobot. The extra room (8, 5, 2.5 mm), the wider jaws and the higher holds come from the common hand, the articles and the assumed errors of a first build. No length of the arm is in it."
+   },
+   {
+    "option": "wide",
+    "means": "the same, but weaker",
+    "says": "The same poses, tolerances and base stops on aharobot, because the front of every body stands at .245 m. But its elbow folds outward only, so about half of the 24,000 random poses ask for an elbow that it doesn't have, and its arm is .56 m long and not .73. The same effort finds less."
+   },
+   {
+    "option": "land",
+    "means": "the same",
+    "says": "The same on aharobot. The 1.8 s are the way from 1.5 mm above the planned place to 1.2 mm below it at 1.5 mm/s."
+   },
+   {
+    "option": "ample",
+    "means": "tuned on outboard155 only",
+    "says": "Tuned on ours. It tries offsets of 10 mm for the scene and 4 mm for the arm, 8 along a level hand. The part of the arm was worked out for 62 plans of our body, not for a shorter arm with .005 instead of .0035 rad of play. The threshold of 4 of 24 comes from our runs in p3d-steps."
+   },
+   {
+    "option": "edge",
+    "means": "tuned on outboard155 only",
+    "says": "Tuned on ours. Its steps along the edge, the .8 and .7 mm between which it feels again and the 100 s that a safer offset is worth were set on runs of our body. The base stands where the grasp wants it, so a shorter arm reaches other edges, and joints move at a share of their own speed, 3.2 rad/s on aharobot and 1.8 on ours. The load cell is the same."
+   },
+   {
+    "option": "feel (15 mm beside a dish, net)",
+    "means": "the same, its net tuned on outboard155",
+    "says": "Distance to the dish, speed and load cell are the same on aharobot. The net ends a run when the lift hangs .9 mm behind at the start of the descent or .15 mm more later, both set on our lift with 23 N/mm; that of aharobot has 14, which is a guess. In the smoke runs its lift hung .53 mm at most, ours .51 in p3h-r4, so the net stopped no healthy descent."
+   },
+   {
+    "option": "centre",
+    "means": "tuned on outboard155 only",
+    "says": "Tuned on ours. It gives way by 1.2 mm/s for each N, up to 15 mm/s, for an arm that yields 1 mm to about 7 N. Shoulder and elbow of aharobot have 230 N m/rad, ours 620 and 520, so its hands yield more by themselves."
+   },
+   {
+    "option": "gentle",
+    "means": "tuned on outboard155, and one number is wrong on aharobot",
+    "says": "Tuned on ours, and one number of our lift stands in it: it takes 23 N/mm times the lag of the lift for a force, where aharobot has 14, so it reads 1.6 times too much. In spoon 4 it believed the support 1.3 and 1.5 mm above the planned place and let go there; with 14 in that place it found it .5 and .6 mm below, as on our body (.4 and .5). All four runs were delivered. The list runs with 23, as the candidate has it."
+   },
+   {
+    "option": "guard (watches only)",
+    "means": "measured on outboard155, without effect",
+    "says": "Its limits are what good runs of our body show. It only writes down, so it changes no run, and what it writes on aharobot means little."
+   },
+   {
+    "option": "thinking time",
+    "means": "the same",
+    "says": "The same on every body: seconds per collision check, measured on this laptop, for which the robot stands still."
+   }
+  ]
+ },
+ "hand_usd": 272.72,
+ "hand_cell_usd": 19.8,
+ "compared": [
+  "Simulated only. 150 development requests (dev150: 15 tasks with 10 each, 75 in familiar and 75 in unfamiliar rooms), the exact room given (controller known), one condition at a time, and every body with the same planner, skills, hand and scorer.",
+  "The controller is the plain one of base02, without any step of package 3. Hard hits are judged by the older rule on both sides, because base02 kept no list of them.",
+  "These requests were used while the planner was made on outboard155, so they favour it. Nothing here was run on requests that nobody had seen."
+ ],
+ "bodies": {
+  "outboard155": {
+   "payload": "not measured. Calculated: with the hand level it holds 3.9 kg at the torque of the model and 1.0 kg at what the wrist servos are rated for",
+   "reach": "two links of .365 m; hand height .17 to 1.30 m",
+   "effort": "high: own design, never built. About 107 lines, machined joints, belt reductions, two braked lifts, wiring of ten moving cables",
+   "risk": "no part of it was ever tested, and more than two thirds of its lines have no confirmed price. As a first build it came within 30 mm of tipping in 18 of 135 runs, all of them runs in which the hand or arm also hit something; AhaRobot did so in 0 of 134 as a first build and in 1 of 134 without errors",
+   "left_out": "laptop, depth camera, printer, tools, labour, spares, certification, wet protection"
+  },
+  "outboard155_flat": {
+   "payload": "as outboard155",
+   "reach": "as outboard155, and the forearm lies 26 mm lower over the hand, so it fits under more shelves (67 against 50 of 100 shelf requests planned)",
+   "effort": "high: as outboard155, plus finding that tube",
+   "risk": "as outboard155, and the 60 x 24 x 2 mm tube is an estimate that no supplier has confirmed",
+   "left_out": "as outboard155"
+  },
+  "aharobot": {
+   "payload": "1.5 kg an arm, published. Calculated with the common hand and wrist: as outboard155, because the wrist decides",
+   "reach": ".75 m level reach published; hand height .11 to 1.30 m",
+   "effort": "middle to high: built and documented by its makers, but 28 bus servos, printed joints and our own wrist, brakes and stop chain come on top",
+   "risk": "the licence: never for sale, and changes must be shared under the same terms. Its price hangs on that of 28 servos, and its parts from China carry most duty of all bodies. The runs here flatter it: goals arrive at 200 Hz, its firmware takes 66, and it has less damping than the model",
+   "left_out": "as outboard155"
+  },
+  "xlerobot": {
+   "payload": ".6 to 1 kg an arm, published without saying at which reach. Calculated: stretched level it can't hold up the common hand (.17 kg too heavy at 1.8 N m), and with the weight of its own jaw it holds .2 kg at 1.8 N m and nothing at the rated .981",
+   "reach": ".36 m from the edge of the cart published, hand height .5 to 1.25 m, no lift; links of .116 and .135 m",
+   "effort": "low: printed arms on a household cart, documented, but stop chain and brakes are ours",
+   "risk": "its arms are too short and too weak for these tasks. Its makers call this version the last with these servos because of speed, noise and payload",
+   "left_out": "as outboard155"
+  }
+ },
+ "cuts_note": "What is left out or replaced, by line of data/scope.csv: less = so many fewer, times = that share of the quantity, usd = another price with its source. The same cuts are made on every body, on the lines that it buys.",
+ "cuts": {
+  "cheaper sources": {
+   "catch": {
+    "usd": 33,
+    "class": "estimate",
+    "link": "hardware/cx_cost/reassessment.csv, economical case",
+    "checked": "2026-12-16"
+   },
+   "gears": {
+    "usd": 60,
+    "class": "estimate",
+    "link": "hardware/cx_cost/reassessment.csv, economical case",
+    "checked": "2026-12-16"
+   },
+   "relay": {
+    "usd": 143,
+    "class": "listing",
+    "link": "https://www.automationdirect.com/adc/shopping/catalog/safety/safety_relay_modules/2-channel_e-stop_-z-_safety_gate_relays/lg5925-48-61-24",
+    "checked": "2026-12-26"
+   },
+   "rails": {
+    "usd": 100,
+    "class": "estimate",
+    "link": "hardware/cx_cost/reassessment.csv, economical case",
+    "checked": "2026-12-16"
+   },
+   "misc_hardware": {
+    "usd": 24,
+    "class": "estimate",
+    "link": "hardware/cx_cost/reassessment.csv, economical case",
+    "checked": "2026-12-16"
+   },
+   "pack_freight": {
+    "less": 1
+   },
+   "parts_freight": {
+    "less": 1
+   }
+  },
+  "one lift": {
+   "lift": {
+    "less": 1
+   },
+   "lift_belt": {
+    "less": 1
+   },
+   "catch": {
+    "less": 1
+   },
+   "drivers": {
+    "less": 1
+   },
+   "wheel_enc": {
+    "less": 1
+   },
+   "limits": {
+    "less": 4
+   },
+   "switching": {
+    "less": 1
+   },
+   "chain": {
+    "less": 1
+   },
+   "mast": {
+    "less": -60
+   },
+   "aha_slide": {
+    "less": 1
+   }
+  },
+  "single stop path": {
+   "relay": {
+    "less": 1
+   },
+   "contactors": {
+    "less": 1
+   },
+   "fast_trip": {
+    "less": 1
+   }
+  },
+  "one arm": {
+   "wrist": {
+    "times": 0.5
+   },
+   "gears": {
+    "times": 0.5
+   },
+   "plates": {
+    "times": 0.5
+   },
+   "finish_arm": {
+    "times": 0.5
+   },
+   "stepflex": {
+    "times": 0.5
+   },
+   "brakeflex": {
+    "times": 0.5
+   },
+   "connectors": {
+    "times": 0.5
+   },
+   "arms": {
+    "times": 0.5
+   },
+   "arm_drivers": {
+    "times": 0.5
+   },
+   "reductions": {
+    "times": 0.5
+   },
+   "spindles": {
+    "times": 0.5
+   },
+   "arm_enc": {
+    "times": 0.5
+   },
+   "aha_profile": {
+    "times": 0.5
+   },
+   "aha_bearing": {
+    "times": 0.5
+   },
+   "links": {
+    "times": 0.5
+   },
+   "lift": {
+    "less": 1
+   },
+   "lift_belt": {
+    "less": 1
+   },
+   "catch": {
+    "less": 1
+   },
+   "drivers": {
+    "less": 1
+   },
+   "limits": {
+    "less": 4
+   },
+   "wheel_enc": {
+    "less": 1
+   },
+   "chain": {
+    "less": 1
+   },
+   "counter": {
+    "less": 1
+   },
+   "magnets": {
+    "less": 1
+   },
+   "switching": {
+    "less": 2
+   },
+   "pitch_brakes": {
+    "less": 1
+   },
+   "lift_guards": {
+    "less": 1
+   },
+   "motor_freight": {
+    "less": 1
+   },
+   "aha_slide": {
+    "less": 1
+   }
+  }
+ },
+ "versions": [
+  {
+   "name": "as it is, hand of package 5",
+   "cuts": [],
+   "effect": {
+    "outboard155": "known for half: 75 unfamiliar requests on the flat body, list pkg5-dev75 against base02: 31 against 29 of 75 as a first build, 63 against 60 without errors",
+    "aharobot": "not known: this body was never simulated with that hand, and its low price needs it. With the common hand it lands at 5,595 dollars, or 5,267 with the 14 dollar servo"
+   },
+   "open": {
+    "outboard155": "not printed yet; with a load cell in each wrist, which the new controller needs, 19.80 more before tax",
+    "aharobot": "as for outboard155. With the load cells and the 14 dollar servo it lands at 4,962"
+   }
+  },
+  {
+   "name": "every cheaper source of 16 December",
+   "cuts": [
+    "cheaper sources"
+   ],
+   "effect": {
+    "outboard155": "none in the simulation",
+    "aharobot": "none in the simulation"
+   },
+   "open": {
+    "outboard155": "four of the five new prices are estimates; the cheaper stop relay needs 50 ms to let go, and the brake check allows 30",
+    "aharobot": "three of the four new prices are estimates; the relay as for outboard155"
+   }
+  },
+  {
+   "name": "one lift for both arms",
+   "cuts": [
+    "one lift"
+   ],
+   "effect": {
+    "outboard155": "known for nine one-arm tasks with an older planner: 755 against 759 of 900 (fxtied01, FABLE_EXPERIMENTS.md 4e). Not known for bowl, plate, bin and handoff",
+    "aharobot": "not known: never simulated on this body"
+   },
+   "open": {
+    "outboard155": "one motor has to lift both arms, and the shared carriage has no drawing",
+    "aharobot": "one slide has to carry both arms, and no load rating for it was found; the shared carriage has no drawing"
+   }
+  },
+  {
+   "name": "one lift and every cheaper source",
+   "cuts": [
+    "one lift",
+    "cheaper sources"
+   ],
+   "effect": {
+    "outboard155": "as with one lift",
+    "aharobot": "as with one lift: not known"
+   },
+   "open": {
+    "outboard155": "both of the above",
+    "aharobot": "both of the above"
+   }
+  },
+  {
+   "name": "the same with a single stop path",
+   "cuts": [
+    "one lift",
+    "cheaper sources",
+    "single stop path"
+   ],
+   "effect": {
+    "outboard155": "none in the simulation, which can't see it",
+    "aharobot": "none in the simulation, which can't see it"
+   },
+   "open": {
+    "outboard155": "not offered: a welded contactor would go unnoticed and the robot could not be stopped. It is here to show what the second path costs",
+    "aharobot": "not offered, for the same reason"
+   }
+  },
+  {
+   "name": "one arm, 8 kg ballast",
+   "cuts": [
+    "one arm"
+   ],
+   "hand_usd": 156.36,
+   "one_arm": true,
+   "keep": {
+    "aharobot": [
+     "brakeflex",
+     "motor_freight"
+    ]
+   },
+   "effect": {
+    "outboard155": "loses bowl, plate, bin and handoff (40 of 150). The count is a ceiling: every other request as with two arms",
+    "aharobot": "as for outboard155. With the controller of package 3 nothing is known until the list p6-r4-aharobot is in"
+   },
+   "open": {
+    "outboard155": "half of the plates, hand and machining and 20 dollars of ballast are taken from the two-arm bill of 14 to 16 December",
+    "aharobot": "as for outboard155. The parcel from China and the frame are priced as for two arms, and the brake cable stays at the 20 ft that the shop sells at least"
+   }
+  }
+ ],
+ "sources": [
+  "https://xlerobot.readthedocs.io/en/latest/ (payload, read 2026-12-26)",
+  "https://xlerobot.readthedocs.io/en/latest/hardware/hardware_intro/index.html (reach, height, read 2026-12-26)",
+  "https://aha-robot.github.io/ (payload and reach, read 2026-12-22)",
+  "https://github.com/commanderfun/STS3215/blob/main/REGISTER_REFERENCE.md (servo defaults: at 80 percent of stall for 2 s it drops to 20 percent; two units read by a hobbyist, read 2026-12-26)"
+ ],
+ "explained": [
+  "First its size. With the common hand it reaches .42 m beyond the edge of the cart at shoulder height (.92 m), and it has no lift. Asked only for the place, with the hand at any angle, its arms get to 124 of 150 requests from our stops of the base, and to 138 if the cart may stand anywhere and turned by up to 45 degrees. If the article has to stay upright, be turned as asked and nothing may be touched, 89 and 97 are left for motors of any strength. All these counts ask for both ends from one stop of the cart (python -m bodies.ceiling: random joint angles, no planner and no arm solver).",
+  "Then its strength. At the 1.8 N m that our model allows a joint, 30 and 47 of the 150 are left; at the .981 N m the servo is rated for, 0 and 7. The common hand weighs 479 g and its own jaw 113 g, and stretched level the arm can't hold up the common hand at all.",
+  "Part of it was a fault of ours. The search stopped at the first clear motion and only then asked for its torque, and it took hold of drawers and doors with a level hand only. Repaired, it plans 9 of 150 instead of 3 (exact room, no errors). In single checks 3 of 3 of these new motions worked without errors and 1 of 3 as a first build. The start pose stopped no plan, and the gap between base and furniture is the same for every body.",
+  "With the weight of its own jaw and without arm brakes, which is its best case and no machine that exists, 32 of 150 are planned.",
+  "What rules it out is its size. To be within 5 points of the best body it needs 130 of 150 without errors. With the cart at one stop for picking and placing at most 97 have a posture that fits at both ends, at any one stop and with no limit on the torque (96 with the weight of its own jaw). If the cart may drive in between, a separate reader counted 107 with a script of their own, and it is about 115 with the 8 spoons whose places are in reach and which both counts miss. 115 is under 130 too.",
+  "As a first build it needs 66, and the counts alone don't rule that out: with the weight of its own jaw 79 and 91 are left at 1.8 N m, and with the common hand 78 and 89 at stall torque. But our own body keeps 72 of its 135 plans as a first build, and the same share of 115 is about 61. That share is an inference and was not run."
+ ],
+ "turn": [
+  "On outboard155 the controller of package 3 delivers 124 of 150 as a first build against 70 (checked by separate agents, with limits: simulated, development requests, a load cell in each hand, and 97 against 64 if pressing an object on its support above 10 N counted as a failure). It was never run on another body, so the order of the bodies under it is not known. Its successor, the candidate of round 4, has now been sent to run on two of them.",
+  "It can now change the recommendation. This controller needs a load cell in each hand, and with the two cells AhaRobot lands at 5,268 dollars with the servo at 20.63, at 5,022 at the 15.30 that its own project page names and at 4,962 at 14. So it falls under 5,000 dollars when its servo costs less than 14.83 dollars, not 15.34 as with the plain controller, and then its score decides: the rule wants it within 5 points of the best body, and with this controller nobody has tried. With one lift for both arms it would land at 4,919 even with the servo at 20.63, but that was never simulated on it with any controller. XLeRobot can't be saved by a controller, because at most 97 of 150 requests are in its reach with the cart at one stop for picking and placing, about 115 if it may drive in between, and 130 are needed without errors.",
+  "It does decide about one arm. With the plain controller, which delivers 5 of 40 requests for two arms as a first build, one arm is at most 4.0 points behind and passes the rule by the letter; with the controller of package 3, which delivers 36 of those 40, it is at least 24 points behind.",
+  "The lists that settle it are open: the candidate of round 4 (plant/candidate.py) on aharobot and on outboard155_flat, p6-r4-aharobot and p6-r4-flat, exact room, conditions none, tuned, mid and firstbuild, all 150 requests of dev150, 150 jobs each, read against p3h-r4, the same controller on our own body. If ours stays the best body, AhaRobot needs 134 of 150 without errors and 130 as a first build. What each result will mean was written down before there was one, see the controller of round 4.",
+  "Before anybody chooses AhaRobot, the same list belongs on aharobot_66hz and aharobot_own, which have the makers' control rate and damping. bodies/trial.py lets the switches of package 3 through on aharobot and outboard155_flat only."
+ ],
+ "recommendation": [
+  "The rule gives no firm answer on AhaRobot: it scores like ours (71 against 72 of 150 as a first build), but with the 10% reserve it lands at 5,244 dollars with the servo at the confirmed 20.63 dollars, and at 4,938 with the servo at the 14 dollars of XLeRobot's parts list.",
+  "With both lifts and the hand of package 5, a hand it never ran with, it qualifies with the plain controller below 15.34 dollars a servo (18.22 with every cheaper source), while the new controller needs a load cell in each hand, so that the limit with it drops to 14.83 (17.71) and its score is still open, and in both cases only if the robot is never sold, because its licence forbids any commercial use; you have said that there is no plan to sell.",
+  "XLeRobot is out: it lands at 3,208 dollars, but its arms are too short, with at most 97 of 150 requests in reach if the cart stays at one stop for picking and placing and about 115 if it may drive in between, where 130 are needed without errors.",
+  "Our own body is the choice if you want to stay free to sell: with two arms it stays over 5,000 dollars in every version that keeps the second stop path (5,638 as it is, 5,145 with one lift, every cheaper source and the 14 dollar servo), with one arm it lands at 4,341 (4,275 with that servo) but can't do bowl, plate, bin and handoff, 40 of the 150 requests, and with two arms a flat forearm scored 73 against 72 of 150 for about 10 dollars more.",
+  "Buying is your decision, but buy nothing for either body yet: first try the real arm, get a written price for the servos with shipping and duty, and wait for the run of the new controller on AhaRobot in simulation, which is in the queue, because these three can still turn the choice."
+ ],
+ "not_yet": [
+  "Wrist servos, wrist gears and brakes (about 434 dollars before tax): the real arm first shows how much its servos sag, warm up and play under a steady load. If they hold less than assumed, the wrist changes on every body.",
+  "Shoulder and elbow drives, spindles and links: the error sizes of a first build are assumptions. The first calibrated picks show whether they are right, and with them what stiffness the arm needs.",
+  "Both hands beyond the printed test pieces, and the load cells: the real jaw shows whether feeling the table through the motors is enough.",
+  "Lifts, base, batteries and the stop chain: they depend on one arm or two, and on the body.",
+  "Anything for AhaRobot, until there is a written price for 28 servos with shipping and duty, a run with the new controller, and your word that the robot will never be sold.",
+  "Duty is moving. An exclusion that could lower it for servos alone ends on 9 January 2027, which would leave AhaRobot at 5,085 dollars. A higher rate is proposed with comments until 5 January; at 14 dollars a servo it would lift AhaRobot to 5,002, over the ceiling again (data/rates.json). That is no reason to buy before the arm has been tried."
+ ],
+ "newer": {
+  "xlerobot": "p6-xle2-known"
+ },
+ "newer_note": "gather takes a list from here in the place of the older one as soon as every job of it is done. It runs after the repair of our five-axis search, commit a160bb8. p6-xle2-light and p6-xle2-screen of the same commit were cancelled on 26 December 2026 before any job of them had run, because they decide nothing any more"
+}

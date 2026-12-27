@@ -177,8 +177,8 @@
    "path": "models/am-arm200-left/NOTICE",
    "licence": "Apache-2.0",
    "source_sha256": "58c43f6a8fbac23f0952483fd3836143159253057f96ebb3e650d2bb5a9ac045",
-   "sha256": "58c43f6a8fbac23f0952483fd3836143159253057f96ebb3e650d2bb5a9ac045",
-   "edits": ""
+   "sha256": "f310235feea02ebd89fb4a8928795e28af1336835fd1fbaf6760636804165612",
+   "edits": "26 December 2026: a part added at the end that names the three changed models and the files under the MIT licence. The text before it is unchanged."
   },
   {
    "file": "arm/models/LICENSE",
@@ -336,6 +336,22 @@
    "path": "real/calibration/servo_fit.py",
    "licence": "MIT",
    "what": "excitation steps; the fit itself is new"
+  },
+  {
+   "file": "arm/checklist.py",
+   "repo": "bimanual-fold",
+   "commit": "485dcd9c4a4da0171d8552be77c08daddc58a9ed",
+   "path": "real/calibration/sheets.py",
+   "licence": "MIT",
+   "what": "the sheet with nine crosses, drawn anew with words for one arm"
+  },
+  {
+   "file": "arm/models/recorded_kinematics.json",
+   "repo": "bimanual-fold",
+   "commit": "ef6f6dd0e90e2514e6e70b890416d3b63b01242b",
+   "path": "training/kinematics/parity_fixture.py",
+   "licence": "MIT",
+   "what": "126 solved poses out of the test fixture that this program wrote (kinematics-parity.v1.json, sha256 6a9b54a4052d4d12bf40828e6eff4a6c2a468aef9a4ebf6c1753fb25ac7da40d, kept in robot-sim at c73d807)"
   }
  ],
  "servo loop": {

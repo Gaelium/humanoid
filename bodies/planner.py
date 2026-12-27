@@ -12,6 +12,7 @@ loses most by that. XLeRobot's base is also slower than the common .31 m/s: ``ba
 
 ``plan_case`` returns the program or a refusal with a reason, never an exception for a request a body cannot do.
 """
+from collections import Counter
 import contextlib
 from dataclasses import replace
 from math import cos, pi
@@ -20,6 +21,8 @@ import numpy as np
 
 from fable import hardware, kin, plan, program, skills, skills_bimanual, skills_furniture, skills_handoff, skills_wipe
 from fable.plan import Context
+from fable.skills_furniture import Hold
+from fable.world import World, settings
 from robot import home_domain as domain
 from rig import planner as compiled
 from rig.reference import Reference
@@ -34,6 +37,9 @@ SLACK = dict(grip=.10,                  # when the fingers close
              pair=.10,                  # two-hand carries and the handover
              drawer=.30,                # hand heading on a horizontal bar, as the reference skill allows
              turn=np.radians(8.))       # final heading of a dish; the scorer's gate is 10 degrees
+LOAD = dict(most=1.)                    # largest share of a joint's torque that a candidate may need to stand still
+PITCHES = 1.35, 1.0, .6, .2             # rad, hands between the inherited 90, 66, 46, 26 and 0 degrees
+TILTS = -.3, .3, -.6, .6, .9, 1.2       # rad, hands on a bar, tried after the level one
 STOPS = 12
 # Metres of hand travel per radian (or metre) of each slot, for the density of the collision checks.
 TRAVEL = dict(xlerobot=(1., .46, .43, .31, .20, .10))
@@ -44,7 +50,45 @@ def loose(world, slack):
 
 
 class Tied:
-    """What every single-arm skill needs on an arm whose heading follows from the position of the hand."""
+    """What every single-arm skill needs on an arm whose heading follows from the position of the hand.
+
+    The search also asks what the joints can hold. A candidate that is too heavy at the grip or at the goal, or whose finished
+    program is too heavy anywhere, is dropped and the search goes on to the next posture."""
+
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self.statics = Statics(self.w)
+        self.witness["load"] = Counter()
+
+    def summary(self):
+        out = super().summary()
+        if self.log["load"]:
+            out["stages"]["load"] = self.log["load"]
+        return out
+
+    def bears(self, tag, branch, shift, *tcps):
+        """The arm can stand still with the hand at these places, holding the article. False only for places it reaches."""
+        w, base = self.w, self.room["drive"] + shift
+        for tcp in tcps:
+            q, margin = kin.inverse(w.arms[tag], tcp, (base, 0., 0.), branch)
+            if margin < 0.:
+                return True                             # the reach test names that
+            pair = [w.stow["a"], w.stow["b"]]
+            pair["ab".index(tag)] = q
+            if self.statics.ratio(pair, base, tag) > LOAD["most"]:
+                return False
+        return True
+
+    def held(self, c, parts):
+        """The candidate as it is, or a rejection if its whole program is too fast or needs more torque than the joints have."""
+        if c is None:
+            return c, parts
+        prog = self.program((c, parts))
+        if not prog.check["feasible"]:
+            return self.reject("transit", "reference")
+        if LOAD["most"] < np.inf and holding(self.w, prog)["ratio"] > LOAD["most"]:
+            return self.reject("load", "program")
+        return c, parts
 
     def stops(self):
         """Base stops 2 to 3 cm apart: moving the base is the only way to change the heading over an article."""
@@ -88,6 +132,8 @@ class PickPlace(Tied, skills.PickPlace):
         turn = float(kin.wrap(self.tied(tag, shift, goal) - first))
         if k in skills.ROUND:
             found = skills.round_grasps(d, origin, [first], self.pad)
+            found += [skills.Grasp(f"p{p:.2f}x{xc * 1000:.0f}/{first:+.2f}", skills.inclined(origin, d["dims"][2] + dh, xc, p, first),
+                                   d["dims"][0], 9., f"p{p:.2f}x{xc * 1000:.0f}") for p in PITCHES for xc, dh in ((.160, -.012), (.170, -.022))]
         else:
             found = skills.box_grasps(d, origin) if k == "block" else skills.spoon_grasps(d, origin)
         for g in found:
@@ -97,6 +143,11 @@ class PickPlace(Tied, skills.PickPlace):
             if k in DISHES and not down and abs(kin.wrap(turn - wanted)) > SLACK["turn"]:
                 continue
             yield g, wanted if down else turn
+
+    def candidate(self, tag, branch, shift, g, origin, goal, theta):
+        if not self.bears(tag, branch, shift, g.tcp, skills.moved_grasp(g.tcp, origin, goal, theta)):
+            return self.reject("load", "grip")
+        return self.held(*super().candidate(tag, branch, shift, g, origin, goal, theta))
 
     def search(self):
         """The inherited search with the arm chosen before the grasp, because the arm decides the heading."""
@@ -133,6 +184,11 @@ class PickPlace(Tied, skills.PickPlace):
         return self.program(best) if best else None
 
 
+def turned(yaw, pitch):
+    """Turn of the roll joint that keeps the pads along a drawer's bar when a tilted hand comes from beside its normal."""
+    return float(np.arctan(np.sin(pitch) * np.tan(yaw)))
+
+
 class Furniture(Tied, skills_furniture.Furniture):
     def __init__(self, *args, **kw):
         super().__init__(*args, **kw)
@@ -143,13 +199,29 @@ class Furniture(Tied, skills_furniture.Furniture):
         return [s for s in Tied.stops(self) if s >= back]
 
     def holds(self, rank=0):
-        return super().holds(0) if rank == 0 else []
+        """The level hold, then the hand tilted about a drawer's bar, or in the plane of the pads on a door's bar."""
+        if rank:
+            return []
+        level = super().holds(0)
+        return level + [replace(level[0], label=f"tilt{p:+.1f}", pitch=p) for p in TILTS]
 
     def candidate(self, tag, branch, shift, hold):
-        yaw = self.tied(tag, shift, self.h.origin)
-        if self.kind == "drawer" and abs(yaw) > SLACK["drawer"]:
-            return self.reject("reach", "heading")
-        return super().candidate(tag, branch, shift, replace(hold, label="tied", yaw=yaw))
+        yaw, roll = self.tied(tag, shift, self.h.origin), hold.roll
+        if self.kind == "drawer":
+            if abs(yaw) > SLACK["drawer"]:
+                return self.reject("reach", "heading")
+            roll += turned(yaw, hold.pitch)
+        hold = replace(hold, label="tied" if not hold.pitch else "tied " + hold.label, yaw=yaw, roll=roll)
+        if not self.bears(tag, branch, shift, self.h.pose(hold, 0.)):
+            return self.reject("load", "grip")
+        return super().candidate(tag, branch, shift, hold)
+
+    def resolve(self, c, z):
+        got = super().resolve(c, z)
+        if got is not None and holding(self.w, got[1])["ratio"] > LOAD["most"]:
+            self.reject("load", "program")
+            return None
+        return got
 
 
 class Wipe(Tied, skills_wipe.Wipe):
@@ -164,7 +236,18 @@ class Wipe(Tied, skills_wipe.Wipe):
         self.here = self.room["drive"] + shift
         if self.off(tag, shift, g.tcp) > SLACK["grip"]:
             return self.reject("reach", "heading")
-        return super().candidate(tag, branch, shift, g, origin, goal, theta)
+        if not self.bears(tag, branch, shift, g.tcp):
+            return self.reject("load", "grip")
+        return self.held(*super().candidate(tag, branch, shift, g, origin, goal, theta))
+
+    def grasps(self, origin, goal=None, theta=0.):
+        """The brush also with the tilts between the inherited ones."""
+        out = super().grasps(origin, goal, theta)
+        if self.kind != "palmbrush":
+            return out
+        a, _, h, _ = self.room["dims"]
+        return out + [skills.Grasp(f"p{p:.2f}x160/{phi:+.2f}", skills.inclined(origin, h - .012, .160, p, phi), a, self.squeeze, f"p{p:.2f}x160")
+                      for p in PITCHES for phi in self.yaws]
 
 
 class Solved(Reference):
@@ -223,14 +306,18 @@ def installed(body):
 
 
 @contextlib.contextmanager
-def heading_ignored():
-    """The search as it would run if the arm had any heading it is asked for. For naming a refusal only."""
-    old = dict(SLACK)
-    SLACK.update(dict.fromkeys(SLACK, 2. * pi))
+def ignoring(heading=False):
+    """The search as it would run if the joints could hold anything, and, with ``heading``, if the arm also had any heading it is asked
+    for. For naming a refusal only."""
+    old, most = dict(SLACK), LOAD["most"]
+    LOAD["most"] = np.inf
+    if heading:
+        SLACK.update(dict.fromkeys(SLACK, 2. * pi))
     try:
         yield
     finally:
         SLACK.update(old)
+        LOAD["most"] = most
 
 
 def search(case, room, fast=True):
@@ -266,13 +353,18 @@ def plan_case(case, room):
     if prog is not None and not prog.check["feasible"]:     # joint range or speed over the timed motion
         detail["check"] = {k: prog.check[k] for k in ("reach_mm", "speed_ratio")}
         return None, "no_path", detail
+    if prog is None and detail["stages"].get("load"):       # is it only the torque? The same search without that test
+        with ignoring():
+            _, prog, _ = search(case, room)
+        if prog is not None and not prog.check["feasible"]:
+            prog = None
     if prog is not None:
         detail["load"] = load = holding(world, prog)
         return (prog, None, detail) if load["ratio"] <= 1. else (None, "payload_over_limit", detail)
     near = ("stop", "reach", "fit", "pick", None)
     if isinstance(world.arms["a"], arms.Serial5):
         detail["solver"] = dict(tally)
-        with heading_ignored():
+        with ignoring(heading=True):
             _, free, other = search(case, room)
         detail["heading_ignored"] = "plan" if free is not None else other.get("deepest")
         if free is not None or (found.get("deepest") in near and other.get("deepest") not in near):
@@ -284,49 +376,75 @@ def plan_case(case, room):
     return None, "no_path", detail
 
 
-def holding(world, prog, step=.25):
-    """Static joint torque along a program: links, hand and held article, against the torque each drive may use.
+def standing(case, room, prog):
+    """``holding`` for a program that another planning step made in this room."""
+    return holding(World(settings(case, room)), prog)
 
-    Gravity only, no friction, no acceleration, so a ratio above 1 cannot be held at all. ``hand_max_kg`` is the
+
+class Statics:
+    """Joint torque of a robot that stands still: links, hand and held article, gravity only, no friction."""
+
+    def __init__(self, world):
+        self.w, self.article = world, world.m.body("article").id
+        m = world.m
+        below = lambda top: [k for k in range(m.nbody) if k == top or top in lineage(m, k)]
+        rated = dict(zip(kin.AXES, world.b.d.continuous))
+        self.arms = {}
+        for tag in "ab":
+            hand = below(m.body(tag + "wrist").id)
+            rows = []
+            for axis in kin.AXES:
+                j = m.joint(tag + axis)
+                if j.type[0] != 3:                  # a slide: the lifts are sized in the design, not here
+                    continue
+                tree = below(int(j.bodyid[0]))
+                rows.append((tag + axis, j.id, [k for k in tree if k not in hand], [k for k in tree if k in hand],
+                             float(m.actuator_forcerange[m.actuator(tag + axis).id, 1]), rated[axis]))
+            self.arms[tag] = rows, float(m.body_mass[hand].sum())
+
+    def moment(self, j, bodies):
+        m, v = self.w.m, self.w.v
+        pull = np.zeros((len(bodies), 3))
+        pull[:, 2] = -9.81 * m.body_mass[bodies]
+        return float(np.cross(v.xipos[bodies] - v.xanchor[j], pull).sum(axis=0) @ v.xaxis[j]) if bodies else 0.
+
+    def at(self, q, base, closed=""):
+        """(joint, limit, rating, torque without the hand, torque of the hand, kg of the hand) for every hinge of both arms.
+        ``closed`` are the arms that hold the article, each its share of the weight."""
+        w = self.w
+        w.set(q[0], q[1], (base, 0., 0.))
+        for n, tag in enumerate("ab"):
+            rows, kg = self.arms[tag]
+            tip = kin.forward(w.arms[tag], q[n], (base, 0., 0.))[:3]
+            weight = w.m.body_mass[self.article] * 9.81 / max(1, len(closed)) if tag in closed and carries(w) else 0.
+            for name, j, links, hand, cap, rated in rows:
+                fixed = self.moment(j, links) + float(np.cross(tip - w.v.xanchor[j], [0., 0., -weight]) @ w.v.xaxis[j])
+                yield name, cap, rated, fixed, self.moment(j, hand), kg
+
+    def ratio(self, q, base, closed=""):
+        """The largest share of its torque that a joint needs."""
+        return max(abs(fixed + turning) / cap for _, cap, _, fixed, turning, _ in self.at(q, base, closed))
+
+
+def holding(world, prog, step=.25):
+    """Static joint torque along a program, against the torque each drive may use.
+
+    Without acceleration, so a ratio above 1 cannot be held at all. ``hand_max_kg`` is the
     heaviest hand with the same centre of mass that keeps every hinge of a holding arm at or below that torque.
     ``limit_Nm`` is that torque for the worst joint and ``limit_over_rated`` the same divided by what the joint may give for long, so
     ratio x limit_over_rated is the load against the rating.
     """
-    m, v, g = world.m, world.v, 9.81
-    below = lambda top: [k for k in range(m.nbody) if k == top or top in lineage(m, k)]
-    article = m.body("article").id
-    parts = {}
-    for n, tag in enumerate("ab"):
-        hand = below(m.body(tag + "wrist").id)
-        rows = []
-        for slot, axis in enumerate(kin.AXES):
-            j = m.joint(tag + axis)
-            if j.type[0] != 3:                  # a slide: the lifts are sized in the design, not here
-                continue
-            tree = below(int(j.bodyid[0]))
-            rows.append((axis, j.id, [k for k in tree if k not in hand], [k for k in tree if k in hand],
-                         float(m.actuator_forcerange[m.actuator(tag + axis).id, 1])))
-        parts[tag] = rows, float(m.body_mass[hand].sum())
-    moment = lambda j, ks: float(sum(np.cross(v.xipos[k] - v.xanchor[j], [0., 0., -m.body_mass[k] * g]) @ v.xaxis[j] for k in ks))
-    rated = dict(zip(kin.AXES, world.b.d.continuous))
-    worst, axis_name, limit, hand_max = 0., None, None, np.inf
+    still = Statics(world)
+    worst, joint, limit, hand_max = 0., None, None, np.inf
     for t in np.append(np.arange(0., prog.duration, step), prog.duration):
         _, q, x, _, closed = prog.at(float(t))
-        world.set(q[0], q[1], (float(np.ravel(x)[0]), 0., 0.))
-        for n, tag in enumerate("ab"):
-            rows, hand_kg = parts[tag]
-            tip = kin.forward(world.arms[tag], q[n], (float(np.ravel(x)[0]), 0., 0.))[:3]
-            weight = m.body_mass[article] * g / max(1, len(closed)) if tag in closed and carries(world) else 0.
-            for axis, j, links, hand, cap in rows:
-                fixed = moment(j, links) + float(np.cross(tip - v.xanchor[j], [0., 0., -weight]) @ v.xaxis[j])
-                turning = moment(j, hand)
-                if abs(fixed + turning) / cap > worst:
-                    worst, axis_name, limit = abs(fixed + turning) / cap, tag + axis, (cap, cap / rated[axis])
-                if abs(turning) > 1e-9:
-                    room = (cap - fixed * np.sign(turning)) / abs(turning)
-                    hand_max = min(hand_max, max(0., room) * hand_kg)
-    return dict(ratio=round(worst, 3), joint=axis_name, limit_Nm=round(limit[0], 3), limit_over_rated=round(limit[1], 2), hand_kg=round(parts["a"][1], 3),
-                hand_max_kg=round(float(min(hand_max, 99.)), 3))
+        for name, cap, rated, fixed, turning, kg in still.at(q, float(np.ravel(x)[0]), closed):
+            if abs(fixed + turning) / cap > worst:
+                worst, joint, limit = abs(fixed + turning) / cap, name, (cap, cap / rated)
+            if abs(turning) > 1e-9:
+                hand_max = min(hand_max, max(0., (cap - fixed * np.sign(turning)) / abs(turning)) * kg)
+    return dict(ratio=round(worst, 3), joint=joint, limit_Nm=round(limit[0], 3), limit_over_rated=round(limit[1], 2),
+                hand_kg=round(still.arms["a"][1], 3), hand_max_kg=round(float(min(hand_max, 99.)), 3))
 
 
 def carries(world):

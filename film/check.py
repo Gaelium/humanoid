@@ -4,14 +4,15 @@ For every film in work/films/sim four things are looked at, each by reading file
 
     note       the file is the one that the note beside it describes, and a reel holds the films that lie there today
     take       the replay that it was drawn from is there, unchanged, and of the same run
-    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence
+    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence. For the film of
+               the design: every number is still the one in its file, and the robot has the same shape
     real arm   the film says that no real arm has moved, and none has. This becomes false with the first real trial
 
 Writes nothing. A film that is not true any more is drawn again with --replace, or put away.
 """
 import json
 
-from . import SIM, beside, match, mock, pick, proof, shoot
+from . import SIM, beside, design, match, mock, pick, proof, shoot
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -142,7 +143,7 @@ def one(path):
         if note["kind"] == "reel":
             z["note"] += spliced(note)
         else:
-            z["take"], z["record"] = dict(arm=tried, beside=pair).get(note["kind"], scored)(note)
+            z["take"], z["record"] = dict(arm=tried, beside=pair, design=design.today).get(note["kind"], scored)(note)
         remarks += program(note) if note["kind"] == "arm" else []
         z["real arm"] = in_reel(note) if note["kind"] == "reel" else arm_moved(note)
     except FileNotFoundError:
@@ -196,6 +197,6 @@ def main(names=()):
     plan = pick.shots()["clips"]
     for name, clip in bad.items():
         if clip == name and name in plan:
-            print(f"  python -m film shoot {name}; python -m film draw {name} --replace")
+            print("  " + f"python -m film shoot {name}; " * (plan[name]["kind"] != "design") + f"python -m film draw {name} --replace")
     if bad:
         raise SystemExit(1)

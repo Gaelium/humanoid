@@ -175,12 +175,12 @@
    "title": "XLeRobot as published, fixed height, 5-axis arms",
    "flatters": [
     "Goals arrive at 200 Hz; the makers' program on the robot sends them at most 30 times a second (max_loop_freq_hz). Switch: body xlerobot_30hz.",
-    "A joint may hold 1.8 N m for any time. That is 1.8 times the .981 N m its servo is rated for, and it neither warms up nor loses voltage. Every load ratio in the plans, the screen and xlerobot_reach.json counts against 1.8 N m, so multiply it by 1.8 to compare with the rating. The 3 plans found on dev150 with a known room load a joint with 1.5 to 1.8 times the rating.",
+    "A joint may hold 1.8 N m for any time. That is 1.8 times the .981 N m its servo is rated for, and it neither warms up nor loses voltage. Every load ratio in the plans, the screen and xlerobot_reach.json counts against 1.8 N m, so multiply it by 1.8 to compare with the rating. The 9 plans found on dev150 with a known room load a joint with 1.5 to 1.8 times the rating; within the rating there is none.",
     "The wheels have the stall torque of their servo, 2.94 N m, falling to nothing at 4.72 rad/s, also without warming up. The base drives at up to .14 m/s, 60 percent of what that allows; nobody has measured it with the load.",
-    "Each of the six arm brakes weighs only its 55 g coil; lever, spring, friction faces and switch are not drawn and have no weight. The coils alone matter: with them 3 of 150 requests of dev150 can be planned, without them 6.",
+    "Each of the six arm brakes weighs only its 55 g coil; lever, spring, friction faces and switch are not drawn and have no weight. The coils alone matter: with them 9 of 150 requests of dev150 can be planned, without them 15.",
     "Printed links, clamps and the household cart are rigid; play of half a degree per joint is a guess.",
     "Wheel and caster places are read off a photo, and tipping depends on them.",
-    "It has the common hand and depth camera, not its own jaw and colour camera."
+    "It has the common hand and depth camera, not its own jaw and colour camera. This one counts against it: the common hand weighs 479 g on this arm, its own jaw 113 g. With the weight of its own jaw and without arm brakes 32 of 150 requests of dev150 can be planned. Switch: body xlerobot_light."
    ],
    "licence": "Apache-2.0: commercial use allowed, licence text and notices stay with copies and changes",
    "licence_link": "https://github.com/Vector-Wangel/XLeRobot/blob/7af6d56384391a04f5e9ec4978639eb59c0bf113/LICENSE",
@@ -213,6 +213,7 @@
     "adapter_kg": {"value":0.03,"basis":"estimated","source":"repo","note":"jaws to roll joint; replaces the wrist housing with two roll motors (0.31 kg) that the other bodies need"},
     "link_kg": {"value":{"base":0.119,"upper":0.162,"fore":0.148,"wrist":0.066},"basis":"file","source":"xle_mjcf"},
     "stock_hand_kg": {"value":0.113,"basis":"file","source":"xle_mjcf"},
+    "hand_kg": {"value":null,"basis":"reference","source":"repo","note":"null: the common hand with its own weight, .479 kg on this body. A number scales mass and inertia of all its parts to that weight and leaves every shape, as body xlerobot_light does"},
     "envelopes": {"value":null,"basis":"file","source":"xle_mjcf","note":"the link boxes in bodies/model.py enclose the link meshes of their file; no mesh is included"},
     "head_x_m": {"value":-0.125,"basis":"file","source":"xle_mjcf"},
     "head_top_m": {"value":1.18,"basis":"estimated","source":"xle_mjcf"},

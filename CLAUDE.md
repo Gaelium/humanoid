@@ -60,6 +60,10 @@ rate the simulator predicted. Work that doesn't move toward that waits.
 
 9. **Films.** Make progress clips of the simulated runs and film every real trial (23 December 2026). Plan below.
 
+10. **Licence.** Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright line "Copyright 2026 Gaelium" (26 December 2026). Public files carry
+    no other name and no e-mail address of the owner. Whoever brings in code, a model, a table or a drawing of somebody else adds it to `NOTICE` in the same commit, with holder,
+    licence, source commit and changes; `tests/test_licences.py` checks that the paths there exist.
+
 ## Film plan (owner answer 9)
 
 Films are for the owner's resume and for finding faults. They stay on this laptop, outside every worktree, in `work/films/sim/` and
@@ -463,6 +467,28 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 6.** AhaRobot needs at least 130 of 150 as a first build with the controller of round 4, against 137 of ours, or at most 7 fewer than the flat forearm if that is the best body.
   A count from 130 to 137 is "within 5 points" by the rule, but its interval is quoted beside it. The branch `int-pkg6` (`79b91ca`) is ready and waits for the claim to be read.
 - **Prices with the new controller** include a load cell in each hand. The servo price at which AhaRobot falls under 5,000 dollars is then 14.83, not 15.34.
+
+**Track orders, 26 December 2026, 15:35 UTC (lead), after the sixth round of package 4 was merged (`a28ed60`).** Merge `integration`.
+
+- **The arm.** The separate reader still allows plugging in and torque, by the page of this commit and the conditions in `STATUS.md`. New: the labels of all seven servos are read before the
+  supply goes on for the first time, because the only data sheet found for the three large ones says 6 to 9 V.
+- **Forecast.** Hash `8a61d0b5`. The made-up servos now follow published measurements: block 356, plate 183, spoon 120 of 400. Nobody quotes 398, 364 and 390 any more, and the clips
+  `6-mock-block` and `6-mock-spoon` are drawn again after the next round.
+- **Known gaps:** a wrist roll whose frozen encoder flickers by 3 or 4 ticks, short bad contacts, and freezes in the first two seconds with torque. The next round (running) works on them.
+
+**Track orders, 26 December 2026, 18:20 UTC (lead), after the licence and the films of the newest design were merged.** Merge `integration`.
+
+- **Others' work.** New code, tables or drawings from outside go into `NOTICE` in the same commit. After the claim is read, `robot/pendulum.py`, `robot/elastic.py` and `robot/shaft_stop.py` get one line
+  each that names BAM and says what was changed.
+- **Package 3, printed hand.** In the filmed mug run (dev150 request 1, known, `firstbuild`) the slim hand stayed 2.30 to 2.45 mm less open than planned (104 mm) during all three edge touches, where
+  `score/observe.py` allows 2 mm, so touches of 0.7 to 0.9 N failed it. The limit stays. Find out how often this happens in `p3i-score` before anything is changed.
+
+**Track orders, 27 December 2026, 00:05 UTC (lead), after the claim list was read and package 6 was merged (`843ad5a`).** Merge `integration`.
+
+- **The freeze is over.** `score/ plant/ control/ robot/ rig/ fable/ bodies/ native/` may be changed and merged again. The two checkers of the claim work from `2133793`, so nothing here disturbs them.
+- **The claim** has run: 900 of 900 jobs, none broke off. Nobody quotes its numbers as verified before `STATUS.md` does. By the fixed order, two of the four comparisons stand; a gain over `p3d-steps` in
+  delivered with touch is not claimed.
+- **Printing waits.** Nobody prints coupons before the round on the force sensor seat (`int-pkg5`) has been read and `STATUS.md` says that the plates are still right.
 
 ## Standing limits
 

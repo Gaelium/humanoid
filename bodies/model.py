@@ -246,6 +246,8 @@ def xle(b, doc):
     for tag, side in zip("ab", (1, -1)):
         hand = doc.find(f".//body[@name='{tag}wrist']")
         unhouse(doc, tag, 1e3 * f("adapter_kg"))
+        if f("hand_kg") is not None:
+            lighter(hand, f("hand_kg") / hand_mass(doc, tag))
         base.remove(base.find(f"body[@name='{tag}carriage']"))
         put(geom(doc, tag + "ballast"), mass=.001, contype="0", conaffinity="0")
         put(doc.find(f".//joint[@name='{tag}weight']"), range=(-1., 3.))
@@ -324,6 +326,14 @@ def unhouse(doc, tag, grams):
     wrist.remove(own)
     cad_load.inertia(wrist, cad_load.combine(parts))
     put(palm, size=(.024, .025, .020))
+
+
+def lighter(hand, share):
+    """The same hand with ``share`` of the mass and inertia in every part."""
+    for node in hand.iter():
+        for key in ("mass", "fullinertia", "diaginertia") if node.tag == "inertial" else ("mass",) if node.tag == "geom" else ():
+            if node.get(key):
+                put(node, **{key: share * np.array([float(x) for x in node.get(key).split()])})
 
 
 def hand_mass(doc, tag="a"):

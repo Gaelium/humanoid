@@ -2,6 +2,7 @@
 
   python -m film fill WHO=BATCH ...                    name the lists of package 3 that the clips wait for: all, feel, cabinet. Once each, when the list
                                                       is finished and a separate agent has reproduced it
+  python -m film run WHO                               make the runs of an entry of film/shots.json that names its commit, through the queue: only the requests that its clips show
   python -m film pick [CLIP ...]                       apply the rules of film/shots.json to finished batches
   python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
   python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
@@ -32,6 +33,9 @@ def main():
     ap = argparse.ArgumentParser(prog="film", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="do", required=True)
     sub.add_parser("fill").add_argument("pairs", nargs="+", metavar="WHO=BATCH")
+    p = sub.add_parser("run")
+    p.add_argument("who")
+    p.add_argument("--priority", type=int, help="in the queue, where the lead allows another than that of the track")
     sub.add_parser("pick").add_argument("clips", nargs="*")
     for name in ("shoot", "draw", "grid", "pair"):
         p = sub.add_parser(name)
@@ -39,6 +43,7 @@ def main():
         p.add_argument("--run", action="append", default=[], metavar="BATCH/CONTROLLER/INDEX/CONDITION")
         if name == "shoot":
             p.add_argument("--batch", help="name of the queue batch; without it the runs go one by one as smoke runs")
+            p.add_argument("--priority", type=int, help="in the queue, where the lead allows another than that of the track")
         else:
             p.add_argument("--name")
             p.add_argument("--speed", type=float, default=1.)
@@ -79,6 +84,9 @@ def main():
     if a.do == "fill":
         from . import pick
         return pick.fill(a.pairs)
+    if a.do == "run":
+        from . import pick
+        return pick.run(a.who, a.priority)
     if a.do == "pick":
         from . import pick
         return pick.main(a.clips)
@@ -86,9 +94,9 @@ def main():
         from . import pick, shoot
         if a.clip and pick.shots()["clips"].get(a.clip, {}).get("kind") == "arm":
             from . import mock
-            return shoot.make([mock.order(a.clip)], "film.mock:job", a.batch, lambda o: o["clip"], mock.kept)
+            return shoot.make([mock.order(a.clip)], "film.mock:job", a.batch, lambda o: o["clip"], mock.kept, a.priority)
         refs = [shoot.parse(x) for x in a.run] or [r for row in pick.picked(a.clip)["runs"] for r in row]
-        return shoot.shoot(refs, a.batch)
+        return shoot.shoot(refs, a.batch, a.priority)
     if a.do in ("draw", "grid", "pair"):
         from . import draw
         return draw.main(a)

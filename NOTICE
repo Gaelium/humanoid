@@ -1,0 +1,150 @@
+Household robot study: programs, robot and hand designs, simulated results
+Copyright 2026 Gaelium
+Source: https://github.com/Gaelium/humanoid
+
+
+WHICH LICENCE COVERS WHAT
+=========================
+
+Apache License 2.0, text in LICENSE: everything that is not named below. That means programs, tests, texts,
+figures, scenes and this project's own results.
+
+CERN-OHL-P-2.0, text in LICENSES/CERN-OHL-P-2.0.txt: the robot and hand designs.
+  hardware/          parts, CAD as code, parts lists, prices and building notes, but not hardware/fea/:
+                     those strength calculations are programs under Apache 2.0
+  design/            design notes of the robot
+  fable/design/      parts list of the robot
+  FABLE_ARCHITECTURE.md, FABLE_COST.md, ENGINEERING_HANDOFF.md
+Dimensions of the robot also stand in programs, for example in robot/machine.py. The programs are under
+Apache 2.0. Gaelium's own dimensions in them may be used under CERN-OHL-P-2.0 as well.
+
+Work and data of others stay under the terms of their holders. They are listed further down.
+
+
+NOTICE FOR THE DESIGNS
+======================
+
+  Copyright 2026 Gaelium
+
+  This source describes Open Hardware and is licensed under the CERN-OHL-P v2.
+  You may redistribute and modify this source and make products using it under
+  the terms of the CERN-OHL-P v2 (https://ohwr.org/cern_ohl_p_v2.txt).
+
+  This source is distributed WITHOUT ANY EXPRESS OR IMPLIED WARRANTY, INCLUDING
+  OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A PARTICULAR PURPOSE.
+
+  Source location: https://github.com/Gaelium/humanoid
+
+Whoever passes on a changed design keeps the notices and adds one with the date and what was changed (section 3).
+Whoever passes on a part made from it sees to it that the notices can be read (section 4).
+
+
+CODE, MODELS AND DESIGNS OF OTHERS
+==================================
+
+hardware/hand/
+  The mechanism follows the SO-ARM100/101 Parallel Gripper. It was modelled again and changed.
+  Copyright (c) 2025 Robonine, CERN-OHL-P-2.0.
+  https://github.com/roboninecom/SO-ARM100-101-102-Parallel-Gripper
+  at 42b4e72ffc3777820dc9d307787ade6a4e7b5bab
+  Their notice and the list of changes: hardware/hand/NOTICE. Text: hardware/hand/LICENSE.CERN-OHL-P-2.0.txt
+
+arm/models/stock.xml, arm/models/stock_jaw.json, arm/models/parallel48.xml
+  Made from the model of the AM-ARM200 and changed.
+  Copyright (c) Li Yiteng and Wu Zhiyong, Apache 2.0. https://github.com/liyiteng/AM-ARM
+  Their notice and the changes: arm/models/NOTICE. Text: arm/models/LICENSE
+
+arm/bf/, arm/models/servos.json, arm/models/joint-limits.json, arm/models/park_poses.json, arm/models/profiles/,
+arm/models/recorded_kinematics.json, the 48 mm jaw in arm/models/parallel48.xml, and adapted parts of
+arm/mockbridge.py, arm/fit.py and arm/checklist.py (sheet of crosses)
+  Copyright (c) 2026 the bimanual-fold authors, MIT. https://github.com/Gaelium/bimanual-fold
+  Commits and changes: arm/sources.json. Text: arm/bf/LICENSE
+
+arm/link.py (method request), fable/cloth/audit.py (function point_triangle_distance)
+  Copyright (c) 2026 the bimanual-fold authors, MIT. https://github.com/Gaelium/bimanual-fold
+  at 485dcd9c4a4da0171d8552be77c08daddc58a9ed. Text: arm/bf/LICENSE
+  The first is adapted from BridgeClient.request in real.calibration.capture: own time limits, stop reasons and a stop
+  key were added. The second is almost the same as _point_triangle_distance in training.cloth.layering. That it was
+  taken from there is inferred, not recorded.
+
+cxreal/sgbm.py (unchanged), cxreal/stereo.py (adapted)
+  Copyright (c) 2026 the bimanual-fold authors, MIT. Commit: cxreal/SOURCES.md. Text: cxreal/NOTICE.MIT
+
+arm/bridge/
+  robot-sim-bridge, changed here. Copyright (c) 2026 Gaelium, Apache 2.0.
+  Notice: arm/bridge/NOTICE. Changes: arm/sources.json. Text: arm/bridge/LICENSE
+
+robot/pendulum.py, robot/elastic.py, robot/shaft_stop.py
+  Friction model and fitted numbers of the STS3215 servo (models M1 and M6), from BAM.
+  Copyright 2025 Marc Duclusaud & Grégoire Passault, Apache 2.0, text in LICENSE.
+  https://github.com/Rhoban/bam at a3d02daa3d97c0af5736bc9f47b3209537db7141
+  Changed by Gaelium: numbers rounded, formula written again in code of our own.
+
+bodies/model.py (body xlerobot), bodies/data/bodies.json (same body), bodies/data/xle_reference.json,
+bodies/data/xlerobot_ceiling.json
+  Sizes, ranges, masses and sampled poses of XLeRobot, by the XLeRobot authors (no copyright line there), Apache 2.0.
+  https://github.com/Vector-Wangel/XLeRobot at 7af6d56384391a04f5e9ec4978639eb59c0bf113
+  Changed by Gaelium: computed as numbers from their MuJoCo file. No mesh or model file of theirs is here.
+  Text: bodies/data/XLEROBOT_LICENSE
+
+fable/cloth/ipn_kernels.py, fable/cloth/audit.py, fable/cloth/audit2.py, fable/exact.py, rig/planner.c,
+cx/trajectory_warp.py
+  Closest points on triangles (the first two files) and between segments (all but the second), after Christer Ericson,
+  Real-Time Collision Detection (2005), sections 5.1.5 and 5.1.9. Gaelium claims no right in the book or its listings.
+
+
+DATA AND MEASUREMENTS OF OTHERS
+===============================
+
+Apache 2.0 and CERN-OHL-P-2.0 give no right to them. In the programs, tests, texts and design files listed here only the
+values and tables taken from others are meant. Gaelium's own code and text in those files stay under Apache 2.0 or
+CERN-OHL-P-2.0, as the first section says.
+
+cxcloth/fabrics.csv, fable/cloth/fabricdata.py
+  Slavenka Petrak, Maja Mahnić Naglić, Dubravko Rogale and Jelka Geršak, Analysis of Polygonal Computer Model
+  Parameters and Influence on Fabric Drape Simulation, Materials 14 (2021) 6259, https://doi.org/10.3390/ma14216259
+  © 2021 by the authors. Licensee MDPI, Basel, Switzerland.
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: values of tables 1 to 3 chosen, typed anew and arranged differently. Some stand again in
+  cxcloth/README.md, cxcloth/results03.md, cxcloth/results/cxcloth03_pilot.json,
+  cxcloth/results/cxcloth03_primary.json, cxcloth/results/cxcloth03_primary_compare.json and
+  fable/evidence/fxcloth02.json.
+
+evidence/cotton.md, evidence/markers.md, evidence/startup.md, evidence/footprint.md, evidence/marker_load.md and
+evidence/residual.md, with the tables, figures, settings and runs that belong to them. Also, of evidence/earlier.md,
+evidence/earlier.csv and evidence/figures/earlier.svg, only study F26g (batch restcpu), with its run and settings
+evidence/runs/restcpu.0000.jsonl, evidence/configs/restcpu.json and evidence/configs/restcuda.json
+  Computed from recordings of moving cloth: Franco Coltraro, Júlia Borràs, Maria Alberich-Carramiñana and
+  Carme Torras, Tracking cloth deformation, https://doi.org/10.5281/zenodo.14644526
+  CC BY-NC-SA 4.0 by the licence file in their archive, https://creativecommons.org/licenses/by-nc-sa/4.0/
+  The recordings are not in this repository. Changed: simulated cloth was compared with them, and errors,
+  statistics and curves were worked out. As far as these files are adapted from the recordings, that licence
+  applies to them and not Apache 2.0: name the authors, no commercial use, pass on under the same licence.
+  The same holds wherever these results are quoted, for example in BENCHMARKS.md, design/ and paper/.
+
+evidence/pendulum.md, evidence/pendulum.csv, evidence/figures/pendulum.svg, with their settings and runs
+  Computed from 97 servo logs that the GitHub account T-K-233 had published (release sts3215-12v-bam-data-v1, not
+  online any more on 26 December 2026). No licence for the logs was found. They are not in this repository, but the
+  figure draws two seconds of one measured curve. No right to that curve is given here.
+
+cx/contact_transfer.py, cx/CONTACT_TRANSFER.md, cx/FIDELITY.md, tests/test_cx_contact_transfer.py
+  Measured values for four surfaces, quoted from Kuan-Ting Yu, Maria Bauza, Nima Fazeli and Alberto Rodriguez,
+  More than a Million Ways to Be Pushed, https://arxiv.org/abs/1604.04038
+  The paper is under CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+fable/safety.py
+  Limits for contact with people after ISO/TS 15066:2016, Annex A, and smallest gaps after ISO 13854. The rights in
+  the standards are ISO's. The values were written down from memory and not checked against the standards.
+
+bodies/model.py (body aharobot), bodies/data/bodies.json (same body), robot/machine.py (AHA), design/baseline.md
+  Published and measured dimensions of AhaRobot, for comparison. No file of AhaRobot is here. Its makers forbid
+  commercial use of their material: https://github.com/hilookas/Astra_Hardwares
+
+Other numbers from papers, data sheets and shops are quoted as facts. Product names belong to their owners.
+
+
+NOT INCLUDED
+============
+
+Packages in the requirements files are downloaded by the user and keep their own licences, for example MuJoCo, Newton
+and Warp (Apache 2.0) and gmsh (GPL, version 2 or later), which only hardware/fea/ calls.

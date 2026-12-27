@@ -16,12 +16,14 @@ import sys
 import tempfile
 
 from score import sets, table
+from score.regress import CLOCK
 from simq import store
 
 from . import MUJOCO, ROOT, SIM, named, safe
 
-FREE = ("plan_s", "sim_s", "metrics.order")     # what a repeat may change: two clocks, and the place among the conditions of its job
+FREE = (*CLOCK, "metrics.order")                # what a repeat may change: how long this computer took, by the scorer's own list, and the place among the conditions of its job
 FILES = {"take.json", "model.mjb", "take.npz"}  # all that a take holds
+ENTRIES = ("score.run:one", "bodies.trial:one") # what makes a scored run. The second installs the body and the hand first, which the printed hands need
 
 
 class Differs(RuntimeError):
@@ -61,7 +63,7 @@ def find(ref):
     hits = []
     for x in lines(ref["batch"]):
         p = x["params"]
-        if x["entry"] == "score.run:one" and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
+        if x["entry"] in ENTRIES and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
             if ref.get("options") in (None, table.options(p)):
                 hits.append(x)
     if len(hits) != 1:
@@ -85,7 +87,7 @@ def order(ref):
     if r["request"]["set"] == sets.FINAL:
         raise SystemExit("The final set is not filmed")
     ref = dict(ref, options=r["options"])
-    return dict(ref=ref, commit=x["commit"], root=str(store.export(x["commit"])), out=str(folder(ref)), record=r,
+    return dict(ref=ref, commit=x["commit"], root=str(store.export(x["commit"])), out=str(folder(ref)), record=r, entry=x["entry"],
                 run=dict(x["params"], conditions=[ref["condition"]]))
 
 
@@ -176,29 +178,30 @@ def listed(names, most=8):
     return ", ".join(names[:most]) + f" and {len(names) - most} more" * (len(names) > most)
 
 
-def submit(batch, entry, orders, note):
-    """Through the normal command. The track film has priority 45 (simq/store.py)."""
+def submit(batch, entry, orders, note, commit=None, priority=None):
+    """Through the normal command. The track film has priority 45 (simq/store.py) unless the lead allows another. commit: another one than that of this tree"""
     if not tracked():
         raise SystemExit("Not submitted")
-    done = subprocess.run([sys.executable, "-s", "-m", "simq", "submit", "--batch", batch, "--track", "film", "--entry", entry, "--jobs", "-", "--note", note],
+    done = subprocess.run([sys.executable, "-s", "-m", "simq", "submit", "--batch", batch, "--track", "film", "--entry", entry, "--jobs", "-", "--note", note,
+                           *(x for k, v in dict(commit=commit, priority=priority).items() if v is not None for x in (f"--{k}", str(v)))],
                           input="".join(json.dumps(o) + "\n" for o in orders), text=True, capture_output=True, cwd=ROOT)
     if done.returncode:
         raise SystemExit(done.stderr.strip()[-1500:])
     print(f"{done.stdout.strip()}; python -m simq wait {batch} --timeout 540")
 
 
-def shoot(refs, batch=None):
+def shoot(refs, batch=None, priority=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
-    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")))
+    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")), priority=priority)
 
 
-def make(orders, entry, batch, called, there=kept):
+def make(orders, entry, batch, called, there=kept, priority=None):
     """The takes of these orders that are missing. called: the name of an order in the list that is printed. there: is its take there and still good?"""
     n = len(orders)
     orders = [o for o in orders if not there(o)]
     print(f"{n} runs, {n - len(orders)} takes are there already")
     if batch and orders:
-        return submit(batch, entry, orders, "replays for films")
+        return submit(batch, entry, orders, "replays for films", priority=priority)
     for o in orders:
         done = subprocess.run(["nice", "-n", "10", sys.executable, "-s", "-m", "simq", "smoke", "--entry", entry, "--params", json.dumps(o)],
                               capture_output=True, text=True, cwd=ROOT)
