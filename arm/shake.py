@@ -6,7 +6,7 @@
 
 Made-up arms whose servos are drawn as others have measured them (simbus.Published, predict.ASSUMED, sources: arm/sources.json, "servo loop"), once with the P value of the factory, 32, and once with the 16 that the
 software of the arm's kit writes. "before" is the trembling as it was at d5b571a: 12 to 22 mrad, never more, and a reading had followed once it changed by more than 2 ticks, in 5 s. "now" grows it (robot.Limits.grows),
-wants more than 4 ticks to and fro, and has 6 s.
+wants more than 4 ticks to and fro, and has 6 s. Only this and the count of robot.Limits.numb are put back for "before"; every other rule acts in both.
 
 alone       one joint without an arm, with the weight that it carries at the start pose: how many of so many draws had not followed the trembling of before after 5 s, by friction (times the bench value) and play (mrad)
 healthy     a whole start, and nobody holds the arm: how many end because a joint did not follow, and which joints were it? swings_mm: how far the middle of the forearm and a fingertip go to and fro, from end to end

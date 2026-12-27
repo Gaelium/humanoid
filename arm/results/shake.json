@@ -1,20 +1,20 @@
 {
  "batch": [
-  "pkg4-shake03"
+  "pkg4-shake71"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "3209ce28bcfd08120198fb12f221365667d88848"
+  "39e687f8aa6938dc1b798e440d9fb623cbc5a7e1"
  ],
  "code": [
-  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
+  "0968c80f4043ffc96fc23d0553562be1bd42b1d663aa9f92b91f8df2bc796db8"
  ],
  "jobs": [
   2,
   2
  ],
- "note": "Made-up arms whose servos are drawn as others have measured them (simbus.Published, predict.ASSUMED, sources: arm/sources.json, \"servo loop\"), once with the P value of the factory, 32, and once with the 16 that the software of the arm's kit writes. \"before\" is the trembling as it was at d5b571a: 12 to 22 mrad, never more, and a reading had followed once it changed by more than 2 ticks, in 5 s. \"now\" grows it (robot.Limits.grows), wants more than 4 ticks to and fro, and has 6 s. alone one joint without an arm, with the weight that it carries at the start pose: how many of so many draws had not followed the trembling of before after 5 s, by friction (times the bench value) and play (mrad) healthy a whole start, and nobody holds the arm: how many end because a joint did not follow, and which joints were it? swings_mm: how far the middle of the forearm and a fingertip go to and fro, from end to end slow the owner's slow motion on healthy arms: what stopped it? stands_s: the longest that the reading of a joint stood still stages an encoder that has followed stands still from some moment of a stage on, each of the six in each stage of a try with the block, while the arm waits in doubt, in the feeling phase of a try with the spoon (its descent takes up to 4.8 s, and nothing may tremble in it) and in the slow motion: what stopped the arm, after how many s, how far was the fingertip off by then, and how often did the screen ask for a hand? \"without\" are the same runs on some of the arms, but nobody counts how long a reading stands still (robot.Limits.numb) frozen an encoder stands still from the moment the torque comes on flickers the same, but its last digit goes on changing by up to so many ticks to either side creeps the same, but the number creeps away by itself, 0.02 to 0.06 rad/s, always the same way shows 30 an encoder shows 30 percent of what its joint does. The servo believes it and turns the joint three times as far, so its number follows every goal: no trembling can find that freezes an encoder stands still 3.9 s after the torque came on, when it has already followed: how long until the torque goes (after_s), and how far is the fingertip off by then?",
+ "note": "Made-up arms whose servos are drawn as others have measured them (simbus.Published, predict.ASSUMED, sources: arm/sources.json, \"servo loop\"), once with the P value of the factory, 32, and once with the 16 that the software of the arm's kit writes. \"before\" is the trembling as it was at d5b571a: 12 to 22 mrad, never more, and a reading had followed once it changed by more than 2 ticks, in 5 s. \"now\" grows it (robot.Limits.grows), wants more than 4 ticks to and fro, and has 6 s. alone one joint without an arm, with the weight that it carries at the start pose: how many of so many draws had not followed the trembling of before after 5 s, by friction (times the bench value) and play (mrad) healthy a whole start, and nobody holds the arm: how many end because a joint did not follow, and which joints were it? swings_mm: how far the middle of the forearm and a fingertip go to and fro, from end to end slow the owner's slow motion on healthy arms: what stopped it? stands_s: the longest that the reading of a joint stood still stages an encoder that has followed stands still from some moment of a stage on, each of the six in each stage of a try with the block, while the arm waits in doubt, in the feeling phase of a try with the spoon (its descent takes up to 4.8 s, and nothing may tremble in it) and in the slow motion: what stopped the arm, after how many s, how far was the fingertip off by then, and how often did the screen ask for a hand? \"without\" are the same runs on some of the arms, but nobody counts how long a reading stands still (robot.Limits.numb) frozen an encoder stands still from the moment the torque comes on flickers the same, but its last digit goes on changing by up to so many ticks to either side creeps the same, but the number creeps away by itself, 0.02 to 0.06 rad/s, always the same way shows 30 an encoder shows 30 percent of what its joint does. The servo believes it and turns the joint three times as far, so its number follows every goal: no trembling can find that freezes an encoder stands still 3.9 s after the torque came on, when it has already followed: how long until the torque goes (after_s), and how far is the fingertip off by then? A second table asks of the same arms, one by one, what changed when a reading had to move with its goal and not only to move (robot.Limits.alike, lone and roll, 26 December 2026): python -m arm.shake pairs > FILE entry arm.shake:pairs, arms that nobody used before python -m arm.shake pairs NAME... > arm/results/alike.json before the program of a28ed60, now: as it is. gears: drawn as above, or friction at twice the bench value on all of them start, hand, slow, try healthy arms: a start that nobody holds, up to the first half second of the motion, one with a made-up hand on the arm for 1 to 12 s, the slow motion, a whole try. stopped: a rule ended it sick whoever starts the arm waits 3 s before Enter, 9 s after the torque came on, and the encoder of one joint fails as the torque comes on (\"early\": it freezes 0.5 to 2 s later) roll the wrist roll's encoder fails in the slow motion: as the torque comes on, in the way to the first pose, and while that joint moves alone. turned_deg: how far it really turned away from its goal",
  "P 32": {
   "alone": {
    "joints": [
@@ -323,15 +323,15 @@
      "after_s": [
       1.48,
       1.88,
-      3.51,
+      3.13,
       3.71
      ],
-     "over_3_s": 3,
+     "over_3_s": 2,
      "fingertip_off_mm": [
       4.0,
-      18.5,
-      81.4,
-      384.0
+      18.0,
+      53.2,
+      103.0
      ],
      "asked_for_a_hand": 0
     },
@@ -620,8 +620,8 @@
    ],
    "fingertip_swings_mm": [
     3.5,
-    6.25,
-    9.51,
+    6.2,
+    9.41,
     11.9
    ],
    "widest_mrad": [
@@ -637,29 +637,29 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      5.0,
-     13.5,
-     171.1,
-     257.0
+     9.0,
+     123.55,
+     220.0
     ]
    },
    "flickers by 2": {
     "runs": 60,
-    "motion_began": 40,
+    "motion_began": 0,
     "fingertip_off_mm": [
-     6.0,
-     40.5,
-     172.25,
-     258.0
+     5.0,
+     9.0,
+     132.6,
+     234.0
     ]
    },
    "creeps": {
     "runs": 60,
     "motion_began": 0,
     "fingertip_off_mm": [
-     5.0,
-     208.5,
-     435.15,
-     494.0
+     4.0,
+     94.0,
+     196.15,
+     262.0
     ]
    },
    "shows 30": {
@@ -677,15 +677,15 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      0.0,
-     4.5,
+     4.0,
      17.05,
      18.0
     ],
     "after_s": [
      0.42,
      0.48,
-     0.54,
-     1.08
+     0.5,
+     0.56
     ]
    }
   },
@@ -732,9 +732,9 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      5.0,
-     26.5,
-     166.5,
-     258.0
+     12.0,
+     166.45,
+     257.0
     ]
    },
    "flickers by 1": {
@@ -742,8 +742,8 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      5.0,
-     25.5,
-     178.4,
+     11.0,
+     176.9,
      258.0
     ]
    },
@@ -752,9 +752,9 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      5.0,
-     36.0,
-     213.55,
-     259.0
+     14.0,
+     176.85,
+     258.0
     ]
    },
    "creeps": {
@@ -762,9 +762,9 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      4.0,
-     193.0,
-     392.35,
-     494.0
+     91.0,
+     172.25,
+     262.0
     ]
    },
    "shows 30": {
@@ -914,14 +914,14 @@
      },
      "after_s": [
       0.35,
-      1.64,
-      2.5,
-      2.51
+      1.77,
+      2.52,
+      2.52
      ],
      "over_3_s": 0,
      "fingertip_off_mm": [
       2.0,
-      35.0,
+      48.0,
       238.3,
       333.0
      ],
@@ -936,7 +936,7 @@
       "stuck": 8
      },
      "after_s": [
-      0.68,
+      0.76,
       1.48,
       2.52,
       2.52
@@ -945,7 +945,7 @@
      "fingertip_off_mm": [
       13.0,
       120.5,
-      346.2,
+      344.55,
       416.0
      ],
      "asked_for_a_hand": 0
@@ -957,16 +957,16 @@
      },
      "after_s": [
       0.35,
-      0.68,
-      1.71,
-      2.08
+      0.7,
+      1.65,
+      1.76
      ],
      "over_3_s": 0,
      "fingertip_off_mm": [
       3.0,
       17.0,
-      77.35,
-      120.0
+      69.65,
+      85.0
      ],
      "asked_for_a_hand": 0
     },
@@ -986,7 +986,7 @@
      "over_3_s": 0,
      "fingertip_off_mm": [
       10.0,
-      51.0,
+      50.5,
       99.85,
       184.0
      ],
@@ -998,17 +998,17 @@
       "frozen": 30
      },
      "after_s": [
-      0.32,
-      1.11,
-      1.74,
+      0.36,
+      1.2,
+      1.96,
       2.21
      ],
      "over_3_s": 0,
      "fingertip_off_mm": [
-      4.0,
+      5.0,
       27.0,
-      96.7,
-      111.0
+      87.65,
+      103.0
      ],
      "asked_for_a_hand": 0
     },
@@ -1016,14 +1016,14 @@
      "runs": 30,
      "stopped_by": {
       "follow": 1,
-      "frozen": 14,
+      "frozen": 13,
       "load": 3,
-      "stuck": 12
+      "stuck": 13
      },
      "after_s": [
       0.28,
       0.43,
-      1.58,
+      1.6,
       1.76
      ],
      "over_3_s": 0,
@@ -1040,8 +1040,8 @@
      "stopped_by": {
       "follow": 1,
       "frozen": 19,
-      "load": 2,
-      "stuck": 8
+      "load": 1,
+      "stuck": 9
      },
      "after_s": [
       0.25,
@@ -1052,9 +1052,9 @@
      "over_3_s": 0,
      "fingertip_off_mm": [
       7.0,
-      36.5,
-      206.75,
-      307.0
+      37.0,
+      260.65,
+      342.0
      ],
      "asked_for_a_hand": 0
     },
@@ -1064,15 +1064,15 @@
       "frozen": 30
      },
      "after_s": [
-      0.32,
-      0.98,
+      0.4,
+      1.06,
       1.38,
       1.66
      ],
      "over_3_s": 0,
      "fingertip_off_mm": [
       3.0,
-      18.5,
+      17.5,
       64.55,
       87.0
      ],
@@ -1085,7 +1085,7 @@
      },
      "after_s": [
       0.37,
-      0.88,
+      0.84,
       1.7,
       1.74
      ],
@@ -1112,7 +1112,7 @@
      "over_3_s": 1,
      "fingertip_off_mm": [
       6.0,
-      15.0,
+      14.5,
       46.55,
       153.0
      ],
@@ -1380,7 +1380,7 @@
     "frozen": 95
    },
    "joints_that_did_not_follow": [
-    41,
+    40,
     56,
     92,
     90,
@@ -1401,7 +1401,7 @@
    ],
    "fingertip_swings_mm": [
     1.5,
-    6.9,
+    6.95,
     10.33,
     15.4
    ],
@@ -1429,18 +1429,18 @@
     "fingertip_off_mm": [
      5.0,
      10.0,
-     166.3,
-     240.0
+     112.15,
+     229.0
     ]
    },
    "creeps": {
     "runs": 60,
     "motion_began": 0,
     "fingertip_off_mm": [
-     7.0,
-     143.0,
-     388.3,
-     467.0
+     5.0,
+     70.0,
+     186.05,
+     260.0
     ]
    },
    "shows 30": {
@@ -1485,7 +1485,7 @@
    "followed_after_s": [
     1.76,
     2.8,
-    3.46,
+    3.4,
     4.1
    ],
    "forearm_swings_mm": [
@@ -1496,7 +1496,7 @@
    ],
    "fingertip_swings_mm": [
     6.7,
-    11.85,
+    11.8,
     15.91,
     20.0
    ],
@@ -1513,9 +1513,9 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      6.0,
-     31.5,
-     178.4,
-     258.0
+     17.0,
+     174.55,
+     257.0
     ]
    },
    "flickers by 1": {
@@ -1523,8 +1523,8 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      6.0,
-     29.5,
-     178.4,
+     17.0,
+     174.55,
      258.0
     ]
    },
@@ -1533,19 +1533,19 @@
     "motion_began": 0,
     "fingertip_off_mm": [
      6.0,
-     32.5,
-     178.4,
-     259.0
+     16.5,
+     174.5,
+     258.0
     ]
    },
    "creeps": {
     "runs": 60,
     "motion_began": 0,
     "fingertip_off_mm": [
-     7.0,
-     213.5,
-     450.85,
-     493.0
+     6.0,
+     78.0,
+     235.1,
+     373.0
     ]
    },
    "shows 30": {

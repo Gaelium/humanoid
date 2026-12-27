@@ -131,7 +131,13 @@ STEPS = (
 )
 RACK = ("The rack for the arm's plate: two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, "
         "the near one stands as far in front of it as the plate is deep, plus 1.5 mm.")
-SPOON = "The arm's spoon: a wooden one with a handle about 12 mm wide and 10 mm thick fits best; at 3 mm the program refuses every place."
+def spoon():
+    """What the sheet says of the arm's spoon. The other one is only a proposal: it is played without feeling for the table and then presses on it harder (arm/results/stand_in.json), so somebody has to decide it"""
+    p = json.loads((HERE / "results" / "stand_in.json").read_text())
+    o, now = p["objects"]["spoon"], json.loads((HERE / "results" / "forecast.json").read_text())["objects"]["spoon"]
+    a, b, h = (1e3 * x for x in o["size_m"])
+    return (f"The arm's spoon: its handle must be 5 mm thick or more; at 3 mm the program refuses every place. Such a spoon is expected to work in {now['worked']} of {now['of']} tries. Lay a wooden one beside it, "
+            f"{a:.0f} mm long or more, its handle about {b:.0f} mm wide and {h:.0f} mm thick: in simulation it works in {o['worked']} of {o['of']}, but only with another setting. Use it only if the lead engineer says so.")
 CSS = """@page{size:letter;margin:9mm 10mm}
 body{font:8.8pt/1.22 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:195mm}
 h1{font-size:16pt;margin:0 0 1mm}h2{font-size:10.6pt;margin:1mm 0 .1mm;break-after:avoid}p{margin:.1mm 0 .5mm}ul{list-style:none;margin:0;padding:0}
@@ -235,7 +241,7 @@ def forecast():
     p = json.loads((HERE / "results" / "forecast.json").read_text())
     if p["seed"] != SEED:
         return "The forecast for an arm that nobody has calibrated is being made anew, with places and arms that were not used for tuning."
-    each = [f"{k} {o['worked']} of {o['of']}" + (f" ({o['different_places']} different places, repeated)" if o["different_places"] < TRIES else "") for k, o in p["objects"].items()]
+    each = [f"{k} {o['worked']} of {o['of']}" + (f" ({o['different_places']} different places, repeated)" if o["different_places"] < TRIES else "") for k, o in sorted(p["objects"].items(), key=lambda x: -x[1]["worked"])]
     return ("In simulation, over 20 imagined arms with errors that are guesses until step 6: " + ", ".join(each) +
             ". None of these tries was used for tuning.")
 
@@ -254,7 +260,7 @@ def checklist():
 def sheets():
     k3 = "<section><h1>K3 Sizes</h1><p>Millimetres. Measure twice. The first three rows before the first pick, those of the arm's spoon and plate if you will use them, the rest on any day. "
     k3 += "The small plate stands upright in the rack. The plate you eat from is another one, for the home robot. One mug, one of each.</p>" + table(
-        ("Measure", "First", "Again"), [(t, "", "") for _, t in K3]) + f"<p>{RACK}</p><p>{SPOON}</p></section>"
+        ("Measure", "First", "Again"), [(t, "", "") for _, t in K3]) + f"<p>{RACK}</p><p>{spoon()}</p></section>"
     k5 = ("<section><h1>K5 Grip and slip, bare finger</h1><p>The arm's power is off. Object on the kitchen scale, held still. Press the finger that stays still when the jaw opens down on it, with its inner face as it is: "
           "no tape, pads or glue. Pull it sideways with the luggage scale. Both readings at the moment it slides, in grams.</p>") + table(
         ("Object", "Try", "Press, g", "Pull, g", "Surface, notes"), [(o, n, "", "", "") for o in K5 for n in (1, 2, 3)]) + "</section>"
