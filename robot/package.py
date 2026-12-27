@@ -180,6 +180,7 @@ class Unit:
     half      half sizes of the box over which the added pitching mass is spread, for its inertia
     case      lower and upper corner of the box that can hit something, or ()
     tail      the same of a second one, for what hangs behind and below
+    more      further boxes that can hit something: (body: turret or fore, name, lower corner, upper corner), m, from the point where yaw and pitch axis cross
     """
     pitching:tuple=(0.,0.,0.)
     palm:tuple=(0.,0.,0.)
@@ -187,6 +188,7 @@ class Unit:
     half:tuple=(.036,.018,.032)
     case:tuple=()
     tail:tuple=()
+    more:tuple=()
 
     @property
     def kg(self):
@@ -203,16 +205,23 @@ class Unit:
         return sum(m*z for m,_,z in (self.pitching,self.palm))
 
 
-# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 326.9 g, 1.44 mm in front of the pitch axis and 3.58 mm below it. Less the
-# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 234.9 g remain, 1.9 mm behind and 5 mm below. With the palm turn 66.4 g: axle, roll pinions,
-# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 403.9 g, structure() 203 g there; where
-# its middle lies is a guess. The forearm end with yaw servos, pulleys, belt and the tube of 365 mm comes to about .67 kg, structure() has .70: nothing is added. case: hub, foot, spool, pitch
-# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. The ends of the M6 stand in the arms and are left out.
+# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 325.9 g, 1.39 mm in front of the pitch axis and 3.75 mm below it. Less the
+# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 233.9 g remain, 2 mm behind and 5.2 mm below. With the palm turn 66.0 g: axle, roll pinions,
+# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 410.5 g, structure() 203 g there; where
+# its middle lies is a guess. The forearm end with printed block, yaw servos, pulleys, belt and the tube of 365 mm comes to .81 kg, structure() has .70: the .11 kg too much are the block, and they are
+# added to the yoke, .05 m further out than they are. case: hub, foot, spool, pitch
+# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. 
+# more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. On the forearm the printed block, the
+# belt, which is as wide as the two servo pulleys at the back, in three steps, and the cables that bend out of the spindle, a guess. Batches up to 64df807 had none of these five.
 # blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
 # light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
-UNITS={"drawn":Unit((.2349,-.0019,-.0050),(.047,.037,0.),(.201,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095))),
+OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for body,name,x0,x1,y0,y1,z0,z1 in (
+    ("turret","arm",-.018,.018,.0253,.0317,-.018,.0660),("turret","shoulder",-.021,.021,.0253,.0367,.0650,.0974),("turret","end",-.006,.006,.0317,.0437,-.006,.006),
+    ("fore","block",-.128,.027,0.,.027,.0986,.1420),("fore","rear",-.208,-.140,0.,.0432,.1430,.1540),("fore","mid",-.140,-.070,0.,.0366,.1430,.1540),("fore","near",-.070,.0245,0.,.0300,.1430,.1550),
+    ("fore","cable",-.060,.0055,0.,.0055,.1550,.1610)) for side,s in (("l",1.),("r",-1.)))
+UNITS={"drawn":Unit((.2339,-.0020,-.0052),(.047,.037,0.),(.320,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
        "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
 UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 # To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the
@@ -240,6 +249,11 @@ def fit_unit(xml,unit,sample=None):
             if corners:
                 lo,hi=map(np.array,corners)
                 body.append(ET.Element("geom",name=tag+key,type="box",pos=vec(.5*(lo+hi)),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        turret=root.find(f".//body[@name='{tag}turret']")
+        for where,key,lo,hi in unit.more:
+            on,lo,hi=root.find(f".//body[@name='{tag}{where}']"),np.array(lo),np.array(hi)
+            shift=np.array([float(turret.get("pos").split()[0]),0.,0.]) if where=="fore" else 0.
+            on.insert(1,ET.Element("geom",name=tag+key,type="box",pos=vec(.5*(lo+hi)+shift),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
         m,x,z=unit.yoke
         if m:
             root.find(f".//body[@name='{tag}turret']").insert(1,ET.Element("geom",name=tag+"extra",type="box",pos=vec([x,0.,z]),size=".015 .040 .035",mass=f"{share*m:.10g}",
@@ -281,7 +295,7 @@ def carried():
 def case_alone(name):
     """The case of a unit without any weight, for the planner's model: a robot knows by design how large its wrist is. It is named in the settings, c["wrist_case"], because the
     planner of a scored run works in a process of its own, where nothing that is set here arrives. No scored run can name it yet: settings() in fable/world.py drops the word."""
-    return Unit(case=UNITS[name].case,tail=UNITS[name].tail)
+    return Unit(case=UNITS[name].case,tail=UNITS[name].tail,more=UNITS[name].more)
 
 
 class Clearance:
