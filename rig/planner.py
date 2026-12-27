@@ -24,6 +24,7 @@ from . import native
 from .reference import Reference
 
 I, D, P = ct.c_int, ct.c_double, ct.c_void_p
+TWO = "c: two hands"                                # what ``pair`` says when it did it
 FATAL = -2                                          # MuJoCo gave up in the call, as in rig/planner.c
 
 
@@ -367,6 +368,29 @@ def why_not(skill):
     if w.m.nmesh and np.any(w.m.geom_contype[w.m.geom_type == int(mj.mjtGeom.mjGEOM_MESH)]):
         return "mesh collisions"
     return None
+
+
+def pair(skill):
+    """``accelerate`` for two hands on a bowl, plate or bin with everything compiled. -> TWO or "python: <reason>".
+
+    ExactWorld measures boxes by separating axes and refines with mj_geomDistance; the World of the other tasks measures the same distances in closed form (fable/exact.py), and that is what
+    rig/planner.c knows. Both are exact for boxes that stand apart, so the same questions get the same answers up to rounding, but not bit for bit: a program can differ, so this is for callers
+    who ask for it (the switch unfold in score/controllers.py). The hands' fit on the wall stays with ExactWorld."""
+    lib, physics, why = library()
+    why = why or why_not(skill)
+    if why:
+        return "python: " + why
+    if type(skill.w) is not skills_bimanual.ExactWorld:
+        return f"python: {type(skill.w).__name__}"
+    w = world.World(skill.c, skill.w.margin)
+    if w.m.ngeom > 256 or (w.sweep is not None and w.sweep.bounds is None) or not plain(w.m):
+        return "python: other model"
+    p = skill.p
+    p.w = w
+    skill.queries = q = Queries(p, lib, physics)
+    w.clearance, w.contacts = q.world_clearance, q.contacts
+    p.clearance, p.edge, p.slide, p.line = q.clearance, q.edge, q.slide, q.line
+    return TWO
 
 
 def accelerate(skill):

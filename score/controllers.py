@@ -5,9 +5,10 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         mode S (one frame plus near side planes) with the direct mug estimator of cx/join.py, called without the
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
-Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
+Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge, unfold and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
+unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
 never the default and is scored apart.
@@ -34,6 +35,7 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     # at most, y - .331 and .154), and looks up to 21 mm to either side. The separate check of 26 December 2026 moved the true end of the worktop by 15 mm without any other error:
                     # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
+PAIRS = "bowl", "plate", "bin"                  # two hands carry these
 LATER = 20.         # s of thinking that wide leaves for ample and edge
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
@@ -80,19 +82,31 @@ def _plan(case, room, options, think_s=0.):
     ample, edge = options.pop("ample", False), options.pop("edge", False)
     if wide or ample or edge:
         from control.core import LONGEST
+    prepare, make = None, skills.make
     if fast:
         from rig.planner import accelerate
+        prepare = accelerate
+    unfold = options.pop("unfold", False) and room["item"] in PAIRS
+    if unfold:                                  # package 3: two hands may unfold farther back and drive in
+        from control.unfold import make
+        if fast:
+            from rig.planner import pair as prepare
     if options.pop("roomy", False):             # package 3: ask for more clearance first
         from control import roomy
-        prog, skill, how, extra = roomy.plan(case, room, accelerate if fast else None, **options)
+        prog, skill, how, extra = roomy.plan(case, room, prepare, make, **options)
         how, think_s = how or "python: switched off", think_s + extra.get("think_s", 0.)
         extra = dict(roomy=extra)
     else:
-        skill = skills.make(case, room, **options)
+        skill = make(case, room, **options)
         how = "python: switched off"
         if fast and skill is not None:
-            how = accelerate(skill)
+            how = prepare(skill)
         prog = skill.plan() if skill is not None else None
+        if unfold:                              # the usual search is charged nowhere without roomy, a longer one is
+            from control.core import search_s
+            think_s += search_s(skill.p.calls, how, room["item"])
+    if unfold:
+        extra["unfold"] = dict(skill.seen_in, on=prog is not None and "drive_in_mm" in prog.notes)
     found = skill.summary() if skill is not None else {}
     info = dict(checks=skill.p.calls if skill is not None else 0, candidates=found.get("tried", 0),
                 search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)

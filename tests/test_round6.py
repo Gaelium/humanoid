@@ -5,7 +5,7 @@ import unittest
 
 import numpy as np
 
-from control import force
+from control import core, force, unfold
 from fable import skills, skills_bimanual
 from plant import candidate, round6
 from score import conditions, controllers, run, sets
@@ -57,10 +57,62 @@ class Force(unittest.TestCase):
                 controllers.known(controllers.brief(case, {}), dict(case["room"], item=item), force=True)
 
 
+class Unfolding(unittest.TestCase):
+    """once01 116, a bin beside a side counter that counts as high: folded at the stop the arms find no way out, and a canister stands beside the hands' way in."""
+
+    def test_the_drive_in_keeps_its_distance_by_the_uncompiled_measure_too(self):
+        plan = seen("once01", 116, unfold=True)
+        self.assertIsNone(plan.refusal)
+        self.assertEqual((plan.info["fast"], plan.info["unfold"]["on"], plan.info["unfold"]["higher"]), ("c: two hands", True, 1))
+        prog, names = plan.prog, [s.name for s in plan.prog.segments]
+        self.assertEqual(names[:names.index("Grip")], ["Stand by", "Approach", *["Reach"] * names.count("Reach"), "Advance", "Park", "Descend", "Enter"])
+        drive = prog.segments[names.index("Advance")]
+        self.assertAlmostEqual(1000. * (drive.base1 - drive.base0), prog.notes["drive_in_mm"], delta=.06)
+        case = controllers.brief(sets.request("once01", 116), {})
+        skill = skills_bimanual.make(case, plan.believed)
+        self.assertIs(type(skill.w), skills_bimanual.ExactWorld)
+        p, w = skill.p, skill.w
+        cans = [i for i, n in enumerate(w.names) if n.startswith("neighbor")]
+        self.assertTrue(cans)
+        at = w.m.geom_pos[cans].copy()
+
+        def least(segment):
+            out = 1.
+            for u in np.linspace(0., 1., 25):
+                base = segment.base0 + u * (segment.base1 - segment.base0)
+                c, pair, fixed = p.clearance(skills_bimanual.Context(base=base, gaps=(prog.gap, prog.gap)), segment.joints(u, prog.arms, base))
+                self.assertTrue(fixed, (segment.name, u, pair))
+                out = min(out, c)
+            return out
+
+        for s in prog.segments[:names.index("Enter")]:
+            self.assertGreaterEqual(least(s), skills_bimanual.FLOOR - 1e-4, s.name)
+        for y in (unfold.ASIDE, -unfold.ASIDE):                 # nearer on either side
+            w.m.geom_pos[cans] = at + (0., y, 0.)
+            self.assertGreater(least(drive), 0.)
+        w.m.geom_pos[cans] = at
+
+    def test_what_plans_at_the_stop_stays_and_thinks_less(self):
+        index = next(i for i in range(150) if sets.request("dev150", i)["task"] == "bowl" and sets.request("dev150", i)["cell"] == "same")
+        a, b = (seen("dev150", index, roomy=True, **more) for more in ({}, dict(unfold=True)))
+        self.assertEqual(run.sha(a.prog.recipe()), run.sha(b.prog.recipe()))
+        self.assertNotIn("unfold", a.info)
+        self.assertEqual(b.info["unfold"], dict(asked=0, found=0, higher=0, narrow=0, on=False))
+        self.assertLess(b.prog.notes["think_s"], a.prog.notes["think_s"])
+        note = b.info["roomy"]
+        self.assertAlmostEqual(note["think_s"], core.SETUP + note["asked"] + .0004 * note["checks"], delta=.006)
+
+    def test_one_arm_and_the_usual_charge_stay_as_they_were(self):
+        index = next(i for i in range(150) if sets.request("dev150", i)["task"] == "cup")
+        a, b = (seen("dev150", index, **more) for more in ({}, dict(unfold=True)))
+        self.assertEqual((a.info, a.prog.notes, run.sha(a.prog.recipe())), (b.info, b.prog.notes, run.sha(b.prog.recipe())))
+        self.assertEqual([core.search_s(1000, how, item, 5) for how, item in (("c", "bowl"), ("c", "cup"), ("python: x", "cup"))], [3., 1.25, 2.])
+
+
 class Draws(unittest.TestCase):
     def test_nobody_used_them_and_no_two_steps_share_one(self):
         gone, before = {(n, i) for n, x in json.loads(round6.USED.read_text()).items() for i in x}, set()
-        for step, (switch, wanted, acts) in round6.STEPS.items():
+        for step, (switch, wanted, acts, _) in round6.STEPS.items():
             mine = round6.drawn(step)
             self.assertEqual(mine, round6.drawn(step))
             self.assertEqual(len(mine), sum(len(tasks) * count for tasks, count, _ in wanted))

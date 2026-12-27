@@ -556,6 +556,8 @@ class Bimanual:
         self.fit = {}
         self.alone = {}
         self.blocked = set()
+        self.place = None       # m, where the base stands while the arms of the present action unfold. None: at the stop. Set by transit (control/unfold.py)
+        self.over = None        # with it: the hands' poses before the entry, if they drive in higher than that
         self.moment = {}
         self.tried = 0
         self.kind = k = d["item"]
@@ -962,16 +964,19 @@ class Bimanual:
         key = (shift, branches, "down" if label.startswith("down") else ha.family, label.split("@")[1])
         if key in self.blocked:
             return self.reject("transit", "as before")
+        self.place = self.over = None
         path = self.transit(free, q_pre)
         if path is None:
             self.blocked.add(key)
             return self.reject("transit")
-        c_path = min(p.edge(free, a_, b_, FLOOR, report=True)[1] for a_, b_ in zip(path, path[1:]))
+        there = free if self.place is None else free.moved(base=self.place)
+        c_path = min(p.edge(there, a_, b_, FLOOR, report=True)[1] for a_, b_ in zip(path, path[1:]))
         clearance = float(min(c_path, c_carry))
         # Lowest finger point above the support at the grip: how far a landing may sink the hands.
         low = min(self.fit[(h.label, tag)][1] for tag, h in zip("ab", holds))
         return clearance, dict(shift=shift, label=label, holds=holds, branches=branches, pre=pre, grip=grip, legs=legs,
-                               route=name, put=put, clear=leave[0], away=leave[1], path=path, rest=rest, low=low)
+                               route=name, put=put, clear=leave[0], away=leave[1], path=path, rest=rest, low=low,
+                               unfold=self.place, over=self.over)
 
     def retreats(self, put, clear):
         """Hand poses after the second withdrawal leg, ``RETREAT`` from the release pose."""
@@ -1073,8 +1078,10 @@ class Bimanual:
         prog.notes = dict(holds=z["label"], branches=list(br), shift_mm=1000. * z["shift"], route=z["route"],
                           clearance_mm=1000. * clearance, force=force)
         prog.add("Stand by", .4)
-        prog.add("Approach", 1.98, base=room["drive"])
-        prog.add("Park", .60)
+        place = z["unfold"]
+        prog.add("Approach", 1.98, base=room["drive"] if place is None else place)
+        if place is None:
+            prog.add("Park", .60)
         # In the delayed mode the joints lag their references by 15 to 40 ms and not all alike:
         # at 80 % of the joint speeds a wrist left its planned 8 mm corridor and touched a
         # wall unit. The free reach therefore runs at 40 %.
@@ -1082,6 +1089,12 @@ class Bimanual:
         for q0, q in zip(z["path"], z["path"][1:]):
             prog.add("Reach", max(1.2, float(np.max(np.abs(q - q0) / speed)) / REACH_SPEED),
                      joints={"a": q[0], "b": q[1]})
+        if place is not None:
+            prog.add("Advance", 1.2, base=room["drive"])
+            prog.add("Park", .60)
+            prog.notes["drive_in_mm"] = round(1000. * (room["drive"] - place), 1)
+            if z["over"] is not None:
+                prog.add("Descend", 1.2, cart={t: (z["over"][i], br[i]) for i, t in enumerate("ab")})
         prog.add("Enter", 1.5, cart={t: (z["grip"][i], br[i]) for i, t in enumerate("ab")})
         prog.add("Grip", prog.shut("Grip", self.tune.get("grip_s", 1.70), self.width), grip="ab")
         rels = {t: (z["holds"][i].rel, br[i]) for i, t in enumerate("ab")}

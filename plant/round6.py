@@ -2,7 +2,7 @@
 
     python -m plant.round6 used               writes plant/jobs/used-g7-27dec.json: every public request that a job of the queue, of any track, or attempts.jsonl names (plant/unseen.py)
     python -m plant.round6 jobs STEP SIDE     the list of a step, one job per request and four conditions. SIDE is before or after. Entry score.run:one
-    python -m plant.round6 plans STEP         planning alone on once01 and dev150, the tasks that the step can act on, five requests per job. Entry plant.round6:plans
+    python -m plant.round6 plans STEP [known] planning alone on once01 and dev150, the tasks that the step can act on, five requests per job. Entry plant.round6:plans
     python -m plant.round6 same BATCH         these plans against the stored runs of the candidate of round 4 (p3h-r4, once01-r4): way, places to feel at, squeeze, seconds of thinking
     python -m plant.round6 read BEFORE AFTER  what a step won and lost, by condition and by name
 
@@ -28,17 +28,24 @@ ANY = FAMILIAR + UNFAMILIAR
 STORED = dict(dev150="p3h-r4", once01="once01-r4")
 ELSEWHERE = ()          # [(set, index), ...] of the study of plans of two hands against the sideways error
 
-# step: (switch, [(tasks, how many of each, rooms)], tasks that it can act on)
+BOTH = "camera", "known"
+
+# step: (switch, [(tasks, how many of each, rooms)], tasks that it can act on, controllers that it can act on)
 STEPS = dict(
-    force=(dict(force=True), [(("mug",), 8, ANY), (("shelf", "bowl", "plate", "bin"), 4, FAMILIAR), (("sink", "rack", "cup"), 4, ANY)], ("cup", "mug", "shelf", "sink", "rack", "bowl", "plate", "bin")),
+    force=(dict(force=True), [(("mug",), 8, ANY), (("shelf", "bowl", "plate", "bin"), 4, FAMILIAR), (("sink", "rack", "cup"), 4, ANY)], ("cup", "mug", "shelf", "sink", "rack", "bowl", "plate", "bin"), ("camera",)),
+    unfold=(dict(unfold=True), [(("bowl", "plate", "bin"), 5, UNFAMILIAR), (("bowl", "plate", "bin"), 2, FAMILIAR)], ("bowl", "plate", "bin"), BOTH),
 )
-KEPT = ()               # the steps that stay, in their order
+KEPT = ("force",)       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
     force="""Written before the draw. 36 requests: 8 mugs, 4 each of sink, rack and cup, and 4 each of shelf, bowl, plate and bin in familiar rooms: in the others no shelf plans, and the unused dishes there are
 kept for the next step. The way, the places to feel at and the seconds of thinking stay the same in all 36, so refused ones stay refused. Without errors nothing changes, 0 or 1 won. Of the mugs 3 to 5 fail today as a first build, and 2 or 3 of
 them are won, one or two at mid as well. Of the other 28 one or two are won over mid and firstbuild together. Lost: none at none, at most one at mid or firstbuild. About two thirds of the 36
 stay as they are. "No press above 10 N" rises with the mugs and may fall by one or two with dishes and bins, whose support is pressed harder.""",
+    unfold="""Written before the draw. 21 requests: 5 each of bowl, plate and bin in unfamiliar rooms and 2 each in familiar ones, which should stay as they are. At least 15 of the 45 unused ones in
+unfamiliar rooms stay for others. Of the 15 the camera refuses 5 to 9 today. Of these 4 to 7 plan now, all with a drive in, and 3 to 5 are won without errors, 3 to 5 at mid and 2 to 4 as a
+first build. Lost: none. Nothing that plans today gets another way, but rounding in the compiled distances may change one. Seconds of thinking: about 11 to 22 for a dish that was refused, and fewer
+than today for the others, whose checks are compiled now. On once01 the camera plans 2, 11, 47, 63, 71, 108, 116 and 137 new and dev150 116; a few with known as well.""",
 )
 
 
@@ -69,9 +76,9 @@ def planner(steps, controller="camera"):
     return out
 
 
-def sides(step):
-    done = [k for k in STEPS if k in KEPT and [*STEPS].index(k) < [*STEPS].index(step)]
-    return dict(before=planner(done), after=planner([*done, step]))
+def sides(step, controller="camera"):
+    done = [k for k in STEPS if k in KEPT and [*STEPS].index(k) < [*STEPS].index(step) and controller in STEPS[k][3]]
+    return dict(before=planner(done, controller), after=planner([*done, step], controller))
 
 
 def jobs(step, side):
@@ -85,7 +92,7 @@ def planning(step, controller="camera", each=5):
         for task in STEPS[step][2]:
             mine = [i for i in range(150) if FULL[i % 15] == task]
             for k in range(0, len(mine), each):
-                yield dict(set=name, indices=mine[k:k + each], task=task, controller=controller, planner=dict(sides(step)["after"] if controller == "camera" else planner([step], controller)))
+                yield dict(set=name, indices=mine[k:k + each], task=task, controller=controller, planner=sides(step, controller)["after"])
 
 
 def plans(p):

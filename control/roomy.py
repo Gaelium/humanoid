@@ -42,12 +42,12 @@ def questions(item):
     yield {}
 
 
-def plan(case, room, prepare=None, **options):
+def plan(case, room, prepare=None, make=None, **options):
     """-> (program or None, last skill, its answer of ``prepare``, note). ``prepare`` is called with every new skill before it plans,
-    for example rig.planner.accelerate, which a controller may not import."""
+    for example rig.planner.accelerate, which a controller may not import. ``make``: who makes the skills, for example control.unfold.make."""
     calls = tried = 0
     for more in questions(room["item"]):
-        skill = skills.make(case, room, **{**options, **more})
+        skill = (make or skills.make)(case, room, **{**options, **more})
         if skill is None:
             return None, None, None, {}
         how = prepare(skill) if prepare else None
@@ -57,6 +57,6 @@ def plan(case, room, prepare=None, **options):
         if prog is not None and prog.check["feasible"]:
             break
         prog = None
-    note = dict(asked=tried, checks=calls, think_s=search_s(calls, how, room["item"]),
+    note = dict(asked=tried, checks=calls, think_s=search_s(calls, how, room["item"], tried),
                 extra_mm=1e3 * more.get("extra", more.get("slack", 0.)), usual=not more)
     return prog, skill, how, note           # score.controllers puts think_s into the notes of the program
