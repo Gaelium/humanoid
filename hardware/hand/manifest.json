@@ -1,6 +1,6 @@
 {
  "format": "hand/1",
- "params_sha256": "e60c8761d48929db038b7dc353dc369e140254560be8d0d297bd77d55dcac2e7",
+ "params_sha256": "6434e72f536bce198e5af1974e3383e23b7dc7f8f376f9a846a9e2a2afd213b9",
  "numbers": {
   "EFFICIENCY": "0.82",
   "RADIUS": "0.01",
@@ -81,25 +81,6 @@
   "FOOT": "{\"thick\": 9.0, \"under\": 5.6, \"long\": 110.0, \"wide\": 30.0, \"hole\": [50.0, 13.0], \"clamp\": 84.0}",
   "FRAME_SCREW": "[4.0, 21.5]",
   "NUT": "[89.0, 91.6]",
-  "WRIST_Y": "[11.0, 14.2, 14.8, 18.0]",
-  "WRIST_X": "[-32.0, 12.5, 15.7, 40.5]",
-  "LEAVES": "{\"x\": [-27.746, 11.254], \"t\": 0.508, \"wide\": 21.0, \"z\": [-14.0, 10.0]}",
-  "STRIP": "{\"x\": 4.254, \"t\": 0.508, \"wide\": 20.0, \"z\": [-20.0, -1.6]}",
-  "BLOCKS": "{\"front_low\": [11.508, 19.5, -28.0, -14.0], \"rear_low\": [-27.492, -19.5, -28.0, -14.0], \"front_top\": [3.0, 11.0, 10.0, 24.0], \"rear_top\": [-27.492, -16.2, 10.0, 28.0], \"link\": [-1.0, 4.0, -1.6, 8.5]}",
-  "CLAMP": "3.0",
-  "CELL": "{\"long\": 55.0, \"square\": 12.65, \"holes\": 40.0, \"core\": 4.13, \"eye\": [4.2, 3.45], \"x\": -9.875, \"rated\": 196.1, \"most\": 235.4}",
-  "CELL_SCREW": "[20.0, 14.8]",
-  "STOPS": "[[0.25, -11.0], [-22.0, -3.0]]",
-  "STOP_PIN": "6.0",
-  "STOP": "0.5",
-  "LOCK": "[-27.6, 5.4]",
-  "BOARD": "{\"size\": [25.3, 23.0, 1.6], \"at\": [-29.0, 34.0], \"tall\": 10.0, \"plug\": [10.0, 8.0, 5.0], \"wire\": 3.0}",
-  "RACE": "[[12.0, 24.0, 6.0], [17.0, 38.7]]",
-  "COLLAR": "[26.2, 38.2, 22.0]",
-  "PITCH_GEAR": "[18.0, 25.0, 23.0]",
-  "SWING": "69.0",
-  "E_STEEL": "205000.0",
-  "LEAF_YIELD": "800.0",
   "SKIN": "1.0",
   "FACE": "2.0",
   "TOE_WIDTH": "64.0",
@@ -139,7 +120,7 @@
   "FACE_SCREWS": "[[131.0, 8.0], [139.0, 12.0]]",
   "ENCODER": "[4096, 2048]"
  },
- "source_sha256": "2842e1efb0d6267c2c86eb80bf18e57f0a917a57b2e27b9fa653afd74e5cb170",
+ "source_sha256": "ecb901de355ebafe2390ca9d920c6186fd8383d88a1a5295fc7c6f9adcdfd96f",
  "cadquery": "2.6.1",
  "note": "Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
  "print_settings": {
@@ -1575,13 +1556,16 @@
  },
  "wrist": {
   "note": "CONCEPT, NOT FOR PRINTING: drawn and calculated, nothing built",
+  "sha256": "3ea746b0912e4fc6bdb369d4955c1d087ffe1be58fd08cb7c399cd7c015ae436",
   "overlaps": [],
+  "blocked": [],
   "gaps_mm": {
-   "leaves to what they pass": 2.492,
-   "strip to what it passes": 0.75,
-   "head of the M3 screw to the clamp in front of it": 1.842,
-   "M3 screw in the bore of the cell": 0.565,
-   "pins to the carriage plates": 0.5,
+   "leaves to what they pass": 2.5,
+   "strip to what it passes": 1.0,
+   "tip of the M3 screw to the clamp in front of it": 1.2,
+   "head of the M3 screw to the block behind it": 1.15,
+   "M3 screw in the bore of the cell": 0.5,
+   "pins to the carriage plates": 0.45,
    "carriage plates to hub plates": 0.6,
    "wires of the cell to the carriage": 18.029,
    "servo cable to the hub and the wires": 0.9
@@ -1602,18 +1586,18 @@
   ],
   "grams": {
    "palm": 53.8,
-   "carriage": 192.2,
-   "leaves": 8.2,
-   "link": 7.1,
-   "cell": 20.2,
-   "hub": 200.2
+   "carriage": 193.1,
+   "leaves": 10.2,
+   "link": 6.7,
+   "cell": 21.9,
+   "hub": 200.8
   },
   "pitching": {
-   "g": 427.9,
+   "g": 432.7,
    "mm": [
-    6.05,
+    5.82,
     -0.0,
-    0.34
+    0.23
    ]
   },
   "parts": {
@@ -1687,7 +1671,7 @@
     "moves": "carriage",
     "material": "petg",
     "made": "printed",
-    "g": 22.13,
+    "g": 22.22,
     "box_mm": [
      43.0,
      34.0,
@@ -1698,7 +1682,7 @@
     "moves": "carriage",
     "material": "steel",
     "made": "bought gear, bored",
-    "g": 48.34,
+    "g": 47.58,
     "box_mm": [
      5.0,
      46.0,
@@ -1709,7 +1693,7 @@
     "moves": "carriage",
     "material": "plate",
     "made": "laser cut",
-    "g": 19.4,
+    "g": 19.42,
     "box_mm": [
      72.5,
      3.2,
@@ -1720,7 +1704,7 @@
     "moves": "carriage",
     "material": "plate",
     "made": "laser cut",
-    "g": 19.4,
+    "g": 19.42,
     "box_mm": [
      72.5,
      3.2,
@@ -1731,9 +1715,9 @@
     "moves": "carriage",
     "material": "plate",
     "made": "sawn and drilled",
-    "g": 5.98,
+    "g": 5.62,
     "box_mm": [
-     7.99,
+     7.87,
      22.0,
      14.0
     ]
@@ -1742,9 +1726,9 @@
     "moves": "carriage",
     "material": "plate",
     "made": "sawn and drilled",
-    "g": 5.57,
+    "g": 5.74,
     "box_mm": [
-     7.99,
+     8.0,
      22.0,
      14.0
     ]
@@ -1753,18 +1737,18 @@
     "moves": "carriage",
     "material": "plate",
     "made": "sawn and drilled",
-    "g": 2.72,
+    "g": 3.07,
     "box_mm": [
      5.0,
      22.0,
-     10.1
+     11.6
     ]
    },
    "front_low_clamp": {
     "moves": "carriage",
     "material": "steel",
     "made": "laser cut",
-    "g": 5.81,
+    "g": 5.27,
     "box_mm": [
      3.0,
      21.0,
@@ -1775,7 +1759,7 @@
     "moves": "carriage",
     "material": "steel",
     "made": "laser cut",
-    "g": 5.38,
+    "g": 5.27,
     "box_mm": [
      3.0,
      21.0,
@@ -1786,20 +1770,20 @@
     "moves": "carriage",
     "material": "steel",
     "made": "laser cut",
-    "g": 4.19,
+    "g": 3.6,
     "box_mm": [
-     2.99,
+     2.87,
      20.0,
-     10.1
+     9.2
     ]
    },
    "leaf_front": {
     "moves": "leaves",
     "material": "steel",
     "made": "laser cut",
-    "g": 4.15,
+    "g": 5.05,
     "box_mm": [
-     0.51,
+     0.64,
      21.0,
      52.0
     ]
@@ -1808,9 +1792,9 @@
     "moves": "leaves",
     "material": "steel",
     "made": "laser cut",
-    "g": 4.09,
+    "g": 5.13,
     "box_mm": [
-     0.51,
+     0.63,
      21.0,
      53.0
     ]
@@ -1819,22 +1803,11 @@
     "moves": "link",
     "material": "steel",
     "made": "laser cut",
-    "g": 2.36,
+    "g": 3.02,
     "box_mm": [
-     0.51,
+     0.63,
      20.0,
-     32.5
-    ]
-   },
-   "pull_screw": {
-    "moves": "link",
-    "material": "steel",
-    "made": "bought",
-    "g": 1.44,
-    "box_mm": [
-     21.65,
-     5.7,
-     5.7
+     33.2
     ]
    },
    "pull_nut": {
@@ -1848,15 +1821,15 @@
      6.2
     ]
    },
-   "adapter": {
-    "moves": "cell",
+   "lock_nut": {
+    "moves": "link",
     "material": "steel",
     "made": "bought",
-    "g": 0.25,
+    "g": 0.33,
     "box_mm": [
-     5.0,
-     4.13,
-     4.13
+     1.8,
+     6.2,
+     6.2
     ]
    },
    "cell": {
@@ -1868,6 +1841,39 @@
      12.65,
      12.65,
      55.0
+    ]
+   },
+   "adapter": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.25,
+    "box_mm": [
+     5.0,
+     4.13,
+     4.13
+    ]
+   },
+   "washer": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.12,
+    "box_mm": [
+     0.5,
+     7.0,
+     7.0
+    ]
+   },
+   "pull_screw": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought, shortened",
+    "g": 1.63,
+    "box_mm": [
+     25.15,
+     5.7,
+     5.7
     ]
    },
    "hub+1": {
@@ -1896,7 +1902,7 @@
     "moves": "hub",
     "material": "plate",
     "made": "sawn and drilled",
-    "g": 8.38,
+    "g": 8.13,
     "box_mm": [
      8.0,
      29.6,
@@ -1907,9 +1913,9 @@
     "moves": "hub",
     "material": "plate",
     "made": "sawn and drilled",
-    "g": 14.63,
+    "g": 14.65,
     "box_mm": [
-     11.29,
+     11.3,
      29.6,
      18.0
     ]
@@ -1918,7 +1924,7 @@
     "moves": "hub",
     "material": "steel",
     "made": "laser cut",
-    "g": 5.81,
+    "g": 5.27,
     "box_mm": [
      3.0,
      21.0,

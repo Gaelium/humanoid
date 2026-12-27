@@ -10,6 +10,7 @@
   wrist.py     simq entry: what a scored run asks of the joint between axle and palm, and the largest loads so far.
   joint.py     what that joint holds: ideas compared, strength, a fall, its coupon. By calculation.
   wristcad.py  A CONCEPT, not for printing: the wrist behind the palm, with leaves, end stops and the seat of the force sensor. Pictures: --out.
+  wristparams.py  its dimensions, apart from those of the hands, so that a change to it makes no hand look new.
   cell.py      what that sensor feels, what passes it by, what the leaves hold. By calculation.
   sprung.py    the hand of the present robot with the printed toe, for package 3.
   spring.py    the force of the toe spring by calculation, the height of its blades and the grams on the page.

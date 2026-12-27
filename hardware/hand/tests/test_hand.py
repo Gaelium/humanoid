@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import cell, grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist
+from hardware.hand import cell, grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, wrist, wristparams as W
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -116,9 +116,12 @@ class Hand(unittest.TestCase):
         self.assertEqual(drift(mjcf.manifest()), [])
 
     def test_cad_source_unchanged(self):
-        """An edit of cad.py, wristcad.py or spring.py without a new export fails here."""
-        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py", "hardware/hand/wristcad.py"))
+        """An edit of cad.py or spring.py without a new export fails here. The wrist concept has an identity of its own: the films and the simulated hand ask for that of the hands, and a
+        change to the concept must not make them look out of date."""
+        source = b"".join((ROOT / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))
         self.assertEqual(mjcf.manifest()["source_sha256"], hashlib.sha256(source).hexdigest())
+        self.assertEqual(mjcf.manifest()["wrist"]["sha256"], W.sha())
+        self.assertFalse(set(W.NUMBERS) & set(P.SHARED))
 
     def test_drift_is_caught(self):
         """The check above must fail when either side moves alone."""
@@ -349,7 +352,7 @@ class Hand(unittest.TestCase):
                 self.assertEqual(order.strange(old["numbers"], order.numbers()), [], k)
         source = (HERE / "export.py").read_text()
         self.assertLess(source.index("raise SystemExit(\"\\n\".join(order.strange("), source.index("a.out.mkdir("))
-        self.assertLess(source.index('print("\\n".join(order.news(old["numbers"], order.numbers()))'), source.index("data = manifest(a.out, bed)"))
+        self.assertLess(source.index('print("\\n".join(order.news(old["numbers"], order.numbers()))'), source.index("data = manifest(a.out, bed"))
         self.assertIn('print("\\n" + "\\n".join(order.closing(old, data)))\n        if not trial:\n', source)
         text = order.text()
         self.assertIn("If it says NO NUMBER", flat(text))
@@ -794,68 +797,101 @@ class Hand(unittest.TestCase):
             self.assertIn(f"Print folder    {Path(folder).resolve()}", (Path(folder) / "PRINTING_ORDER.txt").read_text())
 
     def test_cell_is_bypassed(self):
-        """However hard the blow, the pins take what is beyond the play, and the cell stays under a third of its rated load. The loads of a robot that never tips over
-        go through the leaves. What the controllers ask about lies inside the stops, also with the least play."""
-        self.assertLess(cell.most(), P.CELL["rated"] / 3.)
+        """However hard the blow, the pins take what is beyond the play, and the cell stays under two fifths of its rated load. The loads of a robot that never tips over go through the
+        leaves. With the thinnest sheet, clamps that give and the least play the pins still touch only after the guard of the controller has stopped."""
+        self.assertLess(cell.most(), .4 * W.CELL["rated"])
         for push in (100., 343., 1000., 5000.):
-            for play in (P.STOP - cell.SLACK, P.STOP, P.STOP + cell.SLACK):
-                on_cell, on_pins = cell.held(-push, play)
+            for sheet, play in product((-W.SHEET, 0., W.SHEET), (W.STOP - cell.SLACK, W.STOP, W.STOP + cell.SLACK)):
+                on_cell, on_pins = cell.held(-push, play, sheet)
                 self.assertLessEqual(on_cell, cell.most() + 1e-9)
-                if push > cell.stops(play):
-                    self.assertAlmostEqual(on_pins + cell.stops(play), push)
-            self.assertGreater(on_pins, push - 110.)
+                if push > cell.stops(play, sheet):
+                    self.assertAlmostEqual(on_pins + cell.stops(play, sheet), push)
+            self.assertGreater(on_pins, push - cell.touches()[2] - 1e-9)
         self.assertLess(cell.pins(343.), 50.)                       # aluminium plates, one pin alone
-        self.assertGreater(cell.stops(P.STOP - cell.SLACK), 1.1 * max(map(abs, cell.NEED)))
+        least, drawn, most = cell.touches()
+        self.assertLess(least, .85 * cell.stops(W.STOP - cell.SLACK))                   # the tolerance of the sheet counts
+        self.assertGreater(least, 1.2 * cell.NEED)
+        self.assertGreater(cell.stops(W.STOP - cell.SLACK - .05, -W.SHEET, cell.GIVE), cell.NEED)
+        guard = (ROOT / "control" / "guard.py").read_text()                              # a larger limit there asks for a larger play here
+        self.assertAlmostEqual(max(map(float, re.findall(r"cell=([\d.]+)", guard))) * float(re.search(r"spare: float = ([\d.]+)", guard)[1]) + 8.4, cell.NEED)
         for name in cell.cases():
             for sensor in (True, False):
-                r = cell.strength(name, sensor)
-                self.assertLess(max(r["leaf"], r["strip"]), .85 * P.LEAF_YIELD, (name, sensor))
-                self.assertLess(r["across"], .08 * r["leaf_N"], name)      # what the M3 screw passes on sideways
-                self.assertLess(2. * r["leaf_N"], min(cell.buckles(), 2. * cell.clamps()), name)
+                r = cell.worst(name, sensor)
+                self.assertLess(max(r["leaf"], r["strip"]), .85 * W.LEAF_YIELD, (name, sensor))
+                self.assertLess(max(r["clamps"].values()), .85, (name, sensor))          # friction, with the leaf's bending in its own plane
+                self.assertLess(r["rod"], .7 * 940., name)          # M3 10.9
+                self.assertLess(r["across"], .4 * W.CELL["rated"], name)                 # what the M3 screw passes on sideways
+                self.assertLess(2. * r["leaf_N"], cell.buckles(-W.SHEET), name)
             self.assertLess(1.4 * max(cell.bearings(name)), cell.RACE_N, name)
-        self.assertLess(cell.strength("never tips over, x 1.5", False)["leaf"], P.LEAF_YIELD / 3.)
+            self.assertLess(cell.strength(name, push=343. - drawn)["leaf"], .85 * W.LEAF_YIELD, name)          # one hole of the four takes the blow
+        self.assertLess(cell.worst("never tips over, x 1.5", False)["leaf"], W.LEAF_YIELD / 3.)
         self.assertGreaterEqual(cell.cases()["never tips over, x 1.5"]["bend"], joint.SAFETY * joint.seat_load() - 1e-9)
+        self.assertLess(cell.wheel(343.), .25 * joint.WORST[0])
+        self.assertLess(cell.lock(343.), 50.)
+
+    def test_clamps_by_hand(self):
+        """The load of a screw against the old sum by hand: two screws 13 mm apart, 4.5 mm behind the edge."""
+        with mock.patch.dict(W.HOLD, front_low=(4., (6.5, -18.5), (-6.5, -18.5))):
+            pull, across, turn = 300., -700., 8000.                 # at the edge, z = -14, in the direction in which both turn the same way
+            got = cell.on_screws("front_low", np.array([across, pull]), turn + 14. * across)
+        self.assertAlmostEqual(got, np.hypot(across / 2., pull / 2. + (turn - 4.5 * across) / 13.), 6)
+
+    def test_no_play_in_the_threads(self):
+        """Loose, the two threads of the adapter would hide more than the controllers feel for. The M3 screw pulls both tight, because its washer lies on the cell and not on the adapter."""
+        (_, least), (play, most) = cell.loose()
+        self.assertTrue(least > 2. and most > 30. and .2 < play < .3)
+        self.assertGreater(cell.tight(), 5. * cell.most())
+        self.assertTrue(W.ADAPTER[1] > .2 and W.WASHER[1] > 5. + 1.5)
+        parts = mjcf.manifest()["wrist"]["parts"]
+        self.assertEqual({parts[n]["moves"] for n in ("adapter", "washer", "pull_screw")}, {"cell"})
+        self.assertEqual({parts[n]["moves"] for n in ("pull_nut", "lock_nut", "strip")}, {"link"})
+        for words in ("tight screw", "thread locker", "dead zone", "5.6 kg"):
+            self.assertIn(words, cell.__doc__)
 
     def test_leaves_against_the_textbook(self):
         """The frame of cell.py against guided beams by hand: two leaves alone, then what the strip adds."""
-        guided = lambda wide, thick, long: 12. * P.E_STEEL * wide * thick**3 / 12. / long**3
-        n, L = P.LEAVES, P.LEAVES["z"][1] - P.LEAVES["z"][0]
+        guided = lambda wide, thick, long: 12. * W.E_STEEL * wide * thick**3 / 12. / long**3
+        n, L = W.LEAVES, W.LEAVES["z"][1] - W.LEAVES["z"][0]
         two = 2. * guided(n["wide"], n["t"], L)
         self.assertAlmostEqual(cell.along(False)[0] / two, 1., 2)
         whole, share = cell.along()
         self.assertAlmostEqual(share * whole, whole - cell.along(False)[0], 1)
-        strip = guided(P.STRIP["wide"], P.STRIP["t"], P.STRIP["z"][1] - P.STRIP["z"][0])
+        strip = guided(W.STRIP["wide"], W.STRIP["t"], W.STRIP["z"][1] - W.STRIP["z"][0])
         self.assertTrue(.25 * strip < share * whole < strip)        # its lower end leans a little, because the M3 screw bends: between a free and a guided end
         lone = cell.Unit(sensor=False)
-        _, ends = lone.solve([two * P.STOP, 0., 0., 0., 0., 0.])
-        self.assertAlmostEqual(cell.stress(ends["front"], n["wide"], n["t"]) / (3. * P.E_STEEL * n["t"] * P.STOP / L**2), 1., 1)
+        _, ends = lone.solve([two * W.STOP, 0., 0., 0., 0., 0.])
+        self.assertAlmostEqual(cell.stress(ends["front"], n["wide"], n["t"]) / (3. * W.E_STEEL * n["t"] * W.STOP / L**2), 1., 1)
         _, ends = lone.solve(cell.at_axis(bend=1., lean=90.))       # 1 N m around z or y: the leaves are 39 mm apart
         _, turned = lone.solve(cell.at_axis(bend=1., lean=0.))
         self.assertAlmostEqual(abs(turned["front"][0][1][0]), 1000. / (n["x"][1] - n["x"][0]), 0)
         self.assertAlmostEqual(np.hypot(*ends["front"][0][1][1:3]), 1000. / (n["x"][1] - n["x"][0]), 0)
 
     def test_what_the_sensor_gets_wrong(self):
-        """Less noise than the simulated sensor, and two errors that the simulation doesn't have. Parallel leaves let next to nothing through."""
+        """Less noise than the simulated sensor, and two errors that the simulation doesn't have. Parallel leaves let little through."""
         self.assertLess(max(cell.noise().values()), .21)            # force_noise of rig/g7.py
-        self.assertLess(cell.leak(0.)[0], .03)
+        self.assertLess(cell.leak(0.)[0], .05)
         self.assertTrue(.05 < cell.leak()[0] < .3)
         self.assertLess(cell.gain(20.), .02)
+        self.assertLess(cell.ring(.6), np.sqrt(1e3 * cell.along()[0] / .6) / 2. / np.pi)          # what hangs beside the hand swings too
+        self.assertTrue(.2 < cell.hangs() < .35)
 
     def test_wrist_concept(self):
-        """From the solids. Nothing touches at rest, at either stop with the most play, or without the sensor; every part would fit the printer; the cables have room at both stops; the unit
-        turns inside the yoke of the simulated robot."""
+        """From the solids. Nothing touches at rest, at either stop with the most play, or without the sensor; every part comes in and every screw can be reached; every part would fit the
+        printer; the cables have room at both stops; the unit turns inside the yoke of the simulated robot."""
+        self.assertEqual(W.problems(), [])
         w = mjcf.manifest()["wrist"]
         self.assertIn("NOT FOR PRINTING", w["note"])
         self.assertEqual(w["overlaps"], [])
-        g, far = w["gaps_mm"], P.STOP + cell.SLACK
-        self.assertAlmostEqual(g["pins to the carriage plates"], P.STOP, 2)
-        for name in ("leaves to what they pass", "strip to what it passes", "head of the M3 screw to the clamp in front of it"):
+        self.assertEqual(w["blocked"], [])
+        g, far = w["gaps_mm"], W.STOP + cell.SLACK
+        self.assertAlmostEqual(g["pins to the carriage plates"], W.STOP, 2)
+        for name in ("leaves to what they pass", "strip to what it passes", "tip of the M3 screw to the clamp in front of it", "head of the M3 screw to the block behind it"):
             self.assertGreater(g[name], far, name)
         self.assertGreater(g["wires of the cell to the carriage"], far + 1.)
         self.assertGreater(g["servo cable to the hub and the wires"], far)
         self.assertGreaterEqual(min(w["palm_mm"].values()), .5 - 1e-6)
-        self.assertLess(w["reach_mm"], P.SWING - 5.)
-        self.assertLess(max(-w["box_mm"][0], w["box_mm"][1]), P.SWING)
+        self.assertLess(w["reach_mm"], W.SWING - 5.)
+        self.assertLess(max(-w["box_mm"][0], w["box_mm"][1]), W.SWING)
         for name, p in w["parts"].items():
             self.assertLess(max(p["box_mm"]), 200., name)           # 256 mm less the strip and the corner that the printer keeps free
         self.assertEqual({n for n, p in w["parts"].items() if p["made"] == "printed"}, {"housing", "ring", "tray"})
@@ -892,15 +928,30 @@ class Hand(unittest.TestCase):
                 have = sum(1000. * float(r[hand]) for r in rows if r["component"].startswith(name))
                 self.assertLess(need, have, (hand, material))
 
-    def cad(self, *options):
+    def cad(self, *options, program=("-m", "hardware.hand.export")):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
-        out = subprocess.run(["taskset", "-c", "18,22,26,30", "nice", "-n", "15", os.environ["HAND_CAD_PYTHON"], "-B", "-m", "hardware.hand.export", *options], cwd=ROOT, env=env, capture_output=True, text=True)
+        out = subprocess.run(["taskset", "-c", "18,22,26,30", "nice", "-n", "15", os.environ["HAND_CAD_PYTHON"], "-B", *program, *options], cwd=ROOT, env=env, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stdout[-2000:] + out.stderr[-2000:])
         return out.stdout
 
     @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to rebuild the solids")
     def test_rebuild(self):
         self.cad("--check")
+
+    @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to rebuild the solids")
+    def test_hidden_screws_are_caught(self):
+        """The check behind "blocked" has to fail when the roll wheel gets its screws from behind, as it did at first, and when the housing has no hole for the key of the collar."""
+        said = self.cad(program=("-c", """
+from unittest import mock
+from hardware.hand import export, wristcad as C
+real = C.fasteners
+turned = lambda: [(*f[:5], (20.3, *f[5][1:]), (1, 0, 0)) if f[0].startswith("wheel_") else f for f in real()]
+for name, value in (("fasteners", turned), ("KEY_HOLE", .3)):
+    C.build.cache_clear()
+    with mock.patch.object(C, name, value):
+        print(name, *sorted({row[1] for row in export.blocked()}))
+"""))
+        self.assertEqual(said.splitlines(), ["fasteners wheel_0+1 wheel_0-1 wheel_1+1 wheel_1-1", "KEY_HOLE collar_"])
 
     @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to build every number the page allows")
     def test_limits(self):

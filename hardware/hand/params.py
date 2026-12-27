@@ -97,7 +97,7 @@ REST = .5                   # finger to side wall at full opening
 HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass). The page means HORN, not this one
 
 # --- palm: takes the two roll drives of the simulated robot (robot/package.py servos(), gears 44/34, module 1) and the frame.
-# The wrist behind it exists as a concept only, see WRIST below. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
+# The wrist behind it exists as a concept only, wristparams.py. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
 # that turns with the palm in bearings inside the spindle. An M6 screw pulls it against a metal plate, four M5 hold the palm on the plate: joint.py.
 ROLL_Y = 39.                # roll servo shafts at y = +-39: (44 + 34) / 2 mm from the roll axis
 ROLL_FACE = 52.2            # front of their cases, which look back towards the wrist
@@ -120,29 +120,6 @@ FOOT = dict(thick=9., under=5.6, long=110., wide=30., hole=(50., 13.), clamp=84.
                             # its M3x12, half length, half width, half size of its opening, and |y| from which a clamp finds room beside the palm
 FRAME_SCREW = 4., 21.5      # the four M3x12 through the frame: distance from its inner side wall, |z|
 NUT = (89., 91.6)           # slot for their nuts, open to the outside
-
-# --- WRIST: A CONCEPT, NOT FOR PRINTING. wristcad.py draws it, cell.py calculates it. One unit for both hands, behind the palm of today: it takes the place of the plain
-# spindle and trunnion of the simulated robot and holds the seat of the force sensor. Two frames of metal plates: the hub sits on the pitch wheels, the carriage holds the
-# bearings of the axle and the fixed roll wheel. Two spring steel leaves tie the carriage to the hub. They are stiff in every direction but x, so they carry bending, side force and
-# twist, and a load cell beside them reads the push. Two pins stop the carriage after STOP mm, before the cell has a third of its rated load. Plates (x, z), blocks (x from, to, z from, to).
-WRIST_Y = 11., 14.2, 14.8, 18.      # |y|: carriage plates from, to, hub plates from, to. 3.2 mm sheet. The pitch wheels of the robot begin at 18
-WRIST_X = -32., 12.5, 15.7, 40.5    # back of all plates, step of the carriage plate, start of the bearing housing, end of the carriage plate
-LEAVES = dict(x=(-27.746, 11.254), t=.508, wide=21., z=(-14., 10.))      # middle of either leaf, thickness (.020 inch), width, free part between the clamps: hub on top, carriage below
-STRIP = dict(x=4.254, t=.508, wide=20., z=(-20., -1.6))        # the soft link to the cell, from the same sheet: from its M3 screw up to its clamp on the carriage
-BLOCKS = dict(front_low=(11.508, 19.5, -28., -14.), rear_low=(-27.492, -19.5, -28., -14.), front_top=(3., 11., 10., 24.), rear_top=(-27.492, -16.2, 10., 28.), link=(-1., 4., -1.6, 8.5))
-CLAMP = 3.                  # steel strip that presses a leaf on its block
-CELL = dict(long=55., square=12.65, holes=40., core=4.13, eye=(4.2, 3.45), x=-9.875, rated=196.1, most=235.4)      # Phidgets 3134, 20 kg, upright: its drawing and STEP file. x of its middle, N rated, N allowed
-CELL_SCREW = 20., 14.8      # M3 screw from the strip into an M5 to M3 adapter in the back of the cell: length, and free length between its nut and the adapter
-STOPS = (.25, -11.), (-22., -3.)    # x and z of the two pins across the unit
-STOP_PIN, STOP = 6., .5     # their diameter, and their play in the holes of the carriage plates, to either side
-LOCK = -27.6, 5.4           # an M4 on each side ties hub and carriage together, with a slotted shim between them: a hand without the sensor, or for transport
-BOARD = dict(size=(25.3, 23., 1.6), at=(-29., 34.), tall=10., plug=(10., 8., 5.), wire=3.)     # NAU7802 board: x, y, thickness; its back edge and underside; room above it, behind it for the
-                            # STEMMA QT plug, and for the wires of the cell. Room above is a guess: the page gives 4.5 mm and says that a terminal block is soldered on
-RACE = (12., 24., 6.), (17., 38.7)  # bearings 6901: bore, outside, width; back of the rear and of the front one. The front one sits half in the roll wheel
-COLLAR = 26.2, 38.2, 22.    # shaft collar DIN 705 A 12 between them, from, to, diameter: it takes push and pull
-PITCH_GEAR = 18., 25., 23.  # the 44-tooth pitch wheels of the simulated robot: |y| from, to, tip radius
-SWING = 69.                 # around the pitch axis nothing stands between |y| 0 and 18 up to here: the yoke of the simulated robot, robot/package.py
-E_STEEL, LEAF_YIELD = 205000., 800.  # MPa. Blue tempered 1095: 116 ksi, "not guaranteed", oshcut.com/materialdetails/steel-1095-blue-spring-steel, read 26 December 2026. E assumed
 
 # --- finger faces
 SKIN = 1.                   # replaceable face on the heel
@@ -320,9 +297,4 @@ def problems():
             out.append(f"{h.name}: the heel cannot hold the cartridge")
         if h.root - SKIN - FACE - BLADE_B - 2 * SLIDE < 2.:
             out.append(f"{h.name}: thin back wall behind the cartridge")
-    low, high, inner, outer = WRIST_Y
-    if outer > PITCH_GEAR[0] or min(inner - high, low - LEAVES["wide"] / 2.) < .4:
-        out.append("wrist: no room between the plates, the leaves and the pitch wheels")
-    if abs(sum(RACE[1]) - ROLL_GEAR[0] - RACE[1][0] + RACE[0][2] / 2.) > 1e-9:
-        out.append("wrist: the front bearing has to sit half in the roll wheel")
     return out

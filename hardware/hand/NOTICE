@@ -18,7 +18,7 @@ The mechanism is derived from the SO-ARM100/101 Parallel Gripper by Robonine.
 
 The licence text is in LICENSE.CERN-OHL-P-2.0.txt. Robonine does not endorse this version.
 
-Modified, 22 December 2026, 23 December 2026 and 25 December 2026, by Gaelium (CERN-OHL-P-2.0 section 3.3b)
+Modified, 22 December 2026, 23 December 2026, 25 December 2026 and 26 December 2026, by Gaelium (CERN-OHL-P-2.0 section 3.3b)
 -------------------------------------------------------
 Robonine publishes STEP and STL files and no parametric source. No Robonine file is included here. The parts
 were modelled again in cad.py from the principle and from dimensions measured on the published STEP assembly.
@@ -30,7 +30,8 @@ were modelled again in cad.py from the principle and from dimensions measured on
            across the hand and set 9 mm off centre; rods inserted from the side; fingers, sprung toe, cap and
            a narrower second hand are new. 23 December: a palm for two roll servos, a keeper plate over the
            rods, printed sleeves on a ledge. 25 December: a metal plate in the palm carries the wrist axle, and the
-           palm's outer openings are closed
+           palm's outer openings are closed. 26 December: a concept of the wrist behind the palm, wristcad.py and
+           wristparams.py, not for printing
   left out the camera holder and the 20 mm flange
 
 Also used
