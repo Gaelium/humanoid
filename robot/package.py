@@ -205,14 +205,16 @@ class Unit:
         return sum(m*z for m,_,z in (self.pitching,self.palm))
 
 
-# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 325.9 g, 1.39 mm in front of the pitch axis and 3.75 mm below it. Less the
-# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 233.9 g remain, 2 mm behind and 5.2 mm below. With the palm turn 66.0 g: axle, roll pinions,
-# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 410.5 g, structure() 203 g there; where
-# its middle lies is a guess. The forearm end with printed block, yaw servos, pulleys, belt and the tube of 365 mm comes to .81 kg, structure() has .70: the .11 kg too much are the block, and they are
+# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 331.7 g, 1.25 mm in front of the pitch axis and 3.89 mm below it. Less the
+# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 239.7 g remain, 2.1 mm behind and 5.4 mm below. With the palm turn 71.3 g: axle, roll pinions,
+# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 413.2 g, structure() 203 g there; where
+# its middle lies is a guess. The forearm end with printed block, yaw servos, pulleys, belt and the tube of 365 mm comes to .86 kg, structure() has .70: the .16 kg too much are the block, the servo plate and what holds it, and they are
 # added to the yoke, .05 m further out than they are. case: hub, foot, spool, pitch
 # wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. 
 # more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. On the forearm the printed block, the
 # belt, which is as wide as the two servo pulleys at the back, in three steps, and the cables that bend out of the spindle, a guess. Batches up to 64df807 had none of these five.
+# Not in these shapes: since the repair of 27 December the sheet at the back of the block and two screw heads stand 6.4 and 9.9 mm behind the box "block", below the box "mid", and the servo plate
+# ends at x -.184 instead of -.201, 5 mm under the belt. Until pkg5-unit61 the pitching part had 5.8 g less, the palm 5 and the forearm 46.
 # blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
@@ -221,7 +223,7 @@ OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for
     ("turret","arm",-.018,.018,.0253,.0317,-.018,.0660),("turret","shoulder",-.021,.021,.0253,.0367,.0650,.0974),("turret","end",-.006,.006,.0317,.0437,-.006,.006),
     ("fore","block",-.128,.027,0.,.027,.0986,.1420),("fore","rear",-.208,-.140,0.,.0432,.1430,.1540),("fore","mid",-.140,-.070,0.,.0366,.1430,.1540),("fore","near",-.070,.0245,0.,.0300,.1430,.1550),
     ("fore","cable",-.060,.0055,0.,.0055,.1550,.1610)) for side,s in (("l",1.),("r",-1.)))
-UNITS={"drawn":Unit((.2339,-.0020,-.0052),(.047,.037,0.),(.320,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
+UNITS={"drawn":Unit((.2397,-.0021,-.0054),(.052,.037,0.),(.369,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
        "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
 UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 # To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the

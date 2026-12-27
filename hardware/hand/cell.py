@@ -8,7 +8,7 @@ from the foot through the bar into the hub: the bar takes share() of it, the lea
 WHY THIS ONE. A bar of 50 kg needs no end stops: the largest push of all simulated crashes, 343 N, asks two thirds of what it is rated for. So the four holes, the pins and the
 adapter of the concept of 26 December are gone, and the reading never stands still, however hard the push is. Price: twice the noise and drift of a 20 kg bar, .02 to .05 N and .05 N per degree C.
 Compared by numbers (27 December 2026, calculated): a 130 mm bar alone stands 65 mm out to both sides and weighs 540 g with its plates; an S-shaped cell has no data for loads across it; two leaves
-with hand-made blocks weigh 433 g and need hand-made fits. This one: 326 g with axle, wheels and pinions. Its sheets are cut by a laser, and what is left to do by hand stands on the page, wristcad.BY_HAND.
+with hand-made blocks weigh 433 g and need hand-made fits. This one: 332 g with axle, wheels and pinions. Its sheets are cut by a laser, and what is left to do by hand stands on the page, wristcad.BY_HAND.
 PRICE OF TWO UNITS, parts.csv, mostly guesses: 293 dollars, against 196 for two of the concept of 26 December. 27 of that are toothed wheels, which the old sum did not have: 266 against 196 for the same things.
 So it is lighter and simpler, not cheaper.
 NO STOP PROTECTS IT. Beyond most() on the hand the bar passes the overload that its maker allows, 588 N. That is 1.8 times the largest push of the simulated runs.
@@ -44,9 +44,10 @@ from . import joint, params as P, wrist, wristparams as W
 G = 9.81
 STEEL, ALU = 205000., 71700.                    # MPa, stiffness of spring steel and screws, and of 7075
 TWIST, PULL, PUSH = 2.81, 28.9, 343.            # N m, N, N: see LOADS
-YIELD = dict(joint.YIELD, spring=1448., screw=940., bar=276.)          # MPa. 1075 blue temper: 210,000 psi, sendcutsend.com, read 27 December 2026. Screws 10.9. The bar is LY12CZ, phidgets.com/?prodid=226, an alloy like 2024-T4 that yields later: the 276 of 6061-T6 stay here as the careful value
+YIELD = dict(joint.YIELD, spring=1448., screw=940., screw8=640., bar=276.)          # MPa. 1075 blue temper: 210,000 psi, sendcutsend.com, read 27 December 2026. Screws 10.9. The bar is LY12CZ, phidgets.com/?prodid=226, an alloy like 2024-T4 that yields later: the 276 of 6061-T6 stay here as the careful value
 CORE = {3.: 2.39, 4.: 3.14, 5.: 4.02, 6.: 4.77}                        # mm, core of a coarse thread
-CLAMP = dict(bar_top=(3., 1.2), spacers=(4., 4.5), bar_low=(5., 8.), stack=(5., 10.), axis=(6., 7.))          # thread and N m with a key. The six of the stack 12.9, the others 10.9
+CLAMP = dict(bar_top=(3., 1.2), spacers=(4., 3.4), bar_low=(5., 8.), stack=(5., 10.), axis=(6., 7.))          # thread and N m with a key. The six of the stack 12.9, the others 10.9, wristcad.CLASSES. The M4 are countersunk: a table gives 3.4 for a
+                            # flat head of 10.9, 80 % of a cylinder head, engineersedge.com, a search result of 27 December 2026
 WEAK = .7                                                              # a screw may have 30 % less tension than its torque should give
 RUB = .15                                                              # friction of clean dry metal, assumed
 SKEW, BURR = .1, .05        # degrees by which the leaves are out of parallel, and mm by which foot and hub may be stacked differently. Guesses: all three layers of both come from one sheet,

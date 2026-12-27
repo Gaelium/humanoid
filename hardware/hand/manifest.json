@@ -1556,7 +1556,7 @@
  },
  "wrist": {
   "note": "NOT RELEASED: drawn and calculated, nothing built",
-  "sha256": "304563c4da36e6ccb8547136b681b31eae0b17616ce35e85d8eb076b614453c7",
+  "sha256": "7d38987b7ec9b8dc9e05a0fd6c43606e0ed22e0cb505375bdce4a8ab1e8234d7",
   "ends_mm": 43.65,
   "overlaps": [],
   "threads_mm": {
@@ -1609,24 +1609,24 @@
    26.0
   ],
   "grams": {
-   "palm": 66.0,
-   "foot": 178.5,
+   "palm": 71.3,
+   "foot": 181.7,
    "leaf": 7.4,
-   "hub": 140.0,
-   "yoke": 410.5,
-   "forearm": 591.6
+   "hub": 142.7,
+   "yoke": 413.2,
+   "forearm": 637.8
   },
   "pitching": {
-   "g": 325.9,
+   "g": 331.7,
    "mm": [
-    1.39,
-    0.13,
-    -3.75
+    1.25,
+    0.04,
+    -3.89
    ]
   },
   "count": {
-   "bodies": 127,
-   "screws": 41
+   "bodies": 156,
+   "screws": 67
   },
   "parts": {
    "axle": {
@@ -1655,10 +1655,10 @@
    },
    "disc+1": {
     "moves": "palm",
-    "material": "al6",
+    "material": "al5",
     "made": ".090 sheet",
     "count": 2,
-    "g": 1.86,
+    "g": 1.84,
     "box_mm": [
      2.29,
      21.0,
@@ -1782,10 +1782,10 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 2,
-    "g": 2.64,
+    "g": 4.23,
     "box_mm": [
      6.35,
-     12.6,
+     19.2,
      13.5
     ]
    },
@@ -1830,11 +1830,11 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 1,
-    "g": 5.7,
+    "g": 6.22,
     "box_mm": [
      6.35,
      36.0,
-     12.0
+     12.8
     ]
    },
    "clamp_front": {
@@ -1854,11 +1854,11 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 1,
-    "g": 4.71,
+    "g": 6.87,
     "box_mm": [
      6.35,
      34.8,
-     8.8
+     12.8
     ]
    },
    "tongue": {
@@ -2150,9 +2150,9 @@
     "material": "al6",
     "made": ".125 sheet",
     "count": 1,
-    "g": 37.22,
+    "g": 41.18,
     "box_mm": [
-     100.0,
+     117.2,
      84.0,
      3.17
     ]
@@ -2162,11 +2162,23 @@
     "material": "al6",
     "made": ".125 sheet",
     "count": 1,
-    "g": 14.15,
+    "g": 14.47,
     "box_mm": [
-     100.0,
+     107.2,
      28.0,
      3.18
+    ]
+   },
+   "heel": {
+    "moves": "forearm",
+    "material": "al6",
+    "made": ".250 sheet",
+    "count": 1,
+    "g": 11.41,
+    "box_mm": [
+     6.35,
+     52.0,
+     12.8
     ]
    },
    "yaw_servo+1": {

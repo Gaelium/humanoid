@@ -244,7 +244,7 @@ def threads():
     into = {f"screw {f['name']}": f for f in wristcad.fasteners()}
     allowed = {}
     for name, f in into.items():
-        servo = {"pitch_case": "pitch_servo", "pitch_mid": "pitch_servo", "yaw_case": "yaw_servo", "pulley_mid": "yaw_servo"}
+        servo = {"pitch_case": "pitch_servo", "pitch_mid": "pitch_servo", "pitch_set": "pitch_servo", "yaw_case": "yaw_servo", "pulley_mid": "yaw_servo", "yaw_set": "yaw_servo"}
         found = [v + f["name"][-2:] for k, v in servo.items() if f["name"].startswith(k)]
         allowed[name] = found + ([f["into"]] if f["into"] else [])
     return allowed
@@ -372,11 +372,11 @@ def wrist():
     for hand in P.HANDS:                                            # the palm turns around the front of the wrist
         turns = [s for a, _, s in cad.placed(hand) if a in ("palm.palm", "palm.plate") or a.startswith(("palm.bolt", "palm.servo"))]
         palm[hand] = round(min(s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), a).distance(t) for a in (0., 45., 90.) for s in turns for _, t in front), 3)
-        inside = [s for a, _, s in cad.placed(hand) if a.startswith("palm.") and "gears" not in a and "case" not in a]
+        inside = [(a, s) for a, _, s in cad.placed(hand) if a.startswith("palm.") and "gears" not in a and "case" not in a]
         for n, g, s in items:
             if g == "palm" and n != "axle":
-                v = max(shared(s, t) for t in inside)
-                if v > .01 and not n.startswith("screw roll_mid"):
+                v = max(shared(s, t) for a, t in inside if not (n.startswith(("screw roll_mid", "screw roll_set")) and a.startswith("palm.servo")))         # these have their thread in the horn
+                if v > .01:
                     hits.append([n, f"{hand} palm", round(v, 3)])
     base = lambda a: a[:-2] if a[-2:] in ("+1", "-1") else a
     like, made = dict(wristcad.names()), {}

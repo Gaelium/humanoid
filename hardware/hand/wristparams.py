@@ -13,6 +13,10 @@ from . import params as P
 
 INCH = 25.4
 SHEET8, SHEET19, SHEET4 = .125 * INCH, .190 * INCH, .250 * INCH     # 3.175, 4.826 and 6.35 mm, 7075-T6 and 6061-T6
+ALLOY = dict(al7="7075-T6", al6="6061-T6", al5="5052-H32", steel="4130 steel", spring="1075 spring steel")
+SMALLEST = {"7075-T6 .125": (.25, .375), "7075-T6 .190": (.5, .5), "7075-T6 .250": (.5, .75), "6061-T6 .125": (.25, .375), "6061-T6 .250": (.5, .75), "5052-H32 .090": (.25, .375),
+            "4130 steel .250": (.5, .375), "1075 spring steel .015": (.25, .375)}           # inch: the smallest piece that the shop cuts from each sheet that is used here, sendcutsend.com/materials/min-max, read
+                                        # 27 December 2026. 6061 it has neither in .090 nor in .190, in .090 only 5052
 CUT_TOL, LEAF_TOL = .127, .03           # mm: +-.005 inch of the laser cut, sendcutsend.com/materials/7075-aluminum, read 27 December 2026; and +-.0012 inch in the thickness of the spring steel:
                                         # ASTM A682-02, table 5, from a scraped copy in a search result, not looked up in the standard
 # Room for that cut. CUT_TOL is read as the error of a width or of a hole. The shop writes "any given cut feature or perimeter geometry may be +/-.005" (its blog on basic tolerances, same day): if it means
@@ -29,6 +33,9 @@ OUTER = HALF + LEAF["t"]                # outside of the leaves
 HUB_M5 = (12.9, 18.5), (-12.9, 18.5), (0., 18.5)        # (y, z) of the three M5 through the hub
 FOOT_M5 = (12.9, -17.), (-12.9, -17.), (0., -17.)       # and of the three through the foot
 TOP, LOW, WIDE, HUB_WIDE = 23., -22.4, 17.4, 18.        # upper end of the hub, lower end of the foot, half widths of the foot and of the hub
+CROWN_LOW = 10.2                        # lower end of the middle sheet of the hub: 12.8 mm tall. Between 10.2 and 11 it stands free between the leaves
+NUTBAR = 26., 14.2, 13.2, 8.5, 10.      # the bar with the three threads: its upper end, its lower end in the middle and beside it, and |y| between which that changes. The bearing plate stands below it, 1.1 mm away.
+                                        # 12.8 mm tall, for SMALLEST. The spool is as high
 PLATE_LOW = -25.1                       # lower end of the bearing plate: 38.2 mm tall, so that the shop can cut its seven threads: it takes nothing below 1 x 1.5 inch for that (sendcutsend.com/services/tapping)
 WINDOWS = (4.5, 8.4, 14.8, 20.6), (4.5, 8.4, -19.6, -11.6)      # |y| and z of openings between the screws of hub and foot, to save weight. The leaves have none, and 3.8 mm stay beside their free part
 LEGS = 12.55, -5.6                      # inner side and lower end of the two legs of the hub that hold the pitch axle between them
@@ -47,8 +54,9 @@ AXLE_END = PLATE_X[0] - .3              # rear end of the axle
 # --- the load cell, Phidgets 3135, 50 kg: its drawing (55 x 12.65 x 12.65 mm, two M5 threads 40 mm apart) and STEP file
 CELL = dict(long=55., square=12.65, holes=40., core=4.134, eye=(2.91, 3.59, 1.5), rated=490.3, most=588.4)     # N rated and N allowed; eye: radius and |z| of the two holes, radius of the one between them
 PULL_Z = .5 * sum(LEAF["z"])            # height of the M3 that ties the cell to the hub: the middle of the leaves, about which the foot turns when something bends it. So bending does not pull on it
-PAD = 6.3, -32.                         # half width and upper end of the two pads of .250 sheet between bracket and cell. They go down to its lower end. Flat pads and no round spacer: a push of 343 N
-                                        # bends this joint with 12 N m. Above -32 the cell has to stay free, there it begins to bend
+PAD = 6.3, -32., 12.9                   # half width and upper end of the two pads of .250 sheet between bracket and cell. They go down to its lower end. Flat pads and no round spacer: a push of 343 N
+                                        # bends this joint with 12 N m. Above -32 the cell has to stay free, there it begins to bend. Away from the board they reach 12.9 mm out: that carries nothing, it
+                                        # only makes the piece as large as the shop asks, SMALLEST
 CELL_GAP = 2. * SHEET4
 WASHER = .5, 7.                         # washer DIN 125 for M3: thickness, outside. One behind the cell and one in front of it: an M3 nut alone would stand on the rim of the M5 thread
 NUT3 = 2.4                              # height of an M3 nut
@@ -72,9 +80,12 @@ KEEP = 18., 207.                        # degrees of the pitch wheel that carry 
 # --- roll drives: the pinion on the horn of each roll servo
 ROLL_PINION = P.ROLL_GEAR[1] - SHEET4, P.ROLL_GEAR[1]            # its front stays where the hand has it
 STALL_NM = 2.942                        # N m of one STS3215 at 12 V that is held fast: 30 kg cm, its page. robot/wrist_load.py lets it use 2.0
-HORN_X = P.ROLL_FACE - 3.2              # face of the horn. A disc of .090 inch fills the rest
+HORN_X = P.ROLL_FACE - 3.2              # face of the horn. A disc of .090 inch fills the 2.3 mm between it and the pinion: 5052-H32, the only aluminium that the shop has in .090
 DISC = .090 * INCH
 PIN = 1.7                               # mm, radius of the holes for the four M3 set screws that stand out of a horn
+HORN_THICK = 4.5                        # mm of a horn, all of it thread: from the maker's STEP file, cad.servo(). Nobody has measured one
+SET = dict(roll=(12., 8.), pitch=(6., 3.), yaw=(12., 8.))       # length of these set screws and mm by which they stand out of the horn: through disc and pinion, 8.6 mm; into the disc, 3.2 mm; into the
+                                        # printed pulley
 
 # --- yoke: two arms, two cross plates, a tube as yaw spindle
 PITCH_HORN = 28.5                       # |y| of the horn face of the pitch servos, whose cases stand on the outside of the arms
@@ -100,6 +111,12 @@ FORE_TUBE = dict(size=30., wall=2., z=120., front=-24.)          # square tube, 
 PULLEY = dict(yaw=27, servo=22, pitch=5., z=(143., 155.), belt=(144.5, 153.5), x=-247.1, y=28., pins=8.)          # HTD 5M belt 675-5M-9; mm by which the set screws of a horn reach into its pulley
 YAW_SHEETS = 144.15                     # underside of the two .190 sheets that make the yaw pulley. They are glued on the spindle and stand on a ring on the upper bearing
 SERVO_PLATE = 135. + SHEET8, 135. + 2. * SHEET8         # on a strip of the same sheet on the tube
+PLATE_BOLTS = PULLEY["x"] + 40., PULLEY["x"] - 48.      # x of the two upright M5 that hold the servo plate down on the tube, in slots of 8 mm
+JACK = dict(y=9.5, long=60., head=3.5, slot=2.7, nut=-193.9, heel=(26., 135.2, 148.), front=-183.9, half=17.5)          # the stop of the servo plate: two hexagon screws M5 that lie on the tube beside its slot. Their nuts sit in
+                                        # pockets of the plate, their heads press on a heel of .250 sheet at the back of the printed block. So the pull of the belt goes from the plate into the block that
+                                        # carries the spindle, and turning them sets the tension. nut: x of its rear face. heel: half width, z from, to: the block ends at 142, the rest is for SMALLEST.
+                                        # front: end of the plate, half: its half width there. The plate can move by 4 mm either way, as far as the slots of its two upright M5 go
+SAG = 5., 5.                            # N in the middle of the long strand of the belt, and mm by which it gives way then: that is yoke.TIGHT
 COIL = dict(r=(19.3, 29.2), x=(24.1, 40.3), turns=2.5, wires=(1.9, 1.9, 1.3))          # cable of roll and jaw servos round the four spacers: two 20 AWG and one 26 AWG with silicone, outside diameters
 
 # --- screws. thread: (clearance hole, core that is drilled for the thread, spanner), ISO 273 fine to medium
