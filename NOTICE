@@ -80,7 +80,8 @@ robot/pendulum.py, robot/elastic.py, robot/shaft_stop.py
   https://github.com/Rhoban/bam at a3d02daa3d97c0af5736bc9f47b3209537db7141
   Changed by Gaelium: numbers rounded, formula written again in code of our own.
 
-bodies/model.py (body xlerobot), bodies/data/bodies.json (same body), bodies/data/xle_reference.json
+bodies/model.py (body xlerobot), bodies/data/bodies.json (same body), bodies/data/xle_reference.json,
+bodies/data/xlerobot_ceiling.json
   Sizes, ranges, masses and sampled poses of XLeRobot, by the XLeRobot authors (no copyright line there), Apache 2.0.
   https://github.com/Vector-Wangel/XLeRobot at 7af6d56384391a04f5e9ec4978639eb59c0bf113
   Changed by Gaelium: computed as numbers from their MuJoCo file. No mesh or model file of theirs is here.

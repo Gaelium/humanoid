@@ -2,11 +2,13 @@
 import copy
 import json
 import unittest
+from unittest import mock
 
 import numpy as np
 
 import bodies
 from bodies import model, table, trial
+from plant import candidate
 from score import controllers, sets
 from tests.test_score_verdict import run as judged
 
@@ -44,6 +46,10 @@ class Comparison(unittest.TestCase):
         for wrong in (record("aharobot", 0, 1, stepper="python"), record("aharobot", 0, 1, options=dict(feel=True))):
             with self.assertRaises(ValueError):
                 trial.paired(base, [wrong])
+        same = dict(options=dict(feel=dict(net=True), planner=dict(roomy=True)))            # with options, if they are the same on both sides
+        self.assertEqual(trial.paired([record("outboard155", 0, 1, **same)], [record("aharobot", 0, 0, **same)]), {("aharobot", "known", "mid", "familiar"): {"n": 1, "only outboard155": 1}})
+        with self.assertRaisesRegex(ValueError, "other options"):
+            trial.paired([record("outboard155", 0, 1, **same)], [record("aharobot", 0, 0, options=dict(same["options"], planner=dict(roomy=True, wide=True)))])
         moved = record("aharobot", 0, 1)
         moved["request"]["salt"] = "t"
         with self.assertRaises(ValueError):
@@ -68,6 +74,45 @@ class Comparison(unittest.TestCase):
             self.assertIn(words.rsplit(" of ")[0], rule)
             self.assertEqual([len(x) for x in (a, b, c)], [len(base), len(other), 2])
             self.assertEqual(trial.paired(a, b), {key: want})
+
+
+class Round4(unittest.TestCase):
+    """The candidate of package 3 on another body: taken from where it is defined, let through on two bodies, and scored."""
+
+    def test_the_jobs_are_those_of_the_candidate(self):
+        ours = [j for j in candidate.jobs("dev150") if j["controller"] == "known"]
+        self.assertEqual(len(ours), 150)
+        for body in trial.SWITCHED:
+            theirs = trial.round4(body)
+            self.assertEqual([dict(j, conditions=0) for j in ours], [{k: v for k, v in dict(j, conditions=0).items() if k != "body"} for j in theirs])
+            self.assertEqual({(j["body"], *j["conditions"]) for j in theirs}, {(body, *trial.CONDITIONS)})
+            self.assertEqual((theirs[0]["planner"], theirs[0]["options"]), (candidate.PLANNER["known"], candidate.OPTIONS))
+            for j in theirs:
+                trial.allowed(j)
+        self.assertEqual(set(candidate.PLANNER["known"]), set(trial.SWITCHES))
+        with mock.patch.dict(candidate.PLANNER["known"], land=9.):         # no copy anywhere: what changes there changes here
+            self.assertEqual(trial.round4("aharobot")[0]["planner"]["land"], 9.)
+
+    def test_a_switch_that_nobody_looked_at_stops_the_job(self):
+        """Raised inside the planner it would count as a failure of the body in every condition."""
+        for body, controller, planner in (("xlerobot", "known", dict(roomy=True)), ("aharobot_66hz", "known", dict(wide=True)), ("aharobot", "camera", dict(roomy=True)),
+                                          ("aharobot", "known", dict(roomy=True, extra=.01)), ("outboard155_flat", "camera", dict(tops=True))):
+            with self.assertRaisesRegex(ValueError, "Planner switches"):
+                trial.one(dict(set="dev150", index=0, controller=controller, conditions=["none"], body=body, planner=planner))
+        trial.allowed(dict(controller="camera", planner=candidate.PLANNER["camera"]))      # outboard155 stays as package 2 has it
+        trial.allowed(dict(controller="camera", body="aharobot"))
+
+    def test_a_run_with_every_switch(self):
+        before = dict(controllers.WHERE)
+        p = dict(trial.round4("aharobot")[31], conditions=["none"])
+        r, = table.runs([json.dumps(trial.one(p))])
+        self.assertEqual((r["body"], r["executed"], r["stepper"], r["metrics"]["closed"], r["metrics"]["fast"], r["metrics"].get("broke")), ("aharobot", True, "c", "closed process", "c", None))
+        self.assertEqual(r["options"], dict(candidate.OPTIONS, planner=candidate.PLANNER["known"]))
+        for key in ("roomy", "ample", "edge", "land_s"):
+            self.assertTrue(r["metrics"][key], key)
+        self.assertLess(r["metrics"]["body"]["load"]["ratio"], 1.)
+        self.assertTrue(all(r["metrics"]["controller"][k] for k in ("feel", "centre", "gentle", "guard")))
+        self.assertEqual(controllers.WHERE, before)
 
 
 class Entry(unittest.TestCase):
