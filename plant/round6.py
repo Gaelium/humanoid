@@ -6,6 +6,8 @@
     python -m plant.round6 same BATCH [B ...] these plans against the stored runs of the candidate of round 4 (p3h-r4, once01-r4): way, places to feel at, squeeze, seconds of thinking.
                                               B: the plans of steps that are kept already, which take the place of the stored ones
     python -m plant.round6 changed STEP SIDE BATCH [B ...]   the list of the requests that differ there
+    python -m plant.round6 fresh STEP         planning alone on the requests drawn for a step, before and after. Entry plant.round6:plans
+    python -m plant.round6 newly STEP BATCH   the list of those that are refused before and planned after
     python -m plant.round6 read BEFORE AFTER  what a step won and lost, by condition and by name
 
 THE RULE OF THE DRAWS, written down on 27 December 2026 before any request was drawn. From the public sets homesthree (from index 60 on), homesfour and homesfive: drop every request in
@@ -38,8 +40,9 @@ STEPS = dict(
     unfold=(dict(unfold=True), [(("bowl", "plate", "bin"), 5, UNFAMILIAR), (("bowl", "plate", "bin"), 2, FAMILIAR)], ("bowl", "plate", "bin"), BOTH),
     stroke=(dict(stroke=True), [(("scrubber",), 8, ANY), (("palmbrush",), 4, ANY)], ("scrubber", "palmbrush"), BOTH),
     walls=(dict(walls=True), [(("mug",), 6, FAMILIAR)], ("cup", "bowl", "plate", "bin", "mug", "spoon", "block", "sink", "rack", "scrubber", "palmbrush", "handoff"), ("camera",)),
+    stem=(dict(wide=dict(near=True, stem=True)), [(("spoon",), 13, UNFAMILIAR), (("spoon",), 8, FAMILIAR)], ("spoon",), BOTH),
 )
-KEPT = ("force", "unfold", "stroke")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
+KEPT = ("force", "unfold", "stroke", "walls")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
     force="""Written before the draw. 36 requests: 8 mugs, 4 each of sink, rack and cup, and 4 each of shelf, bowl, plate and bin in familiar rooms: in the others no shelf plans, and the unused dishes there are
@@ -57,6 +60,9 @@ Brushes stay as they are, 8 of 8 over both conditions or the same as before. Los
 found now, but the way changes in at most 15 of the 240: they stand out of the way of nearly every plan. No place to feel at goes, no squeeze changes, nothing that plans is refused. once01 134
 gets another way and is won. Then the requests that changed, before and after, and 6 fresh mugs in familiar rooms, of which 5 or 6 stay as they are. So few fresh changes that the step will most
 likely be "not shown", and stay or go by the plans.""",
+    stem="""Written before the draw. 21 spoons, the 13 unused ones in unfamiliar rooms and 8 in familiar ones, planned before and after; only those that are refused before and planned after are
+simulated. The camera refuses 2 to 5 of them today, and 1 to 3 of these plan now. Nothing that plans today changes. It stays if at least one in three of the simulated ones is delivered at
+mid. On once01 it plans 79 and 109 new, on dev150 nothing. It costs 20 to 100 s of standing still where it is asked.""",
 )
 
 
@@ -95,6 +101,26 @@ def sides(step, controller="camera"):
 def jobs(step, side, these=None):
     for name, index in these if these is not None else drawn(step):
         yield dict(set=name, index=index, controller="camera", conditions=candidate.CONDITIONS, contacts="all", options=candidate.OPTIONS, planner=sides(step)[side])
+
+
+def fresh(step, controller="camera", each=3):
+    from score import sets
+    for name in unseen.SETS:
+        mine = sorted(i for n, i in drawn(step) if n == name)
+        for task in STEPS[step][2]:
+            these = [i for i in mine if sets.request(name, i)["task"] == task]
+            for planned in sides(step, controller).values():
+                for k in range(0, len(these), each):
+                    yield dict(set=name, indices=these[k:k + each], task=task, controller=controller, planner=planned)
+
+
+def newly(step, batch):
+    from simq import store
+    before, plan = sides(step)["before"], {}
+    for x in store.results(batch):
+        for r in x["record"]["plans"]:
+            plan[x["params"]["set"], r["index"], x["params"]["planner"] == before] = r["refusal"]
+    return sorted((n, i) for n, i, first in plan if first and plan[n, i, True] and plan[n, i, False] is None)
 
 
 def planning(step, controller="camera", each=5):
@@ -196,11 +222,9 @@ if __name__ == "__main__":
     what, *given = sys.argv[1:]
     if what == "used":
         USED.write_text(json.dumps(unseen.used()) + "\n")
-    elif what in ("jobs", "plans"):
-        for job in jobs(*given) if what == "jobs" else planning(*given):
-            print(json.dumps(job))
-    elif what == "changed":
-        for job in jobs(*given[:2], same(*given[2:], show=False)):
+    elif what in ("jobs", "plans", "fresh", "changed", "newly"):
+        lists = dict(jobs=jobs, plans=planning, fresh=fresh, changed=lambda step, side, *batches: jobs(step, side, same(*batches, show=False)), newly=lambda step, batch: jobs(step, "after", newly(step, batch)))
+        for job in lists[what](*given):
             print(json.dumps(job))
     else:
         dict(same=same, read=read)[what](*given)

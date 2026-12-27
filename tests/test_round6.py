@@ -6,7 +6,7 @@ from unittest import mock
 
 import numpy as np
 
-from control import core, edge, force, see, unfold
+from control import core, edge, force, see, unfold, wide
 from fable import kin, skills, skills_bimanual
 from fable.world import World, settings
 from plant import candidate, round6
@@ -163,6 +163,34 @@ class Walls(unittest.TestCase):
     def test_it_needs_the_nearer_ones(self):
         with self.assertRaises(ValueError):
             seen("dev150", 0, walls=True)
+
+
+class Stem(unittest.TestCase):
+    def test_a_spoon_is_held_like_a_usual_one_and_others_as_before(self):
+        for index, more in ((79, True), (109, False)):
+            case = sets.request("once01", index)
+            room = dict(case["room"]) if more else dict(case["room"], item="block")
+            brief = controllers.brief(case, {})
+            old, new = (wide.Search(skills.make(brief, room), 0, stem) for stem in (False, True))
+            z = [old.draw() for _ in range(300)]
+            for x in z:
+                (a, _), (b, _) = old.grasp(x), new.grasp(x)
+                if more:                                                    # the same hand, 181 mm away along its own axis
+                    away = kin.hand_axes(b)[:, 0]
+                    np.testing.assert_allclose(b[:3], a[:3] - (.181 - x["xc"]) * away, atol=1e-12)
+                    np.testing.assert_allclose(a[3:], b[3:])
+                else:
+                    np.testing.assert_array_equal(a, b)
+                    self.assertEqual(old.value(x), new.value(x))
+            self.assertAlmostEqual(new.spare, .0005 if more else 0.)
+
+    def test_what_it_finds_passed_the_skills_own_check(self):
+        old, new = (seen("once01", 79, cabinet=True, rears=True, tops=True, wide=dict(near=True, stem=stem)) for stem in (False, True))
+        self.assertEqual((old.refusal, old.info["wide"]["tried"]), ("no_path", 0))
+        self.assertIsNone(new.refusal)
+        self.assertTrue(new.prog.check["feasible"])
+        self.assertGreaterEqual(new.prog.screen, skills.make(controllers.brief(sets.request("once01", 79), {}), new.believed).near)
+        self.assertGreater(new.prog.notes["think_s"], 10.)
 
 
 class Draws(unittest.TestCase):

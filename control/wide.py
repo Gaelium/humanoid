@@ -12,6 +12,10 @@ The end place of the first program found may lie up to MOVE off the goal, and th
 pose and the best others are asked again with the end place at the goal, then at most 5, 10 and 15 mm away, and the first program found that keeps as much room as the far one
 is taken. The far one stays when nothing nearer plans, or only with less room: known rack 148 lost both first builds to a pad on the basket when 20 mm at the goal were bought with
 1.7 mm of the smallest gap (p3h-fit01), and block 140 rubbed along a canister.
+
+For a spoon this search never finds anything. With ``stem`` (off by default) two reasons are taken away: the hand keeps the distance of the usual grasps from the handle (STEM), and a pose is worth
+looking at when hand and article keep the 2.0 mm that the planner itself asks for, not 2.5. What is found goes through the skill's own check with its usual gaps, as everything here. Both from the
+branch int-study8 (7e5c57c).
 """
 from math import atan2, cos, hypot, pi, sin
 
@@ -27,11 +31,12 @@ WAYS = 60, 25                                   # more routes across, more ways 
 MOVE = .020                                     # m, the farthest end place
 RINGS, AGAIN, ASKED = (0., .005, .010, .015), 200, 25   # m from the goal, one after the other; poses looked at for each; how many of them go through the whole check
 WORTH = .003                                    # m, less than this nearer is not looked for
+STEM = .181                                     # m from the handle of a spoon to the palm, as in the usual grasps. The search draws 150 to 179 mm, which leaves the noses 0.2 mm above the surface
 LESS = .0005                                    # m that a nearer plan may keep less than the first one, of the smallest gap along the way
 
 
 class Search:
-    def __init__(self, skill, seed=0):
+    def __init__(self, skill, seed=0, stem=False):
         self.s, self.w, self.d, self.rng = skill, skill.w, skill.room, np.random.default_rng([seed, 7000])
         d = self.d
         self.origin = np.array([d["x"] + d["drive"], d["y"], d["z"]])
@@ -39,6 +44,8 @@ class Search:
         self.stops = min(skill.stops()) - .12, max(skill.stops())
         self.thin = skills.SUPPORTS if d["dims"][2] < .045 else ()
         self.checks = 0
+        self.stem = stem and d["item"] == "spoon"
+        self.spare = skill.near - skill.p.grasp if self.stem else 0.
 
     def draw(self):
         r, h = self.rng, self.d["dims"][2]
@@ -61,14 +68,14 @@ class Search:
         """-> (hand pose at the grip, jaw opening at contact)"""
         d, k = self.d, self.d["item"]
         a, b, _, _ = d["dims"]
-        phi, pitch, hk, at, width = z["phi"], z["pitch"], z["hk"], self.origin, a
+        phi, pitch, hk, at, width, xc = z["phi"], z["pitch"], z["hk"], self.origin, a, STEM if self.stem else z["xc"]
         if k == "spoon":
             phi, pitch, hk = d["yaw"] + pi * (z["face"] % 2), max(pitch, .8), .0034
             at, width = at + 2. * z["off"] * np.array([cos(d["yaw"]), sin(d["yaw"]), 0.]), .60 * b
         if k == "block":
             phi, width = d["yaw"] + z["face"] * pi / 2, (b, a)[z["face"] % 2]
         across = np.array([sin(pitch) * cos(phi), sin(pitch) * sin(phi), cos(pitch)])
-        pose = skills.inclined(at, hk, z["xc"], pitch, phi)
+        pose = skills.inclined(at, hk, xc, pitch, phi)
         pose[:3] += (0. if k == "spoon" else z["off"]) * across
         pose[3] = kin.wrap(pose[3])
         return pose, width
@@ -90,7 +97,7 @@ class Search:
             w.set(pair[0], pair[1], base, gaps, article)
             self.checks += 1
             room, own, grasp, _ = w.clearance(held=z["tag"], graze=self.thin)
-            out = min(out, room, own, grasp, w.housing())
+            out = min(out, room, own, grasp + self.spare, w.housing())
         return float(out)
 
     def stands(self, goal, theta):
@@ -159,14 +166,14 @@ def ways(skill, rng):
     skill.carries, skill.offsets = more_carries, more_offsets
 
 
-def plan(case, room, prepare=None, near=False, left=np.inf, **options):
+def plan(case, room, prepare=None, near=False, stem=False, left=np.inf, **options):
     """-> (program or None, note). ``prepare``: as in control/roomy.py. ``near``: spend a far end place only when nothing nearer plans. ``left``: s that the robot may still think;
     only the search for a nearer place goes by it."""
     if room["item"] not in skills.SINGLE:
         return None, dict(tried=0, why="one arm and a free article only")
     skill = skills.make(case, room, **options)
     how = prepare(skill) if prepare else None
-    s, prog = Search(skill, case["seed"]), None
+    s, prog = Search(skill, case["seed"], stem), None
     pool = s.best()
     poses, tried, more = s.checks, 0, {}
     ways(skill, np.random.default_rng([case["seed"], 9000]))
