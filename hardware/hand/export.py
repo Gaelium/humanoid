@@ -33,10 +33,11 @@ import numpy as np
 
 from robot.cad_load import combine
 
-from . import order, cad, params as P       # order first: it says in words what is wrong with a number typed into params.py
+from . import order, cad, cell, wristcad, params as P, wristparams as W       # order first: it says in words what is wrong with a number typed into params.py
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
+SOURCES = "hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"        # of the hands. The wrist concept has an identity of its own, wristparams.sha()
 OPENINGS = (0., 26., 52., 78., 105.)
 STAMP = "2026-12-23T00:00:00"
 TOLERANCE, ANGLE = .03, .15
@@ -60,7 +61,7 @@ GAPS = (("rack to bearing", ("l.rack", "r.rack"), ("bearing+1", "bearing-1"), OP
 def source_sha():
     """Identity of the code that shapes the parts. An edited cad.py or spring.py, which sets the height of the blades, makes the manifest stale."""
     root = HERE.parents[1]
-    return hashlib.sha256(b"".join((root / f).read_bytes() for f in ("hardware/hand/cad.py", "hardware/hand/spring.py", "robot/tooth.py"))).hexdigest()
+    return hashlib.sha256(b"".join((root / f).read_bytes() for f in SOURCES)).hexdigest()
 
 
 def bounds(items):
@@ -234,6 +235,79 @@ def coupon_fit():
                 rack_to_gear=round(min(b.distance(still["pinion"]) for b in bars), 3))
 
 
+# smallest distances in the wrist: name, first bodies, second bodies. The first four have to be larger than the play of the pins
+MOVES = "palm", "carriage", "link"        # what goes along when the carriage moves
+WRIST_GAPS = (("leaves to what they pass", ("leaf_front", "leaf_rear"), ("pin*", "housing", "cell", "link_clamp", "lock_nut", "pull_screw")), ("strip to what it passes", ("strip",), ("pin*", "cell", "leaf_front")),
+              ("tip of the M3 screw to the clamp in front of it", ("pull_screw", "lock_nut"), ("front_low_clamp",)), ("head of the M3 screw to the block behind it", ("pull_screw", "washer"), ("rear_low",)),
+              ("M3 screw in the bore of the cell", ("pull_screw",), ("cell",)),
+              ("pins to the carriage plates", ("pin*",), ("carriage*",)), ("carriage plates to hub plates", ("carriage*",), ("hub*",)),
+              ("wires of the cell to the carriage", ("room_wire", "room_board", "room_plug"), ("carriage*", "housing", "link*", "front_low*", "rear_low*")),
+              ("servo cable to the hub and the wires", ("room_bus",), ("front_top*", "hub*", "tray", "room_board", "room_wire")))
+
+
+def blocked():
+    """Puts the wrist together by wristcad.STEPS: [step, what comes in or is tightened, what stands in its way, mm3]. Every part comes in along its way, every screw needs room for its
+    head and its key, every nut at the strip for a spanner. Empty when the order works. A screw that no step tightens is named too."""
+    solids, rooms, out, done = {n: wristcad.build(n) for n in wristcad.PARTS}, wristcad.paths(), [], {}
+    tips = {f[0]: s for f, (_, s) in zip(wristcad.fasteners(), wristcad.screws())}
+    def meets(step, what, items, stands, own=()):
+        for s in items:
+            out.extend([step, what, b, round(v, 2)] for b, t in stands.items() if b not in own for v in (shared(s, t),) if v > .05)
+    for step, (base, comes, tight) in wristcad.STEPS.items():
+        stands = {k: s for b in base for k, s in done[b].items()}
+        for name, way in comes.items():
+            moving = done[name[5:]] if name.startswith("step ") else {name: solids[name]}
+            for mm in (1., 3., 8., 20., 40.) if way else ():
+                meets(step, name, [s.translate(cq.Vector(*way) * mm) for s in moving.values()], stands)
+            stands.update(moving)
+        for name in (n for n in rooms if n.startswith(tight)) if tight else ():
+            meets(step, name, [rooms[name][1]], stands, rooms[name][0])
+        done[step] = dict(stands, **{f"screw {n}": s for n, s in tips.items() if tight and n.startswith(tight)})
+    bare = {k: s for k, s in done["pitch"].items() if k not in wristcad.OPTIONAL}
+    for name in (n for n in rooms if n.startswith("lock")):
+        meets("without the sensor", name, [rooms[name][1]], bare)
+    times = lambda n: sum(n.startswith(tight) for _, _, tight in wristcad.STEPS.values() if tight)
+    return out + [["no step or two", n, "", 0.] for n in rooms if not n.startswith("lock") and times(n) != 1]
+
+
+def wrist():
+    """The concept of wristcad.py, measured from its solids: contacts at rest, at both stops and without the sensor, distances, the room it sweeps, and weights."""
+    far, rooms, hits = W.STOP + cell.SLACK, [(n, "room", s) for n, s in wristcad.rooms()], []
+    for name, shift, sensor in (("rest", 0., True), ("pushed", -far, True), ("pulled", far, True), ("no sensor", 0., False)):
+        items = wristcad.placed(shift, sensor) + (rooms if sensor else [])
+        for i, (a, p, s) in enumerate(items):
+            for b, q, t in items[i + 1:]:
+                if p == q == "room" or shift and (a.startswith("carriage") and b.startswith("pin") or (p in MOVES) == (q in MOVES)):       # the first is the stop itself, the second was seen at rest
+                    continue
+                v = shared(s, t)
+                if v > .01:
+                    hits.append([name, a, b, round(v, 3)])
+    items = wristcad.placed()
+    solids = {a: s for a, _, s in items + rooms}
+    find = lambda names: [s for n in names for k, s in solids.items() if k == n or n[-1] == "*" and k.startswith(n[:-1])]
+    gaps_ = {name: round(min(a.distance(b) for a in find(first) for b in find(second)), 3) for name, first, second in WRIST_GAPS}
+    front, near = [solids[n] for n in ("housing", "roll_wheel", "bearing_front", "carriage+1")], {}
+    for hand in P.HANDS:                                            # the palm and its roll pinions turn around the front of the wrist
+        turns = [s for a, _, s in cad.placed(hand) if a in ("palm.palm", "palm.plate") or a.startswith(("palm.bolt", "palm.servo"))]
+        wheels = [cad.rod("x", P.ROLL_TIP[1], *P.ROLL_GEAR, s * P.ROLL_Y, 0.) for s in (1, -1)]
+        turned = lambda s, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), a)
+        near[hand] = round(min(turned(s, a).distance(t) for a in (0., 45., 90.) for s in turns for t in front), 3)
+        near["roll pinions"] = round(min(turned(s, a).distance(solids["housing"]) for a in (0., 45., 90.) for s in wheels), 3)
+    reach = lambda s: max(np.hypot(v.x, v.z) for v in s.tessellate(.2, .3)[0])
+    grams_ = lambda a, s, m: wristcad.WEIGHT.get(a, P.DENSITY[m] * 1e-3 * s.Volume())
+    parts, groups = {}, {}
+    for a, g, s in items:
+        m = wristcad.PARTS[a][1] if a in wristcad.PARTS else "steel"
+        groups.setdefault(g, []).append(moment(s, grams_(a, s, m)))
+        if a in wristcad.PARTS:
+            box = (lay(s, wristcad.PRINTED[a]) if a in wristcad.PRINTED else s).BoundingBox()
+            parts[a] = dict(moves=g, material=m, made=wristcad.PARTS[a][2], g=round(grams_(a, s, m), 2), box_mm=[round(v, 2) for v in (box.xlen, box.ylen, box.zlen)])
+    whole = combine([r for g, rows in groups.items() if g != "palm" for r in rows])
+    return dict(note="CONCEPT, NOT FOR PRINTING: drawn and calculated, nothing built", sha256=W.sha(), overlaps=hits, blocked=blocked(), gaps_mm=gaps_, palm_mm=near, reach_mm=round(max(reach(s) for a, g, s in items + rooms if g != "palm"), 2),
+                box_mm=bounds([s for a, g, s in items if g not in ("palm", "room") and not a.startswith(("pitch_wheel", "stub", "roll_wheel", "screw"))]),
+                grams={g: round(sum(r[0] for r in rows), 1) for g, rows in groups.items()}, pitching=dict(g=round(whole[0], 1), mm=[round(float(v), 2) for v in whole[1]]), parts=parts)
+
+
 def write_step(item, path):
     item.exportStep(str(path))
     text = path.read_bytes().decode("latin-1")
@@ -264,8 +338,9 @@ def entry(name, item, material, count, side, out):
     return row
 
 
-def manifest(out=None, bed=None):
-    """Everything about the hand, measured from the solids. ``bed``: as BED, to arrange the plates as well."""
+def manifest(out=None, bed=None, known=None):
+    """Everything about the hand, measured from the solids. ``bed``: as BED, to arrange the plates as well. ``known``: what was measured of the wrist concept before, which no
+    printed part needs: it is taken over if neither its numbers nor its code have changed."""
     data = dict(format="hand/1", params_sha256=P.sha(), numbers=order.numbers(), source_sha256=source_sha(), cadquery=cq.__version__,
                 note="Simulation and CAD only. print_g is an estimate; nothing has been printed or weighed.",
                 print_settings=order.SETTINGS, hands={}, coupons={})
@@ -283,6 +358,7 @@ def manifest(out=None, bed=None):
         data["coupons"][n] = entry(n, item, cad.COUPONS[n][0], 1, cad.COUPONS[n][1], folder)
         data["coupons"][n]["try"], data["coupons"][n]["needs"] = cad.COUPONS[n][2:]
     data["coupon_fit"] = coupon_fit()
+    data["wrist"] = known if known and known["sha256"] == W.sha() else wrist()
     if bed:
         data["bed"], data["plates"] = bed, plates(bed["size_mm"], bed["corner_mm"], bed["front_mm"], out)
     data["plate"] = dict(size_mm=[2. * P.METAL[0], 2. * P.METAL[1], P.METAL[2]], g=round(weight("plate", cad.plate(), None), 2))
@@ -509,7 +585,7 @@ def main():
             raise SystemExit("\n".join(order.strange(old["numbers"], order.numbers())))
         print("\n".join(order.news(old["numbers"], order.numbers())), f"\nBuilding the files takes about {order.MINUTES} minutes.\n", flush=True)
         a.out.mkdir(parents=True, exist_ok=True)
-        data = manifest(a.out, bed)
+        data = manifest(a.out, bed, None if a.design else old["wrist"])
         print("\n" + "\n".join(order.closing(old, data)))
         if not trial:
             MANIFEST.write_text(json.dumps(data, indent=1) + "\n")

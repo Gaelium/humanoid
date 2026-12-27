@@ -97,7 +97,7 @@ REST = .5                   # finger to side wall at full opening
 HORN_HOLE = 23.             # opening in the plate (the 22 mm gear must pass). The page means HORN, not this one
 
 # --- palm: takes the two roll drives of the simulated robot (robot/package.py servos(), gears 44/34, module 1) and the frame.
-# The wrist behind it is not designed by anybody yet. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
+# The wrist behind it exists as a concept only, wristparams.py. Assumed here: a 44-tooth wheel fixed to the wrist spindle, and a 12 mm axle
 # that turns with the palm in bearings inside the spindle. An M6 screw pulls it against a metal plate, four M5 hold the palm on the plate: joint.py.
 ROLL_Y = 39.                # roll servo shafts at y = +-39: (44 + 34) / 2 mm from the roll axis
 ROLL_FACE = 52.2            # front of their cases, which look back towards the wrist

@@ -1554,6 +1554,484 @@
   "rack_to_bearing": 0.1,
   "rack_to_gear": 0.071
  },
+ "wrist": {
+  "note": "CONCEPT, NOT FOR PRINTING: drawn and calculated, nothing built",
+  "sha256": "3ea746b0912e4fc6bdb369d4955c1d087ffe1be58fd08cb7c399cd7c015ae436",
+  "overlaps": [],
+  "blocked": [],
+  "gaps_mm": {
+   "leaves to what they pass": 2.5,
+   "strip to what it passes": 1.0,
+   "tip of the M3 screw to the clamp in front of it": 1.2,
+   "head of the M3 screw to the block behind it": 1.15,
+   "M3 screw in the bore of the cell": 0.5,
+   "pins to the carriage plates": 0.45,
+   "carriage plates to hub plates": 0.6,
+   "wires of the cell to the carriage": 18.029,
+   "servo cable to the hub and the wires": 0.9
+  },
+  "palm_mm": {
+   "broad": 0.5,
+   "roll pinions": 0.6,
+   "slim": 0.5
+  },
+  "reach_mm": 54.8,
+  "box_mm": [
+   -32.0,
+   44.734,
+   -18.063,
+   18.063,
+   -28.5,
+   35.6
+  ],
+  "grams": {
+   "palm": 53.8,
+   "carriage": 193.1,
+   "leaves": 10.2,
+   "link": 6.7,
+   "cell": 21.9,
+   "hub": 200.8
+  },
+  "pitching": {
+   "g": 432.7,
+   "mm": [
+    5.82,
+    -0.0,
+    0.23
+   ]
+  },
+  "parts": {
+   "axle": {
+    "moves": "palm",
+    "material": "steel",
+    "made": "bought, sawn",
+    "g": 27.95,
+    "box_mm": [
+     35.0,
+     12.0,
+     12.0
+    ]
+   },
+   "ring": {
+    "moves": "palm",
+    "material": "petg",
+    "made": "printed",
+    "g": 0.34,
+    "box_mm": [
+     16.0,
+     16.0,
+     3.2
+    ]
+   },
+   "collar": {
+    "moves": "palm",
+    "material": "steel",
+    "made": "bought",
+    "g": 25.15,
+    "box_mm": [
+     12.0,
+     22.0,
+     22.0
+    ]
+   },
+   "shim": {
+    "moves": "palm",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.35,
+    "box_mm": [
+     0.5,
+     16.0,
+     16.0
+    ]
+   },
+   "bearing_rear": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "bought",
+    "g": 15.98,
+    "box_mm": [
+     6.0,
+     24.0,
+     24.0
+    ]
+   },
+   "bearing_front": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "bought",
+    "g": 15.98,
+    "box_mm": [
+     6.0,
+     24.0,
+     24.0
+    ]
+   },
+   "housing": {
+    "moves": "carriage",
+    "material": "petg",
+    "made": "printed",
+    "g": 22.22,
+    "box_mm": [
+     43.0,
+     34.0,
+     26.0
+    ]
+   },
+   "roll_wheel": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "bought gear, bored",
+    "g": 47.58,
+    "box_mm": [
+     5.0,
+     46.0,
+     46.0
+    ]
+   },
+   "carriage+1": {
+    "moves": "carriage",
+    "material": "plate",
+    "made": "laser cut",
+    "g": 19.42,
+    "box_mm": [
+     72.5,
+     3.2,
+     45.5
+    ]
+   },
+   "carriage-1": {
+    "moves": "carriage",
+    "material": "plate",
+    "made": "laser cut",
+    "g": 19.42,
+    "box_mm": [
+     72.5,
+     3.2,
+     45.5
+    ]
+   },
+   "front_low": {
+    "moves": "carriage",
+    "material": "plate",
+    "made": "sawn and drilled",
+    "g": 5.62,
+    "box_mm": [
+     7.87,
+     22.0,
+     14.0
+    ]
+   },
+   "rear_low": {
+    "moves": "carriage",
+    "material": "plate",
+    "made": "sawn and drilled",
+    "g": 5.74,
+    "box_mm": [
+     8.0,
+     22.0,
+     14.0
+    ]
+   },
+   "link": {
+    "moves": "carriage",
+    "material": "plate",
+    "made": "sawn and drilled",
+    "g": 3.07,
+    "box_mm": [
+     5.0,
+     22.0,
+     11.6
+    ]
+   },
+   "front_low_clamp": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.27,
+    "box_mm": [
+     3.0,
+     21.0,
+     14.0
+    ]
+   },
+   "rear_low_clamp": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.27,
+    "box_mm": [
+     3.0,
+     21.0,
+     14.0
+    ]
+   },
+   "link_clamp": {
+    "moves": "carriage",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 3.6,
+    "box_mm": [
+     2.87,
+     20.0,
+     9.2
+    ]
+   },
+   "leaf_front": {
+    "moves": "leaves",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.05,
+    "box_mm": [
+     0.64,
+     21.0,
+     52.0
+    ]
+   },
+   "leaf_rear": {
+    "moves": "leaves",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.13,
+    "box_mm": [
+     0.63,
+     21.0,
+     53.0
+    ]
+   },
+   "strip": {
+    "moves": "link",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 3.02,
+    "box_mm": [
+     0.63,
+     20.0,
+     33.2
+    ]
+   },
+   "pull_nut": {
+    "moves": "link",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.44,
+    "box_mm": [
+     2.4,
+     6.2,
+     6.2
+    ]
+   },
+   "lock_nut": {
+    "moves": "link",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.33,
+    "box_mm": [
+     1.8,
+     6.2,
+     6.2
+    ]
+   },
+   "cell": {
+    "moves": "cell",
+    "material": "plate",
+    "made": "bought",
+    "g": 19.93,
+    "box_mm": [
+     12.65,
+     12.65,
+     55.0
+    ]
+   },
+   "adapter": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.25,
+    "box_mm": [
+     5.0,
+     4.13,
+     4.13
+    ]
+   },
+   "washer": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought",
+    "g": 0.12,
+    "box_mm": [
+     0.5,
+     7.0,
+     7.0
+    ]
+   },
+   "pull_screw": {
+    "moves": "cell",
+    "material": "steel",
+    "made": "bought, shortened",
+    "g": 1.63,
+    "box_mm": [
+     25.15,
+     5.7,
+     5.7
+    ]
+   },
+   "hub+1": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "laser cut",
+    "g": 15.74,
+    "box_mm": [
+     46.5,
+     3.2,
+     45.0
+    ]
+   },
+   "hub-1": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "laser cut",
+    "g": 15.74,
+    "box_mm": [
+     46.5,
+     3.2,
+     45.0
+    ]
+   },
+   "front_top": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "sawn and drilled",
+    "g": 8.13,
+    "box_mm": [
+     8.0,
+     29.6,
+     14.0
+    ]
+   },
+   "rear_top": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "sawn and drilled",
+    "g": 14.65,
+    "box_mm": [
+     11.3,
+     29.6,
+     18.0
+    ]
+   },
+   "front_top_clamp": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.27,
+    "box_mm": [
+     3.0,
+     21.0,
+     14.0
+    ]
+   },
+   "rear_top_clamp": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "laser cut",
+    "g": 5.47,
+    "box_mm": [
+     3.0,
+     21.0,
+     15.0
+    ]
+   },
+   "pin_front": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "bought",
+    "g": 7.99,
+    "box_mm": [
+     6.0,
+     36.0,
+     6.0
+    ]
+   },
+   "pin_rear": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "bought",
+    "g": 7.99,
+    "box_mm": [
+     6.0,
+     36.0,
+     6.0
+    ]
+   },
+   "pitch_wheel+1": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "bought gear, bored",
+    "g": 29.43,
+    "box_mm": [
+     46.0,
+     7.0,
+     46.0
+    ]
+   },
+   "pitch_wheel-1": {
+    "moves": "hub",
+    "material": "plate",
+    "made": "bought gear, bored",
+    "g": 29.43,
+    "box_mm": [
+     46.0,
+     7.0,
+     46.0
+    ]
+   },
+   "stub+1": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "bought, sawn",
+    "g": 11.52,
+    "box_mm": [
+     12.0,
+     16.0,
+     12.0
+    ]
+   },
+   "stub-1": {
+    "moves": "hub",
+    "material": "steel",
+    "made": "bought, sawn",
+    "g": 11.52,
+    "box_mm": [
+     12.0,
+     16.0,
+     12.0
+    ]
+   },
+   "tray": {
+    "moves": "hub",
+    "material": "petg",
+    "made": "printed",
+    "g": 2.24,
+    "box_mm": [
+     34.0,
+     26.0,
+     6.0
+    ]
+   },
+   "board": {
+    "moves": "hub",
+    "material": "petg",
+    "made": "bought",
+    "g": 2.3,
+    "box_mm": [
+     25.3,
+     23.0,
+     1.6
+    ]
+   }
+  }
+ },
  "bed": {
   "size_mm": [
    256.0,
