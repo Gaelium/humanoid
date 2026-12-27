@@ -205,7 +205,6 @@ UNITS["light"]=replace(UNITS["drawn"],pitching=(.108,.00226,.00029))
 UNITS["bare"]=replace(UNITS["drawn"],case=())
 UNITS["trim"]=replace(UNITS["drawn"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
 UNITS["flush"]=replace(UNITS["drawn"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
-_planned=[None]     # the unit whose case every model of the robot has now, that of the planner too
 
 
 def fit_unit(xml,unit,sample=None):
@@ -240,10 +239,8 @@ def fit_unit(xml,unit,sample=None):
 
 
 @contextlib.contextmanager
-def carried(plan=None):
-    """``plan`` names a unit whose case the planner's model of the robot has as well: a robot knows by design how large its wrist is.
-
-    The arm's own model knows the design mass of the unit: the balance of lift and pitch, robot.instruments.gravity. As with the bodies
+def carried():
+    """The arm's own model knows the design mass of the unit: the balance of lift and pitch, robot.instruments.gravity. As with the bodies
     of package 6 the compiled stepper then asks this function at every tick. A design without a unit gets what it always got."""
     from . import instruments
     plain=instruments.gravity
@@ -254,17 +251,17 @@ def carried(plan=None):
             ff[4::6]-=9.81*d.unit.lever*np.cos(enc[4::6])
         return ff
     gravity.unit=True
-    before=_planned[0]
-    instruments.gravity,_planned[0]=gravity,plan and UNITS[plan]
+    instruments.gravity=gravity
     try:
         yield
     finally:
-        instruments.gravity,_planned[0]=plain,before
+        instruments.gravity=plain
 
 
-def case_alone():
-    """What a model that was told nothing of a unit gets: nothing, or inside carried(plan) the case without any weight."""
-    return _planned[0] and Unit(case=_planned[0].case)
+def case_alone(name):
+    """The case of a unit without any weight, for the planner's model: a robot knows by design how large its wrist is. It is named in the settings, c["wrist_case"], because the
+    planner of a scored run works in a process of its own, where nothing that is set here arrives. No scored run can name it yet: settings() in fable/world.py drops the word."""
+    return Unit(case=UNITS[name].case)
 
 
 class Clearance:

@@ -219,8 +219,10 @@ class Build:
             if not self.packed or not hasattr(instruments.gravity,"unit"):
                 raise ValueError("A wrist unit belongs to the packaged arm, inside package.carried()")
             self.d=replace(self.d,unit=package.UNITS[c["wrist_unit"]])
-        elif self.packed and package.case_alone():
-            self.d=replace(self.d,unit=package.case_alone())
+        elif c.get("wrist_case"):
+            if not self.packed:
+                raise ValueError("A wrist unit belongs to the packaged arm")
+            self.d=replace(self.d,unit=package.case_alone(c["wrist_case"]))
         shape=c.get("shoe","box")
         if "strip_span" in c and shape!="stepped":
             raise ValueError("A separate nose width requires the stepped profile")

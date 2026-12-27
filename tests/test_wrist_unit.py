@@ -77,17 +77,22 @@ class Unit(unittest.TestCase):
         self.assertTrue((miss["drawn"][::6] <= miss[None][::6] + .025 * 9.81 * unit.kg).all(), miss)
         self.assertTrue((miss["drawn"][4::6] <= miss[None][4::6] + .003).all(), miss)
 
-    def test_the_planner_knows_the_case_only_when_told(self):
+    def test_the_planners_model_has_the_case_only_when_told(self):
         from fable import world
-        _, prog = planned("mug", "item")
-        names = lambda: {n for n in world.World({k: v for k, v in prog.c.items() if k != "wrist_unit"}).names if n[1:] in ("case", "unit")}
-        with package.carried():
-            self.assertEqual(names(), set())
-        with package.carried("drawn"):
-            self.assertEqual(names(), {"acase", "bcase"})
-            plain = still(self.prog)            # the case alone weighs nothing
-        self.assertEqual(plain.m.body_subtreemass[0], still(self.prog).m.body_subtreemass[0])
+        names = lambda **c: {n for n in world.World(dict({k: v for k, v in self.prog.c.items() if k != "wrist_unit"}, **c)).names if n[1:] in ("case", "unit")}
         self.assertEqual(names(), set())
+        self.assertEqual(names(wrist_case="drawn"), {"acase", "bcase"})
+        bare = copy.deepcopy(self.prog)
+        bare.c["wrist_case"] = "drawn"          # the case alone weighs nothing
+        with package.carried():
+            self.assertEqual(still(bare).m.body_subtreemass[0], still(self.prog).m.body_subtreemass[0])
+
+    def test_a_scored_run_refuses_what_would_not_reach_the_planner(self):
+        """Its planner works in a process of its own. A switch that is taken and does nothing gives rows with a wrong label: 52 of them, on 27 December 2026."""
+        from score import run
+        for w in (dict(mass="drawn", plan=True), dict(plan=True), dict(weight="drawn")):
+            with self.assertRaises(ValueError):
+                run._wrist(w)
 
     def test_nobody_makes_it_without_the_balance(self):
         with self.assertRaises(ValueError):
