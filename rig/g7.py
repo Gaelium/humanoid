@@ -63,11 +63,13 @@ class Sensors:
 
 
 SEAT = .0508                        # m from the pitch axis to where the palm sits on its axle, hardware/hand/params.py AXLE_SEAT
-# honest: calculated by python -m hardware.hand.cell on 27 December 2026 for leaves .3 degrees out of parallel, a guess: .10 N for each N m, .005 N for each N across, .047 N for each degree.
-# Here half as much again or more: .15, .01, and a zero that runs as if the cell warmed by 6 degrees a minute. 3 % of scale is what a weight hung on the hand by hand leaves, a guess. 15 ms
-# are a converter that reads 80 times a second and a bus. 205 g hang between cell and roll joint (manifest.json: carriage, strip, half of the leaves). Noise and step stay at the .21 N and .1 N of the
-# ideal cell. The calculation says .02 to .04 N, but nobody has measured one beside running servos, and a noisy cell feels later. quiet: the same with .05 and .01 N.
-CELLS = {"honest": Sensors(cell=Cell(hangs=.205, bend=.15, side=.01, scale=.03, drift=.005, late_ticks=3))}
+# honest: calculated by python -m hardware.hand.cell for the wrist that is drawn now, with leaves .1 degrees out of parallel and sheets .05 mm out, both guesses: .23 N for each N m, .012 N for each N
+# across, .052 N for each degree. Here half as much again: .35, .018, and a zero that runs as if the cell warmed by 6 degrees a minute. 3 % of scale is what a weight hung on the hand by hand leaves,
+# a guess. 15 ms are a converter that reads 80 times a second and a bus. .171 kg hang between cell and roll joint: cell.hangs() without
+# the axle and the roll pinions, which are part of the hand here. Noise and step stay at the .21 N and .1 N of the
+# ideal cell. The calculation says .02 to .05 N, but nobody has measured one beside running servos, and a noisy cell feels later. quiet: the same with .05 and .01 N.
+# Batches up to 55cb79d had the errors of the concept of 26 December under these names: hangs .205, bend .15, side .01.
+CELLS = {"honest": Sensors(cell=Cell(hangs=.171, bend=.35, side=.018, scale=.03, drift=.005, late_ticks=3))}
 CELLS["quiet"] = replace(CELLS["honest"], force_noise=.05, force_step=.01)
 
 

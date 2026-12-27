@@ -50,18 +50,39 @@ class Unit(unittest.TestCase):
                 self.assertAlmostEqual(b.ipos[0], (a.mass[0] * a.ipos[0] + unit.pitching[0] * unit.pitching[1]) / want, delta=2e-4)
                 a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
                 self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.palm[0], delta=.02 * unit.palm[0] + 1e-9)
+                a, b = (x.m.body(tag + "turret") for x in (plain, robot))
+                self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.yoke[0], delta=.02 * unit.yoke[0] + 1e-9)
+                a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
                 self.assertLess(b.ipos[0], a.ipos[0])
-        # 433 g with the wheels and 5.8 mm in front of the axis, as the manifest has it
-        unit = package.UNITS["drawn"]
-        self.assertAlmostEqual(unit.pitching[0] + .092, .4327, places=4)
-        self.assertAlmostEqual((unit.pitching[0] * unit.pitching[1] + .046 * .020) / .4327, .00582, places=5)
+
+    def test_drawn_is_the_wrist_of_the_manifest(self):
+        """Mass, middle and size of the unit against the solids of hardware/hand, and the sensor against its calculation: whoever changes the drawing changes these too."""
+        from hardware.hand import cell, mjcf, params as P
+        w, unit = mjcf.manifest()["wrist"], package.UNITS["drawn"]
+        kg, (x, _, z) = 1e-3 * w["pitching"]["g"], 1e-3 * np.array(w["pitching"]["mm"])
+        self.assertAlmostEqual(unit.pitching[0] + .092, kg, places=4)
+        self.assertAlmostEqual((unit.pitching[0] * unit.pitching[1] + .046 * .020) / kg, x, places=4)
+        self.assertAlmostEqual(unit.pitching[0] * unit.pitching[2] / kg, z, places=4)
+        own = 2. * P.PALM_G["pinion"] + 1e-3 * np.pi * 36. * P.WEB * 7.85        # g that the printed palm counts itself
+        self.assertAlmostEqual(unit.palm[0], 1e-3 * (w["grams"]["palm"] - own), places=3)
+        self.assertAlmostEqual(unit.yoke[0], 1e-3 * w["grams"]["yoke"] - .203, places=3)
+        x0, x1, y0, y1, z0, z1 = 1e-3 * np.array(w["box_mm"])
+        self.assertLess(abs(unit.tail[0][0] - x0) + abs(unit.tail[0][2] - z0) + abs(unit.case[1][2] - z1), 1e-4)
+        real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
+        self.assertAlmostEqual(real.hangs, cell.hangs() - 1e-3 * w["grams"]["palm"], places=3)
+        for name, value in told.items():
+            self.assertTrue(1.3 * value < getattr(real, name) < 2. * value, (name, value))
+        self.assertGreater(real.drift, 6. / 60. * .05 * .99)
+        self.assertGreater(sim.CELLS["honest"].force_noise, max(cell.noise().values()))
 
     def test_the_case_can_hit_and_the_weight_cannot(self):
         with package.carried():
             m = still(self.prog, "drawn").m
         for tag in "ab":
             self.assertEqual(m.geom(tag + "unit").contype[0] | m.geom(tag + "unit").conaffinity[0], 0)
+            self.assertEqual(m.geom(tag + "extra").contype[0] | m.geom(tag + "extra").conaffinity[0], 0)
             self.assertGreater(m.geom(tag + "case").contype[0], 0)
+            self.assertGreater(m.geom(tag + "tail").contype[0], 0)
 
     def test_the_drives_know_the_design_mass(self):
         """The balance of the drives misses the true weight by no more than it does without the unit and 2 % of what was added."""
@@ -79,9 +100,10 @@ class Unit(unittest.TestCase):
 
     def test_the_planners_model_has_the_case_only_when_told(self):
         from fable import world
-        names = lambda **c: {n for n in world.World(dict({k: v for k, v in self.prog.c.items() if k != "wrist_unit"}, **c)).names if n[1:] in ("case", "unit")}
+        names = lambda **c: {n for n in world.World(dict({k: v for k, v in self.prog.c.items() if k != "wrist_unit"}, **c)).names if n[1:] in ("case", "tail", "unit", "extra")}
         self.assertEqual(names(), set())
-        self.assertEqual(names(wrist_case="drawn"), {"acase", "bcase"})
+        self.assertEqual(names(wrist_case="drawn"), {"acase", "bcase", "atail", "btail"})
+        self.assertEqual(names(wrist_case="blocks"), {"acase", "bcase"})
         bare = copy.deepcopy(self.prog)
         bare.c["wrist_case"] = "drawn"          # the case alone weighs nothing
         with package.carried():

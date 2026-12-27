@@ -22,7 +22,8 @@ LOADS. wrist.TOP at the seat of the axle times joint.SAFETY, and all that the pr
 never came together. PUSH is the largest reading of the simulated sensor in crashes (a study's number, not read a second time) and stands without a factor.
 A robot that tips over is not covered, like at the palm.
 AFTER A CRASH read the zero again. Above the largest load of the simulated runs the bar may turn on its pad by a fraction of a degree: slips().
-WHAT THE SIMULATION SHOULD KNOW. rig/g7.py CELLS has an "honest" sensor: leak, scale, drift, delay and the weight hangs(). Its numbers cover those of this unit, test_hand.py compares them.
+WHAT THE SIMULATION KNOWS. rig/g7.py CELLS has an "honest" sensor: leak, scale, drift, delay and the weight that hangs on it, and robot/package.py UNITS the weight and the size as "drawn". Both are off by
+default. Their numbers are those of this unit, the errors half as large again: tests/test_wrist_unit.py compares them.
 """
 from functools import lru_cache
 import itertools

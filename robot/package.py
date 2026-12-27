@@ -176,35 +176,50 @@ class Unit:
 
     pitching  kg, x and z (m, from the pitch axis) of what is added to the part that pitches and doesn't roll
     palm      kg, x and z of what is added to the part that turns with the palm
+    yoke      kg, x and z of what is added between the yaw and the pitch joint
     half      half sizes of the box over which the added pitching mass is spread, for its inertia
     case      lower and upper corner of the box that can hit something, or ()
+    tail      the same of a second one, for what hangs behind and below
     """
     pitching:tuple=(0.,0.,0.)
     palm:tuple=(0.,0.,0.)
+    yoke:tuple=(0.,0.,0.)
     half:tuple=(.036,.018,.032)
     case:tuple=()
+    tail:tuple=()
 
     @property
     def kg(self):
-        return self.pitching[0]+self.palm[0]
+        return self.pitching[0]+self.palm[0]+self.yoke[0]
 
     @property
     def lever(self):
-        """kg m about the pitch axis, by design."""
+        """kg m about the pitch axis, by design, with the hand level."""
         return sum(m*x for m,x,_ in (self.pitching,self.palm))
 
+    @property
+    def lever_down(self):
+        """The same with the hand pointing straight down."""
+        return sum(m*z for m,_,z in (self.pitching,self.palm))
 
-# drawn: hardware/hand/manifest.json, wrist, 27 December 2026. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
+
+# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 326.9 g, 1.44 mm in front of the pitch axis and 3.58 mm below it. Less the
+# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 234.9 g remain, 1.9 mm behind and 5 mm below. With the palm turn 66.4 g: axle, roll pinions,
+# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 403.9 g, structure() 203 g there; where
+# its middle lies is a guess. The forearm end with yaw servos, pulleys, belt and the tube of 365 mm comes to about .67 kg, structure() has .70: nothing is added. case: hub, foot, spool, pitch
+# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. The ends of the M6 stand in the arms and are left out.
+# blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
 # light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
-UNITS={"drawn":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
-UNITS["light"]=replace(UNITS["drawn"],pitching=(.108,.00226,.00029))
+UNITS={"drawn":Unit((.2349,-.0019,-.0050),(.047,.037,0.),(.201,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095))),
+       "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
+UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 # To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the
 # converter at the back. flush: nothing stands out over the 26 mm of the jaw carrier, above or below.
-UNITS["bare"]=replace(UNITS["drawn"],case=())
-UNITS["trim"]=replace(UNITS["drawn"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
-UNITS["flush"]=replace(UNITS["drawn"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
+UNITS["bare"]=replace(UNITS["blocks"],case=())
+UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
+UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
 
 
 def fit_unit(xml,unit,sample=None):
@@ -221,9 +236,14 @@ def fit_unit(xml,unit,sample=None):
         if m:
             body.append(ET.Element("geom",name=tag+"unit",type="box",pos=vec([x,0.,z]),size=vec(unit.half),mass=f"{share*m:.10g}",
                                    contype="0",conaffinity="0",rgba=METAL))
-        if unit.case:
-            lo,hi=map(np.array,unit.case)
-            body.append(ET.Element("geom",name=tag+"case",type="box",pos=vec(.5*(lo+hi)),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        for key,corners in (("case",unit.case),("tail",unit.tail)):
+            if corners:
+                lo,hi=map(np.array,corners)
+                body.append(ET.Element("geom",name=tag+key,type="box",pos=vec(.5*(lo+hi)),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        m,x,z=unit.yoke
+        if m:
+            root.find(f".//body[@name='{tag}turret']").insert(1,ET.Element("geom",name=tag+"extra",type="box",pos=vec([x,0.,z]),size=".015 .040 .035",mass=f"{share*m:.10g}",
+                                                                          contype="0",conaffinity="0",rgba=METAL))
         m,x,z=unit.palm
         if m:
             wrist=body.find(f"body[@name='{tag}wrist']")
@@ -248,7 +268,7 @@ def carried():
         ff=plain(d,enc)
         if d.unit is not None:
             ff[::6]+=9.81*d.unit.kg
-            ff[4::6]-=9.81*d.unit.lever*np.cos(enc[4::6])
+            ff[4::6]-=9.81*(d.unit.lever*np.cos(enc[4::6])+d.unit.lever_down*np.sin(enc[4::6]))
         return ff
     gravity.unit=True
     instruments.gravity=gravity
@@ -261,7 +281,7 @@ def carried():
 def case_alone(name):
     """The case of a unit without any weight, for the planner's model: a robot knows by design how large its wrist is. It is named in the settings, c["wrist_case"], because the
     planner of a scored run works in a process of its own, where nothing that is set here arrives. No scored run can name it yet: settings() in fable/world.py drops the word."""
-    return Unit(case=UNITS[name].case)
+    return Unit(case=UNITS[name].case,tail=UNITS[name].tail)
 
 
 class Clearance:
