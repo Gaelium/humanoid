@@ -603,6 +603,7 @@ def trial_log(arm, path, controller, **head):
 
 def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
     c = player.make(at, arm.spec, arm.kin, **(options or {}))
+    arm.trims = not c.level                         # as arm.trial does it: with that option, off by default, both would make up for the same sag
     why, told, went = watched(arm, c, c.segs[0].path[0], folder, name, ask, controller="arm.player", test=test, sheet=sheet)
     return why, c, told, went
 
@@ -763,16 +764,16 @@ def forecast(path):
     return p
 
 
-def plate_last(prediction, out, p):
-    """The plate is the hardest of the three and the arm pushes against its rack. So on the real arm it waits until block and spoon each had all their tries and landed within predict.MARGIN of
-    their forecast: before that the simulator has not shown that it knows this arm.
+def plate_waits(prediction, out, p):
+    """The arm pushes against the plate's rack. So on the real arm the plate waits until the block had all its tries and landed within predict.MARGIN of its forecast: before that the simulator has not shown that it
+    knows this arm. Until 27 December 2026 it waited for the spoon too. The most likely object now comes first, and the spoon, which will often be missed, says little about the arm.
 
     :raises Refused: with what is missing"""
-    rows = {r["object"]: r for r in score(prediction, out, p)}
-    missing = [f"the {o} " + ("has not had all its tries" if o not in rows or rows[o]["within_15_points"] is None else f"worked in {rows[o]['worked']} of {rows[o]['tries']} tries and {100 * rows[o]['expected_rate']:.0f}% was expected")
-               for o in ("block", "spoon") if not rows.get(o, {}).get("within_15_points")]
-    if missing:
-        raise setup.Refused("The plate comes last, once block and spoon have each landed within 15 points of their forecast: " + " and ".join(missing) + ". Show the agent the output of arm.run score.")
+    x = next((r for r in score(prediction, out, p) if r["object"] == "block"), None)
+    if not (x and x["within_15_points"]):
+        raise setup.Refused("The plate comes after the block, once that has landed within 15 points of its forecast: the block " +
+                            ("has not had all its tries" if x is None or x["within_15_points"] is None else f"worked in {x['worked']} of {x['tries']} tries and {100 * x['expected_rate']:.0f}% was expected") +
+                            ". Show the agent the output of arm.run score.")
 
 
 def job(p):
@@ -945,7 +946,7 @@ def main():
     forecast(a.prediction)
     p = predict.check(a.prediction, config, a.object)
     if a.object == "plate" and config.source == "real":
-        plate_last(a.prediction, a.out, p)
+        plate_waits(a.prediction, a.out, p)
     while True:
         try:
             with plain_end():

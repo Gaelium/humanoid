@@ -122,11 +122,14 @@ class Plate(unittest.TestCase):
 
     def test_a_turn_about_its_own_axis_is_no_fall(self):
         worked, m = self.said(roll=22.5)
-        self.assertFalse(worked)                                            # the rule of the forecast, until the lead changes it
-        self.assertTrue(m["stands"])
+        self.assertTrue(worked)
+        self.assertEqual((m["stands"], m["unturned"]), (True, False))       # the answer by the rule before 27 December 2026 stays in the log, and the forecast counts it apart
         self.assertAlmostEqual(abs(m["rolled_deg"]), 22.5, places=1)
-        with mock.patch.object(trial, "ROLLS", True):
-            self.assertTrue(self.said(roll=22.5)[0])
+        self.assertTrue(self.said()[1]["unturned"])
+        with mock.patch.object(trial, "ROLLS", False):
+            self.assertFalse(self.said(roll=22.5)[0])
+        turned = dict(delivered=True, strict=True, events=[], cause="none", metrics=dict(m, table_N=0., touch_N=0.))
+        self.assertEqual({k: v for k, v in predict.counts([turned, dict(turned, metrics=dict(turned["metrics"], unturned=True))]).items() if k in ("worked", "turned")}, dict(worked=2, turned=1))
 
     def test_a_plate_that_tips_or_points_elsewhere_does_not_stand(self):
         with mock.patch.object(trial, "ROLLS", True):

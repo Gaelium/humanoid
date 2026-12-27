@@ -43,7 +43,7 @@ from . import firm, predict, robot, room, run, trial, watch
 NEVER = (np.inf,) * 3                               # for robot.Limits.numb: nobody counts how long a reading stands still
 BEFORE = dict(grows=(1., 0., 0.), numb=NEVER)       # a joint that stands still gets the same trembling again
 ODD = ("frozen", "flickers by 1", "flickers by 2", "creeps", "shows 30", "freezes")
-EARLIER = dict(lone=np.inf, alike=(1.6, -9., .012, .05, 1.1), roll=np.pi)     # robot.Limits as they were at a28ed60: every reading that changes passes for one that follows
+EARLIER = dict(lone=np.inf, alike=(1.6, -9., .012, .05, 1.1), away=(np.inf, 1.6, .007, .5, .4, .3), roll=np.pi)     # robot.Limits as they were at a28ed60: every reading that changes passes for one that follows
 WORSE = ("flickers by 3", "flickers by 4", "creeps", "frozen", "early", "shows 50")
 MOMENTS = (("hold", 0.), ("move:0", 2.), ("ramp:5:0.1:0", .3))
 

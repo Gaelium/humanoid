@@ -100,6 +100,8 @@ class Limits:
     lone: float = 1.            # s that a joint may stand still at the widest trembling, whatever it did before, once the other five have gone along: healthy ones came to .56 with twice the friction and P 16. Before, an encoder that
     #   froze in the first two seconds had until arm.run.LET_GO_S, and its servo drove the arm away meanwhile
     alike: tuple = (1.6, .3, .012, .05, 1.1)        # s, share, rad, rad, times: how a reading must go along with its goal over the last so many s, see _alike
+    away: tuple = (.10, 1.6, .007, .5, .4, .3)  # share, times, rad, s, s, share: a joint that has not gone to and fro yet, pushes by so much more than so many times what the arm's weight asks of it, and whose number
+    #   runs so far away from its goal within so many s against that push, for so long, and in the slower half of that time at least so great a share as in the faster one: the number creeps by itself, see _away
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
@@ -178,7 +180,7 @@ class ArmRobot(api.Robot):
         self.wave, self.gate, self.way, self.tip_goes = 0., np.zeros(6), np.zeros(6), 0.
         self.swing, self.turned = 4. * limits.shake[0] / limits.shake[2] if limits.shake[0] else .4, None        # s of the last whole swing, when it was at its top
         self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: lowest and highest reading since it last went along, s for which it has gone along in this rest, and s for which it has not
-        self.longest, self.proved, self.gone = np.zeros(6), np.zeros(6), np.zeros((2, 6))      # gone: s for which it went along upwards, and downwards
+        self.longest, self.proved, self.gone, self.runs = np.zeros(6), np.zeros(6), np.zeros((2, 6)), np.zeros(6)      # gone: s for which it went along upwards, and downwards
         self.numb, self.phase = np.zeros(6), ""     # per joint: s for which the reading has not gone along with its goal, whatever trembled. What the arm is doing
         self.trail, self.unlike = [], np.zeros(6, bool)      # goals and readings of the last seconds; whose reading changes, but not as its goal does?
 
@@ -529,6 +531,7 @@ class ArmRobot(api.Robot):
         went &= ~self.unlike                        # last digits that jump, or a number that creeps, are no sign of life
         self.wider[went] = False
         self._numb(went, dt)
+        self._away(dt)
         self.longest = np.where(went & on & (self.followed > 0.), np.maximum(self.longest, self.stood), self.longest)
         along = np.where(went & on, np.minimum(self.stood + dt, .1), 0.)
         self.followed = np.where(on, self.followed + along, 0.)
@@ -594,6 +597,34 @@ class ArmRobot(api.Robot):
         k = int(np.argmax(over))
         if over[k] > self.limits.numb[2 if self.phase == "hold" else 1]:
             self.trip("frozen", f"servo {self.ids[k]} has " + ("changed its reading, but not gone along with its goal," if self.unlike[k] else "read the same place") + f" for {over[k]:.1f} s and reports load {self.leaning()[k]:+.2f}: held fast, or its encoder is stuck")
+
+    def _away(self, dt):
+        """An encoder whose number creeps away by itself, always the same way, never goes to and fro, so nothing above ever takes it for alive. But until 27 December 2026 the torque went only once the number was .06 rad beside its goal
+        (Limits.behind), and by then its servo had turned the arm away by up to 593 mm of the fingertip. Such a servo pushes against the number, harder and harder, while the number runs on the other way. The arm's weight explains a push
+        only up to what it weighs, and a joint that is merely stiff stands still. A hand that pushes the arm off its place looks much the same, but it seldom pushes so evenly: with it on the arm for 1 to 12 s, 36 healthy starts were stopped 12 times before, 20 times by this rule without
+        its last number and 13 times with it. With a creeping number the fingertip came more than 200 mm away in 105 of 216 starts before and in 18 now (arms 113401 to 113418, both P values)."""
+        share, times, far, span, lasts, even = self.limits.away
+        when = np.array([x[0] for x in self.trail])
+        t = when[-1]
+        if t - when[0] < span + .1:
+            self.runs = np.zeros(6)
+            return
+        read, push = np.array([x[2] for x in self.trail]), self.leaning()
+        parts = [(when >= a) & (when < b) for a, b in ((t - span - .02, t - span + .1), (t - .5 * span - .06, t - .5 * span + .06), (t - .12, np.inf))]
+        if not all(x.any() for x in parts):         # readings are missing
+            return
+        then, half, here = (read[x].mean(0) for x in parts)
+        moved, first, second = here - then, half - then, here - half
+        may = (np.abs(moved) > far) & (self.proved < self.limits.proven[1]) & (np.minimum(first * np.sign(moved), second * np.sign(moved)) > even * np.maximum(np.abs(first), np.abs(second)))
+        if not may.any():
+            self.runs = np.zeros(6)
+            return
+        weight = times * self.kin[TAG].gravity(self.reading.q[TAG]) / np.array([j.effort for j in self.spec.arms[TAG]])
+        over = np.maximum(0., push - np.maximum(weight, 0.) - share) - np.maximum(0., np.minimum(weight, 0.) - share - push)
+        self.runs = np.where(may & (over * moved < 0.), self.runs + dt, 0.)
+        k = int(np.argmax(self.runs))
+        if self.runs[k] >= lasts and self.reading.fresh:
+            self.trip("frozen", f"the number of servo {self.ids[k]} runs away from its goal, {abs(moved[k]):.3f} rad in {span} s, although it pushes the other way with load {push[k]:+.2f}: its encoder is broken, or somebody pushes the arm")
 
     def _awake(self):
         gap = self.asleep() - self.slept

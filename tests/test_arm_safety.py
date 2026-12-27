@@ -1538,6 +1538,12 @@ class Why(unittest.TestCase):
             self.assertEqual((got["rule"], got["fits"], got["start"][0]), ("frozen", fits, "no"))
             self.assertIn("servo 5 read the same place for longer than a healthy joint does", got["because"]["encoder"][0])
             self.assertNotIn("the others followed", str(got["because"]))
+        rows[-1]["sentence"] = "overload: the number of servo 5 runs away from its goal, 0.020 rad in 0.5 s, although it pushes the other way with load +0.23: its encoder is broken, or somebody pushes the arm"      # robot.Limits.away
+        for stage, fits in (("hold", ["held", "encoder"]), ("weigh again", ["encoder"])):
+            rows[-1]["stage"] = stage
+            got = why.judge(rows)
+            self.assertEqual((got["rule"], got["servos"], got["fits"], got["start"][0]), ("frozen", [5], fits, "no"))
+            self.assertIn("the number of servo 5 went one way while its motor pushed the other way", got["because"]["encoder"][0])
 
     def test_asked_and_moved(self):
         """After "did not follow the trembling" the agent reads for each joint how far it was asked to go and how far it went, and so tells a stiff arm from a broken joint"""

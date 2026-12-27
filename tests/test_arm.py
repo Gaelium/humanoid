@@ -382,7 +382,7 @@ class Loop(unittest.TestCase):
 
     def test_the_pairs_were_counted(self):
         """arm/results/alike.json: the same made-up arms with the program of a28ed60 and with this one. It stops no more healthy arms, finds every encoder whose last digits jump by 3 or 4 ticks, and one that freezes in the first
-        two seconds sooner. One that creeps is found no sooner while the arm holds its first pose: that stands on the page"""
+        two seconds sooner. One that creeps away is found sooner too since 27 December 2026 (robot.Limits.away)"""
         z = json.loads((HERE / "results" / "alike.json").read_text())
         self.assertEqual((z["code"], z["simulated"], z["jobs"][0]), ([trial.plays_hash()], True, z["jobs"][1]))
         both = lambda name, key: [sum(z[name][P][when][key] for P in ("P 32", "P 16")) for when in ("before", "now")]
@@ -398,12 +398,26 @@ class Loop(unittest.TestCase):
             self.assertLess(before, .3 * now)
             for moment in ("hold", "move:0"):
                 self.assertLess(max(z[f"roll, {kind}, {moment}"][P]["now"]["turned_deg"][3] for P in ("P 32", "P 16")), 45.)       # before it was half a turn
-        before, now = both("sick, early", "over_200_mm")
-        self.assertLess(now, .2 * before)
+        for kind in ("early", "creeps"):
+            before, now = both(f"sick, {kind}", "over_200_mm")
+            self.assertLess(now, .2 * before, kind)
 
     def soon(self, stage):
         """s after which an encoder that froze in this stage must have stopped the arm, with a few cycles on top. In the feeling descent nothing may tremble, and it takes so long at the most"""
         return robot.Limits.numb[2 if stage in ("hold", "back", "go", "end") else 1] + .15 + (2. * player.FEEL_M / player.FEEL_SPEED if stage == "+feel table" else 0.)
+
+    def test_a_number_that_creeps_away_ends_the_hold_soon(self):
+        """robot.Limits.away: an encoder whose number runs off by itself while the arm holds its first pose. An arm that is stiff all over is not taken for one"""
+        go = {"Enter starts the motion now": (3., "enter")}
+        for arm, k, gain in ((113412, 0, 16.), (113415, 1, 32.), (113416, 4, 16.)):
+            with self.subTest(arm=arm, encoder=k + 1, P=gain):
+                x, _ = firm.attempt(arm, shake.sick("creeps", k), gears=dict(gain=gain), first=True, keys=go, until="to start")
+                self.assertEqual((x["rule"], x["began"]), ("frozen", False))
+                self.assertIn(f"the number of servo {k + 1} runs away from its goal", x["detail"])
+                self.assertLess(x["after_s"], 2.)
+                self.assertLess(x["ran_mm"], 200.)
+        x, _ = firm.attempt(113412, gears=dict(gain=16., friction_scale=2.), first=True, keys=go, until="to start")
+        self.assertEqual(x["rule"], "key")
 
     def test_an_encoder_that_freezes_is_noticed_in_every_stage(self):
         """Each of the six in each stage, at both P values: within 2.5 s, or 4 in the holds before and after the motion, where a hand may be at the arm. A motion that breaks off may end in that hold."""
@@ -1263,8 +1277,8 @@ class Owner(unittest.TestCase):
         page = checklist.checklist()
         at = [page.index(x) for x in ("FALLS", "Have ready", "1. Read the labels, then fix the base", "read the labels of all seven servos and of the supply", "Stand the base flat", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in, power supply still off", "arm.run setup", "Only then switch the power on", "arm.run bridge", "arm.calibrate joints private/cal1",
                                       "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "trembling by up to 3 degrees", "within 6 seconds, the arm drops. Did nobody hold it? No second start until the lead engineer has read the log: power off, show it to the agent", "weighs itself", "If the hand goes on turning about its own length, press any key",
-                                      "9. The forecast that every try needs", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
-                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
+                                      "9. The forecast that every try needs", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two",
+                                      "only if the block landed within 15 points", "Plate, 20 tries", "Spoon, 20 tries, whatever the others did", "camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
@@ -1480,24 +1494,24 @@ class Owner(unittest.TestCase):
                 self.assertTrue(str(e.exception).startswith(said) or said in str(e.exception), e.exception)
                 self.assertIn("with the file name that the agent gave you", str(e.exception))
 
-    def test_the_plate_comes_last(self):
-        """On the real arm no plate before block and spoon each came within 15 points of their forecast."""
+    def test_the_plate_waits_for_the_block(self):
+        """On the real arm no plate before the block came within 15 points of its forecast. The spoon has no say."""
         p = dict(status="calibrated", objects={o: dict(tests=[{}] * 20, expected_rate=e, twenty_tries_90=[15, 20]) for o, e in (("block", .95), ("spoon", .9), ("plate", .9))})
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "p1.json").write_text(json.dumps(p))
-            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_last(Path(tmp) / "p1.json", tmp, p)
+            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_waits(Path(tmp) / "p1.json", tmp, p)
             add = lambda kind, worked, n=20: [record.append(path, dict(request=dict(set="p1", task=kind, index=i), source="real", delivered=i < worked, trial=f"p1-{kind}-{i:02d}", hashes=dict(prediction="x"))) for i in range(n)]
-            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries and the spoon has not"):
+            add("spoon", 18)
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries"):
                 tell()
-            add("block", 19)
-            add("spoon", 11, 19)
-            with self.assertRaisesRegex(setup.Refused, "forecast: the spoon has not had all its tries"):
+            add("block", 15, 19)
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries"):
                 tell()
-            add("spoon", 1, 1)
-            with self.assertRaisesRegex(setup.Refused, "the spoon worked in 12 of 20 tries and 90% was expected"):
+            add("block", 0, 1)
+            with self.assertRaisesRegex(setup.Refused, "the block worked in 15 of 20 tries and 95% was expected"):
                 tell()
             path.write_text("")
-            add("block", 17), add("spoon", 18)
+            add("block", 17), add("spoon", 2)
             tell()
 
     def test_before_the_cable_goes_in(self):

@@ -125,9 +125,9 @@ STEPS = (
         f"Afterwards answer the three questions; a failed try is a result too. {TRIES} tries. Each Enter gives the next one; you may stop after any of them (power off, USB out) and go on another day with the same command",
         "Read the result: `python -m arm.run score --prediction arm/predictions/ID.json` compares count and forecast")),
     ("The other two objects, with the same file", "", (
-        f"Spoon, {TRIES} tries, whatever the block did, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more",
-        "The plate, only if block and spoon EACH landed within 15 points of their forecast. If not, show the agent the score",
-        f"Plate, {TRIES} tries, `--object plate`: upright in its rack, the side one eats from towards the arm. Sheet K3 says how to build the rack")),
+        "The plate first, but only if the block landed within 15 points of its forecast. If not, show the agent the score",
+        f"Plate, {TRIES} tries, `--object plate`: upright in its rack, the side one eats from towards the arm. Sheet K3 says how to build the rack",
+        f"Spoon, {TRIES} tries, whatever the others did, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more")),
 )
 RACK = ("The rack for the arm's plate: two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, "
         "the near one stands as far in front of it as the plate is deep, plus 1.5 mm.")

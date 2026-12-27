@@ -53,7 +53,7 @@ OTHERS = {                              # rule or reason: what it is, what to ch
     "command": ("the program asked for something impossible. The arm is well", "Nothing", "no: this is a fault of the program, and the next start may repeat it"),
 }
 SAME = dict(overtemp="temperature", low_voltage="volts", deadman="late", disconnect="late", internal="program", overload="load", bus_hang="cable", bus_error="cable", servo_restart="settings", lost_messages="silent", joint_limit="limits")
-SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("has read the same place for", "frozen"), ("not gone along with its goal", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
+SAID = (("did not follow the trembling", "frozen"), ("nothing could tremble", "frozen"), ("reads the same place while its goal goes to and fro", "frozen"), ("has read the same place for", "frozen"), ("not gone along with its goal", "frozen"), ("runs away from its goal", "frozen"), ("reads the same place while its goal (moved|goes away)", "stuck"), ("read the same place from the start on", "unread"),
         ("is as far behind its goal", "lying"), ("rad behind its goal", "follow"), ("has weighed itself", "weighed"), ("no load reading has changed", "same"), ("the load reading of servo", "same"), ("colder than", "thermometer"), (r"servos \[.*\] silent", "silent"),
         ("it restarted, or another program", "settings"), (r"^servo \d at load ", "load"), ("^supply at ", "volts"), ("^no command for ", "late"), ("computer slept for ", "late"), ("^command: ", "command"), ("^reading: ", "limits"), ("^at power-on: ", "limits"), ("^stop key", "key"))
 #   patterns for what stands behind the reason ("joint_limit: ..."). "unread" is no rule of arm/robot.py: arm.run.guide says it, before there is any torque
@@ -242,6 +242,10 @@ def think(out):
         rigid = [i for i in named if j[i]["still_s"] > 1.5]
         say("encoder", fits if rigid else None, f"{of_(rigid)} read the same place to the last digits all the while: its encoder may have stopped, and then its servo pushes the joint off its place" if rigid else "nothing trembled, so the log does not say")
         say("held", possible if odd else fits, f"{of_(named)} pushed all the time, so something leaned on the arm or held it")
+    elif "runs away from its goal" in (out["sentence"] or ""):
+        say("encoder", fits, f"the number of {of_(named)} went one way while its motor pushed the other way: an encoder whose number creeps by itself looks like that, and its servo turns the joint away meanwhile")
+        say("held", fits if hand else possible, "a hand or a weight that pushes the joint off its place looks the same" + (", and a hand is expected at the arm at this stage" if hand else ""))
+        why.setdefault("encoder", []).append("the joint had not followed the trembling even once since the torque came on")
     elif rule in ("frozen", "stuck") and not dead and not jumped:
         who = named or [x["servo"] for x in stands]
         # A joint that never followed far enough, but whose number still changes at the end, and not by jumps. Only at the start: later on it may have moved until the moment in which its encoder froze
