@@ -33,6 +33,9 @@ RUNS = 149
 # .77 and 9.2 times the bending, and more than 1.8 times in 44 of them. So it shows which runs to read next, but it is neither a measure of the bending nor a limit.
 # The openings beside the plate have changed since wrist03, plate06 and loads01, with 12 g more per palm: request 144, tried once more with it, had the same collision
 # at the same moment and 10.26 N m.
+# Read since, and left out of TOP because the printed page quotes it: p3i-score, the candidate controllers of round 4 (plant/candidate.py) on the first 60 requests of dev150, none and
+# firstbuild, 232 runs that moved. None asked for more than 10.54 N m (camera 58, rack: a collision, and the robot tips over), 5.23 where the robot never tips over, 4.11 before a run
+# had gone wrong and 3.53 in the 204 delivered runs. Measured before the hand had its opening law (mjcf.Opening).
 # bend: N m and side: N at the same moment, at: x of the seat where they were read, mm; errors: the condition; t: s; wrong: s when the run had gone wrong, None if
 # it never did; tips: s when the whole robot began to tip over, None if it never did in that run: the middle of the ground pressure came within 30 mm of the edge between the wheels.
 TOP = tuple(dict(zip(("bend", "side", "at", "request", "controller", "errors", "rooms", "task", "phase", "t", "wrong", "tips", "outcome"), r)) for r in (

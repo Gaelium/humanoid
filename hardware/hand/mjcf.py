@@ -199,6 +199,24 @@ class Closing:
         return push + (force - push) * min(1., (n - at) * self.TICK / self.RISE)
 
 
+class Opening:
+    """The hand's own way to stand as wide open as it is asked to. The simulator's opening command pulls with 1.2 N for every mm that is missing, and the guides of this hand hold more
+    than that: it stood 1 to 1.15 mm a side short, 101.5 to 101.8 mm where 104 were asked for, and the scorer rightly takes a fingertip that feels with a hand 2 mm narrower than planned for an
+    accident (score/observe.py, REAL). So the hand asks for more, slowly, until the opening that its servo reports is the one asked for. The simulator knows one opening for both hands,
+    so the one that lacks most decides, and the other may stand up to MOST wider."""
+    RATE, NEAR, MOST, TICK = 2., .003, .0015, .005      # 1/s; m a side: nearer than this the fingers have arrived and only friction is left; the most that is added; s
+
+    def __init__(self):
+        self.more = 0.
+
+    def __call__(self, asked, half_gaps):
+        """m a side to ask for now. half_gaps: what the hands report that are not closing."""
+        short = asked - min(half_gaps, default=asked)
+        if abs(short) < self.NEAR:
+            self.more = min(self.MOST, max(0., self.more + self.RATE * self.TICK * short))
+        return asked + self.more
+
+
 class Lock:
     """Dry friction of sprung toes from the force that squeezes them. A toe asks for it with the ``user`` value of its slide: the
     share of the normal force on its geoms. Call it once per control tick, 5 ms."""

@@ -720,6 +720,52 @@ class Hand(unittest.TestCase):
             self.assertEqual((sent[0], sent[139], sent[-1]), (law.QUICK, law.SLOW, force))
             self.assertLess(max(sent), 19.1)
 
+    def test_the_hand_opens_as_wide_as_it_is_asked(self):
+        """Both hands on the simulated robot, 2.5 s after they were asked to open from the start and again after a grip. Without the law they stand 3.1 mm short here, and
+        the slim one stood 2.0 to 2.3 mm short in scored runs. The scorer takes a fingertip that feels with a hand 2 mm too narrow for an accident: 34 of 188 touches in p3i-score, 10 of
+        the 19 runs that this hand lost there against the common one. About 11 s."""
+        import bodies
+        from unittest.mock import patch
+        from fable import world
+        from fable.program import Program
+        from rig import api, g7
+        from score import observe, sets
+        room = sets.request("dev150", 0)["room"]
+        short = {}
+        with bodies.using("outboard155_flat", "cad_pair"):
+            w = world.World(world.settings(dict(bodies.settings("outboard155_flat", "cad_pair"), task=room["item"], mode="M", seed=0), room))
+            stow = np.stack([w.stow["a"], w.stow["b"]])
+            prog = Program(w.c, w.arms, np.tile(w.b.d.velocity, (2, 1)), stow)
+            prog.gap = .104
+            for name in ("Grip", "Lift", "Place", "Release", "Withdraw", "Settle"):
+                prog.add(name, 2., grip="a" * (name in ("Grip", "Lift", "Place")))
+            prog.finish()
+            for most in (mjcf.Opening.MOST, 0.):
+                with patch.object(mjcf.Opening, "MOST", most):
+                    r = g7.G7Robot(prog.c, prog, stepper=g7.STEPPERS["c"])
+                    r.connect()
+                    r.enable()
+                    joints = [[r.m.joint(t + k).qposadr[0] for k in "lr"] for t in "ab"]
+                    for n in range(1400):
+                        t = round(.005 * n, 7)
+                        jaw = {k: api.Grip(prog.gap, 12. if 2.5 <= t < 4. else None) for k in "ab"}
+                        r.step(api.Command(t=t, q=dict(a=stow[0], b=stow[1]), jaw=jaw, base=(0., 0.), phase="Grip"))
+                        if n in (499, 1399):
+                            short.setdefault(most, []).append(1e3 * (prog.gap - r.v.qpos[joints].sum(1)))
+        self.assertLess(np.abs(short[mjcf.Opening.MOST]).max(), .5, short)
+        self.assertGreater(np.max(short[0.]), 1e3 * observe.REAL, short)
+
+    def test_the_opening_law_adds_little_and_only_near_the_goal(self):
+        law = mjcf.Opening()
+        self.assertEqual(law(.05, [.02]), .05)              # on the way there nothing is added
+        for _ in range(4000):
+            asked = law(.05, [.0488, .0495])
+        self.assertAlmostEqual(asked, .05 + law.MOST)       # it never runs away from a finger that can't move
+        self.assertEqual(law(.03, []), .03 + law.MOST)      # both hands closed: nothing to learn
+        for _ in range(4000):
+            asked = law(.05, [.0505])
+        self.assertEqual(asked, .05)
+
     def test_the_hand_is_as_quick_as_it_says(self):
         """Both hands on the simulated robot, closing on nothing from 97 mm: at every opening they are there before Closing.times says, and by less than 0.2 s. About 10 s."""
         import bodies

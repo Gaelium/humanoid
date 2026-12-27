@@ -30,7 +30,7 @@ def installed():
         # Stays until the next robot is made: both steppers read it while they run.
         series.EFFICIENCY = P.EFFICIENCY / (P.drive_loss() if c.get("variant") in ours else 1.)
         start(self, c, *args, **options)
-        self.toe_lock, self.closing = mjcf.Lock(self.m), {t: mjcf.Closing() for t in "ab"}
+        self.toe_lock, self.closing, self.opening = mjcf.Lock(self.m), {t: mjcf.Closing() for t in "ab"}, mjcf.Opening()
         joints = [[self.m.joint(t + k).qposadr[0] for k in "lr"] for t in "ab"]
         self.s_gap = lambda: np.rint(self.v.qpos[joints].sum(1) * 2e4) * 5e-5
 
@@ -43,7 +43,9 @@ def installed():
                     self.closing[tag] = mjcf.Closing()
                 else:
                     jaw[tag] = replace(jaw[tag], force_N=self.closing[tag](gap[n], force))
-            command = replace(command, jaw=jaw)
+            asked = jaw["a"].open_m             # the simulator takes the opening of both hands from here
+            wide = 2. * self.opening(.5 * asked, [gap[n] for n, tag in enumerate("ab") if jaw[tag].force_N is None])
+            command = replace(command, jaw={t: replace(g, open_m=g.open_m + wide - asked) for t, g in jaw.items()})
         out = step(self, command)
         self.toe_lock(self.m, self.v)
         return out

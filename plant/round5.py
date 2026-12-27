@@ -85,9 +85,16 @@ def again():
             yield dict(set="dev150", index=index, controller=controller, conditions=CONDITIONS, contacts="all", **more)
 
 
+def score2():
+    """DECIDES the same after the hand has learned to open as wide as it is asked (hardware/hand/mjcf.py, Opening): 10 of the 19 runs that the printed hand lost in the list score were
+    touches that the scorer refused, because the hand stood 2.0 to 2.3 mm narrower than planned. The printed hand alone, 120 jobs. The common hand is unchanged, its rows are those of
+    p3i-score. NOT RUN in round 5: the 420 jobs of that order were used up. wrist.loads"""
+    yield from (p for p in score() if p["hand"] == HANDS[0])
+
+
 LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), swapsc=("hardware.hand.wrist:loads", lambda: swaps(("camera",))), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
              breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score),
-             late=("plant.faults:phases", late), again=("score.run:one", again))
+             late=("plant.faults:phases", late), score2=("hardware.hand.wrist:loads", score2), again=("score.run:one", again))
 
 if __name__ == "__main__":
     for job in LISTS[sys.argv[1]][1]():
