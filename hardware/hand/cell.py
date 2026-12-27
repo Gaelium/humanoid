@@ -1,6 +1,6 @@
-"""Force sensor in the wrist: what it feels, what passes it by, what every part of the unit around it holds. Drawn in wristcad.py. A CONCEPT, all calculated, nothing measured.
+"""Force sensor in the wrist: what it feels, what passes it by, what the parts of the unit around it hold. Drawn in wristcad.py. A CONCEPT, all calculated, nothing measured.
 
-  python -m hardware.hand.cell              the reading, then every part of the unit with its load and its limit, then the bench trials
+  python -m hardware.hand.cell              the reading, then the parts of the unit with load and limit, then the bench trials and what is not calculated
 
 THE UNIT. The foot with the bearings of the palm hangs on the hub by two leaves of spring steel, one in front and one behind. They are soft along the axle only: bending, side force and twist
 go through them. Behind the unit hangs the cell, a 50 kg bar. An M5 holds its lower end to the bracket of the foot, with two flat pads between, an M3 ties its upper end to the tongue of the hub. A push goes
@@ -344,7 +344,7 @@ def slips(name):
 
 
 def margins(name="palm"):
-    """Every load-carrying part of the unit: (part, what is asked, value, limit, unit). A value above its limit is a fault. The case is in the value, no other factor."""
+    """The parts of the unit that have a formula: (part, what is asked, value, limit, unit). A value above its limit is a fault. The case is in the value, no other factor. main() names what is not calculated."""
     r = [strength(name, s) for s in (0., W.LEAF_TOL, -W.LEAF_TOL)]            # as drawn and with the thickest and thinnest leaf that the shop allows
     top = lambda k: max(x[k] for x in r)
     c, m4, m5, m6, low = cases()[name], preload("spacers"), preload("stack"), preload("axis"), preload("bar_low")

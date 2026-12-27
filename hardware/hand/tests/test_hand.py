@@ -797,7 +797,7 @@ class Hand(unittest.TestCase):
             self.assertIn(f"Print folder    {Path(folder).resolve()}", (Path(folder) / "PRINTING_ORDER.txt").read_text())
 
     def test_every_part_of_the_wrist_holds(self):
-        """Every load-carrying part from the axle to the forearm tube, at 1.5 times the largest load of a robot that never tips over and at all that the palm holds, each with 1.5 times the largest push.
+        """The parts from the axle to the forearm tube that have a row, at 1.5 times the largest load of a robot that never tips over and at all that the palm holds, each with 1.5 times the largest push.
         Two parts do not hold that, the yaw belt and the printed pulleys of the yaw servos, and yoke.py says so: this test knows both by name, so that no third one creeps in. What has no row at all stands in yoke.OPEN."""
         names = {r[0] for r in cell.margins() + yoke.margins()}
         for part in ("leaves", "bar", "M3 of the bar", "M5 of the bar", "M5 of the stack", "bracket", "tongue", "bearing plate", "spacers", "axle", "bearings 6801", "legs of the hub", "M6 of the pitch axis", "pitch wheels",
