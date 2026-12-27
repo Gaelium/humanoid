@@ -1874,13 +1874,18 @@ class Mock(unittest.TestCase):
         self.assertEqual(said["title"], "A small arm lifts a plate and sets it back")
         self.assertIn("It also turned by 31 degrees about its own axis. That counts as standing. By the older rule this try did not work", text)
         self.assertIn(f"By the older rule, in which a plate must not turn about its own axis, it is {w['unturned']}", text)
-        self.assertTrue(said["others"].endswith(f"; {w['unturned']} by the older rule"))
+        self.assertEqual(said["others"], f"{w['worked']} of {w['tries']} tries, {w['unturned']} by the older rule")
         mine = lambda s: [x for x in proof.tried(z, s) if any(y in x for y in ("older rule", "the turning of the plate", "title", "asked", "others", "wider"))]
         self.assertEqual(mine(said), [])
-        for wrong in (dict(others=said["others"].split(";")[0]), dict(wider=said["wider"][:1]), dict(reason=[x for x in said["reason"] if "own axis" not in x]), dict(title="A small arm moves a plate to the green ring"),
+        for wrong in (dict(others=f"{w['worked']} of {w['tries']} tries work, on 20 possible arms"), dict(wider=said["wider"][:1]), dict(reason=[x for x in said["reason"] if "own axis" not in x]), dict(title="A small arm moves a plate to the green ring"),
                       dict(others=said["others"].replace(str(w["unturned"]), str(w["unturned"] + 1)))):
             self.assertTrue(mine(dict(said, **wrong)), wrong)
-        self.assertLess(mock.column(clip.canvas()[1], z), 970)
+        long = dict(said, errors=["object 2.0 mm beside its place, table 0.5 mm higher, joints read up to 0.4 degrees wrong after the calibration, jaw 0.5 degrees, slack 0.3 degrees, grip friction at 85%, joint friction at 150%, servos 30 ms late, load readings noisy by 0.8%"])
+        shown = type("Z", (dict,), dict(said=long))(z)                              # the first drawing of this clip had this line in the bar
+        self.assertLess(mock.column(clip.canvas()[1], shown), 970)
+        shown.said = dict(long, others=long["others"] + ", and more words than one line of this column can hold")
+        with self.assertRaisesRegex(ValueError, "runs into the bar"):
+            mock.column(clip.canvas()[1], shown)
 
     def test_films_are_put_aside_and_never_written_over(self):
         with tempfile.TemporaryDirectory() as d, patch.object(clip, "SIM", Path(d)), contextlib.redirect_stdout(io.StringIO()):

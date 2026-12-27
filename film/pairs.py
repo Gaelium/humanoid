@@ -104,7 +104,7 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         heads = [(f"{name[:1].upper()}{name[1:]}: {sum(z['record']['delivered_with_touch'] for z in takes[n::2])} of these {len(both)} delivered, {refs[n]['count'][0]} of the first {refs[n]['count'][1]} requests", 46, (GREY, WHITE)[n]) for n, name in enumerate(labels)]
         return result(last, heads, refs[0]["verified"], small)
     source = " and ".join(f"{refs[n]['batch']}, commit {takes[n]['commit'][:9]}" for n in (0, 1))
-    small = [x + "." for x in (*words.assumed(takes[1]["record"]), f"These are the first {len(both)} requests of the set, failures too. Replays in MuJoCo {MUJOCO} that end in the same states as the {draw.ran(refs)} runs of batches {source}")]
+    small = [x + "." for x in (*words.assumed(takes[1]["record"]), f"These are the first {len(both)} requests of the set, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {draw.ran(refs)} runs of batches {source}")]
     return draw.roll(out, clock, frame, ending, watch, stills, cameras=cams, last_s=3., card_s=draw.RESULT_S)
 
 

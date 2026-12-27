@@ -649,7 +649,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
-    small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
+    small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
     if verified and refs[0]["count"][1] != 2 * len(takes):
         raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
     return roll(out, clock, frame, ending, watch, stills, cameras=cams, **(dict(last_s=3., card_s=RESULT_S) if verified else {}))

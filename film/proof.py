@@ -830,14 +830,16 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
-@arm_rule(r"(\d+) of (\d+) tries work, on (\d+) possible arms(?:; (\d+) by the older rule)?|The forecast for the real arm, before it is calibrated: (\d+) of (\d+) tries with the (\w+) work, on (\d+) possible arms with errors that nobody can know yet")
-def foreseen(z, k, n, arms, old, k2, n2, thing, arms2):
+@arm_rule(r"(\d+) of (\d+) tries work, on (\d+) possible arms|(\d+) of (\d+) tries, (\d+) by the older rule|"
+          r"The forecast for the real arm, before it is calibrated: (\d+) of (\d+) tries with the (\w+) work, on (\d+) possible arms with errors that nobody can know yet")
+def foreseen(z, k, n, arms, k1, n1, old, k2, n2, thing, arms2):
     """The forecast is added up here once more, by its arms and by how the tries ended, and it has to be that of the program of this try. A plate counts by the new rule only beside the count by the old one."""
     w, all_ = z["of"]["forecast"], json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())
     o = all_["objects"][z["test"]["object"]]
-    return same(int(k or k2), sum(o["per_arm"]), int(k or k2), o["outcomes"]["worked"], int(n or n2), sum(o["outcomes"].values()), int(arms or arms2), len(o["per_arm"]), len({*all_["arm_seeds"]}), len(o["per_arm"]), thing or z["test"]["object"], z["test"]["object"],
-                all_["code"], z["record"]["hashes"]["code"], all_["status"], "uncalibrated", z["entry"]["hidden_arm"] in all_["arm_seeds"], False, (w["worked"], w["tries"], w["arms"]), (sum(o["per_arm"]), o["of"], len(o["per_arm"]))) \
-        and (k is None or (int(old) if old else sum(o["per_arm"])) == o["worked_and_not_turned"])
+    worked, tries, of = sum(o["per_arm"]), sum(o["outcomes"].values()), len(o["per_arm"])
+    return same(int(k or k1 or k2), worked, o["outcomes"]["worked"], worked, o["worked"], worked, int(n or n1 or n2), tries, o["of"], tries, int(arms or arms2 or of), of, len({*all_["arm_seeds"]}), of, thing or z["test"]["object"], z["test"]["object"],
+                all_["code"], z["record"]["hashes"]["code"], all_["status"], "uncalibrated", z["entry"]["hidden_arm"] in all_["arm_seeds"], False, (w["worked"], w["tries"], w["arms"]), (worked, tries, of)) \
+        and (k2 is not None or (int(old) if old else worked) == o["worked_and_not_turned"])
 
 
 @arm_rule(r"By the older rule, in which a plate must not turn about its own axis, it is (\d+)|Without touching the table by accident it is (\d+)")

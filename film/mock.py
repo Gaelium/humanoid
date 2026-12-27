@@ -334,7 +334,7 @@ def said(take):
         if not r["delivered"]:
             out["reason"].append(f"Cause in the record: {r['cause']}")
         w = of["forecast"]
-        out.update(others=f"{w['worked']} of {w['tries']} tries work, on {w['arms']} possible arms" + f"; {w['unturned']} by the older rule" * (w["unturned"] != w["worked"]),
+        out.update(others=f"{w['worked']} of {w['tries']} tries, {w['unturned']} by the older rule" if w["unturned"] != w["worked"] else f"{w['worked']} of {w['tries']} tries work, on {w['arms']} possible arms",
                    wider=[f"The forecast for the real arm, before it is calibrated: {w['worked']} of {w['tries']} tries with the {thing} work, on {w['arms']} possible arms with errors that nobody can know yet"])
         out["wider"] += [f"By the older rule, in which a plate must not turn about its own axis, it is {w['unturned']}"] * (w["unturned"] != w["worked"]) + [f"Without touching the table by accident it is {w['strict']}"] * (w["strict"] != w["worked"])
         out["source"] += f". Forecast: {w['file']}, batch {', '.join(w['batches'])}, program {w['code'][:8]}"
@@ -459,6 +459,8 @@ def column(d, take):
     for head, text in rows:
         y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
         y = put(d, x, y, text, 26, width=wide, most=7) + (8 if exact else 10)
+    if exact and y > 970:               # the arm of the fault list has one error only, so its column is short
+        raise ValueError(f"The column beside the picture runs into the bar below it: {y} px")
     return y
 
 
