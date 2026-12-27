@@ -1159,7 +1159,7 @@ class Pictures(unittest.TestCase):
                 text = " ".join(said)
                 for x in ("SIMULATED", "original controller", "newest controller", "2x real time", "not a real robot", "errors", "familiar room", "unfamiliar room"):
                     self.assertIn(x, text, t)
-                self.assertEqual((said.count("original"), said.count("newest")), (6, 6))
+                self.assertEqual((said.count("original"), said.count("newest")), (7, 7))                 # on every picture, and beside the counters
             self.assertIn("6 running", " ".join(said) if t < 3. else "6 running")
             said.clear()
             got["ending"](last)
@@ -1245,6 +1245,39 @@ class Pictures(unittest.TestCase):
         self.assertEqual(proof.clip(take, dict(count=[1, 2])), [])
         r = made([("error", 0.)], refusal="other", broke="planner")
         self.assertEqual((r["cause"], words.short(r, []), proof.clip(self.take(r), dict(count=[1, 2]))), ("controller", "program broke", []))
+
+    def test_a_robot_that_stopped_by_itself_is_told_as_such(self):
+        """Request 3 of p3h-r4, camera, firstbuild: control/gentle.py stopped the run, and the clip said that the program had ended it too early. The switches of such a run stand in no list, only their seconds do."""
+        r = made(end_s=9., end_mm=60., acquired_ms=0., stopped="internal: hand a ran into something on the way in, 16 N", extra=dict(think=14.8, gentle=.5, edge=0.))
+        r["options"] = dict(gentle=True, planner=dict(roomy=True))
+        r["metrics"].pop("controller", None)
+        r["metrics"]["observed"]["phases"] = [["+Think", 0.], ["Approach", 1.], ["Enter", 5.], ["+Halt", 8.5]]
+        take = self.take(r)
+        z = next(z for z in words.moments(take) if "by itself" in z["text"])
+        self.assertEqual((z["t"], z["text"], z["short"], z["counts"]), (9., "The left hand felt a push of 16 N on the way in, and the robot stopped by itself", "stopped by itself", True))
+        self.assertEqual(proof.Run(r).parts, {"think", "gentle"})                    # not edge, which took no time
+        self.assertTrue(proof.judge(proof.Run(r), "", z["text"], 9.))
+        for wrong in (z["text"].replace("left", "right"), z["text"].replace("16", "17")):
+            self.assertFalse(proof.judge(proof.Run(r), "", wrong, 9.), wrong)
+        self.assertEqual([x for x in proof.clip(take, dict(count=[1, 2])) if x.startswith("step")], [])
+        r["metrics"]["stopped"] = None                                              # nobody says so without the record
+        self.assertFalse(proof.judge(proof.Run(r), "", z["text"], 9.))
+        self.assertIn("The robot's program ended the run too early", [x["text"] for x in words.moments(take)])
+
+    def test_a_chattering_touch_that_the_replay_sees_late_is_still_the_accident(self):
+        """The same run: the scorer dates the accident 46 ms before the first look of the replay that finds the fingers on the table."""
+        touch = dict(hand="a", start=8., end=9.5, peak_N=50.6, phase="Reach", geom="alnose", fault="phase", deliberate=False)
+        r = made([("collision", 8.)], interference=["alpad", "surface"], end_mm=60.)
+        r["metrics"]["observed"].update(touches=[touch], accident_s=8.)
+        rows = [(8.045 + .005 * n, "alpad", "surface") for n in range(20)]
+        take = self.take(r, rows)
+        z = words.moments(take)[0]
+        self.assertEqual((z["t"], z["text"], z["at"]), (8., "The left fingers hit the table with up to 51 N", ["a"]))       # the ring goes to the hand
+        found = proof.Run(r, dict(contacts=[[8.045, 8.14, "alpad", "surface", [0., 0., 1.]]], about=dict(hands=["a"], article=["cup"], phases=[])))
+        self.assertTrue(proof.judge(found, "", z["text"], 8.))
+        self.assertFalse(proof.judge(found, "", z["text"].replace("left", "right"), 8.))
+        other = proof.Run(r, dict(contacts=[[8.045, 8.14, "blpad", "surface", [0., 0., 1.]]], about=dict(hands=["a"], article=["cup"], phases=[])))
+        self.assertFalse(proof.judge(other, "", z["text"], 8.))                     # the replay has to see the same fingers
 
     def test_the_line_over_a_grid_says_what_the_controller_is_told(self):
         """Clip 2 said "known controller + four added steps", and a stranger took it for a robot that finds the objects by itself."""
