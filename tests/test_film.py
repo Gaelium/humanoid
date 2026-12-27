@@ -1892,7 +1892,7 @@ class Mock(unittest.TestCase):
                     draw.main(a)
                 bad = dict(self.takes[name], record=q["record"], log=dict(self.takes[name]["log"], source=log))
                 self.assertIn("arm: AM-ARM200 model with the stock hinge jaw", proof.tried(bad, self.takes[name].said))
-        with patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [dict(status="done", commit="c", record=dict(object="block", seed=1, first_try={}, worked=1, tries=1, expected_rate=1., per_arm=[1], within_15_points=True,
+        with patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [dict(status="done", batch="b", commit="c", record=dict(object="block", seed=1, first_try={}, worked=1, tries=1, expected_rate=1., per_arm=[1], within_15_points=True,
                           runs=[dict(options={}, source="real", delivered=True, strict=True, cause="none")]))]), self.assertRaisesRegex(SystemExit, "says real, and this clip says MOCK ARM"):
             mock.found("6-mock-block")                                              # and none is picked
 

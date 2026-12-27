@@ -688,7 +688,7 @@ def verified(v, texts):
     """What the cards would say wrongly about the claim that separate agents have checked. Nothing is taken over from film/claim.py: the runs of the claim's list are counted here once more."""
     import csv
     path = ROOT / v["file"]
-    runs = [r for r in csv.DictReader(path.with_suffix(".csv").open()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
+    runs = [r for r in csv.DictReader(path.with_suffix(".csv").read_text().splitlines()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
     sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
     n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
     status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
