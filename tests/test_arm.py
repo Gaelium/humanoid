@@ -1775,6 +1775,17 @@ class Numbers(unittest.TestCase):
                     self.assertLess(at, page.index(tries), real)
         self.assertIn("slow motion before", real)
 
+    def test_another_spoon_is_named_and_not_played(self):
+        """arm/results/stand_in.json: a spoon with a thick handle, played without feeling. Sheet K3 names it with its forecast, and says that it is not theirs to choose"""
+        z, now = (json.loads((checklist.HERE / "results" / f"{n}.json").read_text()) for n in ("stand_in", "forecast"))
+        self.assertEqual((z["code"], z["status"], list(z["objects"])), (trial.plays_hash(), now["status"], ["spoon"]))
+        o = z["objects"]["spoon"]
+        self.assertEqual((o["options"], predict.OPTIONS["spoon"]), ({}, dict(feel=True)))
+        self.assertGreaterEqual(o["size_m"][2], player.THICK)
+        self.assertGreater(o["worked"], now["objects"]["spoon"]["worked"])
+        self.assertIn(f"it works in {o['worked']} of {o['of']}, but only with another setting. Use it only if the lead engineer says so", checklist.sheets())
+        self.assertEqual({p["object"]: p["options"] for p in predict.jobs(options={})}, dict.fromkeys(trial.OBJECTS, {}))
+
     def test_noisy_load_readings_are_measured_and_said(self):
         """The watches for quiet faults take very noisy load readings for a fault (pkg4-sweep50: from 0.10 of full scale on)."""
         self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))

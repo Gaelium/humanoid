@@ -132,12 +132,12 @@ STEPS = (
 RACK = ("The rack for the arm's plate: two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, "
         "the near one stands as far in front of it as the plate is deep, plus 1.5 mm.")
 def spoon():
-    """What the sheet says of the arm's spoon. The other one is only a proposal: it is played without feeling for the table and then presses on it harder (arm/results/stand_in.json), so somebody has to decide it"""
+    """What the sheet says of the arm's spoon. The other one is only a proposal: it is played without feeling for the table and then presses on it harder (arm/results/stand_in.json, and stand_in_12mm.json for a thinner handle), so somebody has to decide it"""
     p = json.loads((HERE / "results" / "stand_in.json").read_text())
     o, now = p["objects"]["spoon"], json.loads((HERE / "results" / "forecast.json").read_text())["objects"]["spoon"]
     a, b, h = (1e3 * x for x in o["size_m"])
-    return (f"The arm's spoon: its handle must be 5 mm thick or more; at 3 mm the program refuses every place. Such a spoon is expected to work in {now['worked']} of {now['of']} tries. Lay a wooden one beside it, "
-            f"{a:.0f} mm long or more, its handle about {b:.0f} mm wide and {h:.0f} mm thick: in simulation it works in {o['worked']} of {o['of']}, but only with another setting. Use it only if the lead engineer says so.")
+    return (f"The arm's spoon: its handle must be 5 mm thick or more; at 3 mm the program refuses every place. In simulation such a spoon works in {now['worked']} of {now['of']} tries. Lay a wooden one beside it, "
+            f"{a:.0f} mm long or more, its handle about {b:.0f} mm wide and {h:.0f} mm thick: there it works in {o['worked']} of {o['of']}, but only with another setting. Use it only if the lead engineer says so.")
 CSS = """@page{size:letter;margin:9mm 10mm}
 body{font:8.8pt/1.22 Helvetica,Arial,sans-serif;color:#172d3f;margin:0;max-width:195mm}
 h1{font-size:16pt;margin:0 0 1mm}h2{font-size:10.6pt;margin:1mm 0 .1mm;break-after:avoid}p{margin:.1mm 0 .5mm}ul{list-style:none;margin:0;padding:0}
