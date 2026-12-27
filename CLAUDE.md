@@ -490,6 +490,15 @@ in this phase unless you are package 1; if one would help, describe it under req
   delivered with touch is not claimed.
 - **Printing waits.** Nobody prints coupons before the round on the force sensor seat (`int-pkg5`) has been read and `STATUS.md` says that the plates are still right.
 
+**Track orders, 27 December 2026, 01:30 UTC (lead), after the force sensor concept was merged (`f8f282d`).** Merge `integration`.
+
+- **Printing.** The coupon plates may be printed by the page in `work/print/hand`: a separate reader exported them again, 58 of 58 STL files identical. This ends "Printing waits" above. No whole hand and no part
+  of the wrist.
+- **Force sensor.** It sits in the wrist behind the palm, not in the palm. `hardware/hand/wristcad.py` and `cell.py` are a calculated concept. A wrist as drawn weighs 433 g in the part that pitches, the simulated
+  robot has 92 g there, and its force reading is an ideal one. Say so beside every result that depends on the feeling, gentle, edge or guard steps.
+- **Package 5, running:** a lighter and simpler unit, the rest of the wrist, and the cost of weight and of an honest sensor in simulation (branch `int-wristsim` in `work/check2`). It may add options, off by default, to
+  `robot/package.py`, `robot/machine.py`, `rig/g7.py` and `score/run.py`. Package 3 leaves those four files alone until then, or tells the lead.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
