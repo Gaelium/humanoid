@@ -40,14 +40,17 @@ class Settings:
     same: float = .06           # s with the same number
     window: float = .2          # s over which the jumps are judged. It takes the middle one of them, so half of all values have to be wild: one blow is none
     least: int = 16             # values that they are judged from at least. A slower robot needs longer for them: with 8, at 40 ms per cycle, the grip of a dish looked like noise
-    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65. The most in good runs was 1.1
-    quiet: float = .6           # N, the same while the hand feels for the table. A false touch needs less noise than a wrong set-down. The most in good runs was 0.25
-    grew: float = 2.            # N that a real touch shows at least within ``after`` s. The weakest of 103 in good runs showed 3.6
+    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65. The most in good runs was 1.1. Here and below, good runs:
+                                # 340 delivered ones of dev150 (91 of p3g-honest01, 40 of p3i-kept, 209 of p3i-sound1), their readings played again with these rules at 5 ms per cycle
+    quiet: float = .6           # N, the same while the hand goes down to feel. A false touch needs less noise than a wrong set-down. The most in good runs was 0.23. On the way up
+                                # and between two descents ``rough`` holds: a quick arm shows 0.6 N there at 20 ms per cycle (known 46)
+    grew: float = 2.            # N that a real touch shows at least within ``after`` s. The weakest of 282 in good runs showed 3.0
     after: float = .1           # s
-    apart: float = .15          # s after the touch from which on the jumps are judged by ``quiet`` again, from new values alone
-    gone: float = 1.            # N that may be left of it. The most in good runs was 0.4
-    clear: tuple = (.25, .35)   # s after the touch in which the hand is in the air again
-    lag: float = .002           # m that the lift may stay above all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm. The most in good runs was 0.5 mm
+    apart: float = .15          # s after the begin of a descent, and after its touch, from which on the jumps are judged from new values alone
+    gone: float = 1.            # N that may be left of it, the middle one of the values within ``clear``. The most in good runs was 0.4
+    clear: tuple = (.25, .65)   # s after the touch in which the hand is in the air again. With the mean of (.25, .35) 5 of 214 good runs were stopped for nothing (p3i-sound1): after a touch
+                                # beside the article the hand is raised by 14 mm in 0.13 s, and for 0.1 s its own mass pulled with 2 N more or less than its weight
+    lag: float = .002           # m that the lift may stay above all its goals of the last ``late`` s, while the hand grips or sets down. 23 N/mm. The most in good runs was 0.7 mm
     late: float = .1            # s
     long: float = .1            # s that it has to last
     back: tuple = (.02, .04)    # m and m/s, out of the grip, as far and as fast as control/gentle.py leaves
@@ -127,10 +130,16 @@ class Touch:
         if s.clear[0] <= late <= s.clear[1]:
             self.left.append(f - zero)
         elif late > s.clear[1]:
-            left, self.tare = float(np.mean(self.left)) if len(self.left) >= 5 else None, []       # with fewer, at 40 ms per cycle, the next swing of the arm looked like a rest of 1.8 N
-            self.found = round(float(self.most), 2), None if left is None else round(left, 2)
-            if left is not None and abs(left) > s.gone:
-                return f"showed a touch that was none, {left:+.1f} N are left although the hand has risen"
+            return self.rest()
+
+    def rest(self):
+        """What was left of the touch: when the hand has risen, or when its next descent begins before that. -> None, or what is wrong"""
+        if self.end is None or not self.tare:
+            return None
+        left, self.tare = float(np.median(self.left)) if len(self.left) >= 5 else None, []       # with fewer, at 40 ms per cycle, the next swing of the arm looked like a rest of 1.8 N
+        self.found = round(float(self.most), 2), None if left is None else round(left, 2)
+        if left is not None and abs(left) > self.s.gone:
+            return f"showed a touch that was none, {left:+.1f} N are left although the hand has risen"
 
 
 def uses(ctl):
@@ -234,13 +243,15 @@ class Checked:
                     return k, f"the load cell of hand {k} gives no new value, and {self.what(k, here, first)}"
             return None
         for k, cell in self.cells.items():
-            f, feels = r.wrist_N[k], first in FEELS
-            wrong = cell(r.t, f, feels)
-            going = first == "+feel"
-            touch = self.touches.get(k)
+            f, going = r.wrist_N[k], first == "+feel"
+            touch, said = self.touches.get(k), None
             if going and (touch is None or touch.end is not None):
-                touch = self.touches[k] = Touch(self.s, r.t)
-            said = touch(r.t, f, going) if touch else None
+                old, touch = touch, Touch(self.s, r.t)
+                said = old and old.rest()
+                self.felt += [old.found] if old and old.found else []
+                self.touches[k], cell.begin = touch, r.t + self.s.apart
+            wrong = cell(r.t, f, going)
+            said = (touch(r.t, f, going) if touch else None) or said
             if touch and touch.end == r.t:
                 cell.begin = r.t + self.s.apart
             if touch and touch.found:

@@ -54,7 +54,7 @@ class Rules(unittest.TestCase):
     def test_a_touch_goes_on_rising_and_is_gone_when_the_hand_has_risen(self):
         def descent(after, cycle):
             rng, touch = np.random.default_rng(2), cells.Touch(cells.Settings(), 0.)
-            for n in range(round(2.5 / cycle)):
+            for n in range(round(2.8 / cycle)):
                 t = n * cycle
                 f = -8. + .1 * rng.normal() + (1. if 1.99 <= t <= 2. else after(t - 2.) if t > 2. else 0.)
                 said = touch(t, f, t <= 2.)
@@ -64,6 +64,17 @@ class Rules(unittest.TestCase):
             self.assertIsNone(descent(lambda x: max(0., 4. - 40. * abs(x - .05)), cycle))
             self.assertRegex(descent(lambda x: 0., cycle), r"never rose above [01]\.\d N$")
             self.assertIn("+7.9 N are left", descent(lambda x: 8., cycle).replace("+8.0", "+7.9").replace("+8.1", "+7.9"))
+            # Known block 50: the hand is raised by 14 mm in 0.13 s after the touch, and its own mass pulls. That stopped 5 of 214 good runs while the mean of 0.25 to 0.35 s was judged
+            swing = lambda x: max(0., 4. - 40. * abs(x - .05)) + (-1.5 if .22 <= x < .28 else 2. if .29 <= x < .39 else 0.)
+            self.assertIsNone(descent(swing, cycle))
+
+    def test_a_touch_is_also_judged_when_the_next_descent_comes_early(self):
+        for left in (0., 3.):
+            touch = cells.Touch(cells.Settings(), 0.)
+            for n in range(500):
+                self.assertIsNone(touch(.005 * n, -8. + (1. if n == 400 else 4. if 400 < n < 410 else left if n >= 410 else 0.), n <= 400))
+            (self.assertIn if left else self.assertNotIn)("+3.0 N are left", touch.rest() or "")
+            self.assertIsNone(touch.rest())                     # once only
 
 
 class SetDown(unittest.TestCase):

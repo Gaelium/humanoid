@@ -74,6 +74,14 @@ def score():
                 yield dict(FLAT, index=index, controller=controller, hand=hand, conditions=["none", "firstbuild"], **more)
 
 
+def fresh():
+    """DECIDES whether the repaired rule for what is left of a touch also leaves requests alone that had no part in it: the list sound stopped 5 of 214 good runs, and the repair was made
+    on those readings. For each controller the first request from 60 on, not in KEPT, that feels for edges and is delivered in all four conditions of p3h-r4. Only two, because the
+    420 jobs of round 5 end here. guard.one"""
+    for controller, index in (("known", 75), ("camera", 99)):
+        yield dict(set="dev150", index=index, controller=controller, conditions=CONDITIONS, **CELLS[controller])
+
+
 AGAIN = [90 + k + 15 * (k % 2) for k in range(15)]      # each task once, in familiar and in unfamiliar rooms by turns, and none of them in the list sound
 
 
@@ -94,7 +102,7 @@ def score2():
 
 LISTS = dict(swaps=("hardware.hand.wrist:loads", swaps), swapsc=("hardware.hand.wrist:loads", lambda: swaps(("camera",))), kept=("plant.guard:one", kept), breaks0=("plant.faults:phases", lambda: breaks(SIDES["candidate"])),
              breaks1=("plant.faults:phases", lambda: breaks(CELLS)), sound=("plant.guard:one", sound), score=("hardware.hand.wrist:loads", score),
-             late=("plant.faults:phases", late), score2=("hardware.hand.wrist:loads", score2), again=("score.run:one", again))
+             late=("plant.faults:phases", late), fresh=("plant.guard:one", fresh), score2=("hardware.hand.wrist:loads", score2), again=("score.run:one", again))
 
 if __name__ == "__main__":
     for job in LISTS[sys.argv[1]][1]():
