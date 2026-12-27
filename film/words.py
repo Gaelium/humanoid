@@ -216,6 +216,14 @@ def assumed(r):
     return [ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])]
 
 
+def sensor(r):
+    """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. Empty for all other runs."""
+    if not {"feel", "edge", "land", "gentle", "guard", "cells"} & {*switches(r["options"])}:
+        return ""
+    from .claim import wrist
+    return "Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {} g as drawn, {} g here".format(*wrist())
+
+
 def injected(c):
     """The injected errors one by one, in words. None are left when nothing is injected."""
     numbers = [f"scene shifted by {c['pos_mm']:g} mm"] * bool(c["pos_mm"]) + [f"{abs(c['low_mm']):g} mm {'higher' if c['low_mm'] > 0 else 'lower'}"] * bool(c["low_mm"])
@@ -614,4 +622,4 @@ def said(take, moments, ref):
     r = take["record"]
     return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), sensor=sensor(r), source=source(take))

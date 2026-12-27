@@ -638,6 +638,8 @@ def sentences(z, take, ref, words):
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
     want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN["edge"]] * (r["controller"] == "camera" and "edge" in on)          # who is told the room knows its edges
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
+    weighs = re.fullmatch(r"Each hand has a force sensor, here a perfect one\. The tilting part of the wrist weighs (\d+) g as drawn, (\d+) g here", s["sensor"])
+    out.append(("sensor", s["sensor"], bool(weighs) and f"it weighs {weighs[1]} g where the simulated robot has {weighs[2]} g" in (ROOT / "STATUS.md").read_text() if {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"} else s["sensor"] == ""))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:

@@ -1036,6 +1036,29 @@ class Pictures(unittest.TestCase):
                 _, d = clip.canvas()
                 self.assertLessEqual(len(clip.lines(d, words.ASSUMED[name] + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
 
+    def test_a_run_that_feels_names_its_perfect_sensor_and_the_weight_of_the_wrist(self):
+        """The lead's order of 27 December, 01:30 UTC: beside every result that depends on the steps with a force sensor. The first films of them did not."""
+        want = f"Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {claim.wrist()[0]} g as drawn, {claim.wrist()[1]} g here"
+        plan = pick.shots()
+        for options, there in ((dict(feel=True), True), (dict(gentle=True), True), (dict(guard=dict(watch=True)), True), (dict(planner=dict(edge=True)), True), (dict(land=True), True), (dict(planner=dict(edge=False, tops=True)), False), (dict(centre=True), False), ({}, False)):
+            r = made(end_mm=5., acquired_ms=120.)
+            r["options"] = options
+            take, says = self.take(r), want if there else ""
+            self.assertEqual((words.sensor(r), proof.clip(take, self.ref)), (says, []), options)
+            texts = lambda ref: [row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), ref)]
+            self.assertEqual(want + "." in texts(self.ref), there)
+            self.assertNotIn(want + ".", texts(dict(self.ref, verified=True)))                      # the card of the checked claim says it in its own words
+            for wrong in ("", want, want.replace("433", "434"), want.replace("perfect", "good")):
+                with patch.object(words, "sensor", lambda r: wrong):
+                    self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("sensor: ")]), int(wrong != says))
+            run = dict(who="feel", index=4, final="f", count=[1, 2], label=plan["who"]["feel"].get("label", ""), aside="", often=None, options=options, controller="known", condition="firstbuild")
+            with patch.object(pick, "answer", lambda *a: [[run]]), patch.object(pick, "common", lambda c: None), patch.object(pick, "aside", lambda *a: ""):
+                note = dict(clip="3-feeling", runs=[run])
+                self.assertEqual(check.chosen(note, plan), [f"its card does not say: {want}"] if there else [])
+                self.assertEqual(check.chosen(dict(note, sensor=says), plan), [])
+        _, d = clip.canvas()
+        self.assertEqual(len(clip.lines(d, want + ".", 28, clip.W - 48, False, 3)[0]), 1)           # one line under a grid
+
     def test_every_frame_of_one_run_says_which_body_and_hands(self):
         """The newest robot at work: its hands stand on every frame, and its end card says what is drawn and that nobody has counted it."""
         import bodies

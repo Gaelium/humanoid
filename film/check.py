@@ -81,6 +81,8 @@ def chosen(note, plan):
     out += [f"the film says of the checked claim {note.get('verified')}, today it is {checked}"] * (note.get("verified") != checked)
     out += [f"the card about the checked claim: {x}" for x in (proof.verified(checked, claim.sentences(checked)) if path else ())]
     out += [f"its card does not say: {x}" for x in ((*claim.sentences(checked), words.TUNED) if path else ()) if not any(x in text for text in note.get("card_says", ()))]
+    felt = "" if path else next(filter(None, map(words.sensor, note["runs"])), "")
+    out += [f"its card does not say: {felt}"] * bool(felt and note.get("sensor") != felt)       # the checked claim says it in its own words
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 

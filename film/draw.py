@@ -283,7 +283,7 @@ def bar(draw, takes_t, end, first, y, x0=24, x1=W - 24, phases=()):
         draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=RED, outline=INK)
 
 
-def card(picture, rows, good):
+def card(picture, rows, good, gap=24):
     """End card over the last picture. rows: (text, size, colour, bold)"""
     dark = Image.blend(picture, Image.new("RGB", picture.size, INK), .84)
     dark.paste(picture.crop((0, 0, W, 128)), (0, 0))
@@ -293,7 +293,7 @@ def card(picture, rows, good):
     sign(draw, 210, 330, 92, good)
     y = 262
     for text, size, color, bold in rows:
-        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=4) + 24
+        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=4) + gap
     if y > H:
         raise ValueError(f"The end card is {y} px high")
     return dark
@@ -301,9 +301,9 @@ def card(picture, rows, good):
 
 def full_card(picture, rows, good):
     """card, with smaller letters below the verdict where there are more words than room: a run with every switch has two sentences about what was assumed."""
-    for less in range(0, 13, 2):
+    for less, gap in [*((n, 24) for n in range(0, 13, 2)), (12, 14)]:
         try:
-            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good)
+            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good, gap)
         except ValueError as why:
             wrong = why
     raise wrong
@@ -378,7 +378,7 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), *(() if ref.get("verified") else words.assumed(r)), words.drawn(r)]
+    more = [words.given(r), words.ruled(r, ref), *(() if ref.get("verified") else (*words.assumed(r), words.sensor(r))), words.drawn(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] * (not ref.get("verified")) + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -423,7 +423,7 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         return picture
 
     from . import pairs
-    rows, more = last_card(take, ref), {}
+    rows, more = last_card(take, ref), dict(sensor=words.sensor(r))
     if ref.get("verified"):
         result = counted(take, ref)
         more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result))
@@ -532,7 +532,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
-            for more in filter(None, (words.ruled(r, ref), *words.assumed(r), words.drawn(r))):
+            for more in filter(None, (words.ruled(r, ref), *words.assumed(r), words.sensor(r), words.drawn(r))):
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
@@ -544,7 +544,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         return dark
     try:
         return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop, card_s=reading(said),
-                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away))
+                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away), sensor=next(filter(None, (words.sensor(z["record"]) for z in takes)), ""))
     finally:
         for eye in eyes:
             eye.close()
@@ -605,7 +605,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
     verified = refs[0].get("verified")
-    more = [] if verified else [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
+    more = [] if verified else [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.sensor(takes[0]["record"])] * bool(words.sensor(takes[0]["record"])) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -665,7 +665,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
     if verified and refs[0]["count"][1] != 2 * len(takes):
         raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
-    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], {}
+    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], dict(sensor=words.sensor(r0))
     if verified:
         from . import pairs
         more_ = dict(last_s=3., card_s=RESULT_S, card_says=pairs.says(heads, verified, small))
