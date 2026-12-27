@@ -1,7 +1,7 @@
 """The trial runner: 20 tries per object, in the frozen order, only with a committed prediction.
 
     python -m arm.run alone                                                     before the USB cable goes in: does the queue rest, does any agent run?
-    python -m arm.run setup                                                     asks for the arm's serial port and the base; opens nothing
+    python -m arm.run setup                                                     asks for the labels, the arm's serial port and the base, before the supply is on; opens nothing
     python -m arm.run bridge --owner-at-the-switch                              the arm's bridge, in its own terminal
     python -m arm.run rehearse --object block                                   a whole try on a mock arm: same questions, keys and bridge code
     python -m arm.run try --prediction arm/predictions/ID.json --object block --owner-at-the-switch
@@ -64,9 +64,9 @@ WAITS_S, AGAIN_S = 45., 10.             # s that an arm in doubt holds still and
 #   that warms by 1 degree per second (an imposed rate, the real one is not known) goes from 30 C to 60 in 30 s, to 74 in 45 (tests/test_arm.py). Before there was a limit: 131 after 120 s
 LATER = " Wait ten seconds and type the same command again."
 SHOW = "Do not run it again. Switch the arm's power off, pull its USB cable, and show the agent the sentence above."          # what the red box of the page says after a stop. The last line after every stop but one, see again
-STIFF = "did not follow the trembling"   # what ``Held.follows`` says of a joint that stood still. If nobody held the arm, one more start shows nothing new, and each lets the arm fall
-NOBODY = ("  Did nobody hold or touch the arm? Then do not start it again to see whether it happens again. Either its joints are stiffer than this program expects, or one of them is broken. Its log says which: "
-          "for every joint how far it was asked to move and how far it moved.")
+STIFF = "did not follow the trembling"   # what ``Held.follows`` says of a joint that stood still. arm/robot.py may say it first, in other words. If nobody held the arm, one more start shows nothing new, and each lets the arm fall
+NOBODY = ("  Did somebody still hold or touch the arm when it let go? Tell the agent yes or no. If nobody did, do not start it again to see whether it happens again: either its joints are stiffer than this program expects, or one of "
+          "them is broken. Its log says which, for every joint how far it was asked to move and how far it moved. The lead engineer reads that before any second start.")
 HOLDS = "\a*** THE ARM HOLDS STILL AND WAITS FOR YOU: "          # with this arm/robot.py begins when it doubts a reading. What it says after the reason sends a hand to the arm, whatever its pose, see in_words
 CHECKS = "\a*** THE ARM HOLDS STILL AND CHECKS ITSELF: "
 AFTER = "after the motion"              # the event that holds the last seconds of the hold after a motion
@@ -301,7 +301,7 @@ class Held:
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.since = self.on = r.t
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet. Let go gently, but at once, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
                           "  If you go on holding it, and above all if you push or lift it, it may let go by itself.\n"
                           f"  Enter does nothing for the first {LET_GO_S:.0f} seconds. It counts only once every joint has followed the trembling, and the screen says when; if one has not by then, the torque goes and the arm falls.\n"
                           "  ANY other key cuts the torque: the arm falls.")
@@ -342,8 +342,8 @@ class Held:
         return api.Command(t=r.t, q={TAG: self.q}, jaw={TAG: self.jaw}, phase=self.stage)
 
     def dumb(self):
-        """Servos whose reading has not followed the trembling for long enough yet, by arm/robot.py's own measure"""
-        return [i for i, s in zip(self.arm.ids, self.arm.proved) if s < self.arm.limits.proven[1]]
+        """Servos whose reading has not followed the trembling for long enough yet, or does not go along with it now, by arm/robot.py's own measures"""
+        return [i for i, s, u in zip(self.arm.ids, self.arm.proved, self.arm.unlike) if s < self.arm.limits.proven[1] or u]
 
     def follows(self, on):
         """Torque is on for ``on`` seconds and nobody has started the motion. Has every joint shown by then that its place is read? If not, the screen names it, and after LET_GO_S, before any Enter counts, the torque goes."""
@@ -512,7 +512,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     path = Path(folder) / f"{trial}.jsonl"
     log, held, broke, say = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None, arm.tell
     log.held, arm.tell = held, lambda text: say(in_words(text, held))
-    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {setup.FREE_MM} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
+    free = setup.FREE_PLATE_MM if (head.get("test") or {}).get("object") == "plate" else setup.FREE_MM
+    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {free} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
           "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
           "  Then stand at its right side, not behind it. Take it by the forearm with one hand, fingers out of the joints and the jaw, and bring it to the start pose. On the way swing the whole arm a little to and fro, "
           "and with the other hand swing, tip and turn its hand: there is no torque before every joint has moved. It has none yet and falls if you let go.", flush=True)
@@ -540,7 +541,7 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
             path = set_aside(path)
         except OSError as e:                        # it stays where it is, and the next run gets another id
             arm.tell(f"The log stays at {near(path)}: {e}")
-    if arm.rule == "frozen" and held.stage == "hold" and STIFF in arm.why[1]:
+    if arm.rule == "frozen" and held.stage == "hold" and "nothing could tremble" not in arm.why[1]:         # that sentence says itself that something leans on the arm
         arm.tell(NOBODY)
     if not again(arm, why):
         print(f"  For the agent, later: python -m arm.run why {near(path)}", flush=True)
@@ -603,6 +604,7 @@ def trial_log(arm, path, controller, **head):
 
 def real_try(arm, test, sheet, at, folder, name, ask=input, options=None):
     c = player.make(at, arm.spec, arm.kin, **(options or {}))
+    arm.trims = not c.level                         # as arm.trial does it: with that option, off by default, both would make up for the same sag
     why, told, went = watched(arm, c, c.segs[0].path[0], folder, name, ask, controller="arm.player", test=test, sheet=sheet)
     return why, c, told, went
 
@@ -703,10 +705,17 @@ def alone():
 
 
 def first_words(ask=input):
-    """The two things that only the owner can say, into private/arm.json. The rest of that file is written by arm.calibrate and arm.fit."""
+    """The things that only the owner can say, into private/arm.json. The rest of that file is written by arm.calibrate and arm.fit. The labels come first, while the power supply is still off: a servo for 7.4 V may not
+    survive the first second on 12 V. They are asked for once: as long as the file says so, not again."""
     agent = setup.agent_near(os.environ)
     if agent:
         raise setup.Refused(f"This is for the owner, in a terminal of their own ({agent}).")
+    old = json.loads(setup.OWNER.read_text()) if setup.OWNER.exists() else dict(profile="new")
+    if old.get("labels_read") is not True:
+        print("Is the arm's power supply still off? It stays off until every label is read. They must say:\n" + "\n".join(f"  - {x}" for x in setup.LABELS))
+        if ask("Did you read all eight, seven servos and the supply, and does each say that? Type yes: ").strip().lower() != "yes":
+            raise setup.Refused("Nothing was written. The power supply stays off, and pull its plug out of the arm. Show an agent a photo of each label that says something else (C001, C044, C046, 5 V, 6 V, 7.4 V, 6-9 V) or that cannot be read.")
+        old["labels_read"] = True
     found = ports()
     if not found:
         return
@@ -717,10 +726,9 @@ def first_words(ask=input):
         port = names[int(ask("Number of the arm's port, counted from 1: ")) - 1]
     if ask(f"The arm is on {port}. Is all of this true? The base {setup.ASK['base_fixed'].removeprefix('true once the base ')}. Type yes: ").strip().lower() != "yes":
         raise setup.Refused("Nothing was written. Fix the base first.")
-    old = json.loads(setup.OWNER.read_text()) if setup.OWNER.exists() else dict(profile="new")
     setup.OWNER.parent.mkdir(exist_ok=True)
     setup.OWNER.write_text(json.dumps(dict(old, base_fixed=True, port=port), indent=1) + "\n")
-    print(f"Written to {setup.OWNER}.")
+    print(f"Written to {setup.OWNER}. The arm's power supply may be switched on now.")
 
 
 def score(prediction, out, p):
@@ -757,16 +765,16 @@ def forecast(path):
     return p
 
 
-def plate_last(prediction, out, p):
-    """The plate is the hardest of the three and the arm pushes against its rack. So on the real arm it waits until block and spoon each had all their tries and landed within predict.MARGIN of
-    their forecast: before that the simulator has not shown that it knows this arm.
+def plate_waits(prediction, out, p):
+    """The arm pushes against the plate's rack. So on the real arm the plate waits until the block had all its tries and landed within predict.MARGIN of its forecast: before that the simulator has not shown that it
+    knows this arm. Until 27 December 2026 it waited for the spoon too. The most likely object now comes first, and the spoon, which will often be missed, says little about the arm.
 
     :raises Refused: with what is missing"""
-    rows = {r["object"]: r for r in score(prediction, out, p)}
-    missing = [f"the {o} " + ("has not had all its tries" if o not in rows or rows[o]["within_15_points"] is None else f"worked in {rows[o]['worked']} of {rows[o]['tries']} tries and {100 * rows[o]['expected_rate']:.0f}% was expected")
-               for o in ("block", "spoon") if not rows.get(o, {}).get("within_15_points")]
-    if missing:
-        raise setup.Refused("The plate comes last, once block and spoon have each landed within 15 points of their forecast: " + " and ".join(missing) + ". Show the agent the output of arm.run score.")
+    x = next((r for r in score(prediction, out, p) if r["object"] == "block"), None)
+    if not (x and x["within_15_points"]):
+        raise setup.Refused("The plate comes after the block, once that has landed within 15 points of its forecast: the block " +
+                            ("has not had all its tries" if x is None or x["within_15_points"] is None else f"worked in {x['worked']} of {x['tries']} tries and {100 * x['expected_rate']:.0f}% was expected") +
+                            ". Show the agent the output of arm.run score.")
 
 
 def job(p):
@@ -939,7 +947,7 @@ def main():
     forecast(a.prediction)
     p = predict.check(a.prediction, config, a.object)
     if a.object == "plate" and config.source == "real":
-        plate_last(a.prediction, a.out, p)
+        plate_waits(a.prediction, a.out, p)
     while True:
         try:
             with plain_end():

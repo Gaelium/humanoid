@@ -6,7 +6,8 @@
 
 Two designs. "lines": one error at a time, the others zero, a new possible arm for every try. "cloud": possible arms with every
 error drawn at once from WIDE, ten tries each; an error matters if the arms in one third of its range do worse than those in
-another third while all others vary.
+another third while all others vary. The made-up servos here are still the older ones, stiffer than any that others have measured (arm/simbus.py): P value, strength and gear friction are not among the errors,
+so these counts are kinder than arm/results/forecast.json, above all to the spoon.
 """
 import json
 import sys

@@ -1,7 +1,7 @@
 """The success rate the simulator expects of the arm. Before the arm is calibrated it is a range over the errors nobody
 can know yet; after the calibration it is frozen before anyone tries the arm.
 
-    python -m arm.predict jobs [--fit fit.json --profile profile.json --sizes measurements.json] > jobs.jsonl
+    python -m arm.predict jobs [--fit fit.json --profile profile.json --sizes measurements.json] [--feel no] > jobs.jsonl        "no": for a spoon with a thick handle, if the lead says so (results/stand_in.json)
     python -m simq submit --batch NAME --track pkg4 --entry arm.predict:job --jobs jobs.jsonl
     python -m arm.predict range NAME... > arm/results/forecast.json              before the calibration
     python -m arm.predict freeze NAME... arm/predictions/ID.json                 after it; then commit that file
@@ -9,7 +9,7 @@ can know yet; after the calibration it is frozen before anyone tries the arm.
 One arm keeps its zero errors, play, height and friction for all its tries, so a prediction is made of many
 possible arms: each is drawn once from the error ranges and does the same 20 frozen tries. The mean over arms is
 the expected rate; the spread between arms is what 20 real tries may show. "worked" is what the owner can see, "soft" also wants
-that nothing pressed on the table with more than 10 N, "clean" that nothing but the feeling touched it at all. Ranges come from arm/fit.py. Keys the
+that nothing pressed on the table with more than 10 N, "clean" that nothing but the feeling touched it at all. "turned" worked too: a plate that stands, but has rolled on in its rack (arm.trial.ROLLS). Ranges come from arm/fit.py. Keys the
 fit could not give, and all keys before a calibration, use ASSUMED and the file says so.
 
 ``check`` is the gate of the trial runner: no committed file for this very code, jaw and servo profile, no try.
@@ -58,8 +58,9 @@ def counts(runs):
     for r in runs:
         key = "worked" if r["delivered"] else f"{r['cause']}:{r['events'][0] if r['events'] else 'misplaced'}"
         why[key] = why.get(key, 0) + 1
+    turned = [r["delivered"] and not r["metrics"].get("unturned", True) for r in runs]         # a plate that stands, but has rolled on about its own axis: see trial.ROLLS
     soft = [r["delivered"] and max(r["metrics"].get("table_N", 0.), r["metrics"].get("touch_N", 0.)) <= trial.TOUCH_N for r in runs]
-    return dict(worked=sum(r["delivered"] for r in runs), soft=sum(soft), clean=sum(r["strict"] for r in runs), of=len(runs), why=why)
+    return dict(worked=sum(r["delivered"] for r in runs), soft=sum(soft), clean=sum(r["strict"] for r in runs), turned=sum(turned), of=len(runs), why=why)
 
 
 def job(p):
@@ -85,7 +86,7 @@ def measured_sizes(hand):
     return out
 
 
-def jobs(fit=None, profile=None, hand=None, arms=20):
+def jobs(fit=None, profile=None, hand=None, arms=20, options=OPTIONS):
     sizes = measured_sizes(hand)
     ranges, assumed, sheet = {k: list(v) for k, v in ASSUMED.items()}, list(ASSUMED), None
     if fit:
@@ -98,7 +99,7 @@ def jobs(fit=None, profile=None, hand=None, arms=20):
         sheet = fit["sheet"]
     real = bool(fit and fit["source"] == "real" and profile and profile.get("calibrated") is True)
     zeros = {str(j["servoId"]): j["zeroOffsetTicks"] for j in profile["joints"]} if profile else None      # they decide where each servo's scale ends
-    return [dict(object=o, zeros=zeros, size=sizes.get(o), options=OPTIONS.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,
+    return [dict(object=o, zeros=zeros, size=sizes.get(o), options=options.get(o, {}), jaw="stock", ranges=ranges, assumed=assumed, sheet=sheet, arms=list(range(ARM_SEED + 1, ARM_SEED + arms + 1)), calibrated=real,
                  profile=setup.profile_hash(profile) if profile else "mock") for o in trial.OBJECTS]
 
 
@@ -126,7 +127,7 @@ def gather(batches):
             expected_rate=round(float(k.mean() / n), 3), expected_rate_95=[round(float(x), 3) for x in np.quantile(means, (.025, .975))],
             worked=int(k.sum()), of=int(n * len(k)), without_touching_the_table=int(sum(a["clean"] for a in r["arms"])), per_arm=k.tolist(),
             twenty_tries_90=[int(np.quantile(k, .05, method="lower")), int(np.quantile(k, .95, method="higher"))],
-            within_10_N=int(sum(a["soft"] for a in r["arms"])), different_places=len({(t["pick"], t["goal"], t["turn"]) for t in r["tests"]}),
+            within_10_N=int(sum(a["soft"] for a in r["arms"])), worked_and_not_turned=int(sum(a["worked"] - a.get("turned", 0) for a in r["arms"])), different_places=len({(t["pick"], t["goal"], t["turn"]) for t in r["tests"]}),
             size_m=r.get("size"), options=r["options"], without_errors=[r["perfect"][k] for k in ("worked", "clean", "of")], outcomes=why, places_refused=r["places_refused"], tests=r["tests"])
     return dict(format="arm-prediction/1", status="calibrated" if g["calibrated"] else "uncalibrated", jaw=g["jaw"], profile=g["profile"], simulated=True,
                 commit=g["commit"], code=g["code"], batches=batches, seed=SEED, arm_seeds=got[0]["arms"] and [a["arm"] for a in got[0]["arms"]], ranges=g["ranges"],
@@ -159,7 +160,7 @@ def main():
     if do == "jobs":
         opt = dict(zip(sys.argv[2::2], sys.argv[3::2]))
         load = lambda k: json.loads(Path(opt[k]).read_text()) if k in opt else None
-        for p in jobs(load("--fit"), load("--profile"), load("--sizes")):
+        for p in jobs(load("--fit"), load("--profile"), load("--sizes"), options=OPTIONS if opt.get("--feel") != "no" else {k: v for k, v in OPTIONS.items() if "feel" not in v}):
             print(json.dumps(p))
     elif do == "range" and len(sys.argv) > 2:
         print(json.dumps(gather(sys.argv[2:]), indent=1))

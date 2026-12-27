@@ -1,6 +1,6 @@
 """What only the owner knows about the built arm, and the guard in front of the real driver.
 
-    private/arm.json   {"base_fixed": true, "port": ..., "profile": ..., "joints": ...}
+    private/arm.json   {"labels_read": true, "base_fixed": true, "port": ..., "profile": ..., "joints": ...}
 
 There is no default for any of these. A missing key stops with the question to answer. Known since 22 December 2026: the
 arm carries its stock hinge jaw, and it exists in one version only; left and right are names in files.
@@ -17,7 +17,13 @@ from .kin import HERE, MODELS
 
 FREE_MM, FREE_UP_MM = 650, 750     # nothing but the table and the object is so near the turning axis, on all sides, or so little above the table; people neither. In simulation (arm/results/room.json) the arm
 #   reaches 594 mm and falls up to 424 mm behind its axis (472 in the separate check of 25 December 2026), and up to 554 if a plate was left in its jaw
+FREE_PLATE_MM = 900                 # the same for the tries with a plate, all round and up: stretched out, with a plate of 180 mm in its jaw, the model reaches 762 mm from the axis and 852 mm above the table (a spoon: 619 and 709). Geometry
+#   over all joint angles, not seen in a run (separate reading of the page, 27 December 2026)
+LABELS = ("servos 1 to 3, the large ones: 3095, and 12 V or C002", "servos 4 to 7, the small ones: 3215, and 12 V, C018 or C047", "the power supply, beside OUTPUT: 12 V DC, 4 A or more")      # what they must say. Where
+#   that comes from: arm/sources.json, "labels". The same servos exist for 7.4 V (3095-C001; 3215-C001, C044 and C046) and look alike, and the board between supply and servos passes on whatever comes in
 ASK = {
+    "labels_read": "true once, with the supply still off, the labels of all seven servos and of the power supply were read, and each says what it must: " + "; ".join(LABELS) + ". If one says something else (C001, C044, C046, 5 V, "
+                   "6 V, 7.4 V, 6-9 V) or cannot be read, the supply stays off: show an agent a photo of it",
     "base_fixed": "true once the base stands flat on the table the objects lie on, nothing under it, clamped as step 1 says, and whenever it has torque nobody and nothing "
                   f"is within {FREE_MM} mm of its turning axis on any side, BEHIND it too",
     "port": "the arm's serial port on the machine that runs the bridge",
@@ -38,6 +44,7 @@ class Refused(SystemExit):
 
 @dataclass(frozen=True)
 class ArmConfig:
+    labels_read: bool
     base_fixed: bool
     port: str
     profile: dict
@@ -55,9 +62,12 @@ class ArmConfig:
 
 
 def check(c):
+    c = dict(c, labels_read=True) if c.get("port") == "mock" else c         # a mock arm has none
     missing = [k for k in ASK if k not in c]
     if missing:
         raise Refused("The owner has to answer first:\n" + "\n".join(f"  {k}: {ASK[k]}" for k in missing))
+    if c["labels_read"] is not True:
+        raise Refused(f"The arm's power supply stays off until all labels are read. labels_read: {ASK['labels_read']}")
     if c["base_fixed"] is not True:
         raise Refused(f"The arm stays off until its base is fixed. base_fixed: {ASK['base_fixed']}")
     if c["profile"] == "new":           # the drawing's zeros, one turn direction per joint, and torque stays off
@@ -76,7 +86,7 @@ def owner_config(path=OWNER):
 
 
 def remember(**files):
-    """Puts the calibration's own files into the owner's config, so that nobody has to edit it. port and base_fixed stay the owner's word."""
+    """Puts the calibration's own files into the owner's config, so that nobody has to edit it. port, labels_read and base_fixed stay the owner's word."""
     c = json.loads(OWNER.read_text())
     c.update({k: os.path.relpath(Path(f).resolve(), OWNER.parent.resolve()) for k, f in files.items()})
     OWNER.write_text(json.dumps(c, indent=1) + "\n")

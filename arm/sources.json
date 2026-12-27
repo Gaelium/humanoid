@@ -359,7 +359,7 @@
   "arm": [
    {
     "what": "servos 1 to 3: Feetech STS3095, 12 V; servos 4 to 7: STS3215, 12 V, 1:345",
-    "value": "as the maker lists them",
+    "value": "as the maker lists them. The gear ratio of the STS3095 was given as 1:345 at 5b03af1 and is 1:399 in today's list and in the data sheet of its 7.4 V version. The version for 12 V is the C002, see labels",
     "kind": "maker's parts list",
     "source": "AM-ARM, am-arm200/bom.md at 5b03af1",
     "url": "https://github.com/liyiteng/AM-ARM/blob/5b03af1ef6c80595bd988e0137cf8e7c35811eb6/am-arm200/bom.md"
@@ -446,18 +446,93 @@
    },
    {
     "what": "stall torque, STS3095",
-    "value": "95 kg cm (9.3 N m) at 7.4 V; 35 turns per minute without load",
-    "kind": "data sheet of the 7.4 V version",
+    "value": "95 kg cm (9.3 N m) at 7.4 V, 105 at 8.4 V; 35 and 40 turns per minute without load; for 6 to 9 V",
+    "kind": "data sheet of the C001, the 7.4 V version, which is not the one that the maker of the arm lists",
     "source": "Feetech STS3095-C001",
     "url": "https://cdn.shopify.com/s/files/1/0673/6848/5000/files/STS3095_PRODUCT_SPECIFICATION.pdf?v=1756297595"
+   },
+   {
+    "what": "stall torque, STS3095 for 12 V",
+    "value": "95 kg cm (9.3 N m), 22.5 rated; 31 turns per minute without load; 9.8 A stalled",
+    "kind": "what resellers write about the C002, read on 26 December 2026 in excerpts of a search only: their pages did not open. No data sheet of the C002 was found",
+    "source": "OpenELAB, AIFITLAB, Zennix",
+    "url": "https://openelab.io/products/feetech-st3095-c002-serial-servo"
    }
   ],
   "guesses": [
-   "No measurement of an STS3095 was found. Its torque at full voltage is drawn from 9.3 N m (data sheet) to 20.6 (2.2 times that, as the STS3215 turned out), its friction and its rotor as much larger than the small servo's as it is stronger.",
+   "No measurement of an STS3095 was found. Its torque at full voltage is drawn from 9.3 N m (data sheet of the C001 at 7.4 V, and resellers about the C002 at 12 V) to 20.6 (2.2 times that, as the STS3215 turned out), its friction and its rotor as much larger than the small servo's as it is stronger.",
    "That the STS3095 turns a lag into the same share of voltage as the STS3215: same maker, same registers.",
    "That friction of a built arm lies between 0.5 and 2 times the bench value: arms in use are looser or tighter than one servo in a vice.",
    "That the encoder sits behind the gears, on the shaft that carries the horn. If it sat before them, the play would hide from it.",
    "What a commanded step of 12 to 22 mrad does to a real STS servo nobody has published. arm/results/shake.json works it out from the values above."
+  ]
+ },
+ "labels": {
+  "read": "26 December 2026. What the page and arm/setup.py ask the owner to read before the supply is switched on for the first time. Nobody of this project has seen this arm's labels.",
+  "facts": [
+   {
+    "what": "the arm that is built here (follower)",
+    "value": "4 STS3215 (12 V, 1:345), 3 STS3095 (12 V, 1:399), Waveshare bus servo board, supply 12 V DC, 4 A, 48 W, plug 5.5 x 2.1 mm",
+    "kind": "maker's parts list",
+    "source": "AM-ARM, am-arm200/bom.md",
+    "url": "https://github.com/liyiteng/AM-ARM/blob/main/am-arm200/bom.md"
+   },
+   {
+    "what": "the arm that is moved by hand in the same kit (leader)",
+    "value": "7 STS3215 for 7.4 V, 1:147, on a supply of 5 V. Same housing, same plugs: a servo or a supply of the leader can end up in the other arm",
+    "kind": "maker's parts list",
+    "source": "AM-ARM, am-arm200/bom.md",
+    "url": "https://github.com/liyiteng/AM-ARM/blob/main/am-arm200/bom.md"
+   },
+   {
+    "what": "STS3095-C001",
+    "value": "7.4 V, for 6 to 9 V",
+    "kind": "data sheet",
+    "source": "Feetech STS3095-C001",
+    "url": "https://cdn.shopify.com/s/files/1/0673/6848/5000/files/STS3095_PRODUCT_SPECIFICATION.pdf?v=1756297595"
+   },
+   {
+    "what": "STS3095-C001 once more",
+    "value": "the maker's own page calls it 7.4V 95KG and gives 6V-12V as its range. That contradicts the data sheet; the lower value is taken",
+    "kind": "maker's product page",
+    "source": "Feetech",
+    "url": "https://www.feetechrc.com/555959.html"
+   },
+   {
+    "what": "STS3095-C002",
+    "value": "the version for 12 V. One reseller warns not to use the voltage of the C001 for it",
+    "kind": "resellers, read in excerpts of a search only",
+    "source": "OpenELAB, AIFITLAB, Zennix",
+    "url": "https://openelab.io/products/feetech-st3095-c002-serial-servo"
+   },
+   {
+    "what": "STS3215",
+    "value": "for 12 V: C018 and C047 (both 1:345). For 7.4 V: C001 (1:345), C044 (1:191), C046 (1:147)",
+    "kind": "reseller's course and list",
+    "source": "Seeed Studio",
+    "url": "https://wiki.seeedstudio.com/robotics/soarm_physical_ai_course_chapter_6/"
+   },
+   {
+    "what": "board between supply and servos",
+    "value": "takes 9 to 12.6 V and passes it on as it is: the supply must fit the servos",
+    "kind": "maker's page",
+    "source": "Waveshare Bus Servo Adapter (A)",
+    "url": "https://www.waveshare.com/wiki/Bus_Servo_Adapter_(A)"
+   },
+   {
+    "what": "a servo for 7.4 V on 12 V",
+    "value": "answers with an input voltage error, or is destroyed",
+    "kind": "an owner's report and the answer to it",
+    "source": "SO-ARM100, issue 174",
+    "url": "https://github.com/TheRobotStudio/SO-ARM100/issues/174"
+   },
+   {
+    "what": "where the label is",
+    "value": "on the large servos two short lines of white print on a narrow end, too small to read in the photo. The words of a C002 label were not found anywhere; another owner's STS3215 says 12V DC",
+    "kind": "maker's assembly photo, an owner's report",
+    "source": "AM-ARM, 01-servo-id-labels.jpg; le_snail, issue 8",
+    "url": "https://github.com/liyiteng/AM-ARM/blob/main/am-arm200/media/assembly/follower/01-servo-id-labels.jpg"
+   }
   ]
  }
 }

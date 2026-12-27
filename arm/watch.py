@@ -3,7 +3,7 @@
     python -m arm.watch jobs good|now|pace|clock|quiet|rules > FILE;  python -m simq submit --track pkg4 --batch NAME --entry arm.watch:job --jobs FILE
     python -m arm.watch NAME... > arm/results/watch.json             (that of "now": arm/results/good.json)
 
-arm/results/watch.json is of 24 December 2026, from before simbus.Published: its arms have the older, stiffer servos, and their trembling did not grow yet. "now" is ordinary arms with servos as others measured them, and the same arms with the older ones.
+All of these have servos as others measured them (simbus.Published). "now" is ordinary arms, and the same arms with the older, stiffer servos of before.
 
 "good": tries without any fault on mock arms, the way the owner starts them (arm.run.Held), plain ones as arm/predict.py draws them and worse ones (HARD).
 "pace": the same at seven cycle times, with load noise up to 0.05 of full scale. "clock": the same behind the real bridge, on the wall clock. A stop there is needless, except when the simulator
@@ -173,6 +173,7 @@ def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, de
     c = player.make(at, robot.spec_for(config), {TAG: trial.kin_for(robot.spec_for(config))}, **options)
     q0 = c.segs[0].path[0]
     arm, bus = trial.direct(config, world, q0, limits) if folder is None else trial.mock(config, world, q0, folder, limits)
+    arm.trims = not c.level
     eyes = Eyes(run.Held(c, arm, Hands(arm), q0), arm, None if folder else bus, fault, phase, delay)
 
     def hold(a):

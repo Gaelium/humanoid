@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import contextlib
 import datetime
+import dataclasses
 import errno
 import importlib
 import io
@@ -336,7 +337,7 @@ class Guard(unittest.TestCase):
     """The config decides, not the client that connects to the bridge."""
 
     def config(self, port):
-        return lambda: setup.check(dict(port=port, base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)))
+        return lambda: setup.check(dict(port=port, labels_read=True, base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)))
 
     def refused(self, why, config, *ask):
         with mock.patch.object(setup, "owner_config", config), mock.patch.object(setup, "owner_present", True), mock.patch.object(setup, "guard", lambda *a: None), \
@@ -714,10 +715,11 @@ class Terminal(unittest.TestCase):
         self.assertEqual(order, sorted(order))
         self.assertNotRegex(text[text.index("Torque is on"):], r"(?i)\blook|behind")
 
-    def doubted(self, stage, s, change, comes=21., **keys):
+    def doubted(self, stage, s, change, comes=21., limits={}, **keys):
         """A whole try as the owner starts it. ``change`` (arm, bus) spoils something s seconds after this stage of run.Held began, and nobody presses a key when the arm holds still, unless ``keys`` say so.
         -> arm, bus, what the screen said from then on, or None if the torque was cut at once, and what was seen on the way"""
         a, bus, q0 = arm()
+        a.limits = dataclasses.replace(a.limits, **limits)
         bus.hand = "start"                                      # somebody holds the arm until the torque comes on, and nobody catches it later
         bus.d.qpos[bus.qa[:6]] += .1                            # so that "to start" takes a while
         c, seen = player.make(AT, a.spec, a.kin), dict(t=None, done=False, really=[])
@@ -783,7 +785,7 @@ class Terminal(unittest.TestCase):
         cold, stuck, odd = lambda a, b: setattr(b, "cold", {3}), lambda a, b: b.stick([3]), lambda a, b: a.trip("weighed", "a made-up doubt")      # by then a stuck encoder is known and cuts at once
         for s, change, says, early in ((.5, cold, run.AWAY, b""), (3., cold, run.CHECKS, b"\n"), (6., cold, run.CHECKS, b""), (6., cold, run.HOLDS, b""), (.1, stuck, run.AWAY, b""), (.5, stuck, run.AWAY, b"\n"), (6., odd, run.AWAY, b"")):
             with self.subTest(f"{says[5:30]} {s} s {early}"):
-                a, bus, said, seen = self.doubted("hold", s, change, **{says: b"\n", "Torque is on": early, "Enter starts the motion now": b""})
+                a, bus, said, seen = self.doubted("hold", s, change, limits=self.LATE if change is stuck else {}, **{says: b"\n", "Torque is on": early, "Enter starts the motion now": b""})
                 self.assertTrue(said.startswith(run.CHECKS if says == run.HOLDS else says), said)
                 self.assertLess(a.stopped_at - a.held_at, .2 + run.CHECK_S * (says == run.HOLDS))
                 self.assertEqual(run.HOLDS in said, says == run.HOLDS)
@@ -800,14 +802,25 @@ class Terminal(unittest.TestCase):
                 self.orders(said, False)
                 self.assertTrue(seen["really"] and all(seen["really"]))
 
+    LATE = dict(lone=np.inf)                                    # robot.Limits as they were before a joint that stands still alone was known within 1 s
+
+    def test_an_encoder_that_freezes_alone_is_known_sooner(self):
+        """Since 26 December 2026: whichever it is, the torque goes within 3 s, without a doubt in between that could send somebody to the arm. The elbow has turned by about 80 degrees by then, before by 125"""
+        for servo in range(1, 7):
+            for s in (.1, .5):
+                with self.subTest(f"servo {servo}, {s} s"):
+                    a, bus, said, seen = self.doubted("hold", s, lambda a, b: b.stick([servo]))
+                    self.assertEqual((robot.RULES[a.rule][0], said), ("cut", None), a.why)
+                    self.assertLess(a.stopped_at - seen["t"], 3. + s)
+
     def test_an_encoder_that_freezes_as_the_torque_comes_on(self):
-        """Its servo runs away with the joint, and before the arm has trembled for a while no rule knows it for what it is. (The separate check of 25 December 2026: the elbow folds the arm back over its base in 1.3
+        """If no rule knew it for what it is, its servo would run away with the joint. (The separate check of 25 December 2026: the elbow folds the arm back over its base in 1.3
         to 3.7 s, "a load reading is not to be trusted", and the screen sent the owner there in 50 of 58 runs.) Whatever the program makes of it, nobody is told to come."""
         folded = 0
         for servo in range(1, 7):
             for s in (.1, .5):
                 with self.subTest(f"servo {servo}, {s} s"):
-                    a, bus, said, seen = self.doubted("hold", s, lambda a, b: b.stick([servo]))
+                    a, bus, said, seen = self.doubted("hold", s, lambda a, b: b.stick([servo]), limits=self.LATE)
                     if said is None:
                         self.assertEqual(robot.RULES[a.rule][0], "cut", a.why)
                         self.assertNotEqual(servo, 3)               # else this test no longer tests what it is for
@@ -1084,10 +1097,11 @@ class Terminal(unittest.TestCase):
 
     def test_no_enter_counts_before_every_encoder_has_followed(self):
         """An encoder that freezes as the torque comes on, after its joint was moved by hand: Enter never counts, pressed too early or not, the screen names the joint, and the torque goes LET_GO_S after it came on. (After the
-        separate check's chk5e-enter01: before, the motion began in 157 of 178 such runs.)"""
-        for servo, name, early in ((1, "shoulder pan", ()), (6, "wrist roll", (1., 4.)), (None, "", ())):
-            with self.subTest(name):
+        separate check's chk5e-enter01: before, the motion began in 157 of 178 such runs.) Of one joint alone arm/robot.py says it sooner: the second half is for what it does not find."""
+        for servo, name, early, limits in ((1, "shoulder pan", (), {}), (6, "wrist roll", (1., 4.), {}), (1, "shoulder pan", (), self.LATE), (6, "wrist roll", (1., 4.), self.LATE), (None, "", (), {})):
+            with self.subTest(name, limits=limits):
                 a, bus, q0 = arm()
+                a.limits, soon = dataclasses.replace(a.limits, **limits), bool(servo and not limits)
                 bus.hand = "start"
                 with Owner_s_hands(a, Enter_starts_the_motion_now=b"") as owner, stopkey(a) as keys:
                     a.connect()
@@ -1104,12 +1118,17 @@ class Terminal(unittest.TestCase):
                             named = named or (a.clock() - on if any("Not yet" in x for x in owner.said) else None)
                     except api.Stopped as e:
                         self.assertEqual((e.reason, e.torque_cut, h.counts, h.stage, bus.on), ("overload", True, False, "hold", False))
-                        self.assertIn(f"servo {servo} ({name}) did not follow the trembling in the first {run.LET_GO_S:.0f} seconds with torque", e.detail)
-                        self.assertAlmostEqual(named, run.WARN_S, delta=.1)
-                        self.assertIn(f"Not yet: servo {servo} ({name}) did not follow", " ".join(owner.said))
+                        if soon:
+                            self.assertIn(f"servo {servo} reads the same place while its goal goes to and fro", e.detail)
+                            self.assertLess(a.clock() - on, 3.5)
+                        else:
+                            self.assertIn(f"servo {servo} ({name}) did not follow the trembling in the first {run.LET_GO_S:.0f} seconds with torque", e.detail)
+                            self.assertAlmostEqual(named, run.WARN_S, delta=.1)
+                            self.assertIn(f"Not yet: servo {servo} ({name}) did not follow", " ".join(owner.said))
                         self.assertNotIn("Enter starts the motion now", " ".join(owner.said))
-                    self.assertEqual((h.counts, named is None), (servo is None, servo is None))
-                    self.assertAlmostEqual(a.clock() - on, run.LET_GO_S, delta=.1)
+                    self.assertEqual((h.counts, named is None), (servo is None, servo is None or soon))
+                    if not soon:
+                        self.assertAlmostEqual(a.clock() - on, run.LET_GO_S, delta=.1)
                     a.stop("owner_key")
 
     def test_an_arm_that_stops_trembling_before_the_motion(self):
@@ -1375,8 +1394,9 @@ class Terminal(unittest.TestCase):
                 text = "\n".join(r.said) + r.out
                 self.assertEqual(run.NOBODY in text, there)
                 if there:
-                    self.assertIn("did not follow the trembling in the first 6 seconds", r.arm.why[1])
-                    self.assertIn("Then do not start it again to see whether it happens again", text)
+                    self.assertIn("reads the same place while its goal goes to and fro", r.arm.why[1])
+                    self.assertIn("Did somebody still hold or touch the arm when it let go? Tell the agent yes or no. If nobody did, do not start it again to see whether it happens again", text)
+                    self.assertIn("The lead engineer reads that before any second start", text)
                     self.assertFalse(run.again(r.arm, r.why))
                     self.assertIn("arm.run why", text)
         self.assertIn("Switch the arm's power off, pull its USB cable, and show the agent the sentence above", run.SHOW)
@@ -1411,7 +1431,7 @@ class Why(unittest.TestCase):
         for name, fits, there in (
                 ("held as the torque comes on", ["held"], ("so the push was real", "both hands off the arm", "servo 2 at load")),
                 ("held or pushed after the motion", ["held"], ("stage: after the motion", "4 wrist flex")),
-                ("encoder freezes as the torque comes on", ["held", "encoder"], ("THE LOG CANNOT TELL these apart: an arm that was held or pushed and an encoder that stands still", "servo 5 (wrist yaw) did not follow",
+                ("encoder freezes as the torque comes on", ["held", "encoder"], ("THE LOG CANNOT TELL these apart: an arm that was held or pushed and an encoder that stands still", "servo 5 reads the same place while its goal goes to and fro",
                                                                                 "If nobody held it: no series of further starts", "ASKED AND MOVED")),
                 ("loads 0.4 of what they were", ["scale"], ("(servo 2)", "one common scale, nothing broken", "the lead's decision")),
                 ("loads 2.5 times what they were", ["scale"], ("the loads are 2.", "RULE    load (cuts the torque at once)")),
@@ -1518,6 +1538,12 @@ class Why(unittest.TestCase):
             self.assertEqual((got["rule"], got["fits"], got["start"][0]), ("frozen", fits, "no"))
             self.assertIn("servo 5 read the same place for longer than a healthy joint does", got["because"]["encoder"][0])
             self.assertNotIn("the others followed", str(got["because"]))
+        rows[-1]["sentence"] = "overload: the number of servo 5 runs away from its goal, 0.020 rad in 0.5 s, although it pushes the other way with load +0.23: its encoder is broken, or somebody pushes the arm"      # robot.Limits.away
+        for stage, fits in (("hold", ["held", "encoder"]), ("weigh again", ["encoder"])):
+            rows[-1]["stage"] = stage
+            got = why.judge(rows)
+            self.assertEqual((got["rule"], got["servos"], got["fits"], got["start"][0]), ("frozen", [5], fits, "no"))
+            self.assertIn("the number of servo 5 went one way while its motor pushed the other way", got["because"]["encoder"][0])
 
     def test_asked_and_moved(self):
         """After "did not follow the trembling" the agent reads for each joint how far it was asked to go and how far it went, and so tells a stiff arm from a broken joint"""
@@ -1542,6 +1568,49 @@ class Why(unittest.TestCase):
         self.assertTrue((got[:, 1] > got[:, 0] + 1.).all(), got)
         self.assertGreater((got[:, 3] > 0.).sum(), 3, got)
         self.assertIn("ANOTHER START? NO: first the check by hand", text)
+        # the sentence names one joint, the program believed it alone, and the owner may read that the others are well. They were not
+        x = why.judge(rows)
+        self.assertNotRegex(text, "the others followed|whatever the others did")
+        self.assertEqual(x["fits"][0], "held", x["because"])
+        self.assertNotIn("encoder", x["fits"])
+        rows[-1]["sentence"] = "overload: servo 5 has read the same place for 4.0 s and reports load +0.23: held fast, or its encoder is stuck"
+        x = why.judge(rows)
+        self.assertEqual((x["fits"], x["start"][0]), (["held", "encoder"], "no"))
+        self.assertRegex(x["because"]["encoder"][0], r"^servo 5 read the same place for longer than a healthy joint does\. Servos [\d, and]+ followed, but not far, servos? [\d, and]+ hardly moved either, by 0\.\d degrees at most$")
+        self.assertRegex(x["because"]["held"][-2], r"None of the others went further than \d+% of the way that they were asked: an arm that is stiff all over looks like that")
+        where = next(r["raw"] for r in rows if r["kind"] == "read" and r["raw"])
+        for r in rows:                                              # and if hardly any of them moved, no single encoder is to blame
+            if r["kind"] == "read" and r["raw"]:
+                r["raw"] = where
+        x = why.judge(rows)
+        self.assertEqual((x["fits"], x["start"][0]), (["held"], "no"))
+        self.assertRegex(x["because"]["encoder"][0], r"But servos 1, 2, 3, 4 and 6 hardly moved either, by 0\.0 degrees at most\. One encoder that fails does not hold the others back")
+        self.assertIn("Servos 1, 2, 3, 4, 5 and 6 stood still or nearly so, all at once: an arm that is held, or stiff all over, looks like that", str(x["because"]["held"]))
+        # three times the friction: the start works, and later the program believes one joint alone
+        x, rows = firm.attempt(8, gears=dict(gain=16., friction_scale=3., big_Nm=14., gear_load=.15, gear_mrad=10., dead_ticks=1.))
+        self.assertRegex(rows[-1]["sentence"], r"servo \d reads the same place while its goal goes to and fro")
+        x = why.judge(rows)
+        self.assertEqual((x["fits"][0], x["start"][0]), ("held", "no"))
+        self.assertRegex(str(x["because"]["held"]), r"None of the others went further than \d+% of the way")
+        for a in (7, 8, 9):                                         # and an encoder that does freeze is never called alive, nor its arm stiff
+            x = why.judge(firm.happened(a, "encoder freezes in the motion")[1])
+            self.assertIn("encoder", x["fits"], a)
+            self.assertNotRegex(str(x["because"]), "stiff all over|is alive")
+
+    def test_one_joint_that_is_named_and_what_the_others_did(self):
+        """It says only what the log shows: who followed, that last digits jumped, or that there is nothing to read"""
+        rows = record.read_stream(self.logs["encoder freezes as the torque comes on"])
+        got = why.judge(rows)
+        self.assertRegex(got["because"]["encoder"][0], r"^servo 5 stood still for the last \d\.\d s while its goal moved\. Servos 1, 2, 3, 4 and 6 followed$")
+        r = np.random.default_rng(1)
+        jumping = [dict(x, raw=[*x["raw"][:4], x["raw"][4] + int(r.integers(-3, 4)), *x["raw"][5:]]) if x["kind"] == "read" and x["raw"] else x for x in rows]
+        got = why.judge(jumping)
+        self.assertRegex(got["because"]["encoder"][0], "^the last digits of servo 5 went on jumping, but not as its goal went: an encoder that froze does that. Servos 1, 2, 3, 4 and 6 followed$")
+        self.assertEqual(got["fits"], ["held", "encoder"])
+        got = why.judge([x for x in rows if x["kind"] in ("header", "end")])
+        self.assertEqual((got["joints"], got["start"][0]), ([], "no"))
+        self.assertIn("The log holds no readings, so it does not say whether the others followed", got["because"]["encoder"][0])
+        self.assertNotIn("stood still together", str(got["because"]))
 
     def test_it_only_reads(self):
         """No socket, no bridge, no port, no program, no file written, and nobody is asked for the owner's flag. Also with a log that says it is of the real arm."""

@@ -15,6 +15,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import mujoco
@@ -250,7 +251,7 @@ class Loop(unittest.TestCase):
         self.assertFalse((a.proved >= limits.proven[1]).any(), a.proved)
 
     def test_it_grows_only_where_a_joint_stands_still(self):
-        a, bus, q0 = ready(dict(gain=16., friction_scale=.6, big_Nm=18., gear_load=.02, gear_mrad=1., dead_ticks=1.))       # P 16, little friction and hardly any play
+        a, bus, q0 = ready(dict(gain=16., friction_scale=.6, big_Nm=18., gear_load=.02, gear_mrad=1., dead_ticks=1.), limits=robot.Limits(lone=np.inf))       # P 16, little friction and hardly any play; and time to see it
         bus.stick([5])
         for _ in range(100):
             a.step(command(a, q0))
@@ -268,12 +269,90 @@ class Loop(unittest.TestCase):
                     a, bus, q0 = ready(dict(read_ms=ms - 4.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
                     r, n = a.reading, []
                     place = r.q["a"].copy()
-                    a.gate, a.way, a.widest = np.ones(6), np.full(6, .03), np.full(6, .03)
+                    a.gate, a.way, a.widest, a.put = np.ones(6), np.full(6, .03), np.full(6, .03), place
                     for i in range(int(7000 / ms)):
                         a.reading = dataclasses.replace(r, q={"a": place + np.round(shows(i, 1e-3 * ms * i)) / 651.9})
                         a._moves(1e-3 * ms)
                     self.assertLess(a.proved.max(), a.limits.proven[1])
                     self.assertEqual(a.state, "enabled")
+
+    def test_a_reading_has_to_go_with_its_goal(self):
+        """An encoder that froze while its last digits jump by 3 or 4 ticks passed for one that lives. Now it has to go as its goal goes: stopped within seconds at every cycle, and no joint of a healthy arm is taken for one"""
+        for ms in (36., 48., 62.):
+            for servo, kind in ((None, ""), (1, "flickers by 3"), (3, "flickers by 4"), (6, "flickers by 3"), (6, "flickers by 4")):
+                with self.subTest(ms=ms, servo=servo, kind=kind):
+                    a, bus, q0 = ready(dict(read_ms=ms - 4.), limits=robot.Limits(period_s=min(.040, 1e-3 * ms), cycle_s=(0., 1.)))
+                    if servo:
+                        shake.sick(kind, servo - 1)(bus, np.random.default_rng(servo))
+                    t, unlike = a.clock(), np.zeros(6)
+                    with contextlib.suppress(api.Stopped):
+                        while a.clock() - t < 9.:
+                            a.step(command(a, q0))
+                            unlike += 1e-3 * ms * a.unlike
+                    if servo:
+                        self.assertIn(a.rule, ("frozen", "load"), a.why)           # at 62 ms the wrist roll of this arm swings so hard after its lost encoder that its load is seen first
+                        self.assertTrue(a.rule == "load" or unlike[servo - 1] > 0.)
+                        self.assertEqual(np.delete(unlike, servo - 1).max(), 0.)
+                        self.assertRegex(a.why[1], f"servo {servo} ")
+                        self.assertLess(a.clock() - t, 4.)
+                    else:
+                        self.assertEqual(a.state, "enabled")
+                        self.assertLess(unlike.max(), .5)
+
+    def test_which_readings_go_with_their_goal(self):
+        """The measure by itself, on made-up readings over 6 s and at three cycles: late answers, small ones and slow ones are fine, jumping digits and a number that creeps are not. A goal at rest says nothing"""
+        swings = lambda t: .022 * 2. / np.pi * np.arcsin(np.sin(2. * np.pi * t / .8))
+        for ms in (36., 48., 62.):
+            t = np.arange(0., 6., 1e-3 * ms)
+            jumps = np.random.default_rng(3).integers(-4, 5, len(t)) / 651.9
+            for name, goal, reads, unlike in (("follows, 0.15 s late", swings(t), swings(t - .15), False), ("a fifth of the way", swings(t), .2 * swings(t - .1), False), ("travels", .2 * t, .2 * (t - .1), False), ("travels a fifth as far", .2 * t, .04 * t, True),
+                                              ("digits jump", swings(t), jumps, True), ("digits jump on the way", .2 * t, jumps, True), ("creeps", swings(t), .04 * t, True), ("rests", 0. * t, jumps, False)):
+                with self.subTest(name, ms=ms):
+                    a, _, _ = ready()
+                    now = [0.]
+                    a.clock, a.trail = lambda: now[0], []
+                    for x, g, q in zip(t, goal, np.round(reads * 651.9) / 651.9):
+                        now[0], a.put = x, np.full(6, g)
+                        a._alike(np.full(6, q))
+                    self.assertEqual(a.unlike.tolist(), [unlike] * 6)
+
+    def test_a_joint_alone_has_a_second(self):
+        """An encoder that froze 0.5 to 2 s after the torque had until the 6 seconds were over, and its servo drove the arm off meanwhile. Now it has 1 s from the widest trembling on, once the other five have followed. Not if a
+        second joint stands still too: that is a hand, or an arm that is stiff"""
+        before, now = ([x for x in shake.pair(dict(do="sick", kinds=["early"]), 111901, 16., old)] for old in (True, False))
+        self.assertTrue(all(x["came"] and x["rule"] not in (None, "key") and not x["began"] for x in now))
+        self.assertLess(max(x["after_s"] for x in now), 4.)
+        self.assertLess(np.median([x["after_s"] for x in now]), .7 * np.median([x["after_s"] for x in before]))
+        self.assertLess(max(x["off_mm"] for x in now), .5 * max(x["off_mm"] for x in before))
+        for servos, soon in (([5], True), ([5, 6], False)):
+            with self.subTest(servos=servos):
+                a, bus, q0 = ready()
+                bus.stick(servos)
+                t = a.clock()
+                with contextlib.suppress(api.Stopped):
+                    while a.clock() - t < run.LET_GO_S:
+                        a.step(command(a, q0))
+                self.assertEqual(a.clock() - t < 3.5, soon, a.why)
+
+    def test_the_wrist_roll_has_a_bound_of_its_own(self):
+        """The built arm gives it no stop, and the jaw's cable turns with it. No try is lost by the bound: those of the spoon that the planner once turned round go the other way round now"""
+        spec = robot.spec_for(CONFIG)
+        roll = spec.arms["a"][5]
+        self.assertEqual((roll.lower, roll.upper), (-robot.Limits.roll, robot.Limits.roll))
+        self.assertLess(np.degrees(robot.Limits.roll), 121.)
+        wide = robot.spec_for(CONFIG, robot.Limits(roll=np.pi))
+        self.assertGreater(wide.arms["a"][5].upper, 3.)
+        most = lambda t, spec: max(np.abs(np.asarray(s.path)[:, 5]).max() for s in player.plan(trial.place(t, trial.nominal_sheet()), spec, trial.kin_for(spec), **predict.OPTIONS.get("spoon", {})))
+        for pick, goal in (("P1", "P4"), ("P7", "P1"), ("P8", "P1")):          # three of the nine; it refuses none of the tries that it accepted before (counted by hand: block 144, spoon 72, plate 6)
+            t = dict(object="spoon", pick=pick, goal=goal, turn=90)
+            self.assertGreater(most(t, wide), 2.9)
+            self.assertLess(most(t, spec), .7)
+        a, bus, q0 = ready()
+        with self.assertRaises(api.Stopped):                        # and nobody else's goal gets past it
+            for x in np.linspace(q0[5], 2.4, 400):
+                a.step(command(a, np.r_[q0[:5], x]))
+        self.assertLess(abs(a.goal[5]), robot.Limits.roll + .1)
+        self.assertEqual(a.why[0], "joint_limit", a.why)
 
     def test_the_trembling_was_counted(self):
         """arm/results/shake.json: on made-up arms with servos as others have measured them the trembling of before stopped most healthy arms at the P value of the kit's software. Now none is stopped, no encoder that stands
@@ -302,9 +381,44 @@ class Loop(unittest.TestCase):
         self.assertTrue(all(x["url"].startswith("https://") and x["kind"] and x["source"] for x in sources["measured"] + sources["arm"]))
         self.assertGreater(len(sources["guesses"]), 3)
 
+    def test_the_pairs_were_counted(self):
+        """arm/results/alike.json: the same made-up arms with the program of a28ed60 and with this one. It stops no more healthy arms, finds every encoder whose last digits jump by 3 or 4 ticks, and one that freezes in the first
+        two seconds sooner. One that creeps away is found sooner too since 27 December 2026 (robot.Limits.away)"""
+        z = json.loads((HERE / "results" / "alike.json").read_text())
+        self.assertEqual((z["code"], z["simulated"], z["jobs"][0]), ([trial.plays_hash()], True, z["jobs"][1]))
+        both = lambda name, key: [sum(z[name][P][when][key] for P in ("P 32", "P 16")) for when in ("before", "now")]
+        self.assertEqual((both("start", "runs"), both("start, friction 2", "runs")), ([120, 120], [200, 200]))
+        for name in ("start", "start, friction 2", "slow"):
+            before, now = both(name, "stopped")
+            self.assertLessEqual(now, before, name)
+        for kind in ("flickers by 3", "flickers by 4", "frozen", "early", "creeps"):
+            name = f"sick, {kind}"
+            self.assertEqual(both(name, "stopped")[1], both(name, "runs")[1], kind)
+        for kind in ("flickers by 3", "flickers by 4"):
+            before, now = both(f"sick, {kind}", "stopped")
+            self.assertLess(before, .3 * now)
+            for moment in ("hold", "move:0"):
+                self.assertLess(max(z[f"roll, {kind}, {moment}"][P]["now"]["turned_deg"][3] for P in ("P 32", "P 16")), 45.)       # before it was half a turn
+        for kind, share in (("early", .2), ("creeps", .25)):              # 1 of 72 against 14, 9 of 72 against 42
+            before, now = both(f"sick, {kind}", "over_200_mm")
+            self.assertLess(now, share * before, kind)
+
     def soon(self, stage):
         """s after which an encoder that froze in this stage must have stopped the arm, with a few cycles on top. In the feeling descent nothing may tremble, and it takes so long at the most"""
         return robot.Limits.numb[2 if stage in ("hold", "back", "go", "end") else 1] + .15 + (2. * player.FEEL_M / player.FEEL_SPEED if stage == "+feel table" else 0.)
+
+    def test_a_number_that_creeps_away_ends_the_hold_soon(self):
+        """robot.Limits.away: an encoder whose number runs off by itself while the arm holds its first pose. An arm that is stiff all over is not taken for one"""
+        go = {"Enter starts the motion now": (3., "enter")}
+        for arm, k, gain in ((113412, 0, 16.), (113415, 1, 32.), (113416, 4, 16.)):
+            with self.subTest(arm=arm, encoder=k + 1, P=gain):
+                x, _ = firm.attempt(arm, shake.sick("creeps", k), gears=dict(gain=gain), first=True, keys=go, until="to start")
+                self.assertEqual((x["rule"], x["began"]), ("frozen", False))
+                self.assertIn(f"the number of servo {k + 1} runs away from its goal", x["detail"])
+                self.assertLess(x["after_s"], 2.)
+                self.assertLess(x["ran_mm"], 200.)
+        x, _ = firm.attempt(113412, gears=dict(gain=16., friction_scale=2.), first=True, keys=go, until="to start")
+        self.assertEqual(x["rule"], "key")
 
     def test_an_encoder_that_freezes_is_noticed_in_every_stage(self):
         """Each of the six in each stage, at both P values: within 2.5 s, or 4 in the holds before and after the motion, where a hand may be at the arm. A motion that breaks off may end in that hold."""
@@ -785,11 +899,11 @@ class Answers(unittest.TestCase):
 
 class Owner(unittest.TestCase):
     def real(self, **kw):
-        return setup.check(dict(dict(port="/dev/ttyACM0", base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)), **kw))
+        return setup.check(dict(dict(port="/dev/ttyACM0", labels_read=True, base_fixed=True, profile=dict(setup.mock_profile(), calibrated=True)), **kw))
 
     def test_nothing_about_the_built_arm_has_a_default(self):
         for k in setup.ASK:
-            c = dict(port="x", base_fixed=True, profile={})
+            c = dict(port="x", labels_read=True, base_fixed=True, profile={})
             del c[k]
             with self.assertRaisesRegex(setup.Refused, k):
                 setup.check(c)
@@ -797,6 +911,10 @@ class Owner(unittest.TestCase):
             setup.owner_config("/nonexistent/arm.json")
         with self.assertRaisesRegex(setup.Refused, "base"):     # and it stays off until the owner has said the base is fixed
             self.real(base_fixed=False)
+        for word in (False, "yes", 1):
+            with self.assertRaisesRegex(setup.Refused, "power supply stays off until all labels are read"):
+                self.real(labels_read=word)
+        self.assertTrue(setup.check(dict(port="mock", base_fixed=True, profile={})).labels_read)        # a mock arm has no labels
         self.assertEqual({setup.mock_config().jaw, self.real().jaw}, {"stock"})
 
     def checked(self, tmp, **wrong):
@@ -810,7 +928,7 @@ class Owner(unittest.TestCase):
             return out, said, hands.bus.zero
 
     def test_the_config_grows_without_an_editor(self):
-        """setup asks for port and base, the joint check and the fit add their files, and torque waits for all of them. Nothing is opened."""
+        """setup asks for the labels, port and base, the joint check and the fit add their files, and torque waits for all of them. Nothing is opened."""
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             own, ports = tmp / "private" / "arm.json", [Path("/dev/ttyACM98"), Path("/dev/ttyACM99")]
@@ -819,12 +937,24 @@ class Owner(unittest.TestCase):
                 with mock.patch.object(setup, "agent_near", lambda env: "an agent above it"), self.assertRaisesRegex(setup.Refused, "for the owner"):
                     run.first_words(ask=lambda s: self.fail("asked an agent"))
                 with mock.patch.object(setup, "agent_near", lambda env: None):
+                    for no in ("no", "", "y"):              # one label that says something else: the port is not even looked for
+                        with mock.patch.object(run, "ports", lambda: self.fail("went on")), self.assertRaisesRegex(setup.Refused, "The power supply stays off, .* Show an agent a photo"):
+                            run.first_words(ask=lambda s: asked.append(s) or no)
+                    self.assertTrue(all("all eight, seven servos and the supply" in s for s in asked))
                     with self.assertRaisesRegex(setup.Refused, "Fix the base first"):
-                        run.first_words(ask=lambda s: "2" if "Number" in s else "no")
+                        run.first_words(ask=lambda s: "2" if "Number" in s else "yes" if "all eight" in s else "no")
                     self.assertFalse(own.exists())
-                    run.first_words(ask=lambda s: asked.append(s) or ("2" if "Number" in s else "yes"))
+                    asked.clear()
+                    with contextlib.redirect_stdout(io.StringIO()) as out:
+                        run.first_words(ask=lambda s: asked.append(s) or ("2" if "Number" in s else "yes"))
+                    self.assertEqual(["all eight" in s for s in asked], [True, False, False])          # the labels first, while the supply is off
+                    self.assertTrue(all(x in out.getvalue() for x in setup.LABELS))
+                    self.assertLess(out.getvalue().index("supply still off"), out.getvalue().index("may be switched on now"))
                     self.assertIn("ttyACM99", asked[-1])
-                    self.assertEqual(json.loads(own.read_text()), dict(profile="new", base_fixed=True, port="/dev/ttyACM99"))
+                    self.assertEqual(json.loads(own.read_text()), dict(profile="new", labels_read=True, base_fixed=True, port="/dev/ttyACM99"))
+                    asked.clear()
+                    run.first_words(ask=lambda s: asked.append(s) or ("2" if "Number" in s else "yes"))
+                    self.assertFalse(any("all eight" in s for s in asked))              # said once, it stands
                     new = setup.owner_config(own)
                     with self.assertRaisesRegex(setup.Refused, "only set by eye"):
                         setup.guard_motion(new)
@@ -891,7 +1021,7 @@ class Owner(unittest.TestCase):
                 self.assertTrue((ticks > 0).all() and (ticks < 4095).all())     # never across the end of a scale
 
     def test_the_wrist_turns_the_way_its_scale_allows(self):
-        """The same grasp exists with the hand the other way round. Which one is taken follows from where this arm's servo 6 ends."""
+        """The same grasp exists with the hand the other way round. Which one is taken follows from where this arm's servo 6 ends, or from the bound of our own (robot.Limits.roll), whichever comes first."""
         t = dict(object="spoon", pick="P5", goal="P8", turn=90)
         turned = {}
         for deg in (-60., 0., 60.):
@@ -899,13 +1029,28 @@ class Owner(unittest.TestCase):
             profile = setup.mock_profile()
             j = next(x for x in profile["joints"] if x["servoId"] == 6)
             j["zeroOffsetTicks"] = round(2048 + j["sign"] * np.radians(deg) * j["ticksPerRadian"])
-            spec = robot.spec_for(setup.check(dict(port="mock", base_fixed=True, profile=profile)))
-            own = [spec.arms["a"][5].lower, spec.arms["a"][5].upper]
-            roll = np.concatenate([s.path[:, 5] for s in player.plan(trial.place(t, trial.nominal_sheet()), spec, trial.kin_for(spec))])
-            self.assertTrue(own[0] <= roll.min() and roll.max() <= own[1], (deg, own))
+            for bound in (robot.Limits.roll, np.pi):
+                spec = robot.spec_for(setup.check(dict(port="mock", base_fixed=True, profile=profile)), robot.Limits(roll=bound))
+                own = [spec.arms["a"][5].lower, spec.arms["a"][5].upper]
+                roll = np.concatenate([s.path[:, 5] for s in player.plan(trial.place(t, trial.nominal_sheet()), spec, trial.kin_for(spec))])
+                self.assertTrue(own[0] <= roll.min() and roll.max() <= own[1], (deg, own))
+                self.assertLessEqual(max(-own[0], own[1]), bound)
             turned[deg] = own
         self.assertLess(turned[60.][1], turned[0.][1] - .8)
         self.assertGreater(turned[-60.][0], turned[0.][0] + .8)
+
+    def test_the_joint_check_finds_an_encoder_with_a_wrong_scale(self):
+        """An encoder that shows 30 or 50 percent of the way follows every goal, because its servo believes it: no trembling can find that. A hand that turns the joint by 15 degrees does, in step 5"""
+        for share, k in ((30, 1), (50, 1), (50, 5)):
+            with self.subTest(share=share, servo=k + 1), tempfile.TemporaryDirectory() as tmp:
+                answers, said = iter(["45,3"] * 9), []
+                with calibrate.mock_owner(dict(zero_mrad=90.), clock=link.Clock()) as (a, hands):
+                    hands.ask = lambda text: next(answers) if "in mm" in text or "In mm" in text else "n" if "do this joint again" in text else ""
+                    a.connect_only()
+                    shake.sick(f"shows {share}", k)(hands.bus, np.random.default_rng(1))
+                    out = calibrate.check_joints(a, Path(tmp) / "joints.json", hands, said.append)
+                self.assertFalse(out["ok"])
+                self.assertRegex(" ".join(said), f"WRONG: servo {k + 1} read")
 
     def test_the_tests_stay_inside_what_the_joint_check_asks_for(self):
         """An arm with nothing but the ranges of kin.NEED can still do its tests: every place of the block, and as many of the spoon as any arm."""
@@ -1131,30 +1276,31 @@ class Owner(unittest.TestCase):
 
     def test_the_owner_page(self):
         page = checklist.checklist()
-        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Fix the base", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in", "arm.run setup", "arm.run bridge", "arm.calibrate joints private/cal1",
-                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "trembling by up to 3 degrees", "within 6 seconds, the arm drops. Did nobody hold it? No second start: power off, show the agent the log", "weighs itself",
-                                      "9. The forecast", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two", "Spoon, 20 tries",
-                                      "only if block and spoon EACH landed within 15 points", "Plate, 20 tries", "camera depth")]
+        at = [page.index(x) for x in ("FALLS", "Have ready", "1. Read the labels, then fix the base", "read the labels of all seven servos and of the supply", "Stand the base flat", "Sheet K5", "Sheet K3", "3. Get the laptop ready", "arm.run rehearse", "4. Before the USB cable goes in", "simq pause", "Close every agent session", "arm.run alone", "simq resume", "5. Wake the arm up", "USB cable in, power supply still off", "arm.run setup", "Only then switch the power on", "arm.run bridge", "arm.calibrate joints private/cal1",
+                                      "6. Touch the crosses", "arm.calibrate touch", "arm.fit private/cal1", "7. Film every motion", "8. Slow motion", "arm.calibrate excite", "THERE", "trembling by up to 3 degrees", "within 6 seconds, the arm drops. Did nobody hold it? No second start until the lead engineer has read the log: power off, show it to the agent", "weighs itself", "If the hand goes on turning about its own length, press any key",
+                                      "9. The forecast that every try needs", "Arm power off, USB cable out", "10. First pick", "--object block --owner", "20 tries. Each Enter", "arm.run score", "11. The other two",
+                                      "only if the block landed within 15 points", "Plate, 20 tries", "Spoon, 20 tries, whatever the others did", "camera depth")]
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
-        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "Sheet K3 says how to build the rack"):
+        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "in its rack (K3)", f"Now keep {setup.FREE_PLATE_MM} mm free all round and up, YOUR PLACE too"):
             self.assertIn(there, page)
         for there in ("two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick", "3 mm beyond the line through the cross", "at 3 mm the program refuses every place"):
             self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
         for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
-                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"run off, in simulation by up to {checklist.runs_away()}", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
-                      "within half a minute", f"after {run.WAITS_S:.0f} seconds, or sooner, it lets go by itself", "do not run it again: power off, USB out, show the agent the sentence"):
+                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"swing the fingertip by up to {checklist.runs_away()} in simulation, but not past those {setup.FREE_MM} mm", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "within half a minute", f"Both times, after {run.WAITS_S:.0f} seconds or sooner, it lets go by itself", "If that is &quot;Do not run it again&quot;: power off, USB out, and only then show the agent the sentence", "feel the joint that it names: it must resist turning like its neighbours, its horn screw tight. Then step 5 must pass again",
+                      "No start before that, not even if <code>python -m arm.run why</code> answers YES"):
             self.assertIn(there, box)
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", box)
         a, _, q0 = ready(tell=(said := []).append)
         with self.assertRaises(api.Stopped):
             a.wait_for_hand("same", "a test")
         self.assertIn("THE ARM HOLDS STILL AND WAITS FOR YOU", said[0])     # word for word what the screen says
-        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "START", "CYCLE", "FORECAST"}, set())
-        self.assertRegex(box, r"stop a healthy arm too, in simulation in \d+ of \d+ tries\. After any stop")
+        self.assertEqual(set(re.findall(r"\b[A-Z]{4,}\b", page)) & {"RUNS", "NEEDLESS", "DROPS", "LETSGO", "LETGO", "CYCLE", "FORECAST"}, set())
+        self.assertRegex(box, r"stop a healthy arm too, in simulation in \d+ of \d+ tries<")
         self.assertRegex(page, r"outside 36 to 66 ms per round the arm gets no torque")
         self.assertIn("read cal2 wherever this page says cal1", page)
         self.assertIn("Change nothing in a servo", page)
@@ -1164,15 +1310,24 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12680)         # printed from Firefox on 25 December 2026, with the drawing, 12672 of them fill two letter pages; with 12682 the foot ran on to a third
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12583)         # printed from Firefox on 27 December 2026: with 12582 it is two letter sheets, with 12593 three. One line more in the red box moved a whole step to the second sheet and its foot to a third: print it again after every change
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
-        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "Torque comes on", "back to YOUR PLACE, one hand at the power switch",
-                                          "Enter starts the motion, but only once the screen says so", f"If a joint does not follow within {run.LET_GO_S:.0f} seconds, the arm drops", "Did nobody hold it? No second start: power off, show the agent the log", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before", "When it says STAY AWAY, stay away")]
+        self.assertIn("Only after steps 1 to 7, with the joint check of step 5 passed", eight)
+        one = page[page.index("1. Read the labels"):page.index("2. Grip and sizes")]
+        for there in ("Before its power supply is switched on for the first time", "Servos 1 to 3, the large ones: 3095, and 12 V or C002", "Servos 4 to 7, the small ones: 3215, and 12 V, C018 or C047", "beside OUTPUT: 12 V DC, 4 A or more",
+                      "The same servos exist for 7.4 V (C001, C044, C046), look alike, and 12 V may destroy them", "If a label says something else or cannot be read, the supply stays off: show an agent a photo"):
+            self.assertIn(there, one)
+        for label, kind in zip(setup.LABELS, (("3095", "12 V or C002"), ("3215", "12 V, C018 or C047"), ("12 V DC, 4 A or more",))):       # the page and the screen ask for the same words
+            self.assertTrue(all(k in label and k in one for k in kind), label)
+        known = json.loads((HERE / "sources.json").read_text())["labels"]
+        self.assertGreater(len(json.dumps(known)), 1000)
+        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "s cable not wound round the wrist", "torque comes on", "Let go at once, step back", f"a part that fails can swing the hand by up to {checklist.runs_away()}", "To YOUR PLACE, one hand at the power switch",
+                                          "Only from there: Enter starts the motion, once the screen says so", f"If a joint does not follow within {run.LET_GO_S:.0f} seconds, the arm drops", "Did nobody hold it? No second start until the lead engineer has read the log", "twice the usual friction may not get through this, and can drop backwards", "If the hand goes on turning about its own length, press any key", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before", "When it says STAY AWAY, stay away")]
         self.assertEqual(order, sorted(order))
-        self.assertLess(eight.index("take it by the forearm, fingers out of the joints and the jaw"), eight.index("Torque comes on"))      # where the hand belongs stands where it takes the arm for the first time
-        self.assertIn("After any stop but your own key, do what the last line says", box)
+        self.assertLess(eight.index("take it by the forearm, fingers out of the joints and the jaw"), eight.index("torque comes on"))      # where the hand belongs stands where it takes the arm for the first time
+        self.assertIn("After any stop but your own key, do what the last line on the screen says", box)
         self.assertNotIn("Tell the agent if it happens more often", page)
-        self.assertNotRegex(eight[eight.index("Torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
+        self.assertNotRegex(eight[eight.index("torque comes on"):], r"(?i)look")     # nobody leans over an arm with torque to see what is behind it
         self.assertNotIn("from the side", page)
         self.assertNotIn("pip install", page)
 
@@ -1192,6 +1347,15 @@ class Owner(unittest.TestCase):
         for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {checklist.drops()} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
             self.assertIn(there, page)
         self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
+
+    def test_a_plate_in_the_jaw_needs_more_room(self):
+        """Stretched out with a plate the arm reaches past the circle that is enough for everything else: the page and the screen say so."""
+        self.assertGreater(setup.FREE_PLATE_MM, 852)                # the highest point of a plate of 180 mm, see arm/setup.py
+        for kind, near in (("block", setup.FREE_MM), ("spoon", setup.FREE_MM), ("plate", setup.FREE_PLATE_MM), (None, setup.FREE_MM)):
+            out = io.StringIO()
+            with mock.patch.multiple(run, filmed=mock.DEFAULT, trial_log=mock.DEFAULT, Held=mock.DEFAULT, StopKey=mock.Mock(side_effect=KeyError)), contextlib.redirect_stdout(out), self.assertRaises(KeyError):
+                run.watched(SimpleNamespace(state="connected", tell=print, key=None), None, None, ".", "x", **({"test": dict(object=kind)} if kind else {}))
+            self.assertIn(f"BEHIND the base, within {near} mm of the turning axis", out.getvalue())
 
     def test_the_screen_sends_nobody_to_an_arm_that_is_not_in_front(self):
         """arm/results/words.json: 24 faults and pairs of faults at up to 11 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis.
@@ -1340,24 +1504,24 @@ class Owner(unittest.TestCase):
                 self.assertTrue(str(e.exception).startswith(said) or said in str(e.exception), e.exception)
                 self.assertIn("with the file name that the agent gave you", str(e.exception))
 
-    def test_the_plate_comes_last(self):
-        """On the real arm no plate before block and spoon each came within 15 points of their forecast."""
+    def test_the_plate_waits_for_the_block(self):
+        """On the real arm no plate before the block came within 15 points of its forecast. The spoon has no say."""
         p = dict(status="calibrated", objects={o: dict(tests=[{}] * 20, expected_rate=e, twenty_tries_90=[15, 20]) for o, e in (("block", .95), ("spoon", .9), ("plate", .9))})
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "p1.json").write_text(json.dumps(p))
-            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_last(Path(tmp) / "p1.json", tmp, p)
+            path, tell = Path(tmp) / "tries.jsonl", lambda: run.plate_waits(Path(tmp) / "p1.json", tmp, p)
             add = lambda kind, worked, n=20: [record.append(path, dict(request=dict(set="p1", task=kind, index=i), source="real", delivered=i < worked, trial=f"p1-{kind}-{i:02d}", hashes=dict(prediction="x"))) for i in range(n)]
-            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries and the spoon has not"):
+            add("spoon", 18)
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries"):
                 tell()
-            add("block", 19)
-            add("spoon", 11, 19)
-            with self.assertRaisesRegex(setup.Refused, "forecast: the spoon has not had all its tries"):
+            add("block", 15, 19)
+            with self.assertRaisesRegex(setup.Refused, "the block has not had all its tries"):
                 tell()
-            add("spoon", 1, 1)
-            with self.assertRaisesRegex(setup.Refused, "the spoon worked in 12 of 20 tries and 90% was expected"):
+            add("block", 0, 1)
+            with self.assertRaisesRegex(setup.Refused, "the block worked in 15 of 20 tries and 95% was expected"):
                 tell()
             path.write_text("")
-            add("block", 17), add("spoon", 18)
+            add("block", 17), add("spoon", 2)
             tell()
 
     def test_before_the_cable_goes_in(self):
@@ -1621,6 +1785,17 @@ class Numbers(unittest.TestCase):
                     self.assertLess(at, page.index(tries), real)
         self.assertIn("slow motion before", real)
 
+    def test_another_spoon_is_named_and_not_played(self):
+        """arm/results/stand_in.json: a spoon with a thick handle, played without feeling. Sheet K3 names it with its forecast, and says that it is not theirs to choose"""
+        z, now = (json.loads((checklist.HERE / "results" / f"{n}.json").read_text()) for n in ("stand_in", "forecast"))
+        self.assertEqual((z["code"], z["status"], list(z["objects"])), (trial.plays_hash(), now["status"], ["spoon"]))
+        o = z["objects"]["spoon"]
+        self.assertEqual((o["options"], predict.OPTIONS["spoon"]), ({}, dict(feel=True)))
+        self.assertGreaterEqual(o["size_m"][2], player.THICK)
+        self.assertGreater(o["worked"], now["objects"]["spoon"]["worked"])
+        self.assertIn(f"it works in {o['worked']} of {o['of']}, but only with another setting. Use it only if the lead engineer says so", checklist.sheets())
+        self.assertEqual({p["object"]: p["options"] for p in predict.jobs(options={})}, dict.fromkeys(trial.OBJECTS, {}))
+
     def test_noisy_load_readings_are_measured_and_said(self):
         """The watches for quiet faults take very noisy load readings for a fault (pkg4-sweep50: from 0.10 of full scale on)."""
         self.assertIn("is fine).", fit.steady(dict(elbow_flex=dict(load_noise=fit.value(.02, .001)))))
@@ -1644,7 +1819,7 @@ class Numbers(unittest.TestCase):
         arms = {a for j in predict.jobs() for a in j["arms"]}
         self.assertFalse(arms & ({*range(1, 201)} | {*range(5000, 7020)}))
         self.assertNotEqual(predict.SEED, 20261222)
-        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "None of these tries was used", checklist.checklist())
+        self.assertIn("not used for tuning" if json.loads((trial.HERE / "results" / "forecast.json").read_text())["seed"] != predict.SEED else "The program was not tuned on these tries", checklist.checklist())
 
     def test_the_joint_check_can_be_practised_without_the_arm(self):
         import sys
@@ -1708,7 +1883,7 @@ class Numbers(unittest.TestCase):
             git("add", "-A"), git("commit", "-m", "prediction")
             self.assertEqual(predict.check(path, CONFIG, "block"), p)
             with self.assertRaisesRegex(setup.Refused, "own calibration"):
-                predict.check(path, setup.check(dict(port="/dev/ttyACM0", base_fixed=True, profile=setup.mock_profile())), "block")
+                predict.check(path, setup.check(dict(port="/dev/ttyACM0", labels_read=True, base_fixed=True, profile=setup.mock_profile())), "block")
             a = argparse.Namespace(prediction=str(path), object="block", out=tmp + "/tries", hidden_arm=3, fast=True)
             got = [run.next_try(a, CONFIG, p) for _ in range(3)]
             self.assertEqual([r and r["request"]["test"]["pick"] for r in got], ["P4", "P5", None])
