@@ -301,7 +301,7 @@ class Held:
             self.jaw = api.Grip(float(np.clip(r.jaw[TAG], 0., self.arm.spec.jaws[TAG].max_open)))
             self.since = self.on = r.t
             self.keys.wait()
-            self.arm.tell("  Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet. Let go slowly, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
+            self.arm.tell("  Torque is on and the arm holds itself, trembling on purpose: a little at first, and more in a joint that does not move yet. Let go gently, but at once, take both hands away and go back to YOUR PLACE, one hand at the power switch.\n"
                           "  If you go on holding it, and above all if you push or lift it, it may let go by itself.\n"
                           f"  Enter does nothing for the first {LET_GO_S:.0f} seconds. It counts only once every joint has followed the trembling, and the screen says when; if one has not by then, the torque goes and the arm falls.\n"
                           "  ANY other key cuts the torque: the arm falls.")
@@ -512,8 +512,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     path = Path(folder) / f"{trial}.jsonl"
     log, held, broke, say = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None, arm.tell
     log.held, arm.tell = held, lambda text: say(in_words(text, held))
-    near = setup.FREE_PLATE_MM if (head.get("test") or {}).get("object") == "plate" else setup.FREE_MM
-    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {near} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
+    free = setup.FREE_PLATE_MM if (head.get("test") or {}).get("object") == "plate" else setup.FREE_MM
+    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {free} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
           "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
           "  Then stand at its right side, not behind it. Take it by the forearm with one hand, fingers out of the joints and the jaw, and bring it to the start pose. On the way swing the whole arm a little to and fro, "
           "and with the other hand swing, tip and turn its hand: there is no torque before every joint has moved. It has none yet and falls if you let go.", flush=True)

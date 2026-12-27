@@ -44,7 +44,7 @@ K1 = ("Plate, glazed", "Spoon, bare steel", "Drinking glass", "Wooden block or c
 RANGES_M = (.30, .50, .80)
 
 READY = (
-    "A flat table, 720 mm deep and 1.3 m wide, 600 mm of free floor behind it. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
+    "A flat table, 720 mm deep and 1.3 m wide, 820 mm of free floor behind it. Two clamps that reach 60 mm in and stand at most 60 mm high, four bits of wood",
     "The arm, its power supply with a switch, its USB cable: both cables reach YOUR PLACE in the drawing. There a small table for them and the laptop. Tape, a ruler",
     "crosses-letter.pdf (or crosses-a4.pdf) printed at 100%, \"Actual size\", and sheets.html. The black bar must be 99 to 101 mm long",
     f"A bare wooden block of about {1e3 * SIZES['block'][0]:.0f} x {1e3 * SIZES['block'][1]:.0f} x {1e3 * SIZES['block'][2]:.0f} mm: no side of its base longer than 45 mm, 40 to 55 mm high",
