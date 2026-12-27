@@ -25,7 +25,7 @@ AFTER A CRASH read the zero again. Above the largest load of the simulated runs 
 WHAT THE SIMULATION KNOWS. rig/g7.py CELLS has an "honest" sensor: leak, scale, drift, delay and the weight that hangs on it, and robot/package.py UNITS the weight and the size as "drawn". Both are off by
 default. Their numbers are those of this unit, the errors half as large again: tests/test_wrist_unit.py compares them.
 The first 60 requests of dev150 with both on (pkg5-unit60, controller known, firstbuild, simulated, not checked by anybody else): 53 delivered with touch, 55 without a wrist, 54 with the old concept. The two
-that are lost, plate 3 and sink 57, hit something with the lower end of the bar, 45 mm below the pitch axis: the planner does not know that it is there. Told by hand it finds other programs for both.
+that are lost, plate 3 and sink 57, hit something with the lower end of the bar, 45 mm below the pitch axis: the planner does not know that it is there. Told by hand it finds other programs for both, and one for each of the 56 that had one: planned, not run.
 """
 from functools import lru_cache
 import itertools
