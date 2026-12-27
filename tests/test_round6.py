@@ -9,7 +9,7 @@ import numpy as np
 from control import core, edge, force, see, unfold, wide
 from fable import kin, skills, skills_bimanual
 from fable.world import World, settings
-from plant import candidate, round6
+from plant import candidate, candidate6, round6
 from score import conditions, controllers, run, sets
 
 
@@ -226,6 +226,19 @@ class Draws(unittest.TestCase):
         self.assertEqual(round6.sides("force2"), round6.sides("force"))
         self.assertEqual(round6.sides("force3"), round6.sides("force"))
         self.assertEqual(round6.planner(()), candidate.PLANNER["camera"])
+
+
+class Second(unittest.TestCase):
+    def test_it_is_the_verified_one_with_the_kept_steps_and_nothing_else(self):
+        for c, planner in candidate6.PLANNER.items():
+            self.assertEqual(planner, round6.planner(round6.KEPT, c))
+            self.assertEqual({k: v for k, v in planner.items() if k in candidate.PLANNER[c] and k != "wide"}, {k: v for k, v in candidate.PLANNER[c].items() if k != "wide"})
+        self.assertNotIn("force", candidate6.PLANNER["known"])
+        for c, conditions_ in (("camera", ["none", "mid", "firstbuild", "firstbuild-high"]), ("known", ["mid", "firstbuild"])):
+            jobs = list(candidate6.jobs(c))
+            self.assertEqual({(j["set"], j["index"]) for j in jobs}, {(n, i) for n in ("once01", "dev150") for i in range(150)})
+            self.assertTrue(all((j["controller"], j["conditions"], j["options"]) == (c, conditions_, candidate.OPTIONS) for j in jobs))
+            self.assertEqual(len(jobs), 300)
 
 
 if __name__ == "__main__":

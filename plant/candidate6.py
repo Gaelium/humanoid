@@ -2,9 +2,13 @@
 how the full one is read. It is a proposal for the next claim and is claimed nowhere. Everything simulated.
 
     python -m plant.candidate6 full           camera, once01 and dev150, four conditions, 300 jobs
-    python -m plant.candidate6 known          the same requests with known, mid and firstbuild, 300 jobs. The steps unfold, stroke and stem act there too
+    python -m plant.candidate6 known          the same requests with known, mid and firstbuild, 300 jobs. The steps unfold and stroke act there too; force and walls answer what
+                                              only the camera does not know, and stem fell out with known
     python -m plant.candidate6 read BATCH     against the stored runs of round 4 (once01-r4, p3h-r4): by set, condition, room and task, won and lost by name, and the gates of the brief of 27 December 2026
     python -m plant.candidate6 say            what stands beside every number of this candidate, SAY below
+
+What the fresh requests showed, camera, before and after from one commit (attempts.jsonl has all counts): unfold is shown. force, stroke, walls and stem changed fewer than three of them each, so they
+are NOT SHOWN and stay because the plans on once01 and dev150 change nowhere but where they should. stem rests on three development spoons alone, of which one was delivered at mid.
 
 What stands beside every number: SAY and the sentences of ASSUMES in score/controllers.py that the record of a run names.
 """
@@ -16,13 +20,14 @@ from . import candidate, round6
 
 NAME = "p3j-r6"
 PLANNER = dict(camera=dict(candidate.PLANNER["camera"], force=True, unfold=True, stroke=True, walls=True, wide=dict(near=True, stem=True)),
-               known=dict(candidate.PLANNER["known"], unfold=True, stroke=True, wide=dict(near=True, stem=True)))
+               known=dict(candidate.PLANNER["known"], unfold=True, stroke=True))
 SETS = "once01", "dev150"
 CONDITIONS = dict(camera=candidate.CONDITIONS, known=["mid", "firstbuild"])
 GATES = dict(once01=dict(mid=133, firstbuild=122), dev150=dict(mid=134, firstbuild=125))        # delivered with touch of 150, camera: under any of these no claim is asked for
 SAY = ("Simulated, one generator of rooms, body outboard155, both sets known to the authors of every step. The force reading is an ideal one, in a wrist of 92 g where the drawn one weighs 433 g. "
        "No article can break in the simulation, so 22 N on a thin cup is untested. The wipe of 160 mm answers the scorer's limit of 120 mm. The tops of side counters are taken as level where the picture "
-       "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens.")
+       "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens. Partitions beside the back wall are flat and upright and "
+       "stand at most 0.92 m from the middle, as this generator draws them.")
 
 
 def jobs(controller="camera"):

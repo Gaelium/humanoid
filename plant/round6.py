@@ -40,12 +40,12 @@ STEPS = dict(
     unfold=(dict(unfold=True), [(("bowl", "plate", "bin"), 5, UNFAMILIAR), (("bowl", "plate", "bin"), 2, FAMILIAR)], ("bowl", "plate", "bin"), BOTH),
     stroke=(dict(stroke=True), [(("scrubber",), 8, ANY), (("palmbrush",), 4, ANY)], ("scrubber", "palmbrush"), BOTH),
     walls=(dict(walls=True), [(("mug",), 6, FAMILIAR)], ("cup", "bowl", "plate", "bin", "mug", "spoon", "block", "sink", "rack", "scrubber", "palmbrush", "handoff"), ("camera",)),
-    stem=(dict(wide=dict(near=True, stem=True)), [(("spoon",), 13, UNFAMILIAR), (("spoon",), 8, FAMILIAR)], ("spoon",), BOTH),
+    stem=(dict(wide=dict(near=True, stem=True)), [(("spoon",), 13, UNFAMILIAR), (("spoon",), 8, FAMILIAR)], ("spoon",), ("camera",)),      # it could act with known too, and fell out there: p3j-stemdev
     force2=(dict(force=True), [(("bowl", "plate"), 4, FAMILIAR)], ("bowl", "plate"), ("camera",)),
     force3=(dict(force=True), [(("bowl", "plate"), 4, FAMILIAR)], ("bowl", "plate"), ("camera",)),
 )
 AGAIN = dict(force2="force", force3="force")        # a second and a third attempt of a step, after a repair, on requests of its own
-KEPT = ("force", "unfold", "stroke", "walls")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
+KEPT = ("force", "unfold", "stroke", "walls", "stem")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
     force="""Written before the draw. 36 requests: 8 mugs, 4 each of sink, rack and cup, and 4 each of shelf, bowl, plate and bin in familiar rooms: in the others no shelf plans, and the unused dishes there are
@@ -96,16 +96,17 @@ def drawn(step):
 
 
 def planner(steps, controller="camera"):
-    """The planner switches of round 4 with those of these steps."""
+    """The planner switches of round 4 with those of these steps that act there."""
     out = dict(candidate.PLANNER[controller])
     for name in steps:
-        out.update(STEPS[name][0])
+        if controller in STEPS[name][3]:
+            out.update(STEPS[name][0])
     return out
 
 
 def sides(step, controller="camera"):
     step = AGAIN.get(step, step)
-    done = [k for k in STEPS if k in KEPT and [*STEPS].index(k) < [*STEPS].index(step) and controller in STEPS[k][3]]
+    done = [k for k in STEPS if k in KEPT and [*STEPS].index(k) < [*STEPS].index(step)]
     return dict(before=planner(done, controller), after=planner([*done, step], controller))
 
 
