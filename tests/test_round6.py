@@ -49,6 +49,8 @@ class Force(unittest.TestCase):
                 self.assertEqual((hook.hold, hook.grip, firm.prog.notes["force"], usual.prog.feedback.hold), (11., 11., 11., usual.prog.effort))
                 hook.reset()
                 self.assertEqual(hook.grip, 11.)
+                self.assertAlmostEqual((11. - hook.SOFT) / hook.EASE, (usual.prog.effort - hook.SOFT) / usual.prog.feedback.EASE)       # let go in the same time
+                self.assertEqual(usual.prog.feedback.EASE, skills_bimanual.Landing.EASE)
             else:
                 self.assertEqual(firm.prog.effort, 22.)
 
@@ -212,6 +214,7 @@ class Draws(unittest.TestCase):
             for x, y in zip(a, b):
                 self.assertEqual(y, dict(x, planner=dict(x["planner"], **switch)))
                 self.assertNotEqual(x, y)
+        self.assertEqual(round6.sides("force2"), round6.sides("force"))
         self.assertEqual(round6.planner(()), candidate.PLANNER["camera"])
 
 

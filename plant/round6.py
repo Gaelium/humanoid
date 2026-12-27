@@ -41,7 +41,9 @@ STEPS = dict(
     stroke=(dict(stroke=True), [(("scrubber",), 8, ANY), (("palmbrush",), 4, ANY)], ("scrubber", "palmbrush"), BOTH),
     walls=(dict(walls=True), [(("mug",), 6, FAMILIAR)], ("cup", "bowl", "plate", "bin", "mug", "spoon", "block", "sink", "rack", "scrubber", "palmbrush", "handoff"), ("camera",)),
     stem=(dict(wide=dict(near=True, stem=True)), [(("spoon",), 13, UNFAMILIAR), (("spoon",), 8, FAMILIAR)], ("spoon",), BOTH),
+    force2=(dict(force=True), [(("bowl", "plate"), 4, FAMILIAR)], ("bowl", "plate"), ("camera",)),
 )
+AGAIN = dict(force2="force")        # a second attempt of a step, after a repair, on requests of its own
 KEPT = ("force", "unfold", "stroke", "walls")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
@@ -63,6 +65,9 @@ likely be "not shown", and stay or go by the plans.""",
     stem="""Written before the draw. 21 spoons, the 13 unused ones in unfamiliar rooms and 8 in familiar ones, planned before and after; only those that are refused before and planned after are
 simulated. The camera refuses 2 to 5 of them today, and 1 to 3 of these plan now. Nothing that plans today changes. It stays if at least one in three of the simulated ones is delivered at
 mid. On once01 it plans 79 and 109 new, on dev150 nothing. It costs 20 to 100 s of standing still where it is asked.""",
+    force2="""Written after p3j-force0 and p3j-force1 were read (cup homesthree 121 won, bowl homesfour 69 lost, presses up on dishes) and before this draw. The landing now eases the squeeze in the
+same 0.13 s as before. 8 new dishes in familiar rooms, before and after, and the 8 dishes and bins of the first list once more after. bowl 69 is delivered again as a first build, and the presses of
+plates homesfive 252 and homesfour 132 fall from 33 and 15 N to under 12. Of the 8 new ones 0 or 1 is won and none lost, and no more of them press above 10 N than before.""",
 )
 
 
@@ -94,6 +99,7 @@ def planner(steps, controller="camera"):
 
 
 def sides(step, controller="camera"):
+    step = AGAIN.get(step, step)
     done = [k for k in STEPS if k in KEPT and [*STEPS].index(k) < [*STEPS].index(step) and controller in STEPS[k][3]]
     return dict(before=planner(done, controller), after=planner([*done, step], controller))
 
