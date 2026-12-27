@@ -42,8 +42,9 @@ STEPS = dict(
     walls=(dict(walls=True), [(("mug",), 6, FAMILIAR)], ("cup", "bowl", "plate", "bin", "mug", "spoon", "block", "sink", "rack", "scrubber", "palmbrush", "handoff"), ("camera",)),
     stem=(dict(wide=dict(near=True, stem=True)), [(("spoon",), 13, UNFAMILIAR), (("spoon",), 8, FAMILIAR)], ("spoon",), BOTH),
     force2=(dict(force=True), [(("bowl", "plate"), 4, FAMILIAR)], ("bowl", "plate"), ("camera",)),
+    force3=(dict(force=True), [(("bowl", "plate"), 4, FAMILIAR)], ("bowl", "plate"), ("camera",)),
 )
-AGAIN = dict(force2="force")        # a second attempt of a step, after a repair, on requests of its own
+AGAIN = dict(force2="force", force3="force")        # a second and a third attempt of a step, after a repair, on requests of its own
 KEPT = ("force", "unfold", "stroke", "walls")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
@@ -68,6 +69,10 @@ mid. On once01 it plans 79 and 109 new, on dev150 nothing. It costs 20 to 100 s 
     force2="""Written after p3j-force0 and p3j-force1 were read (cup homesthree 121 won, bowl homesfour 69 lost, presses up on dishes) and before this draw. The landing now eases the squeeze in the
 same 0.13 s as before. 8 new dishes in familiar rooms, before and after, and the 8 dishes and bins of the first list once more after. bowl 69 is delivered again as a first build, and the presses of
 plates homesfive 252 and homesfour 132 fall from 33 and 15 N to under 12. Of the 8 new ones 0 or 1 is won and none lost, and no more of them press above 10 N than before.""",
+    force3="""Written after p3j-ease0, p3j-ease1 and p3j-ease1old were read (the faster ease changed nothing: 8 of 8 to 8 of 8 in all four conditions, no press above 10 N 4 to 2 as a first build,
+bowl homesfour 69 still lost) and before this draw. The presses came from the grip, not from the landing. Now the squeeze is the usual one while the dish stands on something and 11 N in the air. 8 new
+dishes in familiar rooms, before and after, and once more bowl homesfour 69 and once01 62. 69 is delivered again, 62 is won. Of the 8 none changes, and as many as before stay under 10 N, one more
+or less.""",
 )
 
 
@@ -185,7 +190,9 @@ def same(batch, *kept, show=True):
         for x in store.results(name):
             for r in x["record"]["plans"]:
                 key = x["params"]["set"], x["params"]["controller"]
-                old.setdefault(key, stored(*key))[r["index"]] = r
+                if key not in old:
+                    old[key] = stored(*key)
+                old[key][r["index"]] = r
     for x in store.results(batch):
         p = x["params"]
         key = p["set"], p["controller"]

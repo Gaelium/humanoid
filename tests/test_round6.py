@@ -46,11 +46,20 @@ class Force(unittest.TestCase):
             hook = getattr(firm.prog, "feedback", None)
             self.assertEqual(type(hook) is skills_bimanual.Landing, index > 0 and firm.prog.effort == 11.)
             if hook:
-                self.assertEqual((hook.hold, hook.grip, firm.prog.notes["force"], usual.prog.feedback.hold), (11., 11., 11., usual.prog.effort))
-                hook.reset()
-                self.assertEqual(hook.grip, 11.)
-                self.assertAlmostEqual((11. - hook.SOFT) / hook.EASE, (usual.prog.effort - hook.SOFT) / usual.prog.feedback.EASE)       # let go in the same time
-                self.assertEqual(usual.prog.feedback.EASE, skills_bimanual.Landing.EASE)
+                self.assertEqual((hook.hold, hook.usual, firm.prog.notes["force"], usual.prog.feedback.hold, usual.prog.feedback.usual), (11., usual.prog.effort, 11., usual.prog.effort, None))
+                at, mon, squeeze = {s.name: s.t0 for s in reversed(firm.prog.segments)}, SimpleNamespace(forces=np.zeros((2, 6))), {}
+                for prog in (firm.prog, usual.prog):
+                    squeeze[prog] = {}
+                    for t in np.arange(0., prog.duration, .005):
+                        prog.feedback(t, "", np.zeros((2, 6)), SimpleNamespace(delay=0), mon)
+                        squeeze[prog][round(t, 3)] = prog.effort
+                for t, now in squeeze[firm.prog].items():
+                    was = squeeze[usual.prog][t]
+                    if at["Lift"] + hook.FIRM < t < at["Tare"]:
+                        self.assertEqual(now, 11.)
+                    elif t <= at["Lift"] or t >= at["Place"]:           # it stands on something, or will soon
+                        self.assertAlmostEqual(now, was, delta=1e-9, msg=t)
+                    self.assertGreaterEqual(now, was - 1e-9)
             else:
                 self.assertEqual(firm.prog.effort, 22.)
 
@@ -215,6 +224,7 @@ class Draws(unittest.TestCase):
                 self.assertEqual(y, dict(x, planner=dict(x["planner"], **switch)))
                 self.assertNotEqual(x, y)
         self.assertEqual(round6.sides("force2"), round6.sides("force"))
+        self.assertEqual(round6.sides("force3"), round6.sides("force"))
         self.assertEqual(round6.planner(()), candidate.PLANNER["camera"])
 
 

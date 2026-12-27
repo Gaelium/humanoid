@@ -456,11 +456,13 @@ class Landing:
     RATES = (-.0025, .004)  # m/s
     UP = .0025              # m
     TOUCH, SOFT, EASE = 1.5, 4.5, 12.   # N, N, N/s
+    usual, FIRM = None, .2  # N, the squeeze while the dish stands on something, where ``hold`` is more than that (control/force.py). s, in which it grows with the lift
 
     def __init__(self, seed, prog, down=.003):
         t, names = prog.path.t, prog.names
         i = names.index("Tare")
         self.begin, self.drop = t[i], t[i + 1]
+        self.lift = t[names.index("Lift")]
         self.land = t[names.index("Land")]
         self.release = t[names.index("Release")]
         self.seed = seed
@@ -483,6 +485,8 @@ class Landing:
         if t < self.last - 1e-9:
             self.reset()        # the same program is executed again in another mode
         self.last = t
+        if self.usual is not None and t < self.land - .5:       # back to the usual squeeze while the dish hovers for the tare
+            self.grip = self.usual + (self.hold - self.usual) * min(1., max(0., min((t - self.lift) / self.FIRM, (self.drop - t) / (self.drop - self.begin))))
         self.prog.effort = self.grip
         if t < self.begin + .15 or t >= self.release + 1.2:
             return goals

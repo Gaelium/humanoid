@@ -5,8 +5,9 @@ grasp for every round article, two hands on a dish hold it with 6 N per jaw, and
 need was above 9 N and in 0 of the 288 others (study of 27 December 2026). Here the squeeze is set for the worst case instead. The way of the hands stays the same to the last bit, and no
 article gets less than before. The controller that is told the room knows weight and friction and never comes here.
 
-A dish is let go gently: once its support is felt, fable.skills_bimanual.Landing eases the squeeze by 12 N/s to 4.5 N. From 6 N that takes 0.13 s, from 11 N 0.54 s, and all the while the
-hands go on down and press the dish on its support: in p3j-force1 with 33 N instead of 9 (plate homesfive 252), and bowl homesfour 69 was lost by it. So here it eases faster, in the same 0.13 s.
+A dish gets the firmer squeeze only in the air, from the lift until it hovers over its place (fable.skills_bimanual.Landing). Its wall leans outward and the hands close at 25 degrees, so a part of
+the squeeze pushes the dish down: with 11 N from the grip on, plate homesfive 252 stood on the table with 33 N instead of 9, and bowl homesfour 69 was lost by it (p3j-force1). Slips begin in the
+air as well (bowl once01 62, bin 146).
 
 UNTESTED: nothing breaks in the simulation. 22 N per jaw on a thin cup are therefore only known to hold it, not to leave it whole (score/controllers.py, ASSUMES).
 """
@@ -28,8 +29,6 @@ def tighten(prog, room, round=MOST, dish=DISH, bin=BIN):
     if "force" in prog.notes:                   # two hands: their program says it there as well
         prog.notes["force"] = now
     hook = getattr(prog, "feedback", None)
-    if hasattr(hook, "hold"):                   # the landing of a dish eases from the squeeze that it was made with, and in the same time as from that one
-        hook.hold = hook.grip = now
-        if now > was > hook.SOFT:
-            hook.EASE *= (now - hook.SOFT) / (was - hook.SOFT)
+    if hasattr(hook, "hold") and now > was:     # a dish: firm in the air, as before while it stands on something
+        hook.hold, hook.usual, hook.grip = now, was, was
     return dict(on=now > was, was=was, now=now)
