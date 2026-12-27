@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. An entry that names a \"commit\" has no list at all: python -m film run WHO makes the runs that its clips show, and a rule \"first_of\" takes the first request of a task, which is known before anything has run. \"unscored\" says that nobody has counted this body, hand and controller together. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. An entry that names a \"commit\" has no list at all: python -m film run WHO makes the runs that its clips show, and a rule \"first_of\" takes the first request of a task, which is known before anything has run. \"unscored\" says that nobody has counted this body, hand and controller together. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. \"verified\" names the result file of the claim that a separate agent has rerun: the end card gives its counts beside those of the development set, and by another name. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -92,6 +92,44 @@
   },
   "arm": {
    "label": "mock arm"
+  },
+  "original": {
+   "batch": "base04",
+   "controller": "camera",
+   "options": {},
+   "label": "original controller",
+   "which": "The camera controller without any added step: the baseline of new claims (CLAUDE.md, 25 December 2026). base04 has the same final states as base02 at firstbuild, and its records can be replayed."
+  },
+  "newest": {
+   "batch": "p3h-r4",
+   "controller": "camera",
+   "options": {
+    "feel": {
+     "beside": 0.015,
+     "net": true
+    },
+    "centre": true,
+    "gentle": true,
+    "guard": {
+     "watch": true
+    },
+    "planner": {
+     "roomy": true,
+     "wide": {
+      "near": true
+     },
+     "land": 1.8,
+     "ample": true,
+     "edge": true,
+     "cabinet": true,
+     "rears": true,
+     "tops": true,
+     "board": true,
+     "mug": "either"
+    }
+   },
+   "label": "newest controller",
+   "which": "The newest controller for the camera, the candidate of plant/candidate.py, on the development set. Its claim was verified on another set, once01, by two separate agents (STATUS.md, 27 December 2026)."
   }
  },
  "clips": {
@@ -287,6 +325,15 @@
     "first_try": "spoon"
    }
   },
+  "6-mock-plate": {
+   "kind": "arm",
+   "of": [
+    "arm"
+   ],
+   "rule": {
+    "first_try": "plate"
+   }
+  },
   "6-mock-fault": {
    "kind": "arm",
    "of": [
@@ -366,6 +413,66 @@
    "uncounted": [
     "new"
    ]
+  },
+  "9-newest-familiar": {
+   "kind": "grid",
+   "of": [
+    "newest"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": true
+   },
+   "count_first": 30,
+   "verified": "score/results/once01-r4.json",
+   "speed": 2
+  },
+  "9-newest-unfamiliar": {
+   "kind": "grid",
+   "of": [
+    "newest"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 30,
+    "familiar": false
+   },
+   "count_first": 30,
+   "verified": "score/results/once01-r4.json",
+   "speed": 2
+  },
+  "9-before-after": {
+   "kind": "pairs",
+   "of": [
+    "original",
+    "newest"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first": 6
+   },
+   "count_first": 30,
+   "verified": "score/results/once01-r4.json",
+   "speed": 2,
+   "about": "The first request of each of the first six tasks: the set begins with six different tasks, so these are its first six requests. Failures are shown too."
+  },
+  "9-still-failing": {
+   "kind": "single",
+   "of": [
+    "newest"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "newest": {
+      "delivered_with_touch": false,
+      "cause": "leading"
+     }
+    }
+   },
+   "count_first": 150,
+   "verified": "score/results/once01-r4.json"
   }
  },
  "reel": {
