@@ -783,14 +783,14 @@ class Handoff:
         for q in path_a[1:]:
             add(free, FLOOR, "Reach", 1.2, joints={"a": q[0]})
         add(enter, self.near, "Enter", 1.5, cart={"a": (pick["grip"], ba)})
-        add(None, None, "Grip", shut(ha.width), grip="a")
+        add(None, None, "Grip", prog.shut("Grip", shut(ha.width), ha.width), grip="a")
         add(hold_a.moved(touching=SUPPORTS), self.near, "Lift", 1.55, cart={"a": (legs_a[0], ba)}, grip="a")
         for pose in legs_a[1:]:
             add(hold_a, self.carry, "Present", 1.9, cart={"a": (pose, ba)}, grip="a")
         for q in path_b[1:]:
             add(hold_a, FLOOR, "Ready", 1.2, joints={"b": q[1]}, grip="a")
         add(m["ctx"], self.near, "Receive", 1.5, cart={"b": (m["pose_b"], bb)}, grip="a")
-        add(None, None, "Share", shut(hb.width) + .12, grip="ab")
+        add(None, None, "Share", prog.shut("Share", shut(hb.width) + .12, hb.width), grip="ab")
         add(None, None, "Yield", opened(ha.width) + .11, grip="b")
         add(m["ctx_b"], self.near, "Separate", 1.44, cart={"a": (m["back_a"], ba)}, grip="b")
         hold_b = m["ctx_b"].moved(held="b")
@@ -810,7 +810,7 @@ class Handoff:
         ok, worst, where = self.audit(prog)
         if not ok:
             return self.reject("audit", where)
-        prog.notes = dict(arm="a", branch=ba, branch_b=bb, shift_mm=1000. * pick["shift"], role=pick["role"],
+        prog.notes = dict(prog.notes, arm="a", branch=ba, branch_b=bb, shift_mm=1000. * pick["shift"], role=pick["role"],
                           pick_turn=pick["k"], rel=m["rel"], phi_a=round(float(m["phi_a"]), 3),
                           meet=[round(float(x), 4) for x in (m["point"] - (base, 0., d["z"]))],
                           place_phi=place["phi"], lift_mm=1000. * up, over_mm=1000. * over, retired=bool(retired),

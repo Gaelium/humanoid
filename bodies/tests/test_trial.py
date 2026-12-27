@@ -1,6 +1,8 @@
 """The scored comparison: job lists, the entry on other bodies, the count request by request. Nothing here moves a robot."""
 import copy
 import json
+import sys
+import types
 import unittest
 from unittest import mock
 
@@ -96,11 +98,12 @@ class Round4(unittest.TestCase):
     def test_a_switch_that_nobody_looked_at_stops_the_job(self):
         """Raised inside the planner it would count as a failure of the body in every condition."""
         for body, controller, planner in (("xlerobot", "known", dict(roomy=True)), ("aharobot_66hz", "known", dict(wide=True)), ("aharobot", "camera", dict(roomy=True)),
-                                          ("aharobot", "known", dict(roomy=True, extra=.01)), ("outboard155_flat", "camera", dict(tops=True))):
+                                          ("aharobot", "known", dict(roomy=True, extra=.01))):
             with self.assertRaisesRegex(ValueError, "Planner switches"):
                 trial.one(dict(set="dev150", index=0, controller=controller, conditions=["none"], body=body, planner=planner))
         trial.allowed(dict(controller="camera", planner=candidate.PLANNER["camera"]))      # outboard155 stays as package 2 has it
         trial.allowed(dict(controller="camera", body="aharobot"))
+        trial.allowed(dict(controller="camera", body="outboard155_flat", planner=candidate.PLANNER["camera"]))     # its arm is that of outboard155
 
     def test_a_run_with_every_switch(self):
         before = dict(controllers.WHERE)
@@ -113,6 +116,35 @@ class Round4(unittest.TestCase):
         self.assertLess(r["metrics"]["body"]["load"]["ratio"], 1.)
         self.assertTrue(all(r["metrics"]["controller"][k] for k in ("feel", "centre", "gentle", "guard")))
         self.assertEqual(controllers.WHERE, before)
+
+
+class Switches(unittest.TestCase):
+    """Planner switches (score/controllers.py) on another body: allowed on the flat one, whose arm is that of the reference body."""
+
+    def test_the_other_arms_refuse_them(self):
+        for body, options, think_s in (("xlerobot", dict(roomy=True), 0.), ("xlerobot", {}, 3.), ("aharobot", dict(tops=True), 0.), ("aharobot", {}, 3.), ("aharobot", dict(roomy=True), 3.)):
+            with self.assertRaisesRegex(ValueError, f"No planner switches on {body}"):
+                trial.answer(dict(design=body), {}, options, controllers._plan, think_s)
+        with self.assertRaisesRegex(ValueError, "No planner switches"):         # nobody to ask
+            trial.answer(dict(design="outboard155_flat"), {}, dict(roomy=True))
+
+    def test_the_flat_body_is_planned_by_the_usual_planner_with_its_switches(self):
+        """In the closed process too, and with the seconds that a switch of seeing took. They were lost there once, and every camera run of the list p3i-swaps0 broke off."""
+        asked, room, seen = [], dict(item="cup"), dict(item="cup", side=1)
+
+        def usual(case, room, options, think_s=0.):
+            asked.append((case["design"], options, think_s))
+            return controllers.Plan(refusal="no_route", believed=room, info=dict(fast="c"))
+        closed = types.ModuleType("controllers")
+        closed.Plan, closed._plan = controllers.Plan, usual
+        closed.camera = lambda case, room, **options: closed._plan(case, seen, options, 2.5)
+        closed.known = lambda case, room, **options: closed._plan(case, room, options)
+        for name, options, believed, think_s in (("camera", dict(roomy=True), seen, 2.5), ("camera", {}, seen, 2.5), ("known", dict(edge=True), room, 0.)):
+            closed._plan = usual
+            with mock.patch.dict(sys.modules, controllers=closed):
+                prog, refusal, back, info = trial._closed(name, (dict(design="outboard155_flat"), room), options)
+            self.assertEqual((prog, refusal, back, info), (None, "no_route", believed, dict(fast="c", body={})))
+            self.assertEqual(asked.pop(), ("outboard155_flat", options, think_s))
 
 
 class Entry(unittest.TestCase):

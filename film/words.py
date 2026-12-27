@@ -30,7 +30,7 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
 STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-             guard="stops when something pushes back")
+             guard="stops when something pushes back", cells="stops when a force sensor breaks")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run

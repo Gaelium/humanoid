@@ -703,7 +703,7 @@ class PickPlace:
         if z.get("far") is not None:
             prog.add("Reach", 1.3, cart={tag: (z["pre"], branch)})
         prog.add("Enter", 1.5, cart={tag: (z["grip"], branch)})
-        prog.add("Grip", 1.70 + z["grasp"].longer, grip=tag)
+        prog.add("Grip", prog.shut("Grip", 1.70 + z["grasp"].longer, z["grasp"].width), grip=tag)
         prog.add("Lift", 1.55, cart={tag: (z["legs"][0], branch)}, grip=tag)
         for pose in z["legs"][1:]:
             prog.add("Transfer", 2.27 if len(z["legs"]) == 2 else 1.3, cart={tag: (pose, branch)}, grip=tag)

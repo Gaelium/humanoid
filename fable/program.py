@@ -79,6 +79,21 @@ class Program:
         self.path = SimpleNamespace(values=rows[:, 1:], t=[0.])
 
     # --- construction ----------------------------------------------------
+    def shut(self, name, seconds, width):
+        """Seconds for the segment ``name`` in which jaws close from ``gap`` to ``width`` and take hold: the usual ``seconds``, or more where the hand needs more. How it
+        closes stands in the robot description (c["closing"], from bodies.settings: hardware.hand.mjcf.Closing.times). A hand that says nothing there closes as these programs
+        have always reckoned, and keeps their times."""
+        own = self.c.get("closing")
+        if not own:
+            return seconds
+        way = max(0., .5 * (self.gap - width))
+        quick = min(way, own["quick_m"])
+        need = own["start_s"] + quick / own["quick_m_s"] + (way - quick) / own["slow_m_s"] + own["press_s"]
+        if need <= seconds:
+            return seconds
+        self.notes.setdefault("closing_s", {})[name] = [round(float(seconds), 2), round(float(need), 2)]     # for the record: the usual time and the one it gets
+        return need
+
     def add(self, name, seconds=MIN_TIME, joints=None, cart=None, grip="", base=None):
         """Append a segment. ``joints`` maps tag -> goal (6,), ``cart`` maps tag -> (pose1, branch)."""
         q1 = self.q.copy()

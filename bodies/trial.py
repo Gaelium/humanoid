@@ -12,11 +12,12 @@ Takes the parameters of ``score.run:one`` and returns its answer. outboard155 is
 other body goes through ``planner.plan_case``, so a refusal carries its reason; room, errors, robot, controller and
 scoring stay package 2's. ``known`` and ``camera`` below run in package 2's closed process (score.controllers.WHERE).
 
-The planner switches of package 3 (SWITCHES) are let through on the two bodies of SWITCHED, with the exact room only. There the planning step is
-that of score/controllers.py, the same as on outboard155, with the arm and the model of the body under it; a program that a joint can't hold up standing still is refused
-as on every other body, and a request without a program says no_path without a finer reason. Everywhere else a switch stops the job. The candidate itself stands in
-plant/candidate.py and nowhere here: ``round4`` takes its jobs from there and changes the body and the conditions. What each switch and option means on another
-body, and which were tuned on outboard155 alone, stands in data/decision.json (round4, options).
+Planner switches (score/controllers.py) were written for the arm of the reference body. outboard155_flat has that arm, the same joints and links under a
+flatter forearm, and every switch asks the model of the body for its shape: there all of them are allowed, with both controllers. On aharobot only those of SWITCHES
+are, with the exact room. The planning step is then that of score/controllers.py, the same as on outboard155, with the arm and the model of the body under it; a
+program that a joint can't hold up standing still is refused as on every other body, and a request without a program says no_path without a finer reason. Everywhere
+else a switch stops the job. The candidate itself stands in plant/candidate.py and nowhere here: ``round4`` takes its jobs from there and changes the body and the
+conditions. What each switch and option means on another body, and which were tuned on outboard155 alone, stands in data/decision.json (round4, options).
 
 Two bodies carry the same camera as outboard155 on their own head (eye_m in data/bodies.json). The estimate of ``camera`` was fitted
 to frames from the right post of outboard155, so that column judges the software on this body as much as the body.
@@ -43,32 +44,41 @@ def round4(body, count=150):
     return [dict(j, body=body, conditions=list(CONDITIONS)) for j in candidate.jobs("dev150", indices=range(count)) if j["controller"] == "known"]
 
 
+def may(body, controller, switches):
+    """Planner switches on another body: all of them on a flat one, those of SWITCHES with the exact room on the others of SWITCHED."""
+    from . import model
+    return model.SPEC.get(body, {}).get("build") == "flat" or body in SWITCHED and controller == "known" and set(switches) <= set(SWITCHES)
+
+
 def allowed(p):
     """Stops a job with planner switches that nobody has looked at on this body. Without this the planner would raise, and the run would count as a failure of the body."""
     body, on = p.get("body", "outboard155"), p.get("planner") or {}
-    if on and body != "outboard155" and (body not in SWITCHED or p["controller"] != "known" or not set(on) <= set(SWITCHES)):
-        raise ValueError(f"Planner switches {sorted(on)} with {p['controller']} on {body}: only {', '.join(SWITCHES)}, with known, on {' and '.join(SWITCHED)}")
+    if on and body != "outboard155" and not may(body, p["controller"], on):
+        raise ValueError(f"Planner switches {sorted(on)} with {p['controller']} on {body}: any on a flat body, and only {', '.join(SWITCHES)}, with known, on {' and '.join(SWITCHED)}")
 
 
-def answer(case, room, options, plan=None):
-    """What score.controllers.Plan is made of: (program, refusal, believed room, info). ``plan``: score.controllers._plan, which knows the switches."""
+def answer(case, room, options, usual=None, think_s=0.):
+    """What score.controllers.Plan is made of: (program, refusal, believed room, info). ``usual``: score.controllers._plan, which knows the switches. ``think_s``: what a switch of
+    seeing took, so only a job of the camera has it."""
     from . import planner
-    if options:
-        p = plan(case, room, options)
-        prog, refusal, info = p.prog, p.refusal, dict(p.info)
-        if prog is not None:
-            info["body"] = dict(load=planner.standing(case, room, prog))
-            if info["body"]["load"]["ratio"] > 1.:
+    if options or think_s:
+        if usual is None or not may(case["design"], "camera" if think_s else "known", options):
+            raise ValueError(f"No planner switches on {case['design']}")
+        plan = usual(case, room, options, think_s)
+        prog, refusal, detail = plan.prog, plan.refusal, {}
+        if prog is not None:                    # as in planner.plan_case: a plan that the drives can't hold still is none
+            detail["load"] = planner.standing(case, room, prog)
+            if detail["load"]["ratio"] > 1.:
                 prog, refusal = None, "payload_over_limit"
-        return prog, refusal, room, info
+        return prog, refusal, plan.believed, dict(plan.info, body=detail)
     prog, refusal, detail = planner.plan_case(case, room)
     return prog, refusal, room, dict(fast=detail.get("fast", "python: no skill"), body=detail)
 
 
 def _closed(name, given, options):
     import controllers                          # package 2's file, under this name in its closed process
-    plan = controllers._plan
-    controllers._plan = lambda case, room, options: controllers.Plan(*answer(case, room, options, plan))
+    usual = controllers._plan
+    controllers._plan = lambda case, room, options, think_s=0.: controllers.Plan(*answer(case, room, options, usual, think_s))
     p = getattr(controllers, name)(*given, **options)
     return p.prog, p.refusal, p.believed, p.info
 
