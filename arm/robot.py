@@ -146,6 +146,7 @@ class ArmRobot(api.Robot):
         gain = motors.get("perJoint", {}).get(self.mapping[6]["jointName"], {}).get("kp") or motors.get("defaultKp") or 80.
         full = K.servos()["gripper"] / (.0125 if config.jaw == "parallel48" else 1.)
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
+        self.trims = True                           # False if the controller itself makes up for sag (arm.player, option "level"): its goals then lie off its plan on purpose, and a trim towards them would undo that
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
         m, act = kinematics.model, [kinematics.model.actuator(n).id for n in K.JOINTS]
         self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model until the servos have told their P values (_loops)
@@ -412,7 +413,7 @@ class ArmRobot(api.Robot):
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if self.held_at is not None:
             self.trim[:] = 0.                       # it leans on the load readings, which are in doubt
-        elif grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
+        elif self.trims and grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
             # A position servo sags under load. While the command rests, trim the goals until the reading is there: of a joint that trembles, the mean over one whole
             # swing, and more slowly. A joint that pushes harder than the arm's own weight ever asks stands against something, and is not to push more.
             off, swing = self.asked - self.reading.q[TAG], self.swing_s()

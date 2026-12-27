@@ -173,6 +173,7 @@ def attempt(test, condition, seed, arm_seed, options, fault=None, phase=None, de
     c = player.make(at, robot.spec_for(config), {TAG: trial.kin_for(robot.spec_for(config))}, **options)
     q0 = c.segs[0].path[0]
     arm, bus = trial.direct(config, world, q0, limits) if folder is None else trial.mock(config, world, q0, folder, limits)
+    arm.trims = not c.level
     eyes = Eyes(run.Held(c, arm, Hands(arm), q0), arm, None if folder else bus, fault, phase, delay)
 
     def hold(a):
