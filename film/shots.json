@@ -569,7 +569,7 @@
    {
     "clip": "9-still-failing-moving",
     "title": "What still fails",
-    "text": "Even the newest program fails in {missed} of {of} new jobs. Here is one of its failures.",
+    "text": "In {of} jobs that were new to it, the newest program still failed {missed} times. Here, in a practice job, its hand hits the table.",
     "cut": {
      "event": [
       2,
@@ -602,7 +602,7 @@
   ],
   "end": {
    "title": "The real arm comes next",
-   "text": "Everything here was simulated. {still}. What we expect of it is written down before it does: about {block} of {block_tries} tries with a block should work, but only {spoon} of {spoon_tries} with a spoon."
+   "text": "Everything here was simulated. {still}. Our forecast is written down first: {block} of {block_tries} tries with a block work, but only {spoon} of {spoon_tries} with a spoon."
   }
  }
 }

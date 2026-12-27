@@ -2483,7 +2483,8 @@ class Files(unittest.TestCase):
             reel.title(*card, last=n == len(told) - 1)                              # and it fits
         self.assertIn("simulated", told[-1][1])
         self.assertIn("The real arm comes next", told[-1][0])
-        self.assertEqual([c for c in ("no {spoon}", "{block} of", "{missed} of {of}") if c in json.dumps(plan)], ["{block} of", "{missed} of {of}"])
+        self.assertEqual({x for x in re.findall(r"{(\w+)}", " ".join(p["title"] + p["text"] for p in (*plan["parts"], plan["end"])))}, {"of", "missed", "still", "block", "block_tries", "spoon", "spoon_tries"})
+        self.assertNotIn("plate", told[-1][1])                                      # its forecast may only be told with the count by the older rule
 
     def test_no_number_of_a_card_is_typed_in(self):
         """A digit in the words of the reel would go stale without a word: every one has to come from a file, by its name."""
