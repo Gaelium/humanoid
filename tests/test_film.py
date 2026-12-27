@@ -2168,7 +2168,7 @@ class Mock(unittest.TestCase):
         self.assertEqual([(x[2][:43], x[3]) for x in more], [("The hand touches the table by accident: up ", True)] * bool(z["record"]["metrics"]["table_N"]))
         self.assertEqual(at, first)
         self.assertGreater(at, step + .2)                                           # the step began earlier than the touch
-        self.assertTrue(until >= last and until - at >= 2.5 and not bad)
+        self.assertTrue(not bad and (until >= last and until - at >= 2.5 or more and until == more[0][0]))      # an accident that comes sooner takes its place
         self.assertTrue(proof.tried(z, dict(z.said, told=[(step, until, text, bad), *more])))
         self.assertIn("The jaw felt for the table with up to", " ".join(z.said["reason"]))
         self.assertNotIn("It felt", " ".join(z.said["reason"]))
