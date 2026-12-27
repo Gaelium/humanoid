@@ -512,7 +512,8 @@ def watched(arm, c, q0, folder, trial, ask=input, **head):
     path = Path(folder) / f"{trial}.jsonl"
     log, held, broke, say = trial_log(arm, path, **head, **told), Held(c, arm, None, q0), None, arm.tell
     log.held, arm.tell = held, lambda text: say(in_words(text, held))
-    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {setup.FREE_MM} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
+    near = setup.FREE_PLATE_MM if (head.get("test") or {}).get("object") == "plate" else setup.FREE_MM
+    print(f"  Before you take the arm, look from YOUR PLACE: is anybody or anything BEHIND the base, within {near} mm of the turning axis? In its first 20 seconds every motion folds the arm back over its own base, hand to "
           "the left, to weigh itself, and a stop then drops it BACKWARDS. Once it has torque, never lean over it or walk round it to look.\n"
           "  Then stand at its right side, not behind it. Take it by the forearm with one hand, fingers out of the joints and the jaw, and bring it to the start pose. On the way swing the whole arm a little to and fro, "
           "and with the other hand swing, tip and turn its hand: there is no torque before every joint has moved. It has none yet and falls if you let go.", flush=True)

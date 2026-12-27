@@ -15,6 +15,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import mujoco
@@ -1282,14 +1283,14 @@ class Owner(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
-        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "Sheet K3 says how to build the rack"):
+        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "in its rack (K3)", f"Now keep {setup.FREE_PLATE_MM} mm free all round and up, YOUR PLACE too"):
             self.assertIn(there, page)
         for there in ("two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick", "3 mm beyond the line through the cross", "at 3 mm the program refuses every place"):
             self.assertIn(there, checklist.sheets())
         self.assertEqual(len(checklist.blanks()["depth"]), 15)
         box = page[page.index('class="stop"'):page.index("Have ready")]
         for there in ("STAY AWAY means that it is folded back over its base, or that nobody knows for certain where it is. Do not go to it. From YOUR PLACE press any key: it falls, perhaps BACKWARDS",
-                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"run off, in simulation by up to {checklist.runs_away()}", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
+                      "Look first, from YOUR PLACE: go to it only if the hand is in front of the base. If the arm is folded back or jumped, stay away and press any key", f"swing the fingertip by up to {checklist.runs_away()} in simulation, but not past those {setup.FREE_MM} mm", f"up to {checklist.drops()} mm behind the turning axis", "take hold of it, from its RIGHT side only", "can move while it only holds its pose", f"everybody, you too, stays {setup.FREE_MM} mm away", "NOBODY IS EVER BEHIND THE BASE", "folds back over its own base", "BACKWARDS", "arm power off AND its USB cable out",
                       "within half a minute", f"Both times, after {run.WAITS_S:.0f} seconds or sooner, it lets go by itself", "If that is &quot;Do not run it again&quot;: power off, USB out, and only then show the agent the sentence", "feel the joint that it names: it must resist turning like its neighbours, its horn screw tight. Then step 5 must pass again",
                       "No start before that, not even if <code>python -m arm.run why</code> answers YES"):
             self.assertIn(there, box)
@@ -1309,7 +1310,7 @@ class Owner(unittest.TestCase):
         self.assertIn("another program controls the arm, wait ten seconds and type it again", page)
         self.assertIn("another program controls", bridge_server.BUSY_ERROR)         # the words by which the program knows it
         self.assertIn("20 minutes to an hour", page)
-        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12582)         # printed from Firefox on 26 December 2026: with 12581 it is two letter sheets. One line more in the red box moved a whole step to the second sheet and its foot to a third: print it again after every change
+        self.assertLess(len(" ".join(re.sub(r"<style>.*?</style>|<[^>]+>", " ", page, flags=re.S).split())), 12583)         # printed from Firefox on 27 December 2026: with 12582 it is two letter sheets, with 12593 three. One line more in the red box moved a whole step to the second sheet and its foot to a third: print it again after every change
         eight = page[page.index("8. Slow motion"):page.index("9. The forecast")]
         self.assertIn("Only after steps 1 to 7, with the joint check of step 5 passed", eight)
         one = page[page.index("1. Read the labels"):page.index("2. Grip and sizes")]
@@ -1320,7 +1321,7 @@ class Owner(unittest.TestCase):
             self.assertTrue(all(k in label and k in one for k in kind), label)
         known = json.loads((HERE / "sources.json").read_text())["labels"]
         self.assertGreater(len(json.dumps(known)), 1000)
-        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "s cable not wound round the wrist", "torque comes on", "Let go at once, step back", "a broken encoder can swing the hand by half a metre", "To YOUR PLACE, one hand at the power switch",
+        order = [eight.index(x) for x in ("Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base?", "Never lean over the arm or walk round it to look", "s cable not wound round the wrist", "torque comes on", "Let go at once, step back", f"a part that fails can swing the hand by up to {checklist.runs_away()}", "To YOUR PLACE, one hand at the power switch",
                                           "Only from there: Enter starts the motion, once the screen says so", f"If a joint does not follow within {run.LET_GO_S:.0f} seconds, the arm drops", "Did nobody hold it? No second start until the lead engineer has read the log", "twice the usual friction may not get through this, and can drop backwards", "If the hand goes on turning about its own length, press any key", "Take hold of it only if the screen asks for your hand, from its RIGHT side only, by the forearm as before", "When it says STAY AWAY, stay away")]
         self.assertEqual(order, sorted(order))
         self.assertLess(eight.index("take it by the forearm, fingers out of the joints and the jaw"), eight.index("torque comes on"))      # where the hand belongs stands where it takes the arm for the first time
@@ -1346,6 +1347,15 @@ class Owner(unittest.TestCase):
         for there in (f"{free} mm on any side, BEHIND it too, and {high} mm up", f"in simulation up to {checklist.drops()} mm behind the turning axis", f">{free}</text>", f">{checklist.EDGE_MM}</text>", "YOUR PLACE"):
             self.assertIn(there, page)
         self.assertIn(f"{free} mm of its turning axis on any side, BEHIND it too", setup.ASK["base_fixed"])
+
+    def test_a_plate_in_the_jaw_needs_more_room(self):
+        """Stretched out with a plate the arm reaches past the circle that is enough for everything else: the page and the screen say so."""
+        self.assertGreater(setup.FREE_PLATE_MM, 852)                # the highest point of a plate of 180 mm, see arm/setup.py
+        for kind, near in (("block", setup.FREE_MM), ("spoon", setup.FREE_MM), ("plate", setup.FREE_PLATE_MM), (None, setup.FREE_MM)):
+            out = io.StringIO()
+            with mock.patch.multiple(run, filmed=mock.DEFAULT, trial_log=mock.DEFAULT, Held=mock.DEFAULT, StopKey=mock.Mock(side_effect=KeyError)), contextlib.redirect_stdout(out), self.assertRaises(KeyError):
+                run.watched(SimpleNamespace(state="connected", tell=print, key=None), None, None, ".", "x", **({"test": dict(object=kind)} if kind else {}))
+            self.assertIn(f"BEHIND the base, within {near} mm of the turning axis", out.getvalue())
 
     def test_the_screen_sends_nobody_to_an_arm_that_is_not_in_front(self):
         """arm/results/words.json: 24 faults and pairs of faults at up to 11 moments of a try, on new simulated arms. Every time the screen asked for a hand, all of the arm's hand was in front of the turning axis.

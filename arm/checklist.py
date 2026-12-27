@@ -22,7 +22,7 @@ from .bf.grid import GRID_LABELS, TILT_BY_ROW_DEG, grid_points_S, recommended_pl
 from .kin import HERE
 from .player import SIZES
 from .predict import SEED, TRIES
-from .setup import FREE_MM, FREE_UP_MM
+from .setup import FREE_MM, FREE_PLATE_MM, FREE_UP_MM
 
 OUT = HERE.parent / ".local" / "arm" / "owner"
 HOME = "/home/cap/Desktop/robotics/claude/work/integration"
@@ -52,7 +52,7 @@ READY = (
 )
 STOP = (
     f"With torque on, everybody, you too, stays {FREE_MM} mm away from the turning axis, except when steps 8 to 11 ask for your hand, and NOBODY IS EVER BEHIND THE BASE. The arm can move while it only holds "
-    "its pose: a part that fails can make it run off, in simulation by up to RUNS before the program stops it. When you leave it, even for a minute: arm power off AND its USB cable out",
+    f"its pose: a part that fails can swing the fingertip by up to RUNS in simulation, but not past those {FREE_MM} mm. When you leave it, even for a minute: arm power off AND its USB cable out",
     "Every motion begins with about 20 seconds in which the arm folds back over its own base, to weigh itself. A stop in that time drops it BACKWARDS over the rear edge of the table, in simulation up to DROPS mm behind the turning axis",
     "Any key stops the arm at once, as long as the window with the run is in front. A stop cuts the torque, and then the arm FALLS. Never have a hand, your face or glass under it. The program may stop a healthy arm "
     "too, in simulation NEEDLESS",
@@ -112,7 +112,7 @@ STEPS = (
         "Laptop and you go back to YOUR PLACE",
         "`python -m arm.calibrate excite private/cal1 --owner-at-the-switch`. Torque is still off. Before you take the arm, look from YOUR PLACE: is anybody or anything behind the base? Never lean over the arm or walk round it to look. Then, from its right side, take it by the forearm, fingers out of the joints and the jaw, and bring it to the start pose, every joint a little to and fro, the jaw's cable not wound round the wrist. The screen says how, until THERE",
         "Hold it, press Enter: torque comes on, the arm holds itself, trembling by up to 3 degrees. Let go at once, step back: pushed, it may drop, and "
-        "for LETGO seconds a broken encoder can swing the hand by half a metre. To YOUR PLACE, one hand at the power switch",
+        "for LETGO seconds a part that fails can swing the hand by up to RUNS. To YOUR PLACE, one hand at the power switch",
         "Only from there: Enter starts the motion, once the screen says so. If a joint does not follow within LETGO seconds, the arm drops. Did nobody hold it? No second start until the lead engineer has read the log: power off, show it to the agent. "
         "First the arm weighs itself, as before every try: it folds back, hand to the left. An arm with twice the usual friction may not get through this, and can drop backwards",
         "If the hand goes on turning about its own length, press any key: its cable could wind up",
@@ -126,7 +126,7 @@ STEPS = (
         "Read the result: `python -m arm.run score --prediction arm/predictions/ID.json` compares count and forecast")),
     ("The other two objects, with the same file", "", (
         "The plate first, but only if the block landed within 15 points of its forecast. If not, show the agent the score",
-        f"Plate, {TRIES} tries, `--object plate`: upright in its rack, the side one eats from towards the arm. Sheet K3 says how to build the rack",
+        f"Plate, {TRIES} tries, `--object plate`: in its rack (K3), eating side to the arm. Now keep {FREE_PLATE_MM} mm free all round and up, YOUR PLACE too",
         f"Spoon, {TRIES} tries, whatever the others did, `--object spoon`: handle up the page, bowl away from the arm, the middle of the handle on the cross. The arm feels for the table before it grips. The handle must be 5 mm thick or more")),
 )
 RACK = ("The rack for the arm's plate: two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick, taped upright to the table across the page, their middle at the cross. The far one's inner face is 3 mm beyond the line through the cross, "

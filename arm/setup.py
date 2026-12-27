@@ -17,6 +17,8 @@ from .kin import HERE, MODELS
 
 FREE_MM, FREE_UP_MM = 650, 750     # nothing but the table and the object is so near the turning axis, on all sides, or so little above the table; people neither. In simulation (arm/results/room.json) the arm
 #   reaches 594 mm and falls up to 424 mm behind its axis (472 in the separate check of 25 December 2026), and up to 554 if a plate was left in its jaw
+FREE_PLATE_MM = 900                 # the same for the tries with a plate, all round and up: stretched out, with a plate of 180 mm in its jaw, the model reaches 762 mm from the axis and 852 mm above the table (a spoon: 619 and 709). Geometry
+#   over all joint angles, not seen in a run (separate reading of the page, 27 December 2026)
 LABELS = ("servos 1 to 3, the large ones: 3095, and 12 V or C002", "servos 4 to 7, the small ones: 3215, and 12 V, C018 or C047", "the power supply, beside OUTPUT: 12 V DC, 4 A or more")      # what they must say. Where
 #   that comes from: arm/sources.json, "labels". The same servos exist for 7.4 V (3095-C001; 3215-C001, C044 and C046) and look alike, and the board between supply and servos passes on whatever comes in
 ASK = {
