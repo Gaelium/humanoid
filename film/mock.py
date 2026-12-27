@@ -30,6 +30,8 @@ from .clip import AMBER, FPS, GREEN, GREY, INK, RED, TEAL, W, WHITE, put
 
 LIST, RULE, FORECAST = ROOT / "film" / "clip6.json", "arm/collect.py", "arm/results/forecast.json"
 PLATE = "The mock plate, by the rule of block and spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. It stands in film/shots.json."
+HIDDEN = ("The hidden arm of block, spoon and plate is the next one after the arms of the present forecast: the highest number in arm_seeds of arm/results/forecast.json plus one. All its errors and its servos are "
+          "drawn by arm.predict.draw from the ranges of that forecast. It is calibrated by touches, and its first try with each object is shown, whatever comes of it.")
 NOTES = ("events.jsonl", "truth.jsonl")         # what the mock arm writes beside the log of a fault: when it came, when the torque went, and where the object was
 NEAR_MM, TOUCH_N = 20., 10.                     # arm/trial.py: how far off its goal an object may end, and the limit for feeling the table
 WORST_MRAD, WORST_MM = 10., 2.                  # a log that is redrawn worse than this, up to the stop, gives no clip: the true one needed 6.1 mrad and 0.7 mm
@@ -63,6 +65,18 @@ def first_try(lines, thing):
     x = min((x for x in lines if x["record"]["object"] == thing), key=lambda x: x["record"]["seed"])
     z, r = x["record"], x["record"]["runs"][0]
     return x, dict(z["first_try"], hidden_arm=z["seed"], worked=r["delivered"], cause=r["cause"], batch=x["batch"], commit=x["commit"], options=r["options"])
+
+
+def jobs():
+    """The rehearsal that HIDDEN asks for, as jobs for arm.run:milestone. The roll of the wrist, which no touch can show, goes into its zero error: arm/run.py would add it once more after the calibration."""
+    from arm import predict, simbus, trial
+    z = json.loads((ROOT / FORECAST).read_text())
+    if z["code"] != trial.plays_hash() or z["status"] != "uncalibrated":
+        raise SystemExit(f"{FORECAST} is not the forecast of the present program before the calibration: {z['code'][:8]}, {z['status']}")
+    seed = max(z["arm_seeds"]) + 1
+    drawn = predict.draw(z["ranges"], seed)
+    condition = dict({k: v for k, v in drawn.items() if k not in ("name", "zero_mrad", "roll_mrad")}, zero=simbus.errors(drawn, seed)["zero"][:6])
+    return [dict(object=o, seed=seed, condition=condition, arms=len(z["arm_seeds"])) for o in ("block", "spoon", "plate")]
 
 
 def collect(rehearsals, faults):

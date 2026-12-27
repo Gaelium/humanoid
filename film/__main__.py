@@ -14,6 +14,7 @@
   python -m film check [NAME ...]                      are the finished films still true today: their notes, takes and records, and the words that no real arm has
                                                       moved? Names those to draw again. Run it after the first real trial, and before a film leaves the laptop
   python -m film away NAME ...                         put finished films aside into work/films/sim/older, with their notes. Nothing is deleted
+  python -m film rehearse                              print the jobs of the rehearsal that clip 6 shows, by the rule in film/shots.json, for python -m simq submit --entry arm.run:milestone
   python -m film list REHEARSALS FAULTS                write film/clip6.json, the tries of the mock arm that clip 6 shows, by package 4's rule from two finished batches. The present
                                                       forecast for the real arm (arm/results/forecast.json) stands beside the count of the one arm
   python -m film look FILE                             stills of a clip: start, middle, event, end
@@ -54,6 +55,7 @@ def main():
     r.add_argument("--replace", action="store_true", help="write over the finished reel")
     sub.add_parser("check").add_argument("names", nargs="*", metavar="NAME")
     sub.add_parser("away").add_argument("names", nargs="+", metavar="NAME")
+    sub.add_parser("rehearse")
     n = sub.add_parser("list")
     n.add_argument("rehearsals")
     n.add_argument("faults")
@@ -108,6 +110,10 @@ def main():
     if a.do == "away":
         from . import clip
         return clip.away(a.names)
+    if a.do == "rehearse":
+        import json
+        from . import mock
+        return print(*map(json.dumps, mock.jobs()), sep="\n")
     if a.do == "list":
         from . import mock
         return mock.collect(a.rehearsals, a.faults)
