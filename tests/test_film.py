@@ -2150,7 +2150,7 @@ class Mock(unittest.TestCase):
 
     def test_the_reel_shows_the_block_from_the_lift_to_the_set_down(self):
         part, = (p for p in pick.shots()["reel"]["parts"] if p["clip"] == "6-mock-block")
-        self.assertEqual(part["cut"], dict(event=[2, 6]))
+        self.assertEqual(part["cut"], dict(event=[1.5, 6]))
         z = self.takes["block"]
         clock, _, _, event = self.frames(z)
         first = next(n / clip.FPS for n, (t, _) in enumerate(clock) if t >= event)
@@ -2481,6 +2481,7 @@ class Files(unittest.TestCase):
         for n, card in enumerate(told):
             self.assertNotRegex(" ".join(card), "[{}]")
             reel.title(*card, last=n == len(told) - 1)                              # and it fits
+            self.assertLessEqual(len(" ".join(card).split()), 6.5 * (plan["end_s"] if n == len(told) - 1 else plan["card_s"]), card)     # and can be read while it stays
         self.assertIn("simulated", told[-1][1])
         self.assertIn("The real arm comes next", told[-1][0])
         self.assertEqual({x for x in re.findall(r"{(\w+)}", " ".join(p["title"] + p["text"] for p in (*plan["parts"], plan["end"])))}, {"of", "missed", "still", "block", "block_tries", "spoon", "spoon_tries"})
