@@ -33,13 +33,13 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 |---|---|---|
 | 1 Fast simulation | Merged. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal |
 | 2 Score | Merged. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, all off by default. Claim checked and verified. Running: the printed hand, which closes slower than the program expects | Two separate agents: the claim holds, with the limits above |
+| 3 Last centimetres | Merged, all off by default. Claim checked and verified. **Printed hand:** the program now waits as long as it needs to close, and four hand-overs it used to drop are delivered in 31 of 32 runs. On 30 unused requests, both controllers, without errors and as a first build, 113 of 120 runs with the common hand and 108 with the printed one: neither a difference nor equality is shown. Its closing speed is calculated, never measured. New option `cells` stops a hand whose load cell breaks: 0 of 148 runs then pressed above 10 N, without it 11. It doesn't catch a cell that drifts. Running: five steps against the camera's failures | Claim: two separate agents, it holds, with the limits above. Printed hand: "ready to merge" |
 | 4 Real arm | **Seven rounds merged, mock arm only.** The program refuses to start before all servo labels are read, and stops creeping or jumping encoders sooner. **Forecast before calibration, 400 tries each: block 355, plate 295, spoon 117.** The plate didn't get better: a round plate that turned about its own axis now counts as standing (183 by the old rule). A wooden spoon with a 15 mm handle, played without feeling for the table: 358. Known gaps: an encoder that shows only part of the way, a creeping wrist roll (up to half a turn), stiff arms are mostly stopped | "Ready to merge", plugging in and torque allowed by the page of this commit, on the conditions below. On 12 new arms block 234, plate 224, spoon 44 of 240 |
 | 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm, so palm, fingers and coupons stayed as they were. That wrist is a calculated concept: nobody prints, buys or builds it. By its solids it weighs 433 g where the simulated robot has 92 g, and no score counts that yet. The whole wrist is now drawn (sensor unit, yoke, gears, yaw joint), the reader asked for four repairs, and they are being made. In simulation, not checked: its weight cost no delivery, its size cost one of 60 while the planner doesn't know it. No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge (real arm, seventh round) all seven test modules pass and 60 of 60 regression runs kept their final state.
+- After the last merge (printed hand) all 14 test modules pass and 60 of 60 regression runs kept their final state. The merge was on GitHub about an hour before that, because an agent pushed it by accident.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - Twenty clips in `work/films/sim/`. New: `8-new-design` (a model, no run) and four runs of the newest design with the new hands and the round 4 controller, picked by a rule
   committed before they ran: 2 of 4 delivered with touch, which is no score. The two of the mock arm with block and spoon show the older program and the older forecast: don't share
@@ -47,7 +47,7 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The printed hand; the wrist as a design that can be built (running); the camera's 40 failures; AhaRobot with the newer controller; clip 6 again (its program is merged now), then the reel.
+The camera's failures (running); the wrist as a design that can be built (running); AhaRobot with the newer controller; clip 6 again (its program is merged now), then the reel.
 
 ## Blocked until the owner is back
 
