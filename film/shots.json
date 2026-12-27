@@ -524,7 +524,7 @@
      },
      {
       "card": [
-       4,
+       3,
        6
       ]
      }
@@ -533,18 +533,32 @@
    {
     "clip": "3-feeling",
     "title": "Feeling for the table",
-    "text": "The robot is a little off, as any first build would be. Right: the hand touches the table lightly to find it, then grips the spoon.",
-    "cut": {
-     "event": [
-      2,
-      5
-     ]
-    }
+    "text": "A first build is always a little off. Left: the fingers hit the table. Right: the hand touches the table lightly to find it, then grips the spoon.",
+    "cut": [
+     {
+      "event": [
+       2,
+       2.5
+      ]
+     },
+     {
+      "span": [
+       11,
+       13
+      ]
+     },
+     {
+      "card": [
+       2.5,
+       0
+      ]
+     }
+    ]
    },
    {
     "clip": "4-cabinet-fixed",
     "title": "The cabinet it did not see",
-    "text": "Left: the arm hits a wall cabinet that the camera missed. Right: a newer program looks for it first.",
+    "text": "Left: the arm touches a wall cabinet that the camera missed. Right: a newer program looks for it first.",
     "cut": {
      "event": [
       2,

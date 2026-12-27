@@ -73,7 +73,7 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         cams.append(dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried))
         tiles += [draw.Tile(take, cam, size, times, speed, watch, keep) for take in pair]
     r0 = takes[0]["record"]
-    title = f"{len(both)} household tasks, each tried twice"
+    title = f"{len(both)} household tasks, before and after"
     second = f"Left: {labels[0]}. Right: {labels[1]}. Both {words.CONTROLLERS[r0['controller']].replace('works', 'work')}, {words.errors(r0['condition'], True)}"
 
     def frame(t, still):
