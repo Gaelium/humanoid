@@ -29,6 +29,19 @@ ROLES = ("lift", "shoulder", "elbow", "wrist_yaw", "wrist_pitch", "wrist_roll")
 
 
 @dataclass(frozen=True)
+class Cell:
+    """What a force sensor in the wrist does wrong, beside noise and step, which Sensors has. An option, off by default. It sits between the pitch axis and the roll joint, on
+    leaves (hardware/hand/cell.py), so it reads the force between wrist and hand and not the one behind the yaw joint, which the ideal reading takes. The numbers are
+    the SIZE of each error. Which way it goes is drawn once per run and hand and stands nowhere but in this robot: neither the spec nor a reading tells."""
+    hangs: float = 0.               # kg between the cell and the roll joint: weight and inertia of it are read as well
+    bend: float = 0.                # N in the reading for each N m of bending at the seat of the axle, in a direction across the hand that is drawn
+    side: float = 0.                # N for each N across, in another such direction
+    scale: float = 0.               # share by which every force reads too large or too small
+    drift: float = 0.               # N/s by which the zero runs away, up or down
+    late_ticks: int = 0             # ticks of 5 ms that the force comes later than everything else
+
+
+@dataclass(frozen=True)
 class Sensors:
     """Reading model. The figures are assumptions until package 4 fits real logs."""
     delay_ticks: int = 4            # 20 ms from measurement to controller
@@ -40,6 +53,22 @@ class Sensors:
     load_step: float = .01
     load_filter: float = .20        # first-order, updated every 5 ms: about 25 ms lag
     load_joints: tuple = (3, 4, 5)  # lifts, shoulders and elbows are steppers and report nothing
+    cell: Cell = None               # a real force sensor instead of the ideal one
+
+    def known(self):
+        """What the controller is told: everything but the errors of a real cell."""
+        out = asdict(self)
+        del out["cell"]
+        return out
+
+
+SEAT = .0508                        # m from the pitch axis to where the palm sits on its axle, hardware/hand/params.py AXLE_SEAT
+# honest: calculated by python -m hardware.hand.cell on 27 December 2026 for leaves .3 degrees out of parallel, a guess: .10 N for each N m, .005 N for each N across, .047 N for each degree.
+# Here half as much again or more: .15, .01, and a zero that runs as if the cell warmed by 6 degrees a minute. 3 % of scale is what a weight hung on the hand by hand leaves, a guess. 15 ms
+# are a converter that reads 80 times a second and a bus. 205 g hang between cell and roll joint (manifest.json: carriage, strip, half of the leaves). Noise and step stay at the .21 N and .1 N of the
+# ideal cell. The calculation says .02 to .04 N, but nobody has measured one beside running servos, and a noisy cell feels later. quiet: the same with .05 and .01 N.
+CELLS = {"honest": Sensors(cell=Cell(hangs=.205, bend=.15, side=.01, scale=.03, drift=.005, late_ticks=3))}
+CELLS["quiet"] = replace(CELLS["honest"], force_noise=.05, force_step=.01)
 
 
 class G7Kinematics(api.Kinematics):
@@ -109,6 +138,36 @@ def handed(robot):
     return replace(spec, arms=Fixed(spec.arms), jaws=Fixed(spec.jaws), notes=Fixed(spec.notes)), Fixed(kin)
 
 
+class Wrong:
+    """The errors of one real cell per hand, drawn once. Only the robot holds it."""
+
+    def __init__(self, cell, draw, m):
+        self.c, self.queue = cell, deque()
+        self.hand, self.wrist = ([m.body(t + name).id for t in "ab"] for name in ("wrist", "pitching"))
+        turn = draw.uniform(0., 2. * np.pi, (2, 2))
+        self.bend, self.side = (np.stack([np.cos(x), np.sin(x)], axis=1) for x in turn)     # per hand, in y and z of the part that pitches
+        self.scale, self.drift = draw.choice([-1., 1.], (2, 2))
+
+    def read(self, m, v, t):
+        """N along each hand, with the sign of the ideal reading: the force of the arm on the hand, so a hand that hangs reads below zero and a push on the tips above. From the last solve,
+        as every force that the robot reads."""
+        c, out, moved = self.c, [], np.empty(6)
+        for n, (hand, wrist) in enumerate(zip(self.hand, self.wrist)):
+            R = v.xmat[wrist].reshape(3, 3)         # the leaves don't roll with the palm
+            force = v.cfrc_int[hand, 3:]
+            seat = v.xpos[wrist] + R[:, 0] * SEAT
+            bend = R.T @ (v.cfrc_int[hand, :3] + np.cross(v.subtree_com[m.body_rootid[hand]] - seat, force))
+            f = R.T @ force
+            mj.mj_objectAcceleration(m, v, mj.mjtObj.mjOBJ_XBODY, wrist, moved, 1)     # with the pull of gravity in it
+            along = f[0] + c.hangs * moved[3]
+            out.append(along * (1. + c.scale * self.scale[n]) + c.bend * self.bend[n] @ bend[1:] + c.side * self.side[n] @ f[1:] + c.drift * self.drift[n] * t)
+        return out
+
+    def hold(self, force):
+        self.queue.append(force)
+        return self.queue.popleft() if len(self.queue) > self.c.late_ticks else self.queue[0]
+
+
 class PythonStepper:
     """The reference inner loop. A compiled stepper must give the same bits through ``block``."""
     name = "python"
@@ -168,6 +227,8 @@ class G7Robot(api.Robot):
         if world is not None:
             self.task.offset = c["room"]["drive"]
         self.metrics = {"program": plan.check, "initial_sha256": state_hash(v)}
+        if b.d.unit is not None and not hasattr(instruments.gravity, "unit"):
+            raise ValueError("A robot with a wrist unit is made and run inside robot.package.carried()")
         self.guides = self.mon.center_recorder(self.metrics)
         self.dt = b.dt
         self.count = round(.005 / b.dt)
@@ -178,6 +239,8 @@ class G7Robot(api.Robot):
         self.stepper = stepper(self)
         self.sensors = sensors
         self.noise = np.random.default_rng([seed, 20261222])
+        if sensors.cell is not None:                # a stream of its own, so that the noise stays that of the ideal cell
+            self.cell = Wrong(sensors.cell, np.random.default_rng([seed, 20261227]), m)
         self.late = deque()
         self.last = None
         self.filtered = {}
@@ -189,7 +252,7 @@ class G7Robot(api.Robot):
             arms={t: tuple(api.Joint(kin.AXES[k], self.kin[t].roles[k], "m" if not k else "rad", float(s.qmin[n * 6 + k]),
                                      float(s.qmax[n * 6 + k]), float(s.max_speed[n * 6 + k]), float(s.limit[n * 6 + k]),
                                      k in sensors.load_joints) for k in range(6)) for n, t in enumerate("ab")},
-            jaws={t: api.Jaw(2 * .052, 31.5, .03) for t in "ab"}, notes=dict(sensors=asdict(sensors)))
+            jaws={t: api.Jaw(2 * .052, 31.5, .03) for t in "ab"}, notes=dict(sensors=sensors.known()))
         self.jaw_motor = [m.actuator(t + "input").id for t in "ab"]
         self.state = "idle"
         self.why = None
@@ -267,7 +330,8 @@ class G7Robot(api.Robot):
             gap, base = s.sensor.gap(), s.sensor.odometry()
         else:                                       # mode M, mechanical reference only
             enc, gap, base = v.qpos[s.q].copy(), v.qpos[s.gap_q].copy(), (float(v.qpos[0]), 0.)
-        axial = [self.kin[t].axial(self.mon.forces[n], enc[n * 6:n * 6 + 6]) for n, t in enumerate("ab")]
+        axial = ([self.kin[t].axial(self.mon.forces[n], enc[n * 6:n * 6 + 6]) for n, t in enumerate("ab")] if self.sensors.cell is None
+                 else self.cell.read(self.m, v, self.i * self.dt))
         load = v.actuator_force[s.ids] / s.limit
         jaw = [float(v.actuator_force[k] / max(1e-9, self.m.actuator_forcerange[k, 1])) for k in self.jaw_motor]
         return enc.copy(), np.array(gap, dtype=float), (float(base[0]), float(base[1])), np.array(axial), load.copy(), np.array(jaw)
@@ -288,10 +352,11 @@ class G7Robot(api.Robot):
         load = np.rint(self._smooth("load", load + z.load_noise * n_load, z.load_filter) / z.load_step) * z.load_step
         jaw = np.rint(self._smooth("jaw", jaw + z.load_noise * n_jaw, z.load_filter) / z.load_step) * z.load_step
         load[[k for k in range(12) if k % 6 not in z.load_joints]] = np.nan
-        self.late.append(None if lost else (now, enc, gap, base, self.filtered["force"].copy(), load, jaw))
+        force = self.filtered["force"].copy() if z.cell is None else self.cell.hold(self.filtered["force"].copy())
+        self.late.append(None if lost else (now, enc, gap, base, force, load, jaw))
         packet = self.late.popleft() if len(self.late) > z.delay_ticks else self.late[0]
         fresh = packet is not None
-        packet = self.last = packet or self.last or (now, enc, gap, base, self.filtered["force"].copy(), load, jaw)
+        packet = self.last = packet or self.last or (now, enc, gap, base, force, load, jaw)
         at, enc, gap, base, force, load, jaw = packet
         return api.Reading(t=now, age=now - at, fresh=fresh, q={t: enc[n * 6:n * 6 + 6].copy() for n, t in enumerate("ab")},
                            load={t: load[n * 6:n * 6 + 6].copy() for n, t in enumerate("ab")},

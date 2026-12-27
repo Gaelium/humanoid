@@ -1,5 +1,6 @@
 """R1.3 actuator space, support envelopes and joint order in local SI frames."""
-from dataclasses import dataclass
+import contextlib
+from dataclasses import dataclass,replace
 from itertools import combinations
 
 import numpy as np
@@ -166,6 +167,90 @@ def set_length(node,tag,end,height=STEP,remote=False):
 def linked_mass(name):
     return dict(fore=["riser","drop","yawcase"],
                 palm=["spindle","trunnion",*BLOCKS[1:]]).get(name,[])
+
+
+@dataclass(frozen=True)
+class Unit:
+    """What a wrist that somebody could build weighs beyond the spindle, the trunnion and the two pitch wheels of
+    structure(), 92 g together. An option, off by default: c["wrist_unit"] names one of UNITS. Calculated, nothing built.
+
+    pitching  kg, x and z (m, from the pitch axis) of what is added to the part that pitches and doesn't roll
+    palm      kg, x and z of what is added to the part that turns with the palm
+    half      half sizes of the box over which the added pitching mass is spread, for its inertia
+    case      lower and upper corner of the box that can hit something, or ()
+    """
+    pitching:tuple=(0.,0.,0.)
+    palm:tuple=(0.,0.,0.)
+    half:tuple=(.036,.018,.032)
+    case:tuple=()
+
+    @property
+    def kg(self):
+        return self.pitching[0]+self.palm[0]
+
+    @property
+    def lever(self):
+        """kg m about the pitch axis, by design."""
+        return sum(m*x for m,x,_ in (self.pitching,self.palm))
+
+
+# drawn: hardware/hand/manifest.json, wrist, 27 December 2026. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
+# .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
+# with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
+# light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
+UNITS={"drawn":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
+UNITS["light"]=replace(UNITS["drawn"],pitching=(.108,.00226,.00029))
+
+
+def fit_unit(xml,unit,sample=None):
+    """Put the unit into a finished model. Its true mass misses the design by up to 2 %, as the other parts of the arm, but by a stream of its own."""
+    import xml.etree.ElementTree as ET
+    from . import cad_load
+    from .machine import vec,METAL
+    root=ET.fromstring(xml)
+    draw=np.random.default_rng([sample,319]) if sample is not None else None
+    for tag in "ab":
+        share=draw.uniform(.98,1.02) if draw is not None else 1.
+        body=root.find(f".//body[@name='{tag}pitching']")
+        m,x,z=unit.pitching
+        if m:
+            body.append(ET.Element("geom",name=tag+"unit",type="box",pos=vec([x,0.,z]),size=vec(unit.half),mass=f"{share*m:.10g}",
+                                   contype="0",conaffinity="0",rgba=METAL))
+        if unit.case:
+            lo,hi=map(np.array,unit.case)
+            body.append(ET.Element("geom",name=tag+"case",type="box",pos=vec(.5*(lo+hi)),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        m,x,z=unit.palm
+        if m:
+            wrist=body.find(f"body[@name='{tag}wrist']")
+            own=wrist.find("inertial")
+            if own is None:
+                raise ValueError("The unit is added to the audited inertia of the hand (build_mass guard)")
+            read=lambda key,scale:scale*np.array([float(k) for k in own.get(key).split()])
+            xx,yy,zz,xy,xz,yz=read("fullinertia",1e9)
+            hand=(1e3*float(own.get("mass")),read("pos",1e3),np.array([[xx,xy,xz],[xy,yy,yz],[xz,yz,zz]]))
+            wrist.remove(own)
+            cad_load.inertia(wrist,cad_load.combine([hand,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.])]))
+    return ET.tostring(root,encoding="unicode")
+
+
+@contextlib.contextmanager
+def carried():
+    """The arm's own model knows the design mass of the unit: the balance of lift and pitch, robot.instruments.gravity. As with the bodies
+    of package 6 the compiled stepper then asks this function at every tick. A design without a unit gets what it always got."""
+    from . import instruments
+    plain=instruments.gravity
+    def gravity(d,enc):
+        ff=plain(d,enc)
+        if d.unit is not None:
+            ff[::6]+=9.81*d.unit.kg
+            ff[4::6]-=9.81*d.unit.lever*np.cos(enc[4::6])
+        return ff
+    gravity.unit=True
+    instruments.gravity=gravity
+    try:
+        yield
+    finally:
+        instruments.gravity=plain
 
 
 class Clearance:
