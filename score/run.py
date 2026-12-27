@@ -46,6 +46,10 @@ metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
+``wrist`` {"mass": NAME, "cell": NAME}, both optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
+Off by default. The planner and the controller are told nothing of it but the noise and the step of the sensor, not even the size of the wrist; the drives balance the design mass. It stands among the options of the
+record, so that no table takes such a run for one of the ordinary robot.
+``loads`` true keeps metrics.loads: what every joint drive gave at most and on average against its limits, as read at each tick of 5 ms, and how long wrist drives were at their limits.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
 """
@@ -69,6 +73,7 @@ except ModuleNotFoundError as error:
     plant = control
 from rig import g7 as sim, legacy as old, planner, play, record    # planner: before any body or hand is installed, for ``_here``
 
+from robot import package
 from simq import parts
 
 from . import closed, conditions, controllers, inside, leaks, looks, sets, verdict
@@ -114,8 +119,16 @@ def one(p):
     using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
     body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
     camera = ("scipy.ndimage", "scipy.optimize", "scipy.spatial.transform") * (p["controller"] == "camera")
-    with (using(body) if using else contextlib.nullcontext()), closed.Closed(body, hand, ("mujoco", *camera)) as box:
+    with (using(body) if using else contextlib.nullcontext()), _wrist(p.get("wrist", {})), closed.Closed(body, hand, ("mujoco", *camera)) as box:
         return _one(p, box)
+
+
+def _wrist(w):
+    if "plan" in w:
+        raise ValueError("The planner cannot be told the size of the wrist yet: settings() in fable/world.py drops wrist_case. At e1997b2 the word plan was taken and did nothing")
+    if set(w) - {"mass", "cell"}:
+        raise ValueError(f"wrist takes mass and cell: {w}")
+    return package.carried() if w.get("mass") else contextlib.nullcontext()
 
 
 _COMMITTED = {k: getattr(controllers, k) for k in ("known", "camera", "_plan")}
@@ -167,7 +180,7 @@ def _one(p, box):
         text = str(error) if isinstance(error, closed.Broken) else traceback.format_exc()
         plan, broken = controllers.Plan(refusal="other"), dict(broke="planner", error=text[-1500:])
     base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "c"),
-                options=dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {})),
+                options=dict(p.get("options", {}), **{k: p[k] for k in ("planner", "wrist") if p.get(k)}),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
                 plan_s=round(plan_s, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
@@ -220,11 +233,13 @@ class Built:
         whole = p.get("offset", "article" if back else "scene") == "scene"
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")
-        self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot")), p.get("options", {}), world=self.world,
+        wrist = p.get("wrist", {})
+        self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot"), **({"wrist_unit": wrist["mass"]} if wrist.get("mass") else {})), p.get("options", {}), world=self.world,
                            zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play, seed=hidden("readings"),
                            stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch, self.grazes, self.way),
                            held=dict(held=True, plan=False)[p.get("start", "plan" if back else "held")],
-                           build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, self.world))
+                           build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, self.world),
+                           **({"sensors": sim.CELLS[wrist["cell"]]} if wrist.get("cell") else {}))
         if back:
             self.player = old.LegacyPlayer(prog, self.robot.spec, self.robot.kin)
             self.player.robot = self.robot
@@ -288,10 +303,25 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         r["metrics"]["accident"] = z.grazes.at(r["metrics"]["observed"]["accident_s"])
     if p.get("contacts") == "all" and watch.robot is not None:
         r["metrics"].update(grazes=z.grazes.report(), track=z.way.track())
+    if p.get("loads") and robot.i:
+        r["metrics"]["loads"] = loads(robot, m)
     if isinstance(getattr(player, "log", None), dict):
         r["metrics"]["controller"] = player.log         # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name
     r["hashes"].update(assets=robot.assets, initial=robot.metrics["initial_sha256"], final=m.get("final_sha256"))
+
+
+def loads(robot, m):
+    """N m, and N for the lifts, of both arms, six joints each. peak and rms: as read at each tick. applied, asked, clipped_ms: of the wrist drives, at every step of .25 ms."""
+    s = robot.servo
+    out = dict(peak=s.peak, rms=np.sqrt(s.rms / max(s.samples, 1)), limit=s.limit, continuous=np.tile(s.d.continuous, 2))
+    out = {k: [round(float(x), 4) for x in v] for k, v in out.items()}
+    axes = (m.get("wrist_audit") or {}).get("axes", {})
+    pwm = (m.get("wrist_pwm") or {}).get("axes", {})
+    return dict(out, wrist={k: dict(limit=round(a["limit_Nm"], 4), asked=round(float(a["requested_Nm"]), 4), applied=round(float(a["applied_Nm"]), 4), clipped_ms=round(float(a["clipped_ms"]), 2),
+                                    at_s=round(float(a["peak_s"]), 3), phase=a["peak_phase"], pwm=round(float(pwm[k]["peak_command"]), 4) if k in pwm else None,
+                                    pwm_ms=round(float(pwm[k]["clipped_ms"]), 2) if k in pwm else None, rms_A=round(float(pwm[k]["rms_A"]), 4) if k in pwm else None,
+                                    peak_A=round(float(pwm[k]["peak_A"]), 4) if k in pwm else None) for k, a in axes.items()})
 
 
 def neutral(p):
