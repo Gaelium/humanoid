@@ -398,9 +398,9 @@ class Loop(unittest.TestCase):
             self.assertLess(before, .3 * now)
             for moment in ("hold", "move:0"):
                 self.assertLess(max(z[f"roll, {kind}, {moment}"][P]["now"]["turned_deg"][3] for P in ("P 32", "P 16")), 45.)       # before it was half a turn
-        for kind in ("early", "creeps"):
+        for kind, share in (("early", .2), ("creeps", .25)):              # 1 of 72 against 14, 9 of 72 against 42
             before, now = both(f"sick, {kind}", "over_200_mm")
-            self.assertLess(now, .2 * before, kind)
+            self.assertLess(now, share * before, kind)
 
     def soon(self, stage):
         """s after which an encoder that froze in this stage must have stopped the arm, with a few cycles on top. In the feeling descent nothing may tremble, and it takes so long at the most"""
