@@ -1,40 +1,84 @@
-"""Joins clips with title cards, as film/shots.json says. Only clips whose requests a rule picked get in, and only with the hash
-of their note. Follows scripts/reel.py (cards, cuts at true speed) and scripts/paired_cut.py (checks before the first frame)."""
+"""Joins pieces of clips with title cards, as film/shots.json says. Only clips whose requests a rule picked get in, and only with the hash
+of their note. Follows scripts/reel.py (cards, cuts at true speed) and scripts/paired_cut.py (checks before the first frame).
+
+The words of the cards stand in film/shots.json with names in place of numbers, for example {newest} of {of}. ``numbers`` reads them from the files of the repo, and film/check.py does so
+again behind a finished reel. Every frame says SIMULATED: the cards and the clips themselves, and over a clip of the model, which says that nothing is built yet, the word is put here.
+"""
 import json
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
-from . import SIM, clip, pick, shoot
-from .clip import FPS, GREY, H, TEAL, W, put
+from . import SIM, claim, clip, pick, shoot
+from .clip import AMBER, FPS, GREY, H, TEAL, W, face, put
+
+BY = "Gaelium, 2026"
+STAMP = 1344, 1008                      # where a frame of film/design.py has room
+
+
+def numbers():
+    """What the cards may name, by the names that film/shots.json uses: the checked claim of the camera controller, and the present forecast for the real arm."""
+    from arm import trial
+    from . import mock
+    v = claim.read(pick.shots()["reel"]["verified"])
+    out = dict(of=v["of"], original=v["original"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}")
+    for thing in ("block", "spoon"):
+        z = mock.forecast(mock.FORECAST, thing, dict(hashes=dict(code=trial.plays_hash())))
+        out.update({thing: z["worked"], f"{thing}_tries": z["tries"]})
+    return dict(out, still=mock.still_no_arm())
+
+
+def cards(plan):
+    """-> [(title, text)] of the parts and of the end, with their numbers"""
+    n = numbers()
+    return [(p["title"].format(**n), p["text"].format(**n)) for p in (*plan["parts"], plan["end"])]
 
 
 def cut(note, want):
     """-> (first second, length) of a clip. {"end": s}: the last s seconds. {"event": [a, b]}: from a before the first event to b after it.
-    {"start": s}: the first s seconds."""
+    {"start": s}: the first s seconds. {"card": [a, b]}: from a before its end card to b after that one came. {"span": [a, b]}: from second a to second b."""
     (kind, value), = want.items()
-    if kind == "event":
-        if not note["event_at"]:
-            raise SystemExit(f"{note['clip']} has no event to cut around")
-        first = max(0., note["event_at"][0] - value[0])
-        return first, min(note["seconds"], note["event_at"][0] + value[1]) - first
+    if kind in ("event", "card"):
+        at = (note["event_at"] or [None])[0] if kind == "event" else note.get("card_at")
+        if at is None:
+            raise SystemExit(f"{note['clip']} has no {kind} to cut around")
+        first = max(0., at - value[0])
+        return first, min(note["seconds"], at + value[1]) - first
+    if kind == "span":
+        return value[0], min(note["seconds"], value[1]) - value[0]
     if kind not in ("end", "start"):
         raise ValueError(f"Unknown cut {want}")
     length = min(value, note["seconds"])
     return (note["seconds"] - length if kind == "end" else 0.), length
 
 
-def title(name, text):
+def cuts(note, want):
+    """One cut, or several of the same clip one after the other. -> [(first second, length)]"""
+    return [cut(note, x) for x in (want if isinstance(want, list) else [want])]
+
+
+def title(name, text, last=False):
     from .draw import pill
     picture, draw = clip.canvas()
-    pill(draw, 120, 250, "SIMULATED", 44, clip.AMBER)
-    y = put(draw, 120, 360, name, 84, bold=True, width=W - 240, most=2)
-    put(draw, 120, y + 30, text, 46, GREY, width=W - 240, most=4)
-    ImageDraw.Draw(picture).rectangle((120, H - 170, 420, H - 162), fill=TEAL)
+    pill(draw, 120, 230, "SIMULATED", 44, AMBER)
+    y = put(draw, 120, 340, name, 84, bold=True, width=W - 240, most=2)
+    put(draw, 120, y + 30, text, 50, GREY, width=W - 240, most=6 if last else 4)
+    draw.rectangle((120, H - 150, 420, H - 142), fill=TEAL)
+    draw.text((W - 120, H - 172), BY, font=face(34), fill=GREY, anchor="ra")
     return picture
 
 
+def stamped(picture, note):
+    """A frame of the reel: with the word SIMULATED where the clip itself has other words in that place"""
+    if note.get("kind") != "design":
+        return picture
+    from .draw import pill
+    out = Image.fromarray(picture)
+    pill(ImageDraw.Draw(out), *STAMP, "SIMULATED", 38, AMBER)
+    return out
+
+
 def parts(plan):
-    """-> ([(part, note, first, length)], [(clip, why it is missing)])"""
+    """-> ([(part, note, [(first, length), ...])], [(clip, why it is missing)])"""
     ready, missing = [], []
     for p in plan["parts"]:
         path = SIM / f"{p['clip']}.mp4"
@@ -45,7 +89,7 @@ def parts(plan):
         if why:
             missing.append((p["clip"], why))
         else:
-            ready.append((p, note, *cut(note, p["cut"])))
+            ready.append((p, note, cuts(note, p["cut"])))
     return ready, missing
 
 
@@ -57,19 +101,23 @@ def main(drop_missing=False, replace=False):
         print(f"{name}: {why}")
     if not ready or missing and not drop_missing:
         raise SystemExit(f"{len(missing)} of {len(plan['parts'])} clips are missing: no reel" + "; --drop-missing makes a short one" * bool(ready))
-    total = sum(length + plan["card_s"] for *_, length in ready)
+    total = sum(length for *_, pieces in ready for _, length in pieces) + len(ready) * plan["card_s"] + plan["end_s"]
     if not missing and not plan["least_s"] <= total <= plan["most_s"]:
         raise SystemExit(f"The reel would be {total:.0f} s long, the plan says {plan['least_s']} to {plan['most_s']} s: change the cuts in film/shots.json")
-    name, said = plan["name"] + "-short" * bool(missing), []
+    name, said, words = plan["name"] + "-short" * bool(missing), [], cards(plan)
+    told = [words[plan["parts"].index(p)] for p, *_ in ready] + [words[-1]]
     with clip.Writer(clip.free(SIM / f"{name}.mp4", replace)) as film:
-        for p, note, first, length in ready:
-            film.put(title(p["title"], p["text"]), round(plan["card_s"] * FPS))
-            at, n = film.t, 0
-            for picture in clip.frames(SIM / note["file"], first, length, (W, H)):
-                film.put(picture)
-                n += 1
-            if abs(n - length * FPS) > 3:
-                raise SystemExit(f"{note['file']} gave {n} pictures for {length:.2f} s")
-            said.append(dict(clip=p["clip"], sha256=note["sha256"], from_s=round(first, 2), length_s=round(n / FPS, 2), at_s=round(at, 2)))
-    note = film.note(simulated=True, clip=name, kind="reel", picked=dict(commit=commit, date=date), parts=said, missing=[m for m, _ in missing], event_at=[])
+        for (p, note, pieces), card in zip(ready, told):
+            film.put(title(*card), round(plan["card_s"] * FPS))
+            for first, length in pieces:
+                at, n = film.t, 0
+                for picture in clip.frames(SIM / note["file"], first, length, (W, H)):
+                    film.put(stamped(picture, note))
+                    n += 1
+                if abs(n - length * FPS) > 3:
+                    raise SystemExit(f"{note['file']} gave {n} pictures for {length:.2f} s")
+                said.append(dict(clip=p["clip"], sha256=note["sha256"], from_s=round(first, 2), length_s=round(n / FPS, 2), at_s=round(at, 2)))
+        card_at = film.t
+        film.put(title(*told[-1], last=True), round(plan["end_s"] * FPS))
+    note = film.note(simulated=True, clip=name, kind="reel", picked=dict(commit=commit, date=date), parts=said, cards=[list(x) for x in told], numbers=numbers(), missing=[m for m, _ in missing], event_at=[], card_at=round(card_at, 2))
     print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "missing")}))

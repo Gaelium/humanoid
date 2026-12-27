@@ -12,7 +12,7 @@ Writes nothing. A film that is not true any more is drawn again with --replace, 
 """
 import json
 
-from . import SIM, beside, design, match, mock, pick, proof, shoot
+from . import SIM, beside, claim, design, match, mock, pick, proof, reel, shoot
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -76,7 +76,10 @@ def chosen(note, plan):
                    ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
         old = {r["who"]: r.get(k, "") for r in note["runs"]}
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
-    often = pick.common(plan["clips"][note["clip"]])
+    often, path = pick.common(plan["clips"][note["clip"]]), plan["clips"][note["clip"]].get("verified")
+    checked = claim.read(path, note["runs"][0]["controller"]) if path else None
+    out += [f"the film says of the checked claim {note.get('verified')}, today it is {checked}"] * (note.get("verified") != checked)
+    out += [f"the card about the checked claim: {x}" for x in (proof.verified(checked, claim.sentences(checked)) if path else ())]
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 
@@ -142,6 +145,7 @@ def one(path):
         remarks = [f"its note calls it {note['file']}"] * (note["file"] != path.name) + ["it was drawn by code that was not committed"] * ("+" in note["drawn_by"])
         if note["kind"] == "reel":
             z["note"] += spliced(note)
+            z["record"] = why_not(carded, note)
         else:
             z["take"], z["record"] = dict(arm=tried, beside=pair, design=design.today).get(note["kind"], scored)(note)
         remarks += program(note) if note["kind"] == "arm" else []
@@ -165,9 +169,18 @@ def spliced(note):
     return out
 
 
+def carded(note):
+    """The title cards of a reel, with every number read from its file once more. One that the plan has dropped or worded anew is out of date too."""
+    told = note.get("cards", [["cards without a note", ""]])
+    now = [list(x) for x in reel.cards(pick.shots()["reel"])] if told else []
+    return [f"a card says {' / '.join(x)!r}, and today no card of film/shots.json says that" for x in told if list(x) not in now]
+
+
 def in_reel(note):
-    """The words about the real arm stand on an end card. Does the reel show that much of the film?"""
-    out = None
+    """The words about the real arm stand on the last card, and on the end card of a clip. Does the reel show that much of the film?"""
+    now = mock.still_no_arm()
+    told = [x for _, x in note.get("cards", ()) if "No real arm" in x]
+    out = [f"a card says {x!r}, but there is a log or a film of the real arm by now" for x in told if now not in x] if told else None
     for p in note["parts"]:
         path = SIM / f"{p['clip']}.json"
         z = json.loads(path.read_text()) if path.is_file() else {}

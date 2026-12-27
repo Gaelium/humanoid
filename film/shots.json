@@ -498,76 +498,97 @@
   "name": "7-reel",
   "least_s": 60,
   "most_s": 90,
-  "card_s": 2.5,
+  "card_s": 3,
+  "end_s": 7,
+  "verified": "score/results/once01-r4.json",
+  "about": "Words for somebody outside robotics. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, and the present forecast for the real arm.",
   "parts": [
    {
-    "clip": "1-grid-familiar",
-    "title": "Fifteen household tasks",
-    "text": "The first version of the controller, in rooms like those it was built with. Every run is shown, failures too.",
+    "clip": "8-new-design",
+    "title": "A household robot, first in simulation",
+    "text": "Two arms on a rolling base, for jobs in the kitchen. It exists only in the computer so far.",
     "cut": {
-     "end": 9
-    }
-   },
-   {
-    "clip": "1-grid-unfamiliar",
-    "title": "The same tasks in other rooms",
-    "text": "The first version again. Every run is shown.",
-    "cut": {
-     "end": 9
-    }
-   },
-   {
-    "clip": "4-cabinet-fixed",
-    "title": "The cabinet the camera missed",
-    "text": "Left: the arm hits a wall cabinet it did not see. Right: the version that looks for it first.",
-    "cut": {
-     "event": [
-      3,
-      5
-     ]
-    }
-   },
-   {
-    "clip": "3-feeling",
-    "title": "Feeling for the table",
-    "text": "The same spoon and the same errors. Right: the hand feels for the table before it grips.",
-    "cut": {
-     "event": [
-      3,
+     "span": [
+      0,
       6
      ]
     }
    },
    {
-    "clip": "2-grid-unfamiliar",
-    "title": "The version we have now",
-    "text": "The same requests as before in unfamiliar rooms.",
+    "clip": "9-before-after",
+    "title": "The same jobs, before and after",
+    "text": "Left in each pair: our first program. Right: the newest one. Failures are shown too.",
+    "cut": [
+     {
+      "start": 6
+     },
+     {
+      "card": [
+       4,
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "clip": "3-feeling",
+    "title": "Feeling for the table",
+    "text": "The robot is a little off, as any first build would be. Right: the hand touches the table lightly to find it, then grips the spoon.",
     "cut": {
-     "end": 9
+     "event": [
+      2,
+      5
+     ]
     }
    },
    {
-    "clip": "5-still-failing",
-    "title": "What still fails",
-    "text": "The most common failure that is left.",
+    "clip": "4-cabinet-fixed",
+    "title": "The cabinet it did not see",
+    "text": "Left: the arm hits a wall cabinet that the camera missed. Right: a newer program looks for it first.",
     "cut": {
      "event": [
-      3,
+      2,
       5
+     ]
+    }
+   },
+   {
+    "clip": "9-still-failing-moving",
+    "title": "What still fails",
+    "text": "Even the newest program fails in {missed} of {of} new jobs. Here is one of its failures.",
+    "cut": {
+     "event": [
+      2,
+      4
+     ]
+    }
+   },
+   {
+    "clip": "8-new-design",
+    "title": "Hands for a 3D printer",
+    "text": "The newest hands are designed to be printed at home. None has been printed yet.",
+    "cut": {
+     "span": [
+      17,
+      23
      ]
     }
    },
    {
     "clip": "6-mock-block",
-    "title": "The arm on our table, simulated",
-    "text": "A simulated copy of the small arm picks up a block.",
+    "title": "A small arm, rehearsed",
+    "text": "This program is to move a real arm on a real table. Here it moves a simulated copy of that arm.",
     "cut": {
      "event": [
-      1,
+      2,
       6
      ]
     }
    }
-  ]
+  ],
+  "end": {
+   "title": "The real arm comes next",
+   "text": "Everything here was simulated. {still}. What we expect of it is written down before it does: about {block} of {block_tries} tries with a block should work, but only {spoon} of {spoon_tries} with a spoon."
+  }
  }
 }

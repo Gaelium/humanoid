@@ -197,12 +197,11 @@ def drawn(r):
     return look.SAID if r["hand"] in look.HANDS else ""
 
 
-def added(r, short=False):
-    """The switches in one sentence, for the line under a grid. Empty when there are none. short: with their names alone, when there are more than one line holds."""
-    on = switches(r["options"])
-    if short and on:
-        return f"Added, by the names of the switches: {', '.join(on)}"
-    on = [plain(k, v) for k, v in on.items()]
+def added(r, most=None):
+    """The switches in one sentence, for the line under a grid. Empty when there are none. most: say only so many of them, and how many more there are, when one line does not hold them all."""
+    on = [plain(k, v) for k, v in switches(r["options"]).items()]
+    if most and most < len(on):
+        return f"Added: the robot {', '.join(on[:most])}, and {len(on) - most} more {'steps' if len(on) - most > 1 else 'step'}"
     return f"Added: the robot {' and '.join(filter(None, (', '.join(on[:-1]), on[-1])))}" if on else ""
 
 
@@ -529,7 +528,9 @@ def cause(r):
 
 
 def often(ref):
-    """For a clip that shows the most common failure: how common it is"""
+    """For a clip that shows the most common failure: how common it is. Three numbers: among those in which the robot moved, see film/pick.py"""
+    if len(ref.get("often") or ()) == 3:
+        return " The robot moved in {1} of the {2} failures left. This is the most common cause among those, {0} of {1}.".format(*ref["often"])
     return " This is the most common cause of the failures left, {} of {}.".format(*ref["often"]) if ref.get("often") else ""
 
 

@@ -98,7 +98,7 @@ def runs(who, condition):
 def leading(rs, moved=False):
     """The most common cause among the runs that missed the headline; of equals the one named first in rig/record.py. moved: only among those in which the robot moved, because a
     robot that found no way at all stands still."""
-    n = Counter(r["cause"] for r in rs.values() if not r["delivered_with_touch"] and (r["executed"] or not moved))
+    n = Counter(r["cause"] for r in rs.values() if not r["delivered_with_touch"] and (not moved or r["executed"]))
     return max(n, key=lambda c: (n[c], -record.CAUSES.index(c)), default=None)
 
 
@@ -110,7 +110,7 @@ def common(clip):
         return None
     rs, moved = runs(shots()["who"][clip["of"][0]], clip["condition"]), want[clip["of"][0]].get("executed") is True
     every = [r for r in rs.values() if not r["delivered_with_touch"]]
-    missed = [r["cause"] for r in every if r["executed"] or not moved]
+    missed = [r["cause"] for r in every if not moved or r["executed"]]
     return [missed.count(leading(rs, moved)), len(missed)] + [len(every)] * moved
 
 

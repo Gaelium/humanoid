@@ -13,7 +13,7 @@ import tempfile
 
 import numpy as np
 
-from . import shoot
+from . import ROOT, shoot
 
 TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
@@ -641,7 +641,10 @@ def sentences(z, take, ref, words):
         out.append(("cause", s["cause"], judge(z, "cause", s["cause"])))
         out.append(("tile", s["short"], few(z, s["short"])))
         got = re.fullmatch(r" This is the most common cause of the failures left, (\d+) of (\d+)\.", s["often"])      # of the failures in the count that stands below it
-        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or bool(got) and not ref.get("count_task") and 0 < int(got[1]) <= int(got[2]) == ref["count"][1] - ref["count"][0]))
+        moved = re.fullmatch(r" The robot moved in (\d+) of the (\d+) failures left\. This is the most common cause among those, (\d+) of (\d+)\.", s["often"])
+        left = ref["count"][1] - ref["count"][0]
+        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or not ref.get("count_task") and (bool(got) and 0 < int(got[1]) <= int(got[2]) == left
+                    or bool(moved) and r["executed"] and moved[1] == moved[4] and 0 < int(moved[3]) <= int(moved[1]) <= int(moved[2]) == left)))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
         ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
@@ -679,6 +682,23 @@ def clip(take, ref):
     from . import words
     z = Run(take["record"], dict(contacts=spans([(t, a, b, *place) for t, a, b, place in take["touches"]]), about=take["about"]))
     return [f"{place}: {text}" for place, text, ok in sentences(z, take, ref, words) if not ok]
+
+
+def verified(v, texts):
+    """What the cards would say wrongly about the claim that separate agents have checked. Nothing is taken over from film/claim.py: the runs of the claim's list are counted here once more."""
+    import csv
+    path = ROOT / v["file"]
+    runs = [r for r in csv.DictReader(path.with_suffix(".csv").open()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
+    sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
+    n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
+    status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
+    known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
+             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only. No real robot has done any of this",
+             f"The checked result: on {n} other requests that nobody had run before, with these errors, the original controller delivered {old} and the newest one {new}",
+             f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table", "Each hand has a force sensor, and the simulated one is perfect. A real one is not"}
+    out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
+    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
+    return out + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------
@@ -759,9 +779,9 @@ def which_program(z, name, switched_on):
     return same(name, z["record"]["controller"], name, z["log"]["controller"], z["record"]["options"], z["entry"]["options"], [k for k, v in z["record"]["options"].items() if v], ["feel"] * (switched_on != "no options"))
 
 
-@arm_rule(r"A small arm moves a (\w+) to the green ring")
-def moves(z, thing):
-    return z["test"]["object"] == z["record"]["request"]["task"] == thing and not fault(z)
+@arm_rule(r"A small arm (?:moves a (\w+) to the green ring|lifts a (\w+) and sets it back)")
+def moves(z, thing, thing2):
+    return z["test"]["object"] == z["record"]["request"]["task"] == (thing or thing2) and not fault(z) and (z["test"]["pick"] == z["test"]["goal"]) == (thing is None)
 
 
 @arm_rule(r"A fault while a small arm carries a (\w+)")
@@ -769,9 +789,15 @@ def carries(z, thing):
     return z["test"]["object"] == thing and same(fault(z).get("moment"), "carrying", fault(z)["injected_in"], "carry")
 
 
-@arm_rule(r"The (\w+) has to end on the green ring as it lay or stood before, at most (\d+) mm off its middle, and the jaw has to let go")
-def wanted(z, thing, mm):
-    return z["test"]["object"] == thing and float(mm) == ARM_NEAR
+@arm_rule(r"The (\w+) has to (end on the green ring as it lay or stood before|stand again in the green ring where it stood before), at most (\d+) mm off its middle, and the jaw has to let go")
+def wanted(z, thing, how, mm):
+    return z["test"]["object"] == thing and float(mm) == ARM_NEAR and (z["test"]["pick"] == z["test"]["goal"]) == how.startswith("stand again")
+
+
+@arm_rule(r"It also turned by (\d+) degrees about its own axis\. That counts as standing\. By the older rule this try did not work")
+def rolled(z, x):
+    m = z["record"]["metrics"]
+    return same(z["test"]["object"], "plate", z["record"]["delivered"], True, m["stands"], True, m["unturned"], False) and number(x, abs(m["rolled_deg"]))
 
 
 @arm_rule(r"While the arm carries the (\w+), a fault is put in: (.+)")
@@ -795,16 +821,20 @@ def strictly(z, k, n, thing, clean):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
 
 
-@arm_rule(r"(\d+) of (\d+) tries worked on (\d+) arms|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
-def elsewhere(z, k, n, arms, arms2, worse, k2, n2, thing, clean):
-    w = z["of"]["wider"]
-    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
-        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"], int(worse), w["worse"])) and w["strict"] <= w["worked"] <= w["tries"]
+@arm_rule(r"(\d+) of (\d+) tries work, on (\d+) possible arms(?:; (\d+) by the older rule)?|The forecast for the real arm, before it is calibrated: (\d+) of (\d+) tries with the (\w+) work, on (\d+) possible arms with errors that nobody can know yet")
+def foreseen(z, k, n, arms, old, k2, n2, thing, arms2):
+    """The forecast is added up here once more, by its arms and by how the tries ended, and it has to be that of the program of this try. A plate counts by the new rule only beside the count by the old one."""
+    w, all_ = z["of"]["forecast"], json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())
+    o = all_["objects"][z["test"]["object"]]
+    return same(int(k or k2), sum(o["per_arm"]), int(k or k2), o["outcomes"]["worked"], int(n or n2), sum(o["outcomes"].values()), int(arms or arms2), len(o["per_arm"]), len({*all_["arm_seeds"]}), len(o["per_arm"]), thing or z["test"]["object"], z["test"]["object"],
+                all_["code"], z["record"]["hashes"]["code"], all_["status"], "uncalibrated", z["entry"]["hidden_arm"] in all_["arm_seeds"], False, (w["worked"], w["tries"], w["arms"]), (sum(o["per_arm"]), o["of"], len(o["per_arm"]))) \
+        and (k is None or (int(old) if old else sum(o["per_arm"])) == o["worked_and_not_turned"])
 
 
-@arm_rule(r"(\d+) of the (\d+) predictions for them came within 15 points")
-def told_before(z, k, n):
-    return same(int(k), z["of"]["wider"]["right"], int(n), z["of"]["wider"]["predictions"])
+@arm_rule(r"By the older rule, in which a plate must not turn about its own axis, it is (\d+)|Without touching the table by accident it is (\d+)")
+def foreseen_less(z, old, clean):
+    o = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["objects"][z["test"]["object"]]
+    return int(old or clean) == o["worked_and_not_turned" if old else "without_touching_the_table"] < o["worked"] and (clean is not None or z["test"]["object"] == "plate")
 
 
 @arm_rule(r"After its calibration and before its first try the simulator had predicted ([\d.]+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
@@ -872,11 +902,12 @@ def stopped(z, k, n, k2, n2, kinds, times):
     return same(int(k or k2), z["of"]["ok"], int(n or n2), z["of"]["of"]) and (kinds is None or same(int(kinds), z["of"]["kinds"], int(times), z["of"]["moments"], int(kinds) * int(times), int(n2)))
 
 
-@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points, "
-          r"(\d+) of (\d+) for the other arms, batch (\S+)")
-def again(z, batch, arm, k, n, commit, version, right, of, right2, of2, batch2):
-    e, w = z["entry"], z["of"]["wider"]
-    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"], int(right2), w["right"], int(of2), w["predictions"], batch2, w["batch"],
+@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points\. "
+          r"Forecast: (\S+), batch (\S+), program (\w{8})")
+def again(z, batch, arm, k, n, commit, version, right, of, file, batch2, code):
+    e, w = z["entry"], json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())
+    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"],
+                file, "arm/results/forecast.json", [batch2], w["batches"], code, w["code"][:8], code, z["record"]["hashes"]["code"][:8],
                 z["replay"]["final"], e["final"], e["final"], z["record"]["hashes"]["final"], z["replay"]["log"]["same"], True, z["same_final_state"], True)
 
 
@@ -938,7 +969,9 @@ def tried(z, said):
     story = ". ".join(said["reason"])
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
-        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the count over the other arms is not told"] * (len(said.get("wider", ())) != 2)
+        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the forecast for the real arm is not told"] * (not any("forecast for the real arm" in x for x in said.get("wider", ())))
+        out += ["the turning of the plate is not told"] * (r["delivered"] and r["metrics"].get("unturned") is False and "about its own axis" not in story)
+        out += ["the older rule for the plate is not told"] * (z["test"]["object"] == "plate" and not any("older rule" in x for x in said.get("wider", ())))
     else:
         out += ["the stop is not told"] * ("torque was off" not in story)
     return out

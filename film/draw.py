@@ -18,7 +18,7 @@ import numpy as np
 
 from rig import record as records
 
-from . import MUJOCO, SIM, clip, look, named, no_real, pick, proof, safe, shoot, view, words
+from . import MUJOCO, SIM, claim, clip, look, named, no_real, pick, proof, safe, shoot, view, words
 from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
@@ -338,13 +338,15 @@ def told_who(draw, x, y, r, width):
 
 
 def told_added(draw, r):
-    """The line under a grid: what was added to the controller, in plain words where they fit, else with the names of the switches."""
-    text = words.added(r)
-    try:
-        clip.lines(draw, text, 28, W - 48, False, 1)
-        return text
-    except ValueError:
-        return words.added(r, True)
+    """The line under a grid: what was added to the controller, in plain words. Where not all of them fit, the first ones and how many more there are."""
+    for most in range(len(words.switches(r["options"])), 0, -1):
+        text = words.added(r, most)
+        try:
+            clip.lines(draw, text + ".", 28, W - 48, False, 1)
+            return text
+        except ValueError:
+            pass
+    return ""
 
 
 # --- one run -----------------------------------------------------------------------------------
@@ -376,7 +378,7 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), *words.assumed(r), words.drawn(r)]
+    more = [words.given(r), words.ruled(r, ref), *([claim.said(ref["verified"])["line"]] if ref.get("verified") else []), *words.assumed(r), words.drawn(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -428,8 +430,8 @@ def reading(texts, most=LONGEST):
     return round(min(most, max(CARD, len(" ".join(texts).split()) / READ)), 1)
 
 
-def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, **more):
-    """Frames, last picture, end card. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files."""
+def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, **more):
+    """Frames, last picture, end card. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
     times = list(clock)
     event_at = next((n / FPS for n, (t, _) in enumerate(times) if event is not None and t >= event - 1e-6), None)
     if stills is not None:
@@ -437,19 +439,19 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD,
         for s in stills:
             n = round(s * FPS)
             picture = frame(*times[min(n, len(times) - 1)])
-            if n >= len(times) + LAST * FPS:
+            if n >= len(times) + last_s * FPS:
                 picture = ending(picture)
             names.append(safe(SIM / "stills" / f"{Path(out).stem}-try-{s:06.2f}.png"))
             names[-1].parent.mkdir(parents=True, exist_ok=True)
             picture.save(names[-1])
             if watch:
                 watch.look()
-        return names, dict(event_at=event_at, seconds=len(times) / FPS + LAST + card_s, **more)
+        return names, dict(event_at=event_at, seconds=len(times) / FPS + last_s + card_s, **more)
     with clip.Writer(out, watch=watch) as film:
         for t, still in times:
             picture = frame(t, still)
             film.put(picture)
-        film.put(picture, round(LAST * FPS))
+        film.put(picture, round(last_s * FPS))
         at = film.t
         film.put(ending(picture), round(card_s * FPS))
     return film, dict(event_at=[] if event_at is None else [round(event_at, 2)], card_at=round(at, 2), **more)
@@ -548,41 +550,60 @@ def heading(r, label):
     return f"{words.controller(r, label=label)}, {short}" if label and words.added(r) else f"{words.controller(r, True)}, {short}" + f", {label}" * bool(label)
 
 
+class Tile:
+    """One run in a small picture. It is drawn on its own and kept in memory as JPEG pictures, so that many runs can go at once."""
+
+    def __init__(self, take, cam, size, times, speed, watch=None, keep=None):
+        """times: of the film's pictures, in seconds of the run. keep: numbers of the pictures that are needed, for stills; None for all"""
+        self.take, self.speed, self.size, self.pictures = take, speed, size, []
+        self.stop, eye = take.end if take["record"]["executed"] else 0., Eye(take, cam, *size)
+        for n, t in enumerate(times):
+            if t > self.stop + speed / FPS and self.pictures and self.pictures[-1] is not None:
+                break                               # it stands still from here on
+            if keep is not None and n not in keep and n < self.stop / speed * FPS - 1:
+                self.pictures.append(None)
+                continue
+            image = eye.picture(t, take.first, 1.5 * speed)       # the one that the tile names
+            data = io.BytesIO()
+            image.save(data, "JPEG", quality=93, subsampling=0)
+            self.pictures.append(data.getvalue())
+            if watch:
+                watch.look()
+        eye.close()
+
+    def at(self, t):
+        """-> (the picture with its verdict or the first thing that went wrong, colour, is it over)"""
+        image, r, first = Image.open(io.BytesIO(self.pictures[min(round(t / self.speed * FPS), len(self.pictures) - 1)])), self.take["record"], self.take.first
+        good = r["delivered_with_touch"]
+        if t >= self.stop - 1e-6:
+            strip(ImageDraw.Draw(image), self.size, good, "" if good else words.short(r, self.take.moments))
+            return image, GREEN if good else RED, True
+        if first and t >= first["t"]:
+            put_low(ImageDraw.Draw(image), self.size, first["short"])
+            return image, AMBER, False
+        return image, WHITE, False
+
+
 def grid(takes, refs, out, speed=1., watch=None, stills=None):
-    """All start together. Each tile is drawn on its own and kept in memory as JPEG pictures, then the tiles are put together."""
+    """All start together. With the counts of a checked claim the film ends with a card of its own (film/pairs.py), else with lines below the last picture."""
     if len({(z["record"]["controller"], json.dumps(z["record"]["options"], sort_keys=True), z["record"]["condition"]["name"]) for z in takes}) != 1:
         raise SystemExit("A grid shows one controller under one set of errors")
     cols, rows = shape(len(takes))
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
-    more = [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
+    verified = refs[0].get("verified")
+    more = [] if verified else [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
-    ends = [z.end if z["record"]["executed"] else 0. for z in takes]
-    end, times, cams, tiles = max([3., *ends]), None, [], []
+    end, cams, tiles = max([3., *(z.end for z in takes if z["record"]["executed"])]), [], []
     clock = Clock(end, speed)
     times = [t for t, _ in clock]
-    if stills is not None:
-        keep = {min(round(s * FPS), len(times) - 1) for s in stills}
-    for take, stop in zip(takes, ends):
+    keep = None if stills is None else {min(round(s * FPS), len(times) - 1) for s in stills}
+    for take in takes:
         cam, seen, tried = view.choose([take], size[0] / size[1], low=.2)       # most of the verdict's strip
         cams.append(dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried))
-        eye, tile = Eye(take, cam, *size), []
-        for n, t in enumerate(times):
-            if t > stop + speed / FPS and tile and tile[-1] is not None:
-                break                               # it stands still from here on
-            if stills is not None and n not in keep and n < stop / speed * FPS - 1:
-                tile.append(None)
-                continue
-            image = eye.picture(t, take.first, 1.5 * speed)       # the one that the tile names
-            data = io.BytesIO()
-            image.save(data, "JPEG", quality=93, subsampling=0)
-            tile.append(data.getvalue())
-            if watch:
-                watch.look()
-        eye.close()
-        tiles.append(tile)
+        tiles.append(Tile(take, cam, size, times, speed, watch, keep))
     r0, label = takes[0]["record"], refs[0].get("label", "")
     kinds = {z["record"]["request"]["familiar"] for z in takes}
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
@@ -594,20 +615,12 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         picture, draw = clip.canvas()
         header(draw, title, second, speed_text(speed), f"{t:4.1f} s")
         over = [0, 0]
-        for k, (take, tile, stop) in enumerate(zip(takes, tiles, ends)):
-            x, y, r = k % cols * wide + 4, top + k // cols * high, take["record"]
-            image = Image.open(io.BytesIO(tile[min(round(t / speed * FPS), len(tile) - 1)]))
-            done, first = t >= stop - 1e-6, take.first
-            ok, color = r["delivered_with_touch"], WHITE
+        for k, tile in enumerate(tiles):
+            x, y, r = k % cols * wide + 4, top + k // cols * high, tile.take["record"]
             text, small = words.NOUNS[r["request"]["task"]], "familiar" if r["request"]["familiar"] else "unfamiliar"
+            image, color, done = tile.at(t)
             if done:
-                over[not ok] += 1
-                color = GREEN if ok else RED
-                strip(ImageDraw.Draw(image), size, ok, "" if ok else words.short(r, take.moments))
-            elif first and t >= first["t"]:
-                d = ImageDraw.Draw(image)
-                put_low(d, size, first["short"])
-                color = AMBER
+                over[not r["delivered_with_touch"]] += 1
             picture.paste(image, (x, y + name))
             draw.rectangle((x - 1, y + name - 1, x + size[0], y + name + size[1]), outline=color if color != WHITE else "#2c4656", width=3)
             draw.text((x + 4, y + 5), text, font=face(28, True), fill=color)
@@ -620,6 +633,9 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
 
     def ending(last):
         """The marks stay in view: only the lines below the tiles change."""
+        if verified:
+            from . import pairs
+            return pairs.result(last, [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], verified, small)
         draw = ImageDraw.Draw(last)
         draw.rectangle((0, H - foot, W, H), fill=INK)
         done, of = refs[0]["count"]
@@ -633,9 +649,13 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
-    return roll(out, clock, frame, ending, watch, stills, cameras=cams)
+    small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
+    if verified and refs[0]["count"][1] != 2 * len(takes):
+        raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
+    return roll(out, clock, frame, ending, watch, stills, cameras=cams, **(dict(last_s=3., card_s=RESULT_S) if verified else {}))
 
 
+RESULT_S = 9.           # s that the card with a checked claim stays
 STRIP = 74              # px, the verdict of a tile with its reason
 
 
@@ -657,7 +677,7 @@ def put_low(draw, size, text):
 
 
 # --- command ---------------------------------------------------------------------------------------
-KINDS = dict(single=(1, 1), pair=(2, 2), grid=(2, 40))
+KINDS = dict(single=(1, 1), pair=(2, 2), grid=(2, 40), pairs=(4, 12))
 
 
 def place(name, own, a):
@@ -685,6 +705,11 @@ def main(a):
         who = pick.shots()["who"]
         rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
         refs = [dict(r, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], r["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
+        if (path := pick.shots()["clips"][a.clip].get("verified")):         # the counts of the claim that separate agents have checked, beside those of these requests
+            verified = claim.read(path, refs[0]["controller"])
+            if false := proof.verified(verified, claim.sentences(verified)):
+                raise SystemExit("The card would say of the claim what its list does not bear out:\n  " + "\n  ".join(false))
+            refs = [dict(r, verified=verified) for r in refs]
         if kind == "grid" and refs[0]["aside"]:             # a limit of the whole count: the card gives both
             whole = pick.count(pick.by_one_rule({"": pick.runs(who[refs[0]["who"]], z["condition"])}, rule)[""], 10**6)
             refs = [dict(r, whole=whole) for r in refs]
@@ -713,11 +738,13 @@ def main(a):
         if false := proof.clip(take, r):
             raise SystemExit(f"Request {r['index']}: the clip would say what its record does not bear out, or what film/proof.py has no rule for:\n  " + "\n  ".join(false))
     with drawing(pick.shots()["quiet"]) as watch:
-        film, more = single(takes[0], refs[0], out, speed, watch, stills) if kind == "single" else dict(pair=pair, grid=grid)[kind](takes, refs, out, speed, watch, stills)
+        from . import pairs
+        film, more = single(takes[0], refs[0], out, speed, watch, stills) if kind == "single" else dict(pair=pair, grid=grid, pairs=pairs.film)[kind](takes, refs, out, speed, watch, stills)
     board = dict(peak_gpu_c=watch.peak_c, least_free_mib=watch.least_free, waited_s=watch.held)
     if stills:
         return print(*film, json.dumps(dict(more, board=board)), sep="\n")
-    runs = [dict(r, final=t["record"]["hashes"].get("final"), same_final_state=t["same_final_state"], commit=t["commit"], delivered_with_touch=t["record"]["delivered_with_touch"],
+    more.update({k: refs[0].pop(k) for k in ("verified",) if k in refs[0]})
+    runs = [dict({k: v for k, v in r.items() if k != "verified"}, final=t["record"]["hashes"].get("final"), same_final_state=t["same_final_state"], commit=t["commit"], delivered_with_touch=t["record"]["delivered_with_touch"],
                  cause=t["record"]["cause"], first_event=t.first and {k: t.first[k] for k in ("t", "text")}) for r, t in zip(refs, takes)]
     note = film.note(simulated=True, clip=a.clip or name, kind=kind, speed=speed, picked=by, runs=runs, board=board, **more)
     return print(json.dumps({k: note[k] for k in ("file", "seconds", "bytes", "event_at", "card_at", "board")}))

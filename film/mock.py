@@ -1,14 +1,15 @@
 """Clip 6: tries of the mock arm, package 4's simulated AM-ARM200 behind the program that will move the real one.
 
-The list is film/clip6.json, written by python -m film list REHEARSALS FAULTS WIDER. Its rule stands in arm/collect.py since before any run of these batches had begun (arm/results/clip6.json
-is the list of the first clips); ``found`` applies it once more to the results and takes no other answer. Every replay runs the code of the commit of its record (film/replay.py, tried):
+The list is film/clip6.json, written by python -m film list REHEARSALS FAULTS. Its rule stands in arm/collect.py since before any run of these batches had begun (arm/results/clip6.json
+is the list of the first clips), that of the plate in film/shots.json; ``found`` applies it once more to the results and takes no other answer. Every replay runs the code of the commit of its record (film/replay.py, tried):
 
     a try on made-up time    is done again. Its final state and its whole log have to be those of the record, or there is no clip
     an injected fault        ran on the wall clock, so it can only be redrawn from its log. Every frame says so, with the largest difference up to the stop.
                              Whether it stopped as it should is worked out from what the log and the mock arm wrote down, see stopped. These notes of the mock arm lie beside
                              the log, and no record holds a hash of them, so the list does: a film is false when they change
 
-One arm says little about the program, so the list also names a batch in which the same program moved other hidden arms ("wider"), and frames and card give its count beside that of the one arm.
+One arm says little about the program, and a calibrated mock arm says little about the real one, so frames and card also give the present forecast for the real arm (arm/results/forecast.json): what the
+same program does on possible arms with errors that nobody can know yet. A film whose program is not that of the forecast is not drawn, and film/check.py finds a finished one.
 
 Every frame says MOCK ARM, so a try whose record or log says anything else gives no clip: logged looks each time a take is made, drawn or checked.
 
@@ -27,11 +28,12 @@ from simq import store
 from . import MUJOCO, REAL, ROOT, SIM, WORK, beside, clip, draw, match, named, pick, proof, safe, shoot, view
 from .clip import AMBER, FPS, GREEN, GREY, INK, RED, TEAL, W, WHITE, put
 
-LIST, RULE = ROOT / "film" / "clip6.json", "arm/collect.py"
+LIST, RULE, FORECAST = ROOT / "film" / "clip6.json", "arm/collect.py", "arm/results/forecast.json"
+PLATE = "The mock plate, by the rule of block and spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. It stands in film/shots.json."
 NOTES = ("events.jsonl", "truth.jsonl")         # what the mock arm writes beside the log of a fault: when it came, when the torque went, and where the object was
 NEAR_MM, TOUCH_N = 20., 10.                     # arm/trial.py: how far off its goal an object may end, and the limit for feeling the table
 WORST_MRAD, WORST_MM = 10., 2.                  # a log that is redrawn worse than this, up to the stop, gives no clip: the true one needed 6.1 mrad and 0.7 mm
-FORMAT = "film-try/3"                           # of a take. An older one is made again
+FORMAT = "film-try/4"                           # of a take. An older one is made again
 SLOW, SLOW_S = .1, .3                           # speed from the fault until this long after the torque went off
 STEPS = {"approach": "move over the object", "reach": "lower the open jaw", "+feel table": "feel for the table", "back off": "lift the jaw off the table", "close": "close the jaw",
          "lift": "lift", "carry": "carry", "lower": "set it down", "open": "open the jaw", "leave": "take the jaw away", "home": "go back to the start"}
@@ -56,37 +58,40 @@ def short(log):
     return str(shoot.Path(log).relative_to(WORK)) if shoot.Path(log).is_relative_to(WORK) else str(log)
 
 
-def collect(rehearsals, faults, wider):
-    """Write the list for these finished batches, by package 4's rule. The first film that shows a list fixes it: commit it before you draw. wider: a batch of arm.run:day, see others"""
+def first_try(lines, thing):
+    """The job of this object with the lowest seed. -> (its line, its entry in the list)"""
+    x = min((x for x in lines if x["record"]["object"] == thing), key=lambda x: x["record"]["seed"])
+    z, r = x["record"], x["record"]["runs"][0]
+    return x, dict(z["first_try"], hidden_arm=z["seed"], worked=r["delivered"], cause=r["cause"], batch=x["batch"], commit=x["commit"], options=r["options"])
+
+
+def collect(rehearsals, faults):
+    """Write the list for these finished batches, by package 4's rule. The first film that shows a list fixes it: commit it before you draw."""
     from arm import collect as package4
-    for batch in (rehearsals, faults, wider):
+    for batch in (rehearsals, faults):
         if table.unfinished([batch]):
             raise SystemExit(f"{batch} is not finished")
     out = package4.clip6(rehearsals, faults)
+    out["clips"]["6-mock-plate"] = first_try(table.lines(rehearsals), "plate")[1]
     for entry in out["clips"].values():
         if entry["final"] is None:
             entry["beside"] = beside_log(entry["log"])
         entry["log"] = short(entry["log"])
-    out["wider"] = wider
+    out.update(plate=PLATE, forecast=FORECAST)
     safe(LIST).write_text(json.dumps(out, indent=1) + "\n")
     print(f"{LIST}: {', '.join(e['log'] for e in out['clips'].values())}\nCommit it, then: python -m film pick {' '.join(out['clips'])}")
 
 
-def others(batch, thing, r, mine):
-    """What the program of this try did on other hidden arms, by a batch of arm.run:day: the card of one arm has to say it. No arm of the batch is left out, not even those that were made worse
-    on purpose, and it has to be the same program, by its hash. Which batch it is stands in film/clip6.json, under wider: somebody chose it. mine: the arm of the try, which is none of them."""
-    from arm import collect as package4
-    lines = table.lines(batch) if batch else []
-    if not lines or table.unfinished([batch]) or any(x["status"] != "done" for x in lines):
-        raise pick.Waits(f"{LIST.name} names no finished batch of other arms under wider, but {batch!r}. Write it again: python -m film list REHEARSALS FAULTS WIDER")
-    arms, tally = [x["record"] for x in lines], package4.days(batch)["tally"]
-    if {z["code"] for z in arms} != {r["hashes"]["code"]}:
-        raise SystemExit(f"{batch} is not what the program of this try did: its hash is {', '.join(sorted({z['code'][:8] for z in arms}))}, that of the try is {r['hashes']['code'][:8]}")
-    if mine in [z["seed"] for z in arms]:
-        raise SystemExit(f"Hidden arm {mine} is one of the arms of {batch}: these are no other arms")
-    did = [z["objects"][thing] for z in arms if thing in z["objects"]]
-    return dict(batch=batch, seeds=sorted(z["seed"] for z in arms), arms=len(arms), worse=sum(z["how"] != "ordinary" for z in arms), worked=sum(z["worked"] for z in did), tries=sum(z["of"] for z in did),
-                strict=sum(z["clean"] for z in did), right=tally["within_15_points"], predictions=tally["objects"])
+def forecast(path, thing, r):
+    """What the simulator expects of the real arm with this program, before anybody has calibrated it: tries on possible arms, each with errors drawn from what nobody can know yet
+    (arm/predict.py). The card of one hidden arm, which was calibrated, has to say it. It has to be the forecast of the very program of this try, by its hash."""
+    z = json.loads((ROOT / path).read_text())
+    if z["code"] != r["hashes"]["code"]:
+        raise SystemExit(f"{path} is the forecast of the arm's program {z['code'][:8]}, and this try was played by {r['hashes']['code'][:8]}: newer tries are needed")
+    if z["status"] != "uncalibrated":
+        raise SystemExit(f"{path} is {z['status']}: film/mock.py has words only for a forecast before the calibration")
+    o = z["objects"][thing]
+    return dict(file=path, code=z["code"], batches=z["batches"], arms=len(o["per_arm"]), worked=o["worked"], tries=o["of"], strict=o["without_touching_the_table"], unturned=o["worked_and_not_turned"])
 
 
 def found(name):
@@ -104,26 +109,27 @@ def found(name):
         own = dict(f["film"], final=None, fault=f["kind"], moment=f["moment"], stopped_after_ms=f["to_stop_ms"], stop=r["metrics"]["stop"], ok=f["ok"])
         of = dict(ok=sum(r["metrics"]["fault"]["ok"] for _, r in runs), of=len(runs), kinds=len({r["metrics"]["fault"]["kind"] for _, r in runs}), moments=len({r["metrics"]["fault"]["moment"] for _, r in runs}))
     else:
-        x = min((x for x in lines if x["record"]["object"] == what), key=lambda x: x["record"]["seed"])
+        x, own = first_try(lines, what)
         z, r = x["record"], x["record"]["runs"][0]
-        own = dict(z["first_try"], hidden_arm=z["seed"], worked=r["delivered"], cause=r["cause"])
         of = dict(worked=z["worked"], tries=z["tries"], strict=sum(k["strict"] for k in z["runs"]), expected_rate=z["expected_rate"], per_arm=z["per_arm"],
                   right=sum(k["record"]["within_15_points"] for k in lines), predictions=len(lines))
     own.update(batch=entry["batch"], commit=x["commit"], options=r["options"])
     if other := {z.get("source", "mock") for z in (listed, r)} - {"mock"}:
         raise SystemExit(f"{name}: {LIST.name} or the record says {', '.join(map(str, other))}, and this clip says MOCK ARM on every frame")
     if not entry.get("final") and {*(entry.get("beside") or {})} != {*NOTES}:
-        raise SystemExit(f"{name}: {LIST.name} has no hashes of {' and '.join(NOTES)} beside the log. Write it again: python -m film list REHEARSALS FAULTS WIDER")
+        raise SystemExit(f"{name}: {LIST.name} has no hashes of {' and '.join(NOTES)} beside the log. Write it again: python -m film list REHEARSALS FAULTS")
     own["log"] = str(WORK / own["log"])
     if own != (told := {k: v for k, v in entry.items() if k != "beside"}):        # logged looks after the notes
         raise SystemExit(f"{name}: the rule gives {short(own['log'])} of {own['batch']}, and {LIST.name} says {short(entry['log'])}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
     if what != "injected fault":
-        of["wider"] = others(listed.get("wider"), what, r, own["hidden_arm"])
+        of["forecast"] = forecast(listed["forecast"], what, r)
     return entry, r, of
 
 
-def rule():
-    """-> (the rule in words, the commit that wrote it into package 4's code, its date)"""
+def rule(name):
+    """-> (the rule in words, the commit that wrote it, its date): for block, spoon and fault into package 4's code, for the plate into film/shots.json"""
+    if name == "6-mock-plate":
+        return PLATE, *pick.fixed(name)
     text = json.loads(LIST.read_text())["rule"]
     said = subprocess.run(["git", "-C", str(ROOT), "log", "--reverse", "--format=%H %cI", "-S" + json.dumps(text)[1:-1], "--", RULE], capture_output=True, text=True).stdout.split()
     if not said:
@@ -134,7 +140,7 @@ def rule():
 def choose(name):
     """A pick, as film/pick.py keeps it."""
     entry, r, _ = found(name)
-    text, commit, date = rule()
+    text, commit, date = rule(name)
     source = shoot.sha(pick.table_path(entry["batch"]))
     ref = dict(who="arm", batch=entry["batch"], index=r["request"]["index"], entry=entry)
     return dict(clip=name, kind="arm", speed=1, rule=text, rules_commit=commit, rules_date=date, rule_first={b: first for b, (_, first) in pick.ages(date, [entry["batch"]]).items()},
@@ -304,11 +310,12 @@ def bump(table):
 
 def said(take):
     """All that a clip says about its try, by where it stands."""
-    r, e, m, of, thing = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"]
+    r, e, m, of, thing, back = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"], take["test"]["pick"] == take["test"]["goal"]
     out = dict(arm="AM-ARM200 model with the stock hinge jaw", controller=controller(r), errors=errors(e["scene"]["errors"]), steps=[(t, STEPS.get(n, n)) for n, t in take["marks"]], end=still_no_arm(), told=[])
     if e["final"]:
-        out.update(title=f"A small arm moves a {thing} to the green ring", verdict="WORKED" if r["delivered"] else "DID NOT WORK",
-                   asked=f"The {thing} has to end on the green ring as it lay or stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go.",
+        out.update(title=f"A small arm lifts a {thing} and sets it back" if back else f"A small arm moves a {thing} to the green ring", verdict="WORKED" if r["delivered"] else "DID NOT WORK",
+                   asked=f"The {thing} has to stand again in the green ring where it stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go." if back else
+                   f"The {thing} has to end on the green ring as it lay or stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go.",
                    prediction=f"{percent(of['expected_rate'])} of the tries work", count=f"{of['worked']} of {of['tries']} tries worked, {of['strict']} of {of['tries']} without touching the table by accident",
                    source=f"Batch {e['batch']}, hidden arm {e['hidden_arm']}, try {r['request']['index'] + 1} of {of['tries']}, commit {e['commit'][:9]}. A replay in MuJoCo {MUJOCO} that ends in the same state and "
                           f"writes the same log as the recorded try. {of['right']} of the {of['predictions']} predictions of this batch came within 15 points")
@@ -322,13 +329,15 @@ def said(take):
             out["reason"].append(f"That touch ended a moment too late: its last {m['table_N']:.1f} N count as an accident, and the strict score allows none" if tail else f"The hand also touched the table by accident, with {m['table_N']:.1f} N")
             if (at := bump(take["about"]["table"])) is not None:
                 out["told"] = [(a, min(b, at), *more) for a, b, *more in out["told"]] + [(at, at + READ_S, f"The hand touches the table by accident: up to {m['table_N']:.1f} N", True)]
+        if thing == "plate" and r["delivered"] and not m["unturned"]:
+            out["reason"].append(f"It also turned by {abs(m['rolled_deg']):.0f} degrees about its own axis. That counts as standing. By the older rule this try did not work")
         if not r["delivered"]:
             out["reason"].append(f"Cause in the record: {r['cause']}")
-        w = of["wider"]
-        out.update(others=f"{w['worked']} of {w['tries']} tries worked on {w['arms']} arms",
-                   wider=[f"On {w['arms']} other hidden mock arms, {w['worse']} of them made worse on purpose, the same program worked in {w['worked']} of {w['tries']} tries with the {thing}, in {w['strict']} of them without touching the table by accident",
-                          f"{w['right']} of the {w['predictions']} predictions for them came within 15 points"])
-        out["source"] += f", {w['right']} of {w['predictions']} for the other arms, batch {w['batch']}"
+        w = of["forecast"]
+        out.update(others=f"{w['worked']} of {w['tries']} tries work, on {w['arms']} possible arms" + f"; {w['unturned']} by the older rule" * (w["unturned"] != w["worked"]),
+                   wider=[f"The forecast for the real arm, before it is calibrated: {w['worked']} of {w['tries']} tries with the {thing} work, on {w['arms']} possible arms with errors that nobody can know yet"])
+        out["wider"] += [f"By the older rule, in which a plate must not turn about its own axis, it is {w['unturned']}"] * (w["unturned"] != w["worked"]) + [f"Without touching the table by accident it is {w['strict']}"] * (w["strict"] != w["worked"])
+        out["source"] += f". Forecast: {w['file']}, batch {', '.join(w['batches'])}, program {w['code'][:8]}"
         out["counted"] = [f"This hidden mock arm worked in {of['worked']} of {of['tries']} tries with the {thing}, in {of['strict']} of them without touching the table by accident",
                           f"After its calibration and before its first try the simulator had predicted {percent(of['expected_rate'])}, from {sum(of['per_arm'])} of {of['tries'] * len(of['per_arm'])} tries of {len(of['per_arm'])} possible arms"]
         return out
@@ -446,7 +455,7 @@ def column(d, take):
     s, x, y, wide = take.said, 1314, 128 + SMALL[1] + 14, SMALL[0] - 8
     exact = take["entry"]["final"]
     rows = [("What is off, unknown to the arm", ", ".join(s["errors"]))]
-    rows += [("Prediction, made before the first try", s["prediction"]), ("This rehearsal, one hidden arm", s["count"]), ("The same program, other arms", s["others"])] if exact else [("Injected fault", s["fault"]), ("When", f"{s['injected']}, {s['torque_off']}"), ("All faults of this list", s["count"]), ("Redrawn from its log", s["redrawn"])]
+    rows += [("Prediction, made before the first try", s["prediction"]), ("This rehearsal, one hidden arm", s["count"]), ("Forecast for the real arm so far", s["others"])] if exact else [("Injected fault", s["fault"]), ("When", f"{s['injected']}, {s['torque_off']}"), ("All faults of this list", s["count"]), ("Redrawn from its log", s["redrawn"])]
     for head, text in rows:
         y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
         y = put(d, x, y, text, 26, width=wide, most=7) + (8 if exact else 10)
