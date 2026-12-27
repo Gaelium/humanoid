@@ -514,6 +514,16 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Queue.** `simq submit` ignores `--priority` for a batch that exists. Only the lead moves a list. Short lists go before long ones: put lists of at most 60 jobs under two minutes at 25, long arm lists at 26.
 - **The wrist's size and the planner.** `settings()` in `fable/world.py` has to hand `wrist_case` on. The lead adds it after packages 3 and 5 are merged, because package 3 changes the same line.
 
+**Track orders, 27 December 2026, 19:30 UTC (lead), after the study of the camera's failures.** Nothing of it is merged or checked in full.
+
+- **Package 3, next round, after the printed hand is merged.** The brief is `rank.brief_for_package_3` in `work/briefs/camera-failures-27dec.json`, the code lies on the local branch `int-study8` (`7e5c57c`). Five switches, off by
+  default, in this order: `force` (22 N round, 11 N dishes, 16 N bins, camera only), `unfold` asked first, `stroke`, `walls` only with the repair of `edges()`, `stem`. Each is tried on fresh requests that a committed rule
+  draws. Put together from several batches it gives once01 137 of 150 at `mid` and 127 as a first build. That is no run result: nobody quotes it outside this file.
+- **Lead decisions.** No second depth frame in that round (`sight`); it is looked at again only if `mid` misses on the new set. No `narrow`. Beside every number won with `force`: no article can break in the simulation, so 22 N on a
+  thin cup is untested.
+- **Targets of the next claim**, named before the set is drawn: camera at least 135 of 150 at `mid` and 113 of 150 at `firstbuild`, delivered with touch, on `once02`.
+- **Reserved scenes.** On 27 December a text search with the pattern `fable/*.py` ran over `fable/holdout.py` too and printed nine lines of code about side panels, no scene, no seed and no result. Name the files, or leave that one out.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

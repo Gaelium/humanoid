@@ -25,6 +25,7 @@ What the separate check of 26 December 2026 found, and what is left as it is, be
   - Load cell, gap 1: a cell that dies or turns noisy during the ordinary +feel descent is taken for the table. The jaws then close above the article and the run goes on (known spoon 4,
     2 of 2). A cell that is stuck or missing there stops the run (2 of 2), and while the hand feels for an edge every fault does (24 of 24).
   - Load cell, gap 2: a cell that dies or sticks in Grip goes unnoticed, and the plate is then pressed with 26 N instead of 9 N (known plate 3, 2 of 2).
+Since round 5 there is an option for both gaps, control/cells.py. This candidate does not have it.
 """
 import hashlib
 import json

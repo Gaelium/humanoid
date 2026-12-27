@@ -434,7 +434,7 @@ class Furniture:
         for q in z["path"][1:]:
             prog.add("Reach", 1.2, joints={tag: q[TAGS.index(tag)]})
         prog.add("Enter", 1.65, cart={tag: (z["grip"], branch)})
-        prog.add("Grip", 1.70, grip=tag)
+        prog.add("Grip", prog.shut("Grip", 1.70, self.widths()[1]), grip=tag)
         if self.kind == "drawer":
             prog.add("Pull", 2.12, cart={tag: (z["end"], branch)}, grip=tag)
         else:
