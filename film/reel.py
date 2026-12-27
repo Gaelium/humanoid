@@ -15,12 +15,23 @@ BY = "Gaelium, 2026"
 STAMP = 1344, 1008                      # where a frame of film/design.py has room
 
 
+def hand(plan, v):
+    """The hand that did the jobs, in the words of the cards. The reel begins with the newest design, so somebody who sees it would take the runs and the checked count for that one's: SystemExit unless all of them have the
+    older hand. v: the checked claim"""
+    seen = [v["hand"]]
+    for p in plan["parts"]:
+        path = SIM / f"{p['clip']}.json"
+        if path.is_file() and (note := json.loads(path.read_text()))["kind"] not in ("arm", "design"):
+            seen += [shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})[1]["hand"] for r in note["runs"]]
+    return "an older hand" * bool(claim.older(*seen))
+
+
 def numbers():
-    """What the cards may name, by the names that film/shots.json uses: the checked claim of the camera controller, and the present forecast for the real arm."""
+    """What the cards may name, by the names that film/shots.json uses: the checked claim of the camera controller, the hand of all runs, and the present forecast for the real arm."""
     from arm import trial
     from . import mock
     v = claim.read(pick.shots()["reel"]["verified"])
-    out = dict(of=v["of"], original=v["original"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}")
+    out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}")
     for thing in ("block", "spoon"):
         z = mock.forecast(mock.FORECAST, thing, dict(hashes=dict(code=trial.plays_hash())))
         out.update({thing: z["worked"], f"{thing}_tries": z["tries"]})
@@ -29,6 +40,10 @@ def numbers():
 
 def cards(plan):
     """-> [(title, text)] of the parts and of the end, with their numbers"""
+    kinds = pick.shots()["clips"]
+    first = next((n for n, p in enumerate(plan["parts"]) if kinds.get(p["clip"], {}).get("kind") == "design"), None)
+    if first is not None and not any("{hand}" in p["text"] for p in plan["parts"][first:]):
+        raise SystemExit("The reel shows the newest design, and no card says that its jobs were done with {hand}")
     n = numbers()
     return [(p["title"].format(**n), p["text"].format(**n)) for p in (*plan["parts"], plan["end"])]
 
@@ -101,14 +116,14 @@ def main(drop_missing=False, replace=False):
         print(f"{name}: {why}")
     if not ready or missing and not drop_missing:
         raise SystemExit(f"{len(missing)} of {len(plan['parts'])} clips are missing: no reel" + "; --drop-missing makes a short one" * bool(ready))
-    total = sum(length for *_, pieces in ready for _, length in pieces) + len(ready) * plan["card_s"] + plan["end_s"]
+    total = sum(length for *_, pieces in ready for _, length in pieces) + sum(p.get("card_s", plan["card_s"]) for p, *_ in ready) + plan["end_s"]
     if not missing and not plan["least_s"] <= total <= plan["most_s"]:
         raise SystemExit(f"The reel would be {total:.0f} s long, the plan says {plan['least_s']} to {plan['most_s']} s: change the cuts in film/shots.json")
     name, said, words = plan["name"] + "-short" * bool(missing), [], cards(plan)
     told = [words[plan["parts"].index(p)] for p, *_ in ready] + [words[-1]]
     with clip.Writer(clip.free(SIM / f"{name}.mp4", replace)) as film:
         for (p, note, pieces), card in zip(ready, told):
-            film.put(title(*card), round(plan["card_s"] * FPS))
+            film.put(title(*card), round(p.get("card_s", plan["card_s"]) * FPS))
             for first, length in pieces:
                 at, n = film.t, 0
                 for picture in clip.frames(SIM / note["file"], first, length, (W, H)):

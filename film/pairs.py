@@ -14,6 +14,11 @@ TOP, FOOT, NAME = 128, 116, 42      # px of the lines above, of those below, and
 FACES = 60                          # px, the height of a bar
 
 
+def says(heads, verified, small):
+    """All that this card says, for the note beside the film: film/check.py asks whether something is missing"""
+    return [x[0] for x in heads] + claim.sentences(verified) + small
+
+
 def result(last, heads, verified, small):
     """The card at the end: how the runs in the pictures went, and below it, by a name of its own, the checked claim with its limits. heads: (text, size, colour), small: sentences"""
     _, y = card(last, heads, verified, small, 0)
@@ -100,12 +105,10 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         put(d, 24, H - 44, f"The green rings are the goals, drawn into the picture. Replays in MuJoCo {MUJOCO} of recorded runs, not a real robot.", 28, GREY, width=W - 48)
         return picture
 
-    def ending(last):
-        heads = [(f"{name[:1].upper()}{name[1:]}: {sum(z['record']['delivered_with_touch'] for z in takes[n::2])} of these {len(both)} delivered, {refs[n]['count'][0]} of the first {refs[n]['count'][1]} requests", 46, (GREY, WHITE)[n]) for n, name in enumerate(labels)]
-        return result(last, heads, refs[0]["verified"], small)
+    heads = [(f"{name[:1].upper()}{name[1:]}: {sum(z['record']['delivered_with_touch'] for z in takes[n::2])} of these {len(both)} delivered, {refs[n]['count'][0]} of the first {refs[n]['count'][1]} requests", 46, (GREY, WHITE)[n]) for n, name in enumerate(labels)]
     source = " and ".join(f"{refs[n]['batch']}, commit {takes[n]['commit'][:9]}" for n in (0, 1))
     small = [x + "." for x in (*words.assumed(takes[1]["record"]), f"These are the first {len(both)} requests of the set, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {draw.ran(refs)} runs of batches {source}")]
-    return draw.roll(out, clock, frame, ending, watch, stills, cameras=cams, last_s=3., card_s=draw.RESULT_S)
+    return draw.roll(out, clock, frame, lambda last: result(last, heads, refs[0]["verified"], small), watch, stills, cameras=cams, last_s=3., card_s=draw.RESULT_S, card_says=says(heads, refs[0]["verified"], small))
 
 
 def put_at(d, x, y, text, color):

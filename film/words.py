@@ -529,9 +529,12 @@ def cause(r):
     return f"Cause: {why}, {said}"
 
 
+TUNED = "They are from the set that the programs were developed on"
+
+
 def tuned(takes):
     """For the card that sets the runs of a film beside a checked claim: a stranger has to know that the runs shown are not those of the claim, and easier ones."""
-    return "They are from the set that the programs were developed on" * all(z["record"]["request"]["set"] == "dev150" for z in takes)
+    return TUNED * all(z["record"]["request"]["set"] == "dev150" for z in takes)
 
 
 def often(ref):

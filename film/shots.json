@@ -505,7 +505,7 @@
   "card_s": 4,
   "end_s": 7,
   "verified": "score/results/once01-r4.json",
-  "about": "Words for somebody outside robotics, few enough to be read in the seconds that a card stays. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, and the present forecast for the real arm.",
+  "about": "Words for somebody outside robotics, few enough to be read in the seconds that a card stays. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, the hand of all runs, and the present forecast for the real arm. The first and the sixth part show the newest hands, which did none of these jobs, so a card has to say {hand}.",
   "parts": [
    {
     "clip": "8-new-design",
@@ -514,14 +514,15 @@
     "cut": {
      "span": [
       0,
-      5
+      4
      ]
     }
    },
    {
     "clip": "9-before-after",
     "title": "The same jobs, before and after",
-    "text": "Left in each pair: the first program. Right: the newest. Failures are shown too.",
+    "text": "Left in each pair: the first program. Right: the newest, failures too. Both use {hand} than the one you just saw.",
+    "card_s": 5.5,
     "cut": [
      {
       "start": 5.5
@@ -529,7 +530,7 @@
      {
       "card": [
        2.5,
-       6.5
+       7.5
       ]
      }
     ]
@@ -584,11 +585,12 @@
    {
     "clip": "8-new-design",
     "title": "Hands for a 3D printer",
-    "text": "The newest hands are designed to be printed at home. None has been printed yet.",
+    "text": "The newest hands are designed to be printed at home. None has been printed yet: the jobs in this film were done with {hand}.",
+    "card_s": 5,
     "cut": {
      "span": [
       17.5,
-      22.5
+      22
      ]
     }
    },

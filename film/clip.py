@@ -13,7 +13,7 @@ import subprocess
 from PIL import Image, ImageDraw
 import numpy as np
 
-from . import MOST, ROOT, SIM, encoder, named, safe
+from . import MOST, ROOT, SIM, WORK, encoder, named, safe
 
 ff = encoder()
 from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
@@ -100,7 +100,7 @@ class Writer:
         from .shoot import sha
         out = dict(format="film-clip/1", file=self.path.name, sha256=sha(self.path), bytes=self.path.stat().st_size, frames=self.n, seconds=round(self.t, 3), fps=FPS,
                    size=list(self.size), drawn_by=drawn_by(), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
-        self.notes.write_text(json.dumps(out, indent=1) + "\n")
+        self.notes.write_text(json.dumps(out, indent=1).replace(f"{WORK}/", "") + "\n")          # files are named from the folder of the worktrees: a note goes along with its film, and nobody has to see a home folder
         return out
 
 

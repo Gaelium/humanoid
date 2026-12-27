@@ -12,7 +12,7 @@ Writes nothing. A film that is not true any more is drawn again with --replace, 
 """
 import json
 
-from . import SIM, beside, claim, design, match, mock, pick, proof, reel, shoot
+from . import SIM, WORK, beside, claim, design, match, mock, pick, proof, reel, shoot, words
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -80,6 +80,7 @@ def chosen(note, plan):
     checked = claim.read(path, note["runs"][0]["controller"]) if path else None
     out += [f"the film says of the checked claim {note.get('verified')}, today it is {checked}"] * (note.get("verified") != checked)
     out += [f"the card about the checked claim: {x}" for x in (proof.verified(checked, claim.sentences(checked)) if path else ())]
+    out += [f"its card does not say: {x}" for x in ((*claim.sentences(checked), words.TUNED) if path else ()) if not any(x in text for text in note.get("card_says", ()))]
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 
@@ -97,7 +98,7 @@ def tried(note):
         mock.logged(p)
     except shoot.Differs as why:
         record.append(str(why))
-    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "beside", "final", "count")}, dict(beside=entry.get("beside"), batch=entry["batch"], commit=entry["commit"], log=entry["log"], log_sha256=entry["sha256"], final=entry["final"], count=of)
+    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "beside", "final", "count")}, dict(beside=entry.get("beside"), batch=entry["batch"], commit=entry["commit"], log=mock.short(entry["log"]), log_sha256=entry["sha256"], final=entry["final"], count=of)
     record += [f"the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
     if take and not takes:
         record += [f"it says what is not borne out: {x}" for x in proof.tried(take, dict(note["words"], steps=mock.said(take)["steps"])) if not x.startswith("end: ")]
@@ -106,7 +107,7 @@ def tried(note):
 
 def pair(note):
     """A phone's film beside its replay: is the log still the one, is the film, and are they still what they were called, a real film of this very trial or one that nothing ties to a real trial?"""
-    film, log = shoot.Path(note["film"]["file"]), shoot.Path(note["log"]["file"])
+    film, log = WORK / note["film"]["file"], WORK / note["log"]["file"]
     gone = [f"{path} is gone or was changed" for path, digest in ((film, note["film"]["sha256"]), (log, note["log"]["sha256"])) if not path.is_file() or shoot.sha(path) != digest]
     where = SIM / "takes" / "arm" / f"{log.stem}-{note['log']['sha256'][:8]}"
 

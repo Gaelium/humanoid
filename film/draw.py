@@ -373,13 +373,20 @@ def ran(refs):
 
 
 def last_card(take, ref):
-    """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from."""
+    """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from. With a checked claim the count stands on the next card, see counted."""
     r, label = take["record"], ref.get("label", "")
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), *([claim.said(ref["verified"])["line"]] if ref.get("verified") else []), *words.assumed(r), words.drawn(r)]
-    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+    more = [words.given(r), words.ruled(r, ref), *(() if ref.get("verified") else words.assumed(r)), words.drawn(r)]
+    return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] * (not ref.get("verified")) + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
+
+
+def counted(take, ref):
+    """The second card of one run, where a claim was checked: the count of the set that the programs were developed on, small, and below it the checked count with its limits. -> what film/pairs.py asks for"""
+    r = take["record"]
+    heads = [(words.told(ref, r["condition"]) + ".", 34, GREY)] + [(words.tuned([take]) + ".", 34, GREY)] * bool(words.tuned([take]))
+    return heads, ref["verified"], [x + "." for x in words.assumed(r)]
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -415,11 +422,15 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             put(draw, 24, 1012, words.asked(r), 32, GREY, width=W - 48)
         return picture
 
-    rows = last_card(take, ref)
+    from . import pairs
+    rows, more = last_card(take, ref), {}
+    if ref.get("verified"):
+        result = counted(take, ref)
+        more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result))
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
-                    cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away))
+                    cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(s, 3), tried=n) for c, s, n in cams], other_camera=told_cuts(away), **more)
     finally:
         for eye in eyes:
             eye.close()
@@ -430,8 +441,8 @@ def reading(texts, most=LONGEST):
     return round(min(most, max(CARD, len(" ".join(texts).split()) / READ)), 1)
 
 
-def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, **more):
-    """Frames, last picture, end card. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
+def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, second=None, **more):
+    """Frames, last picture, end card, and after it a second one if there is one. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
     times = list(clock)
     event_at = next((n / FPS for n, (t, _) in enumerate(times) if event is not None and t >= event - 1e-6), None)
     if stills is not None:
@@ -440,13 +451,13 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD,
             n = round(s * FPS)
             picture = frame(*times[min(n, len(times) - 1)])
             if n >= len(times) + last_s * FPS:
-                picture = ending(picture)
+                picture = second(picture) if second and n >= len(times) + (last_s + card_s) * FPS else ending(picture)
             names.append(safe(SIM / "stills" / f"{Path(out).stem}-try-{s:06.2f}.png"))
             names[-1].parent.mkdir(parents=True, exist_ok=True)
             picture.save(names[-1])
             if watch:
                 watch.look()
-        return names, dict(event_at=event_at, seconds=len(times) / FPS + last_s + card_s, **more)
+        return names, dict(event_at=event_at, seconds=len(times) / FPS + last_s + card_s + RESULT_S * bool(second), **more)
     with clip.Writer(out, watch=watch) as film:
         for t, still in times:
             picture = frame(t, still)
@@ -454,6 +465,8 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD,
         film.put(picture, round(last_s * FPS))
         at = film.t
         film.put(ending(picture), round(card_s * FPS))
+        if second:
+            film.put(second(picture), round(RESULT_S * FPS))
     return film, dict(event_at=[] if event_at is None else [round(event_at, 2)], card_at=round(at, 2), **more)
 
 
@@ -635,7 +648,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         """The marks stay in view: only the lines below the tiles change."""
         if verified:
             from . import pairs
-            return pairs.result(last, [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], verified, small)
+            return pairs.result(last, heads, verified, small)
         draw = ImageDraw.Draw(last)
         draw.rectangle((0, H - foot, W, H), fill=INK)
         done, of = refs[0]["count"]
@@ -652,7 +665,11 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
     if verified and refs[0]["count"][1] != 2 * len(takes):
         raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
-    return roll(out, clock, frame, ending, watch, stills, cameras=cams, **(dict(last_s=3., card_s=RESULT_S) if verified else {}))
+    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], {}
+    if verified:
+        from . import pairs
+        more_ = dict(last_s=3., card_s=RESULT_S, card_says=pairs.says(heads, verified, small))
+    return roll(out, clock, frame, ending, watch, stills, cameras=cams, **more_)
 
 
 RESULT_S = 9.           # s that the card with a checked claim stays

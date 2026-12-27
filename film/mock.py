@@ -46,7 +46,9 @@ LATE_S = .7                                     # arm/faults.py: a fault has to 
 OPTIONS = dict(feel="the jaw feels for the table before it grips")              # package 4's switches in words. Another one needs its words first
 CARD_S = 13.                                    # an end card stays at most this long: it has more to say than those of the home robot
 READ_S = 2.5                                    # a caption about a short moment stays this long
-BIG, SMALL = (1290, 822), (590, 330)
+STIFF = 32.                                     # arm/predict.py: the gain that the factory sets, for the gain of a hidden arm in words
+OLDER = "This mock arm has the older, simpler servos. The forecast for the real arm is made with servos after published measurements"
+BIG, SMALL = (1290, 822), (590, 270)
 
 
 # --- which tries ----------------------------------------------------------------------------------
@@ -108,6 +110,18 @@ def forecast(path, thing, r):
     return dict(file=path, code=z["code"], batches=z["batches"], arms=len(o["per_arm"]), worked=o["worked"], tries=o["of"], strict=o["without_touching_the_table"], unturned=o["worked_and_not_turned"])
 
 
+def like_those(z, path):
+    """Is this rehearsal the one that HIDDEN asks for, and so are its servos those of the forecast beside it? Else SystemExit. A count of an arm with the older, simpler servos (gain 0 in arm/simbus.py) next to
+    a forecast that was made with measured ones would tell a stranger more than was tried."""
+    from arm import simbus
+    asked, ranges = next(x for x in jobs() if x["object"] == z["object"]), json.loads((ROOT / path).read_text())["ranges"]
+    gears = {k: z["condition"].get(k, v) for k, v in simbus.GEARS.items()}
+    if out := [f"{k} {v:g}" for k, v in gears.items() if not ranges[k][0] <= v <= ranges[k][1]]:
+        raise SystemExit(f"Hidden arm {z['seed']} has servos that the forecast of {path} does not have: {', '.join(out)}. Its count can't stand beside that forecast: python -m film rehearse")
+    if {k: z.get(k) for k in asked} != asked:
+        raise SystemExit(f"The rule asks for hidden arm {asked['seed']} with the errors that python -m film rehearse gives, and this rehearsal is of arm {z['seed']}")
+
+
 def found(name):
     """One clip of the list. -> (its entry, the record of the try, the count that the try belongs to). The rule is applied here a second time."""
     listed = json.loads(LIST.read_text())
@@ -137,14 +151,15 @@ def found(name):
         raise SystemExit(f"{name}: the rule gives {short(own['log'])} of {own['batch']}, and {LIST.name} says {short(entry['log'])}, or they differ in {[k for k in {*own, *told} if own.get(k) != told.get(k)]}")
     if what != "injected fault":
         of["forecast"] = forecast(listed["forecast"], what, r)
+        like_those(z, listed["forecast"])
     return entry, r, of
 
 
 def rule(name):
-    """-> (the rule in words, the commit that wrote it, its date): for block, spoon and fault into package 4's code, for the plate into film/shots.json"""
-    if name == "6-mock-plate":
-        return PLATE, *pick.fixed(name)
+    """-> (the rule in words, the commit that wrote it, its date): for the fault into package 4's code, for the tries, whose hidden arm film/shots.json names, into that file"""
     text = json.loads(LIST.read_text())["rule"]
+    if name != "6-mock-fault":
+        return f"{PLATE if name == '6-mock-plate' else text} {pick.shots()['clips'][name]['rule']['hidden_arm']}", *pick.fixed(name)
     said = subprocess.run(["git", "-C", str(ROOT), "log", "--reverse", "--format=%H %cI", "-S" + json.dumps(text)[1:-1], "--", RULE], capture_output=True, text=True).stdout.split()
     if not said:
         raise SystemExit(f"No commit has the rule of {LIST.name} in {RULE}")
@@ -274,8 +289,15 @@ def errors(e):
     out = [f"object {aside:.1f} mm beside its place"] * bool(aside) + [f"table {1e3 * abs(e['raise_m']):.1f} mm {'higher' if e['raise_m'] > 0 else 'lower'}"] * bool(e["raise_m"])
     out += [f"joints read up to {degrees(joints)} wrong after the calibration"] * bool(joints) + [f"jaw {degrees(abs(e['zero'][6]))}"] * bool(e["zero"][6]) + [f"slack {degrees(e['play'])}"] * bool(e["play"])
     out += [f"grip friction at {100 * e['mu']:.0f}%"] * (e["mu"] != 1) + [f"joint friction at {100 * e['friction']:.0f}%"] * (e["friction"] != 1) + [f"servos {1e3 * e['delay']:.0f} ms late"] * bool(e["delay"])
+    out += [f"servos {100 * e['gears']['gain'] / STIFF:.0f}% as stiff as set in the factory"] * bool(e["gears"]["gain"])
     out += [f"load readings noisy by {100 * e['noise']:.1f}%"] * bool(e["noise"])
     return out + [f"one look at all servos takes {1e3 * e['read']:.0f} ms"] * (abs(e.get("read", USUAL_READ_S) - USUAL_READ_S) > 1e-9)
+
+
+def servos(e):
+    """Which servos the hidden arm has, for every end card: nobody may take the older, simpler ones for those of the forecast."""
+    g = e["gears"]
+    return f"Its servos follow published measurements: {np.degrees(1e-3 * g['gear_mrad']):.1f} degrees of play and {100 * g['gear_load']:.0f}% of the load as friction in the gears, at most {g['big_Nm']:.1f} N m from the large ones" if g["gain"] else OLDER
 
 
 def controller(r):
@@ -325,7 +347,7 @@ def bump(table):
 def said(take):
     """All that a clip says about its try, by where it stands."""
     r, e, m, of, thing, back = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"], take["test"]["pick"] == take["test"]["goal"]
-    out = dict(arm="AM-ARM200 model with the stock hinge jaw", controller=controller(r), errors=errors(e["scene"]["errors"]), steps=[(t, STEPS.get(n, n)) for n, t in take["marks"]], end=still_no_arm(), told=[])
+    out = dict(arm="AM-ARM200 model with the stock hinge jaw", controller=controller(r), errors=errors(e["scene"]["errors"]), servos=servos(e["scene"]["errors"]), steps=[(t, STEPS.get(n, n)) for n, t in take["marks"]], end=still_no_arm(), told=[])
     if e["final"]:
         out.update(title=f"A small arm lifts a {thing} and sets it back" if back else f"A small arm moves a {thing} to the green ring", verdict="WORKED" if r["delivered"] else "DID NOT WORK",
                    asked=f"The {thing} has to stand again in the green ring where it stood before, at most {NEAR_MM:.0f} mm off its middle, and the jaw has to let go." if back else
@@ -352,7 +374,7 @@ def said(take):
                    wider=[f"The forecast for the real arm, before it is calibrated: {w['worked']} of {w['tries']} tries with the {thing} work, on {w['arms']} possible arms with errors that nobody can know yet"])
         out["wider"] += [f"By the older rule, in which a plate must not turn about its own axis, it is {w['unturned']}"] * (w["unturned"] != w["worked"]) + [f"Without touching the table by accident it is {w['strict']}"] * (w["strict"] != w["worked"])
         out["source"] += f". Forecast: {w['file']}, batch {', '.join(w['batches'])}, program {w['code'][:8]}"
-        out["counted"] = [f"This hidden mock arm worked in {of['worked']} of {of['tries']} tries with the {thing}, in {of['strict']} of them without touching the table by accident",
+        out["counted"] = [f"This hidden mock arm, drawn like those of the forecast, worked in {of['worked']} of {of['tries']} tries with the {thing}, in {of['strict']} of them without touching the table by accident",
                           f"After its calibration and before its first try the simulator had predicted {percent(of['expected_rate'])}, from {sum(of['per_arm'])} of {of['tries'] * len(of['per_arm'])} tries of {len(of['per_arm'])} possible arms"]
         return out
     f, b, z = m["fault"], take["about"]["bridge"], take["replay"]
@@ -470,6 +492,8 @@ def column(d, take):
     exact = take["entry"]["final"]
     rows = [("What is off, unknown to the arm", ", ".join(s["errors"]))]
     rows += [("Prediction, made before the first try", s["prediction"]), ("This rehearsal, one hidden arm", s["count"]), ("Forecast for the real arm so far", s["others"])] if exact else [("Injected fault", s["fault"]), ("When", f"{s['injected']}, {s['torque_off']}"), ("All faults of this list", s["count"]), ("Redrawn from its log", s["redrawn"])]
+    if not take["entry"]["scene"]["errors"]["gears"]["gain"]:
+        rows.insert(1, ("Servos of this mock arm", "older, simpler ones than in the forecast"))
     for head, text in rows:
         y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
         y = put(d, x, y, text, 26, width=wide, most=7) + (8 if exact else 10)
@@ -484,7 +508,7 @@ def film(take, out, watch=None, stills=None):
     eyes = [Eye(take, big, BIG), Eye(take, small, SMALL, True)]
     b = take["about"].get("bridge")
     first = b and dict(t=b["injected"])
-    good = s["verdict"] in ("WORKED", "STOPPED AS IT SHOULD")
+    good, gears = s["verdict"] in ("WORKED", "STOPPED AS IT SHOULD"), take["entry"]["scene"]["errors"]["gears"]
 
     def frame(t, speed):
         picture, d = clip.canvas()
@@ -506,7 +530,7 @@ def film(take, out, watch=None, stills=None):
     def rows(less):
         """The end card, with letters that are ``less`` px smaller"""
         out = [(s["verdict"], 84, GREEN if good else RED, True), (". ".join(s["reason"]) + ".", 38 - less, WHITE, False), (". ".join(s["counted"]) + ".", 36 - less, WHITE, False), (". ".join(s.get("wider", ())) + ".", 36 - less, WHITE, True)]
-        return [x for x in out if x[0] != "."] + [(s["controller"] + ".", 30 - less // 2, GREY, False), (s["end"] + ".", 48 - less, AMBER, True), (s["source"] + ".", 26, GREY, False)]
+        return [x for x in out if x[0] != "."] + [(f"{s['servos']}. {s['controller']}.", 30 - less // 2, *((GREY, False) if gears["gain"] else (WHITE, True))), (s["end"] + ".", 48 - less, AMBER, True), (s["source"] + ".", 26, GREY, False)]
 
     def ending(picture):
         for less in range(0, 11, 2):
@@ -516,7 +540,7 @@ def film(take, out, watch=None, stills=None):
                 if less == 10:
                     raise
     try:
-        return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, ending, watch, stills, card_s=draw.reading([x[0] for x in rows(0)[:-1]], CARD_S), event=b["injected"] if b else next(t for n, t in take["marks"] if n == "lift"),
+        return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, ending, watch, stills, card_s=draw.reading([x[0] for x in rows(0)[:-1]], CARD_S), event=b["injected"] if b else next((t for want in ("lift", "close") for n, t in take["marks"] if n == want), take.end),
                          cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(k, 3), tried=n) for c, k, n in ((big, seen, tried), (small, seen2, tried2))])
     finally:
         for eye in eyes:

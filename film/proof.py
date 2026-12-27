@@ -5,6 +5,7 @@ and where: a record has only the first such pair, without its time. ``main`` the
 sentence with rules of its own, which read the record and never film/words.py. A sentence without a rule counts as wrong.
 """
 from collections import Counter
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -693,6 +694,13 @@ def clip(take, ref):
     return [f"{place}: {text}" for place, text, ok in sentences(z, take, ref, words) if not ok]
 
 
+@lru_cache(maxsize=None)
+def robots(batch):
+    """{(body, hand)} of all runs of a finished list, each record read in full"""
+    from score import table
+    return {(r["body"], r["hand"]) for x in table.lines(batch) for r in x["record"]["runs"]}
+
+
 def verified(v, texts):
     """What the cards would say wrongly about the claim that separate agents have checked. Nothing is taken over from film/claim.py: the runs of the claim's list are counted here once more."""
     import csv
@@ -702,11 +710,12 @@ def verified(v, texts):
     n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
     status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
     known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
-             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only. No real robot has done any of this",
-             f"The checked result: on {n} other requests that nobody had run before, with these errors, the original controller delivered {old} and the newest one {new}",
-             f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table", "Each hand has a force sensor, and the simulated one is perfect. A real one is not"}
+             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
+             f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
+             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. The part of the wrist that tilts weighs {v['wrist_g']} g as drawn, {v['simulated_g']} g in the simulation"}
     out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
-    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
+    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}", f"it weighs {v['wrist_g']} g where the simulated robot has {v['simulated_g']} g"
+    out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
     return out + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
 
 
@@ -767,6 +776,29 @@ def delay(z, x):
     return number(x, z["record"]["condition"]["delay_ms"]) and near(1e3 * z["entry"]["scene"]["errors"]["delay"], z["record"]["condition"]["delay_ms"]) and float(x) > 0
 
 
+def like_forecast(z):
+    """Are all errors and the servos of this hidden arm among those that the forecast draws from? Its zeros aside, which the calibration has changed."""
+    ranges, c, g = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["ranges"], z["record"]["condition"], z["entry"]["scene"]["errors"]["gears"]
+    return all(ranges[k][0] <= v <= ranges[k][1] for k, v in [*((k, c[k]) for k in ranges if k in c and k != "zero_mrad"), *g.items()]) and all(near(g[k], c[k], 1e-9) for k in g) and g["gain"] > 0
+
+
+@arm_rule(r"servos (\d+)% as stiff as set in the factory")
+def stiffness(z, x):
+    return like_forecast(z) and number(x, 100 * z["record"]["condition"]["gain"] / 32.)
+
+
+@arm_rule(r"Its servos follow published measurements: ([\d.]+) degrees of play and (\d+)% of the load as friction in the gears, at most ([\d.]+) N m from the large ones")
+def measured(z, play, load, most):
+    c = z["record"]["condition"]
+    return like_forecast(z) and mrad(play, c["gear_mrad"]) and number(load, 100 * c["gear_load"]) and number(most, c["big_Nm"])
+
+
+@arm_rule(r"This mock arm has the older, simpler servos\. The forecast for the real arm is made with servos after published measurements")
+def simpler(z):
+    ranges = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["ranges"]
+    return z["entry"]["scene"]["errors"]["gears"]["gain"] == 0 == z["record"]["condition"].get("gain", 0) and ranges["gain"][0] > 0
+
+
 @arm_rule(r"load readings noisy by ([\d.]+)%")
 def noisy(z, x):
     return number(x, 100 * z["entry"]["scene"]["errors"]["noise"])
@@ -825,9 +857,9 @@ def rehearsed(z, k, n, clean, n2):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], n2, n) and int(clean) <= int(k)
 
 
-@arm_rule(r"This hidden mock arm worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+@arm_rule(r"This hidden mock arm, drawn like those of the forecast, worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
 def strictly(z, k, n, thing, clean):
-    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
+    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k) and like_forecast(z)
 
 
 @arm_rule(r"(\d+) of (\d+) tries work, on (\d+) possible arms|(\d+) of (\d+) tries, (\d+) by the older rule|"
@@ -958,7 +990,7 @@ def tried(z, said):
     """What a clip of the mock arm would say wrongly, or leave out. z: its take, said: everything in film/mock.py's words"""
     r, e, f = z["record"], z["entry"], fault(z)
     good = halted(z) if f else r["delivered"]
-    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
+    places = ("title", "arm", "servos", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
     texts = [(k, said.get(k, "nothing is said")) for k in places]
     texts += [(k, x) for k in ("errors", "reason", "counted", *("wider",) * (not f)) for x in said.get(k, ["nothing is said"])] + [("told", x[2]) for x in said["told"]]
     out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
@@ -975,9 +1007,10 @@ def tried(z, said):
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
     c = e["scene"]["errors"]
-    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
+    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["gears"]["gain"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
     out += [f"errors: {len(said['errors'])} told, the arm had {many}"] * (len({*said["errors"]}) != many)
     story = ". ".join(said["reason"])
+    out += ["the servos are not those of the forecast beside them"] * (not f and not like_forecast(z))
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
         out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the forecast for the real arm is not told"] * (not any("forecast for the real arm" in x for x in said.get("wider", ())))
