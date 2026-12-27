@@ -496,6 +496,8 @@ in this phase unless you are package 1; if one would help, describe it under req
   of the wrist.
 - **Force sensor.** It sits in the wrist behind the palm, not in the palm. `hardware/hand/wristcad.py` and `cell.py` are a calculated concept. A wrist as drawn weighs 433 g in the part that pitches, the simulated
   robot has 92 g there, and its force reading is an ideal one. Say so beside every result that depends on the feeling, gentle, edge or guard steps.
+- **The claim on `once01` is verified** (two separate agents, 27 December). Quote it from `STATUS.md`, with its limits. `once01` is a development set from now on (`score/scenes/once01.json`): the next claim needs
+  a new once set. `score/results/once01-r4.csv` has one row per run.
 - **Package 5, running:** a lighter and simpler unit, the rest of the wrist, and the cost of weight and of an honest sensor in simulation (branch `int-wristsim` in `work/check2`). It may add options, off by default, to
   `robot/package.py`, `robot/machine.py`, `rig/g7.py` and `score/run.py`. Package 3 leaves those four files alone until then, or tells the lead.
 

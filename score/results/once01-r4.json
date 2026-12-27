@@ -1,0 +1,792 @@
+{
+ "simulated": true,
+ "batches": [
+  "once01-r4"
+ ],
+ "set": "once01",
+ "claim": "once01-d51bd1ad039e",
+ "say": "Set once01, 150 requests, column delivered with touch, condition firstbuild, two-sided sign test over the 150 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant ends the list, and what stands behind it is not claimed: (1) camera, candidate against the base controller without options; (2) known, the same; (3) camera, candidate against the options of p3d-steps; (4) known, candidate against the options of p3d-steps; everything else (none, mid, firstbuild-high, gentle, delivered, strict, by room, by task) is reported beside it as secondary and never as the claim.",
+ "level": 0.05,
+ "stands": [
+  1,
+  2
+ ],
+ "comparisons": [
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "gentle": {
+    "a": 45,
+    "b": 104,
+    "gains": 61,
+    "losses": 2
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "taken_by_hits": [
+    0,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    5
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 52,
+   "b": 110,
+   "gains": 60,
+   "losses": 2,
+   "p": 8.474124180146703e-16,
+   "ci95_points": [
+    30.5,
+    46.9
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    22.8,
+    54.5
+   ],
+   "tasks_p": 0.000244140625,
+   "changing": 0.41333333333333333,
+   "detectable": {
+    "60": 23.9,
+    "150": 15.1
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 146,
+   "pooled_runs": 450,
+   "better": 72,
+   "worse": 3,
+   "pooled_p": 9.892233093186957e-18,
+   "where": {
+    "bin, unfamiliar": [
+     1,
+     0
+    ],
+    "block, familiar": [
+     3,
+     0
+    ],
+    "block, unfamiliar": [
+     5,
+     0
+    ],
+    "bowl, familiar": [
+     5,
+     0
+    ],
+    "bowl, unfamiliar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     4,
+     0
+    ],
+    "handoff, familiar": [
+     4,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "palmbrush, familiar": [
+     0,
+     1
+    ],
+    "palmbrush, unfamiliar": [
+     4,
+     0
+    ],
+    "plate, familiar": [
+     3,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "rack, familiar": [
+     4,
+     0
+    ],
+    "rack, unfamiliar": [
+     4,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     2,
+     1
+    ],
+    "shelf, familiar": [
+     2,
+     0
+    ],
+    "sink, familiar": [
+     1,
+     0
+    ],
+    "sink, unfamiliar": [
+     3,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     2,
+     0
+    ]
+   },
+   "gained": [
+    4,
+    5,
+    13,
+    14,
+    15,
+    17,
+    18,
+    20,
+    25,
+    27,
+    32,
+    34,
+    35,
+    39,
+    40,
+    45,
+    48,
+    49,
+    50,
+    55,
+    56,
+    57,
+    58,
+    64,
+    70,
+    73,
+    74,
+    75,
+    77,
+    78,
+    80,
+    85,
+    88,
+    92,
+    94,
+    96,
+    100,
+    102,
+    103,
+    105,
+    107,
+    110,
+    111,
+    115,
+    118,
+    119,
+    122,
+    123,
+    124,
+    125,
+    129,
+    133,
+    136,
+    138,
+    139,
+    140,
+    141,
+    147,
+    148,
+    149
+   ],
+   "lost": [
+    51,
+    134
+   ],
+   "number": 1,
+   "controller": "camera",
+   "against": "base"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    []
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     414
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "gentle": {
+    "a": 66,
+    "b": 111,
+    "gains": 46,
+    "losses": 1
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     414
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     414
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "taken_by_hits": [
+    3,
+    2
+   ],
+   "taken_by_way": [
+    1,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 75,
+   "b": 128,
+   "gains": 55,
+   "losses": 2,
+   "p": 2.295386103412511e-14,
+   "ci95_points": [
+    27.4,
+    43.6
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    17.2,
+    54.2
+   ],
+   "tasks_p": 0.001220703125,
+   "changing": 0.38,
+   "detectable": {
+    "60": 22.8,
+    "150": 14.4
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 84,
+   "pooled_runs": 450,
+   "better": 60,
+   "worse": 4,
+   "pooled_p": 1.0103246364523422e-14,
+   "where": {
+    "bin, unfamiliar": [
+     3,
+     0
+    ],
+    "block, familiar": [
+     4,
+     0
+    ],
+    "block, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, familiar": [
+     5,
+     0
+    ],
+    "bowl, unfamiliar": [
+     3,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     5,
+     0
+    ],
+    "handoff, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     1
+    ],
+    "palmbrush, unfamiliar": [
+     0,
+     1
+    ],
+    "plate, familiar": [
+     5,
+     0
+    ],
+    "plate, unfamiliar": [
+     4,
+     0
+    ],
+    "rack, familiar": [
+     2,
+     0
+    ],
+    "rack, unfamiliar": [
+     3,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ],
+    "shelf, familiar": [
+     3,
+     0
+    ],
+    "sink, unfamiliar": [
+     1,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     2,
+     0
+    ]
+   },
+   "gained": [
+    1,
+    4,
+    5,
+    11,
+    17,
+    18,
+    20,
+    25,
+    28,
+    32,
+    33,
+    34,
+    35,
+    36,
+    39,
+    40,
+    48,
+    49,
+    50,
+    55,
+    56,
+    57,
+    58,
+    62,
+    63,
+    64,
+    65,
+    69,
+    71,
+    73,
+    75,
+    77,
+    78,
+    80,
+    85,
+    92,
+    93,
+    94,
+    100,
+    103,
+    107,
+    108,
+    111,
+    122,
+    123,
+    124,
+    125,
+    129,
+    130,
+    136,
+    137,
+    138,
+    139,
+    145,
+    148
+   ],
+   "lost": [
+    59,
+    76
+   ],
+   "number": 2,
+   "controller": "known",
+   "against": "base"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "gentle": {
+    "a": 82,
+    "b": 104,
+    "gains": 22,
+    "losses": 0
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     399
+    ]
+   ],
+   "taken_by_hits": [
+    0,
+    1
+   ],
+   "taken_by_way": [
+    5,
+    5
+   ],
+   "dropped": {},
+   "tasks_changed": 7,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 103,
+   "b": 110,
+   "gains": 9,
+   "losses": 2,
+   "p": 0.0654296875,
+   "ci95_points": [
+    0.4,
+    9.9
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -1.4,
+    10.7
+   ],
+   "tasks_p": 0.171875,
+   "changing": 0.07333333333333333,
+   "detectable": {
+    "60": 12.9,
+    "150": 6.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 19,
+   "pooled_runs": 450,
+   "better": 13,
+   "worse": 3,
+   "pooled_p": 0.022125244140625,
+   "where": {
+    "block, unfamiliar": [
+     1,
+     0
+    ],
+    "bowl, unfamiliar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     2,
+     0
+    ],
+    "plate, unfamiliar": [
+     0,
+     2
+    ],
+    "rack, unfamiliar": [
+     2,
+     0
+    ],
+    "sink, familiar": [
+     1,
+     0
+    ],
+    "sink, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    45,
+    57,
+    58,
+    70,
+    102,
+    107,
+    115,
+    140,
+    148
+   ],
+   "lost": [
+    3,
+    108
+   ],
+   "number": 3,
+   "controller": "camera",
+   "against": "steps"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    []
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     423
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "gentle": {
+    "a": 93,
+    "b": 111,
+    "gains": 20,
+    "losses": 2
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     423
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     423
+    ],
+    [
+     0,
+     423
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    2
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 3,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 123,
+   "b": 128,
+   "gains": 5,
+   "losses": 0,
+   "p": 0.0625,
+   "ci95_points": [
+    0.8,
+    7.6
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -0.4,
+    8.6
+   ],
+   "tasks_p": 0.25,
+   "changing": 0.03333333333333333,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 8,
+   "pooled_runs": 450,
+   "better": 8,
+   "worse": 2,
+   "pooled_p": 0.076171875,
+   "where": {
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     3,
+     0
+    ],
+    "sink, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    1,
+    28,
+    57,
+    58,
+    148
+   ],
+   "lost": [],
+   "number": 4,
+   "controller": "known",
+   "against": "steps"
+  }
+ ],
+ "assumes": {
+  "camera": [
+   "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+   "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+  ],
+  "known": []
+ },
+ "broke": 0
+}

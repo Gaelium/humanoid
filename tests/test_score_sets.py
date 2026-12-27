@@ -172,6 +172,8 @@ class Once(unittest.TestCase):
         self.assertIn("tryone is a development set now: 15 requests", self.cli("retire", "tryone"))
         self.assertEqual([sets.request("tryone", i)["room"] for i in range(15)], [z["room"] for z in cases])
         self.assertEqual(sets.salt("tryone"), salt)                                     # so the same runs have the same hidden errors
+        kept = sets.listed()["tryone"]
+        self.assertTrue(kept["say"] and kept["commit"] and kept["at"])                  # what was claimed stays on record
         sets.admit(jobs[0])
         self.assertIn("is no once set", self.cli("retire", "tryone"))
         self.assertIn("it is open to everybody", claim(to=self.root.parent / "third"))

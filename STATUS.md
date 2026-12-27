@@ -5,22 +5,27 @@ One page, rewritten after each merge. Plan: the owner's brief of 22 December 202
 
 ## Score
 
-150 development requests: 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`. `known` plans with the exact room, `camera` with one
-depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
+**150 requests that nobody had run before** (`once01`, opened once, on 26 December): 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`. `known` is told the exact
+room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar + unfamiliar); the last three columns are as a first build too:
 
-| Controller | No errors | Tuned | Mid | First build | Strict, first build |
-|---|---|---|---|---|---|
-| known, baseline | 135 (75 + 60) | 124 (69 + 55) | 100 (58 + 42) | 70 (43 + 27) | 59 |
-| known, package 3 | 141 (75 + 66) | 141 (75 + 66) | 135 (73 + 62) | **124 (71 + 53)** | 77 |
-| camera, baseline | 93 (69 + 24) | 87 (64 + 23) | 75 (55 + 20) | 57 (40 + 17) | 41 |
-| camera, package 3 | 124 (72 + 52) | 121 (70 + 51) | 117 (68 + 49) | **105 (65 + 40)** | 66 |
+| Controller | No errors | Mid | **First build** | Hands too high | No press above 10 N | Any touch fails | Strict |
+|---|---|---|---|---|---|---|---|
+| known, original | 138 | 106 | 75 (44 + 31) | 97 | 66 | 78 | 62 |
+| known, first steps (`p3d-steps`) | 140 | 132 | 123 (74 + 49) | 125 | 93 | 93 | 81 |
+| known, newest (`p3h-r4`) | 140 | 135 | **128 (75 + 53)** | 128 | 111 | 82 | 72 |
+| camera, original | 86 | 74 | 52 (40 + 12) | 64 | 45 | 52 | 45 |
+| camera, first steps | 124 | 112 | 103 (66 + 37) | 107 | 82 | 77 | 69 |
+| camera, newest | 130 | 118 | **110 (67 + 43)** | 112 | 104 | 74 | 66 |
 
-- **First verified gain, in simulation only** (`p3d-steps`, `304a000`, against `base03`). As a first build, known gains 36 points (95% interval 28 to 44; 16 to 57 when
-  whole tasks are drawn again) and camera 32 (24 to 40; 18 to 46). A separate agent reran 900 runs: all equal.
-- **Limits.** It needs a load cell in each hand. If pressing a dish above 10 N counted as a failure, known would be 97 against 64 and camera 82 against 46.
-- **Not verified yet:** package 3's next candidate (`p3h-r4`). **The claim on 150 unseen requests has run** (`once01-r4`, 900 of 900 jobs). What is compared, and in which order, was
-  committed before the set was opened (`2133793`). Two separate agents are recounting it and rerunning a random fifth; its numbers stand here once they have reported.
-- **Brief's targets, on this set only:** known meets both (mid 90%, first build 83%), camera misses both (78%, 70%). The final set is unopened.
+- **Verified gain, in simulation only:** as a first build the newest controller beats the original one, camera by 39 points (95% interval 31 to 47; 23 to 55 when whole tasks are drawn again), known
+  by 35 (27 to 44; 17 to 54). What is compared, and in which order, was committed before the set was opened. One separate agent recounted all 3,600 runs, another reran 209 of the 900 jobs: 836 of
+  836 runs equal. Data: `score/results/once01-r4.*`.
+- **No gain is claimed over the first steps:** 110 against 103 (p = .065) and 128 against 123. The newest presses less hard, but that was not part of the claim.
+- **Limits.** It needs a load cell in each hand and may touch the table with a fingertip, up to 10 N. If any touch counts as a collision, known gains nothing (82 against 78) and is worse than the first
+  steps (93). Without errors known gains nothing either. It is slower: about 24 s against 19 s, once 218 s. Its margins fit errors of the size used here, and all rooms come from one generator.
+- **The camera assumes** that the top of a side counter is level where the picture doesn't show it, that side walls reach the back, and where the worktop ends and the draining board stands. At most 17 of its 110
+  deliveries lean on that. A real kitchen that differs would be hit.
+- **Brief's targets, on this set:** known meets both (mid 90%, first build 85%), camera misses both (79%, 73%). On the development set the newest had 137 and 125. The final set is unopened.
 
 ## Packages
 
@@ -28,7 +33,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 |---|---|---|
 | 1 Fast simulation | Merged. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal |
 | 2 Score | Merged. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, all off by default. Claim run, being checked. Running: the printed hand, which closes slower than the program expects | Verified gain above; round 4 "ready to merge" |
+| 3 Last centimetres | Merged, all off by default. Claim checked and verified. Running: the printed hand, which closes slower than the program expects | Two separate agents: the claim holds, with the limits above |
 | 4 Real arm | **Six rounds merged, mock arm only.** The start check now also passes stiff servos, and an encoder that freezes is noticed within seconds. **Forecast before calibration, now with published servo values: block 356, plate 183, spoon 120 of 400** (before: 398, 364, 390, too rosy). Running: servo labels, a wrist fault that is still missed, and why spoon and plate fail | "Ready to merge", plugging in and torque allowed by the printed page, on the conditions below |
 | 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm, so palm, fingers and coupons stayed as they were. That wrist is a calculated concept: nobody prints, buys or builds it. By its solids it weighs 433 g where the simulated robot has 92 g, and no score counts that yet. Running: a lighter wrist with joints, gears and cables, and its weight in simulation. No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
@@ -42,7 +47,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The check of the claim; the printed hand; the wrist as a design that can be built (running); the arm round; AhaRobot with the newer controller; clip 6 again, then the reel.
+The printed hand; the wrist as a design that can be built (running); the arm round; AhaRobot with the newer controller; clip 6 again, then the reel.
 
 ## Blocked until the owner is back
 

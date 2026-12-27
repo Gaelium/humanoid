@@ -244,7 +244,8 @@ def retire(name):
     with open(SCENES / f"{name}.json", "x") as f:
         f.write(text)
     return enter(name, dict(kind="development", sha256=hashlib.sha256(text.encode()).hexdigest(), cases=len(json.loads(text)["cases"]),
-                            once=listed()[name]["sha256"], claim=claims()[name]["claim"], retired=datetime.date.today().isoformat()))
+                            once=listed()[name]["sha256"], claim=claims()[name]["claim"], retired=datetime.date.today().isoformat(),
+                            **{k: listed()[name][k] for k in ("at", "commit", "say") if k in listed()[name]}))         # what was claimed stays on record
 
 
 def path_of(name):
