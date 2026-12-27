@@ -14,8 +14,9 @@ ONE SERVO AT EACH SIDE OF THE PITCH. If both pull in the same direction, the pla
 torque. The simulated robot has 3.5 mrad of play in each wrist joint, play() says what these parts give. No one has simulated the larger number for pitch, roll and yaw together.
 CABLES. The wires of the roll servos and of the jaw servo lie as a loose coil of COIL turns around the four spacers, between the spool and the roll wheel: coil() gives its radius at both ends of the roll. The wires
 of the bar, its converter and of that coil pass the pitch axis in a loop of about 125 mm beside the unit, NOT DRAWN, and go up through the spindle and into the forearm tube through its slot.
-HOW FAR UP. The simulated pitch joint turns from 58 degrees up to 103 down whatever the roll is. Here the palm or a roll servo meets the arms first: manifest.json, swing. A program that lifts the hand further
-than that at this roll can not be driven by this wrist as drawn.
+HOW FAR UP. The simulated pitch joint turns from 58 degrees up to 103 down whatever the roll is. Here the palm or a roll servo meets the arms first, after 19 to 29 degrees: manifest.json, swing. A program
+that lifts the hand further can not be driven by this wrist as drawn. In the 56 runs of pkg5-unit60 no hand
+pointed up by more than 1.4 degrees, simulated.
 """
 from math import cos, hypot, pi, radians
 
