@@ -171,10 +171,17 @@ class Closing:
     side and then command the grip force at once, which hits it with up to 15 mm/s. Here: 9 mm at up to 15 mm/s, then about 6 mm/s with 7 N of
     push until the fingers stop, then the force rises to the one asked for in 0.2 s. For those 13 mm all of it fits in the 1.7 s that the planner
     allows for a grip. It uses only the opening that the servo reports.
-    TOO SLOW FOR SOME HAND-OVERS, not repaired yet. A carton can be taken by a hand that is open by up to 27 mm a side, and fable/skills_handoff.py
-    reckons with 15 mm/s all the way. Here only 9 mm go that fast, so the first hand may let go before the second one touches. The runs that show
-    it, and what helped, stand in the test of this law."""
+    A carton or a wide opening leaves up to 27 mm a side, and that takes 3.7 s. So the hand says how it closes: ``times`` goes into the robot description that the planner gets
+    (bodies.settings), and the programs wait as long as it says (fable/program.py, shut)."""
     AHEAD, QUICK, SLOW, RISE, TICK = .009, 14., 7., .2, .005
+    STILL = .04                         # s without motion after which the fingers count as stopped
+    START, FAST, CREEP = .1, .015, .0065        # s until the fingers move, and m/s a side with QUICK and with SLOW. Read from this model: the bare hands of both sizes, closing on nothing,
+                                        # 12 N and 19 N, need 0.70 s for 9 mm, 1.23 for 13, 3.08 for 25, 4.55 to 4.62 for 35, and these three say 0.01 to 0.15 s more. Never measured on a part
+
+    @classmethod
+    def times(cls):
+        """What a planner has to know of this law: s until the fingers move, m a side that go quickly and at how many m/s, m/s of the rest, and s from the touch to the force asked for."""
+        return dict(start_s=cls.START, quick_m=cls.AHEAD, quick_m_s=cls.FAST, slow_m_s=cls.CREEP, press_s=round(cls.STILL + cls.RISE, 3))
 
     def __init__(self):
         self.path, self.stopped = [], None
@@ -185,11 +192,29 @@ class Closing:
         n, gone = len(self.path), self.path[0] - half_gap
         if self.stopped is None:
             push = self.QUICK if gone < self.AHEAD else self.SLOW   # also for a smaller force: with 5 N the motor only creeps
-            if n > 40 and self.path[-9] - half_gap < 5e-5:          # 1.2 mm/s over 40 ms, and not before 0.2 s
+            if n > 40 and self.path[-9] - half_gap < 5e-5:          # 1.2 mm/s over STILL, and not before 0.2 s
                 self.stopped = n, push
             return push
         at, push = self.stopped
         return push + (force - push) * min(1., (n - at) * self.TICK / self.RISE)
+
+
+class Opening:
+    """The hand's own way to stand as wide open as it is asked to. The simulator's opening command pulls with 1.2 N for every mm that is missing, and the guides of this hand hold more
+    than that: it stood 1 to 1.15 mm a side short, 101.5 to 101.8 mm where 104 were asked for, and the scorer rightly takes a fingertip that feels with a hand 2 mm narrower than planned for an
+    accident (score/observe.py, REAL). So the hand asks for more, slowly, until the opening that its servo reports is the one asked for. The simulator knows one opening for both hands,
+    so the one that lacks most decides, and the other may stand up to MOST wider."""
+    RATE, NEAR, MOST, TICK = 2., .003, .0015, .005      # 1/s; m a side: nearer than this the fingers have arrived and only friction is left; the most that is added; s
+
+    def __init__(self):
+        self.more = 0.
+
+    def __call__(self, asked, half_gaps):
+        """m a side to ask for now. half_gaps: what the hands report that are not closing."""
+        short = asked - min(half_gaps, default=asked)
+        if abs(short) < self.NEAR:
+            self.more = min(self.MOST, max(0., self.more + self.RATE * self.TICK * short))
+        return asked + self.more
 
 
 class Lock:

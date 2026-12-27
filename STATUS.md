@@ -34,12 +34,12 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 | 1 Fast simulation | Merged. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal |
 | 2 Score | Merged. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
 | 3 Last centimetres | Merged, all off by default. Claim checked and verified. Running: the printed hand, which closes slower than the program expects | Two separate agents: the claim holds, with the limits above |
-| 4 Real arm | **Six rounds merged, mock arm only.** The start check now also passes stiff servos, and an encoder that freezes is noticed within seconds. **Forecast before calibration, now with published servo values: block 356, plate 183, spoon 120 of 400** (before: 398, 364, 390, too rosy). Running: servo labels, a wrist fault that is still missed, and why spoon and plate fail | "Ready to merge", plugging in and torque allowed by the printed page, on the conditions below |
-| 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm, so palm, fingers and coupons stayed as they were. That wrist is a calculated concept: nobody prints, buys or builds it. By its solids it weighs 433 g where the simulated robot has 92 g, and no score counts that yet. Running: a lighter wrist with joints, gears and cables, and its weight in simulation. No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
+| 4 Real arm | **Seven rounds merged, mock arm only.** The program refuses to start before all servo labels are read, and stops creeping or jumping encoders sooner. **Forecast before calibration, 400 tries each: block 355, plate 295, spoon 117.** The plate didn't get better: a round plate that turned about its own axis now counts as standing (183 by the old rule). A wooden spoon with a 15 mm handle, played without feeling for the table: 358. Known gaps: an encoder that shows only part of the way, a creeping wrist roll (up to half a turn), stiff arms are mostly stopped | "Ready to merge", plugging in and torque allowed by the page of this commit, on the conditions below. On 12 new arms block 234, plate 224, spoon 44 of 240 |
+| 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm, so palm, fingers and coupons stayed as they were. That wrist is a calculated concept: nobody prints, buys or builds it. By its solids it weighs 433 g where the simulated robot has 92 g, and no score counts that yet. The whole wrist is now drawn (sensor unit, yoke, gears, yaw joint), the reader asked for four repairs, and they are being made. In simulation, not checked: its weight cost no delivery, its size cost one of 60 while the planner doesn't know it. No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge (force sensor in the wrist) five test modules pass and 60 of 60 regression runs kept their final state.
+- After the last merge (real arm, seventh round) all seven test modules pass and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - Twenty clips in `work/films/sim/`. New: `8-new-design` (a model, no run) and four runs of the newest design with the new hands and the round 4 controller, picked by a rule
   committed before they ran: 2 of 4 delivered with touch, which is no score. The two of the mock arm with block and spoon show the older program and the older forecast: don't share
@@ -47,7 +47,7 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The printed hand; the wrist as a design that can be built (running); the arm round; AhaRobot with the newer controller; clip 6 again, then the reel.
+The printed hand; the wrist as a design that can be built (running); the camera's 40 failures; AhaRobot with the newer controller; clip 6 again (its program is merged now), then the reel.
 
 ## Blocked until the owner is back
 
@@ -58,18 +58,21 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
 - **Now:** keep the laptop plugged in with the lid open. It suspends otherwise.
 - **The arm may be plugged in and powered, but only by the printed page,** in its order. Print it on the day you start (`python -m arm.checklist` in this folder, then
   `.local/arm/owner/checklist.html`); older prints are out of date. Conditions beside the page:
-  1. **Before the supply goes on for the first time, read the labels of all seven servos.** All must allow 12 V. The parts list says 12 V for the three large STS3095, the
-     only data sheet found says 6 to 9 V. If a label says less than 12 V, leave the supply off and show an agent a photo.
+  1. **Before the supply goes on for the first time, read the labels of all seven servos and of the supply.** Servos 1 to 3: 3095 and 12 V or C002. Servos 4 to 7: 3215 and 12 V, C018 or C047.
+     Supply: 12 V DC, 4 A or more. If one says something else or can't be read, leave the supply off and show an agent a photo.
   2. Do step 4 every time before the USB cable goes in: pause the queue, close every agent, restart the laptop, wait until `python -m arm.run alone` says yes. The next agent
      session starts the queue again.
   3. Step 8, the first motion, only after steps 1 to 7 and the joint check. Everybody else stays 650 mm away, nobody is ever behind the base. Take the forearm from the right,
      fingers out of the joints and the jaw, let go as soon as the torque is on and step back at once. Press the second Enter only from YOUR PLACE, one hand at the power switch.
-  4. If the hand goes on turning in place in step 8, press any key: the program may miss that fault.
+  4. If the hand goes on turning in place in step 8, press any key: the program may miss that fault. An arm with twice the usual friction will probably be stopped there and may drop backwards. That is no
+     reason to try again.
   5. After "Do not run it again" switch the power off, pull the USB cable and show an agent the sentence above that line. If a start ends before the second Enter counts although
      nobody held the arm, don't start again: show an agent the log. A YES from `python -m arm.run why` is not leave for another start.
-  6. After any stop by a rule, feel with the power off that the named joint resists turning like its neighbours and that its horn screw is tight, then do step 5 again.
+  6. After any stop by a rule, feel with the power off that the named joint resists turning like its neighbours and that its horn screw is tight, then do step 5 again. The same holds when you pressed
+     the key because something looked wrong.
+  7. Order: block, then the plate if the block landed within 15 points of its forecast, then the spoon.
 - **Mounting:** base flat on the table, nothing under it, its turning axis 80 mm from the table's rear edge. Clamp only the rear part of each side wing, 24 to 47 mm behind the
-  axis. Keep 650 mm round the axis free on all sides, and 750 mm upwards.
+  axis. Keep 650 mm round the axis free on all sides, and 750 mm upwards. For the tries with a plate 900 mm all round and up, your own place too.
 - **Film every real trial** in one take, failures too. **To print:** the coupon plates only, by `work/print/hand/PRINTING_ORDER.txt`. No whole hand and nothing of the wrist. Wear glasses for the wrist test.
 - **When you like:** a written price for about 30 servos (STS3215, 12 V) with shipping and duty. Order nothing yet.
 - **Choices, not urgent:** the 10 N limit for touches and hits; when a claim may open the final set of 1,500 requests; whether `evidence/figures/pendulum.svg` stays public (it draws two

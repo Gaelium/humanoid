@@ -17,6 +17,9 @@ gentle  True, or a dict of control.gentle.Settings: hands give way upward while 
 guard   True, or a dict of control.guard.Settings: stand still and end the run when the joints, the loads of the wrist, the load cell of the hand or the wheels show a push that good
         runs never show in such a phase. It saves no run: one that it stops is a failure. For the home robot; the AM-ARM200 has stops of its own in arm/robot.py
 
+cells   True, or a dict of control.cells.Settings: notice a load cell that is dead, stuck, silent or too noisy while something goes by it, a touch that was none and a hand that
+        presses all the same, take the hand off and end the run with the reason. As long as nothing is wrong no command changes
+
 retry, look and eye brought nothing that could be measured and are put aside: no scored run may have them (score/verdict.py, STUDY RUNS).
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
@@ -34,12 +37,15 @@ def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None, cells=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
     if guard:                                       # around whatever the other options make
         from . import guard as g
-        return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(g.Settings, guard))
+        return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle, cells=cells), spec, kin, _settings(g.Settings, guard))
+    if cells:                                       # inside of the guard: what it does when a cell breaks is a motion that the guard may watch
+        from . import cells as x
+        return x.Checked(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(x.Settings, cells))
     thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
     if not (look or feel or retry or clear or centre or eye or gentle or edge or thought):
         if getattr(prog, "feedback", None):

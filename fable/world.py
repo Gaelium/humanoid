@@ -33,7 +33,7 @@ def settings(case, room):
     z = domain.program(case, room)
     z.update(neutral=True, dt=case.get("dt", .00025), swing=True, design=case.get("design", "outboard155"),
              short_end="ab", low_return=True)
-    for key in ("load_audit", "camera_mount", "variant", "tied"):
+    for key in ("load_audit", "camera_mount", "variant", "tied", "closing"):
         if case.get(key):
             z[key] = case[key]
     return z

@@ -1083,7 +1083,7 @@ class Bimanual:
             prog.add("Reach", max(1.2, float(np.max(np.abs(q - q0) / speed)) / REACH_SPEED),
                      joints={"a": q[0], "b": q[1]})
         prog.add("Enter", 1.5, cart={t: (z["grip"][i], br[i]) for i, t in enumerate("ab")})
-        prog.add("Grip", self.tune.get("grip_s", 1.70), grip="ab")
+        prog.add("Grip", prog.shut("Grip", self.tune.get("grip_s", 1.70), self.width), grip="ab")
         rels = {t: (z["holds"][i].rel, br[i]) for i, t in enumerate("ab")}
         pts = [self.art0, *z["legs"]]
         last = len(pts) - 2

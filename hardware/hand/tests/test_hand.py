@@ -719,10 +719,9 @@ class Hand(unittest.TestCase):
 
     def test_closing_law(self):
         """Quick for 9 mm, slow until the fingers stop, then to the force asked for, up or down, in .2 s. That fits in the planner's 1.7 s as long as the fingers have 13 mm to go.
-        NOT REPAIRED: in handoffs 10 and 145 of dev150 the second hand has 23 to 27 mm to go a side, and the first lets go .4 and .7 s before it touches. The carton falls 46 to 60 mm
-        on the support, 0 of 8 delivered. Pads, friction and force have no part in it. The same 8 runs with one change delivered 6, as many as with the common hand: either the quick
-        way ended 4 mm a side before the carton, or the program waited .8 s, and twice 1.1 s, longer. Simulated, tried by a patch from outside. The other eight handoffs of dev150 have at
-        most 15 mm to go when the box changes hands."""
+        In handoffs 10 and 145 of dev150 the second hand has 23 to 27 mm to go a side, in 40 and 100 the first hand 25 to 26. The programs reckoned with 15 mm/s all the way, so the first
+        hand let go .4 and .7 s before the second one touched, or lifted before it held: the carton fell 40 to 60 mm, or stayed behind. Pads, friction and force had no part in it. Since
+        round 5 of package 3 the program waits for Closing.times, see test_a_program_waits_for_the_hand."""
         for force in (5., 19.):
             law, gap, sent = mjcf.Closing(), .02, []
             for _ in range(340):                            # 1.7 s, the planner's time for a grip
@@ -730,6 +729,103 @@ class Hand(unittest.TestCase):
                 gap = max(.0065, gap - .005 * (.015 if sent[-1] == law.QUICK else .0058))
             self.assertEqual((sent[0], sent[139], sent[-1]), (law.QUICK, law.SLOW, force))
             self.assertLess(max(sent), 19.1)
+
+    def test_the_hand_opens_as_wide_as_it_is_asked(self):
+        """Both hands on the simulated robot, 2.5 s after they were asked to open from the start and again after a grip. Without the law they stand 3.1 mm short here, and
+        the slim one stood 2.0 to 2.3 mm short in scored runs. The scorer takes a fingertip that feels with a hand 2 mm too narrow for an accident: 34 of 188 touches in p3i-score, 10 of
+        the 19 runs that this hand lost there against the common one. About 11 s."""
+        import bodies
+        from unittest.mock import patch
+        from fable import world
+        from fable.program import Program
+        from rig import api, g7
+        from score import observe, sets
+        room = sets.request("dev150", 0)["room"]
+        short = {}
+        with bodies.using("outboard155_flat", "cad_pair"):
+            w = world.World(world.settings(dict(bodies.settings("outboard155_flat", "cad_pair"), task=room["item"], mode="M", seed=0), room))
+            stow = np.stack([w.stow["a"], w.stow["b"]])
+            prog = Program(w.c, w.arms, np.tile(w.b.d.velocity, (2, 1)), stow)
+            prog.gap = .104
+            for name in ("Grip", "Lift", "Place", "Release", "Withdraw", "Settle"):
+                prog.add(name, 2., grip="a" * (name in ("Grip", "Lift", "Place")))
+            prog.finish()
+            for most in (mjcf.Opening.MOST, 0.):
+                with patch.object(mjcf.Opening, "MOST", most):
+                    r = g7.G7Robot(prog.c, prog, stepper=g7.STEPPERS["c"])
+                    r.connect()
+                    r.enable()
+                    joints = [[r.m.joint(t + k).qposadr[0] for k in "lr"] for t in "ab"]
+                    for n in range(1400):
+                        t = round(.005 * n, 7)
+                        jaw = {k: api.Grip(prog.gap, 12. if 2.5 <= t < 4. else None) for k in "ab"}
+                        r.step(api.Command(t=t, q=dict(a=stow[0], b=stow[1]), jaw=jaw, base=(0., 0.), phase="Grip"))
+                        if n in (499, 1399):
+                            short.setdefault(most, []).append(1e3 * (prog.gap - r.v.qpos[joints].sum(1)))
+        self.assertLess(np.abs(short[mjcf.Opening.MOST]).max(), .5, short)
+        self.assertGreater(np.max(short[0.]), 1e3 * observe.REAL, short)
+
+    def test_the_opening_law_adds_little_and_only_near_the_goal(self):
+        law = mjcf.Opening()
+        self.assertEqual(law(.05, [.02]), .05)              # on the way there nothing is added
+        for _ in range(4000):
+            asked = law(.05, [.0488, .0495])
+        self.assertAlmostEqual(asked, .05 + law.MOST)       # it never runs away from a finger that can't move
+        self.assertEqual(law(.03, []), .03 + law.MOST)      # both hands closed: nothing to learn
+        for _ in range(4000):
+            asked = law(.05, [.0505])
+        self.assertEqual(asked, .05)
+
+    def test_the_hand_is_as_quick_as_it_says(self):
+        """Both hands on the simulated robot, closing on nothing from 97 mm: at every opening they are there before Closing.times says, and by less than 0.2 s. About 10 s."""
+        import bodies
+        from fable import kin, world
+        from fable.program import Program
+        from rig import api, g7
+        from robot import home_domain as domain
+        from score import sets
+        room = sets.request("dev150", 0)["room"]
+        with bodies.using("outboard155_flat", "cad_pair"):
+            own = bodies.settings("outboard155_flat", "cad_pair")
+            self.assertEqual(own["closing"], mjcf.Closing.times())
+            w = world.World(world.settings(dict(own, task=room["item"], mode="M", seed=0), room))
+            stow = np.stack([w.stow["a"], w.stow["b"]])
+            prog = Program(w.c, w.arms, np.tile(w.b.d.velocity, (2, 1)), stow)
+            prog.gap = .104
+            for name, seconds in (("Grip", 5.), ("Lift", .5), ("Place", .5), ("Release", 1.), ("Withdraw", .5), ("Settle", .5)):
+                prog.add(name, seconds, grip="a" * (name in ("Grip", "Lift", "Place")))
+            prog.finish()
+            for force in (5., 19.):
+                r = g7.G7Robot(prog.c, prog, stepper=g7.STEPPERS["c"])
+                r.connect()
+                r.enable()
+                joints = [[r.m.joint(t + k).qposadr[0] for k in "lr"] for t in "ab"]
+                seen = []
+                for n in range(960):
+                    t = round(.005 * n, 7)
+                    r.step(api.Command(t=t, q=dict(a=stow[0], b=stow[1]), jaw={k: api.Grip(prog.gap, force) for k in "ab"}, base=(0., 0.), phase="Grip"))
+                    seen.append([t + .005, *(.5 * r.v.qpos[joints].sum(1))])
+                seen = np.array(seen)
+                gone = seen[0, 1:] - seen[:, 1:]
+                for way in (.004, .009, .013, .020, .027, .033):
+                    for k, hand in enumerate(("slim", "broad")):
+                        there = float(seen[np.argmax(gone[:, k] >= way), 0])
+                        said = prog.shut("Grip", 0., prog.gap - 2. * way) - own["closing"]["press_s"]
+                        self.assertTrue(there <= said <= there + .2, (hand, force, way, there, said))
+
+    def test_a_program_waits_for_the_hand(self):
+        """With the data of this hand the grip of a program gets the time that the hand needs, and only where the usual time is too short. Without them nothing changes."""
+        from fable.program import Program
+        times = mjcf.Closing.times()
+        arms = {}
+        plain, own = (Program(dict(room={}, **more), arms, np.ones((2, 6)), np.zeros((2, 6))) for more in ({}, {"closing": times}))
+        plain.gap = own.gap = .104
+        self.assertEqual(plain.shut("Share", 2.3, .050), 2.3)
+        self.assertEqual(plain.notes, {})
+        self.assertEqual(own.shut("Grip", 1.7, .078), 1.7)      # 13 mm a side, as most grips
+        self.assertEqual(own.notes, {})
+        self.assertAlmostEqual(own.shut("Share", 2.41, .050), .1 + .6 + .018 / .0065 + .24)
+        self.assertEqual(own.notes, {"closing_s": {"Share": [2.41, 3.71]}})
 
     def test_bench_feels_the_speed(self):
         """What the old program did to a spoon shows, and the slow approach is gentler. Nothing holds a mug without friction."""

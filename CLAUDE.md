@@ -501,6 +501,29 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 5, running:** a lighter and simpler unit, the rest of the wrist, and the cost of weight and of an honest sensor in simulation (branch `int-wristsim` in `work/check2`). It may add options, off by default, to
   `robot/package.py`, `robot/machine.py`, `rig/g7.py` and `score/run.py`. Package 3 leaves those four files alone until then, or tells the lead.
 
+**Track orders, 27 December 2026, 17:45 UTC (lead), after the seventh round of package 4 was merged (`0dee9e4`).** Merge `integration`.
+
+- **The arm.** The separate reader still allows plugging in and torque, for the owner alone, by the page of `e4b6561` and the conditions in `STATUS.md`. Forecast hash `0968c80f`.
+  For a plate in the jaw 900 mm stay free all round and up (`setup.FREE_PLATE_MM`): stretched out, the model reaches 762 mm and 852 mm up.
+- **Whoever edits `arm/`** runs all of `tests.test_arm_safety` and `tests.test_arm` before a reader sees it. On 27 December the lead ran only the tests of the page, and a variable named like the function `near()`
+  would have made every stop end in a TypeError instead of its reason. The separate reader found it.
+- **Three decisions of the lead.** (1) A round plate that stands but has turned about its own axis counts as standing on the real arm too (`trial.ROLLS`), because that is what the screen asks the owner. Quote 295 of
+  400 only together with 183 by the old rule. (2) The plate waits only for the block to land within 15 points of its forecast. (3) The wooden spoon with a 15 mm handle, gripped high and played without feeling for the
+  table, may be used after block and plate, with a forecast of its own (`python -m arm.predict jobs --feel no`). If an encoder freezes just above the table, it can press with up to 51 N instead of 20.
+- **For the next round of package 4, not urgent:** `_alike` in `arm/robot.py` says "has changed its reading" of an encoder that stood still; the note in `arm/results/shake.json` is out of date.
+- **Queue.** `simq submit` ignores `--priority` for a batch that exists. Only the lead moves a list. Short lists go before long ones: put lists of at most 60 jobs under two minutes at 25, long arm lists at 26.
+- **The wrist's size and the planner.** `settings()` in `fable/world.py` has to hand `wrist_case` on. The lead adds it after packages 3 and 5 are merged, because package 3 changes the same line.
+
+**Track orders, 27 December 2026, 19:30 UTC (lead), after the study of the camera's failures.** Nothing of it is merged or checked in full.
+
+- **Package 3, next round, after the printed hand is merged.** The brief is `rank.brief_for_package_3` in `work/briefs/camera-failures-27dec.json`, the code lies on the local branch `int-study8` (`7e5c57c`). Five switches, off by
+  default, in this order: `force` (22 N round, 11 N dishes, 16 N bins, camera only), `unfold` asked first, `stroke`, `walls` only with the repair of `edges()`, `stem`. Each is tried on fresh requests that a committed rule
+  draws. Put together from several batches it gives once01 137 of 150 at `mid` and 127 as a first build. That is no run result: nobody quotes it outside this file.
+- **Lead decisions.** No second depth frame in that round (`sight`); it is looked at again only if `mid` misses on the new set. No `narrow`. Beside every number won with `force`: no article can break in the simulation, so 22 N on a
+  thin cup is untested.
+- **Targets of the next claim**, named before the set is drawn: camera at least 135 of 150 at `mid` and 113 of 150 at `firstbuild`, delivered with touch, on `once02`.
+- **Reserved scenes.** On 27 December a text search with the pattern `fable/*.py` ran over `fable/holdout.py` too and printed nine lines of code about side panels, no scene, no seed and no result. Name the files, or leave that one out.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

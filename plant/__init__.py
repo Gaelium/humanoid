@@ -10,7 +10,9 @@ unseen.py   public G7 requests that nobody used, and the fixed draw of 40 of the
 candidate.py  the options of the round 4 candidate, the claim about it, and the lists plant/jobs/r4.jsonl (dev150) and claim-r4.jsonl (once01, three sides) made from them. How the lead uses
               the second, and what the separate check found
 claimed.py    the plan of evaluation of that claim: four comparisons in a fixed order, then everything else as secondary. Reads finished batches, refuses incomplete ones
-faults.py   a study entry: runs with a broken load cell
+faults.py   study entries: runs with a broken load cell, at one moment or once in every phase of a program, and a table of two such lists
+cells.py    the rules for broken load cells (control/cells.py) played over kept readings: which good runs they would stop, how soon they notice a fault
+round5.py   the job lists of round 5 and the decision that each one serves: the printed hand, and load cells that break
 guard.py    runs that keep every command and reading, and the guard (control/guard.py) played over them: what good runs show, which it would stop, how soon it stops a hit
 clear.py    scene variant in which the canister that blocks the goal can be moved, with its own request list and table
 
