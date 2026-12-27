@@ -931,6 +931,10 @@ class Hand(unittest.TestCase):
                 need = sum(p["count"] * p["print_g"] for p in parts if p["material"] == material)
                 have = sum(1000. * float(r[hand]) for r in rows if r["component"].startswith(name))
                 self.assertLess(need, have, (hand, material))
+        need = sum(p["count"] * p["g"] for p in mjcf.manifest()["wrist"]["parts"].values() if p["made"] == "printed")          # for one wrist, without the jig and supports
+        row = next(r for r in rows if r["id"] == "petg_wrist")
+        self.assertLess(1.05 * need, 1000. * float(row["broad"]))
+        self.assertGreaterEqual(float(row["buy_pair"]), float(row["broad"]) + float(row["slim"]))
 
     def cad(self, *options, program=("-m", "hardware.hand.export")):
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH="")
