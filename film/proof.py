@@ -130,6 +130,8 @@ class Run:
         self.bears = [x for x in self.presses if x[0] > TOOL_N]
         self.moved = bool(self.pushes or self.opened > OFF_MM or self.bears)
         self.parts = {k for k, v in (self.m.get("controller") or {}).items() if v.get("on")}       # switches that did something in this run
+        if "controller" not in self.m:                                                              # the program stopped before it could write them down. The seconds that each of them took are kept all the same
+            self.parts = {k for k, v in (self.m.get("extra") or {}).items() if v > 0.}
 
     def take(self, batch, commit):
         """What film/words.py takes, made from the contacts."""
@@ -168,7 +170,9 @@ class Run:
     def pairs(self, t):
         """Pairs that touch in the 20 ms after t. Without contacts from a replay: the record's touch of that moment, or its first pair."""
         if self.found:
-            return [(a, b) for t0, t1, a, b, _ in self.spans if t0 <= t + WINDOW and t1 >= t - 1e-6]
+            got = [(a, b) for t0, t1, a, b, _ in self.spans if t0 <= t + WINDOW and t1 >= t - 1e-6]
+            # A replay looks once in 5 ms and the scorer 20 times as often. Where a contact chatters, the scorer's touch of that moment stands in, if the replay sees the same fingers on the ground within it
+            return got or [(z["geom"], b) for z in self.touches if z["start"] <= t + WINDOW and z["end"] >= t for b in sorted({b for t0, t1, a, b, _ in self.spans if limb(a) == (z["hand"], "fingers") and not limb(b) and b not in self.article and t0 <= z["end"] and t1 >= z["start"]})]
         return [(z["geom"], "surface") for z in self.touches if z["start"] <= t + WINDOW and z["end"] >= t] or [tuple(self.m["interference"])]
 
     def grip(self):
@@ -293,6 +297,11 @@ def brushed(z, t, side, what, verb, thing, missed, brief, light):
 def grips(z, t, who, said, thing, late):
     how = "lost" if said.startswith("lost") else "at first" if late else "none"
     return bool(z.first) and z.grip() == how and (t is None or near(t, z.first[0])) and thing == OBJECT[z.task] and z.without(who)
+
+
+@rule(r"The (left|right) hand felt a push of (\d+) N on the way in, and the robot stopped by itself")
+def halted_itself(z, t, side, force):
+    return z.m.get("stopped") == f"internal: hand {SIDES[side]} ran into something on the way in, {force} N" and bool(early(z, t)) and any(name.startswith("+Halt") for name, _ in z.o.get("phases") or ())
 
 
 @rule(r"The robot's program ended the run too early")
@@ -494,7 +503,7 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
-       "ended too early": lambda z: bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
+       "ended too early": lambda z: bool(early(z, None)), "stopped by itself": lambda z: "ran into something on the way in" in (z.m.get("stopped") or "") and bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
        "hand not open enough": lambda z: bool(z.ajar()), "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}

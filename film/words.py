@@ -390,7 +390,7 @@ def moments(take):
             text += f" with up to {z['peak_N']:.0f} N"
         t1, at = began(take, a, b, t0, at)
         accident = a, b, t1
-        add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed), ajar=narrow)
+        add(t1, text, few, at=[at] * (at is not None) or ([z["hand"]] if z else []), counts=True, missed=thing(b, article, task) * (b in missed), ajar=narrow)
 
     def struck(z):
         a, b = z["part"], z["thing"]
@@ -426,7 +426,9 @@ def moments(take):
         for t, text, few in moved(r):
             add(t, text, few, at=["article"], counts=True)
         if m.get("cut_short") and not {*verdict.BROKEN} & {*r["events"]}:
-            add(m["end_s"], "The robot's program ended the run too early", "ended too early", counts=True)
+            felt = re.fullmatch(r"internal: hand ([ab]) ran into something on the way in, (\d+) N", m.get("stopped") or "")          # control/gentle.py
+            text = f"The {SIDE[felt[1]]} hand felt a push of {felt[2]} N on the way in, and the robot stopped by itself" if felt else "The robot's program ended the run too early"
+            add(m["end_s"], text, "stopped by itself" if felt else "ended too early", counts=True)
         for event, text, few in (("tip", "The robot came close to tipping over", "nearly tipped over"), ("schedule", "The steps no longer fit the plan", "left its plan"),
                                    ("solver", "The simulation became unstable", "simulator broke"), ("error", "The program broke", "program broke")):
             if event in r["event_s"]:
@@ -554,7 +556,7 @@ def short(r, moments):
 
 
 OUGHT = (("hit", "hit something"), ("hand not open", "opened a hand too little"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
-         ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"))
+         ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"), ("stopped by itself", "stopped too early"))
 
 
 def although(takes):

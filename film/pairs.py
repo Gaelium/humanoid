@@ -92,8 +92,8 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
                 d.rectangle((left - 1, low - 1, left + size[0], low + size[1]), outline=color if color != WHITE else "#2c4656", width=3)
                 draw.pill(d, left + 6, low + 6, labels[n].split()[0], 26, INK, (GREY, TEAL)[n], pad=8)
         for n, (good, bad) in enumerate(over):
-            x = n * (W // 2) + 24
-            x = d.textlength(labels[n] + "  ", font=face(36, True)) + put_at(d, x, H - FOOT + 10, labels[n], (GREY, TEAL)[n])
+            x, name = n * (wide + GAP) + 24, labels[n].split()[0]
+            x = d.textlength(name + "   ", font=face(36, True)) + put_at(d, x, H - FOOT + 10, name, (GREY, TEAL)[n])
             for text, color in ((f"{good} delivered", GREEN), (f"{bad} failed", RED), (f"{len(both) - good - bad} running", GREY)):
                 put_at(d, x, H - FOOT + 10, text, color)
                 x += d.textlength(text + "   ", font=face(36, True))
