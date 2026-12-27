@@ -46,8 +46,8 @@ metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
-``wrist`` {"mass": NAME, "cell": NAME}, both optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
-Off by default. The planner and the controller are told nothing of it but the noise and the step of the sensor; the drives balance the design mass. It stands among the options of the
+``wrist`` {"mass": NAME, "cell": NAME, "plan": true}, all optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
+Off by default. The planner and the controller are told nothing of it but the noise and the step of the sensor, and with plan the size of the wrist; the drives balance the design mass. It stands among the options of the
 record, so that no table takes such a run for one of the ordinary robot.
 ``loads`` true keeps metrics.loads: what every joint drive gave at most and on average against its limits, as read at each tick of 5 ms, and how long wrist drives were at their limits.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
@@ -119,8 +119,14 @@ def one(p):
     using = getattr(bodies, "using", None)      # package 6: another body needs its own arm solver and model builder
     body, hand = p.get("body", "outboard155"), p.get("hand", "broad")
     camera = ("scipy.ndimage", "scipy.optimize", "scipy.spatial.transform") * (p["controller"] == "camera")
-    with (using(body) if using else contextlib.nullcontext()), (package.carried() if p.get("wrist", {}).get("mass") else contextlib.nullcontext()), closed.Closed(body, hand, ("mujoco", *camera)) as box:
+    with (using(body) if using else contextlib.nullcontext()), _wrist(p.get("wrist", {})), closed.Closed(body, hand, ("mujoco", *camera)) as box:
         return _one(p, box)
+
+
+def _wrist(w):
+    if set(w) - {"mass", "cell", "plan"} or w.get("plan") and not w.get("mass"):
+        raise ValueError(f"wrist takes mass, cell and plan, and plan needs mass: {w}")
+    return package.carried(w["mass"] if w.get("plan") else None) if w.get("mass") else contextlib.nullcontext()
 
 
 _COMMITTED = {k: getattr(controllers, k) for k in ("known", "camera", "_plan")}

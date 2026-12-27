@@ -77,6 +77,18 @@ class Unit(unittest.TestCase):
         self.assertTrue((miss["drawn"][::6] <= miss[None][::6] + .025 * 9.81 * unit.kg).all(), miss)
         self.assertTrue((miss["drawn"][4::6] <= miss[None][4::6] + .003).all(), miss)
 
+    def test_the_planner_knows_the_case_only_when_told(self):
+        from fable import world
+        _, prog = planned("mug", "item")
+        names = lambda: {n for n in world.World({k: v for k, v in prog.c.items() if k != "wrist_unit"}).names if n[1:] in ("case", "unit")}
+        with package.carried():
+            self.assertEqual(names(), set())
+        with package.carried("drawn"):
+            self.assertEqual(names(), {"acase", "bcase"})
+            plain = still(self.prog)            # the case alone weighs nothing
+        self.assertEqual(plain.m.body_subtreemass[0], still(self.prog).m.body_subtreemass[0])
+        self.assertEqual(names(), set())
+
     def test_nobody_makes_it_without_the_balance(self):
         with self.assertRaises(ValueError):
             still(self.prog, "drawn")
