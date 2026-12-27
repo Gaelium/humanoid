@@ -97,9 +97,16 @@ class Limits:
     #   every swing, it gets no wider trembling any more when it stops: friction is no excuse then, and an encoder that froze was noticed only after up to 2.4 s that way
     numb: tuple = (.8, 2.5, 4.)  # s for which the reading of a joint that has followed before may stand still in all, see _numb: before its goal trembles although another joint pushes hard; before the torque goes; the same
     #   in the phase "hold", where a hand may be at the arm and arm.run.Held.leans warns first. While the arm waits in doubt it is the second: shorter than arm.run.CHECK_S, so before anybody is asked to come
+    lone: float = 1.            # s that a joint may stand still at the widest trembling, whatever it did before, once the other five have gone along: healthy ones came to .56 with twice the friction and P 16. Before, an encoder that
+    #   froze in the first two seconds had until arm.run.LET_GO_S, and its servo drove the arm away meanwhile
+    alike: tuple = (1.6, .3, .012, .05, 1.1)        # s, share, rad, rad, times: how a reading must go along with its goal over the last so many s, see _alike
+    away: tuple = (.10, 1.6, .007, .5, .4, .3)  # share, times, rad, s, s, share: a joint that has not gone to and fro yet, pushes by so much more than so many times what the arm's weight asks of it, and whose number
+    #   runs so far away from its goal within so many s against that push, for so long, and in the slower half of that time at least so great a share as in the faster one: the number creeps by itself, see _away
     slept_s: float = .2         # that the computer may have slept while the arm had torque
     min_volts: float = 9.5      # of a 12 V supply; the bridge's own limit
     start_rad: float = .10      # the arm must be this close to where the program starts
+    roll: float = 2.1           # rad, 120 degrees: how far the wrist roll is ever asked to turn to either side. The built arm gives it no stop, and the jaw's cable goes with it. No try needs more than 1.92: of 9 spoon tries that
+    #   the planner once turned round by up to 2.99, all go the other way round now, with .67 at the most
 
 
 def asleep():
@@ -110,6 +117,7 @@ def asleep():
 def spec_for(config, limits=Limits()):
     full = K.servos()
     lower, upper = K.span(config.profile).T
+    lower[5], upper[5] = max(lower[5], -limits.roll), min(upper[5], limits.roll)
     joints = tuple(api.Joint(n, r, "rad", float(a), float(b), limits.max_speed, full[n], True)
                    for n, r, a, b in zip(K.JOINTS, K.ROLES, lower, upper))
     return api.RobotSpec(
@@ -140,6 +148,7 @@ class ArmRobot(api.Robot):
         gain = motors.get("perJoint", {}).get(self.mapping[6]["jointName"], {}).get("kp") or motors.get("defaultKp") or 80.
         full = K.servos()["gripper"] / (.0125 if config.jaw == "parallel48" else 1.)
         self.jaw_kp, self.jaw_full = gain, full     # joint effort per joint unit, and at full scale
+        self.trims = True                           # False if the controller itself makes up for sag (arm.player, option "level"): its goals then lie off its plan on purpose, and a trim towards them would undo that
         self.state, self.why, self.stopped_at, self.told_at = "disconnected", None, None, None
         m, act = kinematics.model, [kinematics.model.actuator(n).id for n in K.JOINTS]
         self.stiff = np.array([m.actuator_gainprm[a, 0] / full_ for a, full_ in zip(act, (K.servos()[n] for n in K.JOINTS))])    # load per rad of lag, by the model until the servos have told their P values (_loops)
@@ -171,8 +180,9 @@ class ArmRobot(api.Robot):
         self.wave, self.gate, self.way, self.tip_goes = 0., np.zeros(6), np.zeros(6), 0.
         self.swing, self.turned = 4. * limits.shake[0] / limits.shake[2] if limits.shake[0] else .4, None        # s of the last whole swing, when it was at its top
         self.felt, self.followed, self.stood = None, np.zeros(6), np.zeros(6)       # per joint: lowest and highest reading since it last went along, s for which it has gone along in this rest, and s for which it has not
-        self.longest, self.proved, self.gone = np.zeros(6), np.zeros(6), np.zeros((2, 6))      # gone: s for which it went along upwards, and downwards
-        self.numb, self.phase = np.zeros(6), ""     # per joint: s for which the reading has stood still, whatever trembled. What the arm is doing
+        self.longest, self.proved, self.gone, self.runs = np.zeros(6), np.zeros(6), np.zeros((2, 6)), np.zeros(6)      # gone: s for which it went along upwards, and downwards
+        self.numb, self.phase = np.zeros(6), ""     # per joint: s for which the reading has not gone along with its goal, whatever trembled. What the arm is doing
+        self.trail, self.unlike = [], np.zeros(6, bool)      # goals and readings of the last seconds; whose reading changes, but not as its goal does?
 
     # --- states ------------------------------------------------------------------------------
     def connect(self):
@@ -405,7 +415,7 @@ class ArmRobot(api.Robot):
         self.goal[:6] += np.clip(command.q[TAG] - self.goal[:6], -most, most)
         if self.held_at is not None:
             self.trim[:] = 0.                       # it leans on the load readings, which are in doubt
-        elif grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
+        elif self.trims and grip.force_N is None and self.reading.fresh and np.abs(command.q[TAG] - self.asked).max() < .005 * dt:
             # A position servo sags under load. While the command rests, trim the goals until the reading is there: of a joint that trembles, the mean over one whole
             # swing, and more slowly. A joint that pushes harder than the arm's own weight ever asks stands against something, and is not to push more.
             off, swing = self.asked - self.reading.q[TAG], self.swing_s()
@@ -513,11 +523,15 @@ class ArmRobot(api.Robot):
         q, on = self.reading.q[TAG], self.gate >= 1.
         self.felt = np.array([q, q]) if self.felt is None else self.felt
         self.felt = np.array([np.minimum(self.felt[0], q), np.maximum(self.felt[1], q)])
+        self._alike(q)
         went = np.ptp(self.felt, axis=0) > SWUNG
         self.span_of_swing = np.array([q, q]) if self.span_of_swing is None else np.array([np.minimum(self.span_of_swing[0], q), np.maximum(self.span_of_swing[1], q)])
         up = q >= self.felt[1]
-        self.felt[:, went], self.wider[went] = q[went], False
+        self.felt[:, went] = q[went]
+        went &= ~self.unlike                        # last digits that jump, or a number that creeps, are no sign of life
+        self.wider[went] = False
         self._numb(went, dt)
+        self._away(dt)
         self.longest = np.where(went & on & (self.followed > 0.), np.maximum(self.longest, self.stood), self.longest)
         along = np.where(went & on, np.minimum(self.stood + dt, .1), 0.)
         self.followed = np.where(on, self.followed + along, 0.)
@@ -536,9 +550,38 @@ class ArmRobot(api.Robot):
         least = max(least, half + .2)
         may = np.where(self.followed >= self.limits.proven[0], np.clip(times * self.longest, least, max(least, most)), np.where(self.proved >= self.limits.proven[1], max(least, most), np.inf))
         may = np.where(self.wider & np.isfinite(may), np.minimum(may, max(last, half + .2)), may)
+        lives = self.proved >= self.limits.proven[1]
+        may = np.where(lives.sum() - lives >= 5, np.minimum(may, max(self.limits.lone, half + .2)), may)        # never mind whether it has followed before: the other five do, and no hand at the arm holds one joint alone
         late = ~self.pending & (full | steady | ~on) & (self.stood > np.maximum(may, 4. * dt))      # in seconds, but never on fewer than four readings
         if late.any():
             self.trip("frozen", f"servo {self.ids[int(np.argmax(late))]} reads the same place while its goal goes to and fro: held fast, or its encoder is stuck")
+
+    def _alike(self, q):
+        """Does a reading move WITH its goal, or does it only move? The last digits of an encoder that froze may jump by 3 or 4 ticks, or its number creeps, and either passes for a joint that lives. So the goals of the last
+        Limits.alike[0] seconds are laid over the readings, 0 to 0.24 s earlier, because servos answer late. Of a goal that trembles, the best of these must explain at least so great a share of how the reading went to and
+        fro beside its straight line; of one that travels, or trembles widely, the reading must have gone at least that share of the way. A goal that rests says nothing: then the last answer stands. A stiff joint may go to and fro much later than
+        its goal, or be carried along by its neighbours. But it goes smoothly, where last digits jump from one reading to the next; so only a reading that jumps, or hardly leaves its line, is said to be unlike its goal."""
+        span, share, small, far, jumps = self.limits.alike
+        t = self.clock()
+        self.trail = [x for x in self.trail if t - x[0] < span + .3] + [(t, self.put, q)]
+        when = np.array([x[0] for x in self.trail])
+        now = when > t - span
+        if t - when[0] < span or now.sum() < 8:
+            return
+        put, read = np.array([x[1] for x in self.trail]), np.array([x[2] for x in self.trail])[now]
+        s = when[now] - when[now].mean()
+        flat = lambda x: x - x.mean(0) - s[:, None] * (s @ x) / (s @ s)
+        best, way = np.full(6, -1.), np.full(6, -1.)
+        y, y0 = flat(read), read - read.mean(0)
+        for late in np.arange(0., .25, .04):
+            goal = np.array([np.interp(when[now] - late, when, g) for g in put.T]).T
+            x, x0 = flat(goal), goal - goal.mean(0)
+            along = (x * y).sum(0)
+            best = np.maximum(best, np.sign(along) * along ** 2 / np.maximum((x * x).sum(0) * (y * y).sum(0), 1e-15))
+            way = np.maximum(way, (x0 * y0).sum(0) / np.maximum((x0 * x0).sum(0), 1e-15))
+        travels, trembles = np.ptp(put[now], axis=0) > far, np.ptp(flat(put[now]), axis=0) > small
+        rough = ((np.diff(y, axis=0) ** 2).sum(0) > jumps * (y * y).sum(0)) | (np.ptp(y, axis=0) < SWUNG)
+        self.unlike = np.where(travels, (way < share) & rough, np.where(trembles, (best < share) & rough, self.unlike))
 
     def leaning(self):
         """How hard every joint pushes: the mean of its load over a whole swing, as a share of full scale"""
@@ -553,7 +596,35 @@ class ArmRobot(api.Robot):
         over = np.where(self.proved >= self.limits.proven[1], self.numb, 0.)
         k = int(np.argmax(over))
         if over[k] > self.limits.numb[2 if self.phase == "hold" else 1]:
-            self.trip("frozen", f"servo {self.ids[k]} has read the same place for {over[k]:.1f} s and reports load {self.leaning()[k]:+.2f}: held fast, or its encoder is stuck")
+            self.trip("frozen", f"servo {self.ids[k]} has " + ("changed its reading, but not gone along with its goal," if self.unlike[k] else "read the same place") + f" for {over[k]:.1f} s and reports load {self.leaning()[k]:+.2f}: held fast, or its encoder is stuck")
+
+    def _away(self, dt):
+        """An encoder whose number creeps away by itself, always the same way, never goes to and fro, so nothing above ever takes it for alive. But until 27 December 2026 the torque went only once the number was .06 rad beside its goal
+        (Limits.behind), and by then its servo had turned the arm away by up to 593 mm of the fingertip. Such a servo pushes against the number, harder and harder, while the number runs on the other way. The arm's weight explains a push
+        only up to what it weighs, and a joint that is merely stiff stands still. A hand that pushes the arm off its place looks much the same, but it seldom pushes so evenly: with it on the arm for 1 to 12 s, 36 healthy starts were stopped 12 times before, 20 times by this rule without
+        its last number and 13 times with it. With a creeping number the fingertip came more than 200 mm away in 105 of 216 starts before and in 18 now (arms 113401 to 113418, both P values)."""
+        share, times, far, span, lasts, even = self.limits.away
+        when = np.array([x[0] for x in self.trail])
+        t = when[-1]
+        if t - when[0] < span + .1:
+            self.runs = np.zeros(6)
+            return
+        read, push = np.array([x[2] for x in self.trail]), self.leaning()
+        parts = [(when >= a) & (when < b) for a, b in ((t - span - .02, t - span + .1), (t - .5 * span - .06, t - .5 * span + .06), (t - .12, np.inf))]
+        if not all(x.any() for x in parts):         # readings are missing
+            return
+        then, half, here = (read[x].mean(0) for x in parts)
+        moved, first, second = here - then, half - then, here - half
+        may = (np.abs(moved) > far) & (self.proved < self.limits.proven[1]) & (np.minimum(first * np.sign(moved), second * np.sign(moved)) > even * np.maximum(np.abs(first), np.abs(second)))
+        if not may.any():
+            self.runs = np.zeros(6)
+            return
+        weight = times * self.kin[TAG].gravity(self.reading.q[TAG]) / np.array([j.effort for j in self.spec.arms[TAG]])
+        over = np.maximum(0., push - np.maximum(weight, 0.) - share) - np.maximum(0., np.minimum(weight, 0.) - share - push)
+        self.runs = np.where(may & (over * moved < 0.), self.runs + dt, 0.)
+        k = int(np.argmax(self.runs))
+        if self.runs[k] >= lasts and self.reading.fresh:
+            self.trip("frozen", f"the number of servo {self.ids[k]} runs away from its goal, {abs(moved[k]):.3f} rad in {span} s, although it pushes the other way with load {push[k]:+.2f}: its encoder is broken, or somebody pushes the arm")
 
     def _awake(self):
         gap = self.asleep() - self.slept

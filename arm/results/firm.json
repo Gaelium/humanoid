@@ -1,15 +1,15 @@
 {
  "batch": [
-  "pkg4-firm03",
-  "pkg4-why04"
+  "pkg4-firm71",
+  "pkg4-known71"
  ],
  "source": "mock",
  "simulated": true,
  "commit": [
-  "3209ce28bcfd08120198fb12f221365667d88848"
+  "39e687f8aa6938dc1b798e440d9fb623cbc5a7e1"
  ],
  "code": [
-  "8a61d0b57b67e88311eed168631a205371be0a6098fa02cf3b0f911be458795d"
+  "0968c80f4043ffc96fc23d0553562be1bd42b1d663aa9f92b91f8df2bc796db8"
  ],
  "jobs": [
   2,
@@ -48,11 +48,10 @@
    "runs": 17,
    "stopped_by": {
     "follow": 1,
-    "frozen": 5,
-    "load": 1
+    "frozen": 6
    },
    "encoders_not_proved": 0,
-   "named": 1,
+   "named": 0,
    "enter_counts_s": [
     6.0,
     6.03,
@@ -86,8 +85,8 @@
    "runs": 50,
    "stopped_by": {
     "follow": 12,
-    "frozen": 9,
-    "load": 5
+    "frozen": 10,
+    "load": 4
    }
   },
   "proved_s": {
@@ -103,7 +102,7 @@
   "0 to 15 N": {
    "runs": 32,
    "stopped_by": {
-    "frozen": 5
+    "frozen": 4
    },
    "next_step": 32,
    "next_step_without_load": 32
@@ -147,7 +146,7 @@
    "runs": 62,
    "stopped_by": {
     "follow": 9,
-    "frozen": 15,
+    "frozen": 14,
     "load": 1
    }
   }
@@ -219,12 +218,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    6.0,
-    6.02,
-    6.04
+    2.44,
+    2.89,
+    4.82
    ],
-   "fingertip_ran_mm": 25,
-   "hand_behind_mm": -93
+   "fingertip_ran_mm": 22,
+   "hand_behind_mm": -94
   },
   "encoder 2": {
    "runs": 16,
@@ -234,11 +233,11 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    6.0,
-    6.02,
-    6.04
+    1.96,
+    2.88,
+    3.48
    ],
-   "fingertip_ran_mm": 166,
+   "fingertip_ran_mm": 59,
    "hand_behind_mm": -94
   },
   "encoder 3": {
@@ -249,11 +248,11 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    4.24,
-    6.01,
-    6.04
+    2.56,
+    3.13,
+    3.64
    ],
-   "fingertip_ran_mm": 226,
+   "fingertip_ran_mm": 224,
    "hand_behind_mm": -77
   },
   "encoder 4": {
@@ -264,12 +263,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    6.0,
-    6.02,
-    6.04
+    2.56,
+    3.16,
+    4.82
    ],
-   "fingertip_ran_mm": 108,
-   "hand_behind_mm": -79
+   "fingertip_ran_mm": 79,
+   "hand_behind_mm": -82
   },
   "encoder 5": {
    "runs": 16,
@@ -279,12 +278,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    6.0,
-    6.02,
-    6.04
+    1.96,
+    2.71,
+    4.82
    ],
-   "fingertip_ran_mm": 30,
-   "hand_behind_mm": -91
+   "fingertip_ran_mm": 17,
+   "hand_behind_mm": -94
   },
   "encoder 6": {
    "runs": 16,
@@ -294,12 +293,12 @@
    "motion_began": 0,
    "asked_for_a_hand": 0,
    "after_s": [
-    6.0,
-    6.02,
-    6.04
+    1.96,
+    2.66,
+    3.42
    ],
    "fingertip_ran_mm": 12,
-   "hand_behind_mm": -91
+   "hand_behind_mm": -94
   }
  },
  "ended_before_the_hand_came": {
@@ -313,11 +312,11 @@
    "runs": 44,
    "stopped_by": {
     "follow": 11,
-    "frozen": 3,
-    "load": 30
+    "frozen": 4,
+    "load": 29
    },
    "it_fits": 44,
-   "alone": 40,
+   "alone": 42,
    "at_least_possible": 44,
    "another_start": 0
   },
@@ -382,12 +381,11 @@
    "cause": "scale",
    "runs": 12,
    "stopped_by": {
-    "frozen": 1,
-    "same": 11
+    "same": 12
    },
-   "it_fits": 11,
-   "alone": 11,
-   "at_least_possible": 11,
+   "it_fits": 12,
+   "alone": 12,
+   "at_least_possible": 12,
    "another_start": 0
   },
   "cable, servos k to 7 silent": {

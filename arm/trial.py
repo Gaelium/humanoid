@@ -5,7 +5,7 @@ page). The fit measures the sheet in the arm's own readings, so a try needs no o
 the pan joint, which no touch on a loose sheet can show, moves the sheet and the object together.
 
 A try works when a person watching would say so: the object left its support by 20 mm, ends within 20 mm of its cross,
-lies still, stands or lies as it began (4 degrees, a spoon 2: 3 mm at one end), and the jaws are off it. ``judge`` applies that to the simulator's true poses;
+lies still, stands or lies as it began (4 degrees, a spoon 2: 3 mm at one end, a plate's own axis 10), and the jaws are off it. ``judge`` applies that to the simulator's true poses;
 at the real arm the owner answers the same three questions. That is ``delivered``. ``strict`` also wants that no part of the
 hand touched the table except where the player feels for it, with at most TOUCH_N. Only the simulator can say that. (score.run scores the home robot and has no such bench.)
 """
@@ -28,6 +28,9 @@ from .mockbridge import MockBridge, rows
 OBJECTS = ("block", "spoon", "plate")
 NEAR, UP, LEAN, REST = .020, .020, dict(block=4., spoon=2., plate=10.), .4      # m, m, degrees, s that it must have lain still. In its slot the plate
 #   comes to rest at up to 8.5 degrees, on one rail or the other; once it has tipped over a rail it lies at 13 or more
+ROLLS = True        # may a round plate have turned about its own axis? The owner is asked whether it stands "upright between its rails" (arm.run.SLOT), and nobody sees a round plate's turn. Until 27 December 2026 its lean was taken from two axes
+#   that lie in the plate, so one that had rolled on in its slot by a sixteenth of a turn counted as tipped over: 26 of 26 such tries of the study in study_servo/ stood upright, their axis tipped by at most 1.6 degrees. "unturned" in the
+#   metrics is the answer by that older rule, and every forecast gives both counts
 TOUCH_N = 10.                                                   # package 2's limit for a deliberate touch, per hand
 TURNS = {"block": (0, 90), "spoon": (0, 90), "plate": (0,)}     # degrees of the long side from the page's x; plate: its rack
 PLAYS = ("rig/api.py", *(f"arm/{n}.py" for n in ("kin", "link", "player", "predict", "robot", "simbus", "trial")),
@@ -150,8 +153,13 @@ def judge(kind, truth, goal, touches=()):
     last = [r for r in truth if r["t"] >= z["t"] - REST]
     crept = max(float(np.linalg.norm(np.array(r["p"]) - end)) for r in last)
     lean = float(np.degrees(np.arccos(np.clip(lean, -1, 1))))
-    worked = lift >= UP and off <= NEAR and lean <= LEAN[kind] and abs(end[2] - start[2]) < .004 and free and crept < .001 and z["t"] - a["t"] > REST
-    return bool(worked), dict(lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(lean, 1), higher_mm=round(1e3 * float(end[2] - start[2]), 1), crept_mm=round(1e3 * crept, 2),
+    more = {}
+    if kind == "plate":                             # the plate's own axis: how far it has tipped up or down, how far it points another way, and how far the plate has turned about it
+        tips, points = (float(np.degrees(f(z) - f(a))) for f in (lambda r: np.arcsin(np.clip(r["up"][2], -1., 1.)), lambda r: np.arctan2(r["x"][1], r["x"][0])))
+        more = dict(axis_deg=round(float(np.hypot(tips, (points + 180.) % 360. - 180.)), 1), rolled_deg=round(float(np.degrees(np.arctan2(z["up"][0], z["up"][1]) - np.arctan2(a["up"][0], a["up"][1]))), 1))
+    rest = lift >= UP and off <= NEAR and abs(end[2] - start[2]) < .004 and free and crept < .001 and z["t"] - a["t"] > REST
+    worked, stands = rest and lean <= LEAN[kind], rest and more.get("axis_deg", lean) <= LEAN[kind]
+    return bool(stands if ROLLS else worked), dict(more, stands=bool(stands), unturned=bool(worked), lift_mm=round(1000 * lift, 1), off_mm=round(1000 * off, 1), lean_deg=round(lean, 1), higher_mm=round(1e3 * float(end[2] - start[2]), 1), crept_mm=round(1e3 * crept, 2),
                               hand_off=bool(free), table_N=max(r["table"] for r, f in zip(truth, felt) if not f), touch_N=max((r["table"] for r, f in zip(truth, felt) if f), default=0.))
 
 
@@ -226,6 +234,7 @@ def run(test, config, condition, seed, sheet=None, arm=None, name="arm-first", i
     q0, b = c.segs[0].path[0], None
     a, bus = direct(config, true, q0) if folder is None else mock(config, true, q0, folder)
     b = None if folder is None else bus
+    a.trims = not c.level
     log = stream and ArmStream(stream, header(a, "arm.player", test=test, sheet=sheet, **(head or {})), a)
     try:
         outer = wrap(c, a, b) if wrap else c
