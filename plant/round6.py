@@ -34,8 +34,9 @@ BOTH = "camera", "known"
 STEPS = dict(
     force=(dict(force=True), [(("mug",), 8, ANY), (("shelf", "bowl", "plate", "bin"), 4, FAMILIAR), (("sink", "rack", "cup"), 4, ANY)], ("cup", "mug", "shelf", "sink", "rack", "bowl", "plate", "bin"), ("camera",)),
     unfold=(dict(unfold=True), [(("bowl", "plate", "bin"), 5, UNFAMILIAR), (("bowl", "plate", "bin"), 2, FAMILIAR)], ("bowl", "plate", "bin"), BOTH),
+    stroke=(dict(stroke=True), [(("scrubber",), 8, ANY), (("palmbrush",), 4, ANY)], ("scrubber", "palmbrush"), BOTH),
 )
-KEPT = ("force",)       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
+KEPT = ("force", "unfold")       # the steps that stay, in their order. A step stands here before its list has been read, so that the next one is tried on top of it, and goes when it falls out
 
 EXPECTED = dict(
     force="""Written before the draw. 36 requests: 8 mugs, 4 each of sink, rack and cup, and 4 each of shelf, bowl, plate and bin in familiar rooms: in the others no shelf plans, and the unused dishes there are
@@ -46,6 +47,9 @@ stay as they are. "No press above 10 N" rises with the mugs and may fall by one 
 unfamiliar rooms stay for others. Of the 15 the camera refuses 5 to 9 today. Of these 4 to 7 plan now, all with a drive in, and 3 to 5 are won without errors, 3 to 5 at mid and 2 to 4 as a
 first build. Lost: none. Nothing that plans today gets another way, but rounding in the compiled distances may change one. Seconds of thinking: about 11 to 22 for a dish that was refused, and fewer
 than today for the others, whose checks are compiled now. On once01 the camera plans 2, 11, 47, 63, 71, 108, 116 and 137 new and dev150 116; a few with known as well.""",
+    stroke="""Written before the draw. 12 requests, 8 scrubbers and 4 brushes. Nearly all of them get another plan, 160 mm of wiping in place of 136 or 150: of 23 development requests that were
+looked at all planned it. Today 1 to 3 of the scrubbers miss the 120 mm as a first build, by slip and play. One or two of them are won over mid and firstbuild together, none without errors.
+Brushes stay as they are, 8 of 8 over both conditions or the same as before. Lost: none; if one is lost, then because the longer way meets a canister. Runs get 1 to 5 s longer.""",
 )
 
 

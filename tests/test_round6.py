@@ -2,11 +2,12 @@
 import json
 from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from control import core, force, unfold
-from fable import skills, skills_bimanual
+from fable import kin, skills, skills_bimanual
 from plant import candidate, round6
 from score import conditions, controllers, run, sets
 
@@ -107,6 +108,31 @@ class Unfolding(unittest.TestCase):
         a, b = (seen("dev150", index, **more) for more in ({}, dict(unfold=True)))
         self.assertEqual((a.info, a.prog.notes, run.sha(a.prog.recipe())), (b.info, b.prog.notes, run.sha(b.prog.recipe())))
         self.assertEqual([core.search_s(1000, how, item, 5) for how, item in (("c", "bowl"), ("c", "cup"), ("python: x", "cup"))], [3., 1.25, 2.])
+
+
+class Stroke(unittest.TestCase):
+    def test_the_longer_wipe_where_it_plans_and_the_usual_one_charged_where_not(self):
+        usual, longer = (seen("once01", 36, roomy=True, **more) for more in ({}, dict(stroke=True)))
+
+        def way(prog):
+            x = [float(kin.forward(prog.arms[prog.primary], s.q1["ab".index(prog.primary)], (s.base1, 0., 0.))[0]) for s in prog.segments if s.name.startswith(("Press", "Wipe", "Stroke"))]
+            return sum(abs(b - a) for a, b in zip(x, x[1:]))
+        self.assertGreaterEqual(way(longer.prog), .1599)
+        self.assertLess(way(usual.prog), .150)
+        self.assertEqual((longer.info["stroke"]["on"], longer.info["stroke"]["m"]), (True, .160))
+        self.assertEqual(longer.info["seen"]["assumes"], [controllers.ASSUMES["stroke"]])
+        self.assertNotIn("stroke", usual.info)
+        with mock.patch.object(controllers, "STROKE", 9.):          # nobody wipes nine metres
+            none = seen("once01", 36, roomy=True, stroke=True)
+        self.assertEqual(run.sha(none.prog.recipe()), run.sha(usual.prog.recipe()))
+        self.assertFalse(none.info["stroke"]["on"])
+        self.assertGreater(none.info["stroke"]["think_s"], 0.)
+        self.assertAlmostEqual(none.prog.notes["think_s"], usual.prog.notes["think_s"] + none.info["stroke"]["think_s"], delta=.02)
+
+    def test_who_does_not_wipe_never_hears_of_it(self):
+        a, b = (seen("dev150", 0, roomy=True, **more) for more in ({}, dict(stroke=True)))
+        self.assertEqual((a.info["roomy"], a.prog.notes, run.sha(a.prog.recipe())), (b.info["roomy"], b.prog.notes, run.sha(b.prog.recipe())))
+        self.assertNotIn("stroke", b.info)
 
 
 class Draws(unittest.TestCase):
