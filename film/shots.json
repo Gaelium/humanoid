@@ -473,6 +473,25 @@
    },
    "count_first": 150,
    "verified": "score/results/once01-r4.json"
+  },
+  "9-still-failing-moving": {
+   "kind": "single",
+   "of": [
+    "newest"
+   ],
+   "condition": "firstbuild",
+   "rule": {
+    "first_where": {
+     "newest": {
+      "executed": true,
+      "delivered_with_touch": false,
+      "cause": "leading"
+     }
+    }
+   },
+   "count_first": 150,
+   "verified": "score/results/once01-r4.json",
+   "about": "Written on 27 December 2026 after 9-still-failing had been picked: its most common cause is a refusal, and a robot that refuses stands still. This one is the most common cause among the failures in which the robot moved. Only the number of failures by cause was known then, no request and no picture. Neither film stands for the other."
   }
  },
  "reel": {
