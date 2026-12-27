@@ -483,6 +483,13 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Package 3, printed hand.** In the filmed mug run (dev150 request 1, known, `firstbuild`) the slim hand stayed 2.30 to 2.45 mm less open than planned (104 mm) during all three edge touches, where
   `score/observe.py` allows 2 mm, so touches of 0.7 to 0.9 N failed it. The limit stays. Find out how often this happens in `p3i-score` before anything is changed.
 
+**Track orders, 27 December 2026, 00:05 UTC (lead), after the claim list was read and package 6 was merged (`843ad5a`).** Merge `integration`.
+
+- **The freeze is over.** `score/ plant/ control/ robot/ rig/ fable/ bodies/ native/` may be changed and merged again. The two checkers of the claim work from `2133793`, so nothing here disturbs them.
+- **The claim** has run: 900 of 900 jobs, none broke off. Nobody quotes its numbers as verified before `STATUS.md` does. By the fixed order, two of the four comparisons stand; a gain over `p3d-steps` in
+  delivered with touch is not claimed.
+- **Printing waits.** Nobody prints coupons before the round on the force sensor seat (`int-pkg5`) has been read and `STATUS.md` says that the plates are still right.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

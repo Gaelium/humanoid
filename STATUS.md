@@ -18,8 +18,8 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 - **First verified gain, in simulation only** (`p3d-steps`, `304a000`, against `base03`). As a first build, known gains 36 points (95% interval 28 to 44; 16 to 57 when
   whole tasks are drawn again) and camera 32 (24 to 40; 18 to 46). A separate agent reran 900 runs: all equal.
 - **Limits.** It needs a load cell in each hand. If pressing a dish above 10 N counted as a failure, known would be 97 against 64 and camera 82 against 46.
-- **Not verified yet:** package 3's next candidate (`p3h-r4`), known 137 and camera 125 on the same 150 requests, which were partly used for tuning. **The claim is queued**
-  (`once01-r4`, 900 jobs, 150 unseen requests). What is compared, and in which order, was committed before the set was opened (`2133793`).
+- **Not verified yet:** package 3's next candidate (`p3h-r4`). **The claim on 150 unseen requests has run** (`once01-r4`, 900 of 900 jobs). What is compared, and in which order, was
+  committed before the set was opened (`2133793`). Two separate agents are recounting it and rerunning a random fifth; its numbers stand here once they have reported.
 - **Brief's targets, on this set only:** known meets both (mid 90%, first build 83%), camera misses both (78%, 70%). The final set is unopened.
 
 ## Packages
@@ -28,13 +28,13 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 |---|---|---|
 | 1 Fast simulation | Merged. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal |
 | 2 Score | Merged. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, all off by default. Claim queued. Running: the printed hand, which closes slower than the program expects | Verified gain above; round 4 "ready to merge" |
+| 3 Last centimetres | Merged, all off by default. Claim run, being checked. Running: the printed hand, which closes slower than the program expects | Verified gain above; round 4 "ready to merge" |
 | 4 Real arm | **Six rounds merged, mock arm only.** The start check now also passes stiff servos, and an encoder that freezes is noticed within seconds. **Forecast before calibration, now with published servo values: block 356, plate 183, spoon 120 of 400** (before: 398, 364, 390, too rosy). Running: servo labels, a wrist fault that is still missed, and why spoon and plate fail | "Ready to merge", plugging in and torque allowed by the printed page, on the conditions below |
-| 5 Hand | Merged. The three coupon plates may be printed, by the page; then one slim hand for the bench if every coupon is good. No hand on a robot. The wrist joint does not cover a robot that tips over. A pair costs about $312 with tax and duty | "Ready to merge" on these conditions |
-| 6 Body | Decision table ready on its branch, merged once the claim is read. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
+| 5 Hand | Merged. **Don't print the coupon plates yet:** the palm has no seat for the force sensor that the newest controller needs, and the round that adds one (running) may change a coupon. The wrist behind the palm is not designed. No hand on a robot. The wrist joint does not cover a robot that tips over. A pair costs about $312 with tax and duty | "Ready to merge" on these conditions |
+| 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge (films, no program of the robot changed) three test modules pass and 60 of 60 regression runs kept their final state.
+- After the last merge (body models and the decision table) seven test modules pass and 60 of 60 regression runs kept their final state.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - Twenty clips in `work/films/sim/`. New: `8-new-design` (a model, no run) and four runs of the newest design with the new hands and the round 4 controller, picked by a rule
   committed before they ran: 2 of 4 delivered with touch, which is no score. The two of the mock arm with block and spoon show the older program and the older forecast: don't share
@@ -42,7 +42,7 @@ depth frame. **Delivered with touch** of 150 (familiar + unfamiliar):
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-Read the claim and have it checked; merge package 6; the printed hand; the arm round; AhaRobot with the newer controller; clip 6 again, then the reel.
+The check of the claim; the printed hand; a seat for the force sensor and a wrist concept (running); the arm round; AhaRobot with the newer controller; clip 6 again, then the reel.
 
 ## Blocked until the owner is back
 
@@ -65,7 +65,7 @@ Everything physical in packages 4 and 5: mounting, calibration, real trials, pri
   6. After any stop by a rule, feel with the power off that the named joint resists turning like its neighbours and that its horn screw is tight, then do step 5 again.
 - **Mounting:** base flat on the table, nothing under it, its turning axis 80 mm from the table's rear edge. Clamp only the rear part of each side wing, 24 to 47 mm behind the
   axis. Keep 650 mm round the axis free on all sides, and 750 mm upwards.
-- **Film every real trial** in one take, failures too. **To print, any evening after that:** the coupon plates only, by `work/print/hand/PRINTING_ORDER.txt`. Wear glasses for the wrist test.
+- **Film every real trial** in one take, failures too. **To print:** nothing until this page says that the coupon plates are still right; then those only, by `work/print/hand/PRINTING_ORDER.txt`. Wear glasses for the wrist test.
 - **When you like:** a written price for about 30 servos (STS3215, 12 V) with shipping and duty. Order nothing yet.
 - **Choices, not urgent:** the 10 N limit for touches and hits; when a claim may open the final set of 1,500 requests; whether `evidence/figures/pendulum.svg` stays public (it draws two
   seconds of somebody else's servo measurement, for which no licence was found); and whether you are the only author of `bimanual-fold` (its parts stay MIT until you say so).
