@@ -48,7 +48,7 @@ CARD_S = 13.                                    # an end card stays at most this
 READ_S = 2.5                                    # a caption about a short moment stays this long
 STIFF = 32.                                     # arm/predict.py: the gain that the factory sets, for the gain of a hidden arm in words
 OLDER = "This mock arm has the older, simpler servos. The forecast for the real arm is made with servos after published measurements"
-BIG, SMALL = (1290, 822), (590, 270)
+BIG, SMALL = (1290, 822), (590, 266)
 
 
 # --- which tries ----------------------------------------------------------------------------------
@@ -289,7 +289,7 @@ def errors(e):
     out = [f"object {aside:.1f} mm beside its place"] * bool(aside) + [f"table {1e3 * abs(e['raise_m']):.1f} mm {'higher' if e['raise_m'] > 0 else 'lower'}"] * bool(e["raise_m"])
     out += [f"joints read up to {degrees(joints)} wrong after the calibration"] * bool(joints) + [f"jaw {degrees(abs(e['zero'][6]))}"] * bool(e["zero"][6]) + [f"slack {degrees(e['play'])}"] * bool(e["play"])
     out += [f"grip friction at {100 * e['mu']:.0f}%"] * (e["mu"] != 1) + [f"joint friction at {100 * e['friction']:.0f}%"] * (e["friction"] != 1) + [f"servos {1e3 * e['delay']:.0f} ms late"] * bool(e["delay"])
-    out += [f"servos {100 * e['gears']['gain'] / STIFF:.0f}% as stiff as set in the factory"] * bool(e["gears"]["gain"])
+    out += [f"servo stiffness {100 * e['gears']['gain'] / STIFF:.0f}%"] * bool(e["gears"]["gain"])
     out += [f"load readings noisy by {100 * e['noise']:.1f}%"] * bool(e["noise"])
     return out + [f"one look at all servos takes {1e3 * e['read']:.0f} ms"] * (abs(e.get("read", USUAL_READ_S) - USUAL_READ_S) > 1e-9)
 
@@ -297,7 +297,7 @@ def errors(e):
 def servos(e):
     """Which servos the hidden arm has, for every end card: nobody may take the older, simpler ones for those of the forecast."""
     g = e["gears"]
-    return f"Its servos follow published measurements: {np.degrees(1e-3 * g['gear_mrad']):.1f} degrees of play and {100 * g['gear_load']:.0f}% of the load as friction in the gears, at most {g['big_Nm']:.1f} N m from the large ones" if g["gain"] else OLDER
+    return f"Its servos follow published measurements: {100 * g['gain'] / STIFF:.0f}% as stiff as set in the factory, {np.degrees(1e-3 * g['gear_mrad']):.1f} degrees of play and {100 * g['gear_load']:.0f}% of the load as friction in the gears, at most {g['big_Nm']:.1f} N m from the large ones" if g["gain"] else OLDER
 
 
 def controller(r):
@@ -360,11 +360,20 @@ def said(take):
             first = next(t for t, _, meant in take["about"]["table"] if meant)         # when they met, not when the step began
             out["told"].append((first, max(first + READ_S, max(t for t, _, meant in take["about"]["table"] if meant)), f"The jaw touches the table, to feel where it is: up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed", False))
             out["reason"].append(f"The jaw felt for the table with up to {m['touch_N']:.1f} N, {TOUCH_N:.0f} N is allowed")
+        when = dict((n, t) for n, t in take["marks"])
+        if m.get("felt_mm") is not None and not m["touch_N"]:                          # the loads looked like a table that the jaw had not reached
+            out["told"].append((when["back off"], when["back off"] + READ_S, "The program believes that the jaw stands on the table. It has not touched it", True))
+            out["reason"].append(f"The program took the table for {abs(m['felt_mm']):.1f} mm {'higher' if m['felt_mm'] > 0 else 'lower'} than planned, although the jaw had not touched it")
+        if m["outcome"] == "missed":
+            out["told"].append((when["home"], when["home"] + READ_S, "The jaw closed on nothing", True))
+            out["reason"].append("The jaw closed on nothing")
         if m["table_N"]:
             tail = all(on or n and take["about"]["table"][n - 1][2] and t - take["about"]["table"][n - 1][0] < .051 for n, (t, _, on) in enumerate(take["about"]["table"]))
             out["reason"].append(f"That touch ended a moment too late: its last {m['table_N']:.1f} N count as an accident, and the strict score allows none" if tail else f"The hand also touched the table by accident, with {m['table_N']:.1f} N")
             if (at := bump(take["about"]["table"])) is not None:
-                out["told"] = [(a, min(b, at), *more) for a, b, *more in out["told"]] + [(at, at + READ_S, f"The hand touches the table by accident: up to {m['table_N']:.1f} N", True)]
+                out["told"].append((at, at + READ_S, f"The hand touches the table by accident: up to {m['table_N']:.1f} N", True))
+        out["told"].sort()
+        out["told"] = [(a, min(b, after), *more) for (a, b, *more), after in zip(out["told"], [x[0] for x in out["told"][1:]] + [np.inf])]          # a caption goes when the next one comes
         if thing == "plate" and r["delivered"] and not m["unturned"]:
             out["reason"].append(f"It also turned by {abs(m['rolled_deg']):.0f} degrees about its own axis. That counts as standing. By the older rule this try did not work")
         if not r["delivered"]:
@@ -496,7 +505,7 @@ def column(d, take):
         rows.insert(1, ("Servos of this mock arm", "older, simpler ones than in the forecast"))
     for head, text in rows:
         y = put(d, x, y, head, 26, TEAL if head != "Injected fault" else RED, True, width=wide)
-        y = put(d, x, y, text, 26, width=wide, most=7) + (8 if exact else 10)
+        y = put(d, x, y, text, 26, width=wide, most=8) + (8 if exact else 10)
     if exact and y > 970:               # the arm of the fault list has one error only, so its column is short
         raise ValueError(f"The column beside the picture runs into the bar below it: {y} px")
     return y
@@ -533,12 +542,12 @@ def film(take, out, watch=None, stills=None):
         return [x for x in out if x[0] != "."] + [(f"{s['servos']}. {s['controller']}.", 30 - less // 2, *((GREY, False) if gears["gain"] else (WHITE, True))), (s["end"] + ".", 48 - less, AMBER, True), (s["source"] + ".", 26, GREY, False)]
 
     def ending(picture):
-        for less in range(0, 11, 2):
+        for less, gap in [*((n, 24) for n in range(0, 11, 2)), (10, 14)]:
             try:
-                return draw.card(picture, rows(less), good)
-            except ValueError:                  # too high
-                if less == 10:
-                    raise
+                return draw.card(picture, rows(less), good, gap)
+            except ValueError as why:           # too high
+                wrong = why
+        raise wrong
     try:
         return draw.roll(out, Clock(take.end, b and b["injected"], b and b["torque_off"] + SLOW_S), frame, ending, watch, stills, card_s=draw.reading([x[0] for x in rows(0)[:-1]], CARD_S), event=b["injected"] if b else next((t for want in ("lift", "close") for n, t in take["marks"] if n == want), take.end),
                          cameras=[dict(azimuth=c.azimuth, elevation=c.elevation, distance=round(c.distance, 3), seen=round(k, 3), tried=n) for c, k, n in ((big, seen, tried), (small, seen2, tried2))])

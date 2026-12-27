@@ -1833,12 +1833,29 @@ class Mock(unittest.TestCase):
         z, _ = self.missed
         self.assertEqual((z["record"]["delivered"], z["record"]["cause"], [n for n, _ in z["marks"] if n == "lift"]), (False, "gripping", []))
         self.assertEqual((z.said["verdict"], proof.tried(z, z.said)), ("DID NOT WORK", []))
+        self.assertIn("The jaw closed on nothing", z.said["reason"])
+        self.assertTrue(proof.tried(z, dict(z.said, reason=[x for x in z.said["reason"] if "on nothing" not in x])) and proof.tried(z, dict(z.said, told=[])))
+        self.assertIn("closed on nothing", " ".join(proof.tried(self.takes["block"], dict(self.takes["block"].said, reason=[*self.takes["block"].said["reason"], "The jaw closed on nothing"]))))
         _, at, card, event = self.frames(z)
         self.assertEqual(event, next(t for n, t in z["marks"] if n == "close"))
         self.assertIn("DID NOT WORK", card)
         self.assertIn("SIMULATED", at(event))
         self.assertTrue(all(c.distance for c, *_ in mock.cameras(z)))
         self.assertTrue(proof.tried(z, dict(z.said, verdict="WORKED")))
+
+    def test_a_table_that_was_felt_and_never_touched_is_told(self):
+        """Spoon, hidden arm 91021: in 20 of 20 tries the loads looked like the table while the jaw was still above it, and 19 of them closed on nothing."""
+        z = copy.copy(self.missed[0])
+        z["record"], z["about"] = copy.deepcopy(z["record"]), dict(z["about"], table=[])
+        z["record"]["metrics"].update(felt_mm=10.63, touch_N=0., table_N=0.)
+        said, when = mock.said(z), dict((n, t) for n, t in z["marks"])
+        self.assertEqual([(a, b, bad) for a, b, _, bad in said["told"]], [(when["back off"], min(when["back off"] + 2.5, when["home"]), True), (when["home"], when["home"] + 2.5, True)])
+        self.assertIn("The program took the table for 10.6 mm higher than planned, although the jaw had not touched it", said["reason"])
+        self.assertEqual(proof.tried(z, said), [])
+        for wrong in (dict(told=said["told"][1:]), dict(reason=[x for x in said["reason"] if "had not touched" not in x]), dict(reason=[x.replace("10.6 mm higher", "10.6 mm lower") for x in said["reason"]]), dict(reason=[x.replace("10.6", "9.6") for x in said["reason"]])):
+            self.assertTrue(proof.tried(z, dict(said, **wrong)), wrong)
+        z["about"] = dict(z["about"], table=[(when["back off"] - .1, 3., True)])                    # it had touched it after all
+        self.assertTrue([x for x in proof.tried(z, said) if "not touched it" in x])
 
     def simple(self, name):
         """The same take, had it been made with the older servos"""
@@ -2019,7 +2036,7 @@ class Mock(unittest.TestCase):
         long = dict(said, errors=["object 2.0 mm beside its place, table 0.5 mm higher, joints read up to 0.4 degrees wrong after the calibration, jaw 0.5 degrees, slack 0.3 degrees, grip friction at 85%, joint friction at 150%, servos 30 ms late, load readings noisy by 0.8%"])
         shown = type("Z", (dict,), dict(said=long))(z)                              # the first drawing of this clip had this line in the bar
         self.assertLess(mock.column(clip.canvas()[1], shown), 970)
-        shown.said = dict(long, others=long["others"] + ", and more words than one line of this column can hold")
+        shown.said = dict(long, others=long["others"] + ", and more words than one line of this column can hold, or two, however short they are meant to be")
         with self.assertRaisesRegex(ValueError, "runs into the bar"):
             mock.column(clip.canvas()[1], shown)
 

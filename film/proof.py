@@ -784,15 +784,15 @@ def like_forecast(z):
     return all(ranges[k][0] <= v <= ranges[k][1] for k, v in [*((k, c[k]) for k in ranges if k in c and k != "zero_mrad"), *g.items()]) and all(near(g[k], c[k], 1e-9) for k in g) and g["gain"] > 0
 
 
-@arm_rule(r"servos (\d+)% as stiff as set in the factory")
+@arm_rule(r"servo stiffness (\d+)%")
 def stiffness(z, x):
     return like_forecast(z) and number(x, 100 * z["record"]["condition"]["gain"] / 32.)
 
 
-@arm_rule(r"Its servos follow published measurements: ([\d.]+) degrees of play and (\d+)% of the load as friction in the gears, at most ([\d.]+) N m from the large ones")
-def measured(z, play, load, most):
+@arm_rule(r"Its servos follow published measurements: (\d+)% as stiff as set in the factory, ([\d.]+) degrees of play and (\d+)% of the load as friction in the gears, at most ([\d.]+) N m from the large ones")
+def measured(z, stiff, play, load, most):
     c = z["record"]["condition"]
-    return like_forecast(z) and mrad(play, c["gear_mrad"]) and number(load, 100 * c["gear_load"]) and number(most, c["big_Nm"])
+    return stiffness(z, stiff) and mrad(play, c["gear_mrad"]) and number(load, 100 * c["gear_load"]) and number(most, c["big_Nm"])
 
 
 @arm_rule(r"This mock arm has the older, simpler servos\. The forecast for the real arm is made with servos after published measurements")
@@ -897,6 +897,29 @@ def went(z, thing, up, off, most):
 @arm_rule(r"(?:The jaw touches the table, to feel where it is: up to|The jaw felt for the table with up to) ([\d.]+) N, 10 N is allowed")
 def felt(z, force):
     return number(force, z["record"]["metrics"]["touch_N"]) and float(force) <= TOUCH_N and near(max(n for _, n, meant in z["about"]["table"] if meant), z["record"]["metrics"]["touch_N"]) and z["entry"]["options"].get("feel") is True
+
+
+def felt_nothing(z):
+    """The feeling step ended with a height for the table, and until then the jaw had touched no table."""
+    m, ended = z["record"]["metrics"], next((t for n, t in z["marks"] if n == "back off"), None)
+    return z["entry"]["options"].get("feel") is True and m.get("felt_mm") is not None and m["touch_N"] == 0 and ended is not None and all(t > ended and not meant for t, _, meant in z["about"]["table"])
+
+
+@arm_rule(r"The program believes that the jaw stands on the table\. It has not touched it")
+def false_table(z):
+    return felt_nothing(z)
+
+
+@arm_rule(r"The program took the table for ([\d.]+) mm (higher|lower) than planned, although the jaw had not touched it")
+def false_height(z, x, way):
+    felt = z["record"]["metrics"].get("felt_mm")
+    return felt_nothing(z) and number(x, abs(felt)) and (felt > 0) == (way == "higher")
+
+
+@arm_rule(r"The jaw closed on nothing")
+def on_nothing(z):
+    r = z["record"]
+    return r["metrics"]["outcome"] == "missed" and "missed" in r["events"] and not r["delivered"] and not any(n == "lift" for n, _ in z["marks"])
 
 
 @arm_rule(r"That touch ended a moment too late: its last ([\d.]+) N count as an accident, and the strict score allows none")
@@ -1005,6 +1028,8 @@ def tried(z, said):
         top = max((k for k in range(len(rows)) if not rows[k][2]), key=lambda k: rows[k][1])
         start = next((k for k in range(top, 0, -1) if rows[k][0] - rows[k - 1][0] >= .051 or rows[k - 1][2]), 0)
         want += [rows[start][0]] * (start == 0 or rows[start][0] - rows[start - 1][0] >= .051)
+    blind, missed = not f and r["metrics"].get("felt_mm") is not None and not r["metrics"]["touch_N"], not f and r["metrics"]["outcome"] == "missed"
+    want = sorted(want + [t for n, t in z["marks"] if blind and n == "back off" or missed and n == "home"])
     out += [f"told: at {[x[0] for x in said['told']]} s, and it happened at {want}"] * (len(want) != len(said["told"]) or not all(near(x[0], t, 1e-6) for x, t in zip(said["told"], want)))
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
@@ -1015,6 +1040,7 @@ def tried(z, said):
     out += ["the servos are not those of the forecast beside them"] * (not f and not like_forecast(z))
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
+        out += ["the table that nobody touched is not told"] * (blind and "had not touched it" not in story) + ["the empty jaw is not told"] * (missed and "closed on nothing" not in story)
         out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the forecast for the real arm is not told"] * (not any("forecast for the real arm" in x for x in said.get("wider", ())))
         out += ["the turning of the plate is not told"] * (r["delivered"] and r["metrics"].get("unturned") is False and "about its own axis" not in story)
         out += ["the older rule for the plate is not told"] * (z["test"]["object"] == "plate" and not any("older rule" in x for x in said.get("wider", ())))
