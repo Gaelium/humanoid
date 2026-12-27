@@ -6,7 +6,7 @@ controller does and changes no command as long as it finds nothing. So a run wit
 
   silent   no number for ``silent`` s
   dead     one and the same number for ``same`` s, 0 N or any other. A live cell never repeats itself for longer than 0.02 s
-  noisy    jumps from value to value that no arm makes, over ``window`` s. While the hand feels, ``quiet`` is the limit, otherwise ``rough``
+  noisy    jumps from value to value that no arm makes, over ``window`` s. While the hand goes down to feel, ``quiet`` is the limit, otherwise ``rough``
   poor     the part that grips or sets down (control/gentle.py) says itself that it can't use its tare. Before, it went on without
   touch    a touch that was none. The hand hears of the table 50 ms late, so on a real one the force goes on rising after it was told to stop, and it is gone when the hand has risen
   lag      whatever the cell says: the lift of a hand that grips or sets down stays so far behind its goal that the hand must be pressing
@@ -15,12 +15,12 @@ A cell counts only as long as something in this program still uses it: up to the
 broken cell changes nothing and is only written down. A hand that is level when it sets down does not go by its cell but by the loads of its motors.
 
 What the arm does then depends on where it is. A hand that feels goes straight up to where that descent began. On the way in and in the grip the jaws open and the arms go back the way
-they came, command by command: straight out along the hand, as the first version did, drove the arm into a wall cabinet with 145 to 150 N in 8 of 8 runs (known block 20, p3i-break1).
+they came, command by command: straight out along the hand, as the first version did, drove the arm into a wall cabinet with 145 to 150 N in 8 of 8 runs (p3i-break1).
 While something is set down, the arms go back a little in the same way and keep it. Everywhere else, for example with the article in the air, they stand still. Then the run ends with
 the reason. It is lost, and the article may still be in the hand.
 
-All limits are seconds and newtons, never numbers of readings. The most that sound cells showed in 131 delivered runs (p3g-honest01 and p3i-kept, simulated) stands beside each. The
-same readings at 20 and 40 ms per cycle stopped 0 and 1 of the 131 (python -m plant.cells play).
+All limits are seconds and newtons, never numbers of readings. The most that sound cells showed in 340 delivered runs (p3g-honest01, p3i-kept and p3i-sound1, simulated, their
+readings played again with these rules at 5 ms per cycle) stands beside each. The same readings at 20 and 40 ms per cycle stopped 0 and 2 of the 340 (python -m plant.cells play).
 """
 from collections import deque
 from dataclasses import dataclass, replace
@@ -40,10 +40,9 @@ class Settings:
     same: float = .06           # s with the same number
     window: float = .2          # s over which the jumps are judged. It takes the middle one of them, so half of all values have to be wild: one blow is none
     least: int = 16             # values that they are judged from at least. A slower robot needs longer for them: with 8, at 40 ms per cycle, the grip of a dish looked like noise
-    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65. The most in good runs was 1.1. Here and below, good runs:
-                                # 340 delivered ones of dev150 (91 of p3g-honest01, 40 of p3i-kept, 209 of p3i-sound1), their readings played again with these rules at 5 ms per cycle
+    rough: float = 1.8          # N, the middle one of the jumps: |a - 2b + c| of three values in a row. White noise of 1 N gives 1.65. The most in good runs was 1.1
     quiet: float = .6           # N, the same while the hand goes down to feel. A false touch needs less noise than a wrong set-down. The most in good runs was 0.23. On the way up
-                                # and between two descents ``rough`` holds: a quick arm shows 0.6 N there at 20 ms per cycle (known 46)
+                                # and between two descents ``rough`` holds: a quick arm shows 0.6 N there at 20 ms per cycle
     grew: float = 2.            # N that a real touch shows at least within ``after`` s. The weakest of 282 in good runs showed 3.0
     after: float = .1           # s
     apart: float = .15          # s after the begin of a descent, and after its touch, from which on the jumps are judged from new values alone
