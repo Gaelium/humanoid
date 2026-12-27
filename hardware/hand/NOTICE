@@ -38,7 +38,8 @@ Also used
 ---------
   STS3215 case dimensions: measured on the servo in the same STEP assembly. Its back with the idle horn and the recess for the two bus plugs:
   measured on ST3215.step of Waveshare (files.waveshare.com, read 23 December 2026). That file is not included here.
-  Gear and rack flanks: robot/tooth.py of this repository.
+  Gear and rack flanks: robot/tooth.py of this repository. Wheels of the wrist: teeth.py, textbook formulas of the involute with the teeth of the pinion moved outwards.
+  Pulleys of the wrist: round gaps for the teeth of an HTD 5M belt, from its catalogue sizes.
   Load cell 3135 of Phidgets Inc. in wristcad.py: outside dimensions, holes and the shape of its eye, read from the maker's drawing and STEP file
   (www.phidgets.com, product 3135, read 27 December 2026). Neither file is included here. The wrist around it is new and uses standard elements:
   parallel leaf springs, a single point cell, bearings and gears of standard sizes. Sizes of the converter board: Adafruit 4538, its page.

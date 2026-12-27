@@ -290,7 +290,7 @@ def plain(name, s):
     """A toothed part as a disc of its tip radius: enough for what passes it, and a hundred times faster."""
     b = s.BoundingBox()
     if name.startswith("pinion"):
-        return cad.rod("y", W.TEETH["pitch"][1] / 2. + 1., b.ymin, b.ymax, 0., W.AXIS)
+        return cad.rod("y", W.TEETH["pitch"][1] / 2. + 1. + W.SHIFT["pitch"], b.ymin, b.ymax, 0., W.AXIS)
     if name.startswith("roll_"):
         return cad.rod("x", (b.zmax - b.zmin) / 2., b.xmin, b.xmax, .5 * (b.ymin + b.ymax), 0.)
     return s
@@ -298,7 +298,8 @@ def plain(name, s):
 
 def swings(items):
     """What passes what when the wrist turns: the smallest distance between the pitching unit and the yoke from level to 103 degrees down, and how far up the hand gets at four roll angles
-    before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. Degrees and mm."""
+    before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. And the yaw joint: the smallest distance between what hangs on the spindle and the
+    forearm over the whole turn of the simulated joint to both sides, and how far it could turn before that falls below .3 mm, 180 being all the way. Degrees and mm."""
     turn = lambda s, axis, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(*axis), a) if a else s
     small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle"
     still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("block", "tube30")) and not n.startswith(small)]
@@ -313,7 +314,17 @@ def swings(items):
             mid = .5 * (lo + hi)
             lo, hi = (mid, hi) if closest([turn(s, (0, 1, 0), mid) for s in moving], still, .3) < .3 else (lo, mid)
         up[f"{roll:g}"] = round(-hi, 1)
-    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up)
+    fore = [s for n, g, s in items if g == "forearm" and not n.startswith(("yaw_ball", "belt"))]
+    hangs = [plain(n, s) for n, g, s in items if g == "yoke" and not n.startswith(("spindle", "yaw_shim", "pulley"))] + unit + [turn(s, (1, 0, 0), roll) for s in front for roll in (0., 90.)]
+    least, free = 20., [180., 180.]
+    for i, side in enumerate((1, -1)):
+        for a in range(0, 181, 5):
+            gap = closest([turn(s, (0, 0, 1), side * a) for s in hangs], fore, 20.)
+            least = min(least, gap) if a < W.YAW_TURN + 5. else least
+            if gap < .3:
+                free[i] = max(0., a - 5.)
+                break
+    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free))
 
 
 def meshes():
@@ -322,7 +333,7 @@ def meshes():
     from shapely.geometry import Polygon
     out = {}
     for name, (a, b) in W.TEETH.items():
-        big, pinion = (Polygon(wristcad.gear(n)) for n in (a, b))
+        big, pinion = (Polygon(wristcad.gear(name, small)) for small in (False, True))
         far, least = .5 * (a + b), 9.
         for k in range(24):                                         # over one tooth
             t = 360. / a * k / 24.
@@ -382,7 +393,8 @@ def wrist():
                 made[a].update(down=wristcad.PRINTED[a], hanging_mm2=round(hanging(lay(s, wristcad.PRINTED[a])), 1), supports=a in wristcad.SUPPORTS, solid=a in wristcad.SOLID)
     whole = combine([r for g in ("foot", "leaf", "hub") for r in groups[g]])
     case = [s for a, g, s in items if g in ("foot", "leaf", "hub") and not a.startswith(("pitch_wheel", "ring", "roll_wheel", "screw pitch", "nut pitch"))]
-    return dict(note="NOT RELEASED: drawn and calculated, nothing built", sha256=W.sha(), overlaps=hits, threads_mm=deep, blocked=blocked(), gaps_mm=gaps_, palm_mm=palm, swing=swings(items),
+    ends = max(s.BoundingBox().ymax for a, _, s in items if a in ("screw axis", "nut axis"))
+    return dict(note="NOT RELEASED: drawn and calculated, nothing built", sha256=W.sha(), ends_mm=round(max(ends, *(-s.BoundingBox().ymin for a, _, s in items if a in ("screw axis", "nut axis"))), 2), overlaps=hits, threads_mm=deep, blocked=blocked(), gaps_mm=gaps_, palm_mm=palm, swing=swings(items),
                 box_mm=bounds(case), grams={g: round(sum(r[0] for r in rows), 1) for g, rows in groups.items()}, pitching=dict(g=round(whole[0], 1), mm=[round(float(v), 2) for v in whole[1]]),
                 count=dict(bodies=len(items), screws=sum(a.startswith("screw") for a, _, _ in items)), parts=made)
 
@@ -506,7 +518,7 @@ def plates(bed, corner, front, out=None):
     return table
 
 
-def picture(name, sheet, bed, corner, front, path):
+def picture(name, sheet, bed, corner, front, path, supports=order.SUPPORTS, solid_=order.SOLID):
     """The plate from above as the slicer shows it, with the name of every piece."""
     import matplotlib
     matplotlib.use("Agg")
@@ -525,7 +537,7 @@ def picture(name, sheet, bed, corner, front, path):
         order_ = sorted(f, key=lambda t: max(v[i, 2] for i in t))            # painted from below
         top = v[:, 2].max()
         shade = [.72 + .28 * max(v[i, 2] for i in t) / top for t in order_]
-        base = np.array(matplotlib.colors.to_rgb(red if part in order.SUPPORTS else blue if part in order.SOLID else orange if brim else grey))
+        base = np.array(matplotlib.colors.to_rgb(red if part in supports else blue if part in solid_ else orange if brim else grey))
         ax.add_collection(PolyCollection([v[list(t), :2] for t in order_], facecolors=[tuple(base * s) for s in shade], edgecolors="none"))
         b = item.BoundingBox()
         if brim:
@@ -538,7 +550,7 @@ def picture(name, sheet, bed, corner, front, path):
             if brim:
                 label(b.ymin - 2.5, f"brim {brim:.0f} mm", 6.5)
         else:
-            label((b.ymin + b.ymax) / 2., name_ + ("\nSUPPORTS ON" if part in order.SUPPORTS else "\nINFILL 100%" if part in order.SOLID else ""), 7.5)
+            label((b.ymin + b.ymax) / 2., name_ + ("\nSUPPORTS ON" if part in supports else "\nINFILL 100%" if part in solid_ else ""), 7.5)
     ax.set(xlim=(-3, bed[0] + 3), ylim=(-3, bed[1] + 3), aspect="equal", xlabel="front of the printer, mm")
     ax.set_title(f"{name}   ({len(sheet)} piece{'s' * (len(sheet) > 1)}, seen from above)\nred: supports ON, on build plate only     orange: brim, dashed line     blue: infill 100%     grey: nothing to set", fontsize=11)
     fig.tight_layout()

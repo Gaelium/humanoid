@@ -15,6 +15,11 @@ INCH = 25.4
 SHEET8, SHEET19, SHEET4 = .125 * INCH, .190 * INCH, .250 * INCH     # 3.175, 4.826 and 6.35 mm, 7075-T6 and 6061-T6
 CUT_TOL, LEAF_TOL = .127, .03           # mm: +-.005 inch of the laser cut, sendcutsend.com/materials/7075-aluminum, read 27 December 2026; and +-.0012 inch in the thickness of the spring steel:
                                         # ASTM A682-02, table 5, from a scraped copy in a search result, not looked up in the standard
+# Room for that cut. CUT_TOL is read as the error of a width or of a hole. The shop writes "any given cut feature or perimeter geometry may be +/-.005" (its blog on basic tolerances, same day): if it means
+# each edge, a hole can be off by twice as much, and only the first parts tell. So wristcad.FIRST is ordered before the rest.
+GLUED = .13                             # mm by which the seat of a ball bearing is wider than the bearing: 0 to .26 with the cut. Retaining compound fills up to .25, travers.com and henkel-adhesives.com, Loctite 638
+TAB_AIR = .15                           # mm on each side of a tab in its slot: with both cuts .02 to .28. Epoxy fills it when everything stands in line
+TUBE_AIR = .25                          # mm by which the holes of the cross plates and of the yaw pulley are wider than the spindle, filled with epoxy
 
 # --- the pitching unit. Layers along x. The hub hangs on the pitch axis, the foot carries the bearings of the palm, two leaves join them
 LEAF = dict(t=.015 * INCH, wide=24., z=(-7., 11.))      # one spring leaf on each side: 1075 blue temper .015 inch, width and free height
@@ -24,6 +29,7 @@ OUTER = HALF + LEAF["t"]                # outside of the leaves
 HUB_M5 = (12.9, 18.5), (-12.9, 18.5), (0., 18.5)        # (y, z) of the three M5 through the hub
 FOOT_M5 = (12.9, -17.), (-12.9, -17.), (0., -17.)       # and of the three through the foot
 TOP, LOW, WIDE, HUB_WIDE = 23., -22.4, 17.4, 18.        # upper end of the hub, lower end of the foot, half widths of the foot and of the hub
+PLATE_LOW = -25.1                       # lower end of the bearing plate: 38.2 mm tall, so that the shop can cut its seven threads: it takes nothing below 1 x 1.5 inch for that (sendcutsend.com/services/tapping)
 WINDOWS = (4.5, 8.4, 14.8, 20.6), (4.5, 8.4, -19.6, -11.6)      # |y| and z of openings between the screws of hub and foot, to save weight. The leaves have none, and 3.8 mm stay beside their free part
 LEGS = 12.55, -5.6                      # inner side and lower end of the two legs of the hub that hold the pitch axle between them
 TAB = 4.6, 10.1                         # z of the tabs at these legs. They go through slots in the pitch wheels
@@ -49,14 +55,18 @@ NUT3 = 2.4                              # height of an M3 nut
 BOARD = dict(size=(25.3, 23., 1.6), at=(-43.6, 11.6, -44.6), tall=5.5, plug=(10., 8., 5.), holes=(20.3, 17.8))        # NAU7802 board, Adafruit 4538, upright beside the lower end of the cell:
                                         # x, z, thickness; its back lower corner; room beside it; its plug; distances of its holes, 2.5 mm
 
-TRAVEL = .5                             # mm that foot and palm may move against the hub, to either side, before anything touches. cell.moves() says .32 at most
+TRAVEL = .5                             # mm that foot and palm may move against the hub, to either side, before anything touches. cell.moves() says .41 at most, with 1.5 times the largest push
 
 # --- pitch axis: an M6 through everything, two inner rings of needle bearings as seats of the ball bearings
 TUBE = 12., 6.4                         # spacer tube between the legs: outside, bore
 GEAR_Y = HUB_WIDE, HUB_WIDE + SHEET4    # |y| of the 44-tooth pitch wheels
 RING = 6., 9., 12.                      # IR 6x9x12: bore, outside, length
 TEETH = dict(pitch=(44, 20), roll=(44, 34))     # robot/wrist_load.py, module 1, 20 degrees
-PLAY = .15                              # lost motion cut into both flanks of a pair, mm
+SHIFT = dict(pitch=.3, roll=0.)         # mm by which the teeth of a pinion stand further out and those of its wheel further in, teeth.py: more metal at the root of a wheel with 20 teeth
+CORNER = dict(pitch=.35, roll=.25)      # mm, radius at the root of the teeth. With .35 the tips of the roll pair would come nearer to the corners than their flanks are to each other
+PLAY = .35                              # lost motion cut into both flanks of a pair, mm. Two teeth .127 too thick take .25 of it, wheels .127 too near to each other .09: it never jams
+PLAYS = PLAY, .1, -.15                  # the first order has each pinion in these three sizes, with teeth .13 and .25 mm fatter. A wheel gives half of PLAY, its pinion half of the other number: together .35, .23
+                                        # or .1 mm. The tightest that still turns freely stays
 KEEP = 18., 207.                        # degrees of the pitch wheel that carry teeth, from +x towards +z. The pinion touches at 90 with the hand level, at 193 with the hand 103 down, at 32 with it 58 up
 
 # --- roll drives: the pinion on the horn of each roll servo
@@ -64,27 +74,33 @@ ROLL_PINION = P.ROLL_GEAR[1] - SHEET4, P.ROLL_GEAR[1]            # its front sta
 STALL_NM = 2.942                        # N m of one STS3215 at 12 V that is held fast: 30 kg cm, its page. robot/wrist_load.py lets it use 2.0
 HORN_X = P.ROLL_FACE - 3.2              # face of the horn. A disc of .090 inch fills the rest
 DISC = .090 * INCH
+PIN = 1.7                               # mm, radius of the holes for the four M3 set screws that stand out of a horn
 
 # --- yoke: two arms, two cross plates, a tube as yaw spindle
 PITCH_HORN = 28.5                       # |y| of the horn face of the pitch servos, whose cases stand on the outside of the arms
 ARM = PITCH_HORN + 3.2 - SHEET4, PITCH_HORN + 3.2
 ARM_WIDE = 17.                          # half width of an arm: 5.2 mm of it stay on either side of the hole for the horn
-PINION = PITCH_HORN - 2. * SHEET19, PITCH_HORN          # two sheets of .190 inch steel on the horn
+PINION = PITCH_HORN - SHEET8 - SHEET4, PITCH_HORN - SHEET8, PITCH_HORN          # toothed sheet of .250 inch steel, and a disc of .125 between it and the horn
+DOWEL = 4.6, 3., 3.2                    # two pins 3 x 8 carry the torque from disc to pinion: their distance from the middle, thickness, hole. The four screws of the horn end in the disc: holes at 7 mm would leave
+                                        # .35 mm to the gaps between the teeth, and by finite elements they double the stress at the root
 AXIS = .5 * sum(TEETH["pitch"])         # 32 mm between pitch axis and servo shaft
 BALL = 9., 24., 7.                      # bearing 609 in each arm
-SHIM = 1.                               # washer 9 x 15 x 1 between pitch wheel and bearing
+SHIM = 1.                               # rings 9 x 15 between pitch wheel and bearing. Nominal: sheets and cuts may make it .5 to 1.5 mm, so .1, .2, .5 and 1 mm lie ready and as many go in as fit without pressing
 CROSS = (69., 69. + SHEET4), (88., 88. + SHEET4)        # z of the two cross plates
 SLOTS = 12.5, 8.                        # |x| and width of their tabs in the arms
 SPINDLE = 20., 14.                      # aluminium tube, glued into both cross plates. The cables go through it
 SWING = 69.                             # nothing between |y| 0 and 18 stands closer to the pitch axis than this
 # --- yaw: a printed block on the end of the 30 mm forearm tube, two bearings 6804, one belt round both servos
-YAW_BALL = 20., 32., 7.
+YAW_BALL = (20., 37., 9.), (20., 32., 7.)               # below 6904, above 6804
 YAW_Z = 98.7, 134.2                     # underside of the two bearings
-BLOCK = dict(x=-80., wide=23., z=(96.2, 142.), low=102.7)        # rear end, half width, z from, to; the round front part begins at low - 2.5
+BLOCK = dict(x=-128., wide=27., z=(98.6, 142.), low=102.7, bolts=(-40., -112.))       # rear end, half width, z from, to; the round front part begins at low - 2.5; x of the two M5 through the tube. Under it
+                                        # pass the tops of the arms when the hand turns around z. It holds the tube on 104 mm: on the 56 of the first drawing the layers were asked for too much, yoke.py
+YAW_TURN = 144.9                        # degrees by which the simulated yaw joint turns to either side, read from the compiled model
 FORE_TUBE = dict(size=30., wall=2., z=120., front=-24.)          # square tube, middle, and where it ends
-PULLEY = dict(yaw=27, servo=22, pitch=5., z=(143., 155.), belt=(144.5, 153.5), x=-247.1, y=28.)          # HTD 5M belt 675-5M-9
+PULLEY = dict(yaw=27, servo=22, pitch=5., z=(143., 155.), belt=(144.5, 153.5), x=-247.1, y=28., pins=8.)          # HTD 5M belt 675-5M-9; mm by which the set screws of a horn reach into its pulley
+YAW_SHEETS = 144.15                     # underside of the two .190 sheets that make the yaw pulley. They are glued on the spindle and stand on a ring on the upper bearing
 SERVO_PLATE = 135. + SHEET8, 135. + 2. * SHEET8         # on a strip of the same sheet on the tube
-COIL = dict(r=(19.3, 28.4), x=(27.4, 40.3), turns=2.5, wires=(1.9, 1.9, 1.3))          # cable of roll and jaw servos round the four spacers: two 20 AWG and one 26 AWG with silicone, outside diameters
+COIL = dict(r=(19.3, 29.2), x=(24.1, 40.3), turns=2.5, wires=(1.9, 1.9, 1.3))          # cable of roll and jaw servos round the four spacers: two 20 AWG and one 26 AWG with silicone, outside diameters
 
 # --- screws. thread: (clearance hole, core that is drilled for the thread, spanner), ISO 273 fine to medium
 HOLES = {2.: (2.4, 1.7), 2.5: (2.9, 2.1), 3.: (3.4, 2.5), 4.: (4.3, 3.3), 5.: (5.3, 4.2), 6.: (6.4, 5.)}
@@ -103,10 +119,15 @@ def free():
     return -TONGUE[1] - NUT3 - (cell_x()[0] + WASHER[0] + NUT3)
 
 
+def mesh():
+    """mm of width on which a pitch wheel and the one toothed sheet of its pinion touch."""
+    return min(GEAR_Y[1], PINION[1]) - max(GEAR_Y[0], PINION[0])
+
+
 def sha():
     """Identity of these numbers and of the code that shapes the wrist."""
     from pathlib import Path
-    code = Path(__file__).with_name("wristcad.py").read_bytes()
+    code = b"".join(Path(__file__).with_name(n).read_bytes() for n in ("wristcad.py", "teeth.py"))
     return hashlib.sha256(json.dumps(NUMBERS, sort_keys=True, separators=(",", ":")).encode() + code).hexdigest()
 
 
@@ -117,7 +138,7 @@ def problems():
         out.append("wheels and pinions do not stand at the distance of their teeth")
     if min(WHEEL[1], ROLL_PINION[1]) - max(WHEEL[0], ROLL_PINION[0]) < .9 * SHEET19:
         out.append("roll wheel and pinions do not cover each other")
-    if min(GEAR_Y[1], PINION[1]) - max(GEAR_Y[0], PINION[0]) < 5.:
+    if mesh() < 5.:
         out.append("pitch wheels and pinions do not cover each other")
     if WHEEL[1] > P.PALM[0] - .5 or P.AXLE_SEAT - AXLE_END < 30.:
         out.append("roll wheel or axle miss the palm")

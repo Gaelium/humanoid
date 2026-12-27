@@ -13,6 +13,7 @@
   wristparams.py  its dimensions, apart from those of the hands, so that a change to it makes no hand look new.
   cell.py      what that sensor feels and what every part of the unit around it holds, with the trials for the bench. By calculation.
   yoke.py      the same for the arms, the teeth, the yaw joint and the cables, and a list of what nobody knows yet.
+  teeth.py     outline of the toothed wheels of the wrist and the stress at the root of a tooth as it is drawn.
   sprung.py    the hand of the present robot with the printed toe, for package 3.
   spring.py    the force of the toe spring by calculation, the height of its blades and the grams on the page.
   grip_runs.csv  500 simulated runs of batch pkg5-grip06, by python -m hardware.hand.grip csv pkg5-grip06. Rows that differ only in "test" (fade, pull) are the

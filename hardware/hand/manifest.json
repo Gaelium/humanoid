@@ -1556,7 +1556,8 @@
  },
  "wrist": {
   "note": "NOT RELEASED: drawn and calculated, nothing built",
-  "sha256": "0a6a0d430a1b607f742ff0aed47d999016a5f298f645c6d2be18113b7cd1d722",
+  "sha256": "304563c4da36e6ccb8547136b681b31eae0b17616ce35e85d8eb076b614453c7",
+  "ends_mm": 43.65,
   "overlaps": [],
   "threads_mm": {
    "foot0": 6.35,
@@ -1572,9 +1573,7 @@
    "hub2": 6.35,
    "cell_top": 4.83,
    "board0": 4.4,
-   "board1": 4.4,
-   "yaw_set+1": 2.35,
-   "yaw_set-1": 2.35
+   "board1": 4.4
   },
   "blocked": [],
   "gaps_mm": {
@@ -1582,8 +1581,8 @@
    "cell to hub": 7.691,
    "leaves to the M3 and the tube": 2.2,
    "flanks of the teeth": {
-    "pitch": 0.071,
-    "roll": 0.071
+    "pitch": 0.165,
+    "roll": 0.165
    }
   },
   "palm_mm": {
@@ -1591,13 +1590,15 @@
    "slim": 1.118
   },
   "swing": {
-   "unit_to_yoke_hand_down_mm": 0.85,
+   "unit_to_yoke_hand_down_mm": 0.98,
    "hand_up_deg": {
-    "0": 29.5,
+    "0": 20.5,
     "45": 20.5,
     "90": 19.0,
     "135": 20.0
-   }
+   },
+   "yoke_to_forearm_mm": 1.25,
+   "yaw_free_deg": 180.0
   },
   "box_mm": [
    -44.2,
@@ -1608,24 +1609,24 @@
    26.0
   ],
   "grams": {
-   "palm": 66.4,
+   "palm": 66.0,
    "foot": 178.5,
    "leaf": 7.4,
-   "hub": 141.0,
-   "yoke": 403.9,
-   "forearm": 448.7
+   "hub": 140.0,
+   "yoke": 410.5,
+   "forearm": 591.6
   },
   "pitching": {
-   "g": 326.9,
+   "g": 325.9,
    "mm": [
-    1.44,
+    1.39,
     0.13,
-    -3.58
+    -3.75
    ]
   },
   "count": {
-   "bodies": 122,
-   "screws": 43
+   "bodies": 127,
+   "screws": 41
   },
   "parts": {
    "axle": {
@@ -1645,10 +1646,10 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 2,
-    "g": 15.17,
+    "g": 14.98,
     "box_mm": [
      6.35,
-     35.9,
+     35.89,
      36.0
     ]
    },
@@ -1657,7 +1658,7 @@
     "material": "al6",
     "made": ".090 sheet",
     "count": 2,
-    "g": 1.88,
+    "g": 1.86,
     "box_mm": [
      2.29,
      21.0,
@@ -1669,11 +1670,11 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 1,
-    "g": 12.77,
+    "g": 14.39,
     "box_mm": [
      6.35,
      34.8,
-     35.5
+     38.2
     ]
    },
    "roll_wheel": {
@@ -1681,7 +1682,7 @@
     "material": "al7",
     "made": ".190 sheet",
     "count": 1,
-    "g": 14.31,
+    "g": 14.14,
     "box_mm": [
      4.83,
      46.0,
@@ -1729,15 +1730,15 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 9.03,
+    "g": 7.58,
     "box_mm": [
      52.0,
      52.0,
-     16.48
+     19.75
     ],
     "down": "x-",
-    "hanging_mm2": 0.0,
-    "supports": false,
+    "hanging_mm2": 1063.7,
+    "supports": true,
     "solid": false
    },
    "front": {
@@ -1889,11 +1890,11 @@
     "material": "al7",
     "made": ".250 sheet",
     "count": 2,
-    "g": 17.01,
+    "g": 16.48,
     "box_mm": [
-     44.22,
+     43.51,
      6.35,
-     36.5
+     36.2
     ]
    },
    "ring+1": {
@@ -1941,7 +1942,7 @@
     "material": "al6",
     "made": ".250 sheet",
     "count": 2,
-    "g": 43.94,
+    "g": 43.75,
     "box_mm": [
      42.0,
      6.35,
@@ -1977,7 +1978,7 @@
     "material": "al6",
     "made": ".250 sheet",
     "count": 2,
-    "g": 26.79,
+    "g": 26.71,
     "box_mm": [
      36.0,
      63.4,
@@ -1989,23 +1990,47 @@
     "material": "alu",
     "made": "tube, sawn",
     "count": 1,
-    "g": 37.12,
+    "g": 37.2,
     "box_mm": [
      20.0,
      20.0,
      86.0
     ]
    },
-   "pinion_a+1": {
+   "pinion+1": {
     "moves": "yoke",
     "material": "steel",
-    "made": ".190 sheet steel",
-    "count": 4,
-    "g": 9.91,
+    "made": ".250 sheet steel",
+    "count": 2,
+    "g": 14.64,
     "box_mm": [
-     21.82,
-     4.83,
-     21.82
+     22.38,
+     6.35,
+     22.38
+    ]
+   },
+   "pitch_disc+1": {
+    "moves": "yoke",
+    "material": "al6",
+    "made": ".125 sheet",
+    "count": 2,
+    "g": 2.44,
+    "box_mm": [
+     21.0,
+     3.18,
+     21.0
+    ]
+   },
+   "dowel_a+1": {
+    "moves": "yoke",
+    "material": "steel",
+    "made": "bought",
+    "count": 4,
+    "g": 0.44,
+    "box_mm": [
+     3.0,
+     8.0,
+     3.0
     ]
    },
    "pitch_servo+1": {
@@ -2025,11 +2050,27 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 1.39,
+    "g": 0.73,
     "box_mm": [
-     27.0,
-     27.0,
+     24.0,
+     24.0,
      4.35
+    ],
+    "down": "z-",
+    "hanging_mm2": 0.0,
+    "supports": false,
+    "solid": true
+   },
+   "pulley_ring": {
+    "moves": "yoke",
+    "material": "petg",
+    "made": "printed",
+    "count": 1,
+    "g": 0.44,
+    "box_mm": [
+     23.6,
+     23.6,
+     2.95
     ],
     "down": "z-",
     "hanging_mm2": 0.0,
@@ -2038,17 +2079,29 @@
    },
    "pulley_yaw": {
     "moves": "yoke",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 2,
+    "g": 12.32,
+    "box_mm": [
+     41.76,
+     41.83,
+     4.83
+    ]
+   },
+   "pulley_lid": {
+    "moves": "yoke",
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 14.81,
+    "g": 2.29,
     "box_mm": [
      48.17,
      48.17,
-     13.8
+     1.2
     ],
-    "down": "z+",
-    "hanging_mm2": 51.3,
+    "down": "z-",
+    "hanging_mm2": 0.0,
     "supports": false,
     "solid": true
    },
@@ -2057,14 +2110,14 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 152.85,
+    "g": 274.33,
     "box_mm": [
-     103.0,
-     46.0,
-     45.8
+     155.0,
+     54.0,
+     43.4
     ],
     "down": "z+",
-    "hanging_mm2": 1999.0,
+    "hanging_mm2": 3828.8,
     "supports": false,
     "solid": true
    },
@@ -2072,7 +2125,19 @@
     "moves": "forearm",
     "material": "steel",
     "made": "bought",
-    "count": 2,
+    "count": 1,
+    "g": 38.0,
+    "box_mm": [
+     37.0,
+     37.0,
+     9.0
+    ]
+   },
+   "yaw_ball_high": {
+    "moves": "forearm",
+    "material": "steel",
+    "made": "bought",
+    "count": 1,
     "g": 18.0,
     "box_mm": [
      32.0,
@@ -2121,7 +2186,7 @@
     "material": "petg",
     "made": "printed",
     "count": 2,
-    "g": 12.62,
+    "g": 12.56,
     "box_mm": [
      40.21,
      40.21,

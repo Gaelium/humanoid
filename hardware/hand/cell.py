@@ -8,7 +8,9 @@ from the foot through the bar into the hub: the bar takes share() of it, the lea
 WHY THIS ONE. A bar of 50 kg needs no end stops: the largest push of all simulated crashes, 343 N, asks two thirds of what it is rated for. So the four holes, the pins and the
 adapter of the concept of 26 December are gone, and the reading never stands still, however hard the push is. Price: twice the noise and drift of a 20 kg bar, .02 to .05 N and .05 N per degree C.
 Compared by numbers (27 December 2026, calculated): a 130 mm bar alone stands 65 mm out to both sides and weighs 540 g with its plates; an S-shaped cell has no data for loads across it; two leaves
-with hand-made blocks weigh 433 g and need hand-made fits. This one: 327 g with axle, wheels and pinions, and nothing that has to be fitted by hand.
+with hand-made blocks weigh 433 g and need hand-made fits. This one: 326 g with axle, wheels and pinions. Its sheets are cut by a laser, and what is left to do by hand stands on the page, wristcad.BY_HAND.
+PRICE OF TWO UNITS, parts.csv, mostly guesses: 293 dollars, against 196 for two of the concept of 26 December. 27 of that are toothed wheels, which the old sum did not have: 266 against 196 for the same things.
+So it is lighter and simpler, not cheaper.
 NO STOP PROTECTS IT. Beyond most() on the hand the bar passes the overload that its maker allows, 588 N. That is 1.8 times the largest push of the simulated runs.
 THE M3 STANDS AT PULL_Z, the middle height of the leaves. Under bending the foot turns about that height, so bending moves the end of the bar hardly at all: leak(). Its head and a nut clamp the bar between
 two washers, a second nut locks its thread in the tongue, so no thread with play lies in the way of the force. Between the nuts free() mm of it can bend, and that keeps side loads small.
@@ -18,8 +20,10 @@ CLAMPS. Leaves and sheets are held by friction, clean and dry. What counts is wh
 M5 of class 12.9 are 73 % of its proof load. If a face slips after all, the screws bear in their holes, .2 to .3 mm later, and the zero moves.
 MODEL. Beams in space with shear. The bar is a stiffness of 6 x 6 from its own finite element model, bricks of 8 nodes with extra shapes, clamped at both ends: KC and STRAINS. Hub, foot and
 the clamped ends of the bar are rigid. tests/test_hand.py checks beams and frame against the textbook. Nobody has checked the bar's model but by its rated output: it gives 1.08 mV/V, its page 1.0.
-LOADS. wrist.TOP at the seat of the axle times joint.SAFETY, and all that the printed palm holds, each with TWIST and with PUSH along the axle, in the worst directions together. In the runs they
-never came together. PUSH is the largest reading of the simulated sensor in crashes (a study's number, not read a second time) and stands without a factor.
+LOADS. wrist.TOP at the seat of the axle times joint.SAFETY, and all that the printed palm holds, each with TWIST and PUSH times the same factor, in the worst directions together. In the runs they
+never came together. PUSH is the largest reading of the simulated sensor in crashes (a study's number, not read a second time). Until 27 December it stood here without a factor.
+HELP OF THE BAR. In this model the bar carries a part of the bending around it. If it gave none, the friction of the leaves' clamps would be asked for 1,045 to 1,149 N where they hold 1,050, at all that the palm
+holds: a separate reader's number for a push without a factor. Then a leaf may slide by the .2 mm of its holes and the zero moves. At 1.5 times the largest load of the runs it holds without help.
 A robot that tips over is not covered, like at the palm.
 AFTER A CRASH read the zero again. Above the largest load of the simulated runs the bar may turn on its pad by a fraction of a degree: slips().
 WHAT THE SIMULATION KNOWS. rig/g7.py CELLS has an "honest" sensor: leak, scale, drift, delay and the weight that hangs on it, and robot/package.py UNITS the weight and the size as "drawn". Both are off by
@@ -40,7 +44,7 @@ from . import joint, params as P, wrist, wristparams as W
 G = 9.81
 STEEL, ALU = 205000., 71700.                    # MPa, stiffness of spring steel and screws, and of 7075
 TWIST, PULL, PUSH = 2.81, 28.9, 343.            # N m, N, N: see LOADS
-YIELD = dict(joint.YIELD, spring=1448., screw=940., bar=276.)          # MPa. 1075 blue temper: 210,000 psi, sendcutsend.com, read 27 December 2026. Screws 10.9. The bar's alloy is not named: taken as 6061-T6
+YIELD = dict(joint.YIELD, spring=1448., screw=940., bar=276.)          # MPa. 1075 blue temper: 210,000 psi, sendcutsend.com, read 27 December 2026. Screws 10.9. The bar is LY12CZ, phidgets.com/?prodid=226, an alloy like 2024-T4 that yields later: the 276 of 6061-T6 stay here as the careful value
 CORE = {3.: 2.39, 4.: 3.14, 5.: 4.02, 6.: 4.77}                        # mm, core of a coarse thread
 CLAMP = dict(bar_top=(3., 1.2), spacers=(4., 4.5), bar_low=(5., 8.), stack=(5., 10.), axis=(6., 7.))          # thread and N m with a key. The six of the stack 12.9, the others 10.9
 WEAK = .7                                                              # a screw may have 30 % less tension than its torque should give
@@ -237,8 +241,11 @@ def cases():
     """{name: loads at the seat of the axle}"""
     top = max((r for r in wrist.TOP if r["tips"] is None), key=lambda r: r["bend"])
     s = joint.SAFETY
-    return {"largest": dict(side=top["side"], bend=top["bend"], twist=TWIST), "x 1.5": dict(side=s * top["side"], bend=s * top["bend"], twist=s * TWIST),
-            "palm": dict(side=131.5, bend=min(joint.allowed().values()), twist=s * TWIST)}
+    return {"largest": dict(side=top["side"], bend=top["bend"], twist=TWIST, push=PUSH), "x 1.5": dict(side=s * top["side"], bend=s * top["bend"], twist=s * TWIST, push=s * PUSH),
+            "palm": dict(side=131.5, bend=min(joint.allowed().values()), twist=s * TWIST, push=s * PUSH)}
+
+
+CASES = {"x 1.5": "1.5 times the largest load of a robot that never tips over, 1.5 times the push of 343 N with it", "palm": "all that the printed palm holds, with 1.5 times the push of 343 N"}
 
 
 def stress(e, wide, thick):
@@ -274,9 +281,10 @@ def gapes(force, outer, inner):
 
 
 @lru_cache(maxsize=None)
-def directions(name, push=PUSH, step=15):
+def directions(name, step=15):
     """Loads at the pitch axis of one case, 6 x n: every direction of side force and bending, both ways of twist and push."""
     c = cases()[name]
+    push = c["push"]
     return np.array([at_axis(p, c["side"], c["bend"], s * c["twist"], way, lean) for way in range(0, 360, step) for lean in range(0, 360, step) for s in (1., -1.) for p in (push, -push)]).T
 
 
@@ -355,7 +363,7 @@ def margins(name="palm"):
              ("M5 of the stack", "the bracket pries at them", top("pry") / (3. * 5.4), m5, "N"),
              ("M5 of the stack", "threads in a .250 sheet, 30 % too tight", preload("stack", 1.3) / (.5 * pi * 5. * W.SHEET4), .577 * a7, "MPa")]
     # bearing plate on the foot: three M5 press a face of 15.4 x 34.8 mm. Below the bearing the plate is 34.8 mm wide less two windows
-    lean = moment(W.PLATE_X[0]) + PUSH * -W.FOOT_M5[0][1]
+    lean = moment(W.PLATE_X[0]) + c["push"] * -W.FOOT_M5[0][1]
     high = W.LEAF["z"][0] - W.LOW
     turn = 1e3 * c["twist"] + c["side"] * -W.FOOT_M5[0][1]
     rows += [("bearing plate", "lifts off the foot", lean, 3. * m5 * high / 6., "N mm"),
@@ -365,10 +373,10 @@ def margins(name="palm"):
              ("spacers", "their ends lift off", front / 4. * W.POST[0] / 2., gapes(m4, W.POST[1], W.POST[2]), "N mm"),
              ("axle", "bending at the front bearing", 32. * moment(W.FORE + W.RACE[2]) / (pi * W.RACE[0]**3), 300., "MPa"),
              ("bearings 6801", "front one, standing still", front, 1040., "N"),
-             ("bearings 6801", "glue between axle and inner rings, a push", PUSH / (2. * pi * W.RACE[0] * W.RACE[2]), 5., "MPa")]
+             ("bearings 6801", "glue between axle and inner rings, a push", c["push"] / (2. * pi * W.RACE[0] * W.RACE[2]), 5., "MPa")]
     # hub: the legs hold the M6 of the pitch axis at |y| 12.55 to 18, the ball bearings stand 57.7 mm apart
     arm = W.ARM[0] + W.BALL[2] / 2.
-    radial = hypot(c["side"] / 2. + moment(0.) / (2. * arm), PUSH / 2.)
+    radial = hypot(c["side"] / 2. + moment(0.) / (2. * arm), c["push"] / 2.)
     leg, tall = W.HUB_WIDE - W.LEGS[0], W.LEAF["z"][1]
     rows += [("legs of the hub", "bending, one side takes half of the push", 6. * (radial / 2. * tall) / (leg * W.SHEET4**2) + 6. * (c["side"] / 2. * tall) / (W.SHEET4 * leg**2), a7, "MPa"),
              ("M6 of the pitch axis", "seat of a bearing slides, one side", radial, RUB * m6, "N"),
@@ -399,7 +407,7 @@ def main():
     print("Noise " + ", ".join(f"{n:.3f} N at {r} readings a second" for r, n in noise().items()) + f". {DRIFT / share():.3f} N for each degree C. A hand of .6 kg rings at {ring(.6):.0f} Hz with {hangs():.2f} kg of the wrist beside it.")
     data = built()
     print(f"By its solids the part that pitches weighs {data['pitching']['g']:.0f} g, {data['pitching']['mm'][0]:.0f} mm in front of the pitch axis. The simulated robot has {SIMULATED:.0f} g there.")
-    for name, text in (("x 1.5", "1.5 times the largest load of a robot that never tips over, with a push of 343 N"), ("palm", "all that the printed palm holds, with a push of 343 N")):
+    for name, text in CASES.items():
         print(f"\n{text}")
         show(margins(name))
         m, held, angle = slips(name)
