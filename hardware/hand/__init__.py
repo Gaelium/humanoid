@@ -13,6 +13,8 @@
   wristparams.py  its dimensions, apart from those of the hands, so that a change to it makes no hand look new.
   cell.py      what that sensor feels and what every part of the unit around it holds, with the trials for the bench. By calculation.
   yoke.py      the same for the arms, the teeth, the yaw joint and the cables, and a list of what nobody knows yet.
+  bricks.py    arms, cross plates and spindle of that yoke in brick elements, all forces at once.
+  loop.py      the bare wires at the pitch axis: the shape of their loop at every angle, its radius and its push.
   teeth.py     outline of the toothed wheels of the wrist and the stress at the root of a tooth as it is drawn.
   sprung.py    the hand of the present robot with the printed toe, for package 3.
   spring.py    the force of the toe spring by calculation, the height of its blades and the grams on the page.
