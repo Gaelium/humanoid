@@ -42,7 +42,7 @@ LEGS = 12.55, -5.6                      # inner side and lower end of the two le
 TAB = 4.6, 10.1                         # z of the tabs at these legs. They go through slots in the pitch wheels
 TONGUE = OUTER + SHEET8, OUTER + SHEET8 + SHEET19           # |x| of the plate behind the hub that holds the upper end of the cell
 BRACKET = OUTER, OUTER + SHEET4         # |x| of the plate behind the foot that holds its lower end
-SINK = 10., 3.35                        # counterbore in the front of this plate for the head of the M5 at the lower end of the cell: width of the usual cutter for M5 and depth. 3 mm of the sheet stay below the head and lie on the pad.
+HEAD_SINK = 10., 3.35                   # counterbore in the front of this plate for the head of the M5 at the lower end of the cell: width of the usual cutter for M5 and depth. 3 mm of the sheet stay below the head and lie on the pad.
                                         # The head stands 1.65 mm out of the plate and not 5: with the plug of the converter that lost a delivery in one simulated run. A flat head would lie flush, but not hold the cell as tight, cell.py
 FRONT_X = OUTER, OUTER + SHEET19        # spacer in front of the foot: room for the front leaf
 PLATE_X = FRONT_X[1], FRONT_X[1] + SHEET4               # bearing plate

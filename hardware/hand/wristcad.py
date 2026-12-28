@@ -114,7 +114,7 @@ def fasteners():
     for i, (y, z) in enumerate(W.POSTS):                            # from the front through the roll wheel. Countersunk by hand: the pinions and the palm pass in front
         put(f"post{i}", "foot", "flat4", 4., 30., (W.WHEEL[1], y, z), BACK, ("roll_wheel",), "plate")
     (front, back), low = W.cell_x(), W.PULL_Z - W.CELL["holes"]
-    put("cell_low", "foot", "socket5", 5., 30., (-W.OUTER - W.SINK[1], 0., low), BACK, ("bracket", "pad_a", "pad_b"), "cell")          # its head lies in a counterbore
+    put("cell_low", "foot", "socket5", 5., 30., (-W.OUTER - W.HEAD_SINK[1], 0., low), BACK, ("bracket", "pad_a", "pad_b"), "cell")          # its head lies in a counterbore
     put("cell_top", "hub", "button3", 3., 30., (back - W.WASHER[0], 0., W.PULL_Z), FRONT_, (), "tongue")
     (a, y, z), (u, _, t), (p, q) = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"]
     for i, (v, w) in enumerate(((1, 1), (-1, -1))):                 # two of its four holes are enough
@@ -271,7 +271,7 @@ def build(name):
     if side < 0:
         return solid(mirrored(build(base + "+1")))
     if base == "bracket":                                           # and the counterbore that is cut by hand
-        return solid(layer(base).cut(rod("x", W.SINK[0] / 2., -W.OUTER - W.SINK[1], 0., 0., W.PULL_Z - W.CELL["holes"])))
+        return solid(layer(base).cut(rod("x", W.HEAD_SINK[0] / 2., -W.OUTER - W.HEAD_SINK[1], 0., 0., W.PULL_Z - W.CELL["holes"])))
     if base in LAYERS and base not in ("roll_wheel",):
         return layer(base)
     if base == "roll_wheel":
@@ -1006,7 +1006,7 @@ def write(folder):
     thin = [f"{n.replace('+1', '')} {web:.2f} of {thick:.2f}" for n, (thick, web) in sorted(webs().items(), key=lambda v: v[1][1])]
     near = [f"     {n.replace('+1', ''):20} {a:.1f} x {b:.1f} mm, it asks for {c:.1f} x {d:.1f}" for n in stocks for (a, b), (c, d) in ((footprint(build(n))[1:], sorted(v * W.INCH for v in W.SMALLEST[sheet_name(n)])),) if min(a - c, b - d) < 1.]
     turned_ = [f"  {n:2} x {what:52} {strong:14} {torque:16} {where}" for n, what, strong, torque, where in screw_list()]
-    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, edge=W.SPINDLE_EDGE, sink=W.SINK, deep=W.SINK[1] + .15, left=W.SHEET4 - W.SINK[1], pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
+    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, edge=W.SPINDLE_EDGE, sink=W.HEAD_SINK, deep=W.HEAD_SINK[1] + .15, left=W.SHEET4 - W.HEAD_SINK[1], pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
     (folder / "READ_ME_WRIST_NOT_RELEASED.txt").write_text(PAGE.format(
         grades="\n".join(grades), printed="\n".join(said), sheets="\n".join(rows), steps="\n".join(steps), holes="\n".join(holes), webs=";\n     ".join(", ".join(thin[i:i + 7]) for i in range(0, len(thin), 7)), least="\n".join(near), screws="\n".join(turned_), gaps="; ".join(gaps_), first=", ".join(FIRST), hand=hand,
         pitch=sum(W.TEETH["pitch"]) / 2., roll=sum(W.TEETH["roll"]) / 2., under=fill["under"], lean=lean, falls="\n".join(falls), trials=trials, forward=W.FORWARD, need=loose_belt()[0], long=W.PULLEY["long"], free=yoke.idle(), low=W.SLIP[0],

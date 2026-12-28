@@ -1556,7 +1556,7 @@
  },
  "wrist": {
   "note": "NOT RELEASED: drawn and calculated, nothing built",
-  "sha256": "db3daa591e14ba0c15411c5b68de49c6ef0f68194690f80181ed857e209f9065",
+  "sha256": "8b509ef494a6fc058baac2a0aad8a82032c54773576e5c10e5101720194b2ad4",
   "ends_mm": 43.65,
   "overlaps": [],
   "threads_mm": {

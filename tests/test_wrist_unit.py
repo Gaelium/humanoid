@@ -127,7 +127,7 @@ class Unit(unittest.TestCase):
             box = np.array(w["rooms_mm"][name]).reshape(3, 2)
             self.assertTrue((box[:, 0] >= lo - .01).all() and (box[:, 1] <= hi + .01).all(), (name, box))
         self.assertAlmostEqual(-W.BRACKET[0], hi[0], delta=.11)
-        self.assertTrue(0. < 5. - W.SINK[1] < 2.)                                                                    # an M5 head is 5 mm high
+        self.assertTrue(0. < 5. - W.HEAD_SINK[1] < 2.)                                                                    # an M5 head is 5 mm high
         x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
         self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))

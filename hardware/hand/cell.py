@@ -16,7 +16,7 @@ THE M3 STANDS AT PULL_Z, the middle height of the leaves. Under bending the foot
 two washers, a second nut locks its thread in the tongue, so no thread with play lies in the way of the force. Between the nuts free() mm of it can bend, and that keeps side loads small.
 ZERO. Turn the M3 into the tongue until its head just touches the bar, tighten the nut at the bar, then the one at the tongue, with nothing on the hand. What strain is left is read as zero and
 taken off by the program: a tenth of a turn too far is 90 N. The scale comes from a weight hung on the hand.
-THE HEAD OF THE LOWER M5 lies in a counterbore of the bracket, W.SINK, and stands 1.65 mm out of it instead of 5. Screw, torque, pads and both faces of the seat are the same as before, so the bar sits as it sat. New are the 3 mm of
+THE HEAD OF THE LOWER M5 lies in a counterbore of the bracket, W.HEAD_SINK, and stands 1.65 mm out of it instead of 5. Screw, torque, pads and both faces of the seat are the same as before, so the bar sits as it sat. New are the 3 mm of
 sheet that carry the head, three rows, and a screw that uses all of the thread in the bar. A countersunk screw would lie flush and was not taken: on a cone the same torque pulls a fifth less, flat_head(). At 1.5 times the largest load
 of the runs the bar would then turn on its pads, 3.9 N m against 3.4, where it holds now with 4.2, and with the 6.1 N m that two tables give for such an M5 of class 12.9 (others 8 to 10) at the largest load itself.
 CLAMPS. Leaves and sheets are held by friction, clean and dry. What counts is what has to pass one face: a sheet on the outside of the stack holds nothing, it hangs on the screws itself. 10 N m on an
@@ -362,7 +362,7 @@ def margins(name="palm"):
     front, rear = bearings(name)
     moment = lambda x: 1e3 * c["bend"] + c["side"] * (P.AXLE_SEAT - x)          # N mm across the axle at x
     a7 = YIELD["7075-T6"]
-    tight, left = preload("bar_low", 1.3), W.SHEET4 - W.SINK[1]                 # the head of the lower M5 of the bar in its counterbore: its rim takes N on each mm
+    tight, left = preload("bar_low", 1.3), W.SHEET4 - W.HEAD_SINK[1]                 # the head of the lower M5 of the bar in its counterbore: its rim takes N on each mm
     rim = tight / (2. * pi * HEAD5) + top("pad_tip") / (pi * HEAD5**2)
     (y0, z0), (y1, z1) = W.BRACKET_LOW
     beside = y0 + (y1 - y0) * (W.PULL_Z - W.CELL["holes"] - z0) / (z1 - z0)     # half width of the bracket there
@@ -376,8 +376,8 @@ def margins(name="palm"):
              ("M5 of the bar", "tips on its pad, which stands on an edge then", top("pad_tip"), low * (pad()[1] - 7.5), "N mm"),
              ("bracket", "stress", top("bracket"), a7, "MPa"),
              ("bracket", "sheared below the head in its counterbore, 30 % too tight, all that tips the bar on one side", rim / left, .577 * a7, "MPa"),
-             ("bracket", "bent there, from the rim of the head to that of the counterbore", 6. * rim * (W.SINK[0] / 2. - HEAD5) / left**2, a7, "MPa"),
-             ("bracket", "bent across the counterbore, one half of the pad presses", (tight * pad()[1] / 8. + top("pad_tip") / 2.) / ((2. * beside - W.SINK[0]) * W.SHEET4**2 / 6.), a7, "MPa"),
+             ("bracket", "bent there, from the rim of the head to that of the counterbore", 6. * rim * (W.HEAD_SINK[0] / 2. - HEAD5) / left**2, a7, "MPa"),
+             ("bracket", "bent across the counterbore, one half of the pad presses", (tight * pad()[1] / 8. + top("pad_tip") / 2.) / ((2. * beside - W.HEAD_SINK[0]) * W.SHEET4**2 / 6.), a7, "MPa"),
              ("bar", "thread of the lower M5, 30 % too tight", tight / (.5 * pi * 5. * W.CELL["square"]), .577 * YIELD["bar"], "MPa"),
              ("tongue", "stress", top("tongue"), a7, "MPa"),
              ("M5 of the stack", "the bracket pries at them", top("pry") / (3. * 5.4), m5, "N"),

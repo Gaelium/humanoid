@@ -976,7 +976,7 @@ class Hand(unittest.TestCase):
 
     def test_head_of_the_lower_m5_of_the_bar(self):
         """It lies in a counterbore and the seat of the sensor stays as it was: the same screw, torque and faces. A countersunk screw, by hand, would hold the bar less tight."""
-        out = 5. - W.SINK[1]
+        out = 5. - W.HEAD_SINK[1]
         self.assertTrue(0. < out < 2.)                              # mm in front of the bracket: that much may stand out of the simulated shapes
         self.assertAlmostEqual(cell.preload("bar_low"), .7 * 8. / (.2 * 5e-3))
         self.assertEqual(cell.pad(), (12.65, 13.5))
