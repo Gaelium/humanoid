@@ -95,6 +95,7 @@ def _plan(case, room, options, think_s=0.):
             return longer
         think_s += asked
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
+    pace = options.pop("pace", None)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
     if wide or ample or edge:
         from control.core import LONGEST
@@ -145,6 +146,10 @@ def _plan(case, room, options, think_s=0.):
     if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
         from control import gentle
         info["land_s"] = pause if gentle.land(prog, pause) else 0.
+    if prog is not None and pace:               # study 12: {item: {segment: seconds more}}, for a slower way or a longer wait; "bowl level" counts instead of "bowl" for one in level hands
+        from control import gentle
+        level = " level" * str(prog.notes.get("holds")).startswith("level")
+        info["pace"] = gentle.pace(prog, {**pace.get(room["item"], {}), **pace.get(room["item"] + level, {})})
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
