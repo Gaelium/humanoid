@@ -151,10 +151,8 @@ def hold(d, k, hk, standoff=STANDOFF):
 
 class Handoff:
     def __init__(self, case, room, need=.008, margin=.012, seed=0, budget=4000, checks=120000, extra=50000,
-                 force=FORCE, low=LOW, split=SPLIT, slack=0., across=False):
+                 force=FORCE, low=LOW, split=SPLIT, slack=0.):
         self.case = case
-        self.turns = (0, -1, 1) if not across else (-1, 1, 0)       # ``across``: hand A first tries the wide side of the carton, so that B, which comes when nobody can feel or
-                                                                    # see where in A's hand the carton sits, closes on the narrow one (score/controllers.py, off by default)
         self.room = room
         self.c = settings(case, room)
         self.near, self.carry = NEAR + slack, CARRY + slack     # m, ``slack``: clearance beyond the usual, everywhere (control/roomy.py)
@@ -242,7 +240,7 @@ class Handoff:
         stow_b = w.stow["b"]
         ctx = Context(base=base, gaps=self.gaps(), held="a")
         out = []
-        for k in self.turns:
+        for k in (0, -1, 1):
             phi = float(kin.wrap(d["yaw"] + k * pi / 2.))
             if abs(phi) > 1.9:
                 continue
