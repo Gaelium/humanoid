@@ -539,8 +539,8 @@ def errors_right(c, text):
 SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with a camera on its hand", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-                guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips harder in case the object is heavy or slippery",
-                unfold="unfolds its arms earlier where space is tight", stroke="plans a longer wipe", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
+                guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
+                unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
@@ -548,8 +548,8 @@ UNMADE = "These hands are not built. The time that they need to close is calcula
 TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
-             force="The robot sees no weight and no friction, so it grips hard. No object can break in this simulation: a real thin cup is untested",
-             stroke="The robot plans a wipe of 160 mm because the test asks for 120 mm. That says nothing about a cleaner table")    # of these switches, and only of them
+             force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+             stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
@@ -578,6 +578,21 @@ def switched(r):
     if isinstance(on.get("wide"), dict):                # a step of round 6 that the code keeps inside another one
         on["stem"] = on["wide"].get("stem")
     return {k: v for k, v in on.items() if v and (k, v) != ("mug", "direct")}
+
+
+def denied(z, texts):
+    """Those of these words that say of this run what a step did only to other objects. They stand on every card of a controller, so they have to name the objects, and the record says whether the step
+    acted: control/force.py writes "now" beside the squeeze of an article that it covers and "why" beside the others, and score/controllers.py gives only a wipe a stroke."""
+    grip, wipe, out = z.m.get("force"), z.m.get("stroke"), []
+    kind = "dishes" if z.task in ("bowl", "plate") else OBJECT[z.task] + "s"
+    for x in texts:
+        if got := re.search(r"\bgrips (?:([a-z, ]+) )?hard", x):
+            hard = got[1] is None or kind in re.split(", | and ", got[1])
+            out += [x] * (bool(grip) and hard != ("now" in grip))
+        if got := re.search(r"\bplans (?:a wipe of )?(\d+) mm", x):
+            wiping, always = z.task in ("scrubber", "palmbrush"), "For a wipe" not in x or "if it can" not in x
+            out += [x] * (always and not (wiping and (not wipe or wipe["on"])) or bool(wipe) and not (wiping and number(got[1], 1e3 * wipe["m"])))
+    return out
 
 
 def step(z, names, n, text):
@@ -663,7 +678,7 @@ def sentences(z, take, ref, words):
     what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]] + ", no camera" * unseeing
     out.append(("given", s["given"], s["given"] == "The robot was told where everything stands, and it used no camera" * unseeing))
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
-    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
+    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more and not denied(z, [s["controller"]])))
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
@@ -675,7 +690,7 @@ def sentences(z, take, ref, words):
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
     want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
     want += [TAKEN["stroke"]] * ("stroke" in on)
-    out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
+    out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
     felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}
     out.append(("sensor", s["sensor"], not r["options"].get("wrist") and (s["sensor"] == f"Each hand has a force sensor, here a perfect one. {HEAVY}" and not heavy() if felt else s["sensor"] == "")))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))

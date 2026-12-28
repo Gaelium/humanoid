@@ -30,16 +30,17 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
 STEPS = dict(feel="feels for the table", look="looks again", eye="looks with a camera on its hand", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-             guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips harder in case the object is heavy or slippery",
-             unfold="unfolds its arms earlier where space is tight", stroke="plans a longer wipe", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
+             guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
+             unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their own (control/wide.py). All others only say how a switch does its work, see settings
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
-               force="The robot sees no weight and no friction, so it grips hard. No object can break in this simulation: a real thin cup is untested",
-               stroke=f"The robot plans a wipe of {1e3 * controllers.STROKE:.0f} mm because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table")   # by switch, on every end card
+               force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+               stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table")
+                    # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")

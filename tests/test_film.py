@@ -24,6 +24,7 @@ from PIL import Image
 import numpy as np
 
 import control
+from control import force
 import film as package
 from film.__main__ import main as package_main
 from film import beside, board, check, claim, clip, design, draw, hand as hands, look, match, mock, pairs, pick, proof, reel, replay as again, shoot, view, words
@@ -1075,12 +1076,39 @@ class Pictures(unittest.TestCase):
             said = words.controller(r)
             for name in ("tops", "board", "mug", "edge"):
                 self.assertEqual(words.STEPS[name] in said, bool(planner) and planner.get(name) not in (None, False, "direct"), (planner, name))
-        for name, some in dict(tops=("level", "Thin things"), edge=("table", "draining board", "simulated kitchens", "moved wrong"), force=("No object can break in this simulation", "untested"), stroke=("160 mm", "asks for 120 mm")).items():
+        for name, some in dict(tops=("level", "Thin things"), edge=("table", "draining board", "simulated kitchens", "moved wrong"), force=("Nothing breaks in this simulation", "a thin cup is untested"), stroke=("For a wipe", "160 mm if it can", "asks for 120 mm")).items():
             for x in some:
                 self.assertIn(x, words.ASSUMED[name])
             for width, size in ((860, 28), (clip.W - 48, 28)):             # half of a pair, and a grid
                 _, d = clip.canvas()
                 self.assertLessEqual(len(clip.lines(d, words.ASSUMED[name] + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
+
+    def test_what_a_step_did_to_some_objects_is_not_said_of_the_others(self):
+        """Every card of the second candidate said "so it grips hard" and "plans a wipe of 160 mm", also of a spoon, which it held with 5 N as before (dev150 request 4). The proof had the same words and
+        called them right. Now they name the objects, and the proof asks the record what the step did."""
+        old = dict(force="The robot sees no weight and no friction, so it grips hard", stroke="The robot plans a wipe of 160 mm because the test asks for 120 mm")
+        steps = dict(force="grips harder in case the object is heavy or slippery")
+        done = {}
+        for task in words.TASKS:
+            m = dict(end_mm=5., acquired_ms=120., open_result=200., heading_deg=2., stroke_mm=150., peak_scrub_N=9., force=force.tighten(SimpleNamespace(effort=5., notes={}), dict(item=task)))
+            done[task] = "now" in m["force"]
+            for on in (True, False) if task in controllers.WIPES else (None,):                      # False: the longer wipe found no plan, and the usual one was taken
+                r = made(task=task, **m, **({} if on is None else dict(stroke=dict(on=on, m=controllers.STROKE, think_s=1.))))
+                r.update(controller="camera", options=dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"]))
+                take = self.take(r)
+                wrong = lambda: [x.split(":")[0] for x in proof.clip(take, self.ref) if x.startswith(("assumed", "controller"))]
+                self.assertEqual(wrong(), [], (task, on))
+                for k, hits in dict(force=not done[task], stroke=not on).items():
+                    with patch.dict(words.ASSUMED, {k: old[k]}), patch.dict(proof.TAKEN, {k: old[k]}):       # the same wrong sentence in both copies
+                        self.assertEqual(wrong(), ["assumed"] * hits, (task, on, k))
+                with patch.dict(words.STEPS, steps), patch.dict(proof.SWITCHES, steps):
+                    self.assertEqual(wrong(), ["controller"] * (not done[task]), task)
+        self.assertEqual(({k for k, v in done.items() if v}, m["force"]["on"]), ({"cup", "mug", "shelf", "sink", "rack", "bowl", "plate", "bin"}, False))
+        r = made(task="spoon", end_mm=5., acquired_ms=120., force=dict(on=False, why="its squeeze comes neither from weight nor from friction", was=5.))        # as the record of that spoon has it
+        r.update(controller="camera", options=dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"]))
+        self.assertEqual(proof.clip(self.take(r), self.ref), [])
+        for less in ("so it grips cups and mugs hard", "so it grips cups, mugs, jars, dishes, bins and spoons hard"):
+            self.assertEqual([bool(proof.denied(proof.Run(dict(r, request=dict(r["request"], task=t), metrics=dict(r["metrics"], force=f))), [less])) for t, f in (("bin", dict(now=16.)), ("spoon", dict(why="")))], ["spoons" not in less, "spoons" in less])
 
     def test_every_switch_of_every_candidate_has_words(self):
         """The steps of the second candidate were newer than the words: a film of it would have stopped with a KeyError. Whoever writes the next candidate, or a new switch, is told here."""
