@@ -16,8 +16,8 @@ SETS = "dev150", "once01", "once02", "once03"
 COUNT = dict(bowl=16, plate=16, bin=16, mug=8)
 LEVEL = ("once01", 47), ("once01", 137), ("once03", 2), ("once03", 137)      # the bowls in level hands that the draw left out: with these all 9 of the 600 requests are there
 CELL = dict(bowl=3, plate=3, bin=2)
-STEPS = dict(stand=8., fade=.6, level=.016, each=.005, pinch=.015)
-PACE = {"bin": dict(Land=.6), "bowl": dict(Grip=.7, Place=.8, Land=.6), "bowl level": dict(Lower=1., Land=.6), "plate": dict(Grip=.7, Place=.8, Land=.6), "mug": dict(Enter=2.)}
+STEPS = dict(stand=8., fade=.6, follow=.0015, level=.016)
+PACE = {"bin": dict(Land=.6), "bowl": dict(Place=.8, Land=.6), "bowl level": dict(Lower=1., Land=.6), "plate": dict(Place=.8, Land=.6), "mug": dict(Enter=2.)}
 STORED = "p3j-r6", "once02-r6", "once03-r6"
 
 
