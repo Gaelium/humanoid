@@ -50,7 +50,8 @@ class Settings:
     beside: float = 0.          # m to the dish alone that the place beside it should keep. 0, or none found: as everything else, about 8.5 mm.
                                 # A first build is 10 mm off sideways, and at 8.5 mm the hand took a bowl for the table once
     far: bool = False           # two hands on a dish: only where no place close beside it is free, look all round it and up to 0.28 m farther out, and go there over the dish
-    over: bool = False          # and to a place close by the hand goes 40 mm higher where it would pass within 14 mm of the dish. Both from int-study9 (90f1191), split in two
+    over: bool = False          # and to a place close by the hand goes 40 mm higher where it would pass within 14 mm of the dish. Both from int-study9 (90f1191), split in two.
+                                # Where it can't rise it looks for another place, with ``far`` also farther out, before it goes past the rim as it always did
 
 
 class Force:
@@ -123,12 +124,14 @@ class Feel(Part):
             from .probe import FAR, NEAR, find
             for places in (NEAR, FAR)[:1 + settings.far]:
                 for beside in dict.fromkeys((settings.beside, 0.)):     # nearer to the dish rather than not at all
-                    self.probe, n = find(prog, settings.hover, beside, places, settings.over)
+                    place, n = find(prog, settings.hover, beside, places, settings.over)
                     self.checks += n
-                    if self.probe:
-                        self.probe.update(beside_mm=1e3 * beside, **({"far": True} if places is FAR else {}))
+                    if place:
+                        place.update(beside_mm=1e3 * beside, **({"far": True} if places is FAR else {}))
+                        self.probe = place if self.probe is None or not place.get("close") else self.probe
+                    if self.probe and not self.probe.get("close"):
                         break
-                if self.probe:
+                if self.probe and not self.probe.get("close"):
                     break
             self.why = None if self.probe else "no checked place beside the dish"
         ctl.log["feel"] = dict(on=self.on or self.probe is not None, why=self.why, first=first, clear_mm=1e3 * self.clear)

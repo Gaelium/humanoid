@@ -26,7 +26,7 @@ def find(prog, hover, beside=0., places=NEAR, over=False):
     """(place, number of collision checks). A place is dict(tag, over, above, clear_mm): joint goals of one arm beside the
     dish and ``hover`` above the believed surface, or None when no checked place exists. ``beside``: least distance to the dish, m.
     ``places``: NEAR or FAR. ``over``: where the way comes near the dish the hand first rises, and the place also has the joint goal ``up``. To one of
-    FAR it always does, and one that it can't rise for is none. To one of NEAR it then goes as it always did."""
+    FAR it always does, and one that it can't rise for is none. One of NEAR that it can't rise for is the last choice: it goes there as it always did, and the place says ``close``."""
     c = prog.c
     d = c["room"]
     w = ExactWorld(c, max(.012, beside + .002))
@@ -41,7 +41,7 @@ def find(prog, hover, beside=0., places=NEAR, over=False):
     top = w.m.geom("surface").id
     centre, half = w.m.geom_pos[top][:2], w.m.geom_size[top][:2]
     free = Context(base=base, gaps=(prog.gap,) * 2)
-    best, lifts = None, {}
+    best, last, lifts = None, None, {}
 
     def lift(tag, i, pose, z):
         """Joints of both arms with this hand at the pose and height, or None out of reach."""
@@ -84,6 +84,7 @@ def find(prog, hover, beside=0., places=NEAR, over=False):
                 clear = min(room, *(p.clearance(free, g)[0] for g in goals[:2]))
                 if not fixed or clear < ROOM or (best and clear <= best[0] + 1e-4):
                     continue
+                close = False
                 if beside and min(to_dish(tag, g) for g in goals[1:]) < beside:
                     continue
                 if (over or places is FAR) and min(to_dish(tag, q + u * (goals[0] - q)) for u in np.linspace(0., 1., 13)) < CLEAR:
@@ -92,11 +93,16 @@ def find(prog, hover, beside=0., places=NEAR, over=False):
                     if high is not None and all(p.edge(free, a, b, ROOM) for a, b in ((up[1], high), (high, goals[1]))):
                         best = clear, dict(tag=tag, up=up[1][i].tolist(), over=high[i].tolist(), above=goals[1][i].tolist(), clear_mm=round(1e3 * clear, 1))
                         continue
-                    if places is FAR:
+                    if places is FAR or last:
                         continue
+                    close = True
                 if p.edge(free, q, goals[0], ROOM) and p.edge(free, goals[0], goals[1], ROOM):
-                    best = clear, dict(tag=tag, over=goals[0][i].tolist(), above=goals[1][i].tolist(),
-                                       clear_mm=round(1e3 * clear, 1))
+                    place = clear, dict(tag=tag, over=goals[0][i].tolist(), above=goals[1][i].tolist(),
+                                        clear_mm=round(1e3 * clear, 1))
+                    if close:
+                        last = place[0], dict(place[1], close=True)
+                    else:
+                        best = place
         if best:
             return best[1], p.calls
-    return None, p.calls
+    return last and last[1], p.calls

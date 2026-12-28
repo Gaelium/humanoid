@@ -12,8 +12,10 @@ second, fixed after eight smoke runs at firstbuild (deeper: dev150 45, dev150 10
 whether deeper and over go to the next round.
   deeper  every level hold on a round article with the ends of the pads: 9 of the 10 among 600 requests (dev150 84 fails for a cabinet it doesn't see). Stored: firstbuild 6 of 9, firstbuild-high 6, none and mid 9.
           EXPECTED 9 of 9 everywhere.
-  over    the dishes at which the feeling hand pushes or presses today: once02 48 (90 N) and once03 138 (64 N) lost at firstbuild, once01 3; delivered with a press above 10 N on the way to the place: once02 63, 78, 123,
-          once03 93, dev150 137; and four at which it changes the way to the same place and nothing was wrong: once01 18, once01 138, once02 18, dev150 48. EXPECTED once02 48 and once03 138 won, fewer presses, nothing lost.
+  over    with far, so both as the next round would take them. 43 of the 77 dishes that feel today go another way or to another place. Here: all five of them that are lost at firstbuild, once01 3, once02 48 (the feeling
+          hand pushes the plate with 90 N), once03 48 (slips), 63 (palm on a partition), 138 (64 N); the five that are delivered after a press above 10 N on the way to the place, once02 63, 78, 123, once03 93,
+          dev150 137; the four others that get another place, once01 48, 63, 108, 137; and two that rise to the same place and had nothing wrong, once01 2, dev150 48. EXPECTED once02 48 and once03 138 won, fewer
+          presses, nothing lost. Before this list one smoke run each of once03 138 (delivered) and once01 3 (lost as before), and one of once02 48 that led to the rule for hands that can't rise.
 """
 import json
 import sys
@@ -24,7 +26,8 @@ CONDITIONS = ["none", "mid", "firstbuild", "firstbuild-high"]
 DRY = [("dev150", 14), ("dev150", 59), ("dev150", 74), ("once01", 59), ("once01", 74), ("once02", 74), ("once02", 149), ("once03", 14), ("once03", 59), ("once03", 74), ("once03", 149)]
 FAR = [("dev150", 47), ("once01", 47), ("once03", 2), ("once03", 47), ("once03", 62), ("once03", 107), ("once03", 137), ("dev150", 3), ("once02", 3)]
 DEEPER = [("dev150", 45), ("dev150", 105), ("dev150", 106), ("once01", 129), ("once02", 46), ("once02", 105), ("once02", 136), ("once03", 9), ("once03", 45)]
-OVER = [("once02", 48), ("once03", 138), ("once01", 3), ("once02", 63), ("once02", 78), ("once02", 123), ("once03", 93), ("dev150", 137), ("once01", 18), ("once01", 138), ("once02", 18), ("dev150", 48)]
+OVER = [("once01", 3), ("once02", 48), ("once03", 48), ("once03", 63), ("once03", 138), ("once02", 63), ("once02", 78), ("once02", 123), ("once03", 93), ("dev150", 137), ("once01", 48), ("once01", 63), ("once01", 108),
+        ("once01", 137), ("once01", 2), ("dev150", 48)]
 WAYS = dict(dry=dict(planner=dict(dry=True)), far=dict(feel=dict(far=True)), deeper=dict(planner=dict(deeper=True)), over=dict(feel=dict(over=True)))
 
 
@@ -36,7 +39,7 @@ def job(name, index, *ways, conditions=CONDITIONS):
     return dict(set=name, index=index, controller="camera", conditions=conditions, contacts="all", options=options, planner=planner)
 
 
-LISTS = dict(first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "over") for x in OVER])
+LISTS = dict(first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "far", "over") for x in OVER])
 
 if __name__ == "__main__":
     for x in LISTS[sys.argv[1]]():
