@@ -6,6 +6,7 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
 Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge, unfold and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
+upward (both controllers) lets one hand reach in with its fingers tilted up where nothing else plans (control/upward.py).
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
@@ -96,7 +97,8 @@ def _plan(case, room, options, think_s=0.):
         think_s += asked
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
-    if wide or ample or edge:
+    upward = options.pop("upward", False)
+    if wide or ample or edge or upward:
         from control.core import LONGEST
     prepare, make = None, skills.make
     if fast:
@@ -132,6 +134,10 @@ def _plan(case, room, options, think_s=0.):
         from control import wide as w
         prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
         think_s += info["wide"].get("think_s", 0.)
+    if prog is None and upward:                 # package 3: fingers tilted up, for what stands deep under a low board. Only where nothing else has a plan
+        from control import upward as up
+        prog, info["upward"] = up.plan(case, room, accelerate if fast else None, left=LONGEST - think_s - LATER * bool(ample), **options)
+        think_s += info["upward"].get("think_s", 0.)
     if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
         from control import ample as a
         prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
