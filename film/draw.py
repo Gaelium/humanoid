@@ -23,7 +23,7 @@ from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
 HOLD = 1.5              # s the picture stops at the first event
-CARD, LONGEST = 4., 9.  # s of end card: at least, and at most
+CARD, LONGEST = 4., 13. # s of end card: at least, and at most
 READ = 6.5              # words a second, for somebody who has just seen what the card is about
 LAST = 1.               # s of the last picture before the card
 RING = 2.5              # s of the run that a ring stays
@@ -372,13 +372,19 @@ def ran(refs):
     return "recorded" if any(ref.get("unscored") for ref in refs) else "scored"
 
 
+def owes(records, refs):
+    """For the note beside a film: what its cards have to say about a hand that nobody has built, and about a count of the development set, if they show one. film/check.py asks for both."""
+    said = dict(unbuilt=[words.unbuilt(r) for r in records], developed=[words.developed(r, ref) for r, ref in zip(records, refs)])
+    return {k: next(filter(None, x)) for k, x in said.items() if any(x)}
+
+
 def last_card(take, ref):
     """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from. With a checked claim the count stands on the next card, see counted."""
     r, label = take["record"], ref.get("label", "")
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), *(() if ref.get("verified") else (*words.assumed(r), words.sensor(r))), words.drawn(r)]
+    more = [words.given(r), words.ruled(r, ref), words.developed(r, ref), *(() if ref.get("verified") else (*words.assumed(r), words.sensor(r))), words.drawn(r), words.unbuilt(r)]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] * (not ref.get("verified")) + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -423,10 +429,10 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         return picture
 
     from . import pairs
-    rows, more = last_card(take, ref), dict(sensor=words.sensor(r))
+    rows, more = last_card(take, ref), dict(sensor=words.sensor(r), **owes([r], [ref]))
     if ref.get("verified"):
         result = counted(take, ref)
-        more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result))
+        more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result), **owes([r], [ref]))
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
@@ -532,7 +538,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
             y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
-            for more in filter(None, (words.ruled(r, ref), *words.assumed(r), words.sensor(r), words.drawn(r))):
+            for more in filter(None, (words.ruled(r, ref), words.developed(r, ref), *words.assumed(r), words.sensor(r), words.drawn(r), words.unbuilt(r))):
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
         less = next((k for k in range(0, 11, 2) if max(column(ImageDraw.Draw(dark.copy()), n, k) for n in (0, 1)) <= H - 74), None)
@@ -544,7 +550,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         return dark
     try:
         return roll(out, Clock(end, speed, stop), frame, ending, watch, stills, event=stop, card_s=reading(said),
-                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away), sensor=next(filter(None, (words.sensor(z["record"]) for z in takes)), ""))
+                    cameras=[dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried)], other_camera=told_cuts(away), sensor=next(filter(None, (words.sensor(z["record"]) for z in takes)), ""), **owes([a, b], refs))
     finally:
         for eye in eyes:
             eye.close()
@@ -605,7 +611,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     old = words.OLD.get(refs[0].get("rule"), "")
     done, of = refs[0].get("whole", (0, 0))
     verified = refs[0].get("verified")
-    more = [] if verified else [old] * bool(old) + [f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}"] * bool(of) + words.assumed(takes[0]["record"]) + [words.sensor(takes[0]["record"])] * bool(words.sensor(takes[0]["record"])) + [words.drawn(takes[0]["record"])] * bool(words.drawn(takes[0]["record"]))
+    r0, owed = takes[0]["record"], owes([z["record"] for z in takes], refs)
+    more = [] if verified else [x for x in (old, f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}" * bool(of), owed.get("developed"), *words.assumed(r0), words.sensor(r0), words.drawn(r0), owed.get("unbuilt")) if x]
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -617,7 +624,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         cam, seen, tried = view.choose([take], size[0] / size[1], low=.2)       # most of the verdict's strip
         cams.append(dict(azimuth=cam.azimuth, elevation=cam.elevation, distance=round(cam.distance, 3), seen=round(seen, 3), tried=tried))
         tiles.append(Tile(take, cam, size, times, speed, watch, keep))
-    r0, label = takes[0]["record"], refs[0].get("label", "")
+    label = refs[0].get("label", "")
     kinds = {z["record"]["request"]["familiar"] for z in takes}
     where = "familiar rooms" if kinds == {True} else "unfamiliar rooms" if kinds == {False} else "familiar and unfamiliar rooms"
     good = sum(z["record"]["delivered_with_touch"] for z in takes)
@@ -662,13 +669,13 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
             put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
-    small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
+    small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), words.unbuilt(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
     if verified and refs[0]["count"][1] != 2 * len(takes):
         raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
-    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], dict(sensor=words.sensor(r0))
+    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], dict(sensor=words.sensor(r0), card_s=reading(more), **owed)
     if verified:
         from . import pairs
-        more_ = dict(last_s=3., card_s=RESULT_S, card_says=pairs.says(heads, verified, small))
+        more_ = dict(last_s=3., card_s=RESULT_S, card_says=pairs.says(heads, verified, small), **owed)
     return roll(out, clock, frame, ending, watch, stills, cameras=cams, **more_)
 
 

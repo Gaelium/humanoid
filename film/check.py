@@ -4,15 +4,15 @@ For every film in work/films/sim four things are looked at, each by reading file
 
     note       the file is the one that the note beside it describes, and a reel holds the films that lie there today
     take       the replay that it was drawn from is there, unchanged, and of the same run
-    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence. For the film of
-               the design: every number is still the one in its file, and the robot has the same shape
+    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence. The hand is still
+               the one that today's code gives such a robot (film/hand.py). For the film of the design: every number is still the one in its file, and the robot has the same shape
     real arm   the film says that no real arm has moved, and none has. This becomes false with the first real trial
 
 Writes nothing. A film that is not true any more is drawn again with --replace, or put away.
 """
 import json
 
-from . import SIM, WORK, beside, claim, design, match, mock, pick, proof, reel, shoot, words
+from . import SIM, WORK, beside, claim, design, draw, hand, match, mock, pick, proof, reel, shoot, words
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -43,15 +43,17 @@ def count(ref):
 
 def scored(note):
     """Runs of the home robot. -> (what is wrong with the takes, what is wrong with the records)"""
-    takes, records, plan, by_hand = [], [], pick.shots(), note["picked"] == "by hand"
+    takes, records, plan, by_hand, seen = [], [], pick.shots(), note["picked"] == "by hand", []
     labels = {who["batch"]: who["label"] for who in plan["who"].values() if who.get("batch")}
     for r in note["runs"]:
         name = f"{r['controller']} {r['index']} {r['condition']}"
         try:
-            now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})[1]
+            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})
         except SystemExit as why:
             records.append(f"{name}: {why}")
             continue
+        seen.append((now, dict(count=r.get("count") or (0, 0), verified=note.get("verified"))))
+        records += [f"{name}: {why}" for why in (hand.aged(line["commit"], now) if "commit" in line else ())]
         folder = shoot.folder(dict(r, options=now["options"]))
         take = load(folder)
         takes += [f"{name}: {why}" for why in (files(folder, take) + [f"{folder} is of another record than the batch has today"] * (take["record"] != now) if take else [f"no take in {folder}"])]
@@ -63,6 +65,8 @@ def scored(note):
         records += [f"{name}: the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
     if not by_hand:
         records += why_not(chosen, note, plan)
+    owed = draw.owes(*zip(*seen)) if seen else {}
+    records += [f"its card does not say: {x}" for k, x in owed.items() if note.get(k) != x] + (proof.built() if "unbuilt" in owed else [])
     return takes, records
 
 
@@ -71,7 +75,7 @@ def chosen(note, plan):
     if note["clip"] not in plan["clips"]:
         return [f"film/shots.json has no clip {note['clip']} any more"]
     now = [r for row in pick.answer(note["clip"], plan) for r in row]
-    out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}"] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
+    out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}" + ", another run of the same" * ([r["index"] for r in now] == [r["index"] for r in note["runs"]])] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
     for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now}),
                    ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
         old = {r["who"]: r.get(k, "") for r in note["runs"]}

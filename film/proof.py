@@ -537,6 +537,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres 
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
+UNMADE = "These hands are not built. The time that they need to close is calculated and was never measured"
+TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
@@ -618,6 +620,13 @@ def tells(z, h, x):
     return bool(got) and z.in_accident(h) and any(limb(a) == named(got[1], got[2]) and (limb(b) == limb(a) if got[3] == "nothing" else z.is_it(got[3], b)) for a, b in ((h["part"], h["thing"]), (h["thing"], h["part"])))
 
 
+def built():
+    """Why the printed hands can't be called unbuilt and never measured any more, [] while they can: the code of their closing says that nobody has measured it, and STATUS.md that no robot has such a hand."""
+    code, status = (ROOT / "hardware" / "hand" / "mjcf.py").read_text(), (ROOT / "STATUS.md").read_text()
+    return ["hardware/hand/mjcf.py does not say any more that the closing was never measured"] * ("Never measured on a part" not in code) \
+        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status))
+
+
 def sentences(z, take, ref, words):
     """[(where it stands, sentence, right or wrong or None)] of one run"""
     s, r, out = words.said(take, words.moments(take) if z.r["executed"] else [], ref), z.r, []
@@ -632,6 +641,8 @@ def sentences(z, take, ref, words):
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
+    out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * (r["request"]["set"] == "dev150" and any(r["options"].values()) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
@@ -682,7 +693,7 @@ def sentences(z, take, ref, words):
     under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
     only = f"{OBJECT[z.task]} " * bool(ref.get("count_task"))                       # a count over one task names it, and it is the task of this run
     if ref.get("unscored"):                                                         # film/pick.py gives no such run once a list has counted it
-        out.append(("count", s["count"], s["count"] == "Not scored yet: nobody has counted this body, these hands and this controller together" and not of and bool(ref.get("uncounted"))))
+        out.append(("count", s["count"], s["count"] == "Not scored yet: no list has scored this body with these hands and this controller" and not of and bool(ref.get("uncounted"))))
     else:
         out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"] == "There is no count yet: " + ("this list holds only the run that is shown here" if ref.get("uncounted") else "the batch is not finished")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
@@ -916,6 +927,25 @@ def false_height(z, x, way):
     return felt_nothing(z) and number(x, abs(felt)) and (felt > 0) == (way == "higher")
 
 
+@arm_rule(r"Friction in the joints looks like a touch when the slow descent begins, a known weakness of this step")
+def known_weakness(z):
+    """The program found its table within a second and without a touch, and package 4 has written down why that happens."""
+    when, lines = dict((n, t) for n, t in z["marks"]), [json.loads(x) for x in (ROOT / "attempts.jsonl").read_text().splitlines() if x.strip()]
+    return felt_nothing(z) and when["back off"] - when["+feel table"] <= 1. and any(x.get("commit") == "89fb315" and "friction winds up" in x["why_failed"] and "counts as a touch in free air" in x["why_failed"] for x in lines)
+
+
+def on_top(z):
+    """Every touch of the object by a finger that began while the jaw was closing and whose hardest push points down rather than sideways: [(s, N, shape)]"""
+    when = dict((n, t) for n, t in z["marks"])
+    return [(x["start"], x["peak_N"], x["on"]) for x in z["about"].get("jaw", ()) if when["close"] <= x["start"] < when["home"] and x["down"] ** 2 >= .49 and x["down"] > 0]
+
+
+@arm_rule(r"(?:One finger presses on the (\w+) from above while the jaw closes: up to|While the jaw closed, one finger pressed on the (\w+) from above, with up to) ([\d.]+) N")
+def on_the_object(z, now, was, force):
+    top = max(on_top(z), key=lambda x: x[1], default=(0., 0., ""))
+    return on_nothing(z) and top[1] > 0 and number(force, top[1]) and (now or was) == ("handle" if (z["test"]["object"], top[2]) == ("spoon", "o0") else z["test"]["object"])
+
+
 @arm_rule(r"The jaw closed on nothing")
 def on_nothing(z):
     r = z["record"]
@@ -1029,7 +1059,8 @@ def tried(z, said):
         start = next((k for k in range(top, 0, -1) if rows[k][0] - rows[k - 1][0] >= .051 or rows[k - 1][2]), 0)
         want += [rows[start][0]] * (start == 0 or rows[start][0] - rows[start - 1][0] >= .051)
     blind, missed = not f and r["metrics"].get("felt_mm") is not None and not r["metrics"]["touch_N"], not f and r["metrics"]["outcome"] == "missed"
-    want = sorted(want + [t for n, t in z["marks"] if blind and n == "back off" or missed and n == "home"])
+    pushed = missed and on_top(z)
+    want = sorted(want + [t for n, t in z["marks"] if blind and n == "back off" or missed and n == "home"] + [x[0] for x in pushed or ()][:1])
     out += [f"told: at {[x[0] for x in said['told']]} s, and it happened at {want}"] * (len(want) != len(said["told"]) or not all(near(x[0], t, 1e-6) for x, t in zip(said["told"], want)))
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
@@ -1041,6 +1072,7 @@ def tried(z, said):
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
         out += ["the table that nobody touched is not told"] * (blind and "had not touched it" not in story) + ["the empty jaw is not told"] * (missed and "closed on nothing" not in story)
+        out += ["the finger on the object is not told"] * (bool(pushed) and "from above" not in story) + ["nobody looked at what the jaw did to the object"] * (missed and "jaw" not in z["about"])
         out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the forecast for the real arm is not told"] * (not any("forecast for the real arm" in x for x in said.get("wider", ())))
         out += ["the turning of the plate is not told"] * (r["delivered"] and r["metrics"].get("unturned") is False and "about its own axis" not in story)
         out += ["the older rule for the plate is not told"] * (z["test"]["object"] == "plate" and not any("older rule" in x for x in said.get("wider", ())))

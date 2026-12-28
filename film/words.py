@@ -197,6 +197,11 @@ def drawn(r):
     return look.SAID if r["hand"] in look.HANDS else ""
 
 
+def unbuilt(r):
+    """What a printed hand owes the viewer beside its shapes: nobody has made it, and how fast it closes comes from a calculation (hardware/hand/mjcf.py, Closing). Empty for all other hands."""
+    return UNBUILT if r["hand"] in look.HANDS else ""
+
+
 def added(r, most=None):
     """The switches in one sentence, for the line under a grid. Empty when there are none. most: say only so many of them, and how many more there are, when one line does not hold them all."""
     on = [plain(k, v) for k, v in switches(r["options"]).items()]
@@ -537,12 +542,19 @@ def cause(r):
     return f"Cause: {why}, {said}"
 
 
+UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
+DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
 
 
 def tuned(takes):
     """For the card that sets the runs of a film beside a checked claim: a stranger has to know that the runs shown are not those of the claim, and easier ones."""
     return TUNED * all(z["record"]["request"]["set"] == "dev150" for z in takes)
+
+
+def developed(r, ref):
+    """For a card with a count and no checked claim beside it: a stranger has to know that a controller with added steps was developed on the very requests that are counted. The baseline has no such step."""
+    return DEVELOPED * bool(r["options"] and r["request"]["set"] == "dev150" and ref["count"][1] > 1 and not ref.get("verified"))
 
 
 def often(ref):
@@ -600,7 +612,7 @@ def asked(r):
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
     if ref.get("unscored"):
-        return "Not scored yet: nobody has counted this body, these hands and this controller together"
+        return "Not scored yet: no list has scored this body with these hands and this controller"
     (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
     return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
@@ -620,6 +632,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), sensor=sensor(r), source=source(take))

@@ -47,6 +47,10 @@ OPTIONS = dict(feel="the jaw feels for the table before it grips")              
 CARD_S = 13.                                    # an end card stays at most this long: it has more to say than those of the home robot
 READ_S = 2.5                                    # a caption about a short moment stays this long
 STIFF = 32.                                     # arm/predict.py: the gain that the factory sets, for the gain of a hidden arm in words
+ABOVE = .7                                      # a push on the object comes from above when at least this part of it points down, 45 degrees
+HANDLE = dict(spoon="o0")                       # the shape that is the handle of an object, arm/simbus.py
+SOON_S = 1.                                     # a table that the program finds this soon after the slow descent began, without a touch: known, attempts.jsonl, package 4, commit 89fb315
+FRICTION = "Friction in the joints looks like a touch when the slow descent begins, a known weakness of this step"
 OLDER = "This mock arm has the older, simpler servos. The forecast for the real arm is made with servos after published measurements"
 BIG, SMALL = (1290, 822), (590, 266)
 
@@ -204,6 +208,8 @@ def stale(take, p):
     neither sends anybody back to the other."""
     if take.get("format") != FORMAT:
         return ["an older version of the tool made it"]
+    if take["record"]["metrics"].get("outcome") == "missed" and "jaw" not in take["about"]:
+        return ["it does not know what the jaw did to the object that it missed"]
     return [f"the list has another {k} now" for k in sorted({*p["entry"], *take["entry"]}) if take["entry"].get(k) != p["entry"].get(k)] + [f"the count of the batch is {p['of']} now, not {take['of']}"] * (take["of"] != p["of"])
 
 
@@ -344,6 +350,14 @@ def bump(table):
     return None if k is None else table[k][0]
 
 
+def pressed(take):
+    """What a finger did from above to the object that the jaw missed, while the jaw closed: (s when it began, the highest force in N, on what), or None"""
+    when, thing = dict((n, t) for n, t in take["marks"]), take["test"]["object"]
+    pushes = [x for x in take["about"].get("jaw", ()) if when["close"] <= x["start"] < when["home"] and x["down"] >= ABOVE]
+    top = max(pushes, key=lambda x: x["peak_N"], default=None)
+    return top and (pushes[0]["start"], top["peak_N"], "handle" if top["on"] == HANDLE.get(thing) else thing)
+
+
 def said(take):
     """All that a clip says about its try, by where it stands."""
     r, e, m, of, thing, back = take["record"], take["entry"], take["record"]["metrics"], take["of"], take["test"]["object"], take["test"]["pick"] == take["test"]["goal"]
@@ -364,7 +378,11 @@ def said(take):
         if m.get("felt_mm") is not None and not m["touch_N"]:                          # the loads looked like a table that the jaw had not reached
             out["told"].append((when["back off"], when["back off"] + READ_S, "The program believes that the jaw stands on the table. It has not touched it", True))
             out["reason"].append(f"The program took the table for {abs(m['felt_mm']):.1f} mm {'higher' if m['felt_mm'] > 0 else 'lower'} than planned, although the jaw had not touched it")
+            out["reason"] += [FRICTION] * (when["back off"] - when["+feel table"] <= SOON_S)
         if m["outcome"] == "missed":
+            if push := pressed(take):
+                out["told"].append((push[0], push[0] + READ_S, f"One finger presses on the {push[2]} from above while the jaw closes: up to {push[1]:.1f} N", True))
+                out["reason"].append(f"While the jaw closed, one finger pressed on the {push[2]} from above, with up to {push[1]:.1f} N")
             out["told"].append((when["home"], when["home"] + READ_S, "The jaw closed on nothing", True))
             out["reason"].append("The jaw closed on nothing")
         if m["table_N"]:

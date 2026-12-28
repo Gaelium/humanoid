@@ -609,7 +609,7 @@
   ],
   "end": {
    "title": "The real arm comes next",
-   "text": "Everything here was simulated. {still}. Our forecast is written down first: {block} of {block_tries} tries with a block work, but only {spoon} of {spoon_tries} with a spoon."
+   "text": "Everything here was simulated. {still}. Our forecast is written down first. It comes from tries on {arms} imagined arms: {block} of {block_tries} work with a block, but only {spoon} of {spoon_tries} with a spoon."
   }
  }
 }

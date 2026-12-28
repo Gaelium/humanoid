@@ -131,6 +131,20 @@ def arm(root, out, log):
     return dict(replay=said, goal=goal and [float(x) for x in goal])
 
 
+def touched(jaw, gap=.05):
+    """What a finger did to the object: [dict(part, start, end, peak_N, at, down, on)], one for every touch that was never interrupted for longer than gap s. down: the part of the hardest push that
+    points to the table, 1 for a finger that presses from above, 0 for one that grips from the side. on: the shape of the object that it met there. jaw: {finger: [(time, N, down, on)]}"""
+    out = []
+    for part, rows in jaw.items():
+        first = 0
+        for n in range(1, len(rows) + 1):
+            if n == len(rows) or rows[n][0] - rows[n - 1][0] > gap:
+                at, peak, down, on = max(rows[first:n], key=lambda x: x[1])
+                out.append(dict(part=part, start=rows[first][0], end=rows[n - 1][0], peak_N=float(peak), at=at, down=down, on=on))
+                first = n
+    return sorted(out, key=lambda z: z["start"])
+
+
 def tried(root, out, clip):
     """A try of the mock arm in the code of its own commit, by package 4's own functions (arm/replay.py), looked at after every step of the simulation.
     A try on made-up time is done again and writes its log a second time: both have to be the same. A run on the wall clock is played from its log into the
@@ -142,7 +156,7 @@ def tried(root, out, clip):
     from arm import replay, simbus, trial
     from arm.mockbridge import rows as read
     from rig import record
-    log, seen, kept, shim = Path(clip["log"]), [], {}, types.ModuleType("mujoco")
+    log, seen, kept, shim, jaw, force = Path(clip["log"]), [], {}, types.ModuleType("mujoco"), {}, np.zeros(6)
     rows, vars_ = record.read_stream(log), vars(shim)
     head, test, was = rows[0], rows[0]["test"], (simbus.mj, simbus.SimBus.__post_init__, trial.direct, replay.play.run, simbus.SimBus.set_torque)
     vars_.update(vars(mj))
@@ -156,6 +170,12 @@ def tried(root, out, clip):
     def step(m, d):
         mj.mj_step(m, d)
         seen.append((d.time, d.qpos.copy()))
+        thing = m.body("object").id
+        for i in range(d.ncon if clip["final"] else 0):              # what the jaw does to the object, with its force and how much of that points down
+            pair = [int(m.geom_bodyid[g]) for g in d.contact[i].geom]
+            if thing in pair and (part := m.body(pair[pair[0] == thing]).name) in ("Fixed_Jaw", "Moving_Jaw"):
+                mj.mj_contactForce(m, d, i, force)
+                jaw.setdefault(part, []).append((d.time, force[0], float(d.contact[i].frame[2]) * (1. if pair[0] == thing else -1.), m.geom(int(d.contact[i].geom[int(pair[0] != thing)])).name))
 
     def born(self):
         was[1](self)
@@ -193,6 +213,7 @@ def tried(root, out, clip):
         said["worked"], said["numbers"] = trial.judge(test["object"], truth, goal, touches)
         said["log"] = dict(rows=len(rows), same=(out / "log.jsonl").read_bytes() == log.read_bytes())
         about["table"] = [(r["t"] - zero, r["table"], any(a <= r["t"] <= b + .3 for a, b in touches)) for r in truth if r["table"]]
+        about["jaw"] = [dict(z, start=z["start"] + bus.t0 - zero, end=z["end"] + bus.t0 - zero, at=z["at"] + bus.t0 - zero) for z in touched(jaw)]
         (out / "log.jsonl").unlink()
     else:
         old = [r for r in read(log.with_name("truth.jsonl")) if t[0] <= r["t"] - start <= t[-1]]

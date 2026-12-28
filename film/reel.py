@@ -32,9 +32,12 @@ def numbers():
     from . import mock
     v = claim.read(pick.shots()["reel"]["verified"])
     out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}")
+    arms = set()
     for thing in ("block", "spoon"):
         z = mock.forecast(mock.FORECAST, thing, dict(hashes=dict(code=trial.plays_hash())))
         out.update({thing: z["worked"], f"{thing}_tries": z["tries"]})
+        arms.add(z["arms"])
+    out["arms"], = arms                                     # both counts are of the same imagined arms, or the card needs other words
     return dict(out, still=mock.still_no_arm())
 
 
