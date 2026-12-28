@@ -50,7 +50,7 @@ STIFF = 32.                                     # arm/predict.py: the gain that 
 ABOVE = .7                                      # a push on the object comes from above when at least this part of it points down, 45 degrees
 HANDLE = dict(spoon="o0")                       # the shape that is the handle of an object, arm/simbus.py
 SOON_S = 1.                                     # a table that the program finds this soon after the slow descent began, without a touch: known, attempts.jsonl, package 4, commit 89fb315
-FRICTION = "Friction in the joints looks like a touch when the slow descent begins, a known weakness of this step"
+FRICTION = "Friction at the start of the slow descent looks like a touch, a known weakness"
 OLDER = "This mock arm has the older, simpler servos. The forecast for the real arm is made with servos after published measurements"
 BIG, SMALL = (1290, 822), (590, 266)
 
@@ -560,9 +560,9 @@ def film(take, out, watch=None, stills=None):
         return [x for x in out if x[0] != "."] + [(f"{s['servos']}. {s['controller']}.", 30 - less // 2, *((GREY, False) if gears["gain"] else (WHITE, True))), (s["end"] + ".", 48 - less, AMBER, True), (s["source"] + ".", 26, GREY, False)]
 
     def ending(picture):
-        for less, gap in [*((n, 24) for n in range(0, 11, 2)), (10, 14)]:
+        for less, gap in [*((n, 24) for n in range(0, 11, 2)), (10, 14), (10, 10)]:
             try:
-                return draw.card(picture, rows(less), good, gap)
+                return draw.card(picture, rows(less), good, gap, 5)
             except ValueError as why:           # too high
                 wrong = why
         raise wrong

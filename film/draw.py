@@ -283,8 +283,8 @@ def bar(draw, takes_t, end, first, y, x0=24, x1=W - 24, phases=()):
         draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=RED, outline=INK)
 
 
-def card(picture, rows, good, gap=24):
-    """End card over the last picture. rows: (text, size, colour, bold)"""
+def card(picture, rows, good, gap=24, most=4):
+    """End card over the last picture. rows: (text, size, colour, bold). most: lines that one of them may take"""
     dark = Image.blend(picture, Image.new("RGB", picture.size, INK), .84)
     dark.paste(picture.crop((0, 0, W, 128)), (0, 0))
     draw = ImageDraw.Draw(dark)
@@ -293,7 +293,7 @@ def card(picture, rows, good, gap=24):
     sign(draw, 210, 330, 92, good)
     y = 262
     for text, size, color, bold in rows:
-        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=4) + gap
+        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=most) + gap
     if y > H:
         raise ValueError(f"The end card is {y} px high")
     return dark
@@ -665,7 +665,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
-        for k, line in enumerate(more):
+        for k, line in enumerate(reversed(more)):              # from the lowest line up
             put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last

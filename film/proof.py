@@ -927,7 +927,7 @@ def false_height(z, x, way):
     return felt_nothing(z) and number(x, abs(felt)) and (felt > 0) == (way == "higher")
 
 
-@arm_rule(r"Friction in the joints looks like a touch when the slow descent begins, a known weakness of this step")
+@arm_rule(r"Friction at the start of the slow descent looks like a touch, a known weakness")
 def known_weakness(z):
     """The program found its table within a second and without a touch, and package 4 has written down why that happens."""
     when, lines = dict((n, t) for n, t in z["marks"]), [json.loads(x) for x in (ROOT / "attempts.jsonl").read_text().splitlines() if x.strip()]
