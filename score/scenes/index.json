@@ -17,5 +17,17 @@
   "retired": "2026-12-26",
   "say": "Set once01, 150 requests, column delivered with touch, condition firstbuild, two-sided sign test over the 150 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant ends the list, and what stands behind it is not claimed: (1) camera, candidate against the base controller without options; (2) known, the same; (3) camera, candidate against the options of p3d-steps; (4) known, candidate against the options of p3d-steps; everything else (none, mid, firstbuild-high, gentle, delivered, strict, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "f1efe627d1727234c3adbbe56b89c49ae2e41e9b65b09df7caffd99fb8f0cc20"
+ },
+ "once02": {
+  "bytes": 21831,
+  "cases": 150,
+  "kind": "once",
+  "sha256": "68ebd5240e6a236194b22418c1e219bfca5a45cbf37d3cc34887a41bcfa8043f"
+ },
+ "once03": {
+  "bytes": 21805,
+  "cases": 150,
+  "kind": "once",
+  "sha256": "eb09e87a0de9b08596f3b4a622254c355e0ff67102571b5d5c5097e6faac3fdb"
  }
 }
