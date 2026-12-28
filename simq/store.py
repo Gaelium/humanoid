@@ -195,33 +195,39 @@ def key_of(params):
 def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False, gpu=0, mem=None):
     """Add jobs. The same name may be submitted again with the same commit: only new jobs are added, and a ``mem`` given then is the limit
     of every job of the batch that starts from now on. Another ``priority`` than the batch has is refused and nothing is added: it would move jobs that
-    somebody else queued, past lists of a third, and only the lead sees all of them."""
+    somebody else queued, past lists of a third, and only the lead sees all of them. All of it is one transaction, so that of two agents who submit the
+    same new name at once the second one finds the batch of the first."""
     if mem is not None and not 0 < mem <= memory.MOST:
         raise SystemExit(f"A job may use at most {memory.MOST} MiB")
     if mem is not None and not has(db, "batches", "mem_mib"):
         raise SystemExit("The running queue is older than --mem and has no memory limit. The lead starts it again with newer code")
     sha = commit(rev)
-    old = db.execute("select * from batches where name=?", (name,)).fetchone()
-    if old and (old["commit_sha"], old["entry"], bool(old["gpu"])) != (sha, entry, bool(gpu)):
-        raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]}, entry {old['entry']} and "
-                         f"{'the GPU' if old['gpu'] else 'the CPU'}. Use a new name.")
-    if old and priority is not None and priority != old["priority"]:
-        raise SystemExit(f"Batch {name} exists with priority {old['priority']}, and submit does not move a batch: only the lead does. Nothing was added. "
-                         f"Without --priority the new jobs join it at {old['priority']}; for another place in the queue use a new name.")
     db.execute("begin immediate")
-    if not old:
-        db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,held,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?,?)",
-                   (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, PAUSED * paused(), exclusive, gpu))
-    if mem is not None:
-        if old and mem < limit(old) and db.execute("select 1 from jobs where batch=? and status='running' limit 1", (name,)).fetchone():
-            db.execute("rollback")          # they keep the limit they started with, and claim counts on the one of the batch
-            raise SystemExit(f"Jobs of {name} are running with a limit of {limit(old)} MiB. It can be raised now, and lowered when they have ended")
-        db.execute("update batches set mem_mib=? where name=?", (mem, name))
-    n = 0
-    for p in jobs:
-        n += db.execute("insert or ignore into jobs(batch,key,params,status) values(?,?,?,?)",
-                        (name, key_of(p), json.dumps(p, sort_keys=True), "queued-gpu" if gpu else "queued")).rowcount
-    db.execute("commit")
+    try:
+        old = db.execute("select * from batches where name=?", (name,)).fetchone()
+        if old and (old["commit_sha"], old["entry"], bool(old["gpu"])) != (sha, entry, bool(gpu)):
+            raise SystemExit(f"Batch {name} exists with commit {old['commit_sha'][:9]}, entry {old['entry']} and "
+                             f"{'the GPU' if old['gpu'] else 'the CPU'}. Use a new name.")
+        if old and priority is not None and priority != old["priority"]:
+            raise SystemExit(f"Batch {name} exists with priority {old['priority']}, and submit does not move a batch: only the lead does. Nothing was added. "
+                             f"Without --priority the new jobs join it at {old['priority']}; for another place in the queue use a new name.")
+        if not old:
+            db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,held,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?,?)",
+                       (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, PAUSED * paused(), exclusive, gpu))
+        if mem is not None:
+            if old and mem < limit(old) and db.execute("select 1 from jobs where batch=? and status='running' limit 1", (name,)).fetchone():
+                # they keep the limit they started with, and claim counts on the one of the batch
+                raise SystemExit(f"Jobs of {name} are running with a limit of {limit(old)} MiB. It can be raised now, and lowered when they have ended")
+            db.execute("update batches set mem_mib=? where name=?", (mem, name))
+        n = 0
+        for p in jobs:
+            n += db.execute("insert or ignore into jobs(batch,key,params,status) values(?,?,?,?)",
+                            (name, key_of(p), json.dumps(p, sort_keys=True), "queued-gpu" if gpu else "queued")).rowcount
+        db.execute("commit")
+    except BaseException:
+        if db.in_transaction:
+            db.execute("rollback")
+        raise
     return n, sha
 
 

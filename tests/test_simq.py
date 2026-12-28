@@ -232,6 +232,41 @@ class Queue(Home):
                 after = now()
                 self.assertEqual((after[0], after[1][:-1], after[1][-1][4]), (before[0], before[1], "queued"))
 
+    def test_two_agents_who_submit_the_same_new_batch_at_once(self):
+        """The second one looked before the first had written, and ended in a traceback of the database. Now it waits, finds the batch and is told in words, or adds its jobs."""
+        def race(name, *asked):
+            """Both get to the database at the same moment: the file is locked until both wait for it. -> their answers, by the way they ended"""
+            go = lambda n, more: subprocess.Popen([sys.executable, "-m", "simq", "submit", "--batch", name, "--entry", "simq.testing:echo", "--jobs", "-", *more], cwd=ROOT, env=self.env,
+                                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            db = sqlite3.connect(self.home / "queue.sqlite", isolation_level=None)
+            db.execute("begin immediate")
+            try:
+                both = [go(n, more) for n, more in enumerate(asked)]
+                for n, p in enumerate(both):
+                    p.stdin.write(json.dumps(dict(i=n)))
+                    p.stdin.close()
+                    p.stdin = None
+                time.sleep(2.)
+            finally:
+                db.execute("rollback")
+                db.close()
+            out = [(p.communicate(timeout=90)[0], p.returncode) for p in both]
+            self.assertNotIn("Traceback", "".join(x for x, _ in out))
+            return sorted(out, key=lambda x: x[1])
+        self.submit("first", "echo", [dict(i=0)])                                                       # the file is there
+        (won, a), (lost, b) = race("x", ("--track", "pkg1", "--priority", "26"), ("--track", "pkg4", "--priority", "31"))
+        self.assertEqual((a, b), (0, 1), (won, lost))
+        row, = [json.loads(self.call("status", "x"))]
+        self.assertIn(row["priority"], (26, 31))
+        self.assertEqual(row["queued"], 1)                                                              # the job of the one, and nothing of the other
+        self.assertIn(f"x: 1 jobs added at {row['commit_sha'][:9]}, priority {row['priority']}", won)
+        self.assertIn(f"Batch x exists with priority {row['priority']}, and submit does not move a batch", lost)
+        answers = race("y", ("--track", "pkg1"), ("--track", "pkg4"))
+        row, = [json.loads(self.call("status", "y"))]
+        self.assertEqual(([code for _, code in answers], row["queued"], row["priority"]), ([0, 0], 2, store.PRIORITY[row["track"]]))
+        other = dict(pkg1="pkg4", pkg4="pkg1")[row["track"]]
+        self.assertEqual(sum(f"priority {row['priority']}. The batch belongs to track {row['track']}, not to {other}" in x for x, _ in answers), 1)     # who joined is told whose batch it is, and at which place
+
     def test_compare(self):
         def line(i, passed, **more):
             return json.dumps(dict(status="done", record=dict(block="h", index=i, task="mug", cell="item", condition="base", passed=passed,

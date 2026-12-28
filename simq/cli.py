@@ -134,7 +134,8 @@ def main():
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
                               a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0, a.mem)
-        print(f"{a.batch}: {n} jobs added at {sha[:9]}")
+        b = db.execute("select track, priority from batches where name=?", (a.batch,)).fetchone()
+        print(f"{a.batch}: {n} jobs added at {sha[:9]}, priority {b['priority']}" + f". The batch belongs to track {b['track']}, not to {a.track}" * (b["track"] != a.track))
     elif a.do == "status":
         for c in counts(db, a.batch):
             print(json.dumps(c))
