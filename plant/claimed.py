@@ -36,13 +36,14 @@ def side(r, sides=SIDES):
     return next((name for name, z in sides.items() if r["controller"] in z and r["options"] == table.options(z[r["controller"]])), None)
 
 
-def load(names, sides, conditions):
+def load(names, sides, conditions, lost=()):
     """-> (all runs of these batches, {(side, controller): {(set, index): {condition: run}}}, {who: number of runs that belong to no side}). ValueError when a job is not finished or
-    left no result. ``conditions``: {controller: names}. Runs of a side under further ones are in the first alone."""
+    left no result. ``conditions``: {controller: names}. Runs of a side under further ones are in the first alone. ``lost``: jobs (score.sets.print_of) that may lack a result, because the
+    claim has a rule for them. That of round 4 has none here."""
     if left := table.unfinished(names):
         raise ValueError(f"{left} jobs of {', '.join(names)} are not finished")
     runs, bad = table.load(names)
-    if bad:
+    if bad := [x for x in bad if sets.print_of(x["params"]) not in lost]:
         raise ValueError(f"{len(bad)} jobs left no result, the first: {bad[0]['status']}, {json.dumps(bad[0]['params'])}. Run them again (python -m simq retry), then ask again")
     found, other = defaultdict(lambda: defaultdict(dict)), Counter()
     for r in runs:

@@ -28,8 +28,9 @@ CONDITIONS = dict(camera=candidate.CONDITIONS, known=["mid", "firstbuild"])
 GATES = dict(once01=dict(mid=133, firstbuild=122), dev150=dict(mid=134, firstbuild=125))        # delivered with touch of 150, camera: under any of these no claim is asked for
 LIMITS = ("The force reading is an ideal one, and the part of the simulated wrist that tilts weighs 92 g. The drawn wrist is heavier: hardware/hand/manifest.json, wrist, pitching. "
           "No article can break in the simulation, so 22 N on a thin cup is untested. The wipe of 160 mm answers the scorer's limit of 120 mm. The tops of side counters are taken as level where the picture "
-          "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens. Partitions beside the back wall are flat and upright and "
-          "stand at most 0.92 m from the middle, as this generator draws them.")
+          "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens. Partitions beside the back wall are taken as flat and upright, as "
+          "this generator draws them, and the switch walls looks for them up to 0.92 m from the middle. In 22 of the 300 development rooms, all familiar, they stand farther out, up to 0.96 m, and it does not "
+          "look for those.")
 SAY = ("Simulated, one generator of rooms, body outboard155, both sets known to the authors of every step. Delivered runs in which the article was pressed on its support with more than 10 N went from "
        "60 to 110 of 1200 on these two sets, camera, four conditions. " + LIMITS)
 

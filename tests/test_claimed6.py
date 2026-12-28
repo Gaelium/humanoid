@@ -10,9 +10,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+from control import see
 from plant import candidate, candidate6, claimed, claimed6
 from robot.home_layout import FULL
-from score import compare, sets
+from score import compare, conditions, sets
 from tests import test_score_sets
 
 COMMIT = "a" * 40
@@ -29,7 +30,7 @@ def result(p, won, press=0., commit=COMMIT, sides=claimed6.SIDES):
         metrics = dict(way=dict.fromkeys(("pushed_mm", "turned_deg", "dragged_mm", "slid_mm", "scrapes"), 0.), hits=[], press=dict(push_N=0., peak_N=press)) if yes else {}
         runs.append(dict(request=dict(set=p["set"], index=p["index"], task=FULL[j], cell=cell, familiar=cell in sets.FAMILIAR, seed=p["index"], salt="s", offset="scene", start="held", claim=p.get("claim")),
                          controller=p["controller"], options={k: v for k, v in dict(p.get("options", {}), planner=p.get("planner")).items() if v}, body="outboard155", hand="broad", stepper="c",
-                         condition=dict(name=c, size=1), executed=yes, delivered_with_touch=yes, delivered=yes, strict=yes, cause="none" if yes else "refusing",
+                         condition=conditions.CONDITIONS[c].record(), executed=yes, delivered_with_touch=yes, delivered=yes, strict=yes, cause="none" if yes else "refusing",
                          refusal=None if yes else "no_path", events=[], metrics=metrics, hashes={}))
     return dict(status="done", params=p, commit=commit, machine="m", entry="score.run:one", record=dict(runs=runs))
 
@@ -71,6 +72,26 @@ class Lists(unittest.TestCase):
         chance = sum(math.comb(n, m) * (1 - won - lost) ** (n - m) * sum(math.comb(m, g) * won ** g * lost ** (m - g) for g in range(m + 1) if sure(g, m)) for m in range(70))
         self.assertAlmostEqual(chance, compare.power(n, won + lost, won - lost), places=6)
         self.assertIn(f"{chance:.2f}", claimed6.size()[2])
+        text = " ".join(claimed6.__doc__.split())                                           # more of 150 with 1 or 2 of 100 lost
+        found = lambda n, more, lost: round(100 * compare.power(n, more / 150 + 2 * lost, more / 150))
+        self.assertEqual([found(300, more, .01) for more in (7, 8, 9)], [88, 94, 97])
+        self.assertIn("in about 9 of 10 claims with 300 requests, and in 5 to 7 of 10 with 150", text)
+        self.assertEqual([found(150, more, .01) for more in (7, 8, 9)], [51, 61, 70])
+        self.assertIn(f"in {found(300, 7, .02)} to {found(300, 9, .02)} of 100 claims if 2 of 100 are lost and not 1, and 4 more of 150 with 1 of 100 lost in {found(300, 4, .01)} of 100", text)
+
+    def test_the_way_that_the_file_describes(self):
+        text = " ".join(claimed6.__doc__.split())
+        self.assertLess(text.index("mkdir -p FOLDER && test -w FOLDER"), text.index("score.sets claim once02"))    # a claim without the folder spends the set and writes no list
+        for name, batch in zip(claimed6.SETS, claimed6.BATCHES):
+            self.assertIn(batch, text)
+            self.assertIn(f"FOLDER/{name}.jsonl", text)
+        self.assertIn(f"--batch {claimed6.BATCHES[0]} --track pkg3 --commit REV --entry score.run:one --timeout 7200 --jobs FOLDER/once02.jsonl", text)
+        self.assertIn(f"plant.claimed6 read {' '.join(claimed6.BATCHES)}.", text)
+
+    def test_what_stands_beside_the_numbers_of_the_partitions(self):
+        far = [x for name in candidate6.SETS for c in sets.read(name)["cases"] if (x := .5 * c["room"]["aisle"] - .019) > see.FARTHER]      # their inner faces, as robot/home_room.py builds them
+        self.assertIn(f"up to {see.FARTHER:.2f} m from the middle. In {len(far)} of the 300 development rooms, all familiar, they stand farther out, up to {max(far):.2f} m", candidate6.LIMITS)
+        self.assertTrue(all(c["cell"] in sets.FAMILIAR for name in candidate6.SETS for c in sets.read(name)["cases"] if .5 * c["room"]["aisle"] - .019 > see.FARTHER))
 
 
 class Reader(unittest.TestCase):
@@ -79,7 +100,8 @@ class Reader(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.root = Path(d.name)
         self.index = {name: entry(name) for name in claimed6.SETS}
-        for p in (patch.object(compare, "detectable", lambda *a: 0.), patch.object(compare, "DRAWS", 4000), patch.object(sets, "listed", lambda: self.index)):
+        for p in (patch.object(compare, "detectable", lambda *a: 0.), patch.object(compare, "DRAWS", 4000), patch.object(sets, "listed", lambda: self.index),
+                  patch.object(claimed6, "differing", lambda commit: [])):
             p.start()
             self.addCleanup(p.stop)
 
@@ -114,8 +136,11 @@ class Reader(unittest.TestCase):
             r["metrics"]["broke"] = "planner"
         half = len(lines) // 2
         text, data = claimed6.report([self.file(lines[:half], "a"), self.file(lines[half:], "b")])
-        self.assertIn(f"4200 simulated runs of once02 and once03 from {self.root / 'a'}, {self.root / 'b'}, commits aaaaaaaaa; 2 programs broke and count as failures\nclaims {self.index['once02']['claim']}, "
-                      f"{self.index['once03']['claim']}: {claimed6.SAY}", text)
+        self.assertIn(f"4200 simulated runs of once02 and once03 from {self.root / 'a'}, {self.root / 'b'}, commits aaaaaaaaa; 2 programs broke and count as failures\n"
+                      "Programs that broke inside finished jobs, a failure of their side: camera base 0, camera round4 0, camera candidate 0, known round4 2; known round4, once03 149, mid (planner); "
+                      "known round4, once03 149, firstbuild (planner)\nNOT THE BATCHES", text)
+        self.assertIn(f"\nclaims {self.index['once02']['claim']}, {self.index['once03']['claim']}: {claimed6.SAY}\n", text)
+        self.assertIsNone(data["stands_if_broken_had_delivered"])                           # known is no side of a comparison
         self.assertNotIn("NO CLAIM", text)
         self.assertNotIn("Left out", text)
         self.assertEqual(data["stands"], [1, 2, 3])
@@ -147,6 +172,61 @@ class Reader(unittest.TestCase):
         _, found, *_ = claimed6.gather([self.file(lines)])
         a, b = claimed6.by_column(found, "round4", "mid", "delivered_with_touch"), claimed.test(found, "camera", "round4", "mid")
         self.assertEqual({k: a[k] for k in a if k != "by"}, {k: b[k] for k in a if k != "by"})      # the comparison by delivered and strict is that of score.compare
+
+    def queued(self, lines, lost):
+        """As the queue writes them: a line for every try. ``lost``: {place in the list: how its first tries ended}"""
+        out = []
+        for i, x in enumerate(lines):
+            out += [dict(x, batch="b", job=i, status=s, record=None, error=f"{s} at last") for s in lost.get(i, ()) if s != "done"] + [dict(x, batch="b", job=i)] * ("done" in lost.get(i, ("done",)))
+        return self.file(out)
+
+    def test_a_job_without_a_result_counts_against_the_candidate_after_one_retry(self):
+        """Request 4 of once02 is delivered by every side, 149 by none."""
+        lines, twice = self.lines(self.usual), ("timeout", "error")
+        base, old, new, known = range(4)                                                    # the four jobs of a request
+        for lost, why in (({4 * 4 + new: ("timeout",)}, "1 jobs left no result, the first: timeout"), ({4 * 4 + new: twice, 4 * 149: ("error",)}, "1 jobs left no result, the first: error")):
+            with self.assertRaisesRegex(ValueError, why):
+                claimed6.gather([self.queued(lines, lost)])
+        text, data = claimed6.report([self.queued(lines, {4 * 4 + new: twice, 4 * 149 + base: twice, 4 * 149 + old: twice, 4 * 149 + known: twice, 4 * 9 + old: ("timeout", "done")})])
+        self.assertEqual([(z["a"], z["b"], z["gains"], z["losses"]) for z in data["comparisons"]], [(121, 239, 122, 4), (211, 239, 32, 4), (211, 239, 32, 4)])      # 120, 210 and 240 before
+        self.assertEqual({c: (z["a"], z["b"]) for c, z in data["known"].items()}, dict.fromkeys(("mid", "firstbuild"), (253, 239)))
+        more = {(z["against"], z["what"]): (z["a"], z["b"]) for z in data["secondary"]}
+        for column in ("gentle", "delivered", "strict"):
+            self.assertEqual((more["base", f"{column}, none"], more["round4", f"{column}, none"]), ((121, 239), (211, 239)))
+        self.assertEqual((data["targets"]["firstbuild"]["delivered"], data["broke"], data["stands"]), (239, 0, [1, 2, 3]))
+        self.assertIn(f"{4200 - 3 * 4 - 2} simulated runs of once02 and once03", text)
+        self.assertIn("NO RESULT AFTER ONE RETRY, 4 jobs. They count against the candidate in each of their conditions and every column, and stand under refused: camera candidate, once02 4 (timeout, then error); "
+                      "camera base, once02 149 (timeout, then error); camera round4, once02 149 (timeout, then error); known round4, once02 149 (timeout, then error)\n", text)
+        self.assertIn("Tried more than once, 1 jobs, whose last result counts: camera round4, once02 9 (timeout, then done)\n", text)
+        # a third try is no way out: the candidate had a result there, and it doesn't count
+        text, data = claimed6.report([self.queued(lines, {4 * 4 + new: (*twice, "done")})])
+        self.assertEqual((data["comparisons"][1]["b"], data["comparisons"][1]["losses"]), (239, 3))
+        self.assertIn("camera candidate, once02 4 (timeout, then error, then done)", text)
+
+    def test_programs_that_broke_are_counted_by_side(self):
+        """As the separate check of 28 December 2026 had it: round 4 is as good as the candidate, but breaks in 6 requests."""
+        lines = self.lines(lambda name, i, side, c: i < 60 if side == "base" else i < 100 and (side != "round4" or i not in (1, 2, 3)))
+        for x in lines:
+            if x["params"]["index"] in (1, 2, 3) and x["params"].get("planner") == candidate.PLANNER["camera"]:
+                for r in x["record"]["runs"]:
+                    r["metrics"]["broke"] = "controller"
+        text, data = claimed6.report([self.file(lines)])
+        two = data["comparisons"][1]
+        self.assertEqual((two["gains"], two["losses"], data["stands"], data["broke"], data["stands_if_broken_had_delivered"]), (6, 0, [1, 2, 3], 24, [1]))
+        self.assertIn("Programs that broke inside finished jobs, a failure of their side: camera base 0, camera round4 24, camera candidate 0, known round4 0; camera round4, once02 1, none (controller);", text)
+        self.assertIn("If those of base and round 4 had delivered instead, which is not the claim:\n  (1) 120 -> 200 of 300, won 80, lost 0", text)
+        self.assertIn("  (2) 200 -> 200 of 300, won 0, lost 0", text)
+        self.assertIn("  and what would stand: (1)\n", text)
+        _, data = claimed6.report([self.file(self.lines(self.usual))])
+        self.assertEqual((data["broke"], data["broken"], data["again"], data["stands_if_broken_had_delivered"]), (0, [], [], None))
+
+    def test_a_rerun_says_that_it_is_one(self):
+        lines = self.lines(self.usual)
+        half, word = len(lines) // 2, "NOT THE BATCHES OF THE CLAIM, which is read from once02-r6 and once03-r6: this is a rerun"
+        a, b = self.file(lines[:half], "x"), self.file(lines[half:], "y")
+        self.assertIn(word, claimed6.report([a, b])[0])
+        with patch.object(claimed6, "BATCHES", (b, a)):
+            self.assertNotIn(word, claimed6.report([a, b])[0])
 
     def test_the_list_ends_at_the_first_that_does_not_come_out(self):
         for name, won, word in (("none", lambda s, i, side, c: self.usual(s, i, side, c) if c != "firstbuild" or side == "base" else i < 100 + 2 * (side == "candidate"), "NOT SIGNIFICANT: THE LIST ENDS HERE"),
@@ -232,8 +312,17 @@ class Lead(unittest.TestCase):
                 files[-1].write_text("\n".join(json.dumps(result(p, lambda side, c: side != "base", commit=rev)) for p in jobs))
                 self.commit(f"{name} is claimed")
             text, data = claimed6.report([str(x) for x in files])
-        self.assertEqual((data["stands"], data["comparisons"][0]["gains"], list(data["claims"])), ([1], 30, list(names)))
-        self.assertNotIn("NO CLAIM", text)
+            self.assertEqual((data["stands"], data["comparisons"][0]["gains"], list(data["claims"])), ([1], 30, list(names)))
+            self.assertNotIn("NO CLAIM", text)
+            # it is read with the code of the claimed commit
+            code = self.root / "plant/claimed6.py"
+            code.parent.mkdir(exist_ok=True)
+            code.write_text("ORDER = 1\n")
+            self.assertEqual(claimed6.differing(self.commit("the reader")), [])
+            with self.assertRaisesRegex(ValueError, f"Not the code of the claimed commit {rev[:9]}: plant/claimed6.py. Read the claim in a checkout"):
+                claimed6.gather([str(x) for x in files])
+            with self.assertRaisesRegex(ValueError, "git can't compare this code with the claimed commit bbbbbbbbb"):
+                claimed6.differing("b" * 40)
 
 
 class Command(unittest.TestCase):
