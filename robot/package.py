@@ -180,7 +180,7 @@ class Unit:
     half      half sizes of the box over which the added pitching mass is spread, for its inertia
     case      lower and upper corner of the box that can hit something, or ()
     tail      the same of a second one, for what hangs behind and below
-    more      further boxes that can hit something: (body: turret or fore, name, lower corner, upper corner), m, from the point where yaw and pitch axis cross
+    more      further boxes that can hit something: (body: pitching, turret or fore, name, lower corner, upper corner), m, from the point where yaw and pitch axis cross
     """
     pitching:tuple=(0.,0.,0.)
     palm:tuple=(0.,0.,0.)
@@ -210,11 +210,12 @@ class Unit:
 # discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos, cheeks, pinions and the clutch has 571.1 g with its middle
 # 60 mm above the pitch axis, structure() 203 g there. The forearm end with cage, yaw servos, pulleys, belt and the tube of 365 mm comes to .86 kg, structure() has .70: the .16 kg too much are the cage, the servo plate and what holds it, and they are
 # added to the yoke, .16 m further out than they are. case: hub, foot, spool, pitch
-# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. 
+# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter. plug: the plug of the converter, which stands 9.4 mm out of the back of the tail, on the left of both hands. head: the
+# head of the M5 at the lower end of the bar, 5 mm in front of the tail. Not in the shapes: the cable coil in front of the pitch wheels, which stands up to 3.2 mm out of the case. It gives way.
 # more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. cheek: two sheets on the outside of each arm and
 # the heads of their M3. motor: a pitch servo, 73 mm from the middle. On the forearm the cage, the heads of its four M5 below it, the two long screws of the servo plate up to the cage, the front of that plate with its strip, the
 # belt, which is as wide as the two servo pulleys at the back, in three steps, the last with the clutch, the bridge over the servo pulleys, and the cables that bend out of the spindle. The drawing before had a printed block 46 mm
-# longer at the back with a heel behind it, narrower pulleys and the pitch servos 6.7 mm further in. The planners take a name that begins with l or r behind the letter of the arm for a finger, so no box here begins so.
+# longer at the back with a heel behind it, narrower pulleys and the pitch servos 6.7 mm further in; no batch of it but pkg5-dr2 knew plug and screw head. The planners take a name that begins with l or r behind the letter of the arm for a finger, so no box here begins so.
 # blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
@@ -225,7 +226,8 @@ OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for
     ("fore","cage",-.082,.027,0.,.027,.1001,.1399),("fore","bolts",-.0783,-.0377,.0169,.0255,.0951,.1001),("fore","jacks",-.1839,-.082,0.,.0142,.1350,.1444),("fore","plate",-.208,-.1839,0.,.0175,.1350,.1444),
     ("fore","back",-.208,-.140,0.,.0470,.1440,.1540),("fore","mid",-.140,-.070,0.,.0405,.1440,.1540),("fore","near",-.070,.0280,0.,.0340,.1412,.1580),("fore","bridge",-.2560,-.2148,0.,.0360,.1541,.1590),
     ("fore","cable",-.100,.0055,0.,.0055,.1580,.1654)) for side,s in (("l",1.),("r",-1.)))
-UNITS={"drawn":Unit((.2405,-.0022,-.0054),(.052,.037,0.),(.527,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
+HANGS=("pitching","plug",(-.0536,.0127,-.0371),(-.0442,.0177,-.0291)),("pitching","head",(-.0099,-.0043,-.0423),(-.0049,.0043,-.0337))      # what stands out of the tail
+UNITS={"drawn":Unit((.2405,-.0022,-.0054),(.052,.037,0.),(.527,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE+HANGS),
        "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
 UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 # To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the
@@ -233,10 +235,10 @@ UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 UNITS["bare"]=replace(UNITS["blocks"],case=())
 UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
 UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
-UNITS["hull"]=Unit(case=UNITS["drawn"].case,tail=UNITS["drawn"].tail,more=OUTSIDE)      # as large as drawn and without any weight beyond the 92 g
+UNITS["hull"]=Unit(case=UNITS["drawn"].case,tail=UNITS["drawn"].tail,more=UNITS["drawn"].more)      # as large as drawn and without any weight beyond the 92 g
 # Which part of the drawing costs a request: the weight as drawn, less the bar that hangs behind and below, or less the belt with its cables. Nobody's design.
-UNITS["tailless"]=replace(UNITS["drawn"],tail=())
-UNITS["beltless"]=replace(UNITS["drawn"],more=tuple(b for b in OUTSIDE if b[1][:-1] not in ("back","mid","near","cable")))
+UNITS["tailless"]=replace(UNITS["drawn"],tail=(),more=OUTSIDE)
+UNITS["beltless"]=replace(UNITS["drawn"],more=tuple(b for b in UNITS["drawn"].more if b[1][:-1] not in ("back","mid","near","cable")))
 
 
 def fit_unit(xml,unit,sample=None):

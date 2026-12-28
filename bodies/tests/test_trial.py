@@ -130,12 +130,25 @@ class Design(unittest.TestCase):
                 trial.one(dict(wrong, set="dev150", index=0, controller="known", conditions=["none"]))
         told = bodies.settings(p["body"], p["hand"], p["wrist"]["mass"])
         self.assertEqual(set(told), {"variant", "closing", "wrist_case"})
-        self.assertGreater(len(bodies.LEFT_OUT), 6)
 
     def test_its_lists_are_those_of_the_candidate(self):
         jobs = trial.design()
-        self.assertEqual([{k: v for k, v in j.items() if k not in ("design", "conditions")} for j in jobs], [{k: v for k, v in j.items() if k != "conditions"} for j in candidate.jobs("dev150", indices=range(60))])
-        self.assertEqual({(j["design"], *j["conditions"]) for j in jobs}, {("drawn", "none", "firstbuild")})
+        robot = bodies.DESIGNS["drawn"]
+        self.assertEqual(jobs, [dict(j, conditions=["none", "firstbuild"], **robot) for j in candidate.jobs("dev150", indices=range(60))])
+
+    def test_a_job_that_died_counts_against_the_robot_that_it_was_for(self):
+        """score.table knows only the parameters of such a job."""
+        from score import table as counts
+        for j in (trial.design()[0], next(trial.fresh("design"))):
+            r = counts.failed(dict(params=j, status="error", error=""))[0]
+            self.assertEqual((r["body"], r["hand"], r["options"]["wrist"], r["delivered_with_touch"]), ("outboard155", "cad_pair", bodies.DESIGNS["drawn"]["wrist"], False))
+
+    def test_what_is_left_out_stands_under_the_counts(self):
+        run = lambda **options: dict(options=options)
+        self.assertEqual(trial.left_out([run(), run(wrist=dict(cell="honest"))]), [])
+        said = trial.left_out([run(), run(wrist=dict(mass="drawn", plan=True))])
+        self.assertIn("1 runs with the drawn wrist", said[0])
+        self.assertEqual(len(said), 1 + len(bodies.LEFT_OUT))
 
     def test_the_draw_follows_its_rule(self):
         """Two of each task, one in either kind of room where both are left, none that was used, and the same again."""
@@ -155,7 +168,7 @@ class Design(unittest.TestCase):
 
     def test_both_sides_get_the_same_requests(self):
         drawn, common = (list(trial.fresh(side)) for side in ("design", "common"))
-        self.assertEqual((len(drawn), [dict(j, design="drawn") for j in common]), (60, drawn))
+        self.assertEqual((len(drawn), [dict(j, **bodies.DESIGNS["drawn"]) for j in common]), (60, drawn))
         gone = json.loads((model.DATA / trial.FRESH).read_text())["used"]
         self.assertFalse([j for j in drawn if j["index"] in gone[j["set"]]])
         self.assertEqual({(j["controller"], *j["conditions"]) for j in drawn}, {("known", "firstbuild"), ("camera", "firstbuild")})

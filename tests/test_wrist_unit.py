@@ -91,7 +91,7 @@ class Unit(unittest.TestCase):
         # what stands out besides: read from the solids' own numbers, wristparams.py, to a tenth of a millimetre
         from hardware.hand import wristparams as W
         more = {name[:-1]: 1e3 * np.array([lo, hi]) for _, name, lo, hi in unit.more if name.endswith("l")}
-        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "back", "mid", "near", "bridge", "cable"})
+        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "back", "mid", "near", "bridge", "cable", "plu", "hea"})
         self.assertEqual([name for _, name, _, _ in unit.more if name[0] in "lr"], [])              # the planners would take it for a finger
         for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("cage", (0., W.CAGE["wide"])), ("motor", (W.PITCH_HORN, W.PITCH_HORN + 37.8))):
             np.testing.assert_allclose(more[name][:, 1], want, atol=.11, err_msg=name)
@@ -119,6 +119,11 @@ class Unit(unittest.TestCase):
             self.assertTrue(more[name][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more[name][1, 2] >= .5 * sum(W.SERVO_PLATE) + thick, more[name])
             self.assertGreaterEqual(more[name][1, 2], more["back"][0, 2])                                           # no gap up to the belt
         np.testing.assert_allclose(more["plate"][1, :2], [W.JACK["front"], W.JACK["half"]], atol=.11)
+        hangs = {name: 1e3 * np.array([lo, hi]) for body, name, lo, hi in unit.more if body == "pitching"}
+        (a, y, z), (_, wide, thick), (long, high, deep) = W.BOARD["at"], W.BOARD["size"], W.BOARD["plug"]              # as wristcad.rooms() places it
+        np.testing.assert_allclose(hangs["plug"].T.ravel(), [a - long, 1e3 * unit.tail[0][0], y + thick, y + thick + deep, z + .5 * (wide - high), z + .5 * (wide + high)], atol=.11)
+        low, front = W.PULL_Z - W.CELL["holes"], -W.BRACKET[0]                                                     # the M5 at the lower end of the bar, its head 5 x 8.5 mm in front of the bracket
+        np.testing.assert_allclose(hangs["head"].T.ravel(), [front, front + 5., -4.25, 4.25, low - 4.25, low + 4.25], atol=.11)
         x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
         self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
@@ -169,6 +174,20 @@ class Unit(unittest.TestCase):
         bare.c["wrist_case"] = "drawn"          # the case alone weighs nothing
         with package.carried():
             self.assertEqual(still(bare).m.body_subtreemass[0], still(self.prog).m.body_subtreemass[0])
+
+    def test_the_play_that_is_left_out_is_compared_with_the_play_that_is_simulated(self):
+        """The list once took the play of the condition none for that of a first build."""
+        from hardware.hand import yoke
+        from score import conditions
+        said, own = bodies.LEFT_OUT[0], still(self.prog).servo
+        turns = own.play > .0005                                                                                   # all but the lifts
+        self.assertEqual((int(turns.sum()), conditions.CONDITIONS["none"].play_mrad), (10, 0.))                     # none adds nothing to what the joints have
+        np.testing.assert_allclose(own.play[turns], .0035, rtol=.16)                                               # each its own, by up to 15 %
+        self.assertIn(f"3.5 mrad in the condition none and {conditions.CONDITIONS['firstbuild'].play_mrad:g} in firstbuild", said)
+        z = yoke.play()
+        low, high = ({k: f"{v[i]:.0f}" for k, v in z.items()} for i in (0, 1))
+        self.assertIn("pitch {} to {}, roll {} to {} and yaw {} to {}".format(*(x[k] for k in ("pitch", "roll", "yaw") for x in (low, high))), said)
+        self.assertIn(f"{z['pitch'][2]:.0f}, {z['roll'][2]:.0f} and {z['yaw'][2]:.0f} if", said)
 
     def test_a_scored_run_refuses_what_would_not_reach_the_planner(self):
         """Its planner works in a process of its own. A switch that is taken and does nothing gives rows with a wrong label: 52 of them, on 27 December 2026."""
