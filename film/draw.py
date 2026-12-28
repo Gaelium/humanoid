@@ -665,8 +665,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
-        for k, line in enumerate(reversed(more)):              # from the lowest line up
-            put(draw, 24, H - 118 - 34 * k, f"{line}.", 28, WHITE, width=W - 48)
+        for k, line in enumerate(more):
+            put(draw, 24, H - 84 - 34 * (len(more) - k), f"{line}.", 28, WHITE, width=W - 48)
         put(draw, 24, H - 48, f"Every request is shown, failures too. The replays end in the same states as the {ran(refs)} runs. Not a real robot.", 30, GREY, width=W - 48)
         return last
     small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), words.unbuilt(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
