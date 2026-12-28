@@ -285,6 +285,7 @@ def cage(name):
             ("cage", "two of the four tabs of a plate carry what the other plate pulls back", high / 2. / (W.SHEET8 * (t - .1)), a6, "MPa"),
             ("cage", "presses on two walls of a tube of 6063", m / (2. / 3. * on) / (2. * W.FORE_TUBE["wall"] * on / 2.) * 2., WALL_YIELD, "MPa"),
             ("M5 of the cage", "two of them hold all of the moment", m * max(a, b) / (2. * (a * a + b * b)), joint.tension(cell.WEAK, CAGED, 5.), "N"),
+            ("cage", "a push along the spindle on the outer ring of the lower bearing: only its glue holds it", c["push"] / (pi * W.YAW_BALL[0][1] * t), GLUE, "MPa"),
             ("pin of the cage", "a push along the forearm on two walls of the tube", c["push"] / (2. * 5. * W.FORE_TUBE["wall"]), WALL_YIELD, "MPa")]
 
 

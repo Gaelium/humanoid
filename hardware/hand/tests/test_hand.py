@@ -994,8 +994,8 @@ class Hand(unittest.TestCase):
         self.assertTrue(flat * holds < turns < holds)
         self.assertGreater(cell.slips("largest")[0], cell.flat_head(6.1) / cell.preload("bar_low") * holds)
 
-    def test_bridge(self):
-        """The three M5 of the bridge by hand, with both strands where they run."""
+    def test_bridge_and_lower_bearing(self):
+        """The three M5 of the bridge by hand, with both strands where they run, and the glue round the lower yaw bearing."""
         R, r, far = 32 * 5. / (2. * np.pi), 26 * 5. / (2. * np.pi), np.hypot(248.4, 28.)
         turn = yoke.lets_go() / R
         lean = np.arcsin(28. / far) - np.arcsin((R - r) / far)
@@ -1013,6 +1013,8 @@ class Hand(unittest.TestCase):
         rows = {r_[1]: r_ for r_ in yoke.margins("palm")}
         pinned = next(v for k, v in rows.items() if "lock pin in" in k)
         self.assertLess(pinned[2], .9 * pinned[3])
+        glued = next(v for k, v in rows.items() if k.startswith("a push along the spindle"))
+        self.assertAlmostEqual(glued[2], 1.5 * 343. / (np.pi * 37. * 4.826), 3)
 
     def test_pitch_drive_and_falling_hand(self):
         """The bearing of the neck takes the push of the teeth, not the shaft of the servo. Without power the hand falls: a free fall by hand, and friction that slows it."""
