@@ -33,7 +33,7 @@ import numpy as np
 
 from robot.cad_load import combine
 
-from . import order, cad, wristcad, params as P, wristparams as W       # order first: it says in words what is wrong with a number typed into params.py
+from . import order, cad, loop, wristcad, params as P, wristparams as W       # order first: it says in words what is wrong with a number typed into params.py
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
@@ -252,7 +252,7 @@ def threads():
 
 def blocked():
     """Puts the wrist together by wristcad.STEPS: [step, what comes in or is tightened, what stands in its way, mm3]. Every part comes in along its way, every screw needs room for its
-    head and its key, every nut of the cell for a spanner. Empty when the order works. A screw that no step tightens, and a part that no step brings, are named too."""
+    head and its key, every nut of the cell for a spanner. Empty when the order works. A screw that no step tightens, and a part that no step brings, are named too. The belt is not elastic: loop_on()."""
     solids = {n: s for n, _, s in wristcad.placed()}
     ways, out, done, screwed = wristcad.paths(), [], {}, threads()
     fixed = {f["name"]: [f"screw {f['name']}", f"nut {f['name']}"] for f in wristcad.fasteners()}
@@ -264,15 +264,92 @@ def blocked():
         stands = {k: s for b in base for k, s in done[b].items()}
         for name, way in comes.items():
             moving = done[name[5:]] if name.startswith("step ") else {name: solids[name]}
-            for mm in (1., 3., 8., 20., 40.) if way else ():
+            if name == "belt":
+                out.extend([step, *row] for row in loop_on(stands, done["drive"]))
+            for mm in (1., 3., 8., 20., 40.) if way and name != "belt" else ():
                 meets(step, name, [s.translate(cq.Vector(*way) * mm) for s in moving.values()], stands, [b for b in stands if name in screwed.get(b, ())])       # a part that is turned onto its screw
             stands.update(moving)
         for name in (n for n in ways if n.startswith(tight)) if tight else ():
             meets(step, name, [ways[name][1]], stands, ways[name][0])
         done[step] = dict(stands, **{k: solids[k] for n, ks in fixed.items() if tight and n.startswith(tight) for k in ks if k in solids})
     times = lambda n: sum(n.startswith(tight) for _, _, tight in wristcad.STEPS.values() if tight)
-    brought = {k for d in done.values() for k in d} | {"belt"}      # the belt is laid round the pulleys before the servo plate is pulled back
+    brought = {k for d in done.values() for k in d}
     return out + [["no step or two", n, "", 0.] for n in ways if times(n) != 1] + [["no step", n, "", 0.] for n in solids if n not in brought]
+
+
+def loop_on(stands, drive):
+    """How the belt gets on, a closed loop of W.PULLEY["long"]: [what moves, what stands in its way, mm3], and a row if the belt is too short for that. The plate with servos, pulleys and bridge stands W.FORWARD nearer to the spindle.
+    The loop comes down from above, over the flange of the yaw pulley and over the bridge, down to the height of the teeth. Then the plate goes back until it is tight."""
+    need, loose = wristcad.loose_belt()
+    out = [["the belt is too short", "", round(need - W.PULLEY["long"], 2)]] if need > W.PULLEY["long"] else []
+    near = lambda mm: [(k, s.translate(cq.Vector(mm, 0, 0))) for k, s in drive.items()]
+    rest = [(k, s) for k, s in stands.items() if k not in drive]
+    for mm in (0., 1., 3., 8., 20., 40.):
+        s = loose.translate(cq.Vector(0, 0, mm))
+        out += [["belt", b, round(v, 2)] for b, t in rest + near(W.FORWARD) for v in (shared(s, t),) if v > .05]
+    for mm in (W.FORWARD, .75 * W.FORWARD, .5 * W.FORWARD, .25 * W.FORWARD, 1.):
+        out += [[a, b, round(v, 2)] for a, s in near(mm) for b, t in rest for v in (shared(s, t),) if v > .05]
+    return out
+
+
+TOUCH = .35                 # mm. Two parts that turn against each other and stand nearer than that are a mistake, unless RUBS says why they do
+RUBS = {("pinion", "pitch_wheel"): (0., "teeth"), ("roll_pinion", "roll_wheel"): (0., "teeth"), ("belt", "pulley_low"): (.1, "teeth, the belt is drawn without its own"), ("belt", "pulley_high"): (.1, "the same"), ("belt", "rim_"): (.1, "the same"),
+        ("belt", "pulley_disc"): (.1, "the belt runs beside the rim of the disc and turns with it"), ("rim_", "hub"): (.25, "PTFE tape between them, they turn when the clutch slips"),
+        ("lining", "rim_"): (0., "the clutch"), ("lining", "hub"): (0., "the clutch"), ("lining", "lid"): (0., "the clutch"),
+        ("ball_ring", "ball"): (.1, "on the inner ring, so far inside the seal"), ("yaw_shim", "yaw_ball_low"): (.1, "the same"), ("pulley_ring", "yaw_ball_high"): (.1, "the same"), ("axle", "bearing_"): (.1, "the same"),
+        ("screw pitch_mid", "pitch_servo"): (0., "its thread in the shaft"), ("screw pulley_mid", "yaw_servo"): (0., "its thread in the shaft")}         # and the least that has to be between them, mm
+
+
+def turners(items):
+    """Every body as (label, what it turns with, solid): unit, yoke and forearm, and what turns by itself between them. A ball bearing comes as two bodies, the inner ring, and the outer one with the seals; a servo as its case and
+    its horn. The pinions are discs here."""
+    split = {"bearing_rear": ("palm", "unit"), "bearing_front": ("palm", "unit"), "yaw_ball_low": ("yoke", "forearm"), "yaw_ball_high": ("yoke", "forearm")}
+    for side in ("+1", "-1"):
+        split.update({"ball" + side: ("unit", "yoke"), "neck" + side: ("neck" + side, "yoke"), "pulley_ball" + side: ("forearm", "pulley" + side)})
+    out = []
+    for n, g, s in items:
+        base, side = n.split(" ")[-1], n[-2:] if n[-2:] in ("+1", "-1") else ""
+        if n in split:
+            b, inner = s.BoundingBox(), next(v for k, v in W.SHOULDER.items() if n.startswith(k))[0] / 2.
+            low, high, mid = (b.xmin, b.ymin, b.zmin), (b.xmax, b.ymax, b.zmax), b.center.toTuple()
+            k = int(np.argmin(np.subtract(high, low)))
+            ring = cad.rod("xyz"[k], inner, low[k] - 1., high[k] + 1., *(v for i, v in enumerate(mid) if i != k))
+            out += [(n + ", inner ring", split[n][0], cad.solid(s.intersect(ring))), (n + ", outer ring and seal", split[n][1], cad.solid(s.cut(ring)))]
+            continue
+        if base.startswith(("pitch_servo", "yaw_servo")):
+            v, pitch = -1 if side == "-1" else 1, base.startswith("pitch")
+            horn = cad.rod("y", 9.65, *sorted((v * W.PITCH_HORN, v * (W.PITCH_HORN + W.HORN_THICK))), 0., W.AXIS) if pitch else cad.rod("z", 9.65, W.YAW_HORN - W.HORN_THICK, W.YAW_HORN, W.PULLEY["x"], v * W.PULLEY["y"])
+            out += [(n + ", horn", ("neck" if pitch else "pulley") + side, cad.solid(s.intersect(horn))), (n + ", case", g, cad.solid(s.cut(horn)))]
+            continue
+        own = (("roll_", "disc"), "roll" + side), (("pinion", "core_", "dowel_", "pitch_set", "pitch_mid"), "neck" + side), (("shim", "ball_ring"), "unit"), (("rim_",), "rim"), (("lining",), "lining"), \
+              (("pulley_shim", "pulley_disc", "pulley_low", "pulley_high", "yaw_set", "pulley_mid"), "pulley" + side), (("belt",), "belt")
+        mine = next((w for k, w in own if base.startswith(k) and base != "roll_wheel"), None)
+        out.append((n, mine or {"foot": "unit", "leaf": "unit", "hub": "unit"}.get(g, g), plain(n, s) if n.startswith(("pinion", "roll_pinion")) else s))
+    return out
+
+
+def rubs(items):
+    """(what turns against each other and is nearer than TOUCH: [one, other, mm], has to be empty; the pairs of RUBS with the smallest distance found). At the angles of the drawing: what passes what on the way is in swings()."""
+    rows, bad, meant = [(n, g, s, s.BoundingBox()) for n, g, s in turners(items)], [], {}
+    for i, (a, g, s, p) in enumerate(rows):
+        for b, h, t, q in rows[i + 1:]:
+            if g == h or a.split(",")[0] == b.split(",")[0] or any(getattr(p, k + "min") > getattr(q, k + "max") + TOUCH or getattr(q, k + "min") > getattr(p, k + "max") + TOUCH for k in "xyz"):
+                continue
+            why = next((k for k in RUBS if a.startswith(k[0]) and b.startswith(k[1]) or b.startswith(k[0]) and a.startswith(k[1])), None)
+            d = round(float(s.distance(t)), 3)
+            if d < TOUCH and why and d >= RUBS[why][0]:
+                meant[" / ".join(why)] = min(d, meant.get(" / ".join(why), 9.))
+            elif d < TOUCH:
+                bad.append([a, b, d])
+    return bad, meant
+
+
+def locked(items):
+    """mm3 that the pin W.LOCK and the 80 mm above it share with anything: its hole in bridge and pulley has to be free, with a hand above it."""
+    pin = wristcad.lock()
+    b = pin.BoundingBox()
+    way = cad.rod("z", W.LOCK["pin"][0] / 2., b.zmin, b.zmax + wristcad.KEY, b.center.x, b.center.y)
+    return [[n, round(v, 2)] for n, _, s in items for v in (shared(way, s),) if v > .01]
 
 
 def closest(first, second, enough=1e3):
@@ -301,8 +378,8 @@ def swings(items):
     before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. And the yaw joint: the smallest distance between what hangs on the spindle and the
     forearm over the whole turn of the simulated joint to both sides, and how far it could turn before that falls below .3 mm, 180 being all the way. Degrees and mm."""
     turn = lambda s, axis, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(*axis), a) if a else s
-    small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle"
-    still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("block", "tube30")) and not n.startswith(small)]
+    small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle", "hub", "rim", "lining", "lid", "spring", "dowel"
+    still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("cage_low", "tube30")) and not n.startswith(small)]
     unit = [plain(n, s) for n, g, s in items if g in ("foot", "leaf", "hub") and not n.startswith(("pitch_wheel", "ring", "screw", "nut", "leaf", "crown", "foot", "tube"))]
     coil = [s for n, s in wristcad.rooms() if n == "room_coil"]
     down = min(closest([turn(s, (0, 1, 0), a) for s in unit + coil], still, 20.) for a in range(0, 104, 8))
@@ -315,7 +392,7 @@ def swings(items):
             lo, hi = (mid, hi) if closest([turn(s, (0, 1, 0), mid) for s in moving], still, .3) < .3 else (lo, mid)
         up[f"{roll:g}"] = round(-hi, 1)
     fore = [s for n, g, s in items if g == "forearm" and not n.startswith(("yaw_ball", "belt"))]
-    hangs = [plain(n, s) for n, g, s in items if g == "yoke" and not n.startswith(("spindle", "yaw_shim", "pulley"))] + unit + [turn(s, (1, 0, 0), roll) for s in front for roll in (0., 90.)]
+    hangs = [plain(n, s) for n, g, s in items if g == "yoke" and not n.startswith(("spindle", "yaw_shim", "pulley", "screw clutch"))] + unit + [turn(s, (1, 0, 0), roll) for s in front for roll in (0., 90.)]
     least, free = 20., [180., 180.]
     for i, side in enumerate((1, -1)):
         for a in range(0, 181, 5):
@@ -324,7 +401,24 @@ def swings(items):
             if gap < .3:
                 free[i] = max(0., a - 5.)
                 break
-    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free))
+    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free), loop=loop_free(items))
+
+
+def loop_free(items):
+    """The cable at the pitch axis on its way from 20 degrees up to 103 down: the smallest distance between its surface and everything but the mast it is tied to and the tube it goes into, in mm, and its smallest radius."""
+    least = {}
+    unit, other = ([(n, plain(n, s)) for n, g, s in items if g in gs and n not in ("tray", "spindle") and not n.startswith(("belt", "leaf"))] for gs in (("palm", "foot", "hub"), ("yoke", "forearm")))
+    near = lambda s: s.BoundingBox().xmin < 60. and s.BoundingBox().xmax > -90. and s.BoundingBox().zmin < 100.
+    other = [(n, s) for n, s in other if near(s)]
+    for deg in list(loop.shapes())[::3] + [int(loop.TRAVEL[1])]:
+        line = cq.Wire.makePolygon([cq.Vector(*map(float, p)) for p in loop.curve(deg)[::3]])
+        with_hand = line.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), deg)
+        for what, turned, rows in (("unit", with_hand, unit), ("yoke", line, other)):
+            for n, s in rows:
+                v = turned.distance(s) - W.LOOP["thick"] / 2.
+                if v < least.get(what, (99.,))[0]:
+                    least[what] = round(float(v), 2), n, deg
+    return dict({k: list(v) for k, v in least.items()}, radius_mm=round(min(r for _, r, _ in loop.shapes().values()), 1))
 
 
 def meshes():
@@ -394,7 +488,8 @@ def wrist():
     whole = combine([r for g in ("foot", "leaf", "hub") for r in groups[g]])
     case = [s for a, g, s in items if g in ("foot", "leaf", "hub") and not a.startswith(("pitch_wheel", "ring", "roll_wheel", "screw pitch", "nut pitch"))]
     ends = max(s.BoundingBox().ymax for a, _, s in items if a in ("screw axis", "nut axis"))
-    return dict(note="NOT RELEASED: drawn and calculated, nothing built", sha256=W.sha(), ends_mm=round(max(ends, *(-s.BoundingBox().ymin for a, _, s in items if a in ("screw axis", "nut axis"))), 2), overlaps=hits, threads_mm=deep, blocked=blocked(), gaps_mm=gaps_, palm_mm=palm, swing=swings(items),
+    touching, meant = rubs(items)
+    return dict(note="NOT RELEASED: drawn and calculated, nothing built", sha256=W.sha(), ends_mm=round(max(ends, *(-s.BoundingBox().ymin for a, _, s in items if a in ("screw axis", "nut axis"))), 2), overlaps=hits, threads_mm=deep, blocked=blocked(), rubs=touching, meant_to_rub_mm=meant, lock_pin=locked(items), gaps_mm=gaps_, palm_mm=palm, swing=swings(items),
                 box_mm=bounds(case), grams={g: round(sum(r[0] for r in rows), 1) for g, rows in groups.items()}, pitching=dict(g=round(whole[0], 1), mm=[round(float(v), 2) for v in whole[1]]),
                 count=dict(bodies=len(items), screws=sum(a.startswith("screw") for a, _, _ in items)), parts=made)
 

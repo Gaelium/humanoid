@@ -60,7 +60,7 @@ PAD = 6.3, -32., 12.9                   # half width and upper end of the two pa
 CELL_GAP = 2. * SHEET4
 WASHER = .5, 7.                         # washer DIN 125 for M3: thickness, outside. One behind the cell and one in front of it: an M3 nut alone would stand on the rim of the M5 thread
 NUT3 = 2.4                              # height of an M3 nut
-BOARD = dict(size=(25.3, 23., 1.6), at=(-43.6, 11.6, -44.6), tall=5.5, plug=(10., 8., 5.), holes=(20.3, 17.8))        # NAU7802 board, Adafruit 4538, upright beside the lower end of the cell:
+BOARD = dict(size=(25.3, 23., 1.6), at=(-43.6, 11.1, -44.6), tall=5.5, plug=(10., 8., 5.), holes=(20.3, 17.8))        # NAU7802 board, Adafruit 4538, upright beside the lower end of the cell:
                                         # x, z, thickness; its back lower corner; room beside it; its plug; distances of its holes, 2.5 mm
 
 TRAVEL = .5                             # mm that foot and palm may move against the hub, to either side, before anything touches. cell.moves() says .41 at most, with 1.5 times the largest push
@@ -84,40 +84,79 @@ HORN_X = P.ROLL_FACE - 3.2              # face of the horn. A disc of .090 inch 
 DISC = .090 * INCH
 PIN = 1.7                               # mm, radius of the holes for the four M3 set screws that stand out of a horn
 HORN_THICK = 4.5                        # mm of a horn, all of it thread: from the maker's STEP file, cad.servo(). Nobody has measured one
-SET = dict(roll=(12., 8.), pitch=(6., 3.), yaw=(12., 8.))       # length of these set screws and mm by which they stand out of the horn: through disc and pinion, 8.6 mm; into the disc, 3.2 mm; into the
-                                        # printed pulley
+SET = dict(roll=(12., 8.), pitch=(8., 4.), yaw=(6., 3.))        # length of these set screws and mm by which they stand out of the horn: through disc and pinion, 8.6 mm; into the outer sheet of the
+                                        # neck, 4.8 mm; into the disc under the pulley, 2.3 mm
 
 # --- yoke: two arms, two cross plates, a tube as yaw spindle
-PITCH_HORN = 28.5                       # |y| of the horn face of the pitch servos, whose cases stand on the outside of the arms
-ARM = PITCH_HORN + 3.2 - SHEET4, PITCH_HORN + 3.2
-ARM_WIDE = 17.                          # half width of an arm: 5.2 mm of it stay on either side of the hole for the horn
-PINION = PITCH_HORN - SHEET8 - SHEET4, PITCH_HORN - SHEET8, PITCH_HORN          # toothed sheet of .250 inch steel, and a disc of .125 between it and the horn
-DOWEL = 4.6, 3., 3.2                    # two pins 3 x 8 carry the torque from disc to pinion: their distance from the middle, thickness, hole. The four screws of the horn end in the disc: holes at 7 mm would leave
-                                        # .35 mm to the gaps between the teeth, and by finite elements they double the stress at the root
+ARM = 25.35, 25.35 + SHEET4             # |y| of the two arms
+AIR = LEAF["t"]                         # mm that a ring of the spring steel of the leaves keeps free beside the ball bearings and under the servo pulleys. A seal and the inner ring turn against what lies on the other ring
+CHEEK = (ARM[1], ARM[1] + SHEET8), (ARM[1] + SHEET8 + AIR, ARM[1] + 2. * SHEET8 + AIR)  # two sheets on the outside of each arm. The inner one holds the end of the neck bearing, the outer one the servo. Between them
+                                        # lies 'cheek_shim'. It touches the outer ring of the neck bearing and nothing else of it
+NECK_BALL = 20., 32., 10.                    # double row angular contact bearing 3804 in arm and inner cheek: the pinion turns in it, so the shaft of the servo carries no side load. The far side of the pinion can not be
+                                        # held: 1.1 mm stay there beside the wheel, and bar, tray and screws of the pitching unit sweep past at |y| below 18
+NECK_Y = CHEEK[0][1] - NECK_BALL[2], CHEEK[0][1]             # its two faces
+# mm, diameters: how far something that turns with the inner ring may reach over a bearing, and from where on something that holds the outer ring may. Between the two lies the seal.
+# 3804-B-2RS: inner ring to 23.9, housing not wider than 30, nodeshk.com, its page (FAG). 609-2RSH: inner ring to 12.8, bearing-king.co.uk. 608-2RSH and 61801-2RS1: 10.5 and 13.8, housing 20 and 19, skf.com. These three are
+# search results. 61904-2RS1: 23 and 35, SKF data sheet at docs.rs-online.com. All 28 December 2026
+SHOULDER = dict(neck=(23.9, 30.), ball=(12.8, 21.2), yaw_ball=(23., 35.), pulley_ball=(10.5, 20.), bearing=(13.8, 19.))
+CHEEK_HOLE = 29.8                       # of 'cheek_shim' at the neck bearing
+PITCH_HORN = CHEEK[1][1] - 3.2          # |y| of the horn face of the pitch servos, whose cases stand on the outside of the cheeks
+ARM_WIDE, HEAD_WIDE = 17., 21.5         # half width of an arm beside the pitch axis, and from the neck bearing up
+PINION = NECK_Y[0] - SHEET4, NECK_Y[0]  # toothed sheet of .250 inch steel. It touches the inner ring. Behind it two .190 sheets fill the ring and end .7 mm in front of the horn
+DOWEL = 5.9, 3., 3.2, 16.               # two pins 3 x 16 carry the torque from the neck to the pinion: their distance from the middle, thickness, hole, length
+CHEEK_M3 = (17.5, 50.), (17.5, 62.)     # |x| and z of the M3 that hold both cheeks on the arm
+CHEEK_TOP = 66.5                        # above it stand the heads of the M5 of the cross plates
 AXIS = .5 * sum(TEETH["pitch"])         # 32 mm between pitch axis and servo shaft
 BALL = 9., 24., 7.                      # bearing 609 in each arm
-SHIM = 1.                               # rings 9 x 15 between pitch wheel and bearing. Nominal: sheets and cuts may make it .5 to 1.5 mm, so .1, .2, .5 and 1 mm lie ready and as many go in as fit without pressing
+SHIM = 1.                               # rings between pitch wheel and bearing: at the bearing a small one of spring steel, BALL_RING, which stays on its inner ring, then rings 9 x 15. Nominal: sheets and cuts may make it
+                                        # .5 to 1.5 mm, so 9 x 15 lies ready with .1, .2, .5 and 1 mm and as many go in as fit without pressing
+BALL_RING = 12.4, 9.25                  # outside and bore of the small one
 CROSS = (69., 69. + SHEET4), (88., 88. + SHEET4)        # z of the two cross plates
 SLOTS = 12.5, 8.                        # |x| and width of their tabs in the arms
 SPINDLE = 20., 14.                      # aluminium tube, glued into both cross plates. The cables go through it
+SPINDLE_TOP = 158.                      # its upper end, above the heads of the clutch screws, so no wire lies on them
 SWING = 69.                             # nothing between |y| 0 and 18 stands closer to the pitch axis than this
-# --- yaw: a printed block on the end of the 30 mm forearm tube, two bearings 6804, one belt round both servos
-YAW_BALL = (20., 37., 9.), (20., 32., 7.)               # below 6904, above 6804
-YAW_Z = 98.7, 134.2                     # underside of the two bearings
-BLOCK = dict(x=-128., wide=27., z=(98.6, 142.), low=102.7, bolts=(-40., -112.))       # rear end, half width, z from, to; the round front part begins at low - 2.5; x of the two M5 through the tube. Under it
-                                        # pass the tops of the arms when the hand turns around z. It holds the tube on 104 mm: on the 56 of the first drawing the layers were asked for too much, yoke.py
+NUT_WASHER = 10., 1.                    # washer DIN 125 for M5 between the nut of an arm and the edge of the cross plate: outside, thickness. The round face of a nut, 6.9 mm, would press on 4 mm2 there
+# --- yaw: a cage of sheets on the end of the 30 mm forearm tube, two bearings 6904, a slipping clutch on the spindle, one belt round both servos
+YAW_BALL = (20., 37., 9.), (20., 37., 9.)               # two 6904
+YAW_Z = 98.7, 132.2                     # underside of the two bearings
+YAW_RINGS = 22.6                        # outside of the two printed rings that touch the inner rings of these bearings
 YAW_TURN = 144.9                        # degrees by which the simulated yaw joint turns to either side, read from the compiled model
 FORE_TUBE = dict(size=30., wall=2., z=120., front=-24.)          # square tube, middle, and where it ends
-PULLEY = dict(yaw=27, servo=22, pitch=5., z=(143., 155.), belt=(144.5, 153.5), x=-247.1, y=28., pins=8.)          # HTD 5M belt 675-5M-9; mm by which the set screws of a horn reach into its pulley
-YAW_SHEETS = 144.15                     # underside of the two .190 sheets that make the yaw pulley. They are glued on the spindle and stand on a ring on the upper bearing
+CAGE = dict(top=(135., 135. + SHEET19), low=(105. - SHEET19, 105.), wide=27., back=-82., side=(15.15, 15.15 + SHEET8), long=(-78., -21.), tabs=((-36., -24.), (-66., -50.)), bolts=(-42., -74.), bolt_y=21.2, pin=-58., hole=(-50., -29., 111., 129.),
+            window=(-72., -32., 10.), prong=(-114.35, -90., 5.2, 13.8))         # one plate on the tube, one under it, each with the seat of a bearing, one at each side with tabs in both. Four M5 press the two plates on the
+                                        # tube beside it, so the tube needs one hole only, for a pin. Under the lower plate pass the tops of the arms: within 38 mm of the spindle nothing hangs lower, the heads
+                                        # of the four M5 stand further out. prong: x from, to, |y| from, to of the two ends of the upper plate that the screws of the servo plate press on
+PULLEY = dict(yaw=32, servo=26, pitch=5., belt=(144.2, 153.2), x=-248.4, y=28., long=700.)               # HTD 5M belt 700-5M-9
 SERVO_PLATE = 135. + SHEET8, 135. + 2. * SHEET8         # on a strip of the same sheet on the tube
 PLATE_BOLTS = PULLEY["x"] + 40., PULLEY["x"] - 48.      # x of the two upright M5 that hold the servo plate down on the tube, in slots of 8 mm
-JACK = dict(y=9.5, long=60., head=3.5, slot=2.7, nut=-193.9, heel=(26., 135.2, 148.), front=-183.9, half=17.5)          # the stop of the servo plate: two hexagon screws M5 that lie on the tube beside its slot. Their nuts sit in
-                                        # pockets of the plate, their heads press on a heel of .250 sheet at the back of the printed block. So the pull of the belt goes from the plate into the block that
-                                        # carries the spindle, and turning them sets the tension. nut: x of its rear face. heel: half width, z from, to: the block ends at 142, the rest is for SMALLEST.
-                                        # front: end of the plate, half: its half width there. The plate can move by 4 mm either way, as far as the slots of its two upright M5 go
-SAG = 5., 5.                            # N in the middle of the long strand of the belt, and mm by which it gives way then: that is yoke.TIGHT
+JACK = dict(y=9.5, long=80., head=3.5, slot=2.7, nut=-193.9, front=-183.9, half=17.5, hook=(-279.4, 5.2))          # the stop of the servo plate: two hexagon screws M5 that lie on the tube beside its slot. Their nuts sit in pockets of the
+                                        # plate, their heads press on the cage. So the pull of the belt goes from the plate into the cage that carries the spindle. nut: x of its rear face. front: end of the plate,
+                                        # half: its half width there. hook: x and |y| of two holes for the cord of the scale that sets the belt. The plate can move by 4 mm either way, as far as the slots of its upright M5 go
+# the clutch: a pulley of three toothed sheets that turns on the edge of a hub, pressed between hub and lid through two linings. Nothing but friction holds it
+HUB_Z = 142.5, 142.5 + SHEET19          # .190 sheet, glued on the spindle
+CLUTCH = dict(hub=20.6, bore=20.9, inner=15.4, outer=20.7, at=13.3, screws=6, lining=.8, spring=(6., 3.2, .3, .15), stack=1.4)         # mm: radius of the hub, of the pulley around it (adhesive tape of PTFE, layers of .1 mm, lies in
+                                        # between), of the linings and of the sheet between them, of the six M3; thickness of a lining; disc spring DIN 2093: outside, bore, sheet, free cone. Four on each M3, two and two against each other: 1.5 mm free
+WEB_Z = HUB_Z[1] + CLUTCH["lining"], HUB_Z[1] + CLUTCH["lining"] + SHEET8                # the sheet between the linings
+LID_Z = WEB_Z[1] + CLUTCH["lining"], WEB_Z[1] + CLUTCH["lining"] + DISC
+FLANGE = 28.                            # radius of the ring that keeps the belt from climbing
+SLIP = 8.2, 10.5                        # N m around the spindle at which it has to let go on the bench: more than both servos hold, less than the belt bears. Turning the six M3 sets it
+# the servo pulleys turn on a pin that hangs from a bridge above them
+YAW_HORN = SERVO_PLATE[0] + 3.2         # face of the horn: .025 mm above the plate
+PULLEY_Z = YAW_HORN + AIR, YAW_HORN + AIR + DISC            # a .090 disc with a rim under the belt. On it two toothed .190 sheets. A ring of spring steel, PULLEY_SHIM, between horn and disc lifts it off the servo plate
+PULLEY_SHIM = 9.5                       # radius of that ring
+PULLEY_RIM = 22.7                       # radius of the disc
+BALL608, PULLEY_PIN = (8., 22., 7.), 14.                # bearing in the middle of the belt; length of the dowel pin 8 x 14 in it
+STAND = dict(size=(8., 5.3, 12.), washer=.8, at=((28., 21.), (28., -21.), (0., 0.)))         # three spacers for M5: outside, bore, length, and rings of .5 and .3 mm on each; x and y from the shafts
+BRIDGE = SERVO_PLATE[1] + 12.8, SERVO_PLATE[1] + 12.8 + SHEET19
+LOCK = dict(pin=(3., 30.), hole=3.4, at=14.5)           # a pin that is dropped by hand through 'bridge' into the servo pulley on the +y side, power off: it holds the belt, so that the clutch can be turned back after it has slipped.
+                                        # Diameter and length, hole, mm from the middle of the pulley towards the middle of the wrist
+FORWARD = 16.                           # mm that the servo plate stands nearer to the spindle while the belt is laid over flange and bridge
+SAG = 5., 5.2                           # N in the middle of the long strand of the belt, and mm by which it gives way then: that is yoke.TIGHT
 COIL = dict(r=(19.3, 29.2), x=(24.1, 40.3), turns=2.5, wires=(1.9, 1.9, 1.3))          # cable of roll and jaw servos round the four spacers: two 20 AWG and one 26 AWG with silicone, outside diameters
+# the loop at the pitch axis, loop.py. A cable tie holds the bundle on the mast of 'tray', beside the bar: from there it runs free into the spindle. at: where it leaves the tie; leaves: degrees, backwards and a little down
+LOOP = dict(long=130., at=(-39., -12.4, -10.), leaves=198., thick=5.)
+MAST = dict(x=(-41., -34.), y=(-9.9, -7.4), top=-3., tie=(-37.5, 3.6))      # its plate, 1 mm beside the bar and 2.5 thick: 3 N at the tie, the most of loop.py, pull its layers apart with 9 MPa; x of the tie and how far above and below the bundle it goes through
 
 # --- screws. thread: (clearance hole, core that is drilled for the thread, spanner), ISO 273 fine to medium
 HOLES = {2.: (2.4, 1.7), 2.5: (2.9, 2.1), 3.: (3.4, 2.5), 4.: (4.3, 3.3), 5.: (5.3, 4.2), 6.: (6.4, 5.)}
@@ -166,4 +205,6 @@ def problems():
     corner = max((x * x + z * z)**.5 for x in cell_x() for z in (PULL_Z + 7.5, PULL_Z + 7.5 - CELL["long"]))
     if corner > SWING - 5.:
         out.append("the cell comes too close to the yoke")
+    if not SHOULDER["neck"][0] + 1. < CHEEK_HOLE < SHOULDER["neck"][1] or BALL_RING[0] > SHOULDER["ball"][0] - .2 or YAW_RINGS > SHOULDER["yaw_ball"][0] - .2 or BALL608[0] > SHOULDER["pulley_ball"][0]:
+        out.append("something that turns with one ring of a bearing lies on the seal or on the other ring")
     return out
