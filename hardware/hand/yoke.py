@@ -32,7 +32,8 @@ every pair that turns against each other within .35 mm. That is the drawing, not
 WAYS THAT WERE COMPARED: ways() has the numbers. A belt of 15 mm and metal pulleys hold the crash too, but hand it on to the servos, 11 N m where the motor gives 3, and stand 6 mm higher again, where cabinets were hit in the simulation. Cut gears at
 the spindle do the same, need no belt, and put both servos beside the cage. A shaft held on both sides helps the shaft and nothing else. A clutch in each servo pulley would do as well as the one that is drawn, with twice the parts
 and a play of each its own. A ball detent finds its place again after a slip, but is a bought part of 100 g and more. So one clutch, and the servo pulleys are held on their far side as well.
-THE SERVO PULLEYS TURN ON THEIR OWN BEARING now, a 608 in the middle of the belt on a pin that hangs from a bridge above. The horn only turns them. So the belt no longer pulls at shaft and set screws, 404 N at stall. No page names what
+THE SERVO PULLEYS TURN ON THEIR OWN BEARING now, a 608 in the middle of the belt on a pin that hangs from a bridge above. The horn only turns them. So the belt no longer pulls at shaft and set screws, 404 N at stall. One strand pulls harder
+than the other, which turns the bridge on its three M5 as well: on_bridge(), 385 of 640 MPa, and 539 while the lock pin holds the belt. No page names what
 the shaft may bear. For a servo of the same size with a published limit it is 40 N, robotis.com, XM430-W350, read 27 December 2026.
 THE CAGE: two plates of 7075 .190 inch with the seats, two sides of 6061 .125 with tabs, four M5 beside the tube, a pin through it. The printed block of the last drawing is gone with all its rows. It stood at 98 to 99 % with its layers pulled
 apart and pressed at the same time, and that row left something out: a pull forwards and to the side as strong as the push of a crash asked 31 to 37 of 30 MPa along the layers and 16 to 25 of 15 across them, over the limit
@@ -70,7 +71,7 @@ that lifts the hand further can not be driven by this wrist as drawn. In the 56 
 import json
 from functools import lru_cache
 from pathlib import Path
-from math import ceil, cos, hypot, log, pi, radians, sin, sqrt
+from math import asin, atan2, ceil, cos, hypot, log, pi, radians, sin, sqrt
 
 import numpy as np
 
@@ -155,6 +156,18 @@ def yaw_shaft(name=None):
     """N from the side on the pin of the servo pulley whose strand is the tight one: that strand and the one between the servos, at right angles. Without a name: both servos at stall."""
     turn = (behind_clutch(name) if name else STALL) / RADIUS
     return hypot(turn + TIGHT, turn / 2. + TIGHT)
+
+
+def on_bridge(name, pin=False):
+    """N across the most loaded of the three M5 that hold the bridge. The strand that turns the spindle is tighter than the other, so the belt does not only pull at the bridge but turns it too. The servos hold the torque of
+    their pulleys below the plate, and the bridge feels each strand in the middle of its pulley. With the lock ``pin`` in, power off, the bridge holds that torque as well: it feels the strands where they run."""
+    lean = atan2(W.PULLEY["y"], -W.PULLEY["x"]) - asin((RADIUS - SMALL) / hypot(W.PULLEY["x"], W.PULLEY["y"]))                # of a strand against x
+    force, couple = np.zeros(2), 0.
+    for s, pull in ((1., behind_clutch(name) / RADIUS + TIGHT), (-1., TIGHT)):
+        f = pull * np.array([cos(lean), -s * sin(lean)])
+        at = np.array([W.PULLEY["x"], s * W.PULLEY["y"]]) + pin * SMALL * np.array([sin(lean), s * cos(lean)])
+        force, couple = force + f, couple + at[0] * f[1] - at[1] * f[0]
+    return float(cell.on_screws([(W.PULLEY["x"] + x, y) for x, y in W.STAND["at"]], force[:, None], np.array([couple]))[0])
 
 
 def neck(name):
@@ -287,7 +300,7 @@ def drive(name):
     one = SHARE * about * SMALL / RADIUS                            # N mm at the more loaded servo
     side, d, h = yaw_shaft(name), W.BALL608[0], W.BRIDGE[1] - W.BRIDGE[0]
     high = .5 * sum(W.BRIDGE) - .5 * sum(W.PULLEY["belt"])
-    stands = len(W.STAND["at"])
+    bent = (W.BRIDGE[0] - W.SERVO_PLATE[1]) / 2. / (pi * cell.CORE[5.]**3 / 32.)                # MPa in an M5 for each N across it, both its ends held upright
     m3 = pi * cell.CORE[3.]**3 / 32.
     (pin, _), gap = W.LOCK["pin"], W.BRIDGE[0] - W.PULLEY_Z[1] - 2. * W.SHEET19
     hold = lets_go() * SMALL / RADIUS / W.LOCK["at"]                # N on the lock pin when the clutch is turned back against it. It presses on 3 mm of each side
@@ -306,7 +319,8 @@ def drive(name):
             ("yaw servo pulleys", "set screws of the horn across the ring under the disc", bridged(one / (4. * P.HORN), W.AIR), cell.YIELD["screw"], "MPa"),
             ("lock pin", "it bends when the clutch is turned back, limit of a screw", hold * (gap + pin / 2.) / (pi * pin**3 / 32.), cell.YIELD["screw"], "MPa"),
             ("lock pin", "it presses and tilts in the bridge", hold / (pin * h) + 6. * hold * (h / 2. + gap + pin / 2.) / (pin * h**2), joint.YIELD["7075-T6"], "MPa"),
-            ("bridge", "three M5 bend, their spacers not counted", belt_pull(name) / stands * (W.BRIDGE[0] - W.SERVO_PLATE[1]) / 2. / (pi * cell.CORE[5.]**3 / 32.), cell.YIELD["screw8"], "MPa"),
+            ("bridge", "the worst of three M5 bends, their spacers not counted", on_bridge(name) * bent, cell.YIELD["screw8"], "MPa"),
+            ("bridge", "the same with the lock pin in, when the clutch is turned back", on_bridge("palm", True) * bent, cell.YIELD["screw8"], "MPa"),
             ("case of a yaw servo", "three 2 mm screws hold its torque alone", case(one, 6. - W.SHEET8), CASE, "MPa"),
             ("yaw belt", "one strand, what the catalogue allows", about / RADIUS + TIGHT, BELT, "N"),
             ("yaw belt", "one strand, where it breaks", about / RADIUS + TIGHT, BREAKS, "N"),

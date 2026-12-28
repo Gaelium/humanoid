@@ -994,6 +994,26 @@ class Hand(unittest.TestCase):
         self.assertTrue(flat * holds < turns < holds)
         self.assertGreater(cell.slips("largest")[0], cell.flat_head(6.1) / cell.preload("bar_low") * holds)
 
+    def test_bridge(self):
+        """The three M5 of the bridge by hand, with both strands where they run."""
+        R, r, far = 32 * 5. / (2. * np.pi), 26 * 5. / (2. * np.pi), np.hypot(248.4, 28.)
+        turn = yoke.lets_go() / R
+        lean = np.arcsin(28. / far) - np.arcsin((R - r) / far)
+        at = np.array([(28., 21.), (28., -21.), (0., 0.)]) - [248.4, 0.]
+        for pin, hold in ((False, 0.), (True, r)):
+            f = np.array([(2. * 60. + turn) * np.cos(lean), -turn * np.sin(lean)])
+            line = np.array([-248.4, 28.]) + hold * np.array([np.sin(lean), np.cos(lean)])
+            arm = at - at.mean(0)
+            strands = [(np.array([line[0], s * line[1]]) - at.mean(0), n * np.array([np.cos(lean), -s * np.sin(lean)])) for s, n in ((1., 60. + turn), (-1., 60.))]
+            couple = sum(p[0] * q[1] - p[1] * q[0] for p, q in strands)
+            each = f / 3. + couple * np.c_[-arm[:, 1], arm[:, 0]] / (arm**2).sum()
+            self.assertAlmostEqual(np.hypot(*each.T).max(), yoke.on_bridge("palm", pin), 6)
+        self.assertGreater(yoke.on_bridge("palm", True), 1.3 * yoke.on_bridge("palm"))
+        self.assertGreater(yoke.on_bridge("palm"), 1.8 * yoke.belt_pull("palm") / 3.)               # what the row counted before
+        rows = {r_[1]: r_ for r_ in yoke.margins("palm")}
+        pinned = next(v for k, v in rows.items() if "lock pin in" in k)
+        self.assertLess(pinned[2], .9 * pinned[3])
+
     def test_pitch_drive_and_falling_hand(self):
         """The bearing of the neck takes the push of the teeth, not the shaft of the servo. Without power the hand falls: a free fall by hand, and friction that slows it."""
         push, row = yoke.neck("palm")
