@@ -47,7 +47,7 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The second camera candidate on 300 unseen requests (plan committed and checked by a separate agent before they are drawn; about 8.5 hours of runs); the wrist as a design that can be built (running); AhaRobot with the newer controller.
+The second camera candidate on 300 unseen requests (plan committed and checked by a separate agent before they were drawn; both sets opened on 28 December, about 8.5 hours of runs in the queue, nobody reads a part of them); the wrist as a design that can be built (running); AhaRobot with the newer controller.
 
 ## Blocked until the owner is back
 
