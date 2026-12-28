@@ -262,16 +262,9 @@ def fit_unit(xml,unit,sample=None):
             root.find(f".//body[@name='{tag}turret']").insert(1,ET.Element("geom",name=tag+"extra",type="box",pos=vec([x,0.,z]),size=".015 .040 .035",mass=f"{share*m:.10g}",
                                                                           contype="0",conaffinity="0",rgba=METAL))
         m,x,z=unit.palm
-        if m:
-            wrist=body.find(f"body[@name='{tag}wrist']")
-            own=wrist.find("inertial")
-            if own is None:
-                raise ValueError("The unit is added to the audited inertia of the hand (build_mass guard)")
-            read=lambda key,scale:scale*np.array([float(k) for k in own.get(key).split()])
-            xx,yy,zz,xy,xz,yz=read("fullinertia",1e9)
-            hand=(1e3*float(own.get("mass")),read("pos",1e3),np.array([[xx,xy,xz],[xy,yy,yz],[xz,yz,zz]]))
-            wrist.remove(own)
-            cad_load.inertia(wrist,cad_load.combine([hand,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.])]))
+        if m:       # a body of its own, fixed to the wrist. Added to the inertia of the hand itself it was lost with the printed hands, which replace that later (hardware/hand/mjcf.py, edit)
+            axle=ET.SubElement(body.find(f"body[@name='{tag}wrist']"),"body",name=tag+"axle")
+            cad_load.inertia(axle,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.]))
     return ET.tostring(root,encoding="unicode")
 
 

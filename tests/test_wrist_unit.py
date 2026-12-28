@@ -55,11 +55,24 @@ class Unit(unittest.TestCase):
                 self.assertAlmostEqual(b.mass[0], want, delta=.02 * unit.pitching[0] + 1e-9)
                 self.assertAlmostEqual(b.ipos[0], (a.mass[0] * a.ipos[0] + unit.pitching[0] * unit.pitching[1]) / want, delta=2e-4)
                 a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
-                self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.palm[0], delta=.02 * unit.palm[0] + 1e-9)
+                self.assertAlmostEqual(b.subtreemass[0] - a.subtreemass[0], unit.palm[0], delta=.02 * unit.palm[0] + 1e-9)
                 a, b = (x.m.body(tag + "turret") for x in (plain, robot))
                 self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.yoke[0], delta=.02 * unit.yoke[0] + 1e-9)
-                a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
-                self.assertLess(b.ipos[0], a.ipos[0])
+                axle = robot.m.body(tag + "axle")
+                np.testing.assert_allclose(axle.ipos, [unit.palm[1], 0., unit.palm[2]], atol=1e-9)
+                self.assertEqual((int(robot.m.body_weldid[axle.id]), plain.m.body(tag + "wrist").mass[0]), (robot.m.body(tag + "wrist").id, robot.m.body(tag + "wrist").mass[0]))
+
+    def test_every_hand_carries_all_of_it(self):
+        """The printed hands put their own inertia in the place of the usual one, after the unit is in. The axle and the pinions were lost by that, 52 g a hand."""
+        unit = package.UNITS["drawn"]
+        for hand in ("broad", "cad_broad", "cad_slim", "cad_pair"):
+            with self.subTest(hand=hand), bodies.using("outboard155", hand), package.carried():
+                prog = copy.deepcopy(self.prog)
+                prog.c = dict(prog.c, **bodies.settings("outboard155", hand))
+                plain, heavy = still(prog).m, still(prog, "drawn").m
+                for tag in "ab":
+                    got = [heavy.body(tag + part).subtreemass[0] - plain.body(tag + part).subtreemass[0] for part in ("wrist", "pitching", "turret")]
+                    np.testing.assert_allclose(got, np.cumsum([unit.palm[0], unit.pitching[0], unit.yoke[0]]), rtol=.02)
 
     def test_drawn_is_the_wrist_of_the_manifest(self):
         """Mass, middle and size of the unit against the solids of hardware/hand, and the sensor against its calculation: whoever changes the drawing changes these too."""
