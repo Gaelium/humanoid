@@ -205,29 +205,30 @@ class Unit:
         return sum(m*z for m,_,z in (self.pitching,self.palm))
 
 
-# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 332.5 g, 1.16 mm in front of the pitch axis and 3.93 mm below it. Less the
-# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 240.5 g remain, 2.2 mm behind and 5.4 mm below. With the palm turn 71.3 g: axle, roll pinions,
+# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 331.8 g, 1.10 mm in front of the pitch axis and 3.84 mm below it. Less the
+# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 239.8 g remain, 2.3 mm behind and 5.3 mm below. With the palm turn 71.3 g: axle, roll pinions,
 # discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos, cheeks, pinions and the clutch has 571.1 g with its middle
 # 60 mm above the pitch axis, structure() 203 g there. The forearm end with cage, yaw servos, pulleys, belt and the tube of 365 mm comes to .86 kg, structure() has .70: the .16 kg too much are the cage, the servo plate and what holds it, and they are
 # added to the yoke, .16 m further out than they are. case: hub, foot, spool, pitch
-# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter. plug: the plug of the converter, which stands 9.4 mm out of the back of the tail, on the left of both hands. head: the
-# head of the M5 at the lower end of the bar, 5 mm in front of the tail. Not in the shapes: the cable coil in front of the pitch wheels, which stands up to 3.2 mm out of the case. It gives way.
-# more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. cheek: two sheets on the outside of each arm and
-# the heads of their M3. motor: a pitch servo, 73 mm from the middle. On the forearm the cage, the heads of its four M5 below it, the two long screws of the servo plate up to the cage, the front of that plate with its strip, the
-# belt, which is as wide as the two servo pulleys at the back, in three steps, the last with the clutch, the bridge over the servo pulleys, and the cables that bend out of the spindle. The drawing before had a printed block 46 mm
-# longer at the back with a heel behind it, narrower pulleys and the pitch servos 6.7 mm further in; no batch of it but pkg5-dr2 knew plug and screw head. The planners take a name that begins with l or r behind the letter of the arm for a finger, so no box here begins so.
+# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug and its wires.
+# more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. cheek: the wide part of each arm, two sheets on its outside and
+# the heads of their M3. motor: a pitch servo, 73 mm from the middle. On the forearm the cage, the heads of its four M5 below it, the two long screws of the servo plate up to the cage, the front of that plate with its strip and their back end (heel), the
+# belt, which is as wide as the two servo pulleys at the back, in three steps, the last with the clutch, the bridge over the servo pulleys, and the cables that bend out of the spindle.
+# What still stands out, by the solids themselves at 650 poses of yaw, pitch and roll. Rigid: the upper cross bar of the yoke at its corners 7.4 mm, its washers, screws and nuts 3.1 to 3.9; they lie between the two arms, under the cage. Everything else rigid
+# 2.0 or less, the head of the M5 at the lower end of the bar 1.6. Soft: the cable below the hub 7.1 mm, the cable lead into the palm 6.0, the coil in front of the pitch wheels 3.2. They give way.
+# The drawing before had a printed block 46 mm longer at the back with a heel behind it, narrower pulleys, the pitch servos 6.7 mm further in, the plug of the converter 9.4 mm behind the tail and that screw head 5 mm in front of it; no batch of it but pkg5-dr2
+# would have known plug and head, and that one was cancelled. The planners take a name that begins with l or r behind the letter of the arm for a finger, so no box here begins so.
 # blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
 # light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
 OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for body,name,x0,x1,y0,y1,z0,z1 in (
     ("turret","arm",-.018,.018,.0253,.0317,-.018,.0660),("turret","shoulder",-.0215,.0215,.0253,.0367,.0650,.0974),("turret","end",-.006,.006,.0317,.0437,-.006,.006),
-    ("turret","cheek",-.0215,.0215,.0317,.0401,.0105,.0665),("turret","motor",-.0124,.0124,.0352,.0731,.0218,.0672),
-    ("fore","cage",-.082,.027,0.,.027,.1001,.1399),("fore","bolts",-.0783,-.0377,.0169,.0255,.0951,.1001),("fore","jacks",-.1839,-.082,0.,.0142,.1350,.1444),("fore","plate",-.208,-.1839,0.,.0175,.1350,.1444),
+    ("turret","cheek",-.0215,.0215,.0253,.0401,.0105,.0665),("turret","motor",-.0124,.0124,.0352,.0731,.0218,.0672),
+    ("fore","cage",-.082,.027,0.,.027,.1001,.1399),("fore","bolts",-.0783,-.0377,.0169,.0255,.0951,.1001),("fore","jacks",-.1839,-.082,0.,.0142,.1350,.1444),("fore","plate",-.208,-.1839,0.,.0175,.1350,.1444),("fore","heel",-.3045,-.3015,0.,.0161,.1350,.1414),
     ("fore","back",-.208,-.140,0.,.0470,.1440,.1540),("fore","mid",-.140,-.070,0.,.0405,.1440,.1540),("fore","near",-.070,.0280,0.,.0340,.1412,.1580),("fore","bridge",-.2560,-.2148,0.,.0360,.1541,.1590),
     ("fore","cable",-.100,.0055,0.,.0055,.1580,.1654)) for side,s in (("l",1.),("r",-1.)))
-HANGS=("pitching","plug",(-.0536,.0127,-.0371),(-.0442,.0177,-.0291)),("pitching","head",(-.0099,-.0043,-.0423),(-.0049,.0043,-.0337))      # what stands out of the tail
-UNITS={"drawn":Unit((.2405,-.0022,-.0054),(.052,.037,0.),(.527,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE+HANGS),
+UNITS={"drawn":Unit((.2398,-.0023,-.0053),(.052,.037,0.),(.527,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0447,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
        "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
 UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 # To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the
@@ -237,7 +238,7 @@ UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.0
 UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
 UNITS["hull"]=Unit(case=UNITS["drawn"].case,tail=UNITS["drawn"].tail,more=UNITS["drawn"].more)      # as large as drawn and without any weight beyond the 92 g
 # Which part of the drawing costs a request: the weight as drawn, less the bar that hangs behind and below, or less the belt with its cables. Nobody's design.
-UNITS["tailless"]=replace(UNITS["drawn"],tail=(),more=OUTSIDE)
+UNITS["tailless"]=replace(UNITS["drawn"],tail=())
 UNITS["beltless"]=replace(UNITS["drawn"],more=tuple(b for b in UNITS["drawn"].more if b[1][:-1] not in ("back","mid","near","cable")))
 
 

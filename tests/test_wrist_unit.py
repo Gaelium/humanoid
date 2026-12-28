@@ -91,13 +91,13 @@ class Unit(unittest.TestCase):
         # what stands out besides: read from the solids' own numbers, wristparams.py, to a tenth of a millimetre
         from hardware.hand import wristparams as W
         more = {name[:-1]: 1e3 * np.array([lo, hi]) for _, name, lo, hi in unit.more if name.endswith("l")}
-        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "back", "mid", "near", "bridge", "cable", "plu", "hea"})
+        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "heel", "back", "mid", "near", "bridge", "cable"})
         self.assertEqual([name for _, name, _, _ in unit.more if name[0] in "lr"], [])              # the planners would take it for a finger
         for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("cage", (0., W.CAGE["wide"])), ("motor", (W.PITCH_HORN, W.PITCH_HORN + 37.8))):
             np.testing.assert_allclose(more[name][:, 1], want, atol=.11, err_msg=name)
         self.assertAlmostEqual(more["arm"][0, 2], -18., places=6)
         self.assertAlmostEqual(more["shoulder"][1, 2], W.CROSS[1][1] + 3., delta=.1)
-        np.testing.assert_allclose(more["cheek"][0], [-W.HEAD_WIDE, W.CHEEK[0][0], 10.5], atol=.11)
+        np.testing.assert_allclose(more["cheek"][0], [-W.HEAD_WIDE, W.ARM[0], 10.5], atol=.11)                       # with the arm itself, which is wider there than beside the pitch axis
         self.assertTrue(more["cheek"][1, 0] == W.HEAD_WIDE and more["cheek"][1, 1] > W.CHEEK[1][1] + 1.6 and more["cheek"][1, 2] == W.CHEEK_TOP)                  # the heads of the M3 stand on it
         np.testing.assert_allclose(more["cage"][:, [0, 2]].T.ravel(), [W.CAGE["back"], W.CAGE["wide"], W.CAGE["low"][0], W.CAGE["top"][1]], atol=.11)
         np.testing.assert_allclose(more["bolts"][:, 2], [W.CAGE["low"][0] - 5., W.CAGE["low"][0]], atol=.11)
@@ -119,11 +119,15 @@ class Unit(unittest.TestCase):
             self.assertTrue(more[name][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more[name][1, 2] >= .5 * sum(W.SERVO_PLATE) + thick, more[name])
             self.assertGreaterEqual(more[name][1, 2], more["back"][0, 2])                                           # no gap up to the belt
         np.testing.assert_allclose(more["plate"][1, :2], [W.JACK["front"], W.JACK["half"]], atol=.11)
-        hangs = {name: 1e3 * np.array([lo, hi]) for body, name, lo, hi in unit.more if body == "pitching"}
-        (a, y, z), (_, wide, thick), (long, high, deep) = W.BOARD["at"], W.BOARD["size"], W.BOARD["plug"]              # as wristcad.rooms() places it
-        np.testing.assert_allclose(hangs["plug"].T.ravel(), [a - long, 1e3 * unit.tail[0][0], y + thick, y + thick + deep, z + .5 * (wide - high), z + .5 * (wide + high)], atol=.11)
-        low, front = W.PULL_Z - W.CELL["holes"], -W.BRACKET[0]                                                     # the M5 at the lower end of the bar, its head 5 x 8.5 mm in front of the bracket
-        np.testing.assert_allclose(hangs["head"].T.ravel(), [front, front + 5., -4.25, 4.25, low - 4.25, low + 4.25], atol=.11)
+        np.testing.assert_allclose(more["heel"][:, 2], [W.SERVO_PLATE[0] - W.SHEET8, W.SERVO_PLATE[1]], atol=.11)   # the back end of the servo plate and its strip
+        # plug and wires of the converter lie in the tail, and nothing but the head of one M5 stands out of its front, less than 2 mm
+        self.assertEqual([body for body, *_ in unit.more if body not in ("turret", "fore")], [])
+        lo, hi = 1e3 * np.array(unit.tail)
+        for name in ("room_board", "room_wire", "room_data"):
+            box = np.array(w["rooms_mm"][name]).reshape(3, 2)
+            self.assertTrue((box[:, 0] >= lo - .01).all() and (box[:, 1] <= hi + .01).all(), (name, box))
+        self.assertAlmostEqual(-W.BRACKET[0], hi[0], delta=.11)
+        self.assertTrue(0. < 5. - W.SINK[1] < 2.)                                                                    # an M5 head is 5 mm high
         x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
         self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
