@@ -17,10 +17,11 @@ MOST = 22.              # N per jaw, the most that fable.skills.squeeze ever ask
 DISH, BIN = 11., 16.    # N per jaw of two hands: what fable.skills_bimanual uses on dishes that hang to one side, and half as much again as on a bin
 
 
-def tighten(prog, room, round=MOST, dish=DISH, bin=BIN):
-    """Changes the squeeze of a finished program. -> note for the record."""
+def tighten(prog, room, round=MOST, dish=DISH, bin=BIN, box=None):
+    """Changes the squeeze of a finished program. -> note for the record. ``box``: N per jaw for the carton that goes from hand to hand, off by default. It is held with 12 N whatever it
+    weighs; the heaviest and slickest in four development sets need 7.9 for its weight alone, and what tilts it comes on top."""
     k, was = room["item"], float(prog.effort)
-    want = round if k in ROUND else dish if k in DISHES else bin if k == "bin" else None
+    want = round if k in ROUND else dish if k in DISHES else bin if k == "bin" else box if k == "handoff" else None
     if want is None:
         return dict(on=False, why="its squeeze comes neither from weight nor from friction", was=was)
     if not 0. < want <= MOST:

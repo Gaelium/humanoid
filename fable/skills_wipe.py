@@ -223,7 +223,7 @@ class Wipe(PickPlace):
     """Single-arm grasp, unsupported lift, pressed strokes along x, release where it stood."""
 
     def __init__(self, case, room, depth=None, travel=None, pass_s=1.57, press=7., squeeze=None, speed=None,
-                 regulate=None, yaws=None, firm=30., loft=0., **options):
+                 regulate=None, yaws=None, firm=30., up=0., **options):
         super().__init__(case, room, **options)
         self.kind = room["item"]
         brush = self.kind == "palmbrush"
@@ -235,7 +235,7 @@ class Wipe(PickPlace):
         self.squeeze = squeeze if squeeze is not None else 20.     # pinch force per jaw (N)
         self.firm = firm                      # pinch force (N) of a brush pinch closing across the stroke
         self.yaws = yaws
-        self.loft = loft                      # m, a level hand is asked for so much higher first (control/ and score/controllers.py, off by default)
+        self.up = up                          # m, a level hand is asked for so much higher first (score/controllers.py, loft; off by default)
         self.regulate = (not brush) if regulate is None else regulate
         # Constant stroke speed: half the speed at which the sliding block would float.
         self.speed = speed
@@ -252,7 +252,7 @@ class Wipe(PickPlace):
             out = brush_grasps(d, origin, yaws, self.squeeze)
         else:
             out = sponge_grasps(d, origin, self.squeeze)
-        return lofted(out, self.loft) if self.loft else out
+        return lofted(out, self.up) if self.up else out
 
     def tiers(self, origin):
         """Grasp candidates grouped by preference; a later group is used only if the earlier one fails.
