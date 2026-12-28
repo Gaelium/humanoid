@@ -196,6 +196,42 @@ class Queue(Home):
         self.assertLess(self.rows("early")[0]["ended"], self.rows("late")[0]["ended"] + .11)
         self.call("submit", "--batch", "late", "--track", "pkg6", "--entry", "simq.testing:echo", "--jobs", "-", "--commit", "HEAD~1", code=1)
 
+    def test_submit_refuses_to_move_a_batch(self):
+        """It ignored --priority without a word when the batch existed. Now it says so and changes nothing, whether the batch waits, is half done, held or paused."""
+        def again(jobs, *more, code=0):
+            r = subprocess.run([sys.executable, "-m", "simq", "submit", "--batch", "b", "--track", "pkg1", "--entry", "simq.testing:echo", "--jobs", "-", *more], cwd=ROOT, env=self.env,
+                               input="\n".join(json.dumps(dict(i=i)) for i in jobs), capture_output=True, text=True)
+            self.assertEqual(r.returncode, code, r.stderr)
+            return r.stdout + r.stderr
+
+        def now():
+            db = sqlite3.connect(self.home / "queue.sqlite")
+            try:
+                return db.execute("select * from batches order by name").fetchall(), db.execute("select * from jobs order by id").fetchall()
+            finally:
+                db.close()
+
+        def do(q):
+            db = sqlite3.connect(self.home / "queue.sqlite", isolation_level=None)
+            db.execute(q)
+            db.close()
+        self.submit("other", "echo", [dict(i=0)], "pkg1", "--priority", "26")
+        self.assertIn("3 jobs added", again(range(3), "--priority", "31"))                            # a new batch gets what is asked for
+        states = dict(waiting="select 1", half_done="update jobs set status='done' where batch='b' and id%2=0", running="update jobs set status='running' where id=(select max(id) from jobs)",
+                      held="update batches set held=1 where name='b'", paused=f"update batches set held={store.PAUSED} where name='b'", all_done="update jobs set status='done' where batch='b'")
+        for n, (name, q) in enumerate(states.items(), 3):
+            with self.subTest(name):
+                do(q)
+                before = now()
+                for more in (("--priority", "25"), ("--priority", "40"), ("--priority", "0"), ("--priority", "25", "--mem", "500")):
+                    said = again([0, 99], *more, code=1)
+                    self.assertIn("Batch b exists with priority 31, and submit does not move a batch: only the lead does. Nothing was added.", said)
+                    self.assertNotIn("Traceback", said)
+                    self.assertEqual(now(), before)                                                    # no job more, no limit changed, nothing requeued or let go
+                self.assertIn("1 jobs added", again([0, n], *(("--priority", "31") if n % 2 else ())))         # the same priority, or none
+                after = now()
+                self.assertEqual((after[0], after[1][:-1], after[1][-1][4]), (before[0], before[1], "queued"))
+
     def test_compare(self):
         def line(i, passed, **more):
             return json.dumps(dict(status="done", record=dict(block="h", index=i, task="mug", cell="item", condition="base", passed=passed,
