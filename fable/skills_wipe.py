@@ -208,11 +208,22 @@ def sponge_grasps(d, origin, force):
     return out
 
 
+def lofted(grasps, up):
+    """Before every level or shallow pinch the same one ``up`` higher. A level hand holds with upright pads whose lower edge is planned 12 mm above the worktop, or 3 to 6 mm above the wet
+    stock of a brush, and it never feels for the height: with the hands 6 mm low the pads land on it."""
+    out = []
+    for g in grasps:
+        if g.tcp[4] < 1.:
+            out.append(replace(g, label=g.label.replace(g.family, f"{g.family}+{1000 * up:.0f}"), family=f"{g.family}+{1000 * up:.0f}", tcp=shifted(g.tcp, (0., 0., up))))
+        out.append(g)
+    return out
+
+
 class Wipe(PickPlace):
     """Single-arm grasp, unsupported lift, pressed strokes along x, release where it stood."""
 
     def __init__(self, case, room, depth=None, travel=None, pass_s=1.57, press=7., squeeze=None, speed=None,
-                 regulate=None, yaws=None, firm=30., **options):
+                 regulate=None, yaws=None, firm=30., loft=0., **options):
         super().__init__(case, room, **options)
         self.kind = room["item"]
         brush = self.kind == "palmbrush"
@@ -224,6 +235,7 @@ class Wipe(PickPlace):
         self.squeeze = squeeze if squeeze is not None else 20.     # pinch force per jaw (N)
         self.firm = firm                      # pinch force (N) of a brush pinch closing across the stroke
         self.yaws = yaws
+        self.loft = loft                      # m, a level hand is asked for so much higher first (control/ and score/controllers.py, off by default)
         self.regulate = (not brush) if regulate is None else regulate
         # Constant stroke speed: half the speed at which the sliding block would float.
         self.speed = speed
@@ -237,8 +249,10 @@ class Wipe(PickPlace):
         d = self.room
         if self.kind == "palmbrush":
             yaws = self.yaws if self.yaws is not None else [pi / 2., -pi / 2., *azimuths(d, origin, origin, 0.)]
-            return brush_grasps(d, origin, yaws, self.squeeze)
-        return sponge_grasps(d, origin, self.squeeze)
+            out = brush_grasps(d, origin, yaws, self.squeeze)
+        else:
+            out = sponge_grasps(d, origin, self.squeeze)
+        return lofted(out, self.loft) if self.loft else out
 
     def tiers(self, origin):
         """Grasp candidates grouped by preference; a later group is used only if the earlier one fails.

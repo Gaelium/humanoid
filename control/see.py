@@ -4,6 +4,7 @@ The estimate of the camera controller (robot/depth_pose.py, robot/side_view.py) 
 it in most rooms. The arm then runs into it. Input here: frames (nominal camera pose in the start frame, uint16 mm image) and that
 estimate. Output: the same estimate with keys that robot/home_room.py draws and the planner avoids. No true room, no label.
 
+beside    a side return that shows only beside the worktop, not in front of it. The estimate leaves those out, and the arm then hits them.
 cabinet   ``overhang`` and ``under``. The nearest flat upright face above the worktop with free space below it. When none shows, the lowest one that
           the frame does not rule out: 0.35 m deep, and as low as nothing was seen to pass below it. That guess can hang low in a room without one.
 tops      the height of a side return: lower only where rays really pass above it, and as high as one whose top is out of sight where nothing shows its top.
@@ -42,6 +43,8 @@ INSET = .05             # m, the front edge of a shelf board behind that of the 
 REACH = .16             # m to each side of the article: here the hand goes in
 SLACK = .010            # m below the highest ray
 FAR, FARTHER = .70, .92  # m from the middle: here a partition is looked for on a side without a return, and with the switch walls (true half aisles of familiar rooms begin at 0.71)
+FLAT = .0017            # m: the spread of the points of a plane that is met head on, within 5 mm of it. A cut through a level or slanting face spreads evenly, 2.9 mm (lowest one measured 2.05)
+LATE = 55, .025, .030   # points, m along the counter and m of height that a return beside the worktop shows at least
 RAYS = 20               # so many rays in a strip, or points on the upper edge, prove something
 THINK = .10             # s of computing per frame, all steps together (median 0.093 s on a slow core of this laptop, 0.069 on a fast one). The robot stands still for it
 
@@ -309,11 +312,44 @@ def sides(d, frames, nearest=False):
     return dict(d, observed_sides=found, skirt=found[0]["sign"]) if found else d
 
 
+def beside(d, frames):
+    """Side returns that the picture shows only beside the worktop. robot/side_view.py wants 26 points of the face in front of the counter. On the right, the side of the camera, the picture
+    can begin farther back: 40 of the 289 unfamiliar rooms seen in four development sets have such a return, and its place counted as free. Here an upright plane counts wherever it stands
+    beside the counter, when its points lie flat (FLAT) and not at the height of the worktop. As there, the return is taken to begin in front of the worktop, and to be as high as ``tops`` finds it.
+    -> (estimate, note)"""
+    if d["item"] in (*FURNITURE, "shelf"):                          # there the sides of the furniture stand in that region
+        return d, None
+    front, wall, new, note = d["front"] + d["drive"], d["wall"] + d["drive"], [], {}
+    x, y, z = cloud(frames).T
+    level = np.abs(z - d["z"]) < .010
+    if d["item"] in ("sink", "rack"):
+        level |= np.abs(z - d["z"] - d["lip"]) < .010
+    for sign in (1, -1):
+        if any(w["sign"] == sign for w in d.get("observed_sides", ())):
+            continue
+        side = sign * y
+        ok = ~level & (x > front - .16) & (x < wall - .36) & (z > .23) & (z < 1.55) & (side > .41) & (side < .865)
+        for votes, inner in sorted(peaks(side[ok], 30), key=lambda v: v[1]):
+            q = ok & (np.abs(side - inner) < .005)
+            (a, b), (low, high) = (np.percentile(v[q], [3, 97]) for v in (x, z))
+            if q.sum() < LATE[0] or np.std(side[q] - inner) > FLAT or b - a < LATE[1] or high - low < LATE[2]:
+                continue
+            inner = float(np.median(side[q]))
+            new.append(dict(sign=sign, inner=inner, near=float(a), high=float(np.percentile(z[q], 99.8)), start=float(max(.10, front - .175)), end=float(wall), bounded=False, height=TALL,
+                            clear=inner - .006, points=int(q.sum()), late=True))
+            note[str(sign)] = dict(inner=inner, points=int(q.sum()))
+            break
+    old = list(d.get("observed_sides", ()))
+    return (dict(d, observed_sides=old + new, skirt=(old + new)[0]["sign"]) if new else d), note
+
+
 def more(d, frames, look, flat=True):
     """``look``: names of the steps that are switched on. ``flat``: see tops. -> (estimate, note with the seconds it takes)"""
     note = dict(think_s=THINK * len(frames), frames=len(frames))
     if len(frames) > 1 or "tops" in look:       # before everything that goes by the face of a return
         d = sides(d, frames, "tops" in look)
+    if "beside" in look:
+        d, note["beside"] = beside(d, frames)
     if "cabinet" in look:
         d, note["cabinet"] = cabinet(d, frames)
     if "rears" in look:
