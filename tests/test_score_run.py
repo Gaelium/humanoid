@@ -694,7 +694,7 @@ class Comparing(unittest.TestCase):
             for rs in b.values():
                 for r in rs.values():
                     r["controller"] = "camera"
-            self.assertEqual(said(a, b), ["  ASSUMED in the second: " + x for x in sorted(controllers.ASSUMES.values())])
+            self.assertEqual(said(a, b), ["  ASSUMED in the second: " + controllers.ASSUMES[k] for k in ("edge", "tops")])
 
     def test_what_cannot_be_paired(self):
         with tempfile.TemporaryDirectory() as d:

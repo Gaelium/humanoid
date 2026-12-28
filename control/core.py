@@ -15,10 +15,14 @@ SETUP, CHECK = 1., .001         # s of robot time that a search takes during the
 SILENT = .1                     # s without a number from a load cell that the program needs
 LONGEST = 150.                  # s, the most that a robot may stand still to think before it starts. The scorer has the same bound (plant/attempts.py, LIMIT)
 COMPILED, PAIR = .00025, .002   # s per check with rig/planner.c (0.07 to 0.22 ms on this laptop), and for two hands on a dish or bin (1.7 ms)
+TWO, BUILD = .0004, 1.          # s per check for two hands with rig.planner.pair, and per question, for each builds its room and fits the hands anew (measured in all: 5 to 9 s of CPU
+                                # where 11 to 22 s are booked, study of 27 December 2026)
 
 
-def search_s(checks, how, item):
-    """Seconds of robot time that a search before the start takes. ``how``: what rig.planner.accelerate said."""
+def search_s(checks, how, item, asked=1):
+    """Seconds of robot time that a search before the start takes. ``how``: what rig.planner.accelerate or pair said. ``asked``: number of questions, which cost only two hands something."""
+    if how == "c: two hands":
+        return round(SETUP + BUILD * asked + checks * TWO, 2)
     return round(SETUP + checks * (PAIR if item in ("bowl", "plate", "bin") else COMPILED if how == "c" else CHECK), 2)
 
 

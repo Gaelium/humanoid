@@ -41,6 +41,7 @@ STANDS = 1.4            # times the points of the next layer: ten shelf rooms of
 INSET = .05             # m, the front edge of a shelf board behind that of the worktop
 REACH = .16             # m to each side of the article: here the hand goes in
 SLACK = .010            # m below the highest ray
+FAR, FARTHER = .70, .92  # m from the middle: here a partition is looked for on a side without a return, and with the switch walls (true half aisles of familiar rooms begin at 0.71)
 RAYS = 20               # so many rays in a strip, or points on the upper edge, prove something
 THINK = .10             # s of computing per frame, all steps together (median 0.093 s on a slow core of this laptop, 0.069 on a fast one). The robot stands still for it
 
@@ -168,10 +169,12 @@ def cabinet(d, frames):
     return dict(d, overhang=float(over), under=float(under)), note
 
 
-def rears(d, frames, minimum=40):
+def rears(d, frames, minimum=40, walls=False):
     """Full-height partitions beside the last 0.35 m before the back wall, which the present estimate lacks (it keeps the aisle of
     the category, 1.78 m). A side return that was found goes on in its own plane, full height, over the last 0.40 m. On a
     side without one a partition counts only where an upright plane along the counter shows: at least 100 mm long and high.
+    ``walls``: where none shows up to FAR, it is looked for up to FARTHER. Such a partition only adds an obstacle that the picture shows. It is marked ``alone``: no side counter stands
+    in front of it, and the end of the worktop can be felt for as if it had not been seen (control/edge.py). One nearer than FAR stands beside a narrower worktop and stays what it was.
     -> (estimate with further entries in observed_sides, note)"""
     if d["item"] in (*FURNITURE, "shelf"):                          # there the sides of the furniture stand in that region
         return d, {1: None, -1: None}
@@ -188,16 +191,17 @@ def rears(d, frames, minimum=40):
         inner, note[sign] = (side["inner"], "continued") if side else (None, None)
         if inner is None:
             y = sign * p[:, 1]
-            for votes, at in peaks(y[(y > .38) & (y < .70)], minimum):
-                q = p[np.abs(y - at) < .005]
-                spread = [np.ptp(np.percentile(q[:, k], [5, 95])) for k in (0, 2)]
-                beside = (np.abs(np.abs(y - at) - .015) < .005).sum()       # a plane stands out from its surroundings
-                if min(spread) > .10 and len(q) > 4 * beside:
-                    inner, note[sign] = at, "seen"
-                    break
+            for zone, how in ((y > .38) & (y < FAR), "seen"), *([((y >= FAR) & (y < FARTHER), "seen farther out")] if walls else []):
+                for votes, at in peaks(y[zone], minimum) if inner is None else ():
+                    q = p[np.abs(y - at) < .005]
+                    spread = [np.ptp(np.percentile(q[:, k], [5, 95])) for k in (0, 2)]
+                    beside = (np.abs(np.abs(y - at) - .015) < .005).sum()   # a plane stands out from its surroundings
+                    if min(spread) > .10 and len(q) > 4 * beside:
+                        inner, note[sign] = at, how
+                        break
         if inner is not None:
             new.append(dict(sign=sign, inner=float(inner), near=wall - .40, high=2., start=wall - .40, end=wall, bounded=False, height=2.,
-                            clear=float(inner) - .006, points=0, partition=True))
+                            clear=float(inner) - .006, points=0, partition=True, **(dict(alone=True) if inner >= FAR and side is None else {})))
     return (dict(d, observed_sides=old + new, skirt=(old + new)[0]["sign"]) if new else d), note
 
 
@@ -313,7 +317,7 @@ def more(d, frames, look, flat=True):
     if "cabinet" in look:
         d, note["cabinet"] = cabinet(d, frames)
     if "rears" in look:
-        d, how = rears(d, frames)
+        d, how = rears(d, frames, walls="walls" in look)
         note["rears"] = {str(k): v for k, v in how.items()}
     if "board" in look:
         d, note["board"] = board(d, frames)
