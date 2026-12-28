@@ -4,7 +4,7 @@
  "simulated": true,
  "clips": {
   "6-mock-block": {
-   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/pkg4-mile15/ca6fc10c6c3bc9cc/block-211-00.jsonl",
+   "log": "simq/runs/pkg4-mile15/ca6fc10c6c3bc9cc/block-211-00.jsonl",
    "sha256": "534cf3e6a65327a36d1a28468f2c0dda21f4551dcd209408087f84918646aa66",
    "scene": {
     "object": "block",
@@ -44,7 +44,7 @@
    "cause": "none"
   },
   "6-mock-spoon": {
-   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/pkg4-mile15/f954a3d0df6b8434/spoon-211-00.jsonl",
+   "log": "simq/runs/pkg4-mile15/f954a3d0df6b8434/spoon-211-00.jsonl",
    "sha256": "66fde0a81c9415941c34b693cde4638bff719ca4c1de6cc2ac3ae6d0f1e0d49f",
    "scene": {
     "object": "spoon",
@@ -86,7 +86,7 @@
    "cause": "none"
   },
   "6-mock-fault": {
-   "log": "/home/cap/Desktop/robotics/claude/work/simq/runs/pkg4-fault16/da3cc50a1bc3975a/thermal-carrying/run.jsonl",
+   "log": "simq/runs/pkg4-fault16/da3cc50a1bc3975a/thermal-carrying/run.jsonl",
    "sha256": "3a900f9a1f6ab57e1b3da0edd3700bd1e844381eb7cc4099a5aabf06375ff0d0",
    "scene": {
     "object": "block",

@@ -7,6 +7,7 @@ the logged ones at the times those were taken. With the right error values the d
 the test of a fit as well: arm/fit.py's ranges should bring the simulator closer to the arm's own log.
 """
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -86,14 +87,18 @@ def again(clip):
     return dict(final=final, recorded=clip["final"], same=final == clip["final"], stop=why, outcome=c.outcome), bus
 
 
+def logged(name):
+    """The path of a log. arm/results/clip6.json names it from the folder that holds the worktrees: one of those above this file, above that of an exported copy too."""
+    return next((str(p / name) for p in Path(__file__).resolve().parents if (p / name).is_file()), name)
+
+
 def job(p):
     """simq entry: replay a log that exists, or (no "log") make one on the mock arm behind the real bridge and replay
     it with the errors that arm had and with none. clip: an entry of arm/results/clip6.json, repeated or replayed as its kind allows."""
     import os
     import tempfile
-    from pathlib import Path
     if "clip" in p:
-        k = p["clip"]
+        k = dict(p["clip"], log=logged(p["clip"]["log"]))
         return again(k)[0] if k["final"] else replay(record.read_stream(k["log"]), scene=k["scene"])
     if "scene" in p:
         return replay(record.read_stream(p["log"]), scene=p["scene"])

@@ -62,7 +62,8 @@ def submit(batch, name):
     if table.unfinished([batch]):
         raise SystemExit(f"{batch} is not finished")
     runs, _ = table.load([batch])
-    refs = [dict(batch=batch, controller=r["controller"], index=r["request"]["index"], condition=r["condition"]["name"], options=r["options"])
+    several = len({r["request"]["set"] for r in runs}) > 1                      # then every number is there more than once
+    refs = [dict(batch=batch, controller=r["controller"], index=r["request"]["index"], condition=r["condition"]["name"], options=r["options"], **({"set": r["request"]["set"]} if several else {}))
             for r in runs if r["executed"] and r["metrics"].get("interference")]
     orders = [{k: v for k, v in shoot.order(r).items() if k != "out"} for r in refs]
     print(f"{len(runs)} runs, {len(refs)} of them touched something")
@@ -100,6 +101,12 @@ def limb(geom):
 def named(side, what):
     """What WHO found, as limb() says it."""
     return (SIDES[side], what) if side else ("", "body")
+
+
+def ways(h):
+    """(who, what) of a hard hit. When an arm and the base of its own robot meet, the arm is the one that a sentence tells of, whichever the record names first."""
+    a, b = h["part"], h["thing"]
+    return [(b, a)] if limb(a) == ("", "body") and limb(b) else [(a, b)]
 
 
 class Run:
@@ -266,7 +273,7 @@ def however_light(z, t):
 
 @rule(rf"The {WHO} hit the ([a-z ]+?)(, which the robot had not seen,)? with ([\d.]+) N, 10 N is allowed")
 def hit_hard(z, t, side, what, thing, missed, force):
-    fits = [h for h in z.hits if limb(h["part"]) == named(side, what) and z.is_it(thing, h["thing"]) and (h["thing"] in z.unseen) == bool(missed)]
+    fits = [h for h in z.hits for a, b in ways(h) if limb(a) == named(side, what) and z.is_it(thing, b) and (b in z.unseen) == bool(missed)]
     return float(force) > HIT_N and any(number(force, h["peak_N"]) and (t is None or near(t, h["start"])) for h in fits)
 
 
@@ -516,7 +523,7 @@ def few(z, text):
     if not got:
         return text in FEW and bool(FEW[text](z))
     pairs = z.pairs(z.accident) if got[1] == "hit" and z.accident is not None else [(x[2], x[3]) for x in z.spans] if got[1] != "hit" else []
-    pairs = pairs + [(h["part"], h["thing"]) for h in z.hits] * (got[1] == "hit")
+    pairs = pairs + [x for h in z.hits for x in ways(h)] * (got[1] == "hit")
     words = [got[3]] if got[2] == "the" else [w for w in THING if w.split()[-1] == got[3]]
     return any(z.is_it(w, b) and (b in z.unseen) == (got[2] == "unseen") for _, b in pairs for w in words)
 
@@ -530,17 +537,20 @@ def errors_right(c, text):
 
 
 # A word for each switch of package 3 and for each phase that starts with "+", as control/ and plant/attempts.py of that branch use them
-SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
+SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with a camera on its hand", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-                guard="stops when something pushes back", cells="stops when a force sensor breaks")
+                guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
+                unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 UNMADE = "These hands are not built. The time that they need to close is calculated and was never measured"
 TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
-             edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
+             edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
+             force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+             stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
@@ -565,7 +575,25 @@ def called(k, v):
 
 
 def switched(r):
-    return {k: v for k, v in {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}.items() if v and (k, v) != ("mug", "direct")}
+    on = {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}
+    if isinstance(on.get("wide"), dict):                # a step of round 6 that the code keeps inside another one
+        on["stem"] = on["wide"].get("stem")
+    return {k: v for k, v in on.items() if v and (k, v) != ("mug", "direct")}
+
+
+def denied(z, texts):
+    """Those of these words that say of this run what a step did only to other objects. They stand on every card of a controller, so they have to name the objects, and the record says whether the step
+    acted: control/force.py writes "now" beside the squeeze of an article that it covers and "why" beside the others, and score/controllers.py gives only a wipe a stroke."""
+    grip, wipe, out = z.m.get("force"), z.m.get("stroke"), []
+    kind = "dishes" if z.task in ("bowl", "plate") else OBJECT[z.task] + "s"
+    for x in texts:
+        if got := re.search(r"\bgrips (?:([a-z, ]+) )?hard", x):
+            hard = got[1] is None or kind in re.split(", | and ", got[1])
+            out += [x] * (bool(grip) and hard != ("now" in grip))
+        if got := re.search(r"\bplans (?:a wipe of )?(\d+) mm", x):
+            wiping, always = z.task in ("scrubber", "palmbrush"), "For a wipe" not in x or "if it can" not in x
+            out += [x] * (always and not (wiping and (not wipe or wipe["on"])) or bool(wipe) and not (wiping and number(got[1], 1e3 * wipe["m"])))
+    return out
 
 
 def step(z, names, n, text):
@@ -622,9 +650,35 @@ def tells(z, h, x):
 
 def built():
     """Why the printed hands can't be called unbuilt and never measured any more, [] while they can: the code of their closing says that nobody has measured it, and STATUS.md that no robot has such a hand."""
-    code, status = (ROOT / "hardware" / "hand" / "mjcf.py").read_text(), (ROOT / "STATUS.md").read_text()
+    code = (ROOT / "hardware" / "hand" / "mjcf.py").read_text()
     return ["hardware/hand/mjcf.py does not say any more that the closing was never measured"] * ("Never measured on a part" not in code) \
-        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status))
+        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status()))
+
+
+HEAVY = "As designed, the tilting part of the wrist is several times as heavy as simulated"
+
+
+def status():
+    """STATUS.md in one line: where its lines break says nothing."""
+    return " ".join((ROOT / "STATUS.md").read_text().split())
+
+
+def heavy():
+    """Why the cards can't say HEAVY any more, [] while they can. The grams change with every drawing, so nobody asks for a number: from 3 up to less than 10 times is several times, by the files of the
+    hand, and STATUS.md has to say as much, in grams or in these words."""
+    several = lambda drawn, simulated: 3. * float(simulated) <= float(drawn) < 10. * float(simulated)
+    hand, text = ROOT / "hardware" / "hand", status()
+    told = re.search(r"it weighs (\d+\.?\d*) g where the simulated robot has (\d+\.?\d*) g", text)
+    says = several(*told.groups()) if told else any(not re.fullmatch(r"(?i)not|never|longer|\w+n[’']t", word) for word in re.findall(r"(\S+) several times as heavy as", text))      # "it is not several times as heavy as" says the opposite
+    out = ["STATUS.md does not say that the drawn wrist is several times as heavy as the simulated one"] * (not says)
+    here = float(re.search(r"^SIMULATED = ([\d.]+)", (hand / "cell.py").read_text(), re.M)[1])
+    try:
+        drawn = json.loads((hand / "manifest.json").read_text())["wrist"]["pitching"]["g"]
+    except (OSError, ValueError, KeyError, TypeError):
+        drawn = None
+    if not isinstance(drawn, (int, float)):
+        return ["hardware/hand/manifest.json gives no weight for the part of the wrist that tilts"] + out
+    return [f"the tilting part of the wrist weighs {drawn:g} g as designed and {here:g} g in the simulation: that is not several times as heavy"] * (not several(drawn, here)) + out
 
 
 def sentences(z, take, ref, words):
@@ -637,20 +691,21 @@ def sentences(z, take, ref, words):
     what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]] + ", no camera" * unseeing
     out.append(("given", s["given"], s["given"] == "The robot was told where everything stands, and it used no camera" * unseeing))
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
-    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more))
+    out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more and not denied(z, [s["controller"]])))
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * (r["request"]["set"] == "dev150" and any(r["options"].values()) and ref["count"][1] > 1 and not ref.get("verified"))))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
-    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN["edge"]] * (r["controller"] == "camera" and "edge" in on)          # who is told the room knows its edges
-    out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
-    weighs = re.fullmatch(r"Each hand has a force sensor, here a perfect one\. The tilting part of the wrist weighs (\d+) g as drawn, (\d+) g here", s["sensor"])
-    out.append(("sensor", s["sensor"], bool(weighs) and f"it weighs {weighs[1]} g where the simulated robot has {weighs[2]} g" in (ROOT / "STATUS.md").read_text() if {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"} else s["sensor"] == ""))
+    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
+    want += [TAKEN["stroke"]] * ("stroke" in on)
+    out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
+    felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}
+    out.append(("sensor", s["sensor"], not r["options"].get("wrist") and (s["sensor"] == f"Each hand has a force sensor, here a perfect one. {HEAVY}" and not heavy() if felt else s["sensor"] == "")))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:
@@ -721,15 +776,15 @@ def verified(v, texts):
     runs = [r for r in csv.DictReader(path.with_suffix(".csv").read_text().splitlines()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
     sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
     n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
-    status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
+    page, limit = status(), f"{TOUCH_N:.0f} N"
     known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
              "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
              f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
-             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. The part of the wrist that tilts weighs {v['wrist_g']} g as drawn, {v['simulated_g']} g in the simulation"}
+             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. {HEAVY}"}
     out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
-    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}", f"it weighs {v['wrist_g']} g where the simulated robot has {v['simulated_g']} g"
+    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
     out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
-    return out + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
+    return out + heavy() + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in page]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------
@@ -1087,12 +1142,13 @@ def main(batch, contacts=None, words=None):
     if words is None:
         from . import words
     runs, bad = table.load([batch])
-    key = lambda r, z=None: (r["controller"], json.dumps(r["options"], sort_keys=True), r["request"]["index"], r["condition"]["name"])
+    several = len({r["request"]["set"] for r in runs}) > 1
+    key = lambda r, z=None: (r["controller"], json.dumps(r["options"], sort_keys=True), r["request"]["index"], r["condition"]["name"], *[r["request"]["set"]] * several)
     found, odd = {}, []
     for x in table.lines(contacts) if contacts else ():
         if x["status"] == "done":
             z = x["record"]
-            found[z["ref"]["controller"], json.dumps(z["ref"]["options"], sort_keys=True), z["ref"]["index"], z["ref"]["condition"]] = z
+            found[(z["ref"]["controller"], json.dumps(z["ref"]["options"], sort_keys=True), z["ref"]["index"], z["ref"]["condition"], *[z["ref"].get("set")] * several)] = z
             odd += [z["ref"]] * bool(z["differs"])
     total = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs)
     good = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs if r["delivered_with_touch"])

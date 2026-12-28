@@ -27,6 +27,14 @@ def paths(text):
     return {w for w in words if w not in NAMES and ("/" in w or re.search(r"\.(md|py|json|csv|txt|xml|svg)$", w))}
 
 
+class Private(unittest.TestCase):
+    def test_no_home_path(self):
+        """The folder of a person's home names the person. Work it out from the place of the file, or from the home folder of whoever runs it."""
+        found = [f"{f.relative_to(ROOT)}: {x}" for part in ("arm/*.py", "arm/results/*.json", "simq/*.py", "film/*.py", "film/*.json", "hardware/hand/*.py", "hardware/hand/*.json", "tests/*.py")
+                 for f in sorted(ROOT.glob(part)) for x in re.findall(r"/(?:home|Users)/[a-z]\w*/", f.read_text(encoding="utf-8"))]
+        self.assertEqual(found, [])
+
+
 class Licences(unittest.TestCase):
     def test_official_texts(self):
         self.assertEqual(sha("LICENSE"), APACHE)

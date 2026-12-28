@@ -71,7 +71,8 @@ def by_one_rule(sides, rule):
 
 
 def runs(who, condition):
-    """{index: record} of one controller of a finished batch under one condition. A job without a result counts as a failure."""
+    """{index: record} of one controller of a finished batch under one condition. A job without a result counts as a failure. "set" in who: which requests, where the batch holds several sets,
+    because their numbers are the same."""
     if who.get("waits") and not who.get("batch"):
         raise Waits(who["waits"])
     batch = who["batch"]
@@ -85,7 +86,9 @@ def runs(who, condition):
     if why := next(filter(None, map(shoot.later, table.lines(batch))), None):
         raise SystemExit(why)
     got = [r for r in table.load([batch])[0] if r["controller"] == who["controller"] and r["condition"]["name"] == condition
-           and (fits_steps(who["steps"], r["options"]) if "steps" in who else r["options"] == who.get("options", {}))]
+           and (fits_steps(who["steps"], r["options"]) if "steps" in who else r["options"] == who.get("options", {})) and who.get("set") in (None, r["request"]["set"])]
+    if len(of := sorted({r["request"]["set"] for r in got})) > 1:
+        raise SystemExit(f"{batch} holds the requests of {' and '.join(of)}, and their numbers are the same. Say which: \"set\" beside the batch in film/shots.json, or /{of[0]} behind a --run")
     if other := {(k, r[k]) for r in got for k in ("body", "hand", "commit") if k in who and r[k] != who[k]}:
         raise SystemExit(f"{batch} holds runs of another {', '.join(f'{k} ({v})' for k, v in sorted(other))} than film/shots.json asks for")
     if not got:
@@ -216,7 +219,7 @@ def answer(name, plan):
     batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
     counted = by_one_rule(sides, rule(*batches))
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
-                            index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"),
+                            index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"), **{k: plan["who"][n][k] for k in ("set",) if k in plan["who"][n]},
                             **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
 

@@ -48,7 +48,7 @@ def scored(note):
     for r in note["runs"]:
         name = f"{r['controller']} {r['index']} {r['condition']}"
         try:
-            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})
+            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options", "set") if k in r})
         except SystemExit as why:
             records.append(f"{name}: {why}")
             continue
@@ -63,11 +63,16 @@ def scored(note):
             said.update(count=r["count"], label=r["label"])
             today.update(count=why_not(count, dict(r, options=now["options"])), label=", ".join(filter(None, ("picked by hand", labels.get(r["batch"])))))
         records += [f"{name}: the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
-    if not by_hand:
-        records += why_not(chosen, note, plan)
+    records += why_not(sensed, note) if by_hand else why_not(chosen, note, plan)
     owed = draw.owes(*zip(*seen)) if seen else {}
     records += [f"its card does not say: {x}" for k, x in owed.items() if note.get(k) != x] + (proof.built() if "unbuilt" in owed else [])
     return takes, records
+
+
+def sensed(note):
+    """Does the card say that the force sensor is a perfect one, and what the wrist weighs, where the steps of the controller need such a sensor?"""
+    felt = next(filter(None, map(words.sensor, note["runs"])), "")
+    return claim.missing(felt, [note.get("sensor") or ""]) if felt else []
 
 
 def chosen(note, plan):
@@ -82,11 +87,10 @@ def chosen(note, plan):
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
     often, path = pick.common(plan["clips"][note["clip"]]), plan["clips"][note["clip"]].get("verified")
     checked = claim.read(path, note["runs"][0]["controller"]) if path else None
-    out += [f"the film says of the checked claim {note.get('verified')}, today it is {checked}"] * (note.get("verified") != checked)
+    then = {k: v for k, v in (note.get("verified") or {}).items() if k not in ("wrist_g", "simulated_g")}           # the grams stood here until 28 December 2026: claim.missing looks at them
+    out += [f"the film says of the checked claim {then}, today it is {checked}"] * (then != (checked or {}))
     out += [f"the card about the checked claim: {x}" for x in (proof.verified(checked, claim.sentences(checked)) if path else ())]
-    out += [f"its card does not say: {x}" for x in ((*claim.sentences(checked), words.TUNED) if path else ()) if not any(x in text for text in note.get("card_says", ()))]
-    felt = "" if path else next(filter(None, map(words.sensor, note["runs"])), "")
-    out += [f"its card does not say: {felt}"] * bool(felt and note.get("sensor") != felt)       # the checked claim says it in its own words
+    out += [why for x in (*claim.sentences(checked), words.TUNED) for why in claim.missing(x, note.get("card_says", ()))] if path else sensed(note)           # the checked claim says it in its own words
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 

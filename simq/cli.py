@@ -25,7 +25,7 @@ limit and the peak. "peak_mib" in status is the largest peak of the batch, and i
 A job starts only if the rest of the machine keeps enough memory even when all jobs take what they may, so a batch with a large --mem may wait
 until others have ended; "waiting" in status then says so (limits and reasons: simq/memory.py).
 "native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
-A batch name is never reused after a code change.
+A batch name is never reused after a code change. A batch that exists keeps its priority: submit refuses another one instead of ignoring it.
 """
 import argparse
 import importlib
@@ -73,7 +73,7 @@ def main():
     s.add_argument("--jobs", required=True, help="JSONL file, one parameter object per line; - for stdin")
     s.add_argument("--commit", default="HEAD")
     s.add_argument("--timeout", type=float, default=900.)
-    s.add_argument("--priority", type=int)
+    s.add_argument("--priority", type=int, help="lower runs first; default by track. A batch that exists keeps the one it has: another one is refused, and nothing is added")
     s.add_argument("--note", default="")
     s.add_argument("--gpu", nargs="?", type=int, const=3328, default=0, metavar="MIB",
                    help="run on the GPU lane, under its Python 3.12 and MuJoCo 4.1.0; free VRAM needed at the start, at least 3328")
@@ -134,7 +134,8 @@ def main():
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
                               a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0, a.mem)
-        print(f"{a.batch}: {n} jobs added at {sha[:9]}")
+        b = db.execute("select track, priority from batches where name=?", (a.batch,)).fetchone()
+        print(f"{a.batch}: {n} jobs added at {sha[:9]}, priority {b['priority']}" + f". The batch belongs to track {b['track']}, not to {a.track}" * (b["track"] != a.track))
     elif a.do == "status":
         for c in counts(db, a.batch):
             print(json.dumps(c))

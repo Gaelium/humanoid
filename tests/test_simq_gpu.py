@@ -71,6 +71,19 @@ class Rules(unittest.TestCase):
             fcntl.flock(f, fcntl.LOCK_EX)
             self.assertTrue(gpu.held([Path(f.name), Path("/nowhere")]))
 
+    def test_every_copy_looks_for_the_lock_in_the_same_folder(self):
+        """Two lanes on one card if not: from this worktree, and from a copy like the exports that the queue runs, whatever HOME and SIMQ_HOME say."""
+        say = "from simq import gpu; print(gpu.HOME, gpu.OWNER, *gpu.LOCKS)"
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "simq/src" / (40 * "0")
+            (copy / "simq").mkdir(parents=True)
+            for path in ROOT.glob("simq/*.py"):
+                (copy / "simq" / path.name).write_bytes(path.read_bytes())
+            got = {subprocess.run([sys.executable, "-B", "-c", say], cwd=cwd, env=dict(os.environ, **more), capture_output=True, text=True, check=True).stdout.strip()
+                   for cwd in (ROOT, copy) for more in ({}, dict(HOME=tmp), dict(SIMQ_HOME=tmp))}
+        self.assertEqual(got, {" ".join(map(str, (gpu.HOME, gpu.OWNER, *gpu.LOCKS)))})
+        self.assertEqual((gpu.HOME.parts[-3:], gpu.OWNER.parts[-2:], len(gpu.LOCKS)), (("claude", "work", "gpu"), ("humanoid", ".local"), 12))
+
     def test_environment_stays_under_work(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(gpu, "HOME", Path(tmp) / "gpu"):
             env = gpu.environment(tmp)

@@ -1,6 +1,6 @@
 """Finds a scored run, repeats it (film/replay.py) and keeps the take only if it is the same run, bit for bit.
 
-A run is named BATCH/CONTROLLER/INDEX/CONDITION, for example base02/known/3/firstbuild. A take is a folder in work/films/sim/takes
+A run is named BATCH/CONTROLLER/INDEX/CONDITION, for example base02/known/3/firstbuild, and where the batch holds more than one set of requests the set stands behind it: p3j-r6/camera/4/firstbuild/dev150. A take is a folder in work/films/sim/takes
 with the model, the joint positions at every tick and take.json: the record, what was compared and the hashes of the files. The
 work is CPU work for the queue; ``job`` is its entry. The drawing (film/draw.py) reads the take and simulates nothing.
 """
@@ -39,8 +39,10 @@ def sha(path):
 
 
 def parse(text):
-    batch, controller, index, condition = text.split("/")
-    return dict(batch=batch, controller=controller, index=int(index), condition=condition)
+    batch, controller, index, condition, *of = text.split("/")
+    if len(of) > 1:
+        raise SystemExit(f"{text}: write BATCH/CONTROLLER/INDEX/CONDITION, and /SET behind it if the batch holds more than one set")
+    return dict(batch=batch, controller=controller, index=int(index), condition=condition, **({"set": of[0]} if of else {}))
 
 
 @lru_cache(maxsize=2)
@@ -59,13 +61,15 @@ def later(x):
 
 
 def find(ref):
-    """-> (result line, record) of one run. ref may leave options out when only one set of them ran."""
+    """-> (result line, record) of one run. ref may leave options out when only one kind of them ran, and the set of requests when the batch holds only one."""
     hits = []
     for x in lines(ref["batch"]):
         p = x["params"]
         if x["entry"] in ENTRIES and p["index"] == ref["index"] and p["controller"] == ref["controller"] and ref["condition"] in p["conditions"]:
-            if ref.get("options") in (None, table.options(p)):
+            if ref.get("options") in (None, table.options(p)) and ref.get("set") in (None, p.get("set")):
                 hits.append(x)
+    if len(of := sorted({str(x["params"].get("set")) for x in hits})) > 1:
+        raise SystemExit(f"{ref['batch']} holds request {ref['index']} of {' and of '.join(of)}. Say which: {ref['batch']}/{ref['controller']}/{ref['index']}/{ref['condition']}/{of[0]}")
     if len(hits) != 1:
         raise SystemExit(f"{len(hits)} jobs fit {ref}" + ": " + json.dumps([table.options(x["params"]) for x in hits]) * bool(hits))
     x, = hits
@@ -78,7 +82,7 @@ def find(ref):
 
 def folder(ref):
     more = f"-{store.key_of(ref['options'])[:6]}" if ref.get("options") else ""
-    return SIM / "takes" / named(ref["batch"]) / named(f"{ref['controller']}{more}-{ref['index']:04d}-{ref['condition']}")
+    return SIM / "takes" / named(ref["batch"]) / named(f"{ref['controller']}{more}-{ref['index']:04d}-{ref['condition']}" + (f"-{ref['set']}" if ref.get("set") else ""))
 
 
 def order(ref):
@@ -192,7 +196,7 @@ def submit(batch, entry, orders, note, commit=None, priority=None):
 
 def shoot(refs, batch=None, priority=None):
     """Takes that are missing: through the queue as ``batch``, or one after the other as smoke runs."""
-    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition")), priority=priority)
+    make([*map(order, refs)], "film.shoot:job", batch, lambda o: "/".join(str(o["ref"][k]) for k in ("batch", "controller", "index", "condition", "set") if k in o["ref"]), priority=priority)
 
 
 def make(orders, entry, batch, called, there=kept, priority=None):

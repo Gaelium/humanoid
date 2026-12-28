@@ -27,15 +27,20 @@ PHASES = {"Stand by": "wait", "Approach": "drive to the place", "Park": "stop th
           "Approach support": "carry it down", "Tare": "hold still to measure", "Place": "set it down", "Land": "set it down", "Release": "open the fingers", "Clear": "move the hand away",
           "Clear lip": "move the hand out", "Withdraw": "take the hand away", "Settle": "wait", "Tuck": "fold the other arm away"}
 # The switches of package 3 (control/__init__.py, score/controllers.py): what each of them adds, for a stranger
-STEPS = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
+STEPS = dict(feel="feels for the table", look="looks again", eye="looks with a camera on its hand", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
              cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-             guard="stops when something pushes back", cells="stops when a force sensor breaks")
+             guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
+             unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
+INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their own (control/wide.py). All others only say how a switch does its work, see settings
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
-               edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")   # by switch, on every end card
+               edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
+               force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+               stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table")
+                    # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
@@ -49,7 +54,8 @@ PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|ca
 WHEELS = dict(lefttire="left wheel", righttire="right wheel")
 ROOM = (("surface", "table"), ("draining_board", "draining board"), ("basin", "sink floor"), ("upper_unit", "wall cabinet"), ("tine.*|wire.*|basket.*", "dish rack"),
         ("lip.*|tap|spout", "sink"), ("neighbor.*", "canister"), ("back_wall|partition.*", "wall"), ("side_return|opposite_return|observed_side.*", "side panel"),
-        ("upper_shelf|shelf_side.*", "shelf"), ("lintel|sill|side.*|inside_back", "cabinet"), ("case|plinth|panel.*|knob.*|edge.*|bench", "cabinet below"), ("floor", "floor"))
+        ("upper_shelf|shelf_side.*", "shelf"), ("lintel|sill|side.*|inside_back", "cabinet"), ("case|plinth|panel.*|knob.*|edge.*|bench", "cabinet below"), ("floor", "floor"),
+        ("box|caster|leftmast|rightmast|cross_tie|riser-1|camera_seat|depth_unit", "robot body"))           # an arm can hit its own robot: dev150 request 9 with the second candidate
 AGAIN = 1.              # s: a part that the robot touches again within this time is one event, not two
 LATE = .0075            # s, one tick and a half
 
@@ -155,6 +161,7 @@ def room(r):
 def switches(options):
     """The switches that are on, those of the planner among them: {name: settings or True}"""
     flat = {**{k: v for k, v in options.items() if k != "planner"}, **(options.get("planner") or {})}
+    flat.update({b: flat[a][b] for a, b in INSIDE if isinstance(flat.get(a), dict) and b in flat[a]})
     flat = {k: v for k, v in flat.items() if (k, v) != ("mug", "direct")}      # the usual way to see a mug, by its name
     order = [*STEPS, *sorted({*flat} - {*STEPS})]
     return {k: flat[k] for k in order if flat.get(k)}
@@ -223,10 +230,12 @@ def assumed(r):
 
 def sensor(r):
     """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. Empty for all other runs."""
+    if r["options"].get("wrist"):
+        raise SystemExit("This robot was simulated with a wrist that weighs something, or with a force sensor that errs: film/words.py has no words for that yet, and the usual ones would be false")
     if not {"feel", "edge", "land", "gentle", "guard", "cells"} & {*switches(r["options"])}:
         return ""
-    from .claim import wrist
-    return "Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {} g as drawn, {} g here".format(*wrist())
+    from .claim import heavier
+    return f"Each hand has a force sensor, here a perfect one. {heavier()}"
 
 
 def injected(c):
@@ -545,6 +554,7 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
+LATER = {"force", "unfold", "stroke", "walls", "stem"}         # the steps of plant/candidate6.py were found on once01 too, which nobody had run before when the claim about the older steps was read on it
 
 
 def tuned(takes):
@@ -554,7 +564,8 @@ def tuned(takes):
 
 def developed(r, ref):
     """For a card with a count and no checked claim beside it: a stranger has to know that a controller with added steps was developed on the very requests that are counted. The baseline has no such step."""
-    return DEVELOPED * bool(r["options"] and r["request"]["set"] == "dev150" and ref["count"][1] > 1 and not ref.get("verified"))
+    seen = dict(dev150=bool(r["options"]), once01=bool(LATER & {*switches(r["options"])}))
+    return DEVELOPED * bool(seen.get(r["request"]["set"]) and ref["count"][1] > 1 and not ref.get("verified"))
 
 
 def often(ref):

@@ -1283,7 +1283,7 @@ class Owner(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         for gone in ("48 mm", "izard", "taped finger", "arm.json", "Export"):            # what the owner needs no more
             self.assertNotIn(gone, page)
-        for there in (checklist.HOME, "0.5 kg", "robot-sim", "scripts/env.sh", "in its rack (K3)", f"Now keep {setup.FREE_PLATE_MM} mm free all round and up, YOUR PLACE too"):
+        for there in (f"<code>cd {checklist.WORK}/integration &amp;&amp; source scripts/env.sh</code>", f"to {checklist.WORK}/films/real, each named by its id", "0.5 kg", "robot-sim", "in its rack (K3)", f"Now keep {setup.FREE_PLATE_MM} mm free all round and up, YOUR PLACE too"):
             self.assertIn(there, page)
         for there in ("two flat strips of wood, 100 mm long, 70 mm high and 8 mm thick", "3 mm beyond the line through the cross", "at 3 mm the program refuses every place"):
             self.assertIn(there, checklist.sheets())
@@ -1642,6 +1642,18 @@ class Feel(unittest.TestCase):
 
 class Again(unittest.TestCase):
     """A film shows the scored try only if that try can be repeated to the last digit."""
+    def test_a_log_is_found_from_the_folder_that_holds_the_worktrees(self):
+        """arm/results/clip6.json names its logs that way, and an exported copy of the queue lies two folders deeper than a worktree."""
+        for clip in json.loads((HERE / "results" / "clip6.json").read_text())["clips"].values():
+            self.assertRegex(clip["log"], "^simq/runs/")
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp).resolve() / "simq/runs/a/x.jsonl"
+            log.parent.mkdir(parents=True)
+            log.write_text("")
+            for place in ("film/arm/replay.py", f"simq/src/{40 * '0'}/arm/replay.py"):
+                with mock.patch.object(replay, "__file__", str(Path(tmp) / place)):
+                    self.assertEqual([replay.logged(x) for x in ("simq/runs/a/x.jsonl", str(log), "simq/runs/gone.jsonl")], [str(log), str(log), "simq/runs/gone.jsonl"])
+
     C = dict(delay_ms=30., play_mrad=6., pos_mm=2., zero_mrad=8., low_mm=.5, mu_scale=.85)
     SPOON = dict(object="spoon", pick="P5", goal="P8", turn=90)
 

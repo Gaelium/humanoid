@@ -15,7 +15,9 @@ import ast
 import contextlib
 import json
 from math import ceil, floor, hypot
+import os
 from pathlib import Path
+import pwd
 import re
 import textwrap
 
@@ -70,9 +72,10 @@ if SLIPS:
 
 from . import params as P, spring           # after the check, so export.py imports this module before all others of the hand
 
-PROJECT = Path("/home/cap/Desktop/robotics/claude/work/integration")       # the checkout that the owner works in, whichever one wrote the page
-CAD_PYTHON = "/home/cap/Desktop/robotics/humanoid/.local/cad/bin/python"
-PRINTS = "/home/cap/Desktop/robotics/claude/work/print/hand"
+ROBOTICS = Path(pwd.getpwuid(os.getuid()).pw_dir, "Desktop/robotics")      # in the home folder of whoever writes the page, whatever $HOME says
+PROJECT = ROBOTICS / "claude/work/integration"          # the checkout that the owner works in, whichever one wrote the page
+CAD_PYTHON = f"{ROBOTICS}/humanoid/.local/cad/bin/python"
+PRINTS = f"{ROBOTICS}/claude/work/print/hand"
 SETTINGS = dict(printer="Bambu Lab X1, 0.4 mm hardened nozzle", layer_mm=.2, walls=P.WALLS, infill=P.INFILL, infill_pattern="gyroid",
                 petg="Bambu PETG HF on the textured plate, dried", tpu="Bambu TPU 95A HF from the outside spool, solid (100 % infill)",
                 supports="only where a part says supports: from the build plate only", solid="100 % infill where a part says solid", brim="only where a part gives brim_mm")

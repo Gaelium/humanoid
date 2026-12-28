@@ -5,7 +5,8 @@
   python -m film run WHO                               make the runs of an entry of film/shots.json that names its commit, through the queue: only the requests that its clips show
   python -m film pick [CLIP ...]                       apply the rules of film/shots.json to finished batches
   python -m film shoot CLIP [--batch NAME]             replay the runs a clip needs: through the queue as batch NAME, else as smoke runs
-  python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice
+  python -m film shoot --run BATCH/CONTROLLER/INDEX/CONDITION        the same for one run of your choice. A batch that holds two sets of requests has every
+                                                      number twice: then write /SET behind it, for example p3j-r6/camera/4/firstbuild/dev150
   python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP. The clips 6-mock-* show tries of the
                                                       mock arm (film/mock.py): pick, shoot and draw take them by name like the others. With --name N the film
                                                       gets that name. A finished film is never written over without --replace
@@ -41,7 +42,7 @@ def main():
     for name in ("shoot", "draw", "grid", "pair"):
         p = sub.add_parser(name)
         p.add_argument("clip", nargs="?")
-        p.add_argument("--run", action="append", default=[], metavar="BATCH/CONTROLLER/INDEX/CONDITION")
+        p.add_argument("--run", action="append", default=[], metavar="BATCH/CONTROLLER/INDEX/CONDITION[/SET]")
         if name == "shoot":
             p.add_argument("--batch", help="name of the queue batch; without it the runs go one by one as smoke runs")
             p.add_argument("--priority", type=int, help="in the queue, where the lead allows another than that of the track")
