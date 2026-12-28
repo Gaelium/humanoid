@@ -15,8 +15,9 @@ THE CLUTCH. Until this drawing those 22 N m went through belt, pulleys, printed 
 Now the toothed rim of the yaw pulley sits between two rings of brake lining, and six M3 with four disc springs each, two side by side against two more, press them together. It lets go between W.SLIP, 8.2 and
 10.5 N m: 13 % above what both servos can hold, so it never slips in work. In the wrist it takes a little more, because the belt presses the rim on its tape: 11.0 to 11.7 N m, lets_go(). Nothing behind it feels more than that, and the
 rows count with 11.7. In front of it, from the hand to the spindle and the cage, everything still has to hold all, and does.
-WHAT THE LININGS BEAR IS NOT SETTLED. Friction and pressure come from two sources that do not fit together. The table with the friction of .30 to .45 allows that lining .55 to .83 MPa. Set to 10.5 N m the springs press with 1.64 MPa
-if the friction is .30, and still with 1.09 if it is .45: twice, or a third, over it. Other makers write 1.4 and 1.7, one writes 3.0. By the strictest page the row is OVER ITS LIMIT, GIVES, and only the trial CLUTCH can say
+WHAT THE LININGS BEAR IS NOT SETTLED. Friction and pressure come from sources that do not fit together. The table with the friction of .30 to .45 allows that lining, woven and without asbestos, .55 to .83 MPa. Set to 10.5 N m the springs
+press with 1.64 MPa if the friction is .30, and still with 1.09 if it is .45: twice, or a third, over it. The same table has another woven lining, organic, with the same friction and only .35 to .55 MPa, so .83 is not the lowest number
+that was found: over .55 it is three times. Other makers write 1.4 and 1.7, one writes 3.0. By the table that the friction comes from the row is OVER ITS LIMIT, GIVES, and only the trial CLUTCH can say
 whether it holds. It slips a few times in its life and not at every start, which speaks for it, but that is no number. The way out, if the trial fails: 38 teeth at the spindle and 31 at the servos with a belt of 725 mm
 make the rings so wide that it is .66 MPa. The wheels stand 5 mm wider then and the servo side has to be drawn again. More teeth at the spindle alone do not go: the servo would turn by more than once round.
 WHAT THE HAND DOES THEN. It turns aside against 8 to 12 N m, that is 45 to 64 N sideways at the finger tips, and stays where it was pushed. It does not fall and does not swing: the weight hangs on the bearings. THE PROGRAM
@@ -88,6 +89,7 @@ ALL_DAY = 40.9 * .112985    # N m that another maker allows on a 26-tooth pulley
                             # dunbelt.com, read 27 December 2026
 TIGHT = 60.                 # N in each strand with which the belt is laid on: a scale pulls the servo plate back with twice that
 LINING = .30, .45           # friction of a woven lining without asbestos on dry cast iron, least and most: mechcodex.com, a search result, 27 December 2026. Nobody was found who gives it on 7075
+ORGANIC = .55               # MPa: what the same table allows another woven lining, organic, with the same friction: .35 to .55. So .83 below belongs to the lining that is meant, and is not the strictest number that was found
 PRESSED = .83, 1.4, 3.      # MPa that a lining may work with. The first belongs to the friction above: the same table has .55 to .83 for that lining. The second: 200 psi, woven and moulded linings of three makers, protecfriction.com
                             # TF600, scanpac.com A-Block, robco.com GGW; 250 psi in mcmaster.com and talfri.en.made-in-china.com. The third: talfri-brake.com, TL2003, woven. Search results, 27 and 28 December 2026. They do not agree,
                             # and none is for a lining of .8 mm
@@ -420,7 +422,7 @@ def falls(load=0., model="m1", hand="broad"):
 
 
 OPEN = {
-    "clutch": f"the pressure on its linings is over the limit of the strictest page. The table that gives the friction of a woven lining on cast iron, {LINING[0]:.2f} to {LINING[1]:.2f}, allows it .55 to {PRESSED[0]:.2f} MPa, and here it gets {clutch()[2] / clutch()[1]:.2f} at the lower "
+    "clutch": f"the pressure on its linings is over the limit of the table that their friction comes from. It gives a woven lining without asbestos on cast iron {LINING[0]:.2f} to {LINING[1]:.2f} and allows it .55 to {PRESSED[0]:.2f} MPa, an organic woven one with the same friction only .35 to {ORGANIC:.2f}, and here it gets {clutch()[2] / clutch()[1]:.2f} at the lower "
               f"friction and {clutch()[2] / clutch()[1] * LINING[0] / LINING[1]:.2f} at the upper one. Other makers allow 1.4 and 1.7, one 3.0. In .8 mm only paper-based lining is made, and nobody was found who says what that does on 7075, what pressure it bears and how much its grip "
               f"changes with dust, heat and time. So the six M3 are set by a trial on the bench, {W.SLIP[0]:g} to {W.SLIP[1]:g} N m, and tried again after a day: set to {W.SLIP[1]:g} it is down at {W.SLIP[0]:g} when linings and glue have settled by {settles():.3f} mm. Only this trial can settle the row. "
               "The program does not notice when it slips: the encoders sit in the servos. A stripe of paint across lid and flange shows it and nothing else does. A magnet on the flange and a Hall switch on the cage would tell the program, not drawn",

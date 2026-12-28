@@ -894,7 +894,7 @@ class Hand(unittest.TestCase):
 
     def test_every_part_of_the_wrist_holds(self):
         """The parts from the axle to the forearm tube that have a row, at 1.5 times the largest load of a robot that never tips over and at all that the palm holds, each with 1.5 times the largest push.
-        None is over its limit but those that yoke.GIVES names: the linings of the clutch, by the strictest of the pages that were found. What has no row at all stands in yoke.OPEN."""
+        None is over its limit but those that yoke.GIVES names: the linings of the clutch, by the table that their friction comes from. What has no row at all stands in yoke.OPEN."""
         names = {r[0] for r in cell.margins() + yoke.margins()}
         for part in ("leaves", "bar", "M3 of the bar", "M5 of the bar", "M5 of the stack", "bracket", "tongue", "bearing plate", "spacers", "axle", "bearings 6801", "legs of the hub", "M6 of the pitch axis", "pitch wheels",
                      "bearings 609", "arms", "arms on cross plates", "cross plates", "spindle", "yaw bearings 6904", "yaw pulley", "yaw servo pulleys", "clutch", "bridge", "cage", "M5 of the cage", "pin of the cage", "pitch pinions", "pitch neck",
@@ -927,7 +927,11 @@ class Hand(unittest.TestCase):
         self.assertTrue(1.05 < 1e-3 * most / W.SLIP[1] < 1.15)
         mean, area, force, spring = yoke.clutch()
         self.assertAlmostEqual(area, np.pi * (20.6**2 - 15.4**2))   # the linings are wider than the hub, but only what lies on it counts
-        self.assertGreater(force / area / yoke.PRESSED[0], 1.9)     # so far over the strictest page
+        self.assertGreater(force / area / yoke.PRESSED[0], 1.9)     # so far over the table that the friction comes from, and it has a woven lining that bears less: .83 is not the strictest number
+        self.assertLess(yoke.ORGANIC, yoke.PRESSED[0])
+        for text in (yoke.__doc__, yoke.OPEN["clutch"]):
+            self.assertIn("organic", text)
+            self.assertNotIn("strictest", text)
         self.assertLess(force / area * yoke.LINING[0] / yoke.LINING[1], yoke.PRESSED[1])
         self.assertAlmostEqual(yoke.wider(32), force / area, 1)
         self.assertLess(yoke.wider(), yoke.PRESSED[0])
@@ -1232,7 +1236,7 @@ with mock.patch.dict(drive, bridge=C.box(-300., -215., -36., 36., *W.BRIDGE)):
             out = Path(folder) / "WRIST_NOT_RELEASED"
             page = (out / "READ_ME_WRIST_NOT_RELEASED.txt").read_text()
             for words in ("NOT part of the coupon plates", "ASK THE SHOP FIRST", "3.3, 4.2 mm", "2.5, 5.3 mm", "mm wide at the bottom", "FIRST ORDER", "BY HAND AFTERWARDS", "retaining compound", "ORDER OF THE TRIALS", "WITHOUT POWER THE HAND FALLS",
-                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "both its edges inside", "counterbore cutter for M5", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
+                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "both its edges inside", "counterbore cutter for M5", "another woven", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
                 self.assertIn(words, page)
             self.assertNotIn("every row holds", page)
             for name in ("pinion", "pinion_fatter", "pinion_fattest", "roll_pinion_fattest", "arm", "cage_top", "hub", "rim_web", "bridge"):
