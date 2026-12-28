@@ -153,6 +153,13 @@ class Design(unittest.TestCase):
         again = trial.drawn(away)
         self.assertEqual([sets.request(*x)["familiar"] for x in again if sets.request(*x)["task"] == "spoon"], [True, True])
 
+    def test_both_sides_get_the_same_requests(self):
+        drawn, common = (list(trial.fresh(side)) for side in ("design", "common"))
+        self.assertEqual((len(drawn), [dict(j, design="drawn") for j in common]), (60, drawn))
+        gone = json.loads((model.DATA / trial.FRESH).read_text())["used"]
+        self.assertFalse([j for j in drawn if j["index"] in gone[j["set"]]])
+        self.assertEqual({(j["controller"], *j["conditions"]) for j in drawn}, {("known", "firstbuild"), ("camera", "firstbuild")})
+
     def test_what_a_job_names(self):
         job = dict(set="homesfour", index=3, more=[dict(block="homesfive", indices=[1, 2])], other=dict(set="dev150", index=9))
         self.assertEqual(sorted(trial.named(job, ("homesfour", "homesfive"))), [("homesfive", 1), ("homesfive", 2), ("homesfour", 3)])
