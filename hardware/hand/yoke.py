@@ -12,8 +12,8 @@ is a guess: one wrist has 37 cut pieces instead of 17, at 6 dollars each.
 WORK AND CRASH. In work a servo gives WORK, 2 N m, and held fast at 12 V W.STALL_NM, 2.9. Everything has to hold both servos held fast for as long as somebody lets them. In a crash the arm turns the servos backwards, and
 then the hand asks for more: 11 N m around the spindle at the largest load of the runs, 17 at 1.5 times that, 22 at all that the palm holds. That must break nothing and let nothing fall. It may move.
 THE CLUTCH. Until this drawing those 22 N m went through belt, pulleys, printed block, servo plate and into gears, shaft and case of the servos: belt and pulleys were over their limits, shaft and case had no row at all.
-Now the toothed rim of the yaw pulley sits between two rings of woven brake lining, and six M3 with four disc springs each, two side by side against two more, press them together. It lets go between W.SLIP, 8.2 and 10.5 N m: 13 % above what both
-servos can hold, so it never slips in work, and nothing behind it feels more, whatever the crash. In front of it, from the hand to the spindle and the cage, everything still has to hold all, and does.
+Now the toothed rim of the yaw pulley sits between two rings of brake lining, and six M3 with four disc springs each, two side by side against two more, press them together. It lets go between W.SLIP, 8.2 and
+10.5 N m: 13 % above what both servos can hold, so it never slips in work, and nothing behind it feels more, whatever the crash. In front of it, from the hand to the spindle and the cage, everything still has to hold all, and does.
 WHAT THE HAND DOES THEN. It turns aside against 8 to 10 N m, that is 45 to 58 N sideways at the finger tips, and stays where it was pushed. It does not fall and does not swing: the weight hangs on the bearings. THE PROGRAM
 DOES NOT NOTICE. It reads the angle in the servos, and they stood still. From then on the hand points aside by as much as it slipped, and every grasp misses. So: a stripe of paint across hub and flange for the eye; before
 work the program turns the hand against a stop and compares; and a load reading of both yaw servos at the limit is a reason to do it again. A magnet and a Hall switch would tell at once, they are not drawn.
@@ -29,8 +29,9 @@ WHAT HOLDS THE YAW SERVOS. The belt pulls their plate towards the spindle: 405 N
 nothing can slide. The nut touches the edge of its pocket with its ROUND face, not with its flats: 4 mm2. stop() has the rows. The two upright M5 hold the plate down and take the yaw torque from the side: 1.5 N m and not more, the
 tube has walls of 2 mm.
 THE BELT PULLS AT THE SPINDLE TOO: with_belt() has it with its direction. Its slack side is empty from 3.1 N m around the joint on, two fifths of stall, see OPEN.
-THE GAP UNDER A CRASH. leans(): bearings, play and spindle let the yoke tilt by 5 to 7 mrad, so the arms come up by .2 to .3 mm of the 2.8 mm that are drawn above them. The screws of the cage hang lower and stand farther back, where the arms do not pass. The narrowest place is beside the pitch pinions, .52 mm to the hub: aside() lets it move
-by .3 to .4 mm there, both arms together. Should it touch all the same, two flat sides rub on each other for a moment.
+THE GAP UNDER A CRASH. leans(): bearings, play and spindle let the yoke tilt by 5 to 7 mrad, and arms and plates bend, so the arms come up by .3 to .5 mm
+of the 2.8 mm that are drawn above them. The screws of the cage hang lower and stand farther back, where the arms do not pass. The narrowest place is beside the pitch pinions, .52 mm to the hub: aside() lets it move by .2 to .4 mm
+there, both arms together. Should it touch all the same, two flat sides rub on each other for a moment.
 TORQUE FOR THE M5 OF THE ARMS: 3 N m and not more. Without a ring their nuts would press on 4 mm2 of the edge of the sheet with their round face, and 970 MPa. With a ring of 10 x 1 mm it is 24 mm2 and 162 MPa at 30 % too much torque.
 THE PITCH PINIONS HAVE THEIR OWN BEARING now, a 3804 in the cheeks of each arm, glued on: two sheets of .125 inch. Their teeth push them aside with 313 N at stall and 650 at all that the palm holds, and until this drawing the shaft of the servo
 alone held against that. On the far side of the pinion, towards the hand, there is no room: 1.1 mm stay there beside the wheel, and the unit sweeps past. So the neck of the pinion is held between pinion and horn, close to the teeth,
