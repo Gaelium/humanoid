@@ -639,6 +639,20 @@ def built():
         + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status))
 
 
+HEAVY = "As drawn, the tilting part of the wrist is several times as heavy as simulated"
+
+
+def heavy():
+    """Why the cards can't say HEAVY any more, [] while they can. The grams change with every drawing, so nobody asks for a number: from 3 up to less than 10 times is several times, by the files of the
+    hand, and STATUS.md has to say as much, in grams or in these words."""
+    several = lambda drawn, simulated: 3. <= float(drawn) / float(simulated) < 10.
+    hand, status = ROOT / "hardware" / "hand", (ROOT / "STATUS.md").read_text()
+    drawn, here = json.loads((hand / "manifest.json").read_text())["wrist"]["pitching"]["g"], re.search(r"^SIMULATED = ([\d.]+)", (hand / "cell.py").read_text(), re.M)[1]
+    told = re.search(r"it weighs ([\d.]+) g where the simulated robot has ([\d.]+) g", status)
+    return [f"the tilting part of the wrist weighs {drawn:g} g as drawn and {float(here):g} g in the simulation: that is not several times as heavy"] * (not several(drawn, here)) \
+        + ["STATUS.md does not say that the drawn wrist is several times as heavy as the simulated one"] * (not (several(*told.groups()) if told else "several times as heavy as" in status))
+
+
 def sentences(z, take, ref, words):
     """[(where it stands, sentence, right or wrong or None)] of one run"""
     s, r, out = words.said(take, words.moments(take) if z.r["executed"] else [], ref), z.r, []
@@ -662,8 +676,8 @@ def sentences(z, take, ref, words):
     want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
     want += [TAKEN["stroke"]] * ("stroke" in on)
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
-    weighs = re.fullmatch(r"Each hand has a force sensor, here a perfect one\. The tilting part of the wrist weighs (\d+) g as drawn, (\d+) g here", s["sensor"])
-    out.append(("sensor", s["sensor"], bool(weighs) and f"it weighs {weighs[1]} g where the simulated robot has {weighs[2]} g" in (ROOT / "STATUS.md").read_text() if {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"} else s["sensor"] == ""))
+    felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}
+    out.append(("sensor", s["sensor"], not r["options"].get("wrist") and (s["sensor"] == f"Each hand has a force sensor, here a perfect one. {HEAVY}" and not heavy() if felt else s["sensor"] == "")))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:
@@ -738,11 +752,11 @@ def verified(v, texts):
     known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
              "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
              f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
-             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. The part of the wrist that tilts weighs {v['wrist_g']} g as drawn, {v['simulated_g']} g in the simulation"}
+             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. {HEAVY}"}
     out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
-    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}", f"it weighs {v['wrist_g']} g where the simulated robot has {v['simulated_g']} g"
+    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
     out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
-    return out + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
+    return out + heavy() + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------

@@ -229,10 +229,12 @@ def assumed(r):
 
 def sensor(r):
     """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. Empty for all other runs."""
+    if r["options"].get("wrist"):
+        raise SystemExit("This robot was simulated with a wrist that weighs something, or with a force sensor that errs: film/words.py has no words for that yet, and the usual ones would be false")
     if not {"feel", "edge", "land", "gentle", "guard", "cells"} & {*switches(r["options"])}:
         return ""
-    from .claim import wrist
-    return "Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {} g as drawn, {} g here".format(*wrist())
+    from .claim import heavier
+    return f"Each hand has a force sensor, here a perfect one. {heavier()}"
 
 
 def injected(c):
