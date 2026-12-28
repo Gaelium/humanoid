@@ -62,7 +62,8 @@ def submit(batch, name):
     if table.unfinished([batch]):
         raise SystemExit(f"{batch} is not finished")
     runs, _ = table.load([batch])
-    refs = [dict(batch=batch, controller=r["controller"], index=r["request"]["index"], condition=r["condition"]["name"], options=r["options"])
+    several = len({r["request"]["set"] for r in runs}) > 1                      # then every number is there more than once
+    refs = [dict(batch=batch, controller=r["controller"], index=r["request"]["index"], condition=r["condition"]["name"], options=r["options"], **({"set": r["request"]["set"]} if several else {}))
             for r in runs if r["executed"] and r["metrics"].get("interference")]
     orders = [{k: v for k, v in shoot.order(r).items() if k != "out"} for r in refs]
     print(f"{len(runs)} runs, {len(refs)} of them touched something")
@@ -683,7 +684,7 @@ def sentences(z, take, ref, words):
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * (r["request"]["set"] == "dev150" and any(r["options"].values()) and ref["count"][1] > 1 and not ref.get("verified"))))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
@@ -1129,12 +1130,13 @@ def main(batch, contacts=None, words=None):
     if words is None:
         from . import words
     runs, bad = table.load([batch])
-    key = lambda r, z=None: (r["controller"], json.dumps(r["options"], sort_keys=True), r["request"]["index"], r["condition"]["name"])
+    several = len({r["request"]["set"] for r in runs}) > 1
+    key = lambda r, z=None: (r["controller"], json.dumps(r["options"], sort_keys=True), r["request"]["index"], r["condition"]["name"], *[r["request"]["set"]] * several)
     found, odd = {}, []
     for x in table.lines(contacts) if contacts else ():
         if x["status"] == "done":
             z = x["record"]
-            found[z["ref"]["controller"], json.dumps(z["ref"]["options"], sort_keys=True), z["ref"]["index"], z["ref"]["condition"]] = z
+            found[(z["ref"]["controller"], json.dumps(z["ref"]["options"], sort_keys=True), z["ref"]["index"], z["ref"]["condition"], *[z["ref"].get("set")] * several)] = z
             odd += [z["ref"]] * bool(z["differs"])
     total = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs)
     good = Counter((r["controller"], json.dumps(r["options"], sort_keys=True), r["condition"]["name"]) for r in runs if r["delivered_with_touch"])

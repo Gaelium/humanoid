@@ -554,6 +554,7 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
+LATER = {"force", "unfold", "stroke", "walls", "stem"}         # the steps of plant/candidate6.py were found on once01 too, which nobody had run before when the claim about the older steps was read on it
 
 
 def tuned(takes):
@@ -563,7 +564,8 @@ def tuned(takes):
 
 def developed(r, ref):
     """For a card with a count and no checked claim beside it: a stranger has to know that a controller with added steps was developed on the very requests that are counted. The baseline has no such step."""
-    return DEVELOPED * bool(r["options"] and r["request"]["set"] == "dev150" and ref["count"][1] > 1 and not ref.get("verified"))
+    seen = dict(dev150=bool(r["options"]), once01=bool(LATER & {*switches(r["options"])}))
+    return DEVELOPED * bool(seen.get(r["request"]["set"]) and ref["count"][1] > 1 and not ref.get("verified"))
 
 
 def often(ref):

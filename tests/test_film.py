@@ -197,6 +197,63 @@ class Repeats(unittest.TestCase):
         with patch.object(shoot, "lines", lambda batch: [{k: v for k, v in x.items() if k != "made"}]):
             self.assertEqual(shoot.find(ref)[1], r)
 
+    def two_sets(self):
+        """p3j-r6 in small: the numbers of once01 and dev150 are the same."""
+        out = []
+        for n, name in enumerate(("once01", "dev150")):
+            for i in (3, 4):
+                r = made(hits=[], end_mm=float(10 * n + i))
+                r["request"].update(set=name, index=i)
+                r["hashes"] = dict(final=f"{name} {i}")
+                out.append(dict(entry="score.run:one", batch="b", status="done", commit="0" * 40, params=dict(set=name, index=i, controller="known", conditions=["none"]), record=dict(runs=[r])))
+        return out
+
+    def test_a_batch_with_two_sets_of_requests_is_asked_which(self):
+        """python -m film shoot --run p3j-r6/camera/4/firstbuild said "2 jobs fit", and nothing one could write told them apart. A count over that batch went over whichever set stood last in it."""
+        rows, name = self.two_sets(), "b/known/4/none"
+        table = SimpleNamespace(unfinished=lambda names: 0, load=lambda names: ([r for x in rows for r in x["record"]["runs"]], []), lines=lambda name: rows)
+        with patch.object(shoot, "lines", lambda batch: rows), patch.object(pick, "table", table):
+            for call in (lambda: shoot.find(shoot.parse(name)), lambda: pick.runs(shoot.parse(name), "none")):
+                with self.assertRaisesRegex(SystemExit, "dev150 and (of )?once01.* [Ss]ay which: "):
+                    call()
+            places = {shoot.folder(shoot.parse(name))}
+            for n, of in enumerate(("once01", "dev150")):
+                ref = shoot.parse(f"{name}/{of}")
+                line, r = shoot.find(ref)
+                self.assertEqual((line["params"]["set"], r["hashes"]["final"]), (of, f"{of} 4"))
+                self.assertEqual({i: x["hashes"]["final"] for i, x in pick.runs(ref, "none").items()}, {i: f"{of} {i}" for i in (3, 4)})
+                places.add(shoot.folder(ref))
+            self.assertEqual(len(places), 3)                                                    # neither take lies where the other one does
+            with self.assertRaisesRegex(SystemExit, "0 jobs fit"):
+                shoot.find(shoot.parse(name + "/homesfive"))
+            plan = dict(set=sets.DEV, clips=dict(x=dict(of=["w"], condition="none", rule=dict(first=0), count_first=150)), who=dict(w=dict(batch="b", controller="known", options={}, set="dev150")))
+            with patch.object(pick, "choose", lambda rule, sides: [4]), patch.object(pick, "rule", lambda *b: None):
+                (ref,), = pick.answer("x", plan)
+                self.assertEqual((ref["set"], ref["final"], ref["count"]), ("dev150", "dev150 4", [2, 2]))
+                self.assertEqual(shoot.find(ref)[1]["hashes"]["final"], ref["final"])               # what the rule picks can be shot
+                del plan["who"]["w"]["set"]
+                with self.assertRaisesRegex(SystemExit, "Say which"):
+                    pick.answer("x", plan)
+        rows = rows[:2]                                                                         # one set: nothing changes, also not where its take lies
+        with patch.object(shoot, "lines", lambda batch: rows):
+            self.assertEqual((shoot.find(shoot.parse(name))[1]["hashes"]["final"], shoot.folder(shoot.parse(name)).name), ("once01 4", "known-0004-none"))
+        with self.assertRaisesRegex(SystemExit, "/SET behind it"):
+            shoot.parse(name + "/dev150/x")
+
+    def test_the_contacts_of_two_sets_are_not_mixed(self):
+        rows, seen, real, asked = self.two_sets(), [], proof.Run, []
+        runs = [dict(r, commit=x["commit"]) for x in rows for r in x["record"]["runs"]]
+        kept = [dict(status="done", record=dict(ref=dict(controller="known", options={}, index=i, condition="none", set=of), differs=[], contacts=[], about={}, whose=(of, i))) for of in ("dev150", "once01") for i in (3, 4)]
+        with patch("score.table.load", lambda names: (runs, [])), patch("score.table.lines", lambda name: kept), patch("score.table.unfinished", lambda names: 0), patch.object(pick, "rule", lambda *b: None), \
+                patch.object(proof, "Run", lambda r, found=None: seen.append(((r["request"]["set"], r["request"]["index"]), found["whose"])) or real(r, found)), contextlib.redirect_stdout(io.StringIO()):
+            proof.main("b", "c")
+            for r in runs:
+                r["metrics"]["interference"] = ["alpad", "surface"]
+            with patch.object(shoot, "order", lambda ref: asked.append(ref) or dict(out=1)), patch.object(shoot, "submit", lambda *a: None):
+                proof.submit("b", "c")
+        self.assertEqual((len(seen), [a for a, b in seen]), (4, [b for a, b in seen]))
+        self.assertEqual([(x["set"], x["index"]) for x in asked], [a for a, _ in seen])
+
 
 class Hidden(unittest.TestCase):
     def test_no_controller_can_import_films(self):
@@ -1225,7 +1282,9 @@ class Pictures(unittest.TestCase):
         take, base = self.take(r), self.take(dict(r, options={}))
         ref = dict(self.ref, count=[124, 150])
         text = lambda take, ref: " ".join(row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), ref))
-        for z, q, there in ((take, ref, True), (base, ref, False), (take, dict(ref, count=[0, 0], uncounted=True), False), (take, dict(ref, verified=True), False), (self.take(dict(r, request=dict(r["request"], set="once01"))), ref, False)):
+        once = lambda **planner: self.take(dict(r, options=dict(feel=True, planner=planner), request=dict(r["request"], set="once01")))
+        for z, q, there in ((once(unfold=True), ref, True), (once(wide=dict(near=True, stem=True)), ref, True), (once(wide=dict(near=True), ample=True), ref, False),       # once01 was new to the steps of round 4, and round 6 was built on it
+                            (take, ref, True), (base, ref, False), (take, dict(ref, count=[0, 0], uncounted=True), False), (take, dict(ref, verified=True), False), (self.take(dict(r, request=dict(r["request"], set="once01"))), ref, False)):
             self.assertEqual((words.DEVELOPED in text(z, q), draw.owes([z["record"]], [q]).get("developed")), (there, words.DEVELOPED if there else None))
             self.assertEqual(proof.clip(z, q), [])
             with patch.object(words, "developed", lambda r, ref: "" if there else words.DEVELOPED):

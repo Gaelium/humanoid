@@ -48,7 +48,7 @@ def scored(note):
     for r in note["runs"]:
         name = f"{r['controller']} {r['index']} {r['condition']}"
         try:
-            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})
+            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options", "set") if k in r})
         except SystemExit as why:
             records.append(f"{name}: {why}")
             continue

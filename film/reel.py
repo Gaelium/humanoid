@@ -22,7 +22,7 @@ def hand(plan, v):
     for p in plan["parts"]:
         path = SIM / f"{p['clip']}.json"
         if path.is_file() and (note := json.loads(path.read_text()))["kind"] not in ("arm", "design"):
-            seen += [shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})[1]["hand"] for r in note["runs"]]
+            seen += [shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options", "set") if k in r})[1]["hand"] for r in note["runs"]]
     return "an older hand" * bool(claim.older(*seen))
 
 
