@@ -7,25 +7,36 @@ along the sheet, two M5 on each side what bends it outwards. A tube of 20 mm is 
 screwed round the end of the forearm tube. All cables go through it. The arms pass 2.7 mm under the cage when the hand turns around z: manifest.json, swing.
 LOADS. The cases of cell.py, moved up from the seat of the axle. The largest side force, bending, twist and push of different runs are taken together and in the worst directions, so the moment at the yaw joint is
 strict: 70 N m at 1.5 times the largest loads of the runs, where a push of 343 N alone gives 35.
-MASS AND PRICE. Against the last drawing the yoke weighs 563 g instead of 413, servos with it, what sits on the forearm 636 instead of 638. Yoke and drives of two wrists cost 760 dollars instead of 392, parts.csv, and nearly all of that
-is a guess: one wrist has 37 cut pieces instead of 17, at 6 dollars each.
+MASS AND PRICE. Against the drawing with the printed block the yoke weighs 571 g instead of 413, servos with it, what sits on the forearm 638 as before. Yoke and drives of two wrists cost 842 dollars instead of 392, parts.csv, and
+nearly all of that is a guess: one wrist has 43 cut pieces instead of 17, at 6 dollars each.
 WORK AND CRASH. In work a servo gives WORK, 2 N m, and held fast at 12 V W.STALL_NM, 2.9. Everything has to hold both servos held fast for as long as somebody lets them. In a crash the arm turns the servos backwards, and
 then the hand asks for more: 11 N m around the spindle at the largest load of the runs, 17 at 1.5 times that, 22 at all that the palm holds. That must break nothing and let nothing fall. It may move.
 THE CLUTCH. Until this drawing those 22 N m went through belt, pulleys, printed block, servo plate and into gears, shaft and case of the servos: belt and pulleys were over their limits, shaft and case had no row at all.
 Now the toothed rim of the yaw pulley sits between two rings of brake lining, and six M3 with four disc springs each, two side by side against two more, press them together. It lets go between W.SLIP, 8.2 and
-10.5 N m: 13 % above what both servos can hold, so it never slips in work, and nothing behind it feels more, whatever the crash. In front of it, from the hand to the spindle and the cage, everything still has to hold all, and does.
-WHAT THE HAND DOES THEN. It turns aside against 8 to 10 N m, that is 45 to 58 N sideways at the finger tips, and stays where it was pushed. It does not fall and does not swing: the weight hangs on the bearings. THE PROGRAM
-DOES NOT NOTICE. It reads the angle in the servos, and they stood still. From then on the hand points aside by as much as it slipped, and every grasp misses. So: a stripe of paint across hub and flange for the eye; before
-work the program turns the hand against a stop and compares; and a load reading of both yaw servos at the limit is a reason to do it again. A magnet and a Hall switch would tell at once, they are not drawn.
+10.5 N m: 13 % above what both servos can hold, so it never slips in work. In the wrist it takes a little more, because the belt presses the rim on its tape: 11.0 to 11.7 N m, lets_go(). Nothing behind it feels more than that, and the
+rows count with 11.7. In front of it, from the hand to the spindle and the cage, everything still has to hold all, and does.
+WHAT THE LININGS BEAR IS NOT SETTLED. Friction and pressure come from two sources that do not fit together. The table with the friction of .30 to .45 allows that lining .55 to .83 MPa. Set to 10.5 N m the springs press with 1.64 MPa
+if the friction is .30, and still with 1.09 if it is .45: twice, or a third, over it. Other makers write 1.4 and 1.7, one writes 3.0. By the strictest page the row is OVER ITS LIMIT, GIVES, and only the trial CLUTCH can say
+whether it holds. It slips a few times in its life and not at every start, which speaks for it, but that is no number. The way out, if the trial fails: 38 teeth at the spindle and 31 at the servos with a belt of 725 mm
+make the rings so wide that it is .66 MPa. The wheels stand 5 mm wider then and the servo side has to be drawn again. More teeth at the spindle alone do not go: the servo would turn by more than once round.
+WHAT THE HAND DOES THEN. It turns aside against 8 to 12 N m, that is 45 to 64 N sideways at the finger tips, and stays where it was pushed. It does not fall and does not swing: the weight hangs on the bearings. THE PROGRAM
+DOES NOT NOTICE. It reads the angle in the servos, and they stood still. From then on the hand points aside by as much as it slipped, and every grasp misses. The only sign is a stripe of paint across lid and flange, for the eye.
+Nothing in the program looks for it: neither a turn against a stop before work nor a look at the load of the yaw servos exists. A magnet and a Hall switch would tell at once, they are not drawn either.
+WHICH GIVES FIRST. Somebody who pushes slowly turns the servos and not the clutch: they give way at stall, 7.2 N m, and without power at .5, and the program sees that. In a knock they can not follow: both rotors weigh .085 kg m2
+around the spindle, measured by others on one such servo, robot/pendulum.py, ten times what hand and wrist weigh there. Then the clutch lets go. So it can not be turned back by hand unless something holds the belt:
+W.LOCK, a pin of 3 mm that is dropped through the bridge into a servo pulley, power off. The page says how, WHEN THE CLUTCH HAS SLIPPED.
+WHAT TURNS HAS ROOM. On the drawing before this one the outer cheeks lay on the inner ring and the seal of the neck bearings and the servo pulleys turned .025 mm over their plate, less than any sheet is flat. Rings of spring steel
+.38 mm thick lie there now, 'cheek_shim' and 'pulley_shim', and 'ball_ring' beside the bearings of the pitch axis. export.rubs() takes every bearing apart into inner ring, outer ring and seal, turns them with what holds them, and names
+every pair that turns against each other within .35 mm. That is the drawing, not the sheet: how flat .125 inch comes from the shop the first order shows.
 WAYS THAT WERE COMPARED: ways() has the numbers. A belt of 15 mm and metal pulleys hold the crash too, but hand it on to the servos, 11 N m where the motor gives 3, and stand 6 mm higher again, where cabinets were hit in the simulation. Cut gears at
 the spindle do the same, need no belt, and put both servos beside the cage. A shaft held on both sides helps the shaft and nothing else. A clutch in each servo pulley would do as well as the one that is drawn, with twice the parts
 and a play of each its own. A ball detent finds its place again after a slip, but is a bought part of 100 g and more. So one clutch, and the servo pulleys are held on their far side as well.
-THE SERVO PULLEYS TURN ON THEIR OWN BEARING now, a 608 in the middle of the belt on a pin that hangs from a bridge above. The horn only turns them. So the belt no longer pulls at shaft and set screws, 405 N at stall. No page names what
+THE SERVO PULLEYS TURN ON THEIR OWN BEARING now, a 608 in the middle of the belt on a pin that hangs from a bridge above. The horn only turns them. So the belt no longer pulls at shaft and set screws, 404 N at stall. No page names what
 the shaft may bear. For a servo of the same size with a published limit it is 40 N, robotis.com, XM430-W350, read 27 December 2026.
 THE CAGE: two plates of 7075 .190 inch with the seats, two sides of 6061 .125 with tabs, four M5 beside the tube, a pin through it. The printed block of the last drawing is gone with all its rows. It stood at 98 to 99 % with its layers pulled
 apart and pressed at the same time, and that row left something out: a pull forwards and to the side as strong as the push of a crash asked 31 to 37 of 30 MPa along the layers and 16 to 25 of 15 across them, over the limit
-and not just at it. Two bearings 6904 instead of 6904 and 6804: with the belt, a pull as strong as the push of a crash asked 2,700 to 2,900 N of the upper one, which held 2,320. It has a row now.
-WHAT HOLDS THE YAW SERVOS. The belt pulls their plate towards the spindle: 405 N at stall, 532 when the clutch slips. Two long screws W.JACK stand with their heads against the rear edges of the cage and their nuts in pockets of the plate, so
+and not just at it. Two bearings 6904 instead of 6904 and 6804: with the belt, a pull as strong as the push of a crash asks 2,800 to 3,000 N of the upper one, which held 2,320. It has a row now.
+WHAT HOLDS THE YAW SERVOS. The belt pulls their plate towards the spindle: 404 N at stall, 579 when the clutch slips. Two long screws W.JACK stand with their heads against the rear edges of the cage and their nuts in pockets of the plate, so
 nothing can slide. The nut touches the edge of its pocket with its ROUND face, not with its flats: 4 mm2. stop() has the rows. The two upright M5 hold the plate down and take the yaw torque from the side: 1.5 N m and not more, the
 tube has walls of 2 mm.
 THE BELT PULLS AT THE SPINDLE TOO: with_belt() has it with its direction. Its slack side is empty from 3.1 N m around the joint on, two fifths of stall, see OPEN.
@@ -35,10 +46,10 @@ there, both arms together. Should it touch all the same, two flat sides rub on e
 TORQUE FOR THE M5 OF THE ARMS: 3 N m and not more. Without a ring their nuts would press on 4 mm2 of the edge of the sheet with their round face, and 970 MPa. With a ring of 10 x 1 mm it is 24 mm2 and 162 MPa at 30 % too much torque.
 THE PITCH PINIONS HAVE THEIR OWN BEARING now, a 3804 in the cheeks of each arm, glued on: two sheets of .125 inch. Their teeth push them aside with 313 N at stall and 650 at all that the palm holds, and until this drawing the shaft of the servo
 alone held against that. On the far side of the pinion, towards the hand, there is no room: 1.1 mm stay there beside the wheel, and the unit sweeps past. So the neck of the pinion is held between pinion and horn, close to the teeth,
-8.5 mm from their middle, and the horn only turns it. For that the pitch servos stand 6.35 mm farther out and the yoke is heavier.
+8.5 mm from their middle, and the horn only turns it. For that the pitch servos stand 6.7 mm farther out and the yoke is heavier.
 WITHOUT POWER THE HAND FALLS. Nothing in this drawing holds it. falls(): pointing forward and empty it weighs .55 N m at the pitch joint, and the friction of both unpowered servos holds about .9, by numbers that others measured on such servos. So
 an empty hand may just stay, or sink when somebody touches the arm. With half a kilogram between the pads it sinks to 60 or 70 degrees, with one kilogram it hangs straight down after 1.3 s, tips at .3 m/s. Without any friction, the
-worst there can be, for example when the horns slip on both sides: a fifth of a second, tips at 2.4 m/s, .5 J empty and 2 J with a kilogram. That is a knock on a hand, not a crushed one, but the fingers may hold something hot, sharp or full, and the pads let go
+worst there can be, for example when the horns slip on both sides: a fifth of a second, tips at 2.4 m/s, .5 J empty and 2.2 J with a kilogram. What that does to somebody's hand is not known here: no limit was read at its source. And the fingers may hold something hot, sharp or full, and the pads let go
 too. FOR A PERSON NEARBY: nobody holds a hand or a head under the raised hand, and nobody takes the power away while it carries something. The rest of the arm falls as well, that is not in these numbers. Pulling at the hand turns the joint.
 TEETH. teeth.root(): bending of the tooth as it is drawn, but thinner by the .127 mm that the shop may miss, all load on the tip of one tooth, no factor for speed or wear. In a crash the teeth feel more than
 the servo gives: the arm turns the servo backwards. SHARE of the moment goes to the more loaded side. Plane finite elements of the pinion, squares of .03 to .05 mm, show 1.6 times as much in the round
@@ -76,8 +87,11 @@ BELT, BREAKS = 585., 2340.  # N in one strand of an HTD 5M belt 9 mm wide, allow
 ALL_DAY = 40.9 * .112985    # N m that another maker allows on a 26-tooth pulley with the same belt, for running all day at up to 200 turns a minute: Gates Light Power and Precision manual, page 43,
                             # dunbelt.com, read 27 December 2026
 TIGHT = 60.                 # N in each strand with which the belt is laid on: a scale pulls the servo plate back with twice that
-LINING = .30, .45, 3.       # friction of a woven lining without asbestos on dry cast iron, least and most, mechcodex.com; MPa that a woven lining may work with, talfri-brake.com, TL2003. Both search results,
-                            # 27 December 2026. Nobody was found who gives the friction on 7075
+LINING = .30, .45           # friction of a woven lining without asbestos on dry cast iron, least and most: mechcodex.com, a search result, 27 December 2026. Nobody was found who gives it on 7075
+PRESSED = .83, 1.4, 3.      # MPa that a lining may work with. The first belongs to the friction above: the same table has .55 to .83 for that lining. The second: 200 psi, woven and moulded linings of three makers, protecfriction.com
+                            # TF600, scanpac.com A-Block, robco.com GGW; 250 psi in mcmaster.com and talfri.en.made-in-china.com. The third: talfri-brake.com, TL2003, woven. Search results, 27 and 28 December 2026. They do not agree,
+                            # and none is for a lining of .8 mm
+TAPE = .10                  # friction of the PTFE tape between hub and rim, .04 to .10 for PTFE on metal in handbooks, taken high. The belt presses the rim on it
 DISC_YIELD = 193.           # MPa, 5052-H32: 28,000 psi, sendcutsend.com/materials/5052-aluminum, read 27 December 2026
 WALL_YIELD = 145.           # MPa of the forearm tube, if it is the soft 6063-T5 of a hardware store. 6061-T6 has 276
 CASE = 30.                  # MPa that a 2 mm screw may press the plastic case of a servo with: that of printed PETG along its layers, for want of a page
@@ -90,7 +104,7 @@ RADIUS, SMALL = (W.PULLEY[k] * W.PULLEY["pitch"] / (2. * pi) for k in ("yaw", "s
 STALL = 2e3 * W.STALL_NM * RADIUS / SMALL               # N mm around the spindle, both yaw servos held fast
 SPINDLE_LOW = W.YAW_Z[0] + W.YAW_BALL[0][2] / 2.
 SPAN = W.YAW_Z[1] + W.YAW_BALL[1][2] / 2. - SPINDLE_LOW
-GIVES = ()                  # rows that are over their limit. The test knows no other
+GIVES = ("clutch", "pressure on the linings, by the table that their friction comes from"),            # rows that are over their limit. The test knows no other. Only the trial CLUTCH can settle this one
 
 
 def at_yaw(name):
@@ -106,9 +120,16 @@ def about_yaw(name):
     return max(1e3 * c["bend"] + c["side"] * P.AXLE_SEAT, STALL)
 
 
+def lets_go():
+    """N mm around the spindle at which the hand turns against the belt at the most: W.SLIP[1] in the linings, as the trial sets them, and beside that the friction of the rim on its tape, on which the belt presses it. The trial
+    CLUTCH pulls at the belt with 40 N and feels nearly nothing of the second part. A servo that is held fast can not help the hand, so nothing behind the clutch gets more than this."""
+    r = W.CLUTCH["hub"]
+    return (1e3 * W.SLIP[1] + TAPE * r * 2. * TIGHT) / (1. - TAPE * r / RADIUS)
+
+
 def behind_clutch(name):
-    """What of it reaches pulley, belt, servos and their plate: the clutch lets go at W.SLIP."""
-    return min(about_yaw(name), 1e3 * W.SLIP[1])
+    """What of it reaches pulley, belt, servos and their plate."""
+    return min(about_yaw(name), lets_go())
 
 
 def about_pitch(name):
@@ -142,7 +163,7 @@ def neck(name):
 
 def clutch():
     """(mm at which the linings rub on average, mm2 of one lining, N of the springs that hold W.SLIP[1] when the lining is as smooth as its page says at the least, N of one spring at three quarters of its way)"""
-    a, b = W.CLUTCH["inner"], W.CLUTCH["outer"]
+    a, b = W.CLUTCH["inner"], min(W.CLUTCH["outer"], W.CLUTCH["hub"])
     mean = 2. / 3. * (b**3 - a**3) / (b**2 - a**2)
     outer, inner, t, cone = W.CLUTCH["spring"]                     # DIN 2093, Almen and Laszlo
     d = outer / inner
@@ -152,10 +173,28 @@ def clutch():
     return mean, pi * (b**2 - a**2), 1e3 * W.SLIP[1] / (2. * LINING[0] * mean), one
 
 
+def wider(teeth=38, slip=W.SLIP[1]):
+    """MPa on the linings of a clutch in a yaw pulley with more teeth, everything else as drawn: the way out if the trial CLUTCH fails. The servo pulleys get 31 teeth then, so that a servo still turns less than once round, and that is not drawn."""
+    out = teeth * W.PULLEY["pitch"] / (2. * pi) - (RADIUS - W.CLUTCH["hub"])
+    a = W.CLUTCH["inner"]
+    return 1e3 * slip / (2. * LINING[0] * 2. / 3. * (out**3 - a**3) / (out**2 - a**2)) / (pi * (out**2 - a**2))
+
+
+def idle():
+    """N m around the spindle that turn both yaw servos without power, by the friction that somebody measured on one of them, robot/pendulum.py."""
+    from robot import pendulum
+    return 2. * RADIUS / SMALL * pendulum.MODELS["m1"].dry(0., 1., 0.)
+
+
 def settles():
     """mm that the linings may wear or settle, set to W.SLIP[1], until the clutch lets go at W.SLIP[0]: two pairs of springs one above the other under each M3."""
     force, one = clutch()[2:]
     return (1. - W.SLIP[0] / W.SLIP[1]) * force / W.CLUTCH["screws"] / (one / (.75 * W.CLUTCH["spring"][3]))
+
+
+def bridged(force, gap):
+    """MPa in an M3 set screw that carries ``force`` N across a gap between a horn and what it turns, held in both: bending and shear together."""
+    return hypot(force * gap / 2. / (pi * cell.CORE[3.]**3 / 32.), sqrt(3.) * force / (pi * cell.CORE[3.]**2 / 4.))
 
 
 def case(torque, grip):
@@ -186,7 +225,7 @@ def with_belt(name, pull=None):
         f, m = to @ q[:3], to @ q[3:]
         m = m + np.cross([0., 0., -SPINDLE_LOW], f.T).T             # at the lower bearing
         for idle in (0., STALL):
-            back = np.minimum(np.maximum(abs(m[2]), idle), 1e3 * W.SLIP[1]) / RADIUS + 2. * TIGHT
+            back = np.minimum(np.maximum(abs(m[2]), idle), lets_go()) / RADIUS + 2. * TIGHT
             my = m[1] - (.5 * sum(W.PULLEY["belt"]) - SPINDLE_LOW) * back
             up = np.array([my / SPAN, -m[0] / SPAN])                # N of the spindle on the upper bearing, x and y
             low = np.array([f[0] - back - up[0], f[1] - up[1]])
@@ -235,7 +274,7 @@ def cage(name):
 
 
 def drive(name):
-    """Rows of the clutch and of the pulleys on their pins. Nothing here gets more than W.SLIP[1], whatever the crash."""
+    """Rows of the clutch and of the pulleys on their pins. Nothing here gets more than lets_go(), whatever the crash."""
     about, k = behind_clutch(name), W.CLUTCH
     mean, lining, force, spring = clutch()
     each, t = force / k["screws"], W.LID_Z[1] - W.LID_Z[0]
@@ -248,8 +287,11 @@ def drive(name):
     high = .5 * sum(W.BRIDGE) - .5 * sum(W.PULLEY["belt"])
     stands = len(W.STAND["at"])
     m3 = pi * cell.CORE[3.]**3 / 32.
+    (pin, _), gap = W.LOCK["pin"], W.BRIDGE[0] - W.PULLEY_Z[1] - 2. * W.SHEET19
+    hold = lets_go() * SMALL / RADIUS / W.LOCK["at"]                # N on the lock pin when the clutch is turned back against it. It presses on 3 mm of each side
     return [("clutch", "both servos at stall, against the least at which it may slip", 1e-3 * STALL, W.SLIP[0], "N m"),
-            ("clutch", "pressure on the linings, if they are as smooth as their page allows", force / lining, LINING[2], "MPa"),
+            ("clutch", "pressure on the linings, by the table that their friction comes from", force / lining, PRESSED[0], "MPa"),
+            ("clutch", "the same by the maker of a woven lining", force / lining, PRESSED[2], "MPa"),
             ("clutch", "one spring of the two that work side by side, at three quarters of its way", each / 2., spring, "N"),
             ("clutch", "lid bends between screws and lining", 6. * force * (mean - k["at"]) / (2. * pi * k["at"]) / t**2, DISC_YIELD, "MPa"),
             ("clutch", "M3 across it, bending and tension", across * free / 2. / m3 + each / 4.49, cell.YIELD["screw"], "MPa"),
@@ -259,6 +301,9 @@ def drive(name):
             ("yaw servo pulleys", "the pin presses and tilts in the bridge", side / (d * h) + 6. * side * high / (d * h**2), joint.YIELD["7075-T6"], "MPa"),
             ("yaw servo pulleys", "glue of the disc", one / (.5 * (SMALL - 2.62 + W.BALL608[1] / 2.) * pi * ((SMALL - 2.62)**2 - (W.BALL608[1] / 2.)**2)), GLUE, "MPa"),
             ("yaw servo pulleys", "set screws of the horn press on the disc", one / (4. * P.HORN) / (3. * W.DISC), DISC_YIELD, "MPa"),
+            ("yaw servo pulleys", "set screws of the horn across the ring under the disc", bridged(one / (4. * P.HORN), W.AIR), cell.YIELD["screw"], "MPa"),
+            ("lock pin", "it bends when the clutch is turned back, limit of a screw", hold * (gap + pin / 2.) / (pi * pin**3 / 32.), cell.YIELD["screw"], "MPa"),
+            ("lock pin", "it presses and tilts in the bridge", hold / (pin * h) + 6. * hold * (h / 2. + gap + pin / 2.) / (pin * h**2), joint.YIELD["7075-T6"], "MPa"),
             ("bridge", "three M5 bend, their spacers not counted", belt_pull(name) / stands * (W.BRIDGE[0] - W.SERVO_PLATE[1]) / 2. / (pi * cell.CORE[5.]**3 / 32.), cell.YIELD["screw8"], "MPa"),
             ("case of a yaw servo", "three 2 mm screws hold its torque alone", case(one, 6. - W.SHEET8), CASE, "MPa"),
             ("yaw belt", "one strand, what the catalogue allows", about / RADIUS + TIGHT, BELT, "N"),
@@ -312,13 +357,13 @@ def margins(name="palm"):
             ("yaw bearings 6904", "the upper one, standing still", high, BALL6904, "N"),
             ("yaw bearings 6904", "the lower one with the belt, push and pull as in the runs", low_, BALL6904, "N"),
             ("yaw bearings 6904", "the upper one with the belt, a pull as strong as the push", with_belt(name, c["push"])[0], BALL6904, "N"),
-            ("yaw ring", "a push presses it on the lower bearing", c["push"] / (pi * (12.**2 - 10.1**2)), joint.WORST[0], "MPa"),
+            ("yaw ring", "a push presses it on the lower bearing", c["push"] / (pi * (W.YAW_RINGS**2 / 4. - 10.1**2)), joint.WORST[0], "MPa"),
             ("pitch wheels", "root of a tooth, aluminium", a["wheel"], a7, "MPa"),
             ("pitch pinions", "root of a tooth, steel", a["pinion"], STEEL_YIELD, "MPa"),
             ("pitch neck", "worse row of a bearing 3804, standing still", row_, BALL3804 / 2., "N"),
             ("pitch neck", "glue of the pinion, its side force bends the joint", hypot(push_ * out / (pi * (n**4 - 3.**4) / (4. * n)), push_ / (pi * (n**2 - 9.))), GLUE, "MPa"),
             ("pitch neck", "two pins 3 x 16 press on its sheets", (one / (2. * W.DOWEL[0]) + push_ / 2.) / (W.DOWEL[1] * 2. * W.SHEET19), a7, "MPa"),
-            ("pitch horn set screws", "four M3, shear, torque alone", one / (4. * P.HORN) / 4.49, .577 * cell.YIELD["screw"], "MPa"),
+            ("pitch horn set screws", "four M3 across the gap behind the neck, torque alone", bridged(one / (4. * P.HORN), W.PITCH_HORN - W.NECK_Y[0] - 2. * W.SHEET19), cell.YIELD["screw"], "MPa"),
             ("case of a pitch servo", "three 2 mm screws hold its torque alone", case(one, 8. - W.SHEET8), CASE, "MPa"),
             ("cheeks", "four M3 hold that torque on the arm, press on the sheet", one * float(np.hypot(*q.T).max()) / (2. * float((q**2).sum())) / (3. * W.SHEET8), a6, "MPa"),
             ("roll wheel", "root of a tooth, aluminium", b["wheel"], a7, "MPa"),
@@ -329,7 +374,7 @@ def margins(name="palm"):
 
 # what python -m hardware.hand.bricks calculates with six bricks through a sheet of .250: MPa at the worst point of arms and cross plates, MPa in the spindle as a mean over 10 mm3, mm by which the hub comes closer to a
 # pinion and mm by which the tops of the arms come up
-BRICKS = {"largest": dict(arms=107., plates=160., spindle=91., aside=.14, up=.16), "x 1.5": dict(arms=150., plates=206., spindle=126., aside=.21, up=.23), "palm": dict(arms=200., plates=231., spindle=141., aside=.33, up=.26)}
+BRICKS = {"largest": dict(arms=109., plates=165., spindle=93., aside=.14, up=.16), "x 1.5": dict(arms=153., plates=214., spindle=129., aside=.21, up=.23), "palm": dict(arms=203., plates=239., spindle=143., aside=.33, up=.26)}
 
 
 def leans(name):
@@ -375,13 +420,17 @@ def falls(load=0., model="m1", hand="broad"):
 
 
 OPEN = {
-    "clutch": f"the numbers of its row are those of a woven lining on cast iron. In .8 mm only paper-based lining is made, and nobody was found who says what that does on 7075, what pressure it bears and how much its grip changes with dust, heat and time. So the six M3 are set by a trial on the bench, {W.SLIP[0]:g} to {W.SLIP[1]:g} N m, and tried again after a day: set to {W.SLIP[1]:g} it is down at {W.SLIP[0]:g} when linings and glue have settled by {settles():.3f} mm. "
-              "The program does not notice when it slips: the encoders sit in the servos. A stripe of paint across hub and flange shows it. A magnet on the flange and a Hall switch on the cage would tell the program, not drawn",
+    "clutch": f"the pressure on its linings is over the limit of the strictest page. The table that gives the friction of a woven lining on cast iron, {LINING[0]:.2f} to {LINING[1]:.2f}, allows it .55 to {PRESSED[0]:.2f} MPa, and here it gets {clutch()[2] / clutch()[1]:.2f} at the lower "
+              f"friction and {clutch()[2] / clutch()[1] * LINING[0] / LINING[1]:.2f} at the upper one. Other makers allow 1.4 and 1.7, one 3.0. In .8 mm only paper-based lining is made, and nobody was found who says what that does on 7075, what pressure it bears and how much its grip "
+              f"changes with dust, heat and time. So the six M3 are set by a trial on the bench, {W.SLIP[0]:g} to {W.SLIP[1]:g} N m, and tried again after a day: set to {W.SLIP[1]:g} it is down at {W.SLIP[0]:g} when linings and glue have settled by {settles():.3f} mm. Only this trial can settle the row. "
+              "The program does not notice when it slips: the encoders sit in the servos. A stripe of paint across lid and flange shows it and nothing else does. A magnet on the flange and a Hall switch on the cage would tell the program, not drawn",
+    "tape of the clutch": f"the belt presses the rim on the PTFE tape around the hub. With a friction of {TAPE:.2f} the clutch takes {1e-3 * lets_go():.1f} N m in the wrist when the trial has set it to {W.SLIP[1]:g}. More friction than that, and belt and servo cases get more too: "
+                          f"the strand reaches its {BELT:.0f} N at {1e-3 * (BELT - TIGHT) * RADIUS:.1f} N m, the case of a servo its {CASE:.0f} MPa at {1e-3 * lets_go() * CASE / case(SHARE * lets_go() * SMALL / RADIUS, 6. - W.SHEET8):.1f}",
     "belt": f"at what force it jumps a tooth nobody has looked up. The slack strand is empty from {2e-3 * TIGHT * RADIUS:.1f} N m on, {2. * TIGHT * RADIUS / STALL:.0%} of stall. With both servos at stall it carries {STALL / RADIUS + TIGHT:.0f} N, within "
             f"{BELT:.0f} of its own catalogue. {STALL / RADIUS:.0f} of that is the pull of the servos, where another maker allows {1e3 * ALL_DAY / SMALL:.0f} for running all day. Its cover is not drawn",
     "shafts of the servos": "neither the teeth nor the belt pull at them any more. What is left comes from the glue between horn and neck or disc: it sets while the bearing holds both in line, so it starts at nothing. How far the shaft of a servo "
                             "runs out while it turns nobody has measured, and that pushes back and forth",
-    "gears of the servos": f"when the clutch slips the gears of the more loaded yaw servo hold {1e-3 * SHARE * 1e3 * W.SLIP[1] * SMALL / RADIUS:.1f} N m, those of a pitch servo {1e-3 * SHARE * about_pitch('palm') * W.TEETH['pitch'][1] / W.TEETH['pitch'][0]:.1f} at all that the "
+    "gears of the servos": f"when the clutch slips the gears of the more loaded yaw servo hold {1e-3 * SHARE * lets_go() * SMALL / RADIUS:.1f} N m, those of a pitch servo {1e-3 * SHARE * about_pitch('palm') * W.TEETH['pitch'][1] / W.TEETH['pitch'][0]:.1f} at all that the "
                            f"palm holds, where the motor gives {W.STALL_NM:.1f}. No page says what they bear",
     "cases of the servos": "they hold the torque with three 2 mm screws in plastic of unknown strength. The rows ask the plastic for less than printed PETG holds. The raised part of the case in its slot helps, and is not counted",
     "teeth": "wear of laser-cut aluminium on steel and on aluminium, and how even the laser cuts gaps of 1.1 to 1.2 mm in sheets of 4.8 and 6.35 mm",
@@ -421,7 +470,7 @@ def ways():
     teeth_ = tooth("roll", all_, W.SHEET19)                         # a pair like that of the roll drive, 44 to 34
     back = lambda n, ratio=RADIUS / SMALL: (case(1e3 * servo(n, ratio), 6. - W.SHEET8), CASE, "MPa")
     return {
-        "slipping clutch, servo pulleys held on both sides (drawn)": ({"belt": (strand(slip), BELT, "N"), "bearing of a servo pulley": (pin(slip), BALL608, "N"), "case of a servo": back(slip)}, servo(slip), 135., 95., "3 mm higher"),
+        "slipping clutch, servo pulleys held on both sides (drawn)": ({"belt": (strand(slip), BELT, "N"), "bearing of a servo pulley": (pin(slip), BALL608, "N"), "case of a servo": back(slip)}, servo(slip), 136., 110., "3 mm higher"),
         "belt of 15 mm, pulleys held on both sides": ({"belt": (strand(all_), BELT * 15. / 9., "N"), "bearing of a servo pulley": (pin(all_), BALL608, "N"), "case of a servo": back(all_)}, servo(all_), 170., 90., "9 mm higher"),
         "cut gears at the spindle, no belt": ({"root of a tooth": (max(teeth_.values()), joint.YIELD["7075-T6"], "MPa"), "case of a servo": back(all_, 44. / 34.)}, servo(all_, 44. / 34.), -30., 30., "24 mm wider on each side, beside the cage"),
         "servo pulleys held on both sides, nothing else": ({"belt": (strand(all_), BELT, "N"), "bearing of a servo pulley": (pin(all_), BALL608, "N"), "case of a servo": back(all_)}, servo(all_), 110., 50., "3 mm higher"),
