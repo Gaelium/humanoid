@@ -91,29 +91,34 @@ class Unit(unittest.TestCase):
         # what stands out besides: read from the solids' own numbers, wristparams.py, to a tenth of a millimetre
         from hardware.hand import wristparams as W
         more = {name[:-1]: 1e3 * np.array([lo, hi]) for _, name, lo, hi in unit.more if name.endswith("l")}
-        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "block", "heel", "plate", "back", "mid", "near", "cable"})
+        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "back", "mid", "near", "bridge", "cable"})
         self.assertEqual([name for _, name, _, _ in unit.more if name[0] in "lr"], [])              # the planners would take it for a finger
-        for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("block", (0., W.BLOCK["wide"]))):
+        for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("cage", (0., W.CAGE["wide"])), ("motor", (W.PITCH_HORN, W.PITCH_HORN + 37.8))):
             np.testing.assert_allclose(more[name][:, 1], want, atol=.11, err_msg=name)
         self.assertAlmostEqual(more["arm"][0, 2], -18., places=6)
         self.assertAlmostEqual(more["shoulder"][1, 2], W.CROSS[1][1] + 3., delta=.1)
-        np.testing.assert_allclose(more["block"][:, [0, 2]].T.ravel(), [W.BLOCK["x"], W.BLOCK["wide"], *W.BLOCK["z"]], atol=.11)
+        np.testing.assert_allclose(more["cheek"][0], [-W.HEAD_WIDE, W.CHEEK[0][0], 10.5], atol=.11)
+        self.assertTrue(more["cheek"][1, 0] == W.HEAD_WIDE and more["cheek"][1, 1] > W.CHEEK[1][1] + 1.6 and more["cheek"][1, 2] == W.CHEEK_TOP)                  # the heads of the M3 stand on it
+        np.testing.assert_allclose(more["cage"][:, [0, 2]].T.ravel(), [W.CAGE["back"], W.CAGE["wide"], W.CAGE["low"][0], W.CAGE["top"][1]], atol=.11)
+        np.testing.assert_allclose(more["bolts"][:, 2], [W.CAGE["low"][0] - 5., W.CAGE["low"][0]], atol=.11)
+        self.assertTrue(more["bolts"][0, 0] <= min(W.CAGE["bolts"]) - 4.25 and more["bolts"][1, 0] >= max(W.CAGE["bolts"]) + 4.25)
+        np.testing.assert_allclose(more["bridge"][:, 2], W.BRIDGE, atol=.11)
         back, side = W.PULLEY["x"], W.PULLEY["y"] + W.PULLEY["servo"] * 5. / 2. / np.pi + 1.2                     # the belt, half as wide as this where the servo pulleys stand
         front = W.PULLEY["yaw"] * 5. / 2. / np.pi + 1.2
+        self.assertGreaterEqual(more["near"][1, 0], W.FLANGE)
+        self.assertGreaterEqual(more["near"][1, 2], W.SPINDLE_TOP)
         for name in ("back", "mid", "near"):
             x = more[name][0, 0]
             self.assertTrue(0. < more[name][1, 1] - (front + (side - front) * x / back) < 2., (name, x))
             self.assertGreaterEqual(more[name][1, 2], W.PULLEY["belt"][1])
-        # the stop of the servo plate: heel and screw heads behind the block, the plate with its strip and the two screws
-        half, low, high = W.JACK["heel"]
-        heads, thick = W.BLOCK["x"] - W.SHEET4 - W.JACK["head"], 4.62                                              # x where the heads end, and their radius over corners, wristcad.HEADS
-        np.testing.assert_allclose(more["heel"][:, [0, 1]].T.ravel(), [heads, W.BLOCK["x"], 0., half], atol=.11)
-        self.assertTrue(-.2 < more["heel"][0, 2] - min(low, .5 * sum(W.SERVO_PLATE) - thick) <= 0. and more["heel"][1, 2] == high, more["heel"])
-        self.assertAlmostEqual(more["plate"][1, 0], more["heel"][0, 0], places=6)
-        self.assertLess(more["plate"][0, 0], W.JACK["front"])
-        self.assertAlmostEqual(more["plate"][1, 1], max(W.JACK["half"], W.JACK["y"] + 4.), places=6)
-        self.assertTrue(more["plate"][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more["plate"][1, 2] >= W.SERVO_PLATE[1], more["plate"])
-        self.assertEqual(more["plate"][1, 2], more["back"][0, 2])                                                   # no gap up to the belt
+        # the stop of the servo plate: two long screws from the front of the plate to the cage and over the two ends of its upper sheet, the plate with its strip
+        thick = 4.62                                                                                                # radius of a head over its corners, wristcad.HEADS
+        np.testing.assert_allclose(more["jacks"][:, 0], [W.JACK["front"], W.CAGE["back"]], atol=.11)
+        self.assertTrue(0. <= more["jacks"][1, 1] - (W.JACK["y"] + thick) < .2, more["jacks"])
+        for name in ("jacks", "plate"):
+            self.assertTrue(more[name][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more[name][1, 2] >= .5 * sum(W.SERVO_PLATE) + thick, more[name])
+            self.assertGreaterEqual(more[name][1, 2], more["back"][0, 2])                                           # no gap up to the belt
+        np.testing.assert_allclose(more["plate"][1, :2], [W.JACK["front"], W.JACK["half"]], atol=.11)
         x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
         self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
