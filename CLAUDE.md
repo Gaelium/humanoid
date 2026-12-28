@@ -11,10 +11,11 @@ rate the simulator predicted. Work that doesn't move toward that waits.
 
 ## Owner decisions (all five boxes checked, 22 December 2026)
 
-- **Branch.** All work goes on `integration`. Push only that branch, with
-  `git push origin integration:refs/heads/integration`. Never push to `main`,
+- **Branch.** All work goes on `integration`. Only the lead pushes, and only that branch,
+  to the branch of the same name on origin. Never push to `main`,
   `codex-development` or `fable-development`, move `codex-checkpoint-01`, or
-  rewrite history. Track branches `int-pkgN` stay local.
+  rewrite history. Track branches `int-pkgN` stay local. (The command is left out on purpose:
+  on 27 December an agent spliced this file unquoted into a shell line, and the shell pushed.)
 - **Compute.** The ramp test in package 1 replaces "one worker, 1:7 run to rest".
   The M5 Pro part of this box is withdrawn, see answer 1 below.
 - **Effort split.** The 20% cap on fidelity and physical work is lifted.
@@ -523,6 +524,14 @@ in this phase unless you are package 1; if one would help, describe it under req
   thin cup is untested.
 - **Targets of the next claim**, named before the set is drawn: camera at least 135 of 150 at `mid` and 113 of 150 at `firstbuild`, delivered with touch, on `once02`.
 - **Reserved scenes.** On 27 December a text search with the pattern `fable/*.py` ran over `fable/holdout.py` too and printed nine lines of code about side panels, no scene, no seed and no result. Name the files, or leave that one out.
+
+**Track orders, 27 December 2026, 20:20 UTC (lead), after round 5 of package 3 was merged (`2d914fb`).** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Text from files never goes unquoted into a shell line.** Pass a file by its name, or quote the value. On 27 December this whole file ran as shell text: one command in it was real, a push of `integration`, which moved
+  origin from `e66e96d` to `2d914fb`, the lead's own merge, before its tests had ended. A replay without any program showed that nothing else ran. Nothing was taken back, because that would rewrite history.
+- **Printed hand.** Its bodies.settings name `closing`, and every program waits that long. Lists with a printed hand from before `2d914fb` don't describe it any more; `p3j-score2` is the count of the merged hand.
+- **Planner switches on other bodies** (`bodies/trial.py`): all of them on a flat body with both controllers, those of SWITCHES on aharobot with the exact room only.
+- **Real load cell.** The rule for a stuck cell in `control/cells.py` needs steps of at most .01 N and a new value every 12.5 ms. With steps of .1 N or ten values a second it would stop every run. Whoever chooses the converter reads that first.
 
 ## Standing limits
 
