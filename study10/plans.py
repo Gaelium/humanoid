@@ -46,7 +46,7 @@ def main():
             place = feels(p.prog, **more.get("feel", {})) if p.prog is not None else None
             done[x] = dict(prog=p.prog, believed=p.believed, info=i, refusal=p.refusal, place=place, path=run.sha(p.prog.recipe()) if p.prog is not None else None)
             print(x, p.refusal, n.get("grasp") or n.get("holds"), "clear", round(n.get("clearance_mm") or 0, 1), "extra", (i.get("roomy") or {}).get("extra_mm"), "asked", (i.get("roomy") or {}).get("asked"), "think", n.get("think_s"),
-                  "risk", (i.get("ample") or {}).get("left"), *([i["dry"]] if "dry" in i else []), *([{k: v for k, v in place.items() if k in ("tag", "clear_mm", "far", "beside_mm", "why", "checks")}, "up" in place] if place else []), done[x]["path"][:8] if done[x]["path"] else None,
+                  "risk", (i.get("ample") or {}).get("left"), *([i["dry"]] if "dry" in i else []), *([(i.get("ample") or {})["nudge"]] if "nudge" in (i.get("ample") or {}) else []), *([{k: v for k, v in place.items() if k in ("tag", "clear_mm", "far", "beside_mm", "why", "checks")}, "up" in place] if place else []), done[x]["path"][:8] if done[x]["path"] else None,
                   f"{time.perf_counter() - t:.0f} s", flush=True)
             pickle.dump(done, open(out, "wb"))
 

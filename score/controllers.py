@@ -9,6 +9,7 @@ Switches of the planning step ("planner" in a job, all off): roomy, wide, ample,
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
+deeper (both controllers) gives the grip 2 s more where a level hand holds a round article with the ends of its pads only, and lets the hand go in and close again (control/deeper.py).
 dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it.
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
@@ -99,6 +100,7 @@ def _plan(case, room, options, think_s=0.):
             return longer
         think_s += asked
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
+    deeper = options.pop("deeper", False)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
     if wide or ample or edge:
         from control.core import LONGEST
@@ -149,6 +151,10 @@ def _plan(case, room, options, think_s=0.):
     if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
         from control import gentle
         info["land_s"] = pause if gentle.land(prog, pause) else 0.
+    if prog is not None and deeper:             # package 3: more time to grip where only the ends of the pads hold a round article, for control/deeper.py
+        from control import deeper as e
+        ahead = e.longer(prog)
+        info["deeper"] = None if ahead is None else round(1e3 * ahead, 1)
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
