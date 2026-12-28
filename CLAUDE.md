@@ -552,6 +552,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Plans of two hands** (int-study9, `8c52895`, work/claim1). A separate agent recounted it. `far` of `feel` (the hand goes over the dish and touches farther out) wins bowls that no hand can feel for, but at most 2 of the 300 development requests
   as a first build, and it needs 10 s more in `plant/attempts.py`. It stays out of this claim. If it is built later: two switches, the first acting only where no place is found today. The choice by rating (`spare`) is not built.
 
+**Track orders, 28 December 2026, 10:00 UTC (lead), before `once02` and `once03` are drawn.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **The claim** is the sentence SAY in `plant/claimed6.py`: three comparisons in a fixed order, camera, delivered with touch, 300 requests, read from the batches `once02-r6` and `once03-r6` together with
+  `python -m plant.claimed6 read once02-r6 once03-r6`. A separate agent read plan, lists and reader twice and says "ready to freeze". The frozen commit is the one that brings the drawn sets into `score/scenes/index.json`.
+- **Nobody reads one of the two batches alone,** with `score.table` or anything else, and nobody reads either before both have finished.
+- **A job without a result after one retry counts against the candidate:** not delivered if it is the candidate's of round 6, delivered if it belongs to base or round 4, known included. The first two tries decide.
+- **A program that breaks inside a finished job is a failure of its side,** as in every table. It is named, and the comparisons are printed a second time as if those of base and round 4 had delivered. Runs with the cause `controller`
+  (cut short, not broken) are looked up in `score.table` afterwards and named too.
+- **Nobody merges** a change to `score/`, `plant/`, `control/`, `robot/`, `rig/`, `fable/`, `bodies/` or `native/` into integration before the claim has been read. Drawings in `hardware/` may be merged. `int-wristplan` waits.
+- **Queue.** The `pkg5-*` lists of the robot as designed run first, then the claim, then the body comparison. Nobody adds a list above priority 26 until the claim has finished.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

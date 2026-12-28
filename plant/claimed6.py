@@ -73,7 +73,7 @@ CODE = "plant/*.py", "score/*.py", "fable/compare.py", "fable/report.py"       #
 SAY = ("Sets once02 and once03 read together, 300 requests, camera controller, body outboard155, common hand broad, column delivered with touch, two-sided sign test (McNemar exact) over "
        "the 300 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and "
        "what stands behind it is not claimed: (1) firstbuild, the candidate of round 6 against the base controller without options; (2) firstbuild, the candidate of round 6 against the "
-       "candidate of round 4; (3) mid, the candidate of round 6 against the candidate of round 4. Everything else (none, firstbuild-high, gentle, that is no press above 10 N, delivered, "
+       "candidate of round 4; (3) mid, the candidate of round 6 against the candidate of round 4. Everything else (none, firstbuild-high, gentle, that is delivered with touch and no press above 10 N, delivered, "
        "strict, by set, by room, by task, known) is reported beside it as secondary and never as the claim. The targets of the brief, 270 of 300 at mid and 225 of 300 at firstbuild, are "
        "reported as reached or missed by the count, with the 95 percent interval beside it, and are no test.")
 
