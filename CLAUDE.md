@@ -533,6 +533,14 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Planner switches on other bodies** (`bodies/trial.py`): all of them on a flat body with both controllers, those of SWITCHES on aharobot with the exact room only.
 - **Real load cell.** The rule for a stuck cell in `control/cells.py` needs steps of at most .01 N and a new value every 12.5 ms. With steps of .1 N or ten values a second it would stop every run. Whoever chooses the converter reads that first.
 
+**Track orders, 28 December 2026, 01:50 UTC (lead), after the films (`3628d0f`) and the wrist (`014f21a`) were merged.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Wrist.** Drawn, calculated, unreleased. The older figure "433 g against 92 g" belongs to the first concept; quote masses from `hardware/hand/manifest.json`. Its options in the simulation are off by default. A branch `int-wristplan` (work/check2)
+  now hands `wrist_case` to the planner: nobody else touches the list of keys in `settings()` of `fable/world.py`.
+- **Outdated hands in films.** `python -m film check` compares the hand of a record with today's. What changed between `050c900` and `2d914fb` is how far the printed hand opens; its closing time was the same.
+- **For package 3, not urgent.** In the filmed hand-over (dev150 request 25, printed hand) the box is set down with 16.6 N, above 10 N for 232 ms, against 11.6 N before the hand's repair. One run each. Look at it in `p3j-score2`.
+- **Spoon on the real arm.** The film round found again what `attempts.jsonl` has since `89fb315`: feeling calls a table in free air. The option `patient` helps and presses harder; the way for the first day is the thick handle without feeling. No new round for it.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
