@@ -61,11 +61,11 @@
    "list": "film-rears01"
   },
   "new": {
-   "batch": "film-new02",
+   "batch": "film-new81",
    "controller": "known",
    "body": "outboard155",
    "hand": "cad_pair",
-   "commit": "050c90012263795ece80a1f4a9fcc7d1571f00a4",
+   "commit": "2d914fbd8d87cc35e44958197fe629e9e4463c42",
    "options": {
     "feel": {
      "beside": 0.015,
@@ -88,7 +88,8 @@
    },
    "label": "newest controller, not verified, not scored yet",
    "unscored": true,
-   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in the newest commit of int-pkg3, where the program waits as long as the printed hand needs to close. Written on 26 December 2026 before any of these runs was made. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished. Its first submission, film-new01, stopped before anything was simulated, because the entry score.run:one does not install a printed hand: no run was made, and the rule stayed as it was."
+   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in commit 2d914fb of integration, where the program waits as long as the printed hand needs to close and the hand opens as wide as it is asked to. The rule was written on 26 December 2026 before any of these runs was made (77f16ab), and it stands word for word: the first familiar request of mug, plate, drawer and hand-over, the same controller, errors, body and hands. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished. The first submission, film-new01, stopped before anything was simulated, because the entry score.run:one does not install a printed hand: no run was made.",
+   "again": "On 27 December 2026 film-new81 took the place of film-new02 (commit 050c900). Those four runs show the printed hand from before its repair: it stood more than 2 mm less open than asked. Only the code is newer. The outcome was known before film-new81 was written: a separate reader had run the same four requests once with the merged code and told the lead and the writer of the films that the mug is delivered, plate and hand-over are delivered as before, and the drawer still fails at gripping. So no result chose anything here, but nobody can call these four runs a surprise."
   },
   "arm": {
    "label": "mock arm",
