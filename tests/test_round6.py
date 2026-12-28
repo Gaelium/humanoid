@@ -230,15 +230,19 @@ class Draws(unittest.TestCase):
 
 class Second(unittest.TestCase):
     def test_it_is_the_verified_one_with_the_kept_steps_and_nothing_else(self):
-        for c, planner in candidate6.PLANNER.items():
+        self.assertEqual(candidate6.PLANNER["known"], candidate.PLANNER["known"])        # known gained nothing by the steps
+        self.assertEqual({**candidate6.PLANNER, **candidate6.TRIED}, candidate6.RAN)
+        for c, planner in candidate6.RAN.items():
             self.assertEqual(planner, round6.planner(round6.KEPT, c))
             self.assertEqual({k: v for k, v in planner.items() if k in candidate.PLANNER[c] and k != "wide"}, {k: v for k, v in candidate.PLANNER[c].items() if k != "wide"})
-        self.assertNotIn("force", candidate6.PLANNER["known"])
+        self.assertNotIn("force", candidate6.RAN["known"])
         for c, conditions_ in (("camera", ["none", "mid", "firstbuild", "firstbuild-high"]), ("known", ["mid", "firstbuild"])):
             jobs = list(candidate6.jobs(c))
             self.assertEqual({(j["set"], j["index"]) for j in jobs}, {(n, i) for n in ("once01", "dev150") for i in range(150)})
             self.assertTrue(all((j["controller"], j["conditions"], j["options"]) == (c, conditions_, candidate.OPTIONS) for j in jobs))
+            self.assertTrue(all(j["planner"] == candidate6.RAN[c] for j in jobs))
             self.assertEqual(len(jobs), 300)
+        self.assertNotIn("433", candidate6.SAY)
 
 
 if __name__ == "__main__":

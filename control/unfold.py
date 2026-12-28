@@ -5,7 +5,7 @@ find no way out: that refused 7 of the 17 requests of once01 that the camera con
 can as well: where the usual way out fails, the same action is asked for once more with the arms unfolding up to 0.56 m farther back, or at the start of the run, and the robot drives
 in with the hands above the rim. Every place of the drive is checked in the same believed room with the usual gaps, so nothing unseen becomes free. An action that unfolds at the stop stays as it was.
 
-The drive is new, and with it what stands beside it: once01 bin 116 ran into a canister with 95 N as a first build. So a drive in should stay free of the canisters also when they stand ASIDE
+The drive is new, and with it what stands beside it: on a development set one bin ran into a canister with 95 N as a first build. So a drive in should stay free of the canisters also when they stand ASIDE
 nearer to either side. Where that fails the hands drive in higher and come down at the stop, and where that fails too the search goes on for a while and takes the first way in that passes, or else
 the roomiest that it found.
 

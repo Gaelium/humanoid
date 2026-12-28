@@ -25,52 +25,51 @@ from .candidate import CONDITIONS, SAY, SIDES
 
 ORDER = ("camera", "base"), ("known", "base"), ("camera", "steps"), ("known", "steps")
 MAIN, LEVEL, REQUESTS = "firstbuild", .05, 150
-WORDS = dict(candidate="the candidate", steps="the options of p3d-steps", base="the base controller without options")
+WORDS = dict(candidate="the candidate", steps="the options of p3d-steps", base="the base controller without options", round4="the candidate of round 4")
 
 
-def side(r):
+# --- shared with the claim of round 6, plant/claimed6.py ----------------------------------------------
+def side(r, sides=SIDES):
     """Which side of the claim a run belongs to, or None."""
     if (r["body"], r["hand"]) != ("outboard155", "broad"):
         return None
-    return next((name for name, z in SIDES.items() if r["options"] == table.options(z[r["controller"]])), None)
+    return next((name for name, z in sides.items() if r["controller"] in z and r["options"] == table.options(z[r["controller"]])), None)
 
 
-def gather(names):
-    """-> ({(side, controller): {(set, index): {condition: run}}}, name of the set), or ValueError with the reason why these batches can't be read by the claim"""
+def load(names, sides, conditions, lost=()):
+    """-> (all runs of these batches, {(side, controller): {(set, index): {condition: run}}}, {who: number of runs that belong to no side}). ValueError when a job is not finished or
+    left no result. ``conditions``: {controller: names}. Runs of a side under further ones are in the first alone. ``lost``: jobs (score.sets.print_of) that may lack a result, because the
+    claim has a rule for them. That of round 4 has none here."""
     if left := table.unfinished(names):
         raise ValueError(f"{left} jobs of {', '.join(names)} are not finished")
     runs, bad = table.load(names)
-    if bad:
+    if bad := [x for x in bad if sets.print_of(x["params"]) not in lost]:
         raise ValueError(f"{len(bad)} jobs left no result, the first: {bad[0]['status']}, {json.dumps(bad[0]['params'])}. Run them again (python -m simq retry), then ask again")
     found, other = defaultdict(lambda: defaultdict(dict)), Counter()
     for r in runs:
-        if (name := side(r)) is None:
+        if (name := side(r, sides)) is None:
             other[table.who(r)] += 1
-        elif r["condition"]["name"] in CONDITIONS:
+        elif r["condition"]["name"] in conditions[r["controller"]]:
             found[name, r["controller"]][r["request"]["set"], r["request"]["index"]][r["condition"]["name"]] = r
+    return runs, found, other
+
+
+def honest(runs, other):
+    """ValueError for runs of no side, and for planners that could read what is hidden."""
     if other:
         raise ValueError("Not a side of the claim: " + "; ".join(f"{n} runs of {who}" for who, n in other.items()))
     if any(r["metrics"].get("closed") == controllers.HERE for r in runs):
         raise ValueError(f"Some planners ran beside what is hidden ({controllers.HERE}). Such runs are no results")
-    kinds = sorted({r["request"]["set"] for r in runs})
-    if len(kinds) != 1:
-        raise ValueError(f"The claim is about one set, and these are {len(kinds)}: {', '.join(kinds) or 'none'}")
-    lost = [f"{len(gone)} of {REQUESTS} requests of {name}, {who}, {c}" for name in SIDES for who in SIDES[name] for c in CONDITIONS
-            if (gone := [i for i in range(REQUESTS) if c not in found[name, who].get((kinds[0], i), ())])]
-    if lost or any(len(z) != REQUESTS for z in found.values()):
-        raise ValueError("Not complete. Missing: " + ("; ".join(lost) or "nothing, but there are requests beyond the set"))
-    claimed(kinds[0], runs)
-    return found, kinds[0]
 
 
-def claimed(name, runs):
+def claimed(name, runs, say=SAY):
     """The entry of a set that was opened for this claim, or None for a set that is open to everybody. ValueError when the runs are not those of the claim."""
     z = sets.listed().get(name, {})
     if "claim" not in z:
         if z.get("kind") == "once":
             raise ValueError(f"score/scenes/index.json names no claim on {name}: take the checkout in which the claim was committed")
         return None
-    if z.get("say", SAY) != SAY:
+    if z.get("say", say) != say:
         raise ValueError(f"{name} was opened for another claim: {z['say']}")
     if wrong := sum(r["request"].get("claim") != z["claim"] or z.get("commit", r["commit"]) != r["commit"] for r in runs):
         raise ValueError(f"{wrong} of {len(runs)} runs don't carry claim {z['claim']} or are not from its commit")
@@ -95,20 +94,57 @@ def numbers(z):
             f"95% by request {z['ci95_points'][0]:+.1f} to {z['ci95_points'][1]:+.1f}, by task {low:+.1f} to {high:+.1f}")
 
 
-def evaluate(found):
-    """-> (lines, [the comparisons that stand, by number], {number: comparison})"""
-    out, stands, all_, open_ = [], [], {}, True
-    for n, (who, other) in enumerate(ORDER, 1):
-        z = all_[n] = test(found, who, other)
-        head = f"({n}) {who}, the candidate against {WORDS[other]}: "
+def in_order(all_, head, names=lambda n, z: f"won {z['gained']}, lost {z['lost']}"):
+    """The rule of the fixed order. ``all_``: {number: comparison}, ``head``: number -> its title. -> (lines, [the numbers of those that stand])"""
+    out, stands, open_ = [], [], True
+    for n, z in all_.items():
         if not open_:
-            out.append(head + "NOT CLAIMED, because the list ended above. Its numbers stand below")
+            out.append(head(n) + "NOT CLAIMED, because the list ended above. Its numbers stand below")
             continue
         better = z["gains"] > z["losses"]
         open_ = z["p"] < LEVEL and better
         stands += [n] * open_
-        out += [head + numbers(z), f"    won {z['gained']}, lost {z['lost']}",
+        out += [head(n) + numbers(z), f"    {names(n, z)}",
                 "    significant at the 5 percent level, the candidate delivers more" if open_ else f"    {'significant, but the candidate delivers LESS' if z['p'] < LEVEL else 'NOT SIGNIFICANT'}: THE LIST ENDS HERE"]
+    return out, stands
+
+
+def counts(found):
+    """{(side, controller, condition, rooms): row of score.table}"""
+    return {(name, who, z["condition"], z["rooms"]): z for (name, who), rs in found.items() for z in table.summary([r for x in rs.values() for r in x.values()])}
+
+
+def heading(n):
+    return f"{'of ' + str(n):8s}{'':17s}{'':11s}{'with touch':>10s}  {'95%':10s}{'by task':10s}{'gentle':>7s}{'delivered':>10s}{'strict':>7s}{'refused':>8s}   familiar  unfamiliar"
+
+
+def line(rows, name, who, c):
+    z, one, two = (rows[name, who, c, rooms] for rooms in ("all", "familiar", "unfamiliar"))
+    low, high = (100 * x for x in z["wilson95"])
+    return (f"{who:8s}{c:17s}{name:11s}{z['with_touch']:10d}  {f'{low:.0f}-{high:.0f}%':10s}{by_task(z):10s}{z['gentle']:7d}{z['delivered']:10d}{z['strict']:7d}{z['n'] - z['ran']:8d}"
+            f"   {one['with_touch']:3d}/{one['n']:<6d}{two['with_touch']:3d}/{two['n']}")
+
+
+# --- the claim of round 4 -----------------------------------------------------------------------------
+def gather(names):
+    """-> ({(side, controller): {(set, index): {condition: run}}}, name of the set), or ValueError with the reason why these batches can't be read by the claim"""
+    runs, found, other = load(names, SIDES, dict.fromkeys(("camera", "known"), CONDITIONS))
+    honest(runs, other)
+    kinds = sorted({r["request"]["set"] for r in runs})
+    if len(kinds) != 1:
+        raise ValueError(f"The claim is about one set, and these are {len(kinds)}: {', '.join(kinds) or 'none'}")
+    lost = [f"{len(gone)} of {REQUESTS} requests of {name}, {who}, {c}" for name in SIDES for who in SIDES[name] for c in CONDITIONS
+            if (gone := [i for i in range(REQUESTS) if c not in found[name, who].get((kinds[0], i), ())])]
+    if lost or any(len(z) != REQUESTS for z in found.values()):
+        raise ValueError("Not complete. Missing: " + ("; ".join(lost) or "nothing, but there are requests beyond the set"))
+    claimed(kinds[0], runs)
+    return found, kinds[0]
+
+
+def evaluate(found):
+    """-> (lines, [the comparisons that stand, by number], {number: comparison})"""
+    all_ = {n: test(found, who, other) for n, (who, other) in enumerate(ORDER, 1)}
+    out, stands = in_order(all_, lambda n: f"({n}) {ORDER[n - 1][0]}, the candidate against {WORDS[ORDER[n - 1][1]]}: ")
     return out, stands, all_
 
 
@@ -122,15 +158,8 @@ def secondary(found, all_, stands):
             out.append(f"  {'gentle, ' + c:28s}{numbers(test(found, who, other, c, by='gentle'))}")
         for rooms in ("familiar", "unfamiliar"):
             out.append(f"  {MAIN + ', ' + rooms:28s}{numbers(test(found, who, other, rooms=rooms))}")
-    rows = {(name, who, z["condition"], z["rooms"]): z for (name, who), rs in found.items() for z in table.summary([r for x in rs.values() for r in x.values()])}
-    out += ["", f"{'of ' + str(REQUESTS):8s}{'':17s}{'':11s}{'with touch':>10s}  {'95%':10s}{'by task':10s}{'gentle':>7s}{'delivered':>10s}{'strict':>7s}{'refused':>8s}   familiar  unfamiliar"]
-    for who in ("camera", "known"):
-        for c in CONDITIONS:
-            for name in SIDES:
-                z, one, two = (rows[name, who, c, rooms] for rooms in ("all", "familiar", "unfamiliar"))
-                low, high = (100 * x for x in z["wilson95"])
-                out.append(f"{who:8s}{c:17s}{name:11s}{z['with_touch']:10d}  {f'{low:.0f}-{high:.0f}%':10s}{by_task(z):10s}{z['gentle']:7d}{z['delivered']:10d}{z['strict']:7d}{z['n'] - z['ran']:8d}"
-                           f"   {one['with_touch']:3d}/{one['n']:<6d}{two['with_touch']:3d}/{two['n']}")
+    rows = counts(found)
+    out += ["", heading(REQUESTS), *(line(rows, name, who, c) for who in ("camera", "known") for c in CONDITIONS for name in SIDES)]
     out += ["", "delivered with touch by task, candidate/p3d-steps/base", f"{'':12s}" + "".join(f"{who[:3]} {c}".rjust(20) for who in ("camera", "known") for c in CONDITIONS)]
     for task, n in ((t, z["n"]) for t, z in rows["candidate", "camera", MAIN, "all"]["tasks"].items()):
         out.append(f"{task:12s}" + "".join(("/".join(str(rows[name, who, c, "all"]["tasks"][task]["with_touch"]) for name in SIDES) + f" of {n}").rjust(20) for who in ("camera", "known") for c in CONDITIONS))
