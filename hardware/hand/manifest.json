@@ -1556,7 +1556,7 @@
  },
  "wrist": {
   "note": "NOT RELEASED: drawn and calculated, nothing built",
-  "sha256": "7d38987b7ec9b8dc9e05a0fd6c43606e0ed22e0cb505375bdce4a8ab1e8234d7",
+  "sha256": "dc5c8a47e20e333ed5c2c29362682f56ce5ea5f526993a0e99baeacd5455f0a0",
   "ends_mm": 43.65,
   "overlaps": [],
   "threads_mm": {
@@ -1573,7 +1573,28 @@
    "hub2": 6.35,
    "cell_top": 4.83,
    "board0": 4.4,
-   "board1": 4.4
+   "board1": 4.4,
+   "cheek0+1": 5.65,
+   "cheek1+1": 5.65,
+   "cheek2+1": 5.65,
+   "cheek3+1": 5.65,
+   "cheek0-1": 5.65,
+   "cheek1-1": 5.65,
+   "cheek2-1": 5.65,
+   "cheek3-1": 5.65,
+   "clutch0": 3.54,
+   "clutch1": 3.54,
+   "clutch2": 3.54,
+   "clutch3": 3.54,
+   "clutch4": 3.54,
+   "clutch5": 3.54,
+   "cage0+1": 4.83,
+   "cage1+1": 4.83,
+   "cage0-1": 4.83,
+   "cage1-1": 4.83,
+   "stand0": 4.33,
+   "stand1": 4.33,
+   "stand2": 4.33
   },
   "blocked": [],
   "gaps_mm": {
@@ -1590,15 +1611,28 @@
    "slim": 1.118
   },
   "swing": {
-   "unit_to_yoke_hand_down_mm": 0.98,
+   "unit_to_yoke_hand_down_mm": 0.52,
    "hand_up_deg": {
-    "0": 20.5,
-    "45": 20.5,
+    "0": 20.0,
+    "45": 20.0,
     "90": 19.0,
-    "135": 20.0
+    "135": 19.5
    },
-   "yoke_to_forearm_mm": 1.25,
-   "yaw_free_deg": 180.0
+   "yoke_to_forearm_mm": 2.67,
+   "yaw_free_deg": 180.0,
+   "loop": {
+    "unit": [
+     3.58,
+     "cell",
+     -103
+    ],
+    "yoke": [
+     3.62,
+     "pinion-1",
+     -97
+    ],
+    "radius_mm": 9.7
+   }
   },
   "box_mm": [
    -44.2,
@@ -1610,23 +1644,23 @@
   ],
   "grams": {
    "palm": 71.3,
-   "foot": 181.7,
+   "foot": 182.5,
    "leaf": 7.4,
    "hub": 142.7,
-   "yoke": 413.2,
-   "forearm": 637.8
+   "yoke": 563.1,
+   "forearm": 636.3
   },
   "pitching": {
-   "g": 331.7,
+   "g": 332.5,
    "mm": [
-    1.25,
-    0.04,
-    -3.89
+    1.16,
+    0.01,
+    -3.93
    ]
   },
   "count": {
-   "bodies": 156,
-   "screws": 67
+   "bodies": 212,
+   "screws": 87
   },
   "parts": {
    "axle": {
@@ -1730,14 +1764,14 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 7.58,
+    "g": 7.56,
     "box_mm": [
      52.0,
      52.0,
      19.75
     ],
     "down": "x-",
-    "hanging_mm2": 1063.7,
+    "hanging_mm2": 1063.8,
     "supports": true,
     "solid": false
    },
@@ -1914,14 +1948,14 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 2.62,
+    "g": 3.4,
     "box_mm": [
      26.5,
-     20.03,
-     23.9
+     21.0,
+     42.5
     ],
     "down": "z-",
-    "hanging_mm2": 106.4,
+    "hanging_mm2": 106.0,
     "supports": false,
     "solid": false
    },
@@ -1942,11 +1976,35 @@
     "material": "al6",
     "made": ".250 sheet",
     "count": 2,
-    "g": 43.75,
+    "g": 47.14,
     "box_mm": [
-     42.0,
+     43.0,
      6.35,
      115.35
+    ]
+   },
+   "cheek_in+1": {
+    "moves": "yoke",
+    "material": "al6",
+    "made": ".125 sheet",
+    "count": 2,
+    "g": 10.15,
+    "box_mm": [
+     43.0,
+     3.17,
+     55.24
+    ]
+   },
+   "cheek_out+1": {
+    "moves": "yoke",
+    "material": "al6",
+    "made": ".125 sheet",
+    "count": 2,
+    "g": 12.47,
+    "box_mm": [
+     43.0,
+     3.18,
+     56.0
     ]
    },
    "ball+1": {
@@ -1978,7 +2036,7 @@
     "material": "al6",
     "made": ".250 sheet",
     "count": 2,
-    "g": 26.71,
+    "g": 26.55,
     "box_mm": [
      36.0,
      63.4,
@@ -1990,11 +2048,11 @@
     "material": "alu",
     "made": "tube, sawn",
     "count": 1,
-    "g": 37.2,
+    "g": 38.5,
     "box_mm": [
      20.0,
      20.0,
-     86.0
+     89.0
     ]
    },
    "pinion+1": {
@@ -2002,23 +2060,35 @@
     "material": "steel",
     "made": ".250 sheet steel",
     "count": 2,
-    "g": 14.64,
+    "g": 15.1,
     "box_mm": [
      22.38,
      6.35,
      22.38
     ]
    },
-   "pitch_disc+1": {
+   "neck+1": {
     "moves": "yoke",
-    "material": "al6",
-    "made": ".125 sheet",
+    "material": "steel",
+    "made": "bought",
     "count": 2,
-    "g": 2.44,
+    "g": 26.0,
     "box_mm": [
-     21.0,
-     3.18,
-     21.0
+     32.0,
+     10.0,
+     32.0
+    ]
+   },
+   "core_a+1": {
+    "moves": "yoke",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 4,
+    "g": 3.11,
+    "box_mm": [
+     19.87,
+     4.83,
+     19.87
     ]
    },
    "dowel_a+1": {
@@ -2026,10 +2096,10 @@
     "material": "steel",
     "made": "bought",
     "count": 4,
-    "g": 0.44,
+    "g": 0.89,
     "box_mm": [
      3.0,
-     8.0,
+     16.0,
      3.0
     ]
    },
@@ -2066,60 +2136,148 @@
     "material": "petg",
     "made": "printed",
     "count": 1,
-    "g": 0.44,
+    "g": 0.19,
     "box_mm": [
      23.6,
      23.6,
-     2.95
+     1.3
     ],
     "down": "z-",
     "hanging_mm2": 0.0,
     "supports": false,
     "solid": true
    },
-   "pulley_yaw": {
+   "hub": {
     "moves": "yoke",
     "material": "al7",
     "made": ".190 sheet",
-    "count": 2,
-    "g": 12.32,
+    "count": 1,
+    "g": 13.31,
     "box_mm": [
-     41.76,
-     41.83,
+     41.2,
+     41.2,
      4.83
     ]
    },
-   "pulley_lid": {
+   "lining_a": {
     "moves": "yoke",
-    "material": "petg",
-    "made": "printed",
-    "count": 1,
-    "g": 2.29,
+    "material": "lining",
+    "made": "bought, cut by hand",
+    "count": 2,
+    "g": 0.95,
     "box_mm": [
-     48.17,
-     48.17,
-     1.2
-    ],
-    "down": "z-",
-    "hanging_mm2": 0.0,
-    "supports": false,
-    "solid": true
+     40.8,
+     40.8,
+     0.8
+    ]
    },
-   "block": {
-    "moves": "forearm",
-    "material": "petg",
-    "made": "printed",
+   "rim_low": {
+    "moves": "yoke",
+    "material": "al7",
+    "made": ".190 sheet",
     "count": 1,
-    "g": 274.33,
+    "g": 5.48,
     "box_mm": [
-     155.0,
+     49.69,
+     49.69,
+     4.83
+    ]
+   },
+   "rim_web": {
+    "moves": "yoke",
+    "material": "al7",
+    "made": ".125 sheet",
+    "count": 1,
+    "g": 9.46,
+    "box_mm": [
+     49.69,
+     49.69,
+     3.18
+    ]
+   },
+   "rim_high": {
+    "moves": "yoke",
+    "material": "al7",
+    "made": ".125 sheet",
+    "count": 1,
+    "g": 3.37,
+    "box_mm": [
+     49.69,
+     49.69,
+     3.18
+    ]
+   },
+   "rim_flange": {
+    "moves": "yoke",
+    "material": "al5",
+    "made": ".090 sheet",
+    "count": 1,
+    "g": 6.52,
+    "box_mm": [
+     56.0,
+     56.0,
+     2.29
+    ]
+   },
+   "lid": {
+    "moves": "yoke",
+    "material": "al5",
+    "made": ".090 sheet",
+    "count": 1,
+    "g": 5.7,
+    "box_mm": [
+     40.8,
+     40.8,
+     2.29
+    ]
+   },
+   "spring0": {
+    "moves": "yoke",
+    "material": "steel",
+    "made": "bought",
+    "count": 6,
+    "g": 0.22,
+    "box_mm": [
+     6.0,
+     6.0,
+     1.4
+    ]
+   },
+   "cage_top": {
+    "moves": "forearm",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 1,
+    "g": 55.27,
+    "box_mm": [
+     141.35,
      54.0,
-     43.4
-    ],
-    "down": "z+",
-    "hanging_mm2": 3828.8,
-    "supports": false,
-    "solid": true
+     4.83
+    ]
+   },
+   "cage_low": {
+    "moves": "forearm",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 1,
+    "g": 46.15,
+    "box_mm": [
+     109.0,
+     54.0,
+     4.83
+    ]
+   },
+   "cage_side+1": {
+    "moves": "forearm",
+    "material": "al6",
+    "made": ".125 sheet",
+    "count": 2,
+    "g": 13.5,
+    "box_mm": [
+     57.0,
+     3.18,
+     39.45
+    ]
    },
    "yaw_ball_low": {
     "moves": "forearm",
@@ -2138,11 +2296,11 @@
     "material": "steel",
     "made": "bought",
     "count": 1,
-    "g": 18.0,
+    "g": 38.0,
     "box_mm": [
-     32.0,
-     32.0,
-     7.0
+     37.0,
+     37.0,
+     9.0
     ]
    },
    "servo_plate": {
@@ -2150,9 +2308,9 @@
     "material": "al6",
     "made": ".125 sheet",
     "count": 1,
-    "g": 41.18,
+    "g": 44.98,
     "box_mm": [
-     117.2,
+     120.5,
      84.0,
      3.17
     ]
@@ -2162,23 +2320,11 @@
     "material": "al6",
     "made": ".125 sheet",
     "count": 1,
-    "g": 14.47,
+    "g": 15.25,
     "box_mm": [
-     107.2,
+     110.5,
      28.0,
      3.18
-    ]
-   },
-   "heel": {
-    "moves": "forearm",
-    "material": "al6",
-    "made": ".250 sheet",
-    "count": 1,
-    "g": 11.41,
-    "box_mm": [
-     6.35,
-     52.0,
-     12.8
     ]
    },
    "yaw_servo+1": {
@@ -2193,31 +2339,87 @@
      37.8
     ]
    },
-   "pulley+1": {
+   "pulley_disc+1": {
     "moves": "forearm",
-    "material": "petg",
-    "made": "printed",
+    "material": "al5",
+    "made": ".090 sheet",
     "count": 2,
-    "g": 12.56,
+    "g": 9.5,
     "box_mm": [
-     40.21,
-     40.21,
-     13.63
-    ],
-    "down": "z-",
-    "hanging_mm2": 987.2,
-    "supports": true,
-    "solid": true
+     45.4,
+     45.4,
+     2.29
+    ]
+   },
+   "pulley_low+1": {
+    "moves": "forearm",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 4,
+    "g": 10.15,
+    "box_mm": [
+     40.12,
+     40.2,
+     4.83
+    ]
+   },
+   "pulley_ball+1": {
+    "moves": "forearm",
+    "material": "steel",
+    "made": "bought",
+    "count": 2,
+    "g": 12.0,
+    "box_mm": [
+     22.0,
+     22.0,
+     7.0
+    ]
+   },
+   "pulley_pin+1": {
+    "moves": "forearm",
+    "material": "steel",
+    "made": "bought",
+    "count": 2,
+    "g": 5.52,
+    "box_mm": [
+     8.0,
+     8.0,
+     14.0
+    ]
+   },
+   "bridge": {
+    "moves": "forearm",
+    "material": "al7",
+    "made": ".190 sheet",
+    "count": 1,
+    "g": 23.06,
+    "box_mm": [
+     41.0,
+     72.0,
+     4.83
+    ]
+   },
+   "stand0": {
+    "moves": "forearm",
+    "material": "alu",
+    "made": "bought",
+    "count": 3,
+    "g": 0.95,
+    "box_mm": [
+     8.0,
+     8.0,
+     12.5
+    ]
    },
    "belt": {
     "moves": "forearm",
     "material": "petg",
     "made": "bought",
     "count": 1,
-    "g": 25.0,
+    "g": 26.0,
     "box_mm": [
-     288.43,
-     93.35,
+     296.89,
+     99.72,
      9.0
     ]
    },

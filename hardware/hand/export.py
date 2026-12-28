@@ -33,7 +33,7 @@ import numpy as np
 
 from robot.cad_load import combine
 
-from . import order, cad, wristcad, params as P, wristparams as W       # order first: it says in words what is wrong with a number typed into params.py
+from . import order, cad, loop, wristcad, params as P, wristparams as W       # order first: it says in words what is wrong with a number typed into params.py
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = HERE / "manifest.json"
@@ -301,8 +301,8 @@ def swings(items):
     before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. And the yaw joint: the smallest distance between what hangs on the spindle and the
     forearm over the whole turn of the simulated joint to both sides, and how far it could turn before that falls below .3 mm, 180 being all the way. Degrees and mm."""
     turn = lambda s, axis, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(*axis), a) if a else s
-    small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle"
-    still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("block", "tube30")) and not n.startswith(small)]
+    small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle", "hub", "rim", "lining", "lid", "spring", "dowel"
+    still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("cage_low", "tube30")) and not n.startswith(small)]
     unit = [plain(n, s) for n, g, s in items if g in ("foot", "leaf", "hub") and not n.startswith(("pitch_wheel", "ring", "screw", "nut", "leaf", "crown", "foot", "tube"))]
     coil = [s for n, s in wristcad.rooms() if n == "room_coil"]
     down = min(closest([turn(s, (0, 1, 0), a) for s in unit + coil], still, 20.) for a in range(0, 104, 8))
@@ -315,7 +315,7 @@ def swings(items):
             lo, hi = (mid, hi) if closest([turn(s, (0, 1, 0), mid) for s in moving], still, .3) < .3 else (lo, mid)
         up[f"{roll:g}"] = round(-hi, 1)
     fore = [s for n, g, s in items if g == "forearm" and not n.startswith(("yaw_ball", "belt"))]
-    hangs = [plain(n, s) for n, g, s in items if g == "yoke" and not n.startswith(("spindle", "yaw_shim", "pulley"))] + unit + [turn(s, (1, 0, 0), roll) for s in front for roll in (0., 90.)]
+    hangs = [plain(n, s) for n, g, s in items if g == "yoke" and not n.startswith(("spindle", "yaw_shim", "pulley", "screw clutch"))] + unit + [turn(s, (1, 0, 0), roll) for s in front for roll in (0., 90.)]
     least, free = 20., [180., 180.]
     for i, side in enumerate((1, -1)):
         for a in range(0, 181, 5):
@@ -324,7 +324,24 @@ def swings(items):
             if gap < .3:
                 free[i] = max(0., a - 5.)
                 break
-    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free))
+    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free), loop=loop_free(items))
+
+
+def loop_free(items):
+    """The cable at the pitch axis on its way from 20 degrees up to 103 down: the smallest distance between its surface and everything but the mast it is tied to and the tube it goes into, in mm, and its smallest radius."""
+    least = {}
+    unit, other = ([(n, plain(n, s)) for n, g, s in items if g in gs and n not in ("tray", "spindle") and not n.startswith(("belt", "leaf"))] for gs in (("palm", "foot", "hub"), ("yoke", "forearm")))
+    near = lambda s: s.BoundingBox().xmin < 60. and s.BoundingBox().xmax > -90. and s.BoundingBox().zmin < 100.
+    other = [(n, s) for n, s in other if near(s)]
+    for deg in list(loop.shapes())[::3] + [int(loop.TRAVEL[1])]:
+        line = cq.Wire.makePolygon([cq.Vector(*map(float, p)) for p in loop.curve(deg)[::3]])
+        with_hand = line.rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), deg)
+        for what, turned, rows in (("unit", with_hand, unit), ("yoke", line, other)):
+            for n, s in rows:
+                v = turned.distance(s) - W.LOOP["thick"] / 2.
+                if v < least.get(what, (99.,))[0]:
+                    least[what] = round(float(v), 2), n, deg
+    return dict({k: list(v) for k, v in least.items()}, radius_mm=round(min(r for _, r, _ in loop.shapes().values()), 1))
 
 
 def meshes():
