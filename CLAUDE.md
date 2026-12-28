@@ -512,7 +512,7 @@ in this phase unless you are package 1; if one would help, describe it under req
   400 only together with 183 by the old rule. (2) The plate waits only for the block to land within 15 points of its forecast. (3) The wooden spoon with a 15 mm handle, gripped high and played without feeling for the
   table, may be used after block and plate, with a forecast of its own (`python -m arm.predict jobs --feel no`). If an encoder freezes just above the table, it can press with up to 51 N instead of 20.
 - **For the next round of package 4, not urgent:** `_alike` in `arm/robot.py` says "has changed its reading" of an encoder that stood still; the note in `arm/results/shake.json` is out of date.
-- **Queue.** `simq submit` ignores `--priority` for a batch that exists. Only the lead moves a list. Short lists go before long ones: put lists of at most 60 jobs under two minutes at 25, long arm lists at 26.
+- **Queue.** `simq submit` refuses another `--priority` for a batch that exists (since 28 December; before, it ignored it). Only the lead moves a list. Short lists go before long ones: put lists of at most 60 jobs under two minutes at 25, long arm lists at 26.
 - **The wrist's size and the planner.** `settings()` in `fable/world.py` has to hand `wrist_case` on. The lead adds it after packages 3 and 5 are merged, because package 3 changes the same line.
 
 **Track orders, 27 December 2026, 19:30 UTC (lead), after the study of the camera's failures.** Nothing of it is merged or checked in full.
