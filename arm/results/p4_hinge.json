@@ -2,7 +2,7 @@
  "title": "Package 4: the stock hinge jaw of the AM-ARM200",
  "status": "Computed from CAD meshes and simulated in MuJoCo 3.3.7. Nothing here was measured on the real arm.",
  "source": {
-  "repo": "/home/cap/Desktop/robotics/claude/bimanual-fold",
+  "repo": "bimanual-fold",
   "commit": "485dcd9",
   "mujoco_version_used": "3.3.7",
   "interpreter": "work/integration/.venv (Python 3.10.12)",
@@ -217,7 +217,7 @@
    "table_clearance_mm": "4 for blocks (package 4's CLEAR), 1 for the spoon and plate"
   },
   "object_sizes_source": {
-   "file": "/home/cap/Desktop/robotics/claude/work/integration/robot/home_layout.py (DIMS) with shapes in robot/home_room.py (article, vessel)",
+   "file": "work/integration/robot/home_layout.py (DIMS) with shapes in robot/home_room.py (article, vessel)",
    "block_mm": [
     43,
     34,

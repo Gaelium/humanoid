@@ -13,7 +13,9 @@ measurements.json       the same blanks for arm/fit.py. arm.calibrate puts a cop
 import argparse
 import html
 import json
+import os
 from pathlib import Path
+import pwd
 import re
 
 import numpy as np
@@ -25,7 +27,8 @@ from .predict import SEED, TRIES
 from .setup import FREE_MM, FREE_PLATE_MM, FREE_UP_MM
 
 OUT = HERE.parent / ".local" / "arm" / "owner"
-HOME = "/home/cap/Desktop/robotics/claude/work/integration"
+WORK = Path(pwd.getpwuid(os.getuid()).pw_dir, "Desktop/robotics/claude/work")        # in the home folder of whoever makes the page, whatever $HOME says
+HOME = f"{WORK}/integration"            # the checkout that the owner works in, whichever one makes the page
 K3 = (
     ("block_long", "Block: longer side of its base"), ("block_short", "Block: shorter side of its base"), ("block_height", "Block: height"),
     ("spoon_length", "Spoon for the arm: whole length"), ("spoon_width", "Spoon for the arm: handle width at its middle"), ("spoon_thick", "Spoon for the arm: handle thickness at its middle"),
@@ -105,7 +108,7 @@ STEPS = (
         "Phone on its stand outside the red circle, landscape, 1080p, 30 pictures a second, its clock right to the second. Whole arm, object, goal and table edge in view, a ruler on the table; no people, screens or private things",
         "Each time: write the trial's id, which the program prints, on a card. Start the film, show the card, step back, then start the arm. Never hold the phone while the arm "
         "can move. Stop the film after the arm has stopped and the result is entered. Then wait twice the film's length",
-        "In the evening: copy the original files, not through a messenger, to /home/cap/Desktop/robotics/claude/work/films/real, each named by its id. Then `python -m film match`. "
+        f"In the evening: copy the original files, not through a messenger, to {WORK}/films/real, each named by its id. Then `python -m film match`. "
         "Never hurry or repeat a trial for its film")),
     ("Slow motion in free air, 4 minutes", "The first time the arm moves by itself, with nothing near it. Only after steps 1 to 7, with the joint check of step 5 passed.", (
         "Close the browser and all other programs: a hitch of half a second cuts the torque, and the arm falls. If a command says that another program controls the arm, wait ten seconds and type it again. "

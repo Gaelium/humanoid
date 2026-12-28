@@ -1,6 +1,6 @@
 """Writes the one-arm MuJoCo models from bimanual-fold. Run once; only the two XML files are committed.
 
-    python -m arm.build_model /home/cap/Desktop/robotics/claude/bimanual-fold
+    python -m arm.build_model ../../bimanual-fold          (it lies beside the folder work/ that holds the worktrees)
 
 parallel48  the left arm of models/rig-cloth/rig.xml (printed 48 mm jaw, a slide), base moved to the origin.
 stock       models/am-arm200-left (hinged jaw), compiled by their own tools from URDF and meshes. Every mesh

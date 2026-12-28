@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import pwd
 import select
 import signal
 import sys
@@ -34,8 +35,11 @@ import types
 from . import memory, store
 from .worker import Child, ending, package_c
 
-HOME = Path("/home/cap/Desktop/robotics/claude/work/gpu")       # one per machine, whatever SIMQ_HOME is
-OWNER = Path("/home/cap/Desktop/robotics/humanoid/.local")
+# From the home folder that the system has on record, not from $HOME, which a job of the lane gets anew, and not from the place of this file, which may be a worktree or
+# an exported copy: two lanes that look for the lock in different folders would both start.
+ROBOTICS = Path(pwd.getpwuid(os.getuid()).pw_dir, "Desktop/robotics")
+HOME = ROBOTICS / "claude/work/gpu"         # one per machine, whatever SIMQ_HOME is
+OWNER = ROBOTICS / "humanoid/.local"
 LOCKS = [folder / name for folder in (OWNER, OWNER / "fable", HOME.parents[1] / "humanoid/.local", HOME.parents[1] / "humanoid/.local/fable")
          for name in ("accelerator.lock", "gpu.lock", "cuda.lock")]
 CPUS = (26, 28)             # monitor, job. cx/GPU.md: on one shared CPU the monitor once missed a second
