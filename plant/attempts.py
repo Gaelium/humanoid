@@ -57,6 +57,8 @@ OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel"
 STILL = 1e-6                    # rad or m that a goal may differ from the program's first one in "+Think"
 GLIDE = .7                      # s, the largest correction from rest to rest (control.core, glide)
 ASIDE = 10.                     # s for one hand to go beside a dish and come back, and to have looked for the place
+AROUND = 10.                    # s more where it may go up, round the dish or farther out (Settings.far and over of control/feel.py). Hands 6 mm too high took 28.8 to 32.6 s in all for the
+                                # old way there, and 28.55 s were allowed (int-study9, s9-dev01 and s9-other01)
 LEAVE = 2.5 + 2 * GLIDE         # s to open, to drop the corrections and to move along the pad
 
 
@@ -70,7 +72,7 @@ def allowance(prog, options):
     enter, s, two = prog.segments[names.index("Grip") - 1], settings(feel, "feel"), len(grip.grip) > 1
     # One hand sinks from hover above the planned grasp to depth below the believed surface. Beside a dish it starts at the surface.
     down = s.hover + s.depth + (0. if two else float(np.clip(feel.clearance(prog, grip.grip, "Grip")[0], 0., s.near)))
-    seconds = dict(feel=down / s.speed + down / s.away + GLIDE + ASIDE * two, look=settings(look, "look").patience + GLIDE,
+    seconds = dict(feel=down / s.speed + down / s.away + GLIDE + (ASIDE + AROUND * (s.far or s.over)) * two, look=settings(look, "look").patience + GLIDE,
                    eye=settings(eye, "eye").patience + GLIDE)
     thought = getattr(prog, "notes", {}).get("think_s", 0.)         # what the planner itself says; the record shows it
     if options.get("clear") and hasattr(prog, "clear"):
