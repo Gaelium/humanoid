@@ -58,7 +58,6 @@ TWINS = {"post1": "post0", "post2": "post0", "post3": "post0", "foot_b": "foot_a
 PRINTED = {"spool": "x-", "tray": "z-", "pulley_ring": "z-", "yaw_shim": "z-"}      # and the side that lies on the bed
 SOLID = "pulley_ring", "yaw_shim"         # printed full
 SUPPORTS = "spool",      # its flange hangs 1.7 mm over the bed
-ROOMS = "room_board", "room_wire", "room_coil", "room_lead", "room_bore"         # air that has to stay free
 KEY = 80.                   # mm of free way behind the head of a screw: a hexagon key and two fingers
 SPANNER = {3.: (13., 3.), 4.: (16., 3.5), 5.: (18., 4.), 6.: (22., 5.)}          # width and thickness of the head of an open spanner. Usual sizes, not looked up
 
@@ -115,7 +114,7 @@ def fasteners():
     for i, (y, z) in enumerate(W.POSTS):                            # from the front through the roll wheel. Countersunk by hand: the pinions and the palm pass in front
         put(f"post{i}", "foot", "flat4", 4., 30., (W.WHEEL[1], y, z), BACK, ("roll_wheel",), "plate")
     (front, back), low = W.cell_x(), W.PULL_Z - W.CELL["holes"]
-    put("cell_low", "foot", "socket5", 5., 30., (-W.OUTER, 0., low), BACK, ("bracket", "pad_a", "pad_b"), "cell")
+    put("cell_low", "foot", "socket5", 5., 30., (-W.OUTER - W.SINK[1], 0., low), BACK, ("bracket", "pad_a", "pad_b"), "cell")          # its head lies in a counterbore
     put("cell_top", "hub", "button3", 3., 30., (back - W.WASHER[0], 0., W.PULL_Z), FRONT_, (), "tongue")
     (a, y, z), (u, _, t), (p, q) = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"]
     for i, (v, w) in enumerate(((1, 1), (-1, -1))):                 # two of its four holes are enough
@@ -223,7 +222,7 @@ OUTLINES = dict(
     foot=[(0., low), *FOOT_LINE],
     leaf=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, high + 1.5), (W.LEAF["wide"] / 2., high), (W.LEAF["wide"] / 2., low), (W.WIDE, low - 1.5), *FOOT_LINE[1:]],
     tongue=[(0., W.TOP), (16.6, W.TOP), (W.WIDE, W.TOP - .8), (W.WIDE, high), (9., high), (6.5, 8.), (6.5, W.PULL_Z - 5.), (0., W.PULL_Z - 5.)],
-    bracket=[(0., low), (W.WIDE, low), (W.WIDE, -20.), (14.5, -33.), (8., W.PULL_Z - W.CELL["holes"] - 7.), (0., W.PULL_Z - W.CELL["holes"] - 7.)],
+    bracket=[(0., low), (W.WIDE, low), (W.WIDE, -20.), *W.BRACKET_LOW, (0., W.BRACKET_LOW[1][1])],
     plate=[(0., 13.1), (6.5, 13.1), (9.5, 12.), (14., 12.), (W.WIDE, 9.5), (W.WIDE, -23.), (15., W.PLATE_LOW), (0., W.PLATE_LOW)])
 SEAT = .5 * (W.RACE[1] + W.GLUED)   # radius of the seats of the two bearings of the axle
 
@@ -252,6 +251,18 @@ def mirrored(item):
     return item.mirror("XZ")
 
 
+def layer(base):
+    """One sheet of the pitching unit as the laser leaves it."""
+    kind = dict(comb_a="comb", comb_b="comb", foot_a="foot", foot_b="foot", foot_c="foot", front="foot", leaf_rear="leaf", leaf_front="leaf", clamp_rear="clamp", clamp_front="clamp").get(base, base)
+    out = extrude(both(OUTLINES[kind]), *LAYERS[base])
+    if base == "plate":
+        out = out.cut(rod("x", SEAT, 0., 60., 0., 0.))
+    if kind not in ("leaf", "nutbar"):
+        y0, y1, z0, z1 = W.WINDOWS[kind in ("foot", "bracket", "plate")]
+        out = out.cut(*[box(-60., 60., *sorted((s * y0, s * y1)), z0, z1) for s in (1, -1)])
+    return solid(drilled(out, base))
+
+
 @lru_cache(maxsize=None)
 def build(name):
     """One part at rest, in its place."""
@@ -259,15 +270,10 @@ def build(name):
     base = name[:-2] if name[-2:] in ("+1", "-1") else name
     if side < 0:
         return solid(mirrored(build(base + "+1")))
+    if base == "bracket":                                           # and the counterbore that is cut by hand
+        return solid(layer(base).cut(rod("x", W.SINK[0] / 2., -W.OUTER - W.SINK[1], 0., 0., W.PULL_Z - W.CELL["holes"])))
     if base in LAYERS and base not in ("roll_wheel",):
-        kind = dict(comb_a="comb", comb_b="comb", foot_a="foot", foot_b="foot", foot_c="foot", front="foot", leaf_rear="leaf", leaf_front="leaf", clamp_rear="clamp", clamp_front="clamp").get(base, base)
-        out = extrude(both(OUTLINES[kind]), *LAYERS[base])
-        if base == "plate":
-            out = out.cut(rod("x", SEAT, 0., 60., 0., 0.))
-        if kind not in ("leaf", "nutbar"):
-            y0, y1, z0, z1 = W.WINDOWS[kind in ("foot", "bracket", "plate")]
-            out = out.cut(*[box(-60., 60., *sorted((s * y0, s * y1)), z0, z1) for s in (1, -1)])
-        return solid(drilled(out, base))
+        return layer(base)
     if base == "roll_wheel":
         return solid(drilled(extrude(gear("roll"), *W.WHEEL).cut(rod("x", SEAT, 0., 60., 0., 0.)), base))
     if base == "axle":
@@ -311,8 +317,9 @@ def build(name):
         out = box(back - 2., front - 1., -h - 2., h + 2., z0, top).cut(box(back - .1, front, -h, h, z0 - 1., top + 1.), box(back - 3., front, -h - 3., -h - 1., z0 + 5., z0 + 9.))
         (x0, x1), (y0, y1), (tie, off), (_, _, zt) = W.MAST["x"], W.MAST["y"], W.MAST["tie"], W.LOOP["at"]       # the mast stands on a wider foot beside the clip. Two slots for the tie
         mast = box(x0, x1, y0, y1, z0, W.MAST["top"]).fuse(box(x0, x1, y0, -h - .1, z0, z0 + 5.)).cut(*[box(tie - 1.6, tie + 1.6, y0 - 1., y1 + 1., zt + s * off - .8, zt + s * off + .8) for s in (1, -1)])
-        out = out.fuse(mast, box(a - .6, a + u + .6, h, h + 2., z, z + w - .6), *[rod("y", 2.6, h + 1.9, y, a + u / 2. + i * p / 2., z + w / 2. + j * q / 2.) for i in (1, -1) for j in (1, -1)])
-        return solid(drilled(out, "tray"))
+        plate = box(a, a + u, h, h + 2., z, z + w).cut(box(a + u / 2. - 5., a + u / 2. + 5., h - 1., h + 3., -21.4, z + w + 1.))        # the wire of the cell leaves it there, "room_wire"
+        out = out.fuse(mast, plate, *[rod("y", 2.6, h + 1.9, y, a + u / 2. + i * p / 2., z + w / 2. + j * q / 2.) for i in (1, -1) for j in (1, -1)])
+        return solid(drilled(out.cut(rod("x", 3.2, back - 3., back, 0., W.PULL_Z - W.CELL["holes"])), "tray"))          # the tip of the lower M5 of the cell stands out behind it
     if base == "board":
         (a, y, z), (u, w, t), (p, q) = W.BOARD["at"], W.BOARD["size"], W.BOARD["holes"]
         return solid(box(a, a + u, y, y + t, z, z + w).cut(*[rod("y", 1.25, y - 1., y + t + 1., a + u / 2. + i * p / 2., z + w / 2. + j * q / 2.) for i in (1, -1) for j in (1, -1)]))
@@ -598,8 +605,10 @@ def rooms():
     (a, y, z), (long, w, thick), (l, u, v), tall = W.BOARD["at"], W.BOARD["size"], W.BOARD["plug"], W.BOARD["tall"]
     (r0, r1), (x0, x1) = W.COIL["r"], W.COIL["x"]
     lead = 28.5
-    return [("room_board", box(a + 3., a + long - 3., y + thick, y + thick + tall, z + 6., z + w - 6.).fuse(box(a - l, a + 3.1, y + thick, y + thick + v, z + .5 * (w - u), z + .5 * (w + u)))),
+    return [("room_board", box(a + 6., a + long - 6., y + thick, y + thick + tall, z + 3., z + w - 3.).fuse(box(a + .5 * (long - u), a + .5 * (long + u), y + thick, y + thick + v, z + w - 3.1, z + w + l))),
             ("room_wire", box(-38., -31., 6.4, 9.8, -21., -12.)),
+            # the four wires of the converter: from the plug forwards round the bar, between bar and bracket, to the tie on the mast
+            ("room_data", cable([(a + .5 * long, y + thick + .5 * v, z + w + l - .5), (-32.4, 14.6, -5.2), (-29.6, 11.6, -3.6), (-26.2, 7.4, -4.4), (-24.6, 2.5, -5.8), (-24.6, -3., -7.), (-26.4, -8.4, -8.), (-30.2, -11.8, -8.8), (-35., -12.4, -9.6)], 3.2)),
             ("room_coil", rod("x", r1, x0, x1, 0., 0.).cut(rod("x", r0, x0 - 1., x1 + 1., 0., 0.))),
             ("room_lead", rod("x", 2., x1 - 3., P.WINDOW[0] + 3., 22., 26.).fuse(cq.Solid.makeSphere(2., cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), -90, 90, 360).translate(cq.Vector(x1 - 3., 22., 26.)))),
             ("room_bore", rod("z", 5.5, W.SWING + .5, W.SPINDLE_TOP - 9., 0., 0.)),
@@ -684,7 +693,7 @@ def paths():
 
 SCREWS = (                  # (names in fasteners(), screw, strength class, N m, what it holds). The loads are calculated with these classes and torques: cell.CLAMP, yoke.py. "touch": by finger until it touches, see BY_HAND
     (("hub", "foot"), "M5x40 socket head ISO 4762", "12.9", "10", "stack of the sensor unit"),
-    (("cell_low",), "M5x30 socket head ISO 4762", "10.9", "8", "lower end of the bar: through 'bracket' and both pads into the thread of the bar"),
+    (("cell_low",), "M5x30 socket head ISO 4762", "10.9", "8", "lower end of the bar: its head in the counterbore of 'bracket', through both pads and all of the thread in the bar. The tip stands 1.7 mm out behind"),
     (("cell_top",), "M3x30 button head ISO 7380", "10.9", "1.2, both nuts", "upper end of the bar"),
     (("post",), "M4x30 countersunk ISO 10642", "10.9", "3.4", "spacers of the axle. Not 4.5: a flat head holds less than a cylinder head"),
     (("axis",), "M6x80 socket head ISO 4762", "10.9", "7", "pitch axis"),
@@ -790,7 +799,7 @@ def webs():
 
 def cut_files():
     """{file: solid} of what the laser cuts: the sheet parts, and each pinion in the sizes of W.PLAYS."""
-    out = {n: build(n) for n in sheet_parts()}
+    out = {n: layer(n) if n == "bracket" else build(n) for n in sheet_parts()}
     for n, make in (("pinion", pinion), ("roll_pinion", roll_pinion)):
         out.update({f"{n}_{word}": make(play) for word, play in zip(("fatter", "fattest"), W.PLAYS[1:])})
     return out
@@ -811,6 +820,8 @@ BY_HAND = """  threads      three M5 in 'nutbar' and one M3 in 'tongue': the sho
                pulled straight: the bearing says where the pinion turns, the horn follows. Turn the horn once round before the glue sets: a pinion that moves sideways bends the shaft at every turn
   countersinks four of 90 degrees in the front of 'roll_wheel', three in each 'cheek_out' and six in 'servo_plate', only until the heads are flush: wider ones in the wheel reach the seat of the bearing. In front of one head in the cheek the neck bearing turns
                {thin:.2f} mm away, in front of one in 'servo_plate' the servo pulley, {under:.1f} mm away. Lay a steel rule over them: no light under it
+  counterbore  one in the front of 'bracket', round the lowest hole, for the head of the M5 that holds the bar: with a counterbore cutter for M5, {sink[0]:.0f} mm wide, whose pilot runs in the hole, {sink[1]:.2f} mm deep, not deeper than {deep:.2f}:
+               the {left:.1f} mm that stay carry the head. Its floor has to be flat and square, else the screw bends. The side of the pads stays as the shop cut it, free of burr: the seat of the sensor
   clutch       glue the four sheets of the rim to each other on the table, the gaps for the belt in line: lay the belt in while it sets, then take it off again. Hub on the spindle with epoxy, no glue on the bearing below. Adhesive tape of PTFE,
                .1 mm thick, round the edge of the hub, as many layers as go into the bore of the rim without pressing, two or three: the rim may not move sideways by more than .1 mm and has to turn by hand. Cut two rings of lining
                {ring[0]:.1f} mm outside and {ring[1]:.1f} inside from a sheet {ring[2]} mm thick. They lie loose, one below and one above the middle sheet of the rim, no glue on them. Everything that rubs has to be free of grease and of glue. The six
@@ -831,7 +842,8 @@ BY_HAND = """  threads      three M5 in 'nutbar' and one M3 in 'tongue': the sho
   distance     beside each pitch wheel first the small ring 'ball_ring' against the bearing: it stays on the inner ring, a wide one would rub on the seal. Then rings of 9 x 15 mm, .1, .2, .5 and 1 mm: as many as go in without pressing. Sheets
                and glue make the room .5 to 1.5 mm for all of them together
   axle         cut to {axle:.0f} mm
-  cable        pull it through the spindle before its plugs are on. Two 20 AWG wires with the finest strands there are, silicone, not more than 1.9 mm thick, the data wire and the four of the converter, loose beside each other, no sleeve. Two
+  cable        pull it through the spindle before its plugs are on. Two 20 AWG wires with the finest strands there are, silicone, not more than 1.9 mm thick, the data wire and the four of the converter, loose beside each other, no sleeve. The four go
+               from the plug on top of the converter forwards round the bar, between bar and bracket, and may not press on the bar. Two
                cable ties round the mast of 'tray', then {loop:.0f} mm free to the lower end of the spindle, measured with the hand level, then a tie in the slot of the forearm tube. Spiral, tape or a tight tie makes it stiff
   edges        every sheet that a leaf lies on has to be free of burr"""
 
@@ -993,7 +1005,7 @@ def write(folder):
     thin = [f"{n.replace('+1', '')} {web:.2f} of {thick:.2f}" for n, (thick, web) in sorted(webs().items(), key=lambda v: v[1][1])]
     near = [f"     {n.replace('+1', ''):20} {a:.1f} x {b:.1f} mm, it asks for {c:.1f} x {d:.1f}" for n in stocks for (a, b), (c, d) in ((footprint(build(n))[1:], sorted(v * W.INCH for v in W.SMALLEST[sheet_name(n)])),) if min(a - c, b - d) < 1.]
     turned_ = [f"  {n:2} x {what:52} {strong:14} {torque:16} {where}" for n, what, strong, torque, where in screw_list()]
-    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
+    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, sink=W.SINK, deep=W.SINK[1] + .15, left=W.SHEET4 - W.SINK[1], pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
     (folder / "READ_ME_WRIST_NOT_RELEASED.txt").write_text(PAGE.format(
         grades="\n".join(grades), printed="\n".join(said), sheets="\n".join(rows), steps="\n".join(steps), holes="\n".join(holes), webs=";\n     ".join(", ".join(thin[i:i + 7]) for i in range(0, len(thin), 7)), least="\n".join(near), screws="\n".join(turned_), gaps="; ".join(gaps_), first=", ".join(FIRST), hand=hand,
         pitch=sum(W.TEETH["pitch"]) / 2., roll=sum(W.TEETH["roll"]) / 2., under=fill["under"], lean=lean, falls="\n".join(falls), trials=trials, forward=W.FORWARD, need=loose_belt()[0], long=W.PULLEY["long"], free=yoke.idle(), low=W.SLIP[0],

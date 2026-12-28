@@ -490,7 +490,7 @@ def wrist():
     ends = max(s.BoundingBox().ymax for a, _, s in items if a in ("screw axis", "nut axis"))
     touching, meant = rubs(items)
     return dict(note="NOT RELEASED: drawn and calculated, nothing built", sha256=W.sha(), ends_mm=round(max(ends, *(-s.BoundingBox().ymin for a, _, s in items if a in ("screw axis", "nut axis"))), 2), overlaps=hits, threads_mm=deep, blocked=blocked(), rubs=touching, meant_to_rub_mm=meant, lock_pin=locked(items), gaps_mm=gaps_, palm_mm=palm, swing=swings(items),
-                box_mm=bounds(case), grams={g: round(sum(r[0] for r in rows), 1) for g, rows in groups.items()}, pitching=dict(g=round(whole[0], 1), mm=[round(float(v), 2) for v in whole[1]]),
+                box_mm=bounds(case), rooms_mm={n: bounds([s]) for n, _, s in rooms}, grams={g: round(sum(r[0] for r in rows), 1) for g, rows in groups.items()}, pitching=dict(g=round(whole[0], 1), mm=[round(float(v), 2) for v in whole[1]]),
                 count=dict(bodies=len(items), screws=sum(a.startswith("screw") for a, _, _ in items)), parts=made)
 
 

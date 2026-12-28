@@ -970,6 +970,26 @@ class Hand(unittest.TestCase):
             self.assertLess(up, .25 * air)
             self.assertLess(*yoke.aside(case))
 
+    def test_head_of_the_lower_m5_of_the_bar(self):
+        """It lies in a counterbore and the seat of the sensor stays as it was: the same screw, torque and faces. A countersunk screw, by hand, would hold the bar less tight."""
+        out = 5. - W.SINK[1]
+        self.assertTrue(0. < out < 2.)                              # mm in front of the bracket: that much may stand out of the simulated shapes
+        self.assertAlmostEqual(cell.preload("bar_low"), .7 * 8. / (.2 * 5e-3))
+        self.assertEqual(cell.pad(), (12.65, 13.5))
+        for case in cell.CASES:
+            rows = {r[1]: r for r in cell.margins(case) if r[0] in ("bracket", "bar")}
+            tip = cell.strength(case)["pad_tip"]
+            ring = 10400. / (2. * np.pi * 4.25) + tip / (np.pi * 4.25**2)                           # N on each mm of the rim of the head
+            shear = next(v for k, v in rows.items() if k.startswith("sheared below the head"))
+            self.assertAlmostEqual(shear[2] / (ring / 3.), 1., delta=.02)                           # the rows take the worst leaf that the shop may cut
+            self.assertLess(shear[2], .9 * shear[3])
+            self.assertLess(*next(v for k, v in rows.items() if k.startswith("bent there"))[2:4])
+        flat = cell.flat_head() / cell.preload("bar_low")           # the same rubbing on a cone of 90 degrees presses 1.41 times as hard, a little farther out
+        self.assertTrue(.75 < flat < .85, flat)
+        turns, holds, _ = cell.slips("x 1.5")
+        self.assertTrue(flat * holds < turns < holds)
+        self.assertGreater(cell.slips("largest")[0], cell.flat_head(6.1) / cell.preload("bar_low") * holds)
+
     def test_pitch_drive_and_falling_hand(self):
         """The bearing of the neck takes the push of the teeth, not the shaft of the servo. Without power the hand falls: a free fall by hand, and friction that slows it."""
         push, row = yoke.neck("palm")
@@ -1096,7 +1116,11 @@ class Hand(unittest.TestCase):
             self.assertGreaterEqual(deep, 1.2 * 4. if name[:4] in ("post", "hub0", "hub1", "hub2", "foot") else 3.5 if name.startswith("clutch") else 4., name)
         free = w["swing"]["loop"]                                   # the cable at the pitch axis touches nothing on its way
         self.assertGreater(min(free["unit"][0], free["yoke"][0]), 2.)
+        self.assertGreater(w["threads_mm"]["cell_low"], 12.)        # it uses all of the bar
         x0, x1, _, _, z0, z1 = w["box_mm"]
+        for name in ("room_board", "room_wire", "room_data"):       # the converter with its plug, and its cable as far as the mast, stand out of nothing
+            a0, a1, b0, b1, c0, c1 = w["rooms_mm"][name]
+            self.assertTrue(x0 <= a0 and a1 < -W.BRACKET[0] and max(-b0, b1) < W.GEAR_Y[0] + .5 and z0 <= c0 and c1 < 0., name)
         self.assertLessEqual(z1, 26.)                               # more above the pitch axis cost a delivery under a cabinet in the simulation
         self.assertLess(np.hypot(min(map(abs, (x0, x1))), max(-z0, z1)), W.SWING)
         self.assertTrue(250. < w["pitching"]["g"] < 400.)           # the simulated robot has 92 g there
@@ -1208,7 +1232,7 @@ with mock.patch.dict(drive, bridge=C.box(-300., -215., -36., 36., *W.BRIDGE)):
             out = Path(folder) / "WRIST_NOT_RELEASED"
             page = (out / "READ_ME_WRIST_NOT_RELEASED.txt").read_text()
             for words in ("NOT part of the coupon plates", "ASK THE SHOP FIRST", "3.3, 4.2 mm", "2.5, 5.3 mm", "mm wide at the bottom", "FIRST ORDER", "BY HAND AFTERWARDS", "retaining compound", "ORDER OF THE TRIALS", "WITHOUT POWER THE HAND FALLS",
-                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
+                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "counterbore cutter for M5", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
                 self.assertIn(words, page)
             self.assertNotIn("every row holds", page)
             for name in ("pinion", "pinion_fatter", "pinion_fattest", "roll_pinion_fattest", "arm", "cage_top", "hub", "rim_web", "bridge"):
