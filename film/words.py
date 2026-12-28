@@ -197,12 +197,16 @@ def drawn(r):
     return look.SAID if r["hand"] in look.HANDS else ""
 
 
-def added(r, short=False):
-    """The switches in one sentence, for the line under a grid. Empty when there are none. short: with their names alone, when there are more than one line holds."""
-    on = switches(r["options"])
-    if short and on:
-        return f"Added, by the names of the switches: {', '.join(on)}"
-    on = [plain(k, v) for k, v in on.items()]
+def unbuilt(r):
+    """What a printed hand owes the viewer beside its shapes: nobody has made it, and how fast it closes comes from a calculation (hardware/hand/mjcf.py, Closing). Empty for all other hands."""
+    return UNBUILT if r["hand"] in look.HANDS else ""
+
+
+def added(r, most=None):
+    """The switches in one sentence, for the line under a grid. Empty when there are none. most: say only so many of them, and how many more there are, when one line does not hold them all."""
+    on = [plain(k, v) for k, v in switches(r["options"]).items()]
+    if most and most < len(on):
+        return f"Added: the robot {', '.join(on[:most])}, and {len(on) - most} more {'steps' if len(on) - most > 1 else 'step'}"
     return f"Added: the robot {' and '.join(filter(None, (', '.join(on[:-1]), on[-1])))}" if on else ""
 
 
@@ -215,6 +219,14 @@ def settings(r):
 def assumed(r):
     """What the controller of this run took for true without having seen it, as sentences: ASSUMES in score/controllers.py for a stranger."""
     return [ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])]
+
+
+def sensor(r):
+    """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. Empty for all other runs."""
+    if not {"feel", "edge", "land", "gentle", "guard", "cells"} & {*switches(r["options"])}:
+        return ""
+    from .claim import wrist
+    return "Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {} g as drawn, {} g here".format(*wrist())
 
 
 def injected(c):
@@ -391,7 +403,7 @@ def moments(take):
             text += f" with up to {z['peak_N']:.0f} N"
         t1, at = began(take, a, b, t0, at)
         accident = a, b, t1
-        add(t1, text, few, at=[at] * (at is not None), counts=True, missed=thing(b, article, task) * (b in missed), ajar=narrow)
+        add(t1, text, few, at=[at] * (at is not None) or ([z["hand"]] if z else []), counts=True, missed=thing(b, article, task) * (b in missed), ajar=narrow)
 
     def struck(z):
         a, b = z["part"], z["thing"]
@@ -427,7 +439,9 @@ def moments(take):
         for t, text, few in moved(r):
             add(t, text, few, at=["article"], counts=True)
         if m.get("cut_short") and not {*verdict.BROKEN} & {*r["events"]}:
-            add(m["end_s"], "The robot's program ended the run too early", "ended too early", counts=True)
+            felt = re.fullmatch(r"internal: hand ([ab]) ran into something on the way in, (\d+) N", m.get("stopped") or "")          # control/gentle.py
+            text = f"The {SIDE[felt[1]]} hand felt a push of {felt[2]} N on the way in, and the robot stopped by itself" if felt else "The robot's program ended the run too early"
+            add(m["end_s"], text, "stopped by itself" if felt else "ended too early", counts=True)
         for event, text, few in (("tip", "The robot came close to tipping over", "nearly tipped over"), ("schedule", "The steps no longer fit the plan", "left its plan"),
                                    ("solver", "The simulation became unstable", "simulator broke"), ("error", "The program broke", "program broke")):
             if event in r["event_s"]:
@@ -528,8 +542,25 @@ def cause(r):
     return f"Cause: {why}, {said}"
 
 
+UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
+TUNED = "They are from the set that the programs were developed on"
+DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
+
+
+def tuned(takes):
+    """For the card that sets the runs of a film beside a checked claim: a stranger has to know that the runs shown are not those of the claim, and easier ones."""
+    return TUNED * all(z["record"]["request"]["set"] == "dev150" for z in takes)
+
+
+def developed(r, ref):
+    """For a card with a count and no checked claim beside it: a stranger has to know that a controller with added steps was developed on the very requests that are counted. The baseline has no such step."""
+    return DEVELOPED * bool(r["options"] and r["request"]["set"] == "dev150" and ref["count"][1] > 1 and not ref.get("verified"))
+
+
 def often(ref):
-    """For a clip that shows the most common failure: how common it is"""
+    """For a clip that shows the most common failure: how common it is. Three numbers: among those in which the robot moved, see film/pick.py"""
+    if len(ref.get("often") or ()) == 3:
+        return " The robot moved in {1} of the {2} failures left. This is the most common cause among those, {0} of {1}.".format(*ref["often"])
     return " This is the most common cause of the failures left, {} of {}.".format(*ref["often"]) if ref.get("often") else ""
 
 
@@ -553,7 +584,7 @@ def short(r, moments):
 
 
 OUGHT = (("hit", "hit something"), ("hand not open", "opened a hand too little"), ("brushed", "hit something"), ("touched", "hit something"), ("fingers closed", "closed its fingers on nothing"), ("pressed", "pressed too hard"), ("nearly", "nearly tipped over"),
-         ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"))
+         ("dropped", "dropped the object"), ("pushed", "pushed the object"), ("dragged", "dragged the object"), ("turned on", "turned the object on the table"), ("let go off", "let go too far from the goal"), ("ended too early", "stopped too early"), ("stopped by itself", "stopped too early"))
 
 
 def although(takes):
@@ -581,7 +612,7 @@ def asked(r):
 def told(ref, c):
     """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
     if ref.get("unscored"):
-        return "Not scored yet: nobody has counted this body, these hands and this controller together"
+        return "Not scored yet: no list has scored this body with these hands and this controller"
     (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
     return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
@@ -601,6 +632,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
-                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), source=source(take))
+                short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), sensor=sensor(r), source=source(take))

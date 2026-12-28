@@ -24,11 +24,12 @@ import numpy as np
 import control
 import film as package
 from film.__main__ import main as package_main
-from film import beside, board, check, clip, design, draw, look, match, mock, pick, proof, reel, replay as again, shoot, view, words
+from film import beside, board, check, claim, clip, design, draw, hand as hands, look, match, mock, pairs, pick, proof, reel, replay as again, shoot, view, words
 from plant import candidate
 from rig import g7 as sim, record
 from robot.home import state_hash
 from score import closed, conditions, controllers, leaks, press, sets, verdict, way
+from simq import store
 from tests.test_score_verdict import run as made
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,6 +46,44 @@ def film(path, seconds=1., at=None, size=(64, 48)):
         out.send(np.full((size[1], size[0], 3), 20 * n % 250, np.uint8).tobytes())
     out.close()
     return path
+
+
+class Hands(unittest.TestCase):
+    """film/hand.py: is the hand of a film still today's? The code of two commits is asked, each in a process of its own."""
+    OLD, NEW = "050c90012263795ece80a1f4a9fcc7d1571f00a4", "2d914fbd8d87cc35e44958197fe629e9e4463c42"       # integration on both sides of the repair of the printed hand
+
+    def test_the_four_films_of_the_hand_before_its_repair_are_found(self):
+        """8-new-mug, -plate, -drawer and -handoff of 26 December 2026 were called true by film check while they showed a hand that opened 2.3 mm too little."""
+        r = dict(body="outboard155", hand="cad_pair")
+        for commit, words_ in ((self.OLD, ["1 mm a side short of 104 mm it asks its jaws for 107.0 mm, and then it was 104.0 mm"]), (self.NEW, [])):
+            said = hands.aged(commit, r)
+            self.assertEqual(len(said), len(words_), said)
+            for x, y in zip(said, words_):
+                self.assertIn(y, x)
+                self.assertIn("shows the hand cad_pair of commit 050c90012", x)
+        old, new = (hands.asked(str(store.HOME / "src" / c), **r) for c in (self.OLD, self.NEW))
+        self.assertEqual((old["settings"], [k for k in new if new[k] != old[k]]), (new["settings"], ["opening"]))     # the closing times alone would have found nothing
+        self.assertEqual(hands.aged(self.OLD, dict(r, hand="broad")), [])
+        batches = [store.HOME / "results" / f"{b}.jsonl" for b in ("film-new02", "film-new81")]
+        if not all(p.is_file() for p in batches):
+            self.skipTest("the queue on this machine has no results of the eight runs, so only the two commits were asked")
+        for b, n in (("film-new02", 1), ("film-new81", 0)):                         # the real records of the four films, and those of the runs that took their place
+            for index in (1, 18, 22, 25):
+                line, record_ = shoot.find(dict(batch=b, controller="known", index=index, condition="firstbuild"))
+                self.assertEqual(len(hands.aged(line["commit"], record_)), n, (b, index))
+
+    def test_every_way_in_which_a_hand_can_age_is_named(self):
+        new = hands.asked(str(ROOT), "outboard155", "cad_pair")
+        self.assertEqual(({*new}, {*new["settings"]}), ({"settings", "shape", "drive", "closing", "opening"}, {"variant", "closing"}))
+        self.assertEqual(hands.differs(new, json.loads(json.dumps(new))), [])
+        none, other = ({k: x for k, x in new["settings"].items() if k != "closing"}, dict(new["settings"], closing=dict(new["settings"]["closing"], slow_m_s=.009)))
+        for change, why in ((dict(settings=none), "as closing: start_s 0.1, .* and then it was nothing"), (dict(settings=other), "slow_m_s 0.0065.* and then it was .*slow_m_s 0.009"), (dict(shape=new["shape"].replace("1400", "1500")), "mass or spring"),
+                            (dict(drive=dict(new["drive"], force=31.5)), "motor force"), (dict(closing=new["closing"][1:]), "while it closes"), (dict(opening=new["opening"][:1]), "way to open"), (dict(opening=None), "then it was nothing")):
+            said = hands.differs(dict(new, **change), new)
+            self.assertEqual(len(said), 1, change)
+            self.assertRegex(said[0], why)
+        self.assertRegex(hands.differs(hands.asked(str(ROOT), "outboard155", "a hand of tomorrow"), new)[0], "nobody can tell what the hand was or is: .*a hand of tomorrow")
+        self.assertEqual([*hands.asked(str(ROOT), "outboard155", "broad")], ["settings"])
 
 
 class Repeats(unittest.TestCase):
@@ -444,7 +483,6 @@ class Picks(unittest.TestCase):
         options = dict(who["options"])
         job = dict(set=sets.DEV, controller="known", conditions=["firstbuild"], body=who["body"], hand=who["hand"], planner=options.pop("planner"), options=options)
         with tempfile.TemporaryDirectory() as d, patch.object(pick.table, "unfinished", lambda names: 0):
-            from simq import store
             with patch.object(store, "HOME", Path(d)):
                 db = store.connect()
                 lists = dict(whole=(range(40), {}), short=(range(5), {}), old_hand=(range(40), dict(hand="broad")), other=(range(40), dict(options={})), twice=([1] * 40, {}))
@@ -477,11 +515,16 @@ class Picks(unittest.TestCase):
         self.assertEqual({c["condition"] for k, c in plan["clips"].items() if k[0] == "4"}, {"none"})
         one, two = plan["clips"]["4-cabinet-failure"], plan["clips"]["4-cabinet-fixed"]
         self.assertEqual((one["rule"], one["condition"]), (two["rule"], two["condition"]))              # the same request, whatever the fixed version does with it
-        self.assertEqual({k: c["rule"] for k, c in plan["clips"].items() if c["kind"] == "arm"}, {"6-mock-block": dict(first_try="block"), "6-mock-spoon": dict(first_try="spoon"), "6-mock-fault": dict(first_try="injected fault")})
+        self.assertEqual({k: c["rule"] for k, c in plan["clips"].items() if c["kind"] == "arm"}, {**{f"6-mock-{x}": dict(first_try=x, hidden_arm=mock.HIDDEN) for x in ("block", "spoon", "plate")}, "6-mock-fault": dict(first_try="injected fault")})
         self.assertEqual({k for k, c in plan["clips"].items() if c["kind"] == "arm"}, {*json.loads(mock.LIST.read_text())["clips"]})
         for name, c in plan["clips"].items():
-            self.assertIn(c["kind"], ("single", "pair", "grid", "arm", "design"), name)
+            self.assertIn(c["kind"], ("single", "pair", "pairs", "grid", "arm", "design"), name)
             self.assertLessEqual({*c["of"]}, {*plan["who"]}, name)
+        self.assertEqual({k: (c["rule"], c["of"], c["condition"], c["count_first"]) for k, c in plan["clips"].items() if k in ("9-newest-familiar", "9-newest-unfamiliar", "9-before-after")},      # the 30 requests of clips 1 and 2
+                         {"9-newest-familiar": (dict(first=30, familiar=True), ["newest"], "firstbuild", 30), "9-newest-unfamiliar": (dict(first=30, familiar=False), ["newest"], "firstbuild", 30), "9-before-after": (dict(first=6), ["original", "newest"], "firstbuild", 30)})
+        self.assertEqual({k for k, c in plan["clips"].items() if c.get("verified")}, {k for k in plan["clips"] if k[0] == "9"})
+        self.assertEqual([(plan["who"][n]["batch"], plan["who"][n]["controller"]) for n in ("original", "newest")], [("base04", "camera"), ("p3h-r4", "camera")])
+        self.assertEqual((plan["who"]["original"].get("options"), plan["who"]["newest"]["options"]), ({}, {**candidate.OPTIONS, "planner": candidate.PLANNER["camera"]}))       # the controller of the claim
         self.assertEqual({k: {*c} for k, c in plan["clips"].items() if c["kind"] == "design"}, {"8-new-design": {"kind", "of", "room", "about"}})        # no rule, no condition, no count
         for part in plan["reel"]["parts"]:
             self.assertTrue(part["clip"] in plan["clips"], part)
@@ -521,8 +564,12 @@ class Pictures(unittest.TestCase):
         watching = dict(options=dict(guard=dict(watch=True)))
         self.assertEqual((words.added(watching), words.added(dict(options=dict(guard=True)))), (f"Added: the robot {words.WATCHES}", f"Added: the robot {words.STEPS['guard']}"))     # one that only watches stops nothing
         for r in (*(dict(options=dict(candidate.OPTIONS, planner=p)) for p in candidate.PLANNER.values()), watching):       # the line under a grid, also with every switch of a candidate
-            line = draw.told_added(clip.canvas()[1], r)
-            self.assertEqual(line, words.added(r, r is not watching))
+            line, on = draw.told_added(clip.canvas()[1], r), [words.plain(k, v) for k, v in words.switches(r["options"]).items()]
+            told = [x for x in on if x in line]
+            self.assertTrue(told and told == on[:len(told)], line)                          # the first ones, and how many are left out
+            left = len(on) - len(told)
+            self.assertEqual(line.endswith(f", and {left} more step" + "s" * (left > 1)), left > 0, line)
+            self.assertEqual("more step" in line, left > 0, line)
             clip.put(clip.canvas()[1], 24, 0, line + ".", 28, width=clip.W - 48)
         for few in ("fingers closed on nothing", "no firm grip at first", "ended too early", "hit unseen cabinet", "brushed unseen cabinet", "touched unseen cabinet", "hit the canister", "hit the draining board", "hit the cabinet below", "hit the right upper arm", "did not get a firm grip", "nearly tipped over",
                     "turned the wrong way", "did not stand still", "found no safe way", "pushed, not carried", "pushed without a grip", "dragged, not carried", "turned on the table", "let go off its goal"):
@@ -1027,6 +1074,29 @@ class Pictures(unittest.TestCase):
                 _, d = clip.canvas()
                 self.assertLessEqual(len(clip.lines(d, words.ASSUMED[name] + ".", size, width, False, 3)[0]), 3 if width == 860 else 1)
 
+    def test_a_run_that_feels_names_its_perfect_sensor_and_the_weight_of_the_wrist(self):
+        """The lead's order of 27 December, 01:30 UTC: beside every result that depends on the steps with a force sensor. The first films of them did not."""
+        want = f"Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {claim.wrist()[0]} g as drawn, {claim.wrist()[1]} g here"
+        plan = pick.shots()
+        for options, there in ((dict(feel=True), True), (dict(gentle=True), True), (dict(guard=dict(watch=True)), True), (dict(planner=dict(edge=True)), True), (dict(land=True), True), (dict(planner=dict(edge=False, tops=True)), False), (dict(centre=True), False), ({}, False)):
+            r = made(end_mm=5., acquired_ms=120.)
+            r["options"] = options
+            take, says = self.take(r), want if there else ""
+            self.assertEqual((words.sensor(r), proof.clip(take, self.ref)), (says, []), options)
+            texts = lambda ref: [row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), ref)]
+            self.assertEqual(want + "." in texts(self.ref), there)
+            self.assertNotIn(want + ".", texts(dict(self.ref, verified=True)))                      # the card of the checked claim says it in its own words
+            for wrong in ("", want, want.replace("433", "434"), want.replace("perfect", "good")):
+                with patch.object(words, "sensor", lambda r: wrong):
+                    self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("sensor: ")]), int(wrong != says))
+            run = dict(who="feel", index=4, final="f", count=[1, 2], label=plan["who"]["feel"].get("label", ""), aside="", often=None, options=options, controller="known", condition="firstbuild")
+            with patch.object(pick, "answer", lambda *a: [[run]]), patch.object(pick, "common", lambda c: None), patch.object(pick, "aside", lambda *a: ""):
+                note = dict(clip="3-feeling", runs=[run])
+                self.assertEqual(check.chosen(note, plan), [f"its card does not say: {want}"] if there else [])
+                self.assertEqual(check.chosen(dict(note, sensor=says), plan), [])
+        _, d = clip.canvas()
+        self.assertEqual(len(clip.lines(d, want + ".", 28, clip.W - 48, False, 3)[0]), 1)           # one line under a grid
+
     def test_every_frame_of_one_run_says_which_body_and_hands(self):
         """The newest robot at work: its hands stand on every frame, and its end card says what is drawn and that nobody has counted it."""
         import bodies
@@ -1046,12 +1116,44 @@ class Pictures(unittest.TestCase):
                 draw.single(take, ref, "x.mp4")
             self.assertTrue({"SIMULATED", "Body outboard155", words.HANDS[hand]} <= {*shown}, shown)
             self.assertTrue(any("newest controller, not verified, not scored yet" in x and "known controller" in x for x in shown), shown)
-            self.assertIn("Not scored yet: nobody has counted this body, these hands and this controller together.", shown)
+            self.assertIn("Not scored yet: no list has scored this body with these hands and this controller.", shown)
             self.assertEqual(any(x.startswith(look.SAID) for x in shown), hand in look.HANDS)
+            self.assertEqual("These hands are not built. The time that they need to close is calculated and was never measured." in shown, hand in look.HANDS)
             self.assertEqual(proof.clip(self.take(r), ref), [])
             with patch.dict(words.HANDS, {hand: "real ones"}):
                 self.assertRegex(" ".join(proof.clip(self.take(r), ref)), "robot: ")
         self.assertRegex(" ".join(proof.clip(self.take(r), dict(ref, count=[3, 4]))), "count: ")             # a count beside "not scored yet" is refused
+
+    def test_a_printed_hand_is_called_unbuilt_and_its_speed_calculated(self):
+        """The films of the newest design said how the hands are drawn and not that nobody has built them, or that nobody has measured how fast they close."""
+        take, r = self.take(made(end_mm=2.)), made(end_mm=2.)
+        r["hand"] = "cad_pair"
+        new = self.take(r)
+        self.assertEqual((words.unbuilt(take["record"]), words.unbuilt(r), proof.built()), ("", words.UNBUILT, []))
+        for z, wrong in ((new, ""), (new, words.UNBUILT.replace("calculated", "measured")), (take, words.UNBUILT)):       # left out, worded wrongly, said of the hand of the simulated robot
+            self.assertEqual(proof.clip(z, self.ref), [])
+            with patch.object(words, "unbuilt", lambda r: wrong):
+                self.assertEqual([x.split(": ")[0] for x in proof.clip(z, self.ref)], ["built"])
+        with patch.object(proof, "built", lambda: ["somebody measured it"]):                               # then the sentence is false, and the films that say it are too
+            self.assertEqual(([x.split(": ")[0] for x in proof.clip(new, self.ref)], proof.clip(take, self.ref)), (["built"], []))
+        with tempfile.TemporaryDirectory() as d, patch.object(proof, "ROOT", Path(d)):
+            (Path(d) / "hardware" / "hand").mkdir(parents=True)
+            for code, status, n in (("Never measured on a part", "No hand on a robot.", 0), ("Measured on 3 parts", "No whole hand", 1), ("Never measured on a part", "The first hand is on the robot", 1)):
+                (Path(d) / "hardware" / "hand" / "mjcf.py").write_text(code), (Path(d) / "STATUS.md").write_text(status)
+                self.assertEqual(len(proof.built()), n, status)
+
+    def test_a_count_of_the_development_set_is_called_that(self):
+        """2-grid-familiar, 2-grid-unfamiliar and 5-still-failing gave 124 of 150 without a word that the added steps were developed on these requests."""
+        r = made(end_mm=2.)
+        r["options"], r["request"] = dict(feel=True), dict(r["request"], set=sets.DEV)
+        take, base = self.take(r), self.take(dict(r, options={}))
+        ref = dict(self.ref, count=[124, 150])
+        text = lambda take, ref: " ".join(row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), ref))
+        for z, q, there in ((take, ref, True), (base, ref, False), (take, dict(ref, count=[0, 0], uncounted=True), False), (take, dict(ref, verified=True), False), (self.take(dict(r, request=dict(r["request"], set="once01"))), ref, False)):
+            self.assertEqual((words.DEVELOPED in text(z, q), draw.owes([z["record"]], [q]).get("developed")), (there, words.DEVELOPED if there else None))
+            self.assertEqual(proof.clip(z, q), [])
+            with patch.object(words, "developed", lambda r, ref: "" if there else words.DEVELOPED):
+                self.assertEqual([x.split(": ")[0] for x in proof.clip(z, q)], ["developed"])
 
     def test_a_robot_that_was_told_everything_is_not_taken_for_one_that_sees(self):
         """The clips 8-new-* gave the names of nine switches in the column beside the picture and nowhere that this robot has no camera."""
@@ -1079,6 +1181,144 @@ class Pictures(unittest.TestCase):
             self.assertEqual("Not scored yet" in text, word == "recorded")
         self.assertEqual([draw.ran(x) for x in ([self.ref], [self.ref, dict(unscored=True)])], ["scored", "recorded"])
 
+    def test_the_checked_claim_is_counted_twice_and_never_typed_in(self):
+        """52 against 110 of 150 come from the result file, and the proof counts the runs of the list once more."""
+        path = "score/results/once01-r4.json"
+        for who in ("camera", "known"):
+            v = claim.read(path, who)
+            texts = claim.sentences(v)
+            self.assertEqual(proof.verified(v, texts), [])
+            for k, x in enumerate(texts):
+                self.assertTrue(proof.verified(v, texts[:k] + texts[k + 1:]), x)                       # none may be left out
+                for spot in (n for n, c in enumerate(x) if c.isdigit()):
+                    self.assertTrue(proof.verified(v, [*texts[:k], x[:spot] + str((int(x[spot]) + 1) % 10) + x[spot + 1:], *texts[k + 1:]]), x)
+            self.assertTrue(proof.verified(dict(v, newest=v["newest"] + 1), claim.sentences(dict(v, newest=v["newest"] + 1))))
+        z = json.loads((ROOT / path).read_text())
+        for k in ("wrist_g", "simulated_g"):                                        # the weights come from the files of the hand, and STATUS.md has to give the same
+            self.assertTrue(proof.verified(dict(v, **{k: v[k] + 1}), claim.sentences(dict(v, **{k: v[k] + 1}))))
+        with patch.object(proof, "robots", lambda batch: {("outboard155", "broad"), ("outboard155", "cad_pair")}):
+            self.assertIn("not all runs of the claim have the older hand", " ".join(proof.verified(v, texts)))
+        from hardware.hand import cell
+        self.assertEqual(claim.wrist(), (round(cell.built()["pitching"]["g"]), round(cell.SIMULATED)))
+        with patch.object(claim, "hands", lambda batch: ("broad", "cad_pair")), self.assertRaisesRegex(SystemExit, "older hand than the one to be printed, and they have broad, cad_pair"):
+            claim.read(path)
+        for seen, new in ((("cad_pair",), "cad_pair"), ((), "cad_pair"), (("broad",), "broad")):       # printed hands at work, no run at all, or the older hand is the newest design again
+            with patch.object(pick, "shots", lambda: dict(who=dict(new=dict(hand=new)))), self.assertRaisesRegex(SystemExit, "needs other words"):
+                claim.older(*seen)
+        with tempfile.TemporaryDirectory() as d, patch.object(claim, "ROOT", Path(d)):
+            shutil.copy(ROOT / "STATUS.md", d)
+            put = lambda **k: (Path(d) / "x.json").write_text(json.dumps(dict(z, **k)))
+            put()
+            self.assertEqual(claim.read("x.json")["newest"], claim.read("x.json")["newest"])
+            put(stands=[])
+            with self.assertRaisesRegex(SystemExit, "no claim that stands for camera"):
+                claim.read("x.json")
+            put(comparisons=[dict(x, b=x["b"] + 1) for x in z["comparisons"]])
+            with self.assertRaisesRegex(SystemExit, "STATUS.md does not call"):
+                claim.read("x.json")
+            put()
+            status = Path(d) / "STATUS.md"
+            status.write_text(status.read_text().replace("**Verified gain, in simulation only:**", "Not verified:"))
+            with self.assertRaisesRegex(SystemExit, "STATUS.md does not call"):
+                claim.read("x.json")
+
+    def test_a_film_with_the_checked_claim_goes_stale_with_it(self):
+        note = dict(clip="9-before-after", runs=[dict(controller="camera")], verified=claim.read("score/results/once01-r4.json"))
+        path = pick.shots()["clips"]["9-before-after"]["verified"]
+        self.assertEqual(note["verified"], claim.read(path))
+        source = (ROOT / "film" / "check.py").read_text()
+        self.assertIn("proof.verified(checked, claim.sentences(checked))", source)
+
+    def test_a_card_that_leaves_out_a_limit_of_the_checked_claim_is_found(self):
+        """The first films of single failures gave 125 of 150 in bold, without a word that the programs were developed on these requests, and without the sensor and the allowed touch."""
+        v = claim.read("score/results/once01-r4.json")
+        for name in ("9-still-failing", "9-newest-familiar"):
+            plan = pick.shots()
+            run = dict(who="newest", controller="camera", index=3, condition="firstbuild", final="f", count=[1, 2], label="newest controller", aside="", often=None)
+            says = pairs.says([("x", 1, "")], v, [f"y. {words.TUNED}. z."])
+            note = dict(clip=name, runs=[run], verified=v, card_says=says)
+            with patch.object(pick, "answer", lambda *a: [[run]]), patch.object(pick, "common", lambda c: None):
+                self.assertEqual(check.chosen(note, plan), [])
+                for x in (*claim.sentences(v), words.TUNED):
+                    self.assertEqual(check.chosen(dict(note, card_says=[y.replace(x, "") for y in says]), plan), [f"its card does not say: {x}"])
+                self.assertEqual(len(check.chosen({k: x for k, x in note.items() if k != "card_says"}, plan)), len(claim.sentences(v)) + 1)     # a film from before the cards were kept
+
+    def test_one_run_beside_a_checked_claim_ends_with_two_cards(self):
+        """What went wrong on the first. On the second the count of the development set, never in larger letters than the checked one, and the limits."""
+        fake, cam = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=())), SimpleNamespace(azimuth=0, elevation=0, distance=1.)
+        eye = lambda take, cam, w, h, *a: SimpleNamespace(picture=lambda *a: Image.new("RGB", (w, h)), camera=lambda t: None, cam=None, now=lambda t: None, close=lambda: None, size=(w, h))
+        r = made([("place", 16.)], task="sink", end_mm=126.4, acquired_ms=120.)
+        r.update(options=pick.shots()["who"]["newest"]["options"], controller="camera", condition=conditions.CONDITIONS["firstbuild"].record())
+        r["request"] = dict(r["request"], set="dev150")
+        take, got, sizes, text = fake(self.take(r)), {}, {}, clip.face
+        bad = dict(t=1.2, text="The left hand did not get a firm grip on the cup", at=(), bad=True, counts=True, missed="", short="did not get a firm grip", brief=False, hard=False)
+        take.moments, take.first = [bad], bad
+        v = claim.read("score/results/once01-r4.json")
+        ref = dict(count=[125, 150], often=[7, 15, 25], rule=1, label="newest controller", verified=v)
+        with patch.object(draw.view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Eye", eye), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: got.update(frame=frame, ending=ending, **k)):
+            draw.single(take, ref, "x.mp4")
+            last = got["frame"](3., False)
+            with patch("PIL.ImageDraw.ImageDraw.text", autospec=True, side_effect=lambda d, at, text, *a, font=None, **k: sizes.__setitem__(text, font.size)):
+                got["ending"](last)
+                first = " ".join(sizes)
+                sizes.clear()
+                got["second"](last)
+        self.assertIn("FAILED", first)
+        self.assertNotIn("125 of 150", first)
+        said = " ".join(sizes)
+        for x in (f"{words.TUNED}.", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", f"{v['wrist_g']} g as drawn"):
+            self.assertIn(x, said)
+        self.assertLess(next(n for x, n in sizes.items() if x.startswith("125 of 150")), sizes[f"{v['newest']} of {v['of']}"])
+        self.assertTrue({*claim.sentences(v)} <= {*got["card_says"]} and any(words.TUNED in x for x in got["card_says"]))
+
+    def pairs(self, n=6):
+        """Made-up runs of n requests by two versions, without a renderer. -> (takes, refs)"""
+        takes, tasks = [], [*words.TASKS]
+        for k in range(n):
+            for side, options in enumerate(({}, pick.shots()["who"]["newest"]["options"])):
+                r = made([] if side else [("collision", 9.)], task=tasks[k], end_mm=4., acquired_ms=120.)
+                r["request"] = dict(r["request"], index=k, familiar=k % 2 == 0, set="dev150")
+                r.update(options=options, controller="camera", condition=conditions.CONDITIONS["firstbuild"].record())
+                take = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=(), moments=[], first=None))(self.take(r))
+                takes.append(take)
+        v = claim.read("score/results/once01-r4.json")
+        refs = [dict(count=[(11, 24)[k % 2], 30], batch=("base04", "p3h-r4")[k % 2], label=("original controller", "newest controller")[k % 2], verified=v, rule=1) for k in range(2 * n)]
+        return takes, refs
+
+    def test_pairs_of_runs_say_who_did_what_and_end_with_the_checked_claim(self):
+        takes, refs = self.pairs()
+        said, put, got = [], clip.put, {}
+        cam = SimpleNamespace(azimuth=0, elevation=0, distance=1.)
+
+        class Tile:
+            def __init__(self, take, cam, size, *a):
+                self.take, self.size = take, size
+
+            def at(self, t):
+                return Image.new("RGB", self.size), clip.GREEN if t >= 3. else clip.WHITE, t >= 3.
+        with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", Tile), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: got.update(frame=frame, ending=ending, **k)), \
+                patch("PIL.ImageDraw.ImageDraw.text", autospec=True, side_effect=lambda d, at, text, *a, **k: said.append(text)):
+            pairs.film(takes, refs, "x.mp4", 2.)
+            for t in (0., 3.):
+                said.clear()
+                last = got["frame"](t, False)
+                text = " ".join(said)
+                for x in ("SIMULATED", "original controller", "newest controller", "2x real time", "not a real robot", "errors", "familiar room", "unfamiliar room"):
+                    self.assertIn(x, text, t)
+                self.assertEqual((said.count("original"), said.count("newest")), (7, 7))                 # on every picture, and beside the counters
+            self.assertIn("6 running", " ".join(said) if t < 3. else "6 running")
+            said.clear()
+            got["ending"](last)
+            card = " ".join(said)
+        v = refs[0]["verified"]
+        for x in ("Original controller: 0 of these 6 delivered, 11 of the first 30 requests", "Newest controller: 6 of these 6 delivered, 24 of the first 30 requests", f"{v['original']} of {v['of']}", f"{v['newest']} of {v['of']}",
+                  "that nobody had run before", "Simulated only", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", f"{v['wrist_g']} g as drawn", words.TUNED):
+            self.assertIn(x, card)
+        self.assertTrue({*claim.sentences(v)} <= {*got["card_says"]})
+        for wrong in (takes[:3], takes[2:4] + takes[1:3], [takes[0], takes[3]]):    # another request beside it, or half a pair
+            with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", Tile), patch.object(draw, "roll", lambda *a, **k: None), self.assertRaises(SystemExit):
+                pairs.film(wrong, refs[:len(wrong)], "x.mp4")
+
     def test_every_switch_of_the_candidate_and_both_sentences_fit_on_every_end_card(self):
         fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=()))
         side = lambda n: {who: dict(z.get("options", {}), **({"planner": z["planner"]} if "planner" in z else {})) for who, z in candidate.SIDES[n].items()}
@@ -1103,7 +1343,7 @@ class Pictures(unittest.TestCase):
                 drawn.clear()
                 draw.grid(takes[1:] * 15, [dict(count=[12, 15], whole=[125, 150], aside="as a first build", batch="p3h-r4", label="all steps of round 4, a load cell in each hand")] * 15, "x.mp4")
                 self.assertEqual([x for x in drawn if x.startswith("Assumed")], want)
-                self.assertIn(words.added(takes[1]["record"], True) + ".", drawn)
+                self.assertIn(draw.told_added(clip.canvas()[1], takes[1]["record"]) + ".", drawn)
                 drawn.clear()
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
@@ -1152,6 +1392,39 @@ class Pictures(unittest.TestCase):
         self.assertEqual(proof.clip(take, dict(count=[1, 2])), [])
         r = made([("error", 0.)], refusal="other", broke="planner")
         self.assertEqual((r["cause"], words.short(r, []), proof.clip(self.take(r), dict(count=[1, 2]))), ("controller", "program broke", []))
+
+    def test_a_robot_that_stopped_by_itself_is_told_as_such(self):
+        """Request 3 of p3h-r4, camera, firstbuild: control/gentle.py stopped the run, and the clip said that the program had ended it too early. The switches of such a run stand in no list, only their seconds do."""
+        r = made(end_s=9., end_mm=60., acquired_ms=0., stopped="internal: hand a ran into something on the way in, 16 N", extra=dict(think=14.8, gentle=.5, edge=0.))
+        r["options"] = dict(gentle=True, planner=dict(roomy=True))
+        r["metrics"].pop("controller", None)
+        r["metrics"]["observed"]["phases"] = [["+Think", 0.], ["Approach", 1.], ["Enter", 5.], ["+Halt", 8.5]]
+        take = self.take(r)
+        z = next(z for z in words.moments(take) if "by itself" in z["text"])
+        self.assertEqual((z["t"], z["text"], z["short"], z["counts"]), (9., "The left hand felt a push of 16 N on the way in, and the robot stopped by itself", "stopped by itself", True))
+        self.assertEqual(proof.Run(r).parts, {"think", "gentle"})                    # not edge, which took no time
+        self.assertTrue(proof.judge(proof.Run(r), "", z["text"], 9.))
+        for wrong in (z["text"].replace("left", "right"), z["text"].replace("16", "17")):
+            self.assertFalse(proof.judge(proof.Run(r), "", wrong, 9.), wrong)
+        self.assertEqual([x for x in proof.clip(take, dict(count=[1, 2])) if x.startswith("step")], [])
+        r["metrics"]["stopped"] = None                                              # nobody says so without the record
+        self.assertFalse(proof.judge(proof.Run(r), "", z["text"], 9.))
+        self.assertIn("The robot's program ended the run too early", [x["text"] for x in words.moments(take)])
+
+    def test_a_chattering_touch_that_the_replay_sees_late_is_still_the_accident(self):
+        """The same run: the scorer dates the accident 46 ms before the first look of the replay that finds the fingers on the table."""
+        touch = dict(hand="a", start=8., end=9.5, peak_N=50.6, phase="Reach", geom="alnose", fault="phase", deliberate=False)
+        r = made([("collision", 8.)], interference=["alpad", "surface"], end_mm=60.)
+        r["metrics"]["observed"].update(touches=[touch], accident_s=8.)
+        rows = [(8.045 + .005 * n, "alpad", "surface") for n in range(20)]
+        take = self.take(r, rows)
+        z = words.moments(take)[0]
+        self.assertEqual((z["t"], z["text"], z["at"]), (8., "The left fingers hit the table with up to 51 N", ["a"]))       # the ring goes to the hand
+        found = proof.Run(r, dict(contacts=[[8.045, 8.14, "alpad", "surface", [0., 0., 1.]]], about=dict(hands=["a"], article=["cup"], phases=[])))
+        self.assertTrue(proof.judge(found, "", z["text"], 8.))
+        self.assertFalse(proof.judge(found, "", z["text"].replace("left", "right"), 8.))
+        other = proof.Run(r, dict(contacts=[[8.045, 8.14, "blpad", "surface", [0., 0., 1.]]], about=dict(hands=["a"], article=["cup"], phases=[])))
+        self.assertFalse(proof.judge(other, "", z["text"], 8.))                     # the replay has to see the same fingers
 
     def test_the_line_over_a_grid_says_what_the_controller_is_told(self):
         """Clip 2 said "known controller + four added steps", and a stranger took it for a robot that finds the objects by itself."""
@@ -1383,7 +1656,8 @@ class Pictures(unittest.TestCase):
 class Mock(unittest.TestCase):
     """Clip 6. One try with the block and one with the spoon are made here on made-up time, and a fault is written into the block's log by hand. The replays are
     real ones, each in its own process. The bridge on the wall clock and the drawing by the GPU are tried by making the clips."""
-    C = dict(delay_ms=30., play_mrad=6., pos_mm=2., zero_mrad=8., low_mm=.5, mu_scale=.85, friction_scale=1.5, jaw_zero_mrad=8., zero=[-.0065, -.0007, .0002, -.001, .0004, -.0028])
+    GEARS = dict(gain=32., big_Nm=20., gear_load=.05, gear_mrad=2., dead_ticks=1.)
+    C = dict(delay_ms=30., play_mrad=6., pos_mm=2., low_mm=.5, mu_scale=.85, friction_scale=.8, jaw_zero_mrad=8., zero=[-.0065, -.0007, .0002, -.001, .0004, -.0028], **GEARS)
     ZERO = 1000.                                # the bridge's clock when the log's begins
 
     @classmethod
@@ -1392,16 +1666,16 @@ class Mock(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory(prefix="film-")
         cls.addClassCleanup(cls.tmp.cleanup)
         d, cls.orders, cls.takes = Path(cls.tmp.name), {}, {}
-        for name, test, options in (("block", dict(object="block", pick="P4", goal="P6", turn=90), {}), ("spoon", dict(object="spoon", pick="P5", goal="P8", turn=90), dict(feel=True))):
-            log = d / f"{name}.jsonl"
-            r = trial.run(test, setup.mock_config(), cls.C, 998000, options=options, stream=log)
-            entry = dict(log=str(log), sha256=shoot.sha(log), scene=record.clean(trial.scene(test, cls.C, 998000, trial.nominal_sheet())[0]), final=r["hashes"]["final"], hidden_arm=211, worked=r["delivered"], cause=r["cause"],
+        for name, test, options in (("block", dict(object="block", pick="P4", goal="P6", turn=90), {}), ("spoon", dict(object="spoon", pick="P5", goal="P8", turn=90), dict(feel=True)), ("missed", dict(object="spoon", pick="P5", goal="P8", turn=90), dict(feel=True))):
+            log, c = d / f"{name}.jsonl", dict(cls.C, friction_scale=1.2 if name == "missed" else cls.C["friction_scale"])      # stiffer joints, and the jaw closes beside the spoon
+            r = trial.run(test, setup.mock_config(), c, 998000, options=options, stream=log)
+            entry = dict(log=str(log), sha256=shoot.sha(log), scene=record.clean(trial.scene(test, c, 998000, trial.nominal_sheet())[0]), final=r["hashes"]["final"], hidden_arm=211, worked=r["delivered"], cause=r["cause"],
                          batch="b1", commit=json.loads(log.read_text().splitlines()[0])["commit"], options=options)
-            of = dict(worked=19, tries=20, strict=12, expected_rate=.988, per_arm=[20] * 15 + [19] * 5, right=6, predictions=9,
-                      wider=dict(batch="w1", seeds=[*range(300, 310)], arms=10, worse=7, worked=173, tries=200, strict=46, right=25, predictions=30))
-            cls.orders[name] = json.loads(json.dumps(dict(clip=f"6-mock-{name}", entry=entry, record=r, of=of, commit=entry["commit"], root=str(ROOT), out=str(d / "takes" / name))))
+            of = dict(worked=19, tries=20, strict=12, expected_rate=.988, per_arm=[20] * 15 + [19] * 5, right=6, predictions=9, forecast=mock.forecast(mock.FORECAST, test["object"], r))
+            cls.orders[name] = json.loads(json.dumps(dict(clip=f"6-mock-{test['object']}", entry=entry, record=r, of=of, commit=entry["commit"], root=str(ROOT), out=str(d / "takes" / name))))
             mock.job(cls.orders[name])
             cls.takes[name] = mock.Take(d / "takes" / name)
+        cls.missed = cls.takes.pop("missed"), cls.orders.pop("missed")
         cls.orders["fault"] = cls.fault(d / "fault", cls.orders["block"], cls.takes["block"])
         mock.job(cls.orders["fault"])
         cls.takes["fault"] = mock.Take(d / "takes" / "fault")
@@ -1557,15 +1831,15 @@ class Mock(unittest.TestCase):
         self.assertFalse(mock.edge(self.takes["block"], away, mock.BIG))                    # straight down on the middle of the table
 
     def test_the_rule_is_applied_a_second_time(self):
-        line = lambda o, seed, ok: dict(status="done", commit="c", record=dict(object=o, seed=seed, first_try=dict(log=f"{o}{seed}", sha256="", scene={}, final="f"), expected_rate=.9, per_arm=[18], worked=1, tries=1, within_15_points=True,
+        line = lambda o, seed, ok: dict(status="done", batch="b", commit="c", record=dict(object=o, seed=seed, first_try=dict(log=f"{o}{seed}", sha256="", scene={}, final="f"), expected_rate=.9, per_arm=[18], worked=1, tries=1, within_15_points=True,
                                         runs=[dict(options={}, delivered=ok, strict=ok, cause="none" if ok else "gripping", request=dict(index=0))]))
         rows = [line("spoon", 211, True), line("block", 212, True), line("block", 211, False)]
         entry = dict(log="block211", sha256="", scene={}, final="f", batch="b", commit="c", hidden_arm=211, options={}, worked=False, cause="gripping")
         hit = lambda kind, moment: dict(options={}, request=dict(index=0), metrics=dict(stop="x", fault=dict(kind=kind, moment=moment, to_stop_ms=1., ok=True, film=dict(log=kind + moment, sha256="", scene={}))))
         from arm.faults import KINDS
         a, b, *_ = KINDS
-        with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "clip6.json"), patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock, "others", lambda *a: a[:2]):
-            keep = lambda e, name="6-mock-block": mock.LIST.write_text(json.dumps(dict(rule="r", clips={name: e})))
+        with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "clip6.json"), patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock, "forecast", lambda *a: a[:2]), patch.object(mock, "like_those", lambda *a: None):
+            keep = lambda e, name="6-mock-block": mock.LIST.write_text(json.dumps(dict(rule="r", forecast="f.json", clips={name: e})))
             with patch.object(mock.table, "lines", lambda b: rows):
                 keep(entry)
                 self.assertEqual(mock.found("6-mock-block")[2]["strict"], 0)                # a try that failed is the clip all the same
@@ -1591,14 +1865,123 @@ class Mock(unittest.TestCase):
                     mock.found("6-mock-fault")
 
     def test_the_rule_is_older_than_its_results(self):
-        text, commit, date = mock.rule()
+        text, commit, date = mock.rule("6-mock-fault")
         self.assertIn("lowest seed, its first try", text)
         self.assertRegex(commit, "^[0-9a-f]{40}$")
         self.assertLess(datetime.datetime.fromisoformat(date), datetime.datetime(2026, 12, 23, 23, 31, 29, tzinfo=UTC))     # the first run of pkg4-mile15 began then
         with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "x.json"):
             mock.LIST.write_text(json.dumps(dict(rule="The prettiest one", clips={})))
             with self.assertRaisesRegex(SystemExit, "No commit has the rule"):
-                mock.rule()
+                mock.rule("6-mock-fault")
+        for name in ("6-mock-block", "6-mock-spoon", "6-mock-plate"):               # which hidden arm these show stands in film/shots.json
+            text, commit, date = mock.rule(name)
+            self.assertIn("in the rehearsal batch the job of that object with the lowest seed, its first try", text)
+            self.assertIn(mock.HIDDEN, text)
+            self.assertEqual((commit, date), pick.fixed(name))
+
+    def test_no_count_of_an_arm_with_simpler_servos_stands_beside_the_forecast(self):
+        """The first clips of the program 0968c80f did: hidden arm 211 had servos of gain 0, and the forecast was made with gains from 16 to 32."""
+        from arm import predict, simbus
+        z = json.loads((ROOT / mock.FORECAST).read_text())
+        jobs = mock.jobs()
+        self.assertEqual([x["object"] for x in jobs], ["block", "spoon", "plate"])
+        seed, = {x["seed"] for x in jobs}
+        self.assertEqual(seed, max(z["arm_seeds"]) + 1)
+        for x in jobs:                                                              # the very arm that the forecast would draw next, its wrist roll not counted twice
+            self.assertEqual(simbus.errors(x["condition"], 5, seed), simbus.errors(predict.draw(z["ranges"], seed), 5, seed))
+            mock.like_those(json.loads(json.dumps(x)), mock.FORECAST)
+        for change, why in ((dict(gain=0.), "servos that the forecast of arm/results/forecast.json does not have: gain 0"), (dict(gear_mrad=40.), "gear_mrad 40"), (dict(pos_mm=0.), "The rule asks for hidden arm")):
+            with self.assertRaisesRegex(SystemExit, why):
+                mock.like_those(dict(jobs[0], condition=dict(jobs[0]["condition"], **change)), mock.FORECAST)
+        with self.assertRaisesRegex(SystemExit, "gain 0"):                          # a rehearsal that names no servos has the older ones
+            mock.like_those(dict(jobs[0], condition={k: v for k, v in jobs[0]["condition"].items() if k not in simbus.GEARS}), mock.FORECAST)
+        with self.assertRaisesRegex(SystemExit, "The rule asks for hidden arm"):
+            mock.like_those(dict(jobs[0], seed=seed + 1), mock.FORECAST)
+
+    def test_a_try_that_misses_its_object_gives_a_film_too(self):
+        """The rule takes the first try, whatever comes of it. One that never lifts has no such mark, and the first drawing broke on that."""
+        z, _ = self.missed
+        self.assertEqual((z["record"]["delivered"], z["record"]["cause"], [n for n, _ in z["marks"] if n == "lift"]), (False, "gripping", []))
+        self.assertEqual((z.said["verdict"], proof.tried(z, z.said)), ("DID NOT WORK", []))
+        self.assertIn("The jaw closed on nothing", z.said["reason"])
+        self.assertTrue(proof.tried(z, dict(z.said, reason=[x for x in z.said["reason"] if "on nothing" not in x])) and proof.tried(z, dict(z.said, told=[])))
+        self.assertIn("closed on nothing", " ".join(proof.tried(self.takes["block"], dict(self.takes["block"].said, reason=[*self.takes["block"].said["reason"], "The jaw closed on nothing"]))))
+        _, at, card, event = self.frames(z)
+        self.assertEqual(event, next(t for n, t in z["marks"] if n == "close"))
+        self.assertIn("DID NOT WORK", card)
+        self.assertIn("SIMULATED", at(event))
+        self.assertTrue(all(c.distance for c, *_ in mock.cameras(z)))
+        self.assertTrue(proof.tried(z, dict(z.said, verdict="WORKED")))
+
+    def test_a_finger_on_top_of_the_object_that_the_jaw_missed_is_told(self):
+        """6-mock-spoon said that the jaw closed on nothing. It closed above the handle, and one finger pressed on it."""
+        rows = [(1., 2., .9, "o0"), (1.01, 4., 1., "o0"), (1.2, 1., .1, "o1")]
+        self.assertEqual(again.touched(dict(Moving_Jaw=rows, Fixed_Jaw=[(.5, 3., 0., "o0")])), [dict(part="Fixed_Jaw", start=.5, end=.5, peak_N=3., at=.5, down=0., on="o0"),
+                         dict(part="Moving_Jaw", start=1., end=1.01, peak_N=4., at=1.01, down=1., on="o0"), dict(part="Moving_Jaw", start=1.2, end=1.2, peak_N=1., at=1.2, down=.1, on="o1")])
+        z = copy.copy(self.missed[0])
+        when = dict((n, t) for n, t in z["marks"])
+        self.assertIsInstance(z["about"]["jaw"], list)                              # the replay looked
+        push = lambda at, N, down=1., on="o0": dict(part="Moving_Jaw", start=at, end=at + .1, peak_N=N, at=at, down=down, on=on)
+        at = when["close"] + .2
+        for jaw, text in (([push(at, 3.3), push(at + .3, 4.18), push(when["home"] + .1, 5.8)], "the handle from above, with up to 4.2 N"), ([push(at, 2., on="o1")], "the spoon from above, with up to 2.0 N"), ([push(at, 3., down=.2)], None), ([], None)):
+            z["about"] = dict(z["about"], jaw=jaw)
+            said = mock.said(z)
+            self.assertEqual(proof.tried(z, said), [])
+            self.assertEqual([x for x in said["reason"] if "from above" in x], [f"While the jaw closed, one finger pressed on {text}"] * bool(text))
+            self.assertEqual([a for a, _, x, _ in said["told"] if "from above" in x], [at] * bool(text))
+            if text:
+                for wrong in (dict(told=[x for x in said["told"] if "from above" not in x[2]]), dict(reason=[x for x in said["reason"] if "from above" not in x]), dict(reason=[re.sub(r"with up to \d", "with up to 9", x) for x in said["reason"]]),
+                              dict(reason=[x.replace("on the handle", "on the bowl").replace("on the spoon", "on the handle") for x in said["reason"]])):
+                    self.assertTrue(proof.tried(z, dict(said, **wrong)), wrong)
+                    self.assertTrue(proof.tried(dict(z, about=dict(z["about"], jaw=[])), said))
+        older = dict(z, about={k: x for k, x in z["about"].items() if k != "jaw"})     # a take from before the replay looked at it
+        self.assertEqual(mock.stale(older, self.missed[1]), ["it does not know what the jaw did to the object that it missed"])
+        self.assertIn("nobody looked at what the jaw did to the object", proof.tried(older, mock.said(z)))
+        self.assertEqual((mock.stale(z, self.missed[1]), mock.stale(dict(self.takes["block"], about={}), self.orders["block"])), ([], []))
+
+    def test_a_table_that_was_felt_and_never_touched_is_told(self):
+        """Spoon, hidden arm 91021: in 20 of 20 tries the loads looked like the table while the jaw was still above it, and 19 of them closed on nothing."""
+        z = copy.copy(self.missed[0])
+        z["record"], z["about"] = copy.deepcopy(z["record"]), dict(z["about"], table=[], jaw=[])
+        z["record"]["metrics"].update(felt_mm=10.63, touch_N=0., table_N=0.)
+        said, when = mock.said(z), dict((n, t) for n, t in z["marks"])
+        self.assertEqual([(a, b, bad) for a, b, _, bad in said["told"]], [(when["back off"], min(when["back off"] + 2.5, when["home"]), True), (when["home"], when["home"] + 2.5, True)])
+        self.assertIn("The program took the table for 10.6 mm higher than planned, although the jaw had not touched it", said["reason"])
+        self.assertEqual(proof.tried(z, said), [])
+        quick = lambda s: [(n, when["back off"] - s if n == "+feel table" else t) for n, t in z["marks"]]
+        for s, there in ((.9, True), (1.2, False)):                                 # found at once: the known weakness. Later than that it can be something else, and the film gives no cause
+            y = copy.copy(z)
+            y["marks"] = quick(s)
+            self.assertEqual((mock.FRICTION in mock.said(y)["reason"], proof.tried(y, mock.said(y))), (there, []))
+        self.assertTrue(proof.tried(y, dict(mock.said(y), reason=[*mock.said(y)["reason"], mock.FRICTION])))
+        for wrong in (dict(told=said["told"][1:]), dict(reason=[x for x in said["reason"] if "had not touched" not in x]), dict(reason=[x.replace("10.6 mm higher", "10.6 mm lower") for x in said["reason"]]), dict(reason=[x.replace("10.6", "9.6") for x in said["reason"]])):
+            self.assertTrue(proof.tried(z, dict(said, **wrong)), wrong)
+        z["about"] = dict(z["about"], table=[(when["back off"] - .1, 3., True)])                    # it had touched it after all
+        self.assertTrue([x for x in proof.tried(z, said) if "not touched it" in x])
+
+    def simple(self, name):
+        """The same take, had it been made with the older servos"""
+        z = copy.copy(self.takes[name])
+        z["entry"], z["record"] = copy.deepcopy(z["entry"]), copy.deepcopy(z["record"])
+        z["entry"]["scene"]["errors"]["gears"].update(gain=0.)
+        z["record"]["condition"].update(gain=0.)
+        z.said = mock.said(z)
+        return z
+
+    def test_the_older_servos_are_named_and_never_beside_a_forecast(self):
+        fault = self.simple("fault")
+        self.assertEqual((proof.tried(fault, fault.said), fault.said["servos"]), ([], mock.OLDER))
+        _, at, card, _ = self.frames(fault)
+        self.assertIn("Servos of this mock arm older, simpler ones than in the forecast", at(0.))
+        self.assertIn(mock.OLDER, card)
+        fault.said = dict(fault.said, errors=fault.said["errors"][-1:])             # the arm of the list of faults has one error only
+        self.assertLess(mock.column(clip.canvas()[1], fault), 970)
+        fault.said = mock.said(fault)
+        self.assertTrue(proof.tried(fault, {k: v for k, v in fault.said.items() if k != "servos"}))         # a film that says nothing about them, as the first ones
+        self.assertTrue(proof.tried(fault, dict(fault.said, servos=self.takes["fault"].said["servos"])))
+        block = self.simple("block")
+        self.assertIn("the servos are not those of the forecast beside them", proof.tried(block, block.said))
+        self.assertTrue(proof.tried(self.takes["block"], dict(self.takes["block"].said, servos=mock.OLDER)))
 
     def test_the_words_about_the_real_arm_follow_the_facts(self):
         with tempfile.TemporaryDirectory() as d, patch.object(mock, "REAL", Path(d) / "real"), patch.object(match, "folders", lambda: [Path(d) / "try"]):
@@ -1699,43 +2082,65 @@ class Mock(unittest.TestCase):
             mock.job(q)
 
     def test_the_list_is_written_by_the_rule_of_package_4(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "clip6.json"), patch.object(mock.table, "unfinished", lambda b: 0), contextlib.redirect_stdout(io.StringIO()):
+        plate = lambda seed, ok: dict(status="done", batch="b1", commit="c", record=dict(object="plate", seed=seed, first_try=dict(log=f"plate{seed}", sha256="", scene={}, final="f"), runs=[dict(options={}, delivered=ok, cause="none" if ok else "releasing")]))
+        with tempfile.TemporaryDirectory() as d, patch.object(mock, "LIST", Path(d) / "clip6.json"), patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [plate(212, True), plate(211, False)]), contextlib.redirect_stdout(io.StringIO()):
             entry = {k: v for k, v in self.orders["fault"]["entry"].items() if k != "beside"}
             listed = dict(rule="r", clips={"6-mock-block": self.orders["block"]["entry"], "6-mock-fault": entry})
             with patch("arm.collect.clip6", lambda a, b: copy.deepcopy(listed)):
-                mock.collect("b1", "b2", "b3")
-            self.assertEqual(json.loads(mock.LIST.read_text())["wider"], "b3")
+                mock.collect("b1", "b2")
+            self.assertEqual((json.loads(mock.LIST.read_text())["forecast"], json.loads(mock.LIST.read_text())["plate"]), (mock.FORECAST, mock.PLATE))
             z = json.loads(mock.LIST.read_text())["clips"]
+            self.assertEqual({k: z["6-mock-plate"][k] for k in ("log", "hidden_arm", "worked", "cause", "batch", "options")}, dict(log="plate211", hidden_arm=211, worked=False, cause="releasing", batch="b1", options={}))      # the lowest seed, though it failed
             self.assertEqual((z["6-mock-fault"]["beside"], z["6-mock-block"].get("beside")), (self.orders["fault"]["entry"]["beside"], None))
             with patch.object(mock.table, "unfinished", lambda b: 1), self.assertRaisesRegex(SystemExit, "not finished"):
-                mock.collect("b1", "b2", "b3")
+                mock.collect("b1", "b2")
 
-    def test_the_card_of_one_arm_says_what_the_program_did_on_others(self):
-        """20 of 20 on one arm stood there alone, and the same program had worked in 173 and 170 of 200 tries on ten others."""
-        z = lambda worked, clean, expected=1.: dict(worked=worked, of=20, clean=clean, expected_rate=expected, per_arm=[20], warned=False, said=[], why={}, details=[], ranges={}, assumed=[], places_refused=0)
-        arm = lambda seed, how, **objects: dict(status="done", record=dict(seed=seed, how=how, code="c" * 64, objects=objects))
-        rows, r = [arm(1, "ordinary", block=z(20, 20), spoon=z(18, 3, .5)), arm(2, "stiff joints", block=z(12, 11, .6), spoon=z(10, 0, .84))], dict(hashes=dict(code="c" * 64))
-        with patch("simq.store.results", lambda b: rows), patch.object(mock.table, "unfinished", lambda b: 0):
-            self.assertEqual(mock.others("w", "block", r, 211), dict(batch="w", seeds=[1, 2], arms=2, worse=1, worked=32, tries=40, strict=31, right=2, predictions=4))
-            self.assertEqual({k: v for k, v in mock.others("w", "spoon", r, 211).items() if k in ("worked", "strict")}, dict(worked=28, strict=3))
-            for bad, why in ((dict(r=dict(hashes=dict(code="d" * 64))), "not what the program of this try did"), (dict(mine=2), "one of the arms of w")):
-                with self.assertRaisesRegex(SystemExit, why):
-                    mock.others(**dict(dict(batch="w", thing="block", r=r, mine=211), **bad))
-            with self.assertRaisesRegex(pick.Waits, "names no finished batch of other arms"):
-                mock.others(None, "block", r, 211)
-            rows.append(dict(status="error"))
-            with self.assertRaisesRegex(pick.Waits, "names no finished batch of other arms"):
-                mock.others("w", "block", r, 211)
+    def test_the_card_of_one_arm_says_the_forecast_for_the_real_one(self):
+        """20 of 20 on one calibrated arm stood there alone, while the forecast for the real arm is far lower."""
+        from arm import trial
+        now, z = dict(hashes=dict(code=trial.plays_hash())), json.loads((ROOT / mock.FORECAST).read_text())
+        for thing in ("block", "spoon", "plate"):
+            w, o = mock.forecast(mock.FORECAST, thing, now), z["objects"][thing]
+            self.assertEqual((w["worked"], w["tries"], w["arms"], w["strict"], w["unturned"]), (sum(o["per_arm"]), 20 * len(o["per_arm"]), 20, o["without_touching_the_table"], o["worked_and_not_turned"]))
+        with self.assertRaisesRegex(SystemExit, "newer tries are needed"):
+            mock.forecast(mock.FORECAST, "block", dict(hashes=dict(code="d" * 64)))
         for name in ("block", "spoon"):
             take = self.takes[name]
+            w = take["of"]["forecast"]
             self.assertTrue(proof.tried(take, dict(take.said, wider=[])), name)                    # it can't be left out
             self.assertTrue(proof.tried(take, {k: v for k, v in take.said.items() if k not in ("wider", "others")}), name)
-            self.assertTrue(proof.tried(dict(take, of=dict(take["of"], wider=dict(take["of"]["wider"], seeds=[211, *range(301, 310)]))), take.said), name)
+            self.assertTrue(proof.tried(dict(take, entry=dict(take["entry"], hidden_arm=z["arm_seeds"][0])), take.said), name)
             _, at, card, _ = self.frames(take)
-            self.assertIn("173 of 200 tries worked on 10 arms", at(0.))
+            self.assertIn(f"{w['worked']} of {w['tries']} tries work, on 20 possible arms", at(0.))
+            self.assertIn("Forecast for the real arm so far", at(0.))
             self.assertLess(mock.column(clip.canvas()[1], take), 970)                  # the first drawing of this line ran into the bar
-            for x in (f"the same program worked in 173 of 200 tries with the {name}, in 46 of them without touching the table by accident", "25 of the 30 predictions for them came within 15 points"):
-                self.assertIn(x, card)
+            self.assertIn(f"The forecast for the real arm, before it is calibrated: {w['worked']} of {w['tries']} tries with the {name} work, on 20 possible arms with errors that nobody can know yet", card)
+
+    def test_a_plate_that_turned_is_told_with_the_count_by_the_older_rule(self):
+        """CLAUDE.md, 27 December: quote the count of the plate only together with the one by the old rule."""
+        block = self.takes["block"]
+        m = dict(block["record"]["metrics"], stands=True, unturned=False, rolled_deg=-31.4)
+        z = copy.copy(block)
+        z["test"] = dict(object="plate", pick="P4", goal="P4", turn=0)
+        z["record"] = dict(block["record"], metrics=m, delivered=True, cause="none", request=dict(block["record"]["request"], task="plate"))
+        z["of"] = dict(block["of"], forecast=mock.forecast(mock.FORECAST, "plate", block["record"]))
+        said, w = mock.said(z), z["of"]["forecast"]
+        text = " ".join([*said["reason"], *said["wider"]])
+        self.assertEqual(said["title"], "A small arm lifts a plate and sets it back")
+        self.assertIn("It also turned by 31 degrees about its own axis. That counts as standing. By the older rule this try did not work", text)
+        self.assertIn(f"By the older rule, in which a plate must not turn about its own axis, it is {w['unturned']}", text)
+        self.assertEqual(said["others"], f"{w['worked']} of {w['tries']} tries, {w['unturned']} by the older rule")
+        mine = lambda s: [x for x in proof.tried(z, s) if any(y in x for y in ("older rule", "the turning of the plate", "title", "asked", "others", "wider"))]
+        self.assertEqual(mine(said), [])
+        for wrong in (dict(others=f"{w['worked']} of {w['tries']} tries work, on 20 possible arms"), dict(wider=said["wider"][:1]), dict(reason=[x for x in said["reason"] if "own axis" not in x]), dict(title="A small arm moves a plate to the green ring"),
+                      dict(others=said["others"].replace(str(w["unturned"]), str(w["unturned"] + 1)))):
+            self.assertTrue(mine(dict(said, **wrong)), wrong)
+        long = dict(said, errors=["object 2.0 mm beside its place, table 0.5 mm higher, joints read up to 0.4 degrees wrong after the calibration, jaw 0.5 degrees, slack 0.3 degrees, grip friction at 85%, joint friction at 150%, servos 30 ms late, load readings noisy by 0.8%"])
+        shown = type("Z", (dict,), dict(said=long))(z)                              # the first drawing of this clip had this line in the bar
+        self.assertLess(mock.column(clip.canvas()[1], shown), 970)
+        shown.said = dict(long, others=long["others"] + ", and more words than one line of this column can hold, or two, however short they are meant to be")
+        with self.assertRaisesRegex(ValueError, "runs into the bar"):
+            mock.column(clip.canvas()[1], shown)
 
     def test_films_are_put_aside_and_never_written_over(self):
         with tempfile.TemporaryDirectory() as d, patch.object(clip, "SIM", Path(d)), contextlib.redirect_stdout(io.StringIO()):
@@ -1750,6 +2155,14 @@ class Mock(unittest.TestCase):
                 (d / f"{name}.mp4").write_text(name), (d / "picks" / f"{name}.json").write_text(json.dumps(dict(kind=kind)))
             clip.away(["arm", "other"])
             self.assertEqual([p.name for p in (d / "picks").iterdir()], ["other.json"])
+            plan = dict(who=dict(new=dict(batch="b2", again="the code is newer"), old=dict(batch="b2")), clips=dict(new=dict(of=["new"]), same=dict(of=["new"]), old=dict(of=["old"])))
+            for name, batch in (("new", "b1"), ("same", "b2"), ("old", "b1")):          # ran again for a reason that stands in the plan, not run again, another batch without a reason
+                (d / f"{name}.mp4").write_text(name), (d / "picks" / f"{name}.json").write_text(json.dumps(dict(clip=name, kind="single", results={batch: "0"})))
+            with patch.object(pick, "shots", lambda: plan):
+                clip.away(["new", "same", "old"])
+            self.assertEqual((sorted(p.name for p in (d / "picks").iterdir()), len([*(d / "older").glob("new-*-pick.json")])), (["old.json", "other.json", "same.json"], 1))
+            for p in [p for name in ("new", "same", "old") for p in (d / "older").glob(f"{name}-*")]:
+                p.unlink()
             self.assertEqual([json.loads(p.read_text()) for p in (d / "older").glob("arm-*-pick.json")], [dict(kind="arm")])
             for p in [*(d / "older").glob("arm-*"), *(d / "older").glob("other-*")]:
                 p.unlink()
@@ -1780,7 +2193,7 @@ class Mock(unittest.TestCase):
                     draw.main(a)
                 bad = dict(self.takes[name], record=q["record"], log=dict(self.takes[name]["log"], source=log))
                 self.assertIn("arm: AM-ARM200 model with the stock hinge jaw", proof.tried(bad, self.takes[name].said))
-        with patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [dict(status="done", commit="c", record=dict(object="block", seed=1, first_try={}, worked=1, tries=1, expected_rate=1., per_arm=[1], within_15_points=True,
+        with patch.object(mock.table, "unfinished", lambda b: 0), patch.object(mock.table, "lines", lambda b: [dict(status="done", batch="b", commit="c", record=dict(object="block", seed=1, first_try={}, worked=1, tries=1, expected_rate=1., per_arm=[1], within_15_points=True,
                           runs=[dict(options={}, source="real", delivered=True, strict=True, cause="none")]))]), self.assertRaisesRegex(SystemExit, "says real, and this clip says MOCK ARM"):
             mock.found("6-mock-block")                                              # and none is picked
 
@@ -1905,7 +2318,7 @@ class Mock(unittest.TestCase):
         self.assertEqual([(x[2][:43], x[3]) for x in more], [("The hand touches the table by accident: up ", True)] * bool(z["record"]["metrics"]["table_N"]))
         self.assertEqual(at, first)
         self.assertGreater(at, step + .2)                                           # the step began earlier than the touch
-        self.assertTrue(until >= last and until - at >= 2.5 and not bad)
+        self.assertTrue(not bad and (until >= last and until - at >= 2.5 or more and until == more[0][0]))      # an accident that comes sooner takes its place
         self.assertTrue(proof.tried(z, dict(z.said, told=[(step, until, text, bad), *more])))
         self.assertIn("The jaw felt for the table with up to", " ".join(z.said["reason"]))
         self.assertNotIn("It felt", " ".join(z.said["reason"]))
@@ -1981,6 +2394,19 @@ class Mock(unittest.TestCase):
                     self.assertIn("the film gives the label {'known': 'baseline'}", wrong()["record"][0])
                 with patch.object(pick, "aside", lambda who, condition: f"99 under {condition}"):
                     self.assertEqual(wrong()["record"], ["the film gives the aside {'known': ''}, today it is {'known': '99 under firstbuild'}"])
+                with patch.object(shoot, "find", lambda ref: (dict(commit="c" * 40), r)), patch.object(hands, "aged", lambda commit, r: [f"{commit[:3]} {r['hand']}"]):
+                    self.assertEqual(wrong(), dict(record=["known 0 firstbuild: ccc broad"]))                       # the hand is not today's
+                take = json.loads((d / "take" / "take.json").read_text())
+                for key, more in (("unbuilt", dict(hand="cad_pair")), ("developed", dict(options=dict(centre=True), request=dict(r["request"], set=sets.DEV)))):
+                    now, text = dict(r, **more), getattr(words, key.upper())                                        # what the card owes by its record
+                    (d / "take" / "take.json").write_text(json.dumps(dict(take, record=now)))
+                    with patch.object(shoot, "find", lambda ref: ({}, now)):
+                        self.assertEqual(wrong(), dict(record=[f"its card does not say: {text}"]))
+                        drawn("says", clip="one", **{key: text})
+                        self.assertEqual(wrong("says"), {})
+                        with patch.object(proof, "built", lambda: ["it was measured"]):
+                            self.assertEqual(wrong("says"), dict(record=["it was measured"]) if key == "unbuilt" else {})
+                (d / "take" / "take.json").write_text(json.dumps(take))
             for other, why in ((dict(index=1), "the rule picks requests"), (dict(count=[14, 30]), "gives the count")):
                 with picks(**other):
                     self.assertIn(why, wrong()["record"][0])
@@ -1993,14 +2419,14 @@ class Mock(unittest.TestCase):
                 one, words_ = shoot.sha(d / "one.mp4"), json.loads((d / "one.json").read_text())
                 (d / "one.json").write_text(json.dumps(dict(words_, words=dict(end="No real arm has moved yet"))))
                 for length, bad in ((.5, {}), (.9, {"real arm"})):                  # only a reel that shows the end card says it
-                    drawn("reel", kind="reel", parts=[dict(clip="one", sha256=one, from_s=0., length_s=length)])
+                    drawn("reel", kind="reel", cards=[], parts=[dict(clip="one", sha256=one, from_s=0., length_s=length)])
                     self.assertEqual({*wrong("reel")}, {*bad})
-                drawn("reel", kind="reel", parts=[dict(clip="one", sha256="0", from_s=0., length_s=.5)])
+                drawn("reel", kind="reel", cards=[], parts=[dict(clip="one", sha256="0", from_s=0., length_s=.5)])
                 self.assertEqual(wrong("reel"), dict(note=["one was drawn again or taken away since"]))
 
     def test_the_reel_shows_the_block_from_the_lift_to_the_set_down(self):
         part, = (p for p in pick.shots()["reel"]["parts"] if p["clip"] == "6-mock-block")
-        self.assertEqual(part["cut"], dict(event=[1, 6]))
+        self.assertEqual(part["cut"], dict(event=[1.5, 6]))
         z = self.takes["block"]
         clock, _, _, event = self.frames(z)
         first = next(n / clip.FPS for n, (t, _) in enumerate(clock) if t >= event)
@@ -2189,6 +2615,17 @@ class Files(unittest.TestCase):
             with patch.object(clip, "MOST", 100), self.assertRaises(SystemExit):
                 clip.Writer(path, (64, 48)).__enter__()
 
+    def test_a_note_names_no_home_folder(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(clip, "SIM", Path(d)):
+            with clip.Writer(Path(d) / "x.mp4", (64, 48)) as f:
+                f.put(np.zeros((48, 64, 3), np.uint8), 5)
+            note = f.note(runs=[dict(log=str(package.WORK / "simq" / "runs" / "a.jsonl"))], film=dict(file=str(package.WORK / "films" / "x.MOV")))
+            text = (Path(d) / "x.json").read_text()
+            self.assertNotIn(str(package.WORK), text)
+            z = json.loads(text)
+            self.assertEqual((z["runs"][0]["log"], z["film"]["file"], mock.short(package.WORK / "simq" / "runs" / "a.jsonl")), ("simq/runs/a.jsonl", "films/x.MOV", "simq/runs/a.jsonl"))
+            self.assertEqual(note["sha256"], z["sha256"])
+
     def test_films_stay_out_of_git(self):
         names = ["a.mp4", "a.MP4", "film/b.MoV", "x/c.M4V", "d.HEIC", "e.heic", "f.Mp4", "g.jpg", "h.JPeG", "i.PNG", "j.dng", *(f"k{e}" for e in match.KINDS), *(f"l{e.upper()}" for e in match.KINDS)]
         said = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "--no-index", *names], capture_output=True, text=True).stdout.split()
@@ -2291,19 +2728,36 @@ class Files(unittest.TestCase):
                 (Path(d) / f"{name}.json").write_text(json.dumps(dict(clip=name, picked=by, sha256=sha, seconds=20., event_at=[8.])))
             plan = dict(parts=[dict(clip=n, cut=dict(event=[3, 4])) for n in ("good", "hand", "changed", "gone")])
             ready, missing = reel.parts(plan)
-            self.assertEqual([(p["clip"], a, b) for p, _, a, b in ready], [("good", 5., 7.)])
+            self.assertEqual([(p["clip"], x) for p, _, x in ready], [("good", [(5., 7.)])])
             self.assertEqual([n for n, _ in missing], ["hand", "changed", "gone"])
+        who, kinds = dict(new=dict(hand="cad_pair")), dict(one=dict(kind="design"), two=dict(kind="single"))
         with tempfile.TemporaryDirectory() as d, patch.object(reel, "SIM", Path(d)), patch.object(clip, "SIM", Path(d)), patch.object(pick, "fixed", lambda: ("0", "1")):
             for name in ("one", "two"):
                 with clip.Writer(Path(d) / f"{name}.mp4", (64, 48)) as out:
                     out.put(np.full((48, 64, 3), 90, np.uint8), 60)
-                out.note(clip=name, picked=dict(rule=1), event_at=[1.])
-            plan = dict(name="r", card_s=.2, least_s=1., most_s=3., parts=[dict(clip="one", title="A", text="B", cut=dict(end=.5)), dict(clip="two", title="C", text="D", cut=dict(event=[.3, .2]))])
-            said = io.StringIO()
-            with patch.object(pick, "shots", lambda: dict(reel=plan)), contextlib.redirect_stdout(said):
+                out.note(clip=name, kind="design" if name == "one" else "single", picked=dict(rule=1), event_at=[1.], runs=[dict(batch="b", controller="camera", index=1, condition="none")] * (name == "two"))
+            plan = dict(name="r", card_s=.2, end_s=.2, least_s=1., most_s=3., verified="score/results/once01-r4.json", end=dict(title="End", text="{still}. {block} of {block_tries}"),
+                        parts=[dict(clip="one", title="A", text="B {missed} of {of}", cut=[dict(end=.3), dict(span=[.5, .7])]), dict(clip="two", title="C", text="D with {hand}", card_s=.3, cut=dict(event=[.3, .2]))])
+            said, ran = io.StringIO(), dict(hand="broad")
+            with patch.object(pick, "shots", lambda: dict(reel=plan, who=who, clips=kinds)), patch.object(shoot, "find", lambda ref: ({}, ran)), contextlib.redirect_stdout(said):
                 reel.main()
                 note = json.loads((Path(d) / "r.json").read_text())
-                self.assertEqual(([p["clip"] for p in note["parts"]], note["missing"], note["seconds"], clip.probe(Path(d) / "r.mp4")["size"]), (["one", "two"], [], 1.4, [1920, 1080]))
+                self.assertEqual(([p["clip"] for p in note["parts"]], note["missing"], note["seconds"], clip.probe(Path(d) / "r.mp4")["size"]), (["one", "one", "two"], [], 1.7, [1920, 1080]))
+                v, f = claim.read("score/results/once01-r4.json"), json.loads((ROOT / mock.FORECAST).read_text())["objects"]["block"]
+                self.assertEqual(note["cards"], [["A", f"B {v['of'] - v['newest']} of {v['of']}"], ["C", "D with an older hand"], ["End", f"No real arm has moved yet. {f['worked']} of {f['of']}"]])
+                self.assertEqual((check.carded(note), check.in_reel(note)), ([], []))
+                ran["hand"] = "cad_pair"                                                        # a run with the printed hands gets in: the card is wrong
+                self.assertIn("other words", " ".join(check.why_not(check.carded, note)))
+                ran["hand"], text = "broad", plan["parts"][1]["text"]
+                plan["parts"][1]["text"] = "D"                                                  # the reel shows the newest hands, and no card says that they did nothing
+                with self.assertRaisesRegex(SystemExit, "no card says that its jobs were done with {hand}"):
+                    reel.cards(plan)
+                plan["parts"][1]["text"] = text
+                with patch.object(mock, "still_no_arm", lambda: "This is not the real arm"):    # the arm has moved: the card is out of date
+                    self.assertEqual((len(check.carded(note)), len(check.in_reel(note))), (1, 1))
+                with patch.object(claim, "read", lambda *a: dict(v, newest=v["newest"] - 1)):
+                    self.assertIn(f"B {v['of'] - v['newest']} of {v['of']}", " ".join(check.carded(note)))
+                self.assertEqual(len(check.carded({})), 1)
                 plan["most_s"] = 1.2
                 with self.assertRaisesRegex(SystemExit, "change the cuts"):
                     reel.main()
@@ -2316,8 +2770,35 @@ class Files(unittest.TestCase):
         self.assertEqual((reel.cut(note, dict(end=5)), reel.cut(note, dict(start=30))), ((15., 5.), (0., 20.)))
         with self.assertRaises(SystemExit):
             reel.cut(note, dict(event=[1, 1]))
-        for part in pick.shots()["reel"]["parts"]:
-            reel.title(part["title"], part["text"])
+        self.assertEqual(reel.cuts(dict(note, card_at=12.), [dict(span=[2, 5]), dict(card=[1, 30])]), [(2, 3), (11., 9.)])
+        plan = pick.shots()["reel"]
+        told = reel.cards(plan)
+        for n, card in enumerate(told):
+            self.assertNotRegex(" ".join(card), "[{}]")
+            reel.title(*card, last=n == len(told) - 1)                              # and it fits
+            self.assertLessEqual(len(" ".join(card).split()), 6.5 * (plan["end_s"] if n == len(told) - 1 else plan["parts"][n].get("card_s", plan["card_s"])), card)     # and can be read while it stays
+        self.assertIn("simulated", told[-1][1])
+        self.assertIn("The real arm comes next", told[-1][0])
+        self.assertEqual({x for x in re.findall(r"{(\w+)}", " ".join(p["title"] + p["text"] for p in (*plan["parts"], plan["end"])))}, {"of", "missed", "hand", "still", "arms", "block", "block_tries", "spoon", "spoon_tries"})
+        self.assertIn(f"tries on {len(json.loads((ROOT / mock.FORECAST).read_text())['arm_seeds'])} imagined arms", told[-1][1])       # 355 of 400 are not 400 arms
+        cast = mock.forecast
+        with patch.object(mock, "forecast", lambda path, thing, r: dict(cast(path, thing, r), **dict(arms=19) if thing == "spoon" else {})), self.assertRaises(ValueError):
+            reel.numbers()                                                          # the two counts are of the same arms, or the card needs other words
+        self.assertNotIn("plate", told[-1][1])                                      # its forecast may only be told with the count by the older rule
+
+    def test_no_number_of_a_card_is_typed_in(self):
+        """A digit in the words of the reel would go stale without a word: every one has to come from a file, by its name."""
+        plan = pick.shots()["reel"]
+        for p in (*plan["parts"], plan["end"]):
+            self.assertNotRegex(re.sub(r"3D", "", p["title"] + p["text"]), r"\d")
+
+    def test_every_frame_of_a_design_clip_in_the_reel_says_simulated(self):
+        """That clip says MODEL, NOTHING IS BUILT YET, which is true and is not the word that the reel promises."""
+        picture, said, pill = np.zeros((clip.H, clip.W, 3), np.uint8), [], draw.pill
+        with patch.object(draw, "pill", lambda *a, **k: said.append(a[3]) or pill(*a, **k)):
+            self.assertGreater(np.asarray(reel.stamped(picture, dict(kind="design"))).max(), 0)
+            self.assertIs(reel.stamped(picture, dict(kind="pair")), picture)
+        self.assertEqual(said, ["SIMULATED"])
 
 
 def trial(folder, name, start=None, seconds=2., source="real", result=True, **more):

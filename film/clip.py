@@ -13,7 +13,7 @@ import subprocess
 from PIL import Image, ImageDraw
 import numpy as np
 
-from . import MOST, ROOT, SIM, encoder, named, safe
+from . import MOST, ROOT, SIM, WORK, encoder, named, safe
 
 ff = encoder()
 from robot.film import AMBER, GREY, NAVY, TEAL, WHITE, font     # noqa: E402  it imports the encoder itself
@@ -100,7 +100,7 @@ class Writer:
         from .shoot import sha
         out = dict(format="film-clip/1", file=self.path.name, sha256=sha(self.path), bytes=self.path.stat().st_size, frames=self.n, seconds=round(self.t, 3), fps=FPS,
                    size=list(self.size), drawn_by=drawn_by(), made=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), **more)
-        self.notes.write_text(json.dumps(out, indent=1) + "\n")
+        self.notes.write_text(json.dumps(out, indent=1).replace(f"{WORK}/", "") + "\n")          # files are named from the folder of the worktrees: a note goes along with its film, and nobody has to see a home folder
         return out
 
 
@@ -190,8 +190,11 @@ def look(path, at=None):
 
 def away(names):
     """Put finished films aside, with their notes: into the folder older/, under their name and the time at which they were made. Nothing is deleted or written over.
-    A clip of the mock arm takes its pick along: the tries come from the committed list film/clip6.json, and a new list is a new pick. No other pick ever changes."""
-    moves = []
+    A clip of the mock arm takes its pick along: the tries come from the committed list film/clip6.json, and a new list is a new pick. So does a clip whose requests ran again because the code is newer:
+    then film/shots.json names another batch by now, and gives the reason under "again". No other pick ever changes."""
+    from . import pick
+    plan, moves = pick.shots(), []
+    renewed = lambda z: any("again" in who and who["batch"] not in z.get("results", [who["batch"]]) for who in (plan["who"][n] for n in plan["clips"].get(z.get("clip"), {}).get("of", ())))
     for name in names:
         film = SIM / f"{named(name)}.mp4"
         if not film.is_file():
@@ -207,7 +210,7 @@ def away(names):
                 raise SystemExit(f"{new} is there already")
             moves.append((safe(old), safe(new)))
         chosen = SIM / "picks" / f"{name}.json"
-        if chosen.is_file() and json.loads(chosen.read_text()).get("kind") == "arm":
+        if chosen.is_file() and ((z := json.loads(chosen.read_text())).get("kind") == "arm" or renewed(z)):
             moves.append((safe(chosen), safe(SIM / "older" / f"{name}-{made:%Y%m%d-%H%M%S}-pick.json")))
     for old, new in moves:
         new.parent.mkdir(exist_ok=True)

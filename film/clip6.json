@@ -4,92 +4,106 @@
  "simulated": true,
  "clips": {
   "6-mock-block": {
-   "log": "simq/runs/film-mile51/ca6fc10c6c3bc9cc/block-211-00.jsonl",
-   "sha256": "2f3aabb30e85e511094fdca2966b61845dac4936beca9aa863619d0e1b8fc47e",
+   "log": "simq/runs/film-mile81/37bfbb295ca33a90/block-91021-00.jsonl",
+   "sha256": "cd680403d8f9e8ef6700f4c10e30e1cede74deeab4be4266f73e184705524c8c",
    "scene": {
     "object": "block",
     "size": null,
     "pick": [
-     -0.07273940974812972,
-     -0.3807785114995189,
-     -1.528447622909014
+     -0.061016682106056506,
+     -0.3816378067928187,
+     -1.527631340690775
     ],
     "errors": {
-     "dx": 0.0005576538612560685,
-     "dy": -0.0019206827356505805,
-     "raise_m": 0.0005,
+     "dx": 0.0003542099766653799,
+     "dy": -0.004904926970142441,
+     "raise_m": 0.0021892,
      "zero": [
-      -0.0065467125417217956,
-      -0.0006796984659226731,
-      0.00019121295347443792,
-      -0.000957687667179007,
-      0.000434142694199181,
-      -0.0027755614539950175,
-      0.008
+      -0.0025110494537903872,
+      -0.0004374334112367214,
+      -0.000170105329595725,
+      -0.0019422758829468361,
+      0.0001491998030646593,
+      0.005987353050860678,
+      0.0022494999999999998
      ],
-     "play": 0.006,
-     "mu": 0.85,
-     "delay": 0.03,
-     "noise": 0.008,
-     "friction": 1.5,
-     "read": 0.018000000000000002
+     "play": 0.011222200000000002,
+     "mu": 0.9338,
+     "delay": 0.0217299,
+     "noise": 0.0102,
+     "friction": 0.8594,
+     "read": 0.0559698,
+     "gears": {
+      "gain": 19.994,
+      "big_Nm": 16.446,
+      "gear_load": 0.1302,
+      "gear_mrad": 12.2522,
+      "dead_ticks": 1.0
+     }
     },
-    "seed": 211000
+    "seed": 91021000
    },
-   "final": "079b03845c71c5c7a69d42066f85a2431a01b998302465c5ca821bb02be7b4c1",
-   "batch": "film-mile51",
-   "commit": "938ec2f29695d3713020088ec4a4c073343bc29e",
-   "hidden_arm": 211,
+   "final": "1787cf99e859f333e0745130ecca05fa34dc8adcaad62f4b95a0d6fd722dcc6b",
+   "batch": "film-mile81",
+   "commit": "a96d01de5771cb6352444f958e56e4008de5ed4e",
+   "hidden_arm": 91021,
    "options": {},
    "worked": true,
    "cause": "none"
   },
   "6-mock-spoon": {
-   "log": "simq/runs/film-mile51/f954a3d0df6b8434/spoon-211-00.jsonl",
-   "sha256": "2ad1e07c15e6e5e856f6f911c509fdd2ba7c88d3385f76da787f0491a6609c42",
+   "log": "simq/runs/film-mile81/2d9d371b49fee39a/spoon-91021-00.jsonl",
+   "sha256": "bb527de3c4c800fab79583a2019e572df98b18c2b6280055d554af409c87ef09",
    "scene": {
     "object": "spoon",
     "size": null,
     "pick": [
-     -0.07993653772172797,
-     -0.21093092879981823,
-     -1.528447622909014
+     -0.06835245122804362,
+     -0.21179615556618675,
+     -1.527631340690775
     ],
     "errors": {
-     "dx": 0.0005576538612560685,
-     "dy": -0.0019206827356505805,
-     "raise_m": 0.0005,
+     "dx": 0.0003542099766653799,
+     "dy": -0.004904926970142441,
+     "raise_m": 0.0021892,
      "zero": [
-      -0.0065467125417217956,
-      -0.0006796984659226731,
-      0.00019121295347443792,
-      -0.000957687667179007,
-      0.000434142694199181,
-      -0.0027755614539950175,
-      0.008
+      -0.0025110494537903872,
+      -0.0004374334112367214,
+      -0.000170105329595725,
+      -0.0019422758829468361,
+      0.0001491998030646593,
+      0.005987353050860678,
+      0.0022494999999999998
      ],
-     "play": 0.006,
-     "mu": 0.85,
-     "delay": 0.03,
-     "noise": 0.008,
-     "friction": 1.5,
-     "read": 0.018000000000000002
+     "play": 0.011222200000000002,
+     "mu": 0.9338,
+     "delay": 0.0217299,
+     "noise": 0.0102,
+     "friction": 0.8594,
+     "read": 0.0559698,
+     "gears": {
+      "gain": 19.994,
+      "big_Nm": 16.446,
+      "gear_load": 0.1302,
+      "gear_mrad": 12.2522,
+      "dead_ticks": 1.0
+     }
     },
-    "seed": 211000
+    "seed": 91021000
    },
-   "final": "3dc32496bdc5357020f65d2da0199801c113d10af7fc8283eb2225e2bb92433b",
-   "batch": "film-mile51",
-   "commit": "938ec2f29695d3713020088ec4a4c073343bc29e",
-   "hidden_arm": 211,
+   "final": "8d7477280d8133e0d578347b799d343e43280c38cfadfa88fbd254423172abcd",
+   "batch": "film-mile81",
+   "commit": "a96d01de5771cb6352444f958e56e4008de5ed4e",
+   "hidden_arm": 91021,
    "options": {
     "feel": true
    },
-   "worked": true,
-   "cause": "none"
+   "worked": false,
+   "cause": "gripping"
   },
   "6-mock-fault": {
-   "log": "simq/runs/pkg4-fault50/c00e33bbd353bb50/thermal-carrying/run.jsonl",
-   "sha256": "059bf9e37decebd2a1f9eb3698ddb31ecb4e265341458a1dceae0d45ff19eec2",
+   "log": "simq/runs/film-fault71/c00e33bbd353bb50/thermal-carrying/run.jsonl",
+   "sha256": "e114c1146a8bae11f50f3c562cbdd747de76eadc68362db774dccf099274df94",
    "scene": {
     "object": "block",
     "size": null,
@@ -116,24 +130,80 @@
      "delay": 0.0,
      "noise": 0.008,
      "friction": 1.0,
-     "read": 0.018000000000000002
+     "read": 0.018000000000000002,
+     "gears": {
+      "gain": 0.0,
+      "big_Nm": 14.0,
+      "gear_load": 0.2,
+      "gear_mrad": 4.0,
+      "dead_ticks": 1.0
+     }
     },
     "seed": 50
    },
    "final": null,
-   "batch": "pkg4-fault50",
-   "commit": "79b9b41ebb2c311e35c84ec25012c6f469cac7b5",
+   "batch": "film-fault71",
+   "commit": "d6622c0c14200fb190a7f6177ec43d8ff2c27fc8",
    "options": {},
    "fault": "thermal",
    "moment": "carrying",
-   "stopped_after_ms": 79.2,
+   "stopped_after_ms": 79.4,
    "stop": "overtemp",
    "ok": true,
    "beside": {
-    "events.jsonl": "cbf8838120aafc22c8631be5a15443f6b32d7d23ac118d1f3b55ad8d8ec10502",
-    "truth.jsonl": "240b56c48d10b88b0e660fed3c2eadb71e3bd7c62bcb7fb973439fe6da1e8185"
+    "events.jsonl": "68b05c6414f75691a7305ba0bfb09ea0658722954f7c47304616e173bb50cf35",
+    "truth.jsonl": "c61799914c238aa3245a6a789058f504ab2d1175620b71f5ca808654db44a0a1"
    }
+  },
+  "6-mock-plate": {
+   "log": "simq/runs/film-mile81/321e4f82f93e81ee/plate-91021-00.jsonl",
+   "sha256": "298ce11e36b8742d5badcc33ad3477e4550b7c12d04e2efa92bd509a6fda1bfa",
+   "scene": {
+    "object": "plate",
+    "size": null,
+    "pick": [
+     0.015240916263129699,
+     -0.29326485453386175,
+     -4.669223994280568
+    ],
+    "errors": {
+     "dx": 0.0003542099766653799,
+     "dy": -0.004904926970142441,
+     "raise_m": 0.0021892,
+     "zero": [
+      -0.0025110494537903872,
+      -0.0004374334112367214,
+      -0.000170105329595725,
+      -0.0019422758829468361,
+      0.0001491998030646593,
+      0.005987353050860678,
+      0.0022494999999999998
+     ],
+     "play": 0.011222200000000002,
+     "mu": 0.9338,
+     "delay": 0.0217299,
+     "noise": 0.0102,
+     "friction": 0.8594,
+     "read": 0.0559698,
+     "gears": {
+      "gain": 19.994,
+      "big_Nm": 16.446,
+      "gear_load": 0.1302,
+      "gear_mrad": 12.2522,
+      "dead_ticks": 1.0
+     }
+    },
+    "seed": 91021000
+   },
+   "final": "890b366b5a3b837237c2b46eeb1a07f723c16fe6fb5bd211117e459a35c8ce27",
+   "hidden_arm": 91021,
+   "worked": true,
+   "cause": "none",
+   "batch": "film-mile81",
+   "commit": "a96d01de5771cb6352444f958e56e4008de5ed4e",
+   "options": {}
   }
  },
- "wider": "pkg4-day51"
+ "plate": "The mock plate, by the rule of block and spoon: in the rehearsal batch the job of that object with the lowest seed, its first try. It stands in film/shots.json.",
+ "forecast": "arm/results/forecast.json"
 }

@@ -4,15 +4,15 @@ For every film in work/films/sim four things are looked at, each by reading file
 
     note       the file is the one that the note beside it describes, and a reel holds the films that lie there today
     take       the replay that it was drawn from is there, unchanged, and of the same run
-    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence. For the film of
-               the design: every number is still the one in its file, and the robot has the same shape
+    record     the results of the batch still say what the film says: verdict, cause, final state, count, label, the choice of the rule, and for the mock arm every sentence. The hand is still
+               the one that today's code gives such a robot (film/hand.py). For the film of the design: every number is still the one in its file, and the robot has the same shape
     real arm   the film says that no real arm has moved, and none has. This becomes false with the first real trial
 
 Writes nothing. A film that is not true any more is drawn again with --replace, or put away.
 """
 import json
 
-from . import SIM, beside, design, match, mock, pick, proof, shoot
+from . import SIM, WORK, beside, claim, design, draw, hand, match, mock, pick, proof, reel, shoot, words
 
 PLACES = ("note", "take", "record", "real arm")
 
@@ -43,15 +43,17 @@ def count(ref):
 
 def scored(note):
     """Runs of the home robot. -> (what is wrong with the takes, what is wrong with the records)"""
-    takes, records, plan, by_hand = [], [], pick.shots(), note["picked"] == "by hand"
+    takes, records, plan, by_hand, seen = [], [], pick.shots(), note["picked"] == "by hand", []
     labels = {who["batch"]: who["label"] for who in plan["who"].values() if who.get("batch")}
     for r in note["runs"]:
         name = f"{r['controller']} {r['index']} {r['condition']}"
         try:
-            now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})[1]
+            line, now = shoot.find({k: r[k] for k in ("batch", "controller", "index", "condition", "options") if k in r})
         except SystemExit as why:
             records.append(f"{name}: {why}")
             continue
+        seen.append((now, dict(count=r.get("count") or (0, 0), verified=note.get("verified"))))
+        records += [f"{name}: {why}" for why in (hand.aged(line["commit"], now) if "commit" in line else ())]
         folder = shoot.folder(dict(r, options=now["options"]))
         take = load(folder)
         takes += [f"{name}: {why}" for why in (files(folder, take) + [f"{folder} is of another record than the batch has today"] * (take["record"] != now) if take else [f"no take in {folder}"])]
@@ -63,6 +65,8 @@ def scored(note):
         records += [f"{name}: the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
     if not by_hand:
         records += why_not(chosen, note, plan)
+    owed = draw.owes(*zip(*seen)) if seen else {}
+    records += [f"its card does not say: {x}" for k, x in owed.items() if note.get(k) != x] + (proof.built() if "unbuilt" in owed else [])
     return takes, records
 
 
@@ -71,12 +75,18 @@ def chosen(note, plan):
     if note["clip"] not in plan["clips"]:
         return [f"film/shots.json has no clip {note['clip']} any more"]
     now = [r for row in pick.answer(note["clip"], plan) for r in row]
-    out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}"] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
+    out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}" + ", another run of the same" * ([r["index"] for r in now] == [r["index"] for r in note["runs"]])] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
     for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now}),
                    ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
         old = {r["who"]: r.get(k, "") for r in note["runs"]}
         out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
-    often = pick.common(plan["clips"][note["clip"]])
+    often, path = pick.common(plan["clips"][note["clip"]]), plan["clips"][note["clip"]].get("verified")
+    checked = claim.read(path, note["runs"][0]["controller"]) if path else None
+    out += [f"the film says of the checked claim {note.get('verified')}, today it is {checked}"] * (note.get("verified") != checked)
+    out += [f"the card about the checked claim: {x}" for x in (proof.verified(checked, claim.sentences(checked)) if path else ())]
+    out += [f"its card does not say: {x}" for x in ((*claim.sentences(checked), words.TUNED) if path else ()) if not any(x in text for text in note.get("card_says", ()))]
+    felt = "" if path else next(filter(None, map(words.sensor, note["runs"])), "")
+    out += [f"its card does not say: {felt}"] * bool(felt and note.get("sensor") != felt)       # the checked claim says it in its own words
     return out + [f"the film says that {note['runs'][0].get('often')} failures have this cause, today it is {often}"] * (note["runs"][0].get("often") != often)
 
 
@@ -94,7 +104,7 @@ def tried(note):
         mock.logged(p)
     except shoot.Differs as why:
         record.append(str(why))
-    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "beside", "final", "count")}, dict(beside=entry.get("beside"), batch=entry["batch"], commit=entry["commit"], log=entry["log"], log_sha256=entry["sha256"], final=entry["final"], count=of)
+    said, today = {k: run.get(k) for k in ("batch", "commit", "log", "log_sha256", "beside", "final", "count")}, dict(beside=entry.get("beside"), batch=entry["batch"], commit=entry["commit"], log=mock.short(entry["log"]), log_sha256=entry["sha256"], final=entry["final"], count=of)
     record += [f"the film says {k} {said[k]!r}, today it is {today[k]!r}" for k in said if said[k] != today[k]]
     if take and not takes:
         record += [f"it says what is not borne out: {x}" for x in proof.tried(take, dict(note["words"], steps=mock.said(take)["steps"])) if not x.startswith("end: ")]
@@ -103,7 +113,7 @@ def tried(note):
 
 def pair(note):
     """A phone's film beside its replay: is the log still the one, is the film, and are they still what they were called, a real film of this very trial or one that nothing ties to a real trial?"""
-    film, log = shoot.Path(note["film"]["file"]), shoot.Path(note["log"]["file"])
+    film, log = WORK / note["film"]["file"], WORK / note["log"]["file"]
     gone = [f"{path} is gone or was changed" for path, digest in ((film, note["film"]["sha256"]), (log, note["log"]["sha256"])) if not path.is_file() or shoot.sha(path) != digest]
     where = SIM / "takes" / "arm" / f"{log.stem}-{note['log']['sha256'][:8]}"
 
@@ -142,6 +152,7 @@ def one(path):
         remarks = [f"its note calls it {note['file']}"] * (note["file"] != path.name) + ["it was drawn by code that was not committed"] * ("+" in note["drawn_by"])
         if note["kind"] == "reel":
             z["note"] += spliced(note)
+            z["record"] = why_not(carded, note)
         else:
             z["take"], z["record"] = dict(arm=tried, beside=pair, design=design.today).get(note["kind"], scored)(note)
         remarks += program(note) if note["kind"] == "arm" else []
@@ -165,9 +176,18 @@ def spliced(note):
     return out
 
 
+def carded(note):
+    """The title cards of a reel, with every number read from its file once more. One that the plan has dropped or worded anew is out of date too."""
+    told = note.get("cards", [["cards without a note", ""]])
+    now = [list(x) for x in reel.cards(pick.shots()["reel"])] if told else []
+    return [f"a card says {' / '.join(x)!r}, and today no card of film/shots.json says that" for x in told if list(x) not in now]
+
+
 def in_reel(note):
-    """The words about the real arm stand on an end card. Does the reel show that much of the film?"""
-    out = None
+    """The words about the real arm stand on the last card, and on the end card of a clip. Does the reel show that much of the film?"""
+    now = mock.still_no_arm()
+    told = [x for _, x in note.get("cards", ()) if "No real arm" in x]
+    out = [f"a card says {x!r}, but there is a log or a film of the real arm by now" for x in told if now not in x] if told else None
     for p in note["parts"]:
         path = SIM / f"{p['clip']}.json"
         z = json.loads(path.read_text()) if path.is_file() else {}

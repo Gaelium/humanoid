@@ -5,6 +5,7 @@ and where: a record has only the first such pair, without its time. ``main`` the
 sentence with rules of its own, which read the record and never film/words.py. A sentence without a rule counts as wrong.
 """
 from collections import Counter
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -13,7 +14,7 @@ import tempfile
 
 import numpy as np
 
-from . import shoot
+from . import ROOT, shoot
 
 TICK = .005
 WINDOW = .0226          # s after the start of an accident in which its contact must lie: four ticks
@@ -130,6 +131,8 @@ class Run:
         self.bears = [x for x in self.presses if x[0] > TOOL_N]
         self.moved = bool(self.pushes or self.opened > OFF_MM or self.bears)
         self.parts = {k for k, v in (self.m.get("controller") or {}).items() if v.get("on")}       # switches that did something in this run
+        if "controller" not in self.m:                                                              # the program stopped before it could write them down. The seconds that each of them took are kept all the same
+            self.parts = {k for k, v in (self.m.get("extra") or {}).items() if v > 0.}
 
     def take(self, batch, commit):
         """What film/words.py takes, made from the contacts."""
@@ -168,7 +171,9 @@ class Run:
     def pairs(self, t):
         """Pairs that touch in the 20 ms after t. Without contacts from a replay: the record's touch of that moment, or its first pair."""
         if self.found:
-            return [(a, b) for t0, t1, a, b, _ in self.spans if t0 <= t + WINDOW and t1 >= t - 1e-6]
+            got = [(a, b) for t0, t1, a, b, _ in self.spans if t0 <= t + WINDOW and t1 >= t - 1e-6]
+            # A replay looks once in 5 ms and the scorer 20 times as often. Where a contact chatters, the scorer's touch of that moment stands in, if the replay sees the same fingers on the ground within it
+            return got or [(z["geom"], b) for z in self.touches if z["start"] <= t + WINDOW and z["end"] >= t for b in sorted({b for t0, t1, a, b, _ in self.spans if limb(a) == (z["hand"], "fingers") and not limb(b) and b not in self.article and t0 <= z["end"] and t1 >= z["start"]})]
         return [(z["geom"], "surface") for z in self.touches if z["start"] <= t + WINDOW and z["end"] >= t] or [tuple(self.m["interference"])]
 
     def grip(self):
@@ -293,6 +298,11 @@ def brushed(z, t, side, what, verb, thing, missed, brief, light):
 def grips(z, t, who, said, thing, late):
     how = "lost" if said.startswith("lost") else "at first" if late else "none"
     return bool(z.first) and z.grip() == how and (t is None or near(t, z.first[0])) and thing == OBJECT[z.task] and z.without(who)
+
+
+@rule(r"The (left|right) hand felt a push of (\d+) N on the way in, and the robot stopped by itself")
+def halted_itself(z, t, side, force):
+    return z.m.get("stopped") == f"internal: hand {SIDES[side]} ran into something on the way in, {force} N" and bool(early(z, t)) and any(name.startswith("+Halt") for name, _ in z.o.get("phases") or ())
 
 
 @rule(r"The robot's program ended the run too early")
@@ -494,7 +504,7 @@ FEW = {"fingers closed on nothing": lambda z: closed(z, None, "left") or closed(
        "nearly tipped over": lambda z: tips(z, None), "ended off its goal": lambda z: "place" in z.wrong, "not open enough": lambda z: "open" in z.wrong, "turned the wrong way": lambda z: "reorient" in z.wrong,
        "wiped too little": lambda z: "work" in z.wrong and z.m["stroke_mm"] < 120., "wiped too hard": lambda z: "work" in z.wrong and z.m["peak_scrub_N"] > 30.,
        "did not get a firm grip": lambda z: z.grip() == "none", "no firm grip at first": lambda z: z.grip() == "at first", "lost its grip": lambda z: z.grip() == "lost",
-       "ended too early": lambda z: bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
+       "ended too early": lambda z: bool(early(z, None)), "stopped by itself": lambda z: "ran into something on the way in" in (z.m.get("stopped") or "") and bool(early(z, None)), "moved it too early": lambda z: "disturb" in z.r["events"],
        "feels for it": lambda z: any(y["deliberate"] and y["peak_N"] <= TOUCH_N for y in z.touches), "did not stand still": lambda z: "stable" in z.wrong, "did not let go": lambda z: "release" in z.wrong,
        "hand not open enough": lambda z: bool(z.ajar()), "left its plan": lambda z: "schedule" in z.r["event_s"], "simulator broke": lambda z: "solver" in z.r["event_s"], "program broke": lambda z: "error" in z.r["events"],
        "did not find it": lambda z: z.r["refusal"] == "not_seen", "found no safe way": lambda z: z.r["refusal"] == "no_path"}
@@ -527,6 +537,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres 
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
+UNMADE = "These hands are not built. The time that they need to close is calculated and was never measured"
+TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
@@ -608,6 +620,13 @@ def tells(z, h, x):
     return bool(got) and z.in_accident(h) and any(limb(a) == named(got[1], got[2]) and (limb(b) == limb(a) if got[3] == "nothing" else z.is_it(got[3], b)) for a, b in ((h["part"], h["thing"]), (h["thing"], h["part"])))
 
 
+def built():
+    """Why the printed hands can't be called unbuilt and never measured any more, [] while they can: the code of their closing says that nobody has measured it, and STATUS.md that no robot has such a hand."""
+    code, status = (ROOT / "hardware" / "hand" / "mjcf.py").read_text(), (ROOT / "STATUS.md").read_text()
+    return ["hardware/hand/mjcf.py does not say any more that the closing was never measured"] * ("Never measured on a part" not in code) \
+        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status))
+
+
 def sentences(z, take, ref, words):
     """[(where it stands, sentence, right or wrong or None)] of one run"""
     s, r, out = words.said(take, words.moments(take) if z.r["executed"] else [], ref), z.r, []
@@ -622,12 +641,16 @@ def sentences(z, take, ref, words):
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
+    out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * (r["request"]["set"] == "dev150" and any(r["options"].values()) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
     want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN["edge"]] * (r["controller"] == "camera" and "edge" in on)          # who is told the room knows its edges
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
+    weighs = re.fullmatch(r"Each hand has a force sensor, here a perfect one\. The tilting part of the wrist weighs (\d+) g as drawn, (\d+) g here", s["sensor"])
+    out.append(("sensor", s["sensor"], bool(weighs) and f"it weighs {weighs[1]} g where the simulated robot has {weighs[2]} g" in (ROOT / "STATUS.md").read_text() if {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"} else s["sensor"] == ""))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:
@@ -641,7 +664,10 @@ def sentences(z, take, ref, words):
         out.append(("cause", s["cause"], judge(z, "cause", s["cause"])))
         out.append(("tile", s["short"], few(z, s["short"])))
         got = re.fullmatch(r" This is the most common cause of the failures left, (\d+) of (\d+)\.", s["often"])      # of the failures in the count that stands below it
-        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or bool(got) and not ref.get("count_task") and 0 < int(got[1]) <= int(got[2]) == ref["count"][1] - ref["count"][0]))
+        moved = re.fullmatch(r" The robot moved in (\d+) of the (\d+) failures left\. This is the most common cause among those, (\d+) of (\d+)\.", s["often"])
+        left = ref["count"][1] - ref["count"][0]
+        out.append(("how common", s["often"], s["often"] == "" and not ref.get("often") or not ref.get("count_task") and (bool(got) and 0 < int(got[1]) <= int(got[2]) == left
+                    or bool(moved) and r["executed"] and moved[1] == moved[4] and 0 < int(moved[3]) <= int(moved[1]) <= int(moved[2]) == left)))
     # What must not be left out: why the scorer failed the run, and a part of the room that the camera missed
     if r["executed"] and not r["delivered_with_touch"]:
         ended = any(judge(z, "", x) and re.search(r" ended [\d.]+ |open by|wiped|was pressed on|stand still|did not let go", x) for x in s["reason"].split(". ") for x in [x.rstrip(".")])
@@ -667,7 +693,7 @@ def sentences(z, take, ref, words):
     under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
     only = f"{OBJECT[z.task]} " * bool(ref.get("count_task"))                       # a count over one task names it, and it is the task of this run
     if ref.get("unscored"):                                                         # film/pick.py gives no such run once a list has counted it
-        out.append(("count", s["count"], s["count"] == "Not scored yet: nobody has counted this body, these hands and this controller together" and not of and bool(ref.get("uncounted"))))
+        out.append(("count", s["count"], s["count"] == "Not scored yet: no list has scored this body with these hands and this controller" and not of and bool(ref.get("uncounted"))))
     else:
         out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"] == "There is no count yet: " + ("this list holds only the run that is shown here" if ref.get("uncounted") else "the batch is not finished")))
     out.append(("source", s["source"], all(x in s["source"] for x in (f"request {r['request']['index']} of {r['request']['set']}", take["ref"]["batch"], take["commit"][:9]))))
@@ -679,6 +705,31 @@ def clip(take, ref):
     from . import words
     z = Run(take["record"], dict(contacts=spans([(t, a, b, *place) for t, a, b, place in take["touches"]]), about=take["about"]))
     return [f"{place}: {text}" for place, text, ok in sentences(z, take, ref, words) if not ok]
+
+
+@lru_cache(maxsize=None)
+def robots(batch):
+    """{(body, hand)} of all runs of a finished list, each record read in full"""
+    from score import table
+    return {(r["body"], r["hand"]) for x in table.lines(batch) for r in x["record"]["runs"]}
+
+
+def verified(v, texts):
+    """What the cards would say wrongly about the claim that separate agents have checked. Nothing is taken over from film/claim.py: the runs of the claim's list are counted here once more."""
+    import csv
+    path = ROOT / v["file"]
+    runs = [r for r in csv.DictReader(path.with_suffix(".csv").read_text().splitlines()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
+    sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
+    n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
+    status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
+    known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
+             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
+             f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
+             f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. The part of the wrist that tilts weighs {v['wrist_g']} g as drawn, {v['simulated_g']} g in the simulation"}
+    out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
+    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}", f"it weighs {v['wrist_g']} g where the simulated robot has {v['simulated_g']} g"
+    out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
+    return out + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------
@@ -738,6 +789,29 @@ def delay(z, x):
     return number(x, z["record"]["condition"]["delay_ms"]) and near(1e3 * z["entry"]["scene"]["errors"]["delay"], z["record"]["condition"]["delay_ms"]) and float(x) > 0
 
 
+def like_forecast(z):
+    """Are all errors and the servos of this hidden arm among those that the forecast draws from? Its zeros aside, which the calibration has changed."""
+    ranges, c, g = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["ranges"], z["record"]["condition"], z["entry"]["scene"]["errors"]["gears"]
+    return all(ranges[k][0] <= v <= ranges[k][1] for k, v in [*((k, c[k]) for k in ranges if k in c and k != "zero_mrad"), *g.items()]) and all(near(g[k], c[k], 1e-9) for k in g) and g["gain"] > 0
+
+
+@arm_rule(r"servo stiffness (\d+)%")
+def stiffness(z, x):
+    return like_forecast(z) and number(x, 100 * z["record"]["condition"]["gain"] / 32.)
+
+
+@arm_rule(r"Its servos follow published measurements: (\d+)% as stiff as set in the factory, ([\d.]+) degrees of play and (\d+)% of the load as friction in the gears, at most ([\d.]+) N m from the large ones")
+def measured(z, stiff, play, load, most):
+    c = z["record"]["condition"]
+    return stiffness(z, stiff) and mrad(play, c["gear_mrad"]) and number(load, 100 * c["gear_load"]) and number(most, c["big_Nm"])
+
+
+@arm_rule(r"This mock arm has the older, simpler servos\. The forecast for the real arm is made with servos after published measurements")
+def simpler(z):
+    ranges = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["ranges"]
+    return z["entry"]["scene"]["errors"]["gears"]["gain"] == 0 == z["record"]["condition"].get("gain", 0) and ranges["gain"][0] > 0
+
+
 @arm_rule(r"load readings noisy by ([\d.]+)%")
 def noisy(z, x):
     return number(x, 100 * z["entry"]["scene"]["errors"]["noise"])
@@ -759,9 +833,9 @@ def which_program(z, name, switched_on):
     return same(name, z["record"]["controller"], name, z["log"]["controller"], z["record"]["options"], z["entry"]["options"], [k for k, v in z["record"]["options"].items() if v], ["feel"] * (switched_on != "no options"))
 
 
-@arm_rule(r"A small arm moves a (\w+) to the green ring")
-def moves(z, thing):
-    return z["test"]["object"] == z["record"]["request"]["task"] == thing and not fault(z)
+@arm_rule(r"A small arm (?:moves a (\w+) to the green ring|lifts a (\w+) and sets it back)")
+def moves(z, thing, thing2):
+    return z["test"]["object"] == z["record"]["request"]["task"] == (thing or thing2) and not fault(z) and (z["test"]["pick"] == z["test"]["goal"]) == (thing is None)
 
 
 @arm_rule(r"A fault while a small arm carries a (\w+)")
@@ -769,9 +843,15 @@ def carries(z, thing):
     return z["test"]["object"] == thing and same(fault(z).get("moment"), "carrying", fault(z)["injected_in"], "carry")
 
 
-@arm_rule(r"The (\w+) has to end on the green ring as it lay or stood before, at most (\d+) mm off its middle, and the jaw has to let go")
-def wanted(z, thing, mm):
-    return z["test"]["object"] == thing and float(mm) == ARM_NEAR
+@arm_rule(r"The (\w+) has to (end on the green ring as it lay or stood before|stand again in the green ring where it stood before), at most (\d+) mm off its middle, and the jaw has to let go")
+def wanted(z, thing, how, mm):
+    return z["test"]["object"] == thing and float(mm) == ARM_NEAR and (z["test"]["pick"] == z["test"]["goal"]) == how.startswith("stand again")
+
+
+@arm_rule(r"It also turned by (\d+) degrees about its own axis\. That counts as standing\. By the older rule this try did not work")
+def rolled(z, x):
+    m = z["record"]["metrics"]
+    return same(z["test"]["object"], "plate", z["record"]["delivered"], True, m["stands"], True, m["unturned"], False) and number(x, abs(m["rolled_deg"]))
 
 
 @arm_rule(r"While the arm carries the (\w+), a fault is put in: (.+)")
@@ -790,21 +870,27 @@ def rehearsed(z, k, n, clean, n2):
     return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], n2, n) and int(clean) <= int(k)
 
 
-@arm_rule(r"This hidden mock arm worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
+@arm_rule(r"This hidden mock arm, drawn like those of the forecast, worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
 def strictly(z, k, n, thing, clean):
-    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k)
+    return same(int(k), z["of"]["worked"], int(n), z["of"]["tries"], int(clean), z["of"]["strict"], thing, z["test"]["object"]) and int(clean) <= int(k) and like_forecast(z)
 
 
-@arm_rule(r"(\d+) of (\d+) tries worked on (\d+) arms|On (\d+) other hidden mock arms, (\d+) of them made worse on purpose, the same program worked in (\d+) of (\d+) tries with the (\w+), in (\d+) of them without touching the table by accident")
-def elsewhere(z, k, n, arms, arms2, worse, k2, n2, thing, clean):
-    w = z["of"]["wider"]
-    return same(int(k or k2), w["worked"], int(n or n2), w["tries"], int(arms or arms2), w["arms"], z["entry"]["hidden_arm"] in w["seeds"], False, len({*w["seeds"]}), w["arms"]) \
-        and (thing is None or same(thing, z["test"]["object"], int(clean), w["strict"], int(worse), w["worse"])) and w["strict"] <= w["worked"] <= w["tries"]
+@arm_rule(r"(\d+) of (\d+) tries work, on (\d+) possible arms|(\d+) of (\d+) tries, (\d+) by the older rule|"
+          r"The forecast for the real arm, before it is calibrated: (\d+) of (\d+) tries with the (\w+) work, on (\d+) possible arms with errors that nobody can know yet")
+def foreseen(z, k, n, arms, k1, n1, old, k2, n2, thing, arms2):
+    """The forecast is added up here once more, by its arms and by how the tries ended, and it has to be that of the program of this try. A plate counts by the new rule only beside the count by the old one."""
+    w, all_ = z["of"]["forecast"], json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())
+    o = all_["objects"][z["test"]["object"]]
+    worked, tries, of = sum(o["per_arm"]), sum(o["outcomes"].values()), len(o["per_arm"])
+    return same(int(k or k1 or k2), worked, o["outcomes"]["worked"], worked, o["worked"], worked, int(n or n1 or n2), tries, o["of"], tries, int(arms or arms2 or of), of, len({*all_["arm_seeds"]}), of, thing or z["test"]["object"], z["test"]["object"],
+                all_["code"], z["record"]["hashes"]["code"], all_["status"], "uncalibrated", z["entry"]["hidden_arm"] in all_["arm_seeds"], False, (w["worked"], w["tries"], w["arms"]), (worked, tries, of)) \
+        and (k2 is not None or (int(old) if old else worked) == o["worked_and_not_turned"])
 
 
-@arm_rule(r"(\d+) of the (\d+) predictions for them came within 15 points")
-def told_before(z, k, n):
-    return same(int(k), z["of"]["wider"]["right"], int(n), z["of"]["wider"]["predictions"])
+@arm_rule(r"By the older rule, in which a plate must not turn about its own axis, it is (\d+)|Without touching the table by accident it is (\d+)")
+def foreseen_less(z, old, clean):
+    o = json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())["objects"][z["test"]["object"]]
+    return int(old or clean) == o["worked_and_not_turned" if old else "without_touching_the_table"] < o["worked"] and (clean is not None or z["test"]["object"] == "plate")
 
 
 @arm_rule(r"After its calibration and before its first try the simulator had predicted ([\d.]+)%, from (\d+) of (\d+) tries of (\d+) possible arms")
@@ -822,6 +908,48 @@ def went(z, thing, up, off, most):
 @arm_rule(r"(?:The jaw touches the table, to feel where it is: up to|The jaw felt for the table with up to) ([\d.]+) N, 10 N is allowed")
 def felt(z, force):
     return number(force, z["record"]["metrics"]["touch_N"]) and float(force) <= TOUCH_N and near(max(n for _, n, meant in z["about"]["table"] if meant), z["record"]["metrics"]["touch_N"]) and z["entry"]["options"].get("feel") is True
+
+
+def felt_nothing(z):
+    """The feeling step ended with a height for the table, and until then the jaw had touched no table."""
+    m, ended = z["record"]["metrics"], next((t for n, t in z["marks"] if n == "back off"), None)
+    return z["entry"]["options"].get("feel") is True and m.get("felt_mm") is not None and m["touch_N"] == 0 and ended is not None and all(t > ended and not meant for t, _, meant in z["about"]["table"])
+
+
+@arm_rule(r"The program believes that the jaw stands on the table\. It has not touched it")
+def false_table(z):
+    return felt_nothing(z)
+
+
+@arm_rule(r"The program took the table for ([\d.]+) mm (higher|lower) than planned, although the jaw had not touched it")
+def false_height(z, x, way):
+    felt = z["record"]["metrics"].get("felt_mm")
+    return felt_nothing(z) and number(x, abs(felt)) and (felt > 0) == (way == "higher")
+
+
+@arm_rule(r"Friction at the start of the slow descent looks like a touch, a known weakness")
+def known_weakness(z):
+    """The program found its table within a second and without a touch, and package 4 has written down why that happens."""
+    when, lines = dict((n, t) for n, t in z["marks"]), [json.loads(x) for x in (ROOT / "attempts.jsonl").read_text().splitlines() if x.strip()]
+    return felt_nothing(z) and when["back off"] - when["+feel table"] <= 1. and any(x.get("commit") == "89fb315" and "friction winds up" in x["why_failed"] and "counts as a touch in free air" in x["why_failed"] for x in lines)
+
+
+def on_top(z):
+    """Every touch of the object by a finger that began while the jaw was closing and whose hardest push points down rather than sideways: [(s, N, shape)]"""
+    when = dict((n, t) for n, t in z["marks"])
+    return [(x["start"], x["peak_N"], x["on"]) for x in z["about"].get("jaw", ()) if when["close"] <= x["start"] < when["home"] and x["down"] ** 2 >= .49 and x["down"] > 0]
+
+
+@arm_rule(r"(?:One finger presses on the (\w+) from above while the jaw closes: up to|While the jaw closed, one finger pressed on the (\w+) from above, with up to) ([\d.]+) N")
+def on_the_object(z, now, was, force):
+    top = max(on_top(z), key=lambda x: x[1], default=(0., 0., ""))
+    return on_nothing(z) and top[1] > 0 and number(force, top[1]) and (now or was) == ("handle" if (z["test"]["object"], top[2]) == ("spoon", "o0") else z["test"]["object"])
+
+
+@arm_rule(r"The jaw closed on nothing")
+def on_nothing(z):
+    r = z["record"]
+    return r["metrics"]["outcome"] == "missed" and "missed" in r["events"] and not r["delivered"] and not any(n == "lift" for n, _ in z["marks"])
 
 
 @arm_rule(r"That touch ended a moment too late: its last ([\d.]+) N count as an accident, and the strict score allows none")
@@ -872,11 +1000,12 @@ def stopped(z, k, n, k2, n2, kinds, times):
     return same(int(k or k2), z["of"]["ok"], int(n or n2), z["of"]["of"]) and (kinds is None or same(int(kinds), z["of"]["kinds"], int(times), z["of"]["moments"], int(kinds) * int(times), int(n2)))
 
 
-@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points, "
-          r"(\d+) of (\d+) for the other arms, batch (\S+)")
-def again(z, batch, arm, k, n, commit, version, right, of, right2, of2, batch2):
-    e, w = z["entry"], z["of"]["wider"]
-    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"], int(right2), w["right"], int(of2), w["predictions"], batch2, w["batch"],
+@arm_rule(r"Batch (\S+), hidden arm (\d+), try (\d+) of (\d+), commit (\w{9})\. A replay in MuJoCo ([\d.]+) that ends in the same state and writes the same log as the recorded try\. (\d+) of the (\d+) predictions of this batch came within 15 points\. "
+          r"Forecast: (\S+), batch (\S+), program (\w{8})")
+def again(z, batch, arm, k, n, commit, version, right, of, file, batch2, code):
+    e, w = z["entry"], json.loads((ROOT / "arm" / "results" / "forecast.json").read_text())
+    return same(batch, e["batch"], int(arm), e["hidden_arm"], int(k), z["record"]["request"]["index"] + 1, int(n), z["of"]["tries"], commit, z["commit"][:9], z["commit"], e["commit"], version, z["mujoco"], int(right), z["of"]["right"], int(of), z["of"]["predictions"],
+                file, "arm/results/forecast.json", [batch2], w["batches"], code, w["code"][:8], code, z["record"]["hashes"]["code"][:8],
                 z["replay"]["final"], e["final"], e["final"], z["record"]["hashes"]["final"], z["replay"]["log"]["same"], True, z["same_final_state"], True)
 
 
@@ -916,7 +1045,7 @@ def tried(z, said):
     """What a clip of the mock arm would say wrongly, or leave out. z: its take, said: everything in film/mock.py's words"""
     r, e, f = z["record"], z["entry"], fault(z)
     good = halted(z) if f else r["delivered"]
-    places = ("title", "arm", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
+    places = ("title", "arm", "servos", "controller", "asked", "end", "source", "count", *("prediction", "others") * (not f), *("fault", "injected", "torque_off", "redrawn") * bool(f))
     texts = [(k, said.get(k, "nothing is said")) for k in places]
     texts += [(k, x) for k in ("errors", "reason", "counted", *("wider",) * (not f)) for x in said.get(k, ["nothing is said"])] + [("told", x[2]) for x in said["told"]]
     out = [f"{k}: {x}" for k, x in texts if not (rules := [bool(g(z, *got.groups())) for pattern, g in TRIED if (got := pattern.fullmatch(x.rstrip(".")))]) or not all(rules)]
@@ -929,16 +1058,24 @@ def tried(z, said):
         top = max((k for k in range(len(rows)) if not rows[k][2]), key=lambda k: rows[k][1])
         start = next((k for k in range(top, 0, -1) if rows[k][0] - rows[k - 1][0] >= .051 or rows[k - 1][2]), 0)
         want += [rows[start][0]] * (start == 0 or rows[start][0] - rows[start - 1][0] >= .051)
+    blind, missed = not f and r["metrics"].get("felt_mm") is not None and not r["metrics"]["touch_N"], not f and r["metrics"]["outcome"] == "missed"
+    pushed = missed and on_top(z)
+    want = sorted(want + [t for n, t in z["marks"] if blind and n == "back off" or missed and n == "home"] + [x[0] for x in pushed or ()][:1])
     out += [f"told: at {[x[0] for x in said['told']]} s, and it happened at {want}"] * (len(want) != len(said["told"]) or not all(near(x[0], t, 1e-6) for x, t in zip(said["told"], want)))
     out += [f"step: {n} is called {x}" for (n, t), (at, x) in zip(z["marks"], said["steps"]) if ARM_STEPS.get(x) != n or t != at] + ["steps"] * (len(z["marks"]) != len(said["steps"]))
     # nothing may be left out: every error of this arm, a table that was touched by accident, a touch that was meant
     c = e["scene"]["errors"]
-    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
+    many = sum(map(bool, (c["dx"] or c["dy"], c["raise_m"], any(c["zero"][:6]), c["zero"][6], c["play"], c["mu"] != 1, c["friction"] != 1, c["delay"], c["gears"]["gain"], c["noise"], abs(c.get("read", .018) - .018) > 1e-9)))
     out += [f"errors: {len(said['errors'])} told, the arm had {many}"] * (len({*said["errors"]}) != many)
     story = ". ".join(said["reason"])
+    out += ["the servos are not those of the forecast beside them"] * (not f and not like_forecast(z))
     if not f:
         out += ["the accidental touch of the table is not told"] * (bool(r["metrics"]["table_N"]) and "accident" not in story) + ["the feeling is not told"] * (bool(r["metrics"]["touch_N"]) and "felt for the table" not in story)
-        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the count over the other arms is not told"] * (len(said.get("wider", ())) != 2)
+        out += ["the table that nobody touched is not told"] * (blind and "had not touched it" not in story) + ["the empty jaw is not told"] * (missed and "closed on nothing" not in story)
+        out += ["the finger on the object is not told"] * (bool(pushed) and "from above" not in story) + ["nobody looked at what the jaw did to the object"] * (missed and "jaw" not in z["about"])
+        out += ["the goal is not told"] * ("from the middle of its goal" not in story) + ["the forecast for the real arm is not told"] * (not any("forecast for the real arm" in x for x in said.get("wider", ())))
+        out += ["the turning of the plate is not told"] * (r["delivered"] and r["metrics"].get("unturned") is False and "about its own axis" not in story)
+        out += ["the older rule for the plate is not told"] * (z["test"]["object"] == "plate" and not any("older rule" in x for x in said.get("wider", ())))
     else:
         out += ["the stop is not told"] * ("torque was off" not in story)
     return out

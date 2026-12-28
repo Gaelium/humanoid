@@ -95,20 +95,23 @@ def runs(who, condition):
     return {r["request"]["index"]: r for r in got}
 
 
-def leading(rs):
-    """The most common cause among the runs that missed the headline; of equals the one named first in rig/record.py."""
-    n = Counter(r["cause"] for r in rs.values() if not r["delivered_with_touch"])
+def leading(rs, moved=False):
+    """The most common cause among the runs that missed the headline; of equals the one named first in rig/record.py. moved: only among those in which the robot moved, because a
+    robot that found no way at all stands still."""
+    n = Counter(r["cause"] for r in rs.values() if not r["delivered_with_touch"] and (not moved or r["executed"]))
     return max(n, key=lambda c: (n[c], -record.CAUSES.index(c)), default=None)
 
 
 def common(clip):
-    """[how many of the runs that missed the headline have the leading cause, how many missed it] when the rule of this clip asks for that cause, else None"""
+    """[how many of the runs that missed the headline have the leading cause, how many missed it] when the rule of this clip asks for that cause, else None. When the rule asks for runs in
+    which the robot moved, both numbers are of those, and a third one says how many missed it in all."""
     want = {n: z for n, z in clip.get("rule", {}).get("first_where", {}).items() if isinstance(z, dict) and z.get("cause") == "leading"}
     if len(want) != 1 or len(clip["of"]) != 1:
         return None
-    rs = runs(shots()["who"][clip["of"][0]], clip["condition"])
-    missed = [r["cause"] for r in rs.values() if not r["delivered_with_touch"]]
-    return [missed.count(leading(rs)), len(missed)]
+    rs, moved = runs(shots()["who"][clip["of"][0]], clip["condition"]), want[clip["of"][0]].get("executed") is True
+    every = [r for r in rs.values() if not r["delivered_with_touch"]]
+    missed = [r["cause"] for r in every if not moved or r["executed"]]
+    return [missed.count(leading(rs, moved)), len(missed)] + [len(every)] * moved
 
 
 def fits(r, want, top):
@@ -154,7 +157,7 @@ def choose(rule, sides):
     task = want.pop("task", None)
     if set(want) - set(sides):
         raise ValueError(f"The rule names {sorted(set(want) - set(sides))}, the clip shows {sorted(sides)}")
-    top = {n: leading(s) for n, s in sides.items()}
+    top = {n: leading(s, want.get(n, {}).get("executed") is True) for n, s in sides.items()}
     found = [i for i in shared if task in (None, first[i]["request"]["task"]) and all(fits(sides[n][i], z, top[n]) for n, z in want.items())][:1]
     # one side may hold only a part of the set. A request that it lacks, and that fits as far as the others say, could be the first one
     lost = [i for i in sorted(set().union(*sides.values()) - {*shared}) if i < min(found, default=10**6) and task in (None, next(s[i] for s in sides.values() if i in s)["request"]["task"])
