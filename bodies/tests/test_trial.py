@@ -160,6 +160,17 @@ class Design(unittest.TestCase):
         self.assertFalse([j for j in drawn if j["index"] in gone[j["set"]]])
         self.assertEqual({(j["controller"], *j["conditions"]) for j in drawn}, {("known", "firstbuild"), ("camera", "firstbuild")})
 
+    def test_another_draw_is_a_study_with_errors_of_its_own(self):
+        own, p = sets.salt("dev150"), dict(set="dev150", index=0, controller="known", conditions=["none"])
+        for wrong in (dict(draw=1), dict(draw=-1, study=True), dict(draw="1", study=True)):
+            with self.assertRaisesRegex(ValueError, "says study"):
+                trial.one(dict(p, **wrong))
+        seen = []
+        for n in (0, 1, 2):
+            with trial.redrawn(dict(p, draw=n, study=True)):
+                seen.append(sets.salt("dev150"))
+        self.assertEqual((seen[0], len(set(seen)), sets.salt("dev150")), (own, 3, own))
+
     def test_what_a_job_names(self):
         job = dict(set="homesfour", index=3, more=[dict(block="homesfive", indices=[1, 2])], other=dict(set="dev150", index=9))
         self.assertEqual(sorted(trial.named(job, ("homesfour", "homesfive"))), [("homesfive", 1), ("homesfive", 2), ("homesfour", 3)])

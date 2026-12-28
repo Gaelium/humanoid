@@ -30,6 +30,7 @@ Two bodies carry the same camera as outboard155 on their own head (eye_m in data
 to frames from the right post of outboard155, so that column judges the software on this body as much as the body.
 """
 import argparse
+import contextlib
 import json
 from collections import Counter
 
@@ -126,6 +127,25 @@ def fresh(side, name="drawn"):
             yield dict(set=where, index=index, controller=controller, conditions=["firstbuild"], contacts="all", **given, **more)
 
 
+@contextlib.contextmanager
+def redrawn(p):
+    """"draw": N in a job gives the same request other hidden errors, tolerances and noise, N of 1 and more. It answers how often a program fails, where one draw says only whether it did. Such a run
+    is a study and in no headline; its record has another salt."""
+    n = p.get("draw", 0)
+    if not n:
+        yield
+        return
+    if p.get("study") is not True or not isinstance(n, int) or n < 1:
+        raise ValueError("draw is a whole number from 1 on, and such a job says study: true")
+    from score import sets
+    own = sets.salt
+    sets.salt = lambda *given, **more: f"{own(*given, **more)}|draw {n}"
+    try:
+        yield
+    finally:
+        sets.salt = own
+
+
 def may(body, controller, switches):
     """Planner switches on another body: all of them on a flat one, those of SWITCHES with the exact room on the others of SWITCHED."""
     from . import model
@@ -181,7 +201,7 @@ def one(p):
     try:
         if body != "outboard155":
             controllers.WHERE.update({k: f"bodies.trial:{k}" for k in ("known", "camera")})
-        with bodies.using(body, p.get("hand", "broad")):
+        with bodies.using(body, p.get("hand", "broad")), redrawn(p):
             return run.one(p)
     finally:
         controllers.WHERE.clear()

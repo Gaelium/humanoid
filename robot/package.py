@@ -232,6 +232,7 @@ UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 UNITS["bare"]=replace(UNITS["blocks"],case=())
 UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
 UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
+UNITS["hull"]=Unit(case=UNITS["drawn"].case,tail=UNITS["drawn"].tail,more=OUTSIDE)      # as large as drawn and without any weight beyond the 92 g
 
 
 def fit_unit(xml,unit,sample=None):
