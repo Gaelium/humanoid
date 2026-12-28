@@ -39,15 +39,15 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge (printed hand) all 14 test modules pass and 60 of 60 regression runs kept their final state. The merge was on GitHub about an hour before that, because an agent pushed it by accident.
+- After the last merge (films, 28 December) the three test modules it touches pass and 60 of 60 regression runs kept their final state. The merge before it (printed hand, 14 of 14 modules) was on GitHub an hour before its tests ended, because an agent pushed it by accident.
 - Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
-- Twenty clips in `work/films/sim/`. New: `8-new-design` (a model, no run) and four runs of the newest design with the new hands and the round 4 controller, picked by a rule
-  committed before they ran: 2 of 4 delivered with touch, which is no score. The two of the mock arm with block and spoon show the older program and the older forecast: don't share
-  them before they are redrawn.
+- **Films:** 27 in `work/films/sim/`, all of them true by `python -m film check`. A separate reader has cleared 26 for showing to others, with a caveat each; `try-beside` is only a test of the tool. Best for outsiders:
+  `7-reel` (89 s). The verified controller beside the original one: `9-before-after`. New hands: 3 of 4 runs delivered with touch, 2 of 4 before the hand's repair, which is no score. Mock arm: block, plate and spoon with
+  the present program, on one hidden arm 20, 19 and 1 of 20 tries. The spoon program believes in a table it hasn't touched; that is known and has a way round it (thick handle, without feeling).
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The camera's failures (running); the wrist as a design that can be built (running); AhaRobot with the newer controller; clip 6 again (its program is merged now), then the reel.
+The camera's failures (running); the wrist as a design that can be built (running); AhaRobot with the newer controller.
 
 ## Blocked until the owner is back
 
