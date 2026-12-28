@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 import mujoco as mj
 import numpy as np
 
-from hardware.hand import cell, grip, joint, mjcf, onrobot, order, params as P, price, reach, spring, sprung, teeth, wrist, wristparams as W, yoke
+from hardware.hand import bricks, cell, grip, joint, loop, mjcf, onrobot, order, params as P, price, reach, spring, sprung, teeth, wrist, wristparams as W, yoke
 from robot.machine import DESIGNS, Build
 
 HERE = Path(__file__).resolve().parents[1]
@@ -894,42 +894,55 @@ class Hand(unittest.TestCase):
 
     def test_every_part_of_the_wrist_holds(self):
         """The parts from the axle to the forearm tube that have a row, at 1.5 times the largest load of a robot that never tips over and at all that the palm holds, each with 1.5 times the largest push.
-        Two parts do not hold that, the yaw belt and the printed pulleys of the yaw servos, and yoke.py says so: this test knows both by name, so that no third one creeps in. What has no row at all stands in yoke.OPEN."""
+        None is over its limit. What has no row at all stands in yoke.OPEN."""
         names = {r[0] for r in cell.margins() + yoke.margins()}
         for part in ("leaves", "bar", "M3 of the bar", "M5 of the bar", "M5 of the stack", "bracket", "tongue", "bearing plate", "spacers", "axle", "bearings 6801", "legs of the hub", "M6 of the pitch axis", "pitch wheels",
-                     "bearings 609", "arms", "arms on cross plates", "cross plates", "spindle", "yaw bearing 6904", "yaw bearing 6804", "yaw pulley", "yaw servo pulleys", "block", "pitch pinions", "pins of a pitch pinion", "roll wheel", "roll pinions", "roll horn set screws", "pitch horn set screws",
-                     "yaw belt", "stop of servo plate", "M5 of the servo plate", "M5 of the block"):
+                     "bearings 609", "arms", "arms on cross plates", "cross plates", "spindle", "yaw bearings 6904", "yaw pulley", "yaw servo pulleys", "clutch", "bridge", "cage", "M5 of the cage", "pin of the cage", "pitch pinions", "pitch neck",
+                     "cheeks", "case of a pitch servo", "case of a yaw servo", "roll wheel", "roll pinions", "roll horn set screws", "pitch horn set screws", "yaw belt", "stop of servo plate", "M5 of the servo plate"):
             self.assertIn(part, names)
         for case, most in (("largest", .9), ("x 1.5", .95), ("palm", 1.)):
-            over = [r[:2] for r in cell.margins(case) + yoke.margins(case) if not 0. < r[2] < most * r[3]]
-            self.assertEqual(sorted(over), [("yaw belt", "one strand, what the catalogue allows"), ("yaw servo pulleys", "set screws of the horn press, torque and side pull")], case)
-        belt = next(r for r in yoke.margins("largest") if r[0] == "yaw belt")
-        self.assertLess(belt[2], 1.01 * belt[3])                    # at the largest load itself, without a factor, it is just at what the catalogue allows
-        pulley = next(r for r in yoke.margins("largest") if r[0] == "yaw servo pulleys")
-        self.assertLess(pulley[2], pulley[3])                       # it holds the largest load of the runs, but nothing on top
-        self.assertEqual(yoke.GIVES, ("yaw belt", "yaw servo pulleys"))
+            over = [r for r in cell.margins(case) + yoke.margins(case) if not 0. < r[2] < most * r[3]]
+            self.assertEqual(over, [], case)
+        self.assertEqual(yoke.GIVES, ())
         breaks = next(r for r in yoke.margins("palm") if r[1] == "one strand, where it breaks")
         self.assertLess(breaks[2], .5 * breaks[3])
         for case in ("x 1.5", "palm"):                              # everything has the factor, the push too
             self.assertAlmostEqual(cell.cases()[case]["push"], joint.SAFETY * cell.PUSH)
-        self.assertGreater(yoke.about_yaw("x 1.5"), 2e3 * W.STALL_NM * W.PULLEY["yaw"] / W.PULLEY["servo"])            # a crash asks more of the yaw drive than its servos
-        self.assertIn("THE YAW BELT DOES NOT HOLD", yoke.__doc__)
-        self.assertIn("NOR DO THE PRINTED PULLEYS", yoke.__doc__)
-        for words in ("shaft of the pitch servo", "shaft of the yaw servos", "case of the yaw servos", "belt", "a strong pull on the hand", "horns", "brake"):
+        for words in ("clutch", "shafts of the servos", "gears of the servos", "cases of the servos", "belt", "teeth", "horns", "brake"):
             self.assertIn(words, yoke.OPEN)
-        self.assertGreater(yoke.yaw_shaft(), 1e3 * W.STALL_NM / 10. / np.cos(np.radians(20.)))          # more than the teeth ask of the shaft of a pitch servo
+
+    def test_clutch_of_the_yaw_joint(self):
+        """A crash asks more of the yaw drive than its servos can give, and nothing behind the clutch gets it. Without the clutch the rows would fail again. By hand, from the numbers of the drawing."""
+        r, small = 32 * 5. / (2. * np.pi), 26 * 5. / (2. * np.pi)
+        stall = 2e3 * W.STALL_NM * r / small
+        self.assertAlmostEqual(yoke.STALL, stall)
+        self.assertGreater(1e3 * W.SLIP[0], 1.1 * stall)            # it never slips in work
+        self.assertGreater(yoke.about_yaw("x 1.5"), 1e3 * W.SLIP[1])
+        for case in ("x 1.5", "palm"):
+            self.assertAlmostEqual(yoke.behind_clutch(case), 1e3 * W.SLIP[1])
+            self.assertAlmostEqual(yoke.belt_pull(case), 1e3 * W.SLIP[1] / r + 120.)
+        mean, area, force, spring = yoke.clutch()
+        self.assertAlmostEqual(2. * yoke.LINING[0] * force * mean, 1e3 * W.SLIP[1])            # two faces rub
+        self.assertAlmostEqual(spring / 119., 1., 1)                # N at three quarters of its way, catalogue value of a 6 x 3.2 x .3 spring
+        self.assertLess(yoke.WORK * 2e3 / small, 1e3 * yoke.ALL_DAY / small)
+        with mock.patch.object(W, "SLIP", (8.2, 1e3)):              # a clutch that is stuck
+            over = {(a, b) for a, b, v, limit, _ in yoke.margins("palm") if v > limit}
+        self.assertTrue({("yaw belt", "one strand, what the catalogue allows"), ("case of a yaw servo", "three 2 mm screws hold its torque alone")} <= over, over)
+        ways = yoke.ways()
+        self.assertGreaterEqual(len(ways), 4)
+        self.assertEqual([way for way, (rows, *_) in ways.items() if all(a < b for a, b, _ in rows.values())], [next(iter(ways))])           # only the one that is drawn holds
+        for words in ("THE PROGRAM DOES NOT NOTICE", "WITHOUT POWER THE HAND FALLS", "over the limit and not just at it"):
+            self.assertIn(words, " ".join(yoke.__doc__.split()))
 
     def test_stop_of_the_servo_plate(self):
-        """What holds the plate of the yaw servos against the belt, by hand: no friction, and one of its two screws is enough."""
-        about, r = yoke.about_yaw("palm"), 27 * 5. / (2. * np.pi)
-        self.assertAlmostEqual(yoke.belt_pull("palm"), about / r + 120.)
-        self.assertAlmostEqual(yoke.belt_pull("largest"), 646., delta=10.)          # N, the reader's 640
+        """What holds the plate of the yaw servos against the belt, by hand: no friction, and one of its two screws is enough. The nut touches with its round face."""
         rows = {r_[1]: r_ for r_ in yoke.stop("palm")}
-        self.assertAlmostEqual(rows["one nut presses on the edge of its pocket"][2], yoke.belt_pull("palm") / (2.6 * W.SHEET8), 6)
+        half, flat = W.SHEET8 / 2., W.JACK["slot"]
+        z = (np.arange(4000) + .5) / 4000. * half
+        area = 4. * np.mean(np.sqrt(3.45**2 - z**2) - flat) * half  # a round face of 6.9 mm on the edge of a sheet, a slot in the middle
+        self.assertAlmostEqual(rows["the round face of one nut on the edge of its pocket"][2] / (yoke.belt_pull("palm") / area), 1., 3)
+        self.assertGreater(joint.tension(1.3, yoke.ARMS, 5.) / yoke.face(2.75, W.SHEET4, yoke.NUT_FACE), 3. * joint.YIELD["6061-T6"])         # why a washer lies under the nuts of the arms
         self.assertAlmostEqual(yoke.dents(145.), 2292., delta=5.)
-        lone = yoke.with_belt("x 1.5", 1.5 * cell.PUSH)[0]
-        self.assertGreater(lone, yoke.BALL6804)                     # said in OPEN
-        self.assertLess(yoke.with_belt("palm")[0], yoke.at_yaw("palm")[0] * 1e3 / yoke.SPAN)            # with the signs of the runs the strict row is the larger one
         f, L = W.SAG[0], np.hypot(W.PULLEY["x"], W.PULLEY["y"])
         self.assertAlmostEqual(f * L / (4. * yoke.TIGHT), W.SAG[1], delta=.3)       # N in the middle of a strand and mm that it gives way
         self.assertGreaterEqual(cell.cases()["x 1.5"]["bend"], joint.SAFETY * joint.seat_load() - 1e-9)
@@ -938,7 +951,66 @@ class Hand(unittest.TestCase):
         self.assertLess(cell.slips("palm")[2], .5)                  # degrees that the bar may turn on its pad
         for words in ("No stop protects it", "bench"):
             self.assertIn(words.lower(), cell.__doc__.lower())
-        self.assertTrue({"brake", "shaft of the pitch servo", "teeth"} <= set(yoke.OPEN))
+        for case in cell.CASES:                                     # the yoke leans in the cage, the arms stay clear of it
+            tilt, up, air = yoke.leans(case)
+            self.assertLess(up, .25 * air)
+            self.assertLess(*yoke.aside(case))
+
+    def test_pitch_drive_and_falling_hand(self):
+        """The bearing of the neck takes the push of the teeth, not the shaft of the servo. Without power the hand falls: a free fall by hand, and friction that slows it."""
+        push, row = yoke.neck("palm")
+        self.assertAlmostEqual(push, yoke.SHARE * yoke.about_pitch("palm") / 22. / np.cos(np.radians(20.)), 6)
+        ball, teeth_ = 34.875 - 5., .5 * (18.525 + 24.35)           # |y| of the middle of the 3804 and of the teeth that touch: they stand beside it, so one row carries more than the push and the other pulls
+        near, far = np.linalg.solve([[1., 1.], [ball - yoke.ROWS / 2., ball + yoke.ROWS / 2.]], [push, push * teeth_])
+        self.assertAlmostEqual(near / row, 1., 1)
+        self.assertTrue(far < 0. < push < near)
+        free, slow, hand = yoke.falls(1., None), yoke.falls(1., "m1"), yoke.falls(0., "m1")
+        self.assertAlmostEqual(free["joules"], free["start"], delta=.03 * free["start"])       # from forward to straight down the weight does its torque times one radian
+        self.assertLess(slow["speed"], .3 * free["speed"])
+        self.assertGreater(slow["s"], 3. * free["s"])
+        self.assertGreater(hand["holds"], hand["start"])            # the friction of two servos, as others measured it, holds an empty hand
+        self.assertIsNone(hand["s"])
+
+    def test_bricks(self):
+        """A straight bar that sticks out of a wall, against the formula, and with a CAD Python the yoke itself with coarser bricks than those of yoke.BRICKS."""
+        solid = dict(part=np.ones((4, 4, 40), int), h=2., **{"from": np.zeros(3)})
+        nodes, corners, solve, mises = bricks.frame(solid, 2., lambda n, c, p: np.repeat(n[:, 2:] < 1e-9, 3, 1))
+        end, f = nodes[:, 2] > 79.9, np.zeros((len(nodes), 3))
+        f[end, 0] = 100. / end.sum()
+        u = solve(f.reshape(-1, 1))[:, 0]
+        self.assertAlmostEqual(u.reshape(-1, 3)[end, 0].mean() / (100. * 80.**3 / (3. * 69e3 * 8.**4 / 12.)), 1., delta=.03)
+        middle = abs(nodes[corners][:, :, 2].mean(1) - 41.) < .1
+        self.assertAlmostEqual(mises(u)[middle].max() / (100. * 39. * 6. / 8.**3 * (3. + 1. / np.sqrt(3.)) / 4.), 1., delta=.05)
+        for case in ("largest", "x 1.5", "palm"):                   # the loads of a case add up to the moment that yoke.margins takes at the lower bearing
+            z, most = W.YAW_Z[0] + 4.5, 0.
+            for name, w in bricks.loads(case).items():
+                force = {(hole, s): np.array([w.get((hole, s, k), 0.) for k in "xyz"]) for hole in ("axle", "neck") for s in (1, -1)}
+                m = sum(np.cross([0., s * sum(W.ARM) / 2., (0. if hole == "axle" else W.AXIS) - z], v) for (hole, s), v in force.items())
+                m = m + sum(np.array([0., w.get(("neck", s, "my"), 0.), w.get(("neck", s, "mz"), 0.)]) for s in (1, -1))
+                most = max(most, 1e-3 * np.hypot(*m[:2]))
+            self.assertTrue(.95 < most / yoke.at_yaw(case)[0] < 1.2, (case, most, yoke.at_yaw(case)[0]))
+        cad = os.environ.get("HAND_CAD_PYTHON")
+        if cad:
+            with tempfile.TemporaryDirectory() as folder:
+                subprocess.run([cad, "-B", "-m", "hardware.hand.bricks", "--solids", folder], cwd=ROOT, env=dict(os.environ, PYTHONPATH="", PYTHONDONTWRITEBYTECODE="1"), check=True, capture_output=True)
+                for case, found in bricks.run(folder, 4).items():
+                    for a, (k, b) in zip(found, yoke.BRICKS[case].items()):
+                        self.assertTrue(.65 < a / b < 1.35, (case, k, a, b))
+
+    def test_cable_at_the_pitch_axis(self):
+        """The loop through the whole travel: its ends stay where they are tied, its length too, and its smallest radius is the one that the texts name."""
+        shapes = loop.shapes()
+        self.assertEqual((max(shapes), min(shapes)), (20, -103))
+        for deg, (points, r, _) in shapes.items():
+            a, (x, _, z) = np.radians(deg), W.LOOP["at"]
+            np.testing.assert_allclose(points[[0, -1]], [[0., W.CROSS[0][0]], [x * np.cos(a) - z * np.sin(a), x * np.sin(a) + z * np.cos(a)]], atol=1e-6)
+            self.assertAlmostEqual(np.hypot(*np.diff(points, axis=0).T).sum(), W.LOOP["long"], 6)
+        self.assertTrue(9.5 < min(r for _, r, _ in shapes.values()) < 10.5)
+        self.assertGreater(shapes[-1][1], 15.)
+        long = 40. * np.pi                                          # a half circle of radius 40 between two points 80 mm apart is the shape without any force
+        bow, force = loop.rod((0., 0.), 0., (0., 80.), np.pi, long, np.linspace(0., np.pi, loop.PIECES + 1))
+        np.testing.assert_allclose(np.diff(bow), np.pi / loop.PIECES, atol=2e-4)
+        self.assertLess(np.hypot(*force), 1e-4)
 
     def test_teeth_are_those_that_are_cut(self):
         """teeth.py against Lewis' table for a sharp corner, and what the first drawing got wrong: less metal at the root is more stress, and the thinnest tooth that the shop may cut counts."""
@@ -1003,14 +1075,16 @@ class Hand(unittest.TestCase):
         self.assertIn("58 degrees up", " ".join(yoke.__doc__.split()))
         self.assertGreater(w["swing"]["yaw_free_deg"], W.YAW_TURN)  # the first drawing ran into the block after 11 degrees and nobody had turned it
         self.assertGreater(w["swing"]["yoke_to_forearm_mm"], 1.)
-        for name, deep in w["threads_mm"].items():
-            self.assertGreaterEqual(deep, 1.2 * 4. if name[:4] in ("post", "hub0", "hub1", "hub2", "foot") else 4., name)
+        for name, deep in w["threads_mm"].items():                  # an M3 of the clutch pulls with 160 N, a tenth of what it bears
+            self.assertGreaterEqual(deep, 1.2 * 4. if name[:4] in ("post", "hub0", "hub1", "hub2", "foot") else 3.5 if name.startswith("clutch") else 4., name)
+        free = w["swing"]["loop"]                                   # the cable at the pitch axis touches nothing on its way
+        self.assertGreater(min(free["unit"][0], free["yoke"][0]), 2.)
         x0, x1, _, _, z0, z1 = w["box_mm"]
         self.assertLessEqual(z1, 26.)                               # more above the pitch axis cost a delivery under a cabinet in the simulation
         self.assertLess(np.hypot(min(map(abs, (x0, x1))), max(-z0, z1)), W.SWING)
         self.assertTrue(250. < w["pitching"]["g"] < 400.)           # the simulated robot has 92 g there
         printed = {n for n, p in w["parts"].items() if p["made"] == "printed"}
-        self.assertEqual(printed, {"block", "spool", "tray", "pulley+1", "pulley_ring", "pulley_lid", "yaw_shim"})
+        self.assertEqual(printed, {"spool", "tray", "pulley_ring", "yaw_shim"})
         for name in printed:
             self.assertLess(max(w["parts"][name]["box_mm"]), 200., name)
         self.assertFalse(printed & set(cad_names(mjcf.manifest())))
@@ -1047,7 +1121,7 @@ class Hand(unittest.TestCase):
                 need = sum(p["count"] * p["print_g"] for p in parts if p["material"] == material)
                 have = sum(1000. * float(r[hand]) for r in rows if r["component"].startswith(name))
                 self.assertLess(need, have, (hand, material))
-        need = sum(p["count"] * p["g"] for p in mjcf.manifest()["wrist"]["parts"].values() if p["made"] == "printed")          # for one wrist, without the jig and supports
+        need = sum(p["count"] * p["g"] for p in mjcf.manifest()["wrist"]["parts"].values() if p["made"] == "printed")          # for one wrist, without supports
         row = next(r for r in rows if r["id"] == "petg_wrist")
         self.assertLess(1.05 * need, 1000. * float(row["broad"]))
         self.assertGreaterEqual(float(row["buy_pair"]), float(row["broad"]) + float(row["slim"]))
@@ -1079,17 +1153,18 @@ for name, value in (("fasteners", turned), ("SPANNER", {**C.SPANNER, 3.: (13., 9
 
     @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to rebuild the solids")
     def test_page_of_the_wrist_says_what_is_left_to_do(self):
-        """Every hole that the shop may refuse, every seat with its room, and the first order stand on the page; the arm that is cut has no 2.4 mm holes; a yoke that turns is caught when the block hangs lower."""
+        """Every hole that the shop may refuse, every seat with its room, and the first order stand on the page; a yoke that turns is caught when the cage hangs lower."""
         with tempfile.TemporaryDirectory() as folder:
             self.cad("--out", folder, program=("-m", "hardware.hand.wristcad"))
             out = Path(folder) / "WRIST_NOT_RELEASED"
             page = (out / "READ_ME_WRIST_NOT_RELEASED.txt").read_text()
-            for words in ("NOT part of the coupon plates", "ASK THE SHOP FIRST", "3.3, 4.2 mm", "3.2, 3.4 mm", "mm wide at the bottom", "FIRST ORDER", "BY HAND AFTERWARDS", "retaining compound", "printed jig"):
+            for words in ("NOT part of the coupon plates", "ASK THE SHOP FIRST", "3.3, 4.2 mm", "2.5, 5.3 mm", "mm wide at the bottom", "FIRST ORDER", "BY HAND AFTERWARDS", "retaining compound", "ORDER OF THE TRIALS", "WITHOUT POWER THE HAND FALLS",
+                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933"):
                 self.assertIn(words, page)
-            for name in ("pinion", "pinion_fatter", "pinion_fattest", "roll_pinion_fattest", "arm", "pulley_yaw"):
+            for name in ("pinion", "pinion_fatter", "pinion_fattest", "roll_pinion_fattest", "arm", "cage_top", "hub", "rim_web", "bridge"):
                 self.assertIn(name, page)
                 self.assertTrue((out / "sheets" / f"{name}.dxf").stat().st_size > 1000, name)
-            for words in ("12.9", "10.9", "45H", "NEVER stainless", "5052-H32 .090", "It advises twice the thickness", "The smallest pieces", "set screws", "half a turn each", "1.30 of 6.35", "1.85 of 6.35"):
+            for words in ("12.9", "10.9", "45H", "NEVER stainless", "5052-H32 .090", "It advises twice the thickness", "The smallest pieces", "set screws", "with the fingers until they touch", "core_a 1.23 of 4.83", "1.85 of 6.35"):
                 self.assertIn(words, page)
             self.assertNotIn("6061-T6 .090", page)
             self.assertNotIn("nothing that has to be fitted by hand", " ".join((page + cell.__doc__).split()))
@@ -1102,14 +1177,14 @@ with mock.patch.object(W, "PAD", (6.3, -32., 6.3)):
     print("caught", sorted(C.too_small()))
 C.build.cache_clear()
 print("small", {n: v for n, (_, v) in C.small_holes().items() if n in ("arm+1", "pinion+1", "nutbar")})
-with mock.patch.object(W, "BLOCK", dict(W.BLOCK, z=(96.2, 142.))), mock.patch.object(W, "YAW_TURN", 40.):
+with mock.patch.object(W, "CAGE", dict(W.CAGE, low=(96.2, 105.))), mock.patch.object(W, "YAW_TURN", 40.):
     C.build.cache_clear()
     print("turns", export.swings(C.placed())["yaw_free_deg"])
 """))
         least, caught, small, turns = said.splitlines()
-        self.assertEqual(least, "least {} [] 1.3 True")             # every sheet piece is large enough for the shop, every sheet is one that it has, every screw has its class
+        self.assertEqual(least, "least {} [] 1.23 True")             # every sheet piece is large enough for the shop, every sheet is one that it has, every screw has its class
         self.assertEqual(caught, "caught ['pad_a']")                # the pad as it was before 27 December
-        self.assertEqual(small, "small {'nutbar': [4.2], 'arm+1': [5.3], 'pinion+1': [3.2, 3.4]}")
+        self.assertEqual(small, "small {'nutbar': [4.2], 'arm+1': [2.5, 5.3], 'pinion+1': [3.2]}")
         self.assertLess(float(turns.split()[1]), 20.)
 
     @unittest.skipUnless(os.environ.get("HAND_CAD_PYTHON"), "set HAND_CAD_PYTHON to build every number the page allows")
