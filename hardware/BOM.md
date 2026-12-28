@@ -74,7 +74,7 @@ does not constitute a supplier quote. Recalculate with `python -m scripts.bom`.
 | [ESP32-S3 Feather 5323 local motion and transport](https://www.adafruit.com/product/5323) | 1 | $17.50 | $17.50 | listed | verify stock |
 | [CAN TTL step level buffers local watchdog PCBs and connectors](https://www.digikey.com/) | 1 | $32.00 | $32.00 | estimate | selection pending |
 | [Magnetic encoder breakout and magnet at each wheel and lift output](https://www.adafruit.com/) | 4 | $5.00 | $20.00 | estimate | commodity |
-| [5 kg 4 wire load cell one per hand axial flexure](https://www.adafruit.com/product/4541) | 2 | $3.95 | $7.90 | listed | verify stock |
+| [50 kg single point load cell Phidgets 3135 one per wrist](https://www.phidgets.com/?prodid=226) | 2 | $7.00 | $14.00 | listed | 40 in stock 27 December 2026. Totals above still hold $7.90 for the cells of the first design |
 | [NAU7802 bridge ADC one per hand](https://www.adafruit.com/product/4538) | 2 | $5.95 | $11.90 | listed | verify stock |
 | [Contact switches and pressure strips for two grippers](https://www.digikey.com/) | 1 | $16.00 | $16.00 | estimate | quote required |
 | [Dock saddles passive mop spring removable stops and markings](https://www.mcmaster.com/) | 1 | $21.00 | $21.00 | estimate | printer plus stock |

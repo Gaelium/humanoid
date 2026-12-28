@@ -96,7 +96,7 @@ def origin(names):
 
 
 def options(p):
-    return dict(p.get("options", {}), **({"planner": p["planner"]} if p.get("planner") else {}))
+    return dict(p.get("options", {}), **{k: p[k] for k in ("planner", "wrist") if p.get(k)})
 
 
 def named(n):

@@ -8,6 +8,8 @@ A job of ``loads`` takes the parameters of bodies.trial:one and returns the same
 tick of 5 ms, the force between the wrist and everything that turns with the roll joint, and moves it to the seat of the axle. A blow
 shorter than a tick can be higher than what is read here.
 
+It also keeps how far each hand pitched up, by how far its palm had rolled (metrics.axle.up): the drawn wrist goes less far than the simulated joint, manifest.json, swing.
+
 A run counts as gone wrong from its accident or from the moment its object falls, whichever is first. A load after that is what a crash asks of
 the hand and no working load, but the joint has to survive it too.
 """
@@ -69,12 +71,17 @@ class Meter:
         import mujoco as mj
         self.mj, self.robot, self.bodies = mj, robot, [robot.m.body(t + "wrist").id for t in "ab"]
         self.seat = 1e-3 * np.array([P.AXLE_SEAT, 0., 0.])
+        self.turns = [[int(robot.m.joint(t + k).qposadr[0]) for k in ("pitch", "roll")] for t in "ab"]
         self.top = {k: 0. for k in KEEP}
+        self.up = {k: 0. for k in (0, 45, 90, 135)}
         self.worst = dict(bend=0.)
 
     def __call__(self, phase):
         m, v = self.robot.m, self.robot.v
         self.mj.mj_rnePostConstraint(m, v)
+        for pitch, roll in self.turns:                              # radians, level at zero, a hand that points up is negative
+            near = 45 * round(abs(np.degrees(v.qpos[roll])) / 45.) % 180
+            self.up[near] = max(self.up[near], -float(np.degrees(v.qpos[pitch])))
         for tag, b in zip("ab", self.bodies):
             R = v.xmat[b].reshape(3, 3)
             force, seat = v.cfrc_int[b, 3:], v.xpos[b] + R @ self.seat
@@ -108,7 +115,7 @@ def loads(p):
     if len(ran) != len(meters):
         raise ValueError(f"{len(ran)} runs moved, {len(meters)} robots were read")
     for r, meter in zip(ran, meters.values()):
-        r["metrics"]["axle"] = dict({k: round(x, 3) for k, x in meter.top.items()}, at=P.AXLE_SEAT,
+        r["metrics"]["axle"] = dict({k: round(x, 3) for k, x in meter.top.items()}, at=P.AXLE_SEAT, up={str(k): round(x, 1) for k, x in meter.up.items()},
                                     worst={k: round(x, 3) if isinstance(x, float) else x for k, x in meter.worst.items()})
     return out
 

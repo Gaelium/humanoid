@@ -38,6 +38,7 @@ class Design:
     wheel_x: float = .16        # support polygon: drive wheels at (wheel_x, +-track/2) and either one caster at
     caster_x: float = -.21      # (caster_x, 0) or, with caster_half, two at (caster_x, +-caster_half)
     caster_half: float = 0.
+    unit: object = None         # package.Unit, a wrist with a weight of its own. Off by default
 
 
 # Design targets for the first motion screen. Not motor ratings.
@@ -213,6 +214,15 @@ class Build:
             self.wrist_clock.ticks(self.dt,self.d.rate)
             if self.wrist_clock.wire and c.get("jaw_drive")!="series":
                 raise ValueError("Serial comparison requires shaft hands")
+        if c.get("wrist_unit"):
+            from . import instruments
+            if not self.packed or not hasattr(instruments.gravity,"unit"):
+                raise ValueError("A wrist unit belongs to the packaged arm, inside package.carried()")
+            self.d=replace(self.d,unit=package.UNITS[c["wrist_unit"]])
+        elif c.get("wrist_case"):
+            if not self.packed:
+                raise ValueError("A wrist unit belongs to the packaged arm")
+            self.d=replace(self.d,unit=package.case_alone(c["wrist_case"]))
         shape=c.get("shoe","box")
         if "strip_span" in c and shape!="stepped":
             raise ValueError("A separate nose width requires the stepped profile")
@@ -478,6 +488,8 @@ class Build:
                 if self.flexible:
                     from .shoe_joint import install as flex
                     xml=flex(xml,self.flexible)
+        if self.d.unit is not None:
+            xml=package.fit_unit(xml,self.d.unit,self.sample)
         m = mj.MjModel.from_xml_string(xml)
         v = mj.MjData(m)
         for name, q in self.start.items():

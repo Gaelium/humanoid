@@ -1,5 +1,6 @@
 """R1.3 actuator space, support envelopes and joint order in local SI frames."""
-from dataclasses import dataclass
+import contextlib
+from dataclasses import dataclass,replace
 from itertools import combinations
 
 import numpy as np
@@ -166,6 +167,137 @@ def set_length(node,tag,end,height=STEP,remote=False):
 def linked_mass(name):
     return dict(fore=["riser","drop","yawcase"],
                 palm=["spindle","trunnion",*BLOCKS[1:]]).get(name,[])
+
+
+@dataclass(frozen=True)
+class Unit:
+    """What a wrist that somebody could build weighs beyond the spindle, the trunnion and the two pitch wheels of
+    structure(), 92 g together. An option, off by default: c["wrist_unit"] names one of UNITS. Calculated, nothing built.
+
+    pitching  kg, x and z (m, from the pitch axis) of what is added to the part that pitches and doesn't roll
+    palm      kg, x and z of what is added to the part that turns with the palm
+    yoke      kg, x and z of what is added between the yaw and the pitch joint
+    half      half sizes of the box over which the added pitching mass is spread, for its inertia
+    case      lower and upper corner of the box that can hit something, or ()
+    tail      the same of a second one, for what hangs behind and below
+    more      further boxes that can hit something: (body: turret or fore, name, lower corner, upper corner), m, from the point where yaw and pitch axis cross
+    """
+    pitching:tuple=(0.,0.,0.)
+    palm:tuple=(0.,0.,0.)
+    yoke:tuple=(0.,0.,0.)
+    half:tuple=(.036,.018,.032)
+    case:tuple=()
+    tail:tuple=()
+    more:tuple=()
+
+    @property
+    def kg(self):
+        return self.pitching[0]+self.palm[0]+self.yoke[0]
+
+    @property
+    def lever(self):
+        """kg m about the pitch axis, by design, with the hand level."""
+        return sum(m*x for m,x,_ in (self.pitching,self.palm))
+
+    @property
+    def lever_down(self):
+        """The same with the hand pointing straight down."""
+        return sum(m*z for m,_,z in (self.pitching,self.palm))
+
+
+# drawn: hardware/hand/manifest.json, wrist, as it stands: a 50 kg bar that hangs behind two leaves. The part that pitches has 331.7 g, 1.25 mm in front of the pitch axis and 3.89 mm below it. Less the
+# 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 239.7 g remain, 2.1 mm behind and 5.4 mm below. With the palm turn 71.3 g: axle, roll pinions,
+# discs and screws. The printed hand counts 19 g of them already (params.PALM_G: two pinions, and the end of the axle). The yoke with pitch servos and pinions has 413.2 g, structure() 203 g there; where
+# its middle lies is a guess. The forearm end with printed block, yaw servos, pulleys, belt and the tube of 365 mm comes to .86 kg, structure() has .70: the .16 kg too much are the block, the servo plate and what holds it, and they are
+# added to the yoke, .05 m further out than they are. case: hub, foot, spool, pitch
+# wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. 
+# more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. On the forearm the printed block, the
+# belt, which is as wide as the two servo pulleys at the back, in three steps, and the cables that bend out of the spindle, a guess. Batches up to 64df807 had none of these five.
+# Not in these shapes: since the repair of 27 December the sheet at the back of the block and two screw heads stand 6.4 and 9.9 mm behind the box "block", below the box "mid", and the servo plate
+# ends at x -.184 instead of -.201, 5 mm under the belt. Until pkg5-unit61 the pitching part had 5.8 g less, the palm 5 and the forearm 46.
+# blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
+# .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
+# with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
+# light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
+OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for body,name,x0,x1,y0,y1,z0,z1 in (
+    ("turret","arm",-.018,.018,.0253,.0317,-.018,.0660),("turret","shoulder",-.021,.021,.0253,.0367,.0650,.0974),("turret","end",-.006,.006,.0317,.0437,-.006,.006),
+    ("fore","block",-.128,.027,0.,.027,.0986,.1420),("fore","rear",-.208,-.140,0.,.0432,.1430,.1540),("fore","mid",-.140,-.070,0.,.0366,.1430,.1540),("fore","near",-.070,.0245,0.,.0300,.1430,.1550),
+    ("fore","cable",-.060,.0055,0.,.0055,.1550,.1610)) for side,s in (("l",1.),("r",-1.)))
+UNITS={"drawn":Unit((.2397,-.0021,-.0054),(.052,.037,0.),(.369,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
+       "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
+UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
+# To tell weight from size. bare: the weight as drawn without a case. trim: the case ends 28 mm above the axis, where the metal does; the 7.6 mm above it are the board of the
+# converter at the back. flush: nothing stands out over the 26 mm of the jaw carrier, above or below.
+UNITS["bare"]=replace(UNITS["blocks"],case=())
+UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
+UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
+
+
+def fit_unit(xml,unit,sample=None):
+    """Put the unit into a finished model. Its true mass misses the design by up to 2 %, as the other parts of the arm, but by a stream of its own."""
+    import xml.etree.ElementTree as ET
+    from . import cad_load
+    from .machine import vec,METAL
+    root=ET.fromstring(xml)
+    draw=np.random.default_rng([sample,319]) if sample is not None else None
+    for tag in "ab":
+        share=draw.uniform(.98,1.02) if draw is not None else 1.
+        body=root.find(f".//body[@name='{tag}pitching']")
+        m,x,z=unit.pitching
+        if m:
+            body.append(ET.Element("geom",name=tag+"unit",type="box",pos=vec([x,0.,z]),size=vec(unit.half),mass=f"{share*m:.10g}",
+                                   contype="0",conaffinity="0",rgba=METAL))
+        for key,corners in (("case",unit.case),("tail",unit.tail)):
+            if corners:
+                lo,hi=map(np.array,corners)
+                body.append(ET.Element("geom",name=tag+key,type="box",pos=vec(.5*(lo+hi)),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        turret=root.find(f".//body[@name='{tag}turret']")
+        for where,key,lo,hi in unit.more:
+            on,lo,hi=root.find(f".//body[@name='{tag}{where}']"),np.array(lo),np.array(hi)
+            shift=np.array([float(turret.get("pos").split()[0]),0.,0.]) if where=="fore" else 0.
+            on.insert(1,ET.Element("geom",name=tag+key,type="box",pos=vec(.5*(lo+hi)+shift),size=vec(.5*(hi-lo)),mass="0",rgba=METAL))
+        m,x,z=unit.yoke
+        if m:
+            root.find(f".//body[@name='{tag}turret']").insert(1,ET.Element("geom",name=tag+"extra",type="box",pos=vec([x,0.,z]),size=".015 .040 .035",mass=f"{share*m:.10g}",
+                                                                          contype="0",conaffinity="0",rgba=METAL))
+        m,x,z=unit.palm
+        if m:
+            wrist=body.find(f"body[@name='{tag}wrist']")
+            own=wrist.find("inertial")
+            if own is None:
+                raise ValueError("The unit is added to the audited inertia of the hand (build_mass guard)")
+            read=lambda key,scale:scale*np.array([float(k) for k in own.get(key).split()])
+            xx,yy,zz,xy,xz,yz=read("fullinertia",1e9)
+            hand=(1e3*float(own.get("mass")),read("pos",1e3),np.array([[xx,xy,xz],[xy,yy,yz],[xz,yz,zz]]))
+            wrist.remove(own)
+            cad_load.inertia(wrist,cad_load.combine([hand,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.])]))
+    return ET.tostring(root,encoding="unicode")
+
+
+@contextlib.contextmanager
+def carried():
+    """The arm's own model knows the design mass of the unit: the balance of lift and pitch, robot.instruments.gravity. As with the bodies
+    of package 6 the compiled stepper then asks this function at every tick. A design without a unit gets what it always got."""
+    from . import instruments
+    plain=instruments.gravity
+    def gravity(d,enc):
+        ff=plain(d,enc)
+        if d.unit is not None:
+            ff[::6]+=9.81*d.unit.kg
+            ff[4::6]-=9.81*(d.unit.lever*np.cos(enc[4::6])+d.unit.lever_down*np.sin(enc[4::6]))
+        return ff
+    gravity.unit=True
+    instruments.gravity=gravity
+    try:
+        yield
+    finally:
+        instruments.gravity=plain
+
+
+def case_alone(name):
+    """The case of a unit without any weight, for the planner's model: a robot knows by design how large its wrist is. It is named in the settings, c["wrist_case"], because the
+    planner of a scored run works in a process of its own, where nothing that is set here arrives. No scored run can name it yet: settings() in fable/world.py drops the word."""
+    return Unit(case=UNITS[name].case,tail=UNITS[name].tail,more=UNITS[name].more)
 
 
 class Clearance:

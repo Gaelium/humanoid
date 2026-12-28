@@ -14,6 +14,12 @@ def read(name):
         return list(csv.DictReader(f))
 
 
+# Parts replaced after the totals were frozen: hand-cost.md, hardware/cx_cost and their tests count on them. The ledger shows the new part with its price, the totals keep the old one.
+REPLACED = {"https://www.adafruit.com/product/4541": dict(
+    component="50 kg single point load cell Phidgets 3135 one per wrist", unit_usd="7.00", source="https://www.phidgets.com/?prodid=226",
+    availability="40 in stock 27 December 2026. Totals above still hold $7.90 for the cells of the first design")}
+
+
 def usd(amount):
     return f"${amount.quantize(D('.01'),rounding=ROUND_HALF_UP):,.2f}"
 
@@ -84,6 +90,7 @@ def make(target=H/"BOM.md"):
         lines += [f"### {title}","","| Item | Qty | Each | Extended | Basis | Availability |",
                   "|---|---:|---:|---:|---|---|"]
         for r in rows:
+            r = dict(r, **REPLACED.get(r["source"], {}))
             qty = int(r["quantity"])
             unit = D(r["unit_usd"])
             lines.append(f"| [{r['component']}]({r['source']}) | {qty} | {usd(unit)} | {usd(qty*unit)} | {r['price_basis']} | {r['availability']} |")
