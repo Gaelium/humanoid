@@ -102,6 +102,12 @@ def named(side, what):
     return (SIDES[side], what) if side else ("", "body")
 
 
+def ways(h):
+    """(who, what) of a hard hit. When an arm and the base of its own robot meet, the arm is the one that a sentence tells of, whichever the record names first."""
+    a, b = h["part"], h["thing"]
+    return [(b, a)] if limb(a) == ("", "body") and limb(b) else [(a, b)]
+
+
 class Run:
     """One record with what is known of its contacts. seen: False when only the record's first pair is known, without its time."""
 
@@ -266,7 +272,7 @@ def however_light(z, t):
 
 @rule(rf"The {WHO} hit the ([a-z ]+?)(, which the robot had not seen,)? with ([\d.]+) N, 10 N is allowed")
 def hit_hard(z, t, side, what, thing, missed, force):
-    fits = [h for h in z.hits if limb(h["part"]) == named(side, what) and z.is_it(thing, h["thing"]) and (h["thing"] in z.unseen) == bool(missed)]
+    fits = [h for h in z.hits for a, b in ways(h) if limb(a) == named(side, what) and z.is_it(thing, b) and (b in z.unseen) == bool(missed)]
     return float(force) > HIT_N and any(number(force, h["peak_N"]) and (t is None or near(t, h["start"])) for h in fits)
 
 
@@ -516,7 +522,7 @@ def few(z, text):
     if not got:
         return text in FEW and bool(FEW[text](z))
     pairs = z.pairs(z.accident) if got[1] == "hit" and z.accident is not None else [(x[2], x[3]) for x in z.spans] if got[1] != "hit" else []
-    pairs = pairs + [(h["part"], h["thing"]) for h in z.hits] * (got[1] == "hit")
+    pairs = pairs + [x for h in z.hits for x in ways(h)] * (got[1] == "hit")
     words = [got[3]] if got[2] == "the" else [w for w in THING if w.split()[-1] == got[3]]
     return any(z.is_it(w, b) and (b in z.unseen) == (got[2] == "unseen") for _, b in pairs for w in words)
 
@@ -530,17 +536,20 @@ def errors_right(c, text):
 
 
 # A word for each switch of package 3 and for each phase that starts with "+", as control/ and plant/attempts.py of that branch use them
-SWITCHES = dict(feel="feels for the table", look="looks again", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
+SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with a camera on its hand", centre="centres the hands", retry="tries twice", clear="clears the way", roomy="plans with more room", wide="searches longer",
                 cabinet="looks for the cabinet", rears="looks for the side walls", second="second camera", tops="judges how high the side counters are", board="checks the shelf above",
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
-                guard="stops when something pushes back", cells="stops when a force sensor breaks")
+                guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips harder in case the object is heavy or slippery",
+                unfold="unfolds its arms earlier where space is tight", stroke="plans a longer wipe", walls="looks farther out for side walls", stem="tries grips that fit a spoon")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 UNMADE = "These hands are not built. The time that they need to close is calculated and was never measured"
 TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
-             edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong")    # of these switches, and only of them
+             edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
+             force="The robot sees no weight and no friction, so it grips hard. No object can break in this simulation: a real thin cup is untested",
+             stroke="The robot plans a wipe of 160 mm because the test asks for 120 mm. That says nothing about a cleaner table")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
@@ -565,7 +574,10 @@ def called(k, v):
 
 
 def switched(r):
-    return {k: v for k, v in {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}.items() if v and (k, v) != ("mug", "direct")}
+    on = {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}
+    if isinstance(on.get("wide"), dict):                # a step of round 6 that the code keeps inside another one
+        on["stem"] = on["wide"].get("stem")
+    return {k: v for k, v in on.items() if v and (k, v) != ("mug", "direct")}
 
 
 def step(z, names, n, text):
@@ -647,7 +659,8 @@ def sentences(z, take, ref, words):
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
-    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN["edge"]] * (r["controller"] == "camera" and "edge" in on)          # who is told the room knows its edges
+    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
+    want += [TAKEN["stroke"]] * ("stroke" in on)
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want))
     weighs = re.fullmatch(r"Each hand has a force sensor, here a perfect one\. The tilting part of the wrist weighs (\d+) g as drawn, (\d+) g here", s["sensor"])
     out.append(("sensor", s["sensor"], bool(weighs) and f"it weighs {weighs[1]} g where the simulated robot has {weighs[2]} g" in (ROOT / "STATUS.md").read_text() if {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"} else s["sensor"] == ""))
