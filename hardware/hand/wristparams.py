@@ -43,7 +43,7 @@ TAB = 4.6, 10.1                         # z of the tabs at these legs. They go t
 TONGUE = OUTER + SHEET8, OUTER + SHEET8 + SHEET19           # |x| of the plate behind the hub that holds the upper end of the cell
 BRACKET = OUTER, OUTER + SHEET4         # |x| of the plate behind the foot that holds its lower end
 SINK = 10., 3.35                        # counterbore in the front of this plate for the head of the M5 at the lower end of the cell: width of the usual cutter for M5 and depth. 3 mm of the sheet stay below the head and lie on the pad.
-                                        # The head stands 1.65 mm out of the plate and not 5: that cost a delivery in a simulated run. A flat head would lie flush, but not hold the cell as tight, cell.py
+                                        # The head stands 1.65 mm out of the plate and not 5: with the plug of the converter that lost a delivery in one simulated run. A flat head would lie flush, but not hold the cell as tight, cell.py
 FRONT_X = OUTER, OUTER + SHEET19        # spacer in front of the foot: room for the front leaf
 PLATE_X = FRONT_X[1], FRONT_X[1] + SHEET4               # bearing plate
 POST = 20., 8., 4.3                     # four spacers for M4 as bought: length, outside, bore
@@ -65,7 +65,7 @@ NUT3 = 2.4                              # height of an M3 nut
 BRACKET_LOW = (14.5, -33.), (8., PULL_Z - CELL["holes"] - 7.)            # (y, z) of its two lower corners
 BOARD = dict(size=(23., 25.3, 1.6), at=(-44.7, 11.1, -44.6), tall=5.5, plug=(10., 8., 5.), holes=(17.8, 20.3))        # NAU7802 board, Adafruit 4538, upright beside the lower end of the cell, its plug on top:
                                         # x, z, thickness; its back lower corner; room beside it; its plug: how far it stands out with its wires, x, thickness; distances of its holes, 2.5 mm. With the plug to the
-                                        # back it stood 9 mm behind everything else, where simulated hands met baskets. Its front edge stays .44 mm behind the head of an M5 of the foot
+                                        # back it stood 9 mm behind everything else: the planner chose other ways, and single simulated runs lost two or three deliveries by that. Its front edge stays .44 mm behind the head of an M5 of the foot
 
 TRAVEL = .5                             # mm that foot and palm may move against the hub, to either side, before anything touches. cell.moves() says .41 at most, with 1.5 times the largest push
 
