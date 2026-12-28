@@ -1,13 +1,16 @@
 """Switches of the study of 28 December 2026 of what the arm or the hand hits: off by default, each does what it says and leaves the rest alone. Planning alone, no physics."""
+from dataclasses import replace
 from types import SimpleNamespace
 import unittest
 from unittest import mock
 
 import numpy as np
 
-from control import force
+import control
+from control import centre, force
 from fable import skills_wipe
-from score import conditions, controllers, run, sets
+from plant import attempts
+from score import controllers, run, sets
 from tests.test_round6 import seen
 
 LOOK = dict(cabinet=True, rears=True, walls=True, tops=True, board=True, mug="either")
@@ -87,6 +90,50 @@ class Box(unittest.TestCase):
             prog = SimpleNamespace(effort=12., notes={})
             note = force.tighten(prog, dict(item="handoff"), box=box)
             self.assertEqual((prog.effort, note["on"]), (want, want > 12.))
+
+
+class Share(unittest.TestCase):
+    """The hand that takes the carton over gives way while its jaws close."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.prog = seen("dev150", 25).prog
+        cls.robot = attempts.Robot(dict(cls.prog.c, mode="E"), cls.prog)
+
+    def play(self, newton, jaw=lambda left: .080, **settings):
+        """Trims of both hands and the log, while the joints of hand b read a push of so many N along its closing direction, only in "Share"."""
+        ctl = control.make(self.prog, self.robot.spec, self.robot.kin, centre=dict(settings) or True)
+        r, part = self.robot.connect(), ctl.parts[0]
+        names = {s.name: s for s in self.prog.segments}
+        ctl.k = round(names["Receive"].t0 / ctl.step_s)
+        at = {k: self.prog.at(names["Share"].t0)[1][i] for i, k in enumerate("ab")}
+        side = ctl.kin["b"].fk(at["b"])[1][:, 1]
+        push = np.linalg.pinv(part.aim("b", at["b"])) @ (newton * side)
+        while True:
+            on = ctl.k > round(names["Share"].t0 / ctl.step_s)
+            r = replace(r, t=r.t + .005, q=at, load=dict(a=np.zeros(6), b=push if on else np.zeros(6)), jaw=dict(r.jaw, b=jaw(names["Share"].t1 - ctl.k * ctl.step_s) if on else .1))
+            if ctl.step(r).phase not in ("Receive", "Share"):
+                return ctl, side
+
+    def test_off_nothing_changes(self):
+        self.assertEqual(centre.Settings().share, 0.)
+        ctl, _ = self.play(8.)
+        self.assertEqual((ctl.log["centre"]["on"], ctl.log["centre"]["why"]), (False, "one hand"))
+        self.assertFalse(ctl.trim["a"].any() or ctl.trim["b"].any())
+
+    def test_a_clear_push_moves_the_second_hand_alone_and_level(self):
+        for newton, sign in ((8., 1.), (-8., -1.), (3., 0.)):
+            ctl, side = self.play(newton, share=.03)
+            self.assertFalse(ctl.trim["a"].any())
+            np.testing.assert_allclose(ctl.trim["b"][:3], sign * .022 * side * (1., 1., 0.) / (side[:2] @ side[:2]), atol=1e-6)
+
+    def test_it_stands_still_once_the_jaws_are_as_far_closed_as_the_carton_is_wide(self):
+        n, dims = self.prog.notes, self.prog.scene["dims"]
+        wide = dims[0 if (n["pick_turn"] + n["rel"]) % 2 else 1]
+        free, _ = self.play(8., share=.01)
+        held, _ = self.play(8., jaw=lambda left: wide + (.0005 if left < 1. else .030), share=.01)
+        self.assertLess(held.log["centre"]["moved_mm"]["b"], free.log["centre"]["moved_mm"]["b"] - 5.)
+        self.assertAlmostEqual(held.log["centre"]["held_mm"], 1e3 * wide + .5, delta=.1)
 
 
 if __name__ == "__main__":
