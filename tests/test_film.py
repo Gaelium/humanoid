@@ -1197,7 +1197,7 @@ class Pictures(unittest.TestCase):
 
     def test_a_run_that_feels_names_its_perfect_sensor_and_the_weight_of_the_wrist(self):
         """The lead's order of 27 December, 01:30 UTC: beside every result that depends on the steps with a force sensor. The first films of them did not."""
-        want = "Each hand has a force sensor, here a perfect one. As drawn, the tilting part of the wrist is several times as heavy as simulated"
+        want = "Each hand has a force sensor, here a perfect one. As designed, the tilting part of the wrist is several times as heavy as simulated"
         old = "Each hand has a force sensor, here a perfect one. The tilting part of the wrist weighs {} g as drawn, {} g here"
         plan = pick.shots()
         for options, there in ((dict(feel=True), True), (dict(gentle=True), True), (dict(guard=dict(watch=True)), True), (dict(planner=dict(edge=True)), True), (dict(land=True), True), (dict(planner=dict(edge=False, tops=True)), False), (dict(centre=True), False), ({}, False)):
@@ -1208,7 +1208,7 @@ class Pictures(unittest.TestCase):
             texts = lambda ref: [row[0] for row in draw.last_card(type("T", (dict,), dict(moments=[]))(take), ref)]
             self.assertEqual(want + "." in texts(self.ref), there)
             self.assertNotIn(want + ".", texts(dict(self.ref, verified=True)))                      # the card of the checked claim says it in its own words
-            for wrong in ("", want, want.replace("several times", "ten times"), old.format(*claim.wrist()), want.replace("perfect", "good")):
+            for wrong in ("", want, want.replace("several times", "ten times"), old.format(*map(round, claim.wrist())), want.replace("perfect", "good")):
                 with patch.object(words, "sensor", lambda r: wrong):
                     self.assertEqual(len([x for x in proof.clip(take, self.ref) if x.startswith("sensor: ")]), int(wrong != says))
             run = dict(who="feel", index=4, final="f", count=[1, 2], label=plan["who"]["feel"].get("label", ""), aside="", often=None, options=options, controller="known", condition="firstbuild")
@@ -1217,7 +1217,7 @@ class Pictures(unittest.TestCase):
                 self.assertEqual(check.chosen(note, plan), [f"its card does not say: {want}"] if there else [])
                 self.assertEqual(check.chosen(dict(note, sensor=says), plan), [])
                 if there:                                                                           # a film from before 28 December gives grams: true as long as they are today's
-                    self.assertEqual(check.chosen(dict(note, sensor=old.format(*claim.wrist())), plan), [])
+                    self.assertEqual(check.chosen(dict(note, sensor=old.format(*map(round, claim.wrist()))), plan), [])
                     self.assertRegex(" ".join(check.chosen(dict(note, sensor=old.format(433, 92)), plan)), r"^its card gives the wrist 433 g as drawn and 92 g in the simulation, today it is \d+ g and 92 g\. ")
                     with patch.object(claim, "wrist", lambda: (433, 92)):
                         self.assertEqual(check.chosen(dict(note, sensor=old.format(433, 92)), plan), [])
@@ -1321,7 +1321,7 @@ class Pictures(unittest.TestCase):
         from hardware.hand import cell
         hand, status = ROOT / "hardware" / "hand", (ROOT / "STATUS.md").read_text()
         manifest = json.loads((hand / "manifest.json").read_text())
-        self.assertEqual(claim.wrist(), (round(manifest["wrist"]["pitching"]["g"]), round(cell.SIMULATED)))
+        self.assertEqual(claim.wrist(), (manifest["wrist"]["pitching"]["g"], cell.SIMULATED))
         self.assertEqual((proof.heavy(), claim.heavier() in claim.sentences(claim.read("score/results/once01-r4.json"))[-3], claim.heavier()), ([], True, proof.HEAVY))
         with tempfile.TemporaryDirectory() as d, patch.object(proof, "ROOT", Path(d)):
             here = Path(d) / "hardware" / "hand"
@@ -1334,12 +1334,22 @@ class Pictures(unittest.TestCase):
                 (Path(d) / "STATUS.md").write_text(text)
                 with patch.object(cell, "built", lambda: dict(pitching=dict(g=g))):
                     return "film/claim.py needs other words" in "".join(check.why_not(claim.heavier)), len(proof.heavy())
-            for g in (277., 331.7, 433.2, 600., 919.):
+            for g in (276., 276.4, 331.7, 433.2, 600., 919.6, 919.99):
                 self.assertEqual(told(g, status), (False, 0), g)                                    # whatever STATUS.md gives in grams, as long as it says the same
-            for g in (92., 200., 275., 920., 1500.):
+            for g in (92., 200., 275.6, 275.99, 920., 1500.):                                        # no rounding on one side alone: 275.6 g was right for the cards and wrong for the check
                 self.assertEqual(told(g, status), (True, 1), g)
+            for wrist in ({}, dict(pitching={}), dict(pitching=None), dict(pitching=dict(g=None)), dict(pitching=dict(g="332"))):       # the files of the hand don't say it: that is no fault of a film's note
+                (here / "manifest.json").write_text(json.dumps(dict(wrist=wrist)))
+                with patch.object(cell, "built", lambda: wrist):
+                    why = check.why_not(claim.heavier) + check.why_not(check.sensed, dict(runs=[dict(options=dict(feel=True))]))
+                    self.assertEqual((len(why), len(proof.heavy())), (2, 1), wrist)
+                    for x in (*why, *proof.heavy()):
+                        self.assertIn("hardware/hand/manifest.json gives no weight for the part of the wrist that tilts", x)
+            with patch.object(cell, "built", lambda: dict(pitching=dict(g=0.))):
+                self.assertIn("gives no weight", "".join(check.why_not(claim.heavier)))
             for text, n in (("it weighs 433 g where the simulated robot has 92 g", 0), ("it weighs 200 g where the simulated robot has 92 g", 1), ("it weighs 950 g where the simulated robot has 92 g, several times as heavy as simulated", 1),
-                            ("The wrist is several times as heavy as in the simulation", 0), ("Nothing about it", 1)):
+                            ("The wrist is several times as heavy as in the simulation", 0), ("Nothing about it", 1), ("it weighs 433 g where\nthe simulated robot has 92 g", 0), ("The wrist is several times\n  as heavy as in the simulation", 0),
+                            ("It is not several times as heavy as the simulated one", 1), ("It isn't several times as heavy as the simulated one", 1), ("It is no longer several times as heavy as the simulated one", 1)):
                 self.assertEqual(told(331.7, text), (False, n), text)
 
     def test_the_checked_claim_is_counted_twice_and_never_typed_in(self):
@@ -1426,7 +1436,7 @@ class Pictures(unittest.TestCase):
         self.assertIn("FAILED", first)
         self.assertNotIn("125 of 150", first)
         said = " ".join(sizes)
-        for x in (f"{words.TUNED}.", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", "As drawn, the tilting part of the wrist is several times as heavy as simulated"):
+        for x in (f"{words.TUNED}.", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", "As designed, the tilting part of the wrist is several times as heavy as simulated"):
             self.assertIn(x, said)
         self.assertLess(next(n for x, n in sizes.items() if x.startswith("125 of 150")), sizes[f"{v['newest']} of {v['of']}"])
         self.assertTrue({*claim.sentences(v)} <= {*got["card_says"]} and any(words.TUNED in x for x in got["card_says"]))
@@ -1472,7 +1482,7 @@ class Pictures(unittest.TestCase):
             card = " ".join(said)
         v = refs[0]["verified"]
         for x in ("Original controller: 0 of these 6 delivered, 11 of the first 30 requests", "Newest controller: 6 of these 6 delivered, 24 of the first 30 requests", f"{v['original']} of {v['of']}", f"{v['newest']} of {v['of']}",
-                  "that nobody had run before", "Simulated only", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", "As drawn, the tilting part of the wrist is several times as heavy as simulated", words.TUNED):
+                  "that nobody had run before", "Simulated only", "up to 10 N", "the simulated one is perfect", "older hand than the one to be printed", "As designed, the tilting part of the wrist is several times as heavy as simulated", words.TUNED):
             self.assertIn(x, card)
         self.assertTrue({*claim.sentences(v)} <= {*got["card_says"]})
         for wrong in (takes[:3], takes[2:4] + takes[1:3], [takes[0], takes[3]]):    # another request beside it, or half a pair

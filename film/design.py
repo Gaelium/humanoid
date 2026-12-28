@@ -88,7 +88,7 @@ def numbers(m, who):
         same(f"opening of the {hand} hand", 1e-3 * P.HANDS[hand].opening, float(m.joint(t + "l").range[1] + m.joint(t + "r").range[1]), 1e-9)
         same(f"width of the {hand} finger", 1e-3 * P.HANDS[hand].heel, 2. * float(m.geom(t + "lpad").size[2]), 1e-9)
     openings = {P.HANDS[h].opening for h in hands.values()}
-    status = (ROOT / "STATUS.md").read_text()
+    status = " ".join((ROOT / "STATUS.md").read_text().split())            # where its lines break says nothing
     price = re.search(r"prices with 10% reserve and the new hand: ours \d+ \(\$([\d,]+)\)", status)
     if len(openings) != 1 or not price or "It needs a load cell in each hand" not in status:
         wrong.append("STATUS.md does not say the price with reserve, or what is not in it, as this film quotes it" if len(openings) == 1 else "the two hands open differently")

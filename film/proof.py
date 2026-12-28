@@ -650,23 +650,35 @@ def tells(z, h, x):
 
 def built():
     """Why the printed hands can't be called unbuilt and never measured any more, [] while they can: the code of their closing says that nobody has measured it, and STATUS.md that no robot has such a hand."""
-    code, status = (ROOT / "hardware" / "hand" / "mjcf.py").read_text(), (ROOT / "STATUS.md").read_text()
+    code = (ROOT / "hardware" / "hand" / "mjcf.py").read_text()
     return ["hardware/hand/mjcf.py does not say any more that the closing was never measured"] * ("Never measured on a part" not in code) \
-        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status))
+        + ["STATUS.md does not say any more that no robot has a printed hand"] * (not re.search("No hand on a robot|No whole hand", status()))
 
 
-HEAVY = "As drawn, the tilting part of the wrist is several times as heavy as simulated"
+HEAVY = "As designed, the tilting part of the wrist is several times as heavy as simulated"
+
+
+def status():
+    """STATUS.md in one line: where its lines break says nothing."""
+    return " ".join((ROOT / "STATUS.md").read_text().split())
 
 
 def heavy():
     """Why the cards can't say HEAVY any more, [] while they can. The grams change with every drawing, so nobody asks for a number: from 3 up to less than 10 times is several times, by the files of the
     hand, and STATUS.md has to say as much, in grams or in these words."""
-    several = lambda drawn, simulated: 3. <= float(drawn) / float(simulated) < 10.
-    hand, status = ROOT / "hardware" / "hand", (ROOT / "STATUS.md").read_text()
-    drawn, here = json.loads((hand / "manifest.json").read_text())["wrist"]["pitching"]["g"], re.search(r"^SIMULATED = ([\d.]+)", (hand / "cell.py").read_text(), re.M)[1]
-    told = re.search(r"it weighs ([\d.]+) g where the simulated robot has ([\d.]+) g", status)
-    return [f"the tilting part of the wrist weighs {drawn:g} g as drawn and {float(here):g} g in the simulation: that is not several times as heavy"] * (not several(drawn, here)) \
-        + ["STATUS.md does not say that the drawn wrist is several times as heavy as the simulated one"] * (not (several(*told.groups()) if told else "several times as heavy as" in status))
+    several = lambda drawn, simulated: 3. * float(simulated) <= float(drawn) < 10. * float(simulated)
+    hand, text = ROOT / "hardware" / "hand", status()
+    told = re.search(r"it weighs (\d+\.?\d*) g where the simulated robot has (\d+\.?\d*) g", text)
+    says = several(*told.groups()) if told else any(not re.fullmatch(r"(?i)not|never|longer|\w+n[’']t", word) for word in re.findall(r"(\S+) several times as heavy as", text))      # "it is not several times as heavy as" says the opposite
+    out = ["STATUS.md does not say that the drawn wrist is several times as heavy as the simulated one"] * (not says)
+    here = float(re.search(r"^SIMULATED = ([\d.]+)", (hand / "cell.py").read_text(), re.M)[1])
+    try:
+        drawn = json.loads((hand / "manifest.json").read_text())["wrist"]["pitching"]["g"]
+    except (OSError, ValueError, KeyError, TypeError):
+        drawn = None
+    if not isinstance(drawn, (int, float)):
+        return ["hardware/hand/manifest.json gives no weight for the part of the wrist that tilts"] + out
+    return [f"the tilting part of the wrist weighs {drawn:g} g as designed and {here:g} g in the simulation: that is not several times as heavy"] * (not several(drawn, here)) + out
 
 
 def sentences(z, take, ref, words):
@@ -764,7 +776,7 @@ def verified(v, texts):
     runs = [r for r in csv.DictReader(path.with_suffix(".csv").read_text().splitlines()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
     sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
     n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
-    status, limit = (ROOT / "STATUS.md").read_text(), f"{TOUCH_N:.0f} N"
+    page, limit = status(), f"{TOUCH_N:.0f} N"
     known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
              "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
              f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
@@ -772,7 +784,7 @@ def verified(v, texts):
     out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
     asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
     out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
-    return out + heavy() + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in status]
+    return out + heavy() + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in page]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------

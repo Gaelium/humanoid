@@ -36,17 +36,23 @@ def older(*seen):
 
 
 def wrist():
-    """g of the part of the wrist that tilts: (with the force sensor as it is drawn, in the simulated robot)"""
+    """g of the part of the wrist that tilts: (with the force sensor as it is drawn, in the simulated robot). SystemExit when the files of the hand don't say it: then the fault is theirs and not that of a film."""
     from hardware.hand import cell
-    return round(cell.built()["pitching"]["g"]), round(cell.SIMULATED)
+    try:
+        drawn = cell.built()["pitching"]["g"]
+    except (OSError, ValueError, KeyError, TypeError):
+        drawn = None
+    if not isinstance(drawn, (int, float)) or not drawn > 0.:
+        raise SystemExit(f"hardware/hand/manifest.json gives no weight for the part of the wrist that tilts (wrist, pitching, g{'' if drawn is None else f': {drawn!r}'}), and the cards compare that weight with the simulated one")
+    return float(drawn), float(cell.SIMULATED)
 
 
 def heavier():
     """What the cards say of that weight, without a number. Else, once it is not true any more, the words would be wrong."""
     drawn, simulated = wrist()
     if not SEVERAL[0] <= drawn / simulated < SEVERAL[1]:
-        raise SystemExit(f"The cards say that the wrist as drawn is several times as heavy as in the simulation, and it is {drawn} g against {simulated} g, {drawn / simulated:.1f} times: film/claim.py needs other words")
-    return "As drawn, the tilting part of the wrist is several times as heavy as simulated"
+        raise SystemExit(f"The cards say that the wrist as designed is several times as heavy as in the simulation, and it is {drawn:g} g against {simulated:g} g, not from {SEVERAL[0]} up to less than {SEVERAL[1]} times: film/claim.py needs other words")
+    return "As designed, the tilting part of the wrist is several times as heavy as simulated"           # not "as drawn": a stranger takes that for the drawing that he sees
 
 
 def missing(x, texts):
@@ -56,7 +62,7 @@ def missing(x, texts):
     grams = x.startswith("Each hand has a force sensor") and next(filter(None, map(GRAMS.search, texts)), None)
     if not grams:
         return [f"its card does not say: {x}"]
-    told, now = tuple(map(int, grams.groups())), wrist()
+    told, now = tuple(map(int, grams.groups())), tuple(map(round, wrist()))
     return [f"its card gives the wrist {told[0]} g as drawn and {told[1]} g in the simulation, today it is {now[0]} g and {now[1]} g. Drawn again, it gives no number"] * (told != now)
 
 
@@ -69,7 +75,7 @@ def read(path, controller="camera"):
     status = (ROOT / "STATUS.md").read_text()
     row = lambda name: next((re.findall(r"\d+", " ".join(line.split("|")[4:5])) for line in status.splitlines() if line.startswith(f"| {controller}, {name}")), [])
     told = [row(name)[:1] for name in ("original", "newest")]                        # the column of a first build
-    if "**Verified gain, in simulation only:**" not in status or told != [[str(x["a"])], [str(x["b"])]]:
+    if "**Verified gain, in simulation only:**" not in " ".join(status.split()) or told != [[str(x["a"])], [str(x["b"])]]:
         raise SystemExit(f"STATUS.md does not call {x['a']} against {x['b']} of {x['n']} verified for {controller}: it says {told}")
     return dict(file=path, hand=older(*(h for b in z["batches"] for h in hands(b))), set=z["set"], batch=z["batches"][0], controller=controller, condition=x["condition"], of=x["n"], original=x["a"], newest=x["b"], limit_N=verdict.TOUCH_N)
 
