@@ -46,9 +46,10 @@ metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
-``wrist`` {"mass": NAME, "cell": NAME}, both optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
-Off by default. The planner and the controller are told nothing of it but the noise and the step of the sensor, not even the size of the wrist; the drives balance the design mass. It stands among the options of the
-record, so that no table takes such a run for one of the ordinary robot.
+``wrist`` {"mass": NAME, "plan": true, "cell": NAME}, all optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
+Off by default. With ``plan``, which needs ``mass``, the planner knows how large that wrist is: it plans and checks clearances with its boxes (wrist_case, bodies.settings). Without it, it plans for a hand without them.
+Neither planner nor controller is told anything else but the noise and the step of the sensor; the drives balance the design mass. A camera sees the wrist that the robot carries, whatever the planner knows.
+All of it stands among the options of the record, so that no table takes such a run for one of the ordinary robot.
 ``loads`` true keeps metrics.loads: what every joint drive gave at most and on average against its limits, as read at each tick of 5 ms, and how long wrist drives were at their limits.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
@@ -124,10 +125,10 @@ def one(p):
 
 
 def _wrist(w):
-    if "plan" in w:
-        raise ValueError("The planner cannot be told the size of the wrist yet: settings() in fable/world.py drops wrist_case. At e1997b2 the word plan was taken and did nothing")
-    if set(w) - {"mass", "cell"}:
-        raise ValueError(f"wrist takes mass and cell: {w}")
+    if set(w) - {"mass", "plan", "cell"} or w.get("plan", False) not in (True, False):
+        raise ValueError(f"wrist takes mass, plan (true or false) and cell: {w}")
+    if w.get("plan") and not w.get("mass"):
+        raise ValueError("The planner can know the size of a wrist only if the robot carries one: plan needs mass")
     return package.carried() if w.get("mass") else contextlib.nullcontext()
 
 
@@ -156,13 +157,15 @@ def _one(p, box):
     def hidden(stream):
         return request["seed"] if back else conditions.hidden(salt, request, stream)
     body, hand, name = p.get("body", "outboard155"), p.get("hand", "broad"), p["controller"]
-    case = controllers.brief(request, bodies.settings(body, hand), request["seed"] if back else 0)
+    wrist = p.get("wrist", {})
+    case = controllers.brief(request, bodies.settings(body, hand, wrist.get("mass") if wrist.get("plan") else None), request["seed"] if back else 0)
     room, image = request["room"], None
     if name not in controllers.NAMES:
         raise ValueError(f"Unknown controller {name}")
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
-        frames = controllers.picture(case, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
+        there = dict(case, wrist_case=wrist["mass"]) if wrist.get("mass") else case            # the robot in the picture is the one that carries it
+        frames = controllers.picture(there, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
         image = frames[1]
         from robot import home_view
         leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)

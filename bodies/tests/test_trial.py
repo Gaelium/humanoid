@@ -118,6 +118,64 @@ class Round4(unittest.TestCase):
         self.assertEqual(controllers.WHERE, before)
 
 
+class Design(unittest.TestCase):
+    """The robot as its drawings say, by one word."""
+
+    def test_the_word_is_spelled_out(self):
+        p = trial.designed(dict(design="drawn", index=3))
+        self.assertEqual(p, dict(index=3, body="outboard155", hand="cad_pair", wrist=dict(mass="drawn", plan=True, cell="honest")))
+        self.assertEqual(trial.designed(dict(index=3, hand="broad")), dict(index=3, hand="broad"))
+        for wrong in (dict(design="best"), dict(design="drawn", hand="broad"), dict(design="drawn", wrist={}), dict(design="drawn", body="outboard155")):
+            with self.assertRaisesRegex(ValueError, "stands alone"):
+                trial.one(dict(wrong, set="dev150", index=0, controller="known", conditions=["none"]))
+        told = bodies.settings(p["body"], p["hand"], p["wrist"]["mass"])
+        self.assertEqual(set(told), {"variant", "closing", "wrist_case"})
+        self.assertGreater(len(bodies.LEFT_OUT), 6)
+
+    def test_its_lists_are_those_of_the_candidate(self):
+        jobs = trial.design()
+        self.assertEqual([{k: v for k, v in j.items() if k not in ("design", "conditions")} for j in jobs], [{k: v for k, v in j.items() if k != "conditions"} for j in candidate.jobs("dev150", indices=range(60))])
+        self.assertEqual({(j["design"], *j["conditions"]) for j in jobs}, {("drawn", "none", "firstbuild")})
+
+    def test_the_draw_follows_its_rule(self):
+        """Two of each task, one in either kind of room where both are left, none that was used, and the same again."""
+        none = dict(homesthree=[], homesfour=[], homesfive=[])
+        first = trial.drawn(none)
+        self.assertEqual((len(first), len(set(first)), first), (30, 30, trial.drawn(none)))
+        asked = [sets.request(*x) for x in first]
+        self.assertEqual({(q["task"], q["familiar"]) for q in asked}, {(q["task"], home) for q in asked for home in (True, False)})
+        self.assertTrue(all(q["index"] >= 60 for q in asked if q["set"] == "homesthree"))
+        gone = {k: [i for n, i in first if n == k] for k in none}
+        self.assertEqual(set(trial.drawn(gone)) & set(first), set())
+        from fable import g7
+        away = {k: [r["index"] for r in g7.requests(["spoon"], ["room", "both"]) if r["block"] == k] for k in none}
+        self.assertGreater(sum(map(len, away.values())), 20)
+        again = trial.drawn(away)
+        self.assertEqual([sets.request(*x)["familiar"] for x in again if sets.request(*x)["task"] == "spoon"], [True, True])
+
+    def test_both_sides_get_the_same_requests(self):
+        drawn, common = (list(trial.fresh(side)) for side in ("design", "common"))
+        self.assertEqual((len(drawn), [dict(j, design="drawn") for j in common]), (60, drawn))
+        gone = json.loads((model.DATA / trial.FRESH).read_text())["used"]
+        self.assertFalse([j for j in drawn if j["index"] in gone[j["set"]]])
+        self.assertEqual({(j["controller"], *j["conditions"]) for j in drawn}, {("known", "firstbuild"), ("camera", "firstbuild")})
+
+    def test_another_draw_is_a_study_with_errors_of_its_own(self):
+        own, p = sets.salt("dev150"), dict(set="dev150", index=0, controller="known", conditions=["none"])
+        for wrong in (dict(draw=1), dict(draw=-1, study=True), dict(draw="1", study=True)):
+            with self.assertRaisesRegex(ValueError, "says study"):
+                trial.one(dict(p, **wrong))
+        seen = []
+        for n in (0, 1, 2):
+            with trial.redrawn(dict(p, draw=n, study=True)):
+                seen.append(sets.salt("dev150"))
+        self.assertEqual((seen[0], len(set(seen)), sets.salt("dev150")), (own, 3, own))
+
+    def test_what_a_job_names(self):
+        job = dict(set="homesfour", index=3, more=[dict(block="homesfive", indices=[1, 2])], other=dict(set="dev150", index=9))
+        self.assertEqual(sorted(trial.named(job, ("homesfour", "homesfive"))), [("homesfive", 1), ("homesfive", 2), ("homesfour", 3)])
+
+
 class Switches(unittest.TestCase):
     """Planner switches (score/controllers.py) on another body: allowed on the flat one, whose arm is that of the reference body."""
 

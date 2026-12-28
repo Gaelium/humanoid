@@ -20,9 +20,14 @@ BODIES = {"outboard155": {}}
 HANDS = {"broad": {}, "sprung": {"variant": "sprung"}, "eyed": {"variant": "eyed"}}
 
 
-def settings(body="outboard155", hand="broad"):
+def settings(body="outboard155", hand="broad", wrist=None):
     if body not in BODIES or hand not in HANDS:
         raise ValueError(f"Unknown body {body} or hand {hand}")
+    if wrist is not None:                       # the size of the wrist that is drawn, handed on by name as closing is. The planner learns how large it is, and not what it weighs
+        from robot import package
+        if wrist not in package.UNITS:
+            raise ValueError(f"Unknown wrist {wrist}")
+        return {**settings(body, hand), "wrist_case": wrist}
     if hand == "sprung":                        # its model must be there before the planner asks for it
         from control import sprung
         sprung.install()
@@ -39,6 +44,20 @@ ROBOTS = ("outboard155", "outboard155_flat", "aharobot", "xlerobot")
 VARIANTS = dict(aharobot_66hz="aharobot", aharobot_own="aharobot", xlerobot_30hz="xlerobot", xlerobot_light="xlerobot")     # with numbers of its makers, bodies/own.py
 BODIES.update((name, {"design": VARIANTS.get(name, name)}) for name in (*ROBOTS[1:], *VARIANTS))
 HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
+# A robot as its drawings say, by one word: "design" in a job of bodies.trial:one. drawn: the printed hands, slim on the left arm and broad on the right, which say themselves how long they take to close; the
+# wrist of hardware/hand/wristcad.py with its weight and its size, which the planner knows; a force sensor that errs as calculated. On outboard155, because that wrist clamps the square tube of this forearm:
+# for the flat one its block would have to be drawn anew. Nothing of it is built. It leaves out what makes a real one worse, LEFT_OUT, and that stands beside every count of it.
+DESIGNS = {"drawn": dict(body="outboard155", hand="cad_pair", wrist=dict(mass="drawn", plan=True, cell="honest"))}
+LEFT_OUT = (
+    "play: by the drawing pitch 20 to 26, roll 23 to 33 and yaw 7 to 18 mrad at the joint, by play of the teeth and stretch of the belt. The simulated arm has the 3.5 mrad per joint of a first build",
+    "bending of the belt, of the two leaves that hold the force sensor, of block, yoke and tube. In the simulation all of them are stiff",
+    "friction of the drawn gears and belt: the simulated drives keep the friction and the torque of the old wrist",
+    "a hand that falls when the power goes: no drive of the drawn wrist has a brake",
+    "the end of the way up: by the solids the hand meets the yoke at 19 to 29 degrees, by how far the palm has rolled. The simulated joint goes 58, and neither planner nor scorer knows better",
+    "cables that move with the wrist: only their bend behind the spindle is a box",
+    "noise, rate and steps of a real cell and its converter: the errors are calculated and taken half as large again. How a jaw closes is calculated too",
+    "parts that break or slip: no hand, wrist or article can break in the simulation",
+)
 _now = []
 
 

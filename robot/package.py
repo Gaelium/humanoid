@@ -213,15 +213,16 @@ class Unit:
 # wheels and roll wheel up to the back of the palm, tail: bracket, bar and converter with its plug. 
 # more: what stands out of the shapes of structure(). The arms of the yoke reach 18 mm below the pitch axis, the ends of the M6 stand 12 mm out of them on both sides. On the forearm the printed block, the
 # belt, which is as wide as the two servo pulleys at the back, in three steps, and the cables that bend out of the spindle, a guess. Batches up to 64df807 had none of these five.
-# Not in these shapes: since the repair of 27 December the sheet at the back of the block and two screw heads stand 6.4 and 9.9 mm behind the box "block", below the box "mid", and the servo plate
-# ends at x -.184 instead of -.201, 5 mm under the belt. Until pkg5-unit61 the pitching part had 5.8 g less, the palm 5 and the forearm 46.
+# heel: the sheet at the back of the block, 6.4 mm thick, and the heads of the two screws that hold the servo plate back, 9.9 mm behind the block. plate: the front of the servo plate, its strip and the
+# two screws in front of it, between the yaw case and the heel. Batches up to pkg5-unit61 had neither, their belt box "back" was called "rear", and their pitching part had 5.8 g less, the palm 5 and
+# the forearm 46. The planners take a name that begins with l or r behind the letter of the arm for a finger, so no box here begins so.
 # blocks: the concept of 26 December, the "drawn" of every batch up to 55cb79d. The part that pitches has 432.7 g, 5.82 mm in front of the pitch axis and
 # .23 mm above it. Less the 92 g of structure(), of which only the 46 g of the spindle sit off the axis (20 mm), 340.7 g remain at 4.69 mm. The axle
 # with its collar, 48 g, turns with the palm; their middle, 33 mm, is read from the drawing. The case is box_mm of the manifest up to the back of the palm, 40 mm.
 # light: a wrist that pitches with 200 g and is nobody's design: the same middle, axle and case.
 OUTSIDE=tuple((body,name+side,(x0,min(s*y0,s*y1),z0),(x1,max(s*y0,s*y1),z1)) for body,name,x0,x1,y0,y1,z0,z1 in (
     ("turret","arm",-.018,.018,.0253,.0317,-.018,.0660),("turret","shoulder",-.021,.021,.0253,.0367,.0650,.0974),("turret","end",-.006,.006,.0317,.0437,-.006,.006),
-    ("fore","block",-.128,.027,0.,.027,.0986,.1420),("fore","rear",-.208,-.140,0.,.0432,.1430,.1540),("fore","mid",-.140,-.070,0.,.0366,.1430,.1540),("fore","near",-.070,.0245,0.,.0300,.1430,.1550),
+    ("fore","block",-.128,.027,0.,.027,.0986,.1420),("fore","heel",-.1379,-.128,0.,.026,.1350,.1480),("fore","plate",-.208,-.1379,0.,.0175,.1350,.1430),("fore","back",-.208,-.140,0.,.0432,.1430,.1540),("fore","mid",-.140,-.070,0.,.0366,.1430,.1540),("fore","near",-.070,.0245,0.,.0300,.1430,.1550),
     ("fore","cable",-.060,.0055,0.,.0055,.1550,.1610)) for side,s in (("l",1.),("r",-1.)))
 UNITS={"drawn":Unit((.2397,-.0021,-.0054),(.052,.037,0.),(.369,0.,.060),case=((-.023,-.026,-.026),(.040,.026,.026)),tail=((-.0442,-.0212,-.0455),(-.0099,.0212,.0095)),more=OUTSIDE),
        "blocks":Unit((.3407,.00469,.00029),(.048,.033,0.),case=((-.032,-.0181,-.0285),(.040,.0181,.0356)))}
@@ -231,6 +232,10 @@ UNITS["light"]=replace(UNITS["blocks"],pitching=(.108,.00226,.00029))
 UNITS["bare"]=replace(UNITS["blocks"],case=())
 UNITS["trim"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.0285),(.040,.0181,.028)))
 UNITS["flush"]=replace(UNITS["blocks"],case=((-.032,-.0181,-.026),(.040,.0181,.026)))
+UNITS["hull"]=Unit(case=UNITS["drawn"].case,tail=UNITS["drawn"].tail,more=OUTSIDE)      # as large as drawn and without any weight beyond the 92 g
+# Which part of the drawing costs a request: the weight as drawn, less the bar that hangs behind and below, or less the belt with its cables. Nobody's design.
+UNITS["tailless"]=replace(UNITS["drawn"],tail=())
+UNITS["beltless"]=replace(UNITS["drawn"],more=tuple(b for b in OUTSIDE if b[1][:-1] not in ("back","mid","near","cable")))
 
 
 def fit_unit(xml,unit,sample=None):
@@ -261,16 +266,9 @@ def fit_unit(xml,unit,sample=None):
             root.find(f".//body[@name='{tag}turret']").insert(1,ET.Element("geom",name=tag+"extra",type="box",pos=vec([x,0.,z]),size=".015 .040 .035",mass=f"{share*m:.10g}",
                                                                           contype="0",conaffinity="0",rgba=METAL))
         m,x,z=unit.palm
-        if m:
-            wrist=body.find(f"body[@name='{tag}wrist']")
-            own=wrist.find("inertial")
-            if own is None:
-                raise ValueError("The unit is added to the audited inertia of the hand (build_mass guard)")
-            read=lambda key,scale:scale*np.array([float(k) for k in own.get(key).split()])
-            xx,yy,zz,xy,xz,yz=read("fullinertia",1e9)
-            hand=(1e3*float(own.get("mass")),read("pos",1e3),np.array([[xx,xy,xz],[xy,yy,yz],[xz,yz,zz]]))
-            wrist.remove(own)
-            cad_load.inertia(wrist,cad_load.combine([hand,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.])]))
+        if m:       # a body of its own, fixed to the wrist. Added to the inertia of the hand itself it was lost with the printed hands, which replace that later (hardware/hand/mjcf.py, edit)
+            axle=ET.SubElement(body.find(f"body[@name='{tag}wrist']"),"body",name=tag+"axle")
+            cad_load.inertia(axle,cad_load.box(1e3*share*m,[1e3*x,0.,1e3*z],[17.,8.,8.]))
     return ET.tostring(root,encoding="unicode")
 
 
@@ -296,7 +294,7 @@ def carried():
 
 def case_alone(name):
     """The case of a unit without any weight, for the planner's model: a robot knows by design how large its wrist is. It is named in the settings, c["wrist_case"], because the
-    planner of a scored run works in a process of its own, where nothing that is set here arrives. No scored run can name it yet: settings() in fable/world.py drops the word."""
+    planner of a scored run works in a process of its own, where nothing that is set here arrives. A scored run names it with wrist {"mass": NAME, "plan": true} (score/run.py)."""
     return Unit(case=UNITS[name].case,tail=UNITS[name].tail,more=UNITS[name].more)
 
 

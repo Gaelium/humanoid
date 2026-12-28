@@ -3,11 +3,17 @@ import copy
 from dataclasses import replace
 import unittest
 
+import json
+from unittest import mock
+
 import mujoco as mj
 import numpy as np
 
-from rig import g7 as sim, kernel
+import bodies
+from fable import world
+from rig import g7 as sim, kernel, planner, planning
 from robot import instruments, package
+from tests import test_rig_planner
 from tests.test_rig import planned, through_rig
 
 
@@ -49,11 +55,24 @@ class Unit(unittest.TestCase):
                 self.assertAlmostEqual(b.mass[0], want, delta=.02 * unit.pitching[0] + 1e-9)
                 self.assertAlmostEqual(b.ipos[0], (a.mass[0] * a.ipos[0] + unit.pitching[0] * unit.pitching[1]) / want, delta=2e-4)
                 a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
-                self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.palm[0], delta=.02 * unit.palm[0] + 1e-9)
+                self.assertAlmostEqual(b.subtreemass[0] - a.subtreemass[0], unit.palm[0], delta=.02 * unit.palm[0] + 1e-9)
                 a, b = (x.m.body(tag + "turret") for x in (plain, robot))
                 self.assertAlmostEqual(b.mass[0] - a.mass[0], unit.yoke[0], delta=.02 * unit.yoke[0] + 1e-9)
-                a, b = (x.m.body(tag + "wrist") for x in (plain, robot))
-                self.assertLess(b.ipos[0], a.ipos[0])
+                axle = robot.m.body(tag + "axle")
+                np.testing.assert_allclose(axle.ipos, [unit.palm[1], 0., unit.palm[2]], atol=1e-9)
+                self.assertEqual((int(robot.m.body_weldid[axle.id]), plain.m.body(tag + "wrist").mass[0]), (robot.m.body(tag + "wrist").id, robot.m.body(tag + "wrist").mass[0]))
+
+    def test_every_hand_carries_all_of_it(self):
+        """The printed hands put their own inertia in the place of the usual one, after the unit is in. The axle and the pinions were lost by that, 52 g a hand."""
+        unit = package.UNITS["drawn"]
+        for hand in ("broad", "cad_broad", "cad_slim", "cad_pair"):
+            with self.subTest(hand=hand), bodies.using("outboard155", hand), package.carried():
+                prog = copy.deepcopy(self.prog)
+                prog.c = dict(prog.c, **bodies.settings("outboard155", hand))
+                plain, heavy = still(prog).m, still(prog, "drawn").m
+                for tag in "ab":
+                    got = [heavy.body(tag + part).subtreemass[0] - plain.body(tag + part).subtreemass[0] for part in ("wrist", "pitching", "turret")]
+                    np.testing.assert_allclose(got, np.cumsum([unit.palm[0], unit.pitching[0], unit.yoke[0]]), rtol=.02)
 
     def test_drawn_is_the_wrist_of_the_manifest(self):
         """Mass, middle and size of the unit against the solids of hardware/hand, and the sensor against its calculation: whoever changes the drawing changes these too."""
@@ -72,7 +91,8 @@ class Unit(unittest.TestCase):
         # what stands out besides: read from the solids' own numbers, wristparams.py, to a tenth of a millimetre
         from hardware.hand import wristparams as W
         more = {name[:-1]: 1e3 * np.array([lo, hi]) for _, name, lo, hi in unit.more if name.endswith("l")}
-        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "block", "rear", "mid", "near", "cable"})
+        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "block", "heel", "plate", "back", "mid", "near", "cable"})
+        self.assertEqual([name for _, name, _, _ in unit.more if name[0] in "lr"], [])              # the planners would take it for a finger
         for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("block", (0., W.BLOCK["wide"]))):
             np.testing.assert_allclose(more[name][:, 1], want, atol=.11, err_msg=name)
         self.assertAlmostEqual(more["arm"][0, 2], -18., places=6)
@@ -80,10 +100,22 @@ class Unit(unittest.TestCase):
         np.testing.assert_allclose(more["block"][:, [0, 2]].T.ravel(), [W.BLOCK["x"], W.BLOCK["wide"], *W.BLOCK["z"]], atol=.11)
         back, side = W.PULLEY["x"], W.PULLEY["y"] + W.PULLEY["servo"] * 5. / 2. / np.pi + 1.2                     # the belt, half as wide as this where the servo pulleys stand
         front = W.PULLEY["yaw"] * 5. / 2. / np.pi + 1.2
-        for name in ("rear", "mid", "near"):
+        for name in ("back", "mid", "near"):
             x = more[name][0, 0]
             self.assertTrue(0. < more[name][1, 1] - (front + (side - front) * x / back) < 2., (name, x))
             self.assertGreaterEqual(more[name][1, 2], W.PULLEY["belt"][1])
+        # the stop of the servo plate: heel and screw heads behind the block, the plate with its strip and the two screws
+        half, low, high = W.JACK["heel"]
+        heads, thick = W.BLOCK["x"] - W.SHEET4 - W.JACK["head"], 4.62                                              # x where the heads end, and their radius over corners, wristcad.HEADS
+        np.testing.assert_allclose(more["heel"][:, [0, 1]].T.ravel(), [heads, W.BLOCK["x"], 0., half], atol=.11)
+        self.assertTrue(-.2 < more["heel"][0, 2] - min(low, .5 * sum(W.SERVO_PLATE) - thick) <= 0. and more["heel"][1, 2] == high, more["heel"])
+        self.assertAlmostEqual(more["plate"][1, 0], more["heel"][0, 0], places=6)
+        self.assertLess(more["plate"][0, 0], W.JACK["front"])
+        self.assertAlmostEqual(more["plate"][1, 1], max(W.JACK["half"], W.JACK["y"] + 4.), places=6)
+        self.assertTrue(more["plate"][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more["plate"][1, 2] >= W.SERVO_PLATE[1], more["plate"])
+        self.assertEqual(more["plate"][1, 2], more["back"][0, 2])                                                   # no gap up to the belt
+        x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
+        self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
         self.assertAlmostEqual(real.hangs, cell.hangs() - 1e-3 * w["grams"]["palm"], places=3)
         for name, value in told.items():
@@ -136,9 +168,11 @@ class Unit(unittest.TestCase):
     def test_a_scored_run_refuses_what_would_not_reach_the_planner(self):
         """Its planner works in a process of its own. A switch that is taken and does nothing gives rows with a wrong label: 52 of them, on 27 December 2026."""
         from score import run
-        for w in (dict(mass="drawn", plan=True), dict(plan=True), dict(weight="drawn")):
+        for w in (dict(plan=True), dict(plan=True, cell="honest"), dict(mass="drawn", plan="drawn"), dict(weight="drawn")):
             with self.assertRaises(ValueError):
                 run._wrist(w)
+        with self.assertRaises(ValueError):
+            bodies.settings("outboard155", "broad", "heavy")
 
     def test_nobody_makes_it_without_the_balance(self):
         with self.assertRaises(ValueError):
@@ -154,6 +188,84 @@ class Unit(unittest.TestCase):
                 self.assertEqual(robot.stepper.name, stepper)
                 final.append(row["metrics"]["final_sha256"])
         self.assertEqual(*final)
+
+
+class Told(unittest.TestCase):
+    """The word plan of a scored run: the size of the wrist, by its name, and nothing else of it."""
+
+    def reached(self, **wrist):
+        """What the closed process planned with, and what a controller would be given, without a run."""
+        from score import conditions, run
+
+        class Enough(Exception):
+            pass
+        seen = {}
+
+        def stop(r, plan, room, errors, hidden, salt, p, decoy, box, played):
+            other = dict(p, wrist={})
+            seen.update(plan=plan, record=r, given=[run.Built(plan, room, errors, hidden, x).sealed() for x in (p, other)])
+            raise Enough
+        with mock.patch.object(run, "_execute", stop), self.assertRaises(Enough):
+            run.one(dict(set="dev150", index=19, controller="known", conditions=["firstbuild"], **({"wrist": wrist} if wrist else {})))
+        return seen
+
+    def test_the_closed_planner_plans_with_the_boxes(self):
+        without, told = self.reached(), self.reached(mass="drawn", plan=True, cell="honest")
+        silent = self.reached(mass="drawn", cell="honest")
+        c, plain = told["plan"].prog.c, without["plan"].prog.c
+        self.assertEqual({k: v for k, v in c.items() if k not in plain}, {"wrist_case": "drawn"})
+        self.assertEqual({k: c[k] for k in plain}, plain)
+        self.assertEqual(silent["plan"].prog.recipe(), without["plan"].prog.recipe())                             # not told, the program is that of a hand without its wrist
+        self.assertNotEqual(told["plan"].prog.recipe(), without["plan"].prog.recipe())                            # spoon 19 is one of those that change
+        self.assertEqual(told["record"]["metrics"]["fast"], "c")
+        self.assertEqual(told["record"]["options"]["wrist"], dict(mass="drawn", plan=True, cell="honest"))
+        self.assertNotIn("wrist", without["record"]["options"])
+
+    def test_the_controller_gets_the_size_of_its_robot_and_nothing_else(self):
+        """Weight and errors of the sensor change no bit of what is handed over: the same program for a robot that has neither gives the same."""
+        seen = self.reached(mass="drawn", plan=True, cell="honest")
+        self.assertEqual(*seen["given"])
+
+    def test_the_camera_sees_the_wrist_that_is_there(self):
+        from score import controllers, sets
+        q, shown = sets.request("dev150", 19), []
+        case = dict(controllers.brief(q, bodies.settings()), camera_mount=controllers.MOUNT)
+        for more in ({}, dict(wrist_case="drawn")):
+            shown.append(controllers.picture(dict(case, **more), q["room"], 1)[1])
+        far = np.abs(shown[0].astype(int) - shown[1]) > 100                                                         # mm. The noise is drawn per pixel that sees something, so all later ones differ a little too
+        self.assertGreater(int(far.sum()), 3000)
+        self.assertLess(int(far.sum()), .06 * far.size)
+
+
+class Compiled(test_rig_planner.Compiled):
+    """All comparisons of the compiled queries with fable's own once more, for a hand with the drawn wrist."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        own = planning.request
+        patch = mock.patch.object(planning, "request", lambda p: dict(own(p), **bodies.settings("outboard155", "broad", "drawn")))
+        patch.start()
+        cls.addClassCleanup(patch.stop)
+
+    def test_the_boxes_come_close_and_both_say_so(self):
+        """Hands thrown around the article. Pairs with a box of the wrist, their distances and the answers are the same in both."""
+        a, b, how = test_rig_planner.pair_of_skills(30)
+        self.assertEqual((how, a.w.names), ("c", b.w.names))
+        boxes = {tag + n for tag in "ab" for n in ("case", "tail", *(name for _, name, _, _ in package.UNITS["drawn"].more))}
+        self.assertEqual(boxes - set(a.w.names), set())
+        self.assertEqual([p for p in a.w.builtin if {a.w.names[k] for k in p} & boxes], [])                        # no box is excused from the start
+        rng, near, decides = np.random.default_rng(7), 0, 0
+        for base, q in test_rig_planner.random_rows(a.w, rng, 300):
+            ctx = test_rig_planner.random_context(a.w, rng, base, q)
+            want = a.p.clearance(ctx, q)
+            self.assertEqual(want, b.p.clearance(ctx, q))
+            found = a.w.contacts()
+            self.assertEqual(found, b.w.contacts())
+            near += any({a.w.names[g], a.w.names[o]} & boxes for g, o, _ in found)
+            decides += bool({*(a.w.own_pair or ()), *(a.w.clearance(ctx.held, ctx.touching, ctx.ignore_article, bool(ctx.attach), ctx.closed, ctx.graze)[3] or ())} & boxes)
+        self.assertGreater(near, 60)
+        self.assertGreater(decides, 20)
 
 
 def settled(prog, **kw):
