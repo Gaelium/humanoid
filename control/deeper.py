@@ -1,7 +1,7 @@
 """A level hand on a round article that lies farther in front than believed: notice it by the closing jaws, open, go in, close again.
 
 Where an article stands deep in an opening the plan holds it with the ends of the pads only: its axis is planned 24 mm in front of the TCP, the pads reach 15 mm and the noses 29. If it stands 7 to 13 mm
-farther still, the noses close on its front half, in front of nothing, and squeeze it out of the hand: 3 of 10 such holds in dev150, once01, once02 and once03 as a first build (study 10).
+farther still, the noses close on its front half, in front of nothing, and squeeze it out of the hand: 3 of 10 such holds among 600 development requests as a first build (study 10).
 
 What the robot can find out by itself: the opening at which jaws should have stopped is the width of the article, which the picture shows to about 1.5 mm. When they pass it by ``past``, both noses slide
 along a circle of known size, and the opening g says how far in front of the TCP its middle is: nose + sqrt(R^2 - g^2 / 4). The hand opens, goes in along its own axis by what that is more than planned,
@@ -27,7 +27,7 @@ SHALLOW = .020                  # m that the axis is planned in front of the TCP
 @dataclass(frozen=True)
 class Settings:
     seconds: float = 2.         # s more for the phase
-    past: float = .005          # m that the jaws close beyond the believed width before it is believed. 1.6 are the flats of a cup of 16 panels, 1.7 the picture
+    past: float = .004          # m that the jaws close beyond the believed width before it is believed. 1.6 are the flats of a cup of 16 panels, 1.7 the picture. With .005 a cup was pushed 1.4 mm farther
     nose: float = .028          # m from the TCP to the edge that touches
     clear: float = .008         # m that the jaws open beyond the width before the hand moves
     speed: float = .040         # m/s on the way in
@@ -68,7 +68,8 @@ def longer(prog, settings=Settings()):
 class Deeper(Part):
     def __init__(self, ctl, settings=Settings()):
         super().__init__(ctl)
-        self.s, self.tag, self.width, self.ahead = settings, ctl.arms[0], float(ctl.prog.width), ctl.prog.notes["deeper"]["ahead"]
+        note = ctl.prog.notes["deeper"]
+        self.s, self.tag, self.width, self.ahead = replace(settings, seconds=note["seconds"], past=note["past"]), ctl.arms[0], float(ctl.prog.width), note["ahead"]
         self.way, self.done, self.seen = None, 0, 0
         self.log = ctl.log["deeper"] = dict(on=True, ahead_mm=round(1e3 * self.ahead, 1), width_mm=round(1e3 * self.width, 1), least_mm=None)
 
