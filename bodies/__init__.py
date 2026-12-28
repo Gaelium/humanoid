@@ -20,9 +20,14 @@ BODIES = {"outboard155": {}}
 HANDS = {"broad": {}, "sprung": {"variant": "sprung"}, "eyed": {"variant": "eyed"}}
 
 
-def settings(body="outboard155", hand="broad"):
+def settings(body="outboard155", hand="broad", wrist=None):
     if body not in BODIES or hand not in HANDS:
         raise ValueError(f"Unknown body {body} or hand {hand}")
+    if wrist is not None:                       # the size of the wrist that is drawn, handed on by name as closing is. The planner learns how large it is, and not what it weighs
+        from robot import package
+        if wrist not in package.UNITS:
+            raise ValueError(f"Unknown wrist {wrist}")
+        return {**settings(body, hand), "wrist_case": wrist}
     if hand == "sprung":                        # its model must be there before the planner asks for it
         from control import sprung
         sprung.install()

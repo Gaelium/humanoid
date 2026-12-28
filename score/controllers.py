@@ -16,7 +16,7 @@ description or a frame. The caller keeps the true room, the errors and the seeds
 """
 from dataclasses import dataclass, field
 
-BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt", "closing")      # closing: how the jaws of this hand close, if it is not the common one (bodies.settings)
+BRIEF = ("task", "design", "load_audit", "camera_mount", "variant", "tied", "dt", "closing", "wrist_case")      # closing: how the jaws of this hand close, if it is not the common one; wrist_case: the size of the wrist, a name of robot.package.UNITS (both bodies.settings)
 MOUNT = "right"
 WHERE = {}          # name of a controller -> "module:function" that plans in its place, called in the closed process (score/closed.py) with the
                     # same arguments. It returns a Plan or (program, refusal, believed room, info). For another entry, put back afterwards
