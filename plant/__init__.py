@@ -10,6 +10,9 @@ unseen.py   public G7 requests that nobody used, and the fixed draw of 40 of the
 candidate.py  the options of the round 4 candidate, the claim about it, and the lists plant/jobs/r4.jsonl (dev150) and claim-r4.jsonl (once01, three sides) made from them. How the lead uses
               the second, and what the separate check found
 claimed.py    the plan of evaluation of that claim: four comparisons in a fixed order, then everything else as secondary. Reads finished batches, refuses incomplete ones
+round6.py     the five steps of round 6 against the camera's failures: which requests each was tried on, what was expected, how its lists are read
+candidate6.py the candidate of round 6: round 4 with these steps, for the camera only
+claimed6.py   the claim about it on two new sets read together, once02 and once03: the sentence, the lists plant/jobs/claim-r6-once02.jsonl and claim-r6-once03.jsonl, the sample size, and the reader
 faults.py   study entries: runs with a broken load cell, at one moment or once in every phase of a program, and a table of two such lists
 cells.py    the rules for broken load cells (control/cells.py) played over kept readings: which good runs they would stop, how soon they notice a fault
 round5.py   the job lists of round 5 and the decision that each one serves: the printed hand, and load cells that break
@@ -49,6 +52,7 @@ r4               the candidate of round 4, both controllers, to be compared with
                  and the seeing switches of steps-camera for the camera; feel with its net, centre, gentle, and the guard watching. ASSUMED for the camera, besides the tops of the returns:
                  the ends of the worktop and the place of the draining board, which edge feels for, are those of the simulated kitchens (score/controllers.py, ASSUMES)
 claim-r4         three sides on once01: r4, the options of steps04 and no options, 900 jobs. Nobody submits it before score.sets claim has given its jobs their number
+claim-r6-once02, claim-r6-once03   camera with no options, r4 and the candidate of round 6, and known with r4 at mid and firstbuild, 600 jobs each. The same holds for them
 Compare steps-eye and steps-eye-retry with steps, not only with base04. centre can change bowl, plate and bin only, wide only what is refused today. rears
 builds on cabinet, so compare the two. tuned.json says which requests were looked at for which step. None of dev150 is untouched: all 150 were run with prototypes.
 unreachable.json names five requests that no pose of this body reaches; score.table names them beside the headline and counts them all the same.

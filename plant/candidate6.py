@@ -1,10 +1,10 @@
 """The second candidate of package 3: the one of round 4 (plant/candidate.py, verified on once01, and not changed here) with the steps of round 6 that were kept (plant/round6.py). Its lists and
-how the full one is read. It is a proposal for the next claim and is claimed nowhere. Everything simulated.
+how the full one is read. For the camera only: known keeps the planner of round 4. The claim about it, its lists and its reader stand in plant/claimed6.py. Everything simulated.
 
     python -m plant.candidate6 full           camera, once01 and dev150, four conditions, 300 jobs
-    python -m plant.candidate6 known          the same requests with known, mid and firstbuild, 300 jobs. The steps unfold and stroke act there too; force and walls answer what
-                                              only the camera does not know, and stem fell out with known
-    python -m plant.candidate6 read BATCH     against the stored runs of round 4 (once01-r4, p3h-r4): by set, condition, room and task, won and lost by name, and the gates of the brief of 27 December 2026
+    python -m plant.candidate6 known          the same requests with known and what was TRIED there, unfold and stroke, mid and firstbuild, 300 jobs. That was p3j-r6k: 1 run won and 3 lost of
+                                              600, so the lead put known back to round 4 (28 December 2026). force and walls answer what only the camera does not know, and stem fell out with known
+    python -m plant.candidate6 read BATCH [known]    p3j-r6, or p3j-r6k known, against the stored runs of round 4 (once01-r4, p3h-r4): by set, condition, room and task, won and lost by name, and the gates of the brief of 27 December 2026
     python -m plant.candidate6 say            what stands beside every number of this candidate, SAY below
 
 What the fresh requests showed, camera, before and after from one commit (attempts.jsonl has all counts): unfold is shown. force, stroke, walls and stem changed fewer than three of them each, so they
@@ -20,20 +20,24 @@ from . import candidate, round6
 
 NAME = "p3j-r6"
 PLANNER = dict(camera=dict(candidate.PLANNER["camera"], force=True, unfold=True, stroke=True, walls=True, wide=dict(near=True, stem=True)),
-               known=dict(candidate.PLANNER["known"], unfold=True, stroke=True))
+               known=candidate.PLANNER["known"])
+TRIED = dict(known=dict(candidate.PLANNER["known"], unfold=True, stroke=True))      # in p3j-r6k, and not kept
+RAN = dict(PLANNER, **TRIED)                    # what the lists full and known ask for
 SETS = "once01", "dev150"
 CONDITIONS = dict(camera=candidate.CONDITIONS, known=["mid", "firstbuild"])
 GATES = dict(once01=dict(mid=133, firstbuild=122), dev150=dict(mid=134, firstbuild=125))        # delivered with touch of 150, camera: under any of these no claim is asked for
-SAY = ("Simulated, one generator of rooms, body outboard155, both sets known to the authors of every step. The force reading is an ideal one, in a wrist of 92 g where the drawn one weighs 433 g. "
-       "No article can break in the simulation, so 22 N on a thin cup is untested. The wipe of 160 mm answers the scorer's limit of 120 mm. The tops of side counters are taken as level where the picture "
-       "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens. Partitions beside the back wall are flat and upright and "
-       "stand at most 0.92 m from the middle, as this generator draws them.")
+LIMITS = ("The force reading is an ideal one, and the part of the simulated wrist that tilts weighs 92 g. The drawn wrist is heavier: hardware/hand/manifest.json, wrist, pitching. "
+          "No article can break in the simulation, so 22 N on a thin cup is untested. The wipe of 160 mm answers the scorer's limit of 120 mm. The tops of side counters are taken as level where the picture "
+          "does not show them, and the ends of the worktop and the place of the draining board are the measures of the simulated kitchens. Partitions beside the back wall are flat and upright and "
+          "stand at most 0.92 m from the middle, as this generator draws them.")
+SAY = ("Simulated, one generator of rooms, body outboard155, both sets known to the authors of every step. Delivered runs in which the article was pressed on its support with more than 10 N went from "
+       "60 to 110 of 1200 on these two sets, camera, four conditions. " + LIMITS)
 
 
 def jobs(controller="camera"):
     for name in SETS:
         for index in range(150):
-            yield dict(set=name, index=index, controller=controller, conditions=CONDITIONS[controller], contacts="all", options=candidate.OPTIONS, planner=PLANNER[controller])
+            yield dict(set=name, index=index, controller=controller, conditions=CONDITIONS[controller], contacts="all", options=candidate.OPTIONS, planner=RAN[controller])
 
 
 def stored(name, controller):
@@ -51,7 +55,7 @@ def read(batch, controller="camera"):
     good = True
     for name in SETS:
         new, old = {(r["request"]["index"], r["condition"]["name"]): r for r in runs
-                    if r["request"]["set"] == name and r["controller"] == controller and r["options"].get("planner") == PLANNER[controller]}, stored(name, controller)
+                    if r["request"]["set"] == name and r["controller"] == controller and r["options"].get("planner") == RAN[controller]}, stored(name, controller)
         for n in CONDITIONS[controller]:
             keys = sorted(k for k in new if k[1] == n and k in old)
             a, b = ({k: compare.judged(z[k], by="touch") for k in keys} for z in (old, new))

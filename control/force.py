@@ -6,8 +6,8 @@ need was above 9 N and in 0 of the 288 others (study of 27 December 2026). Here 
 article gets less than before. The controller that is told the room knows weight and friction and never comes here.
 
 A dish gets the firmer squeeze only in the air, from the lift until it hovers over its place (fable.skills_bimanual.Landing). Its wall leans outward and the hands close at 25 degrees, so a part of
-the squeeze pushes the dish down: with 11 N from the grip on, plate homesfive 252 stood on the table with 33 N instead of 9, and bowl homesfour 69 was lost by it (p3j-force1). Slips begin in the
-air as well (bowl once01 62, bin 146).
+the squeeze pushes the dish down: with 11 N from the grip on, one plate stood on the table with 33 N instead of 9, and one bowl was lost by it (p3j-force1). The slips that were looked at, of a
+bowl and of a bin, begin in the air as well.
 
 UNTESTED: nothing breaks in the simulation. 22 N per jaw on a thin cup are therefore only known to hold it, not to leave it whole (score/controllers.py, ASSUMES).
 """
