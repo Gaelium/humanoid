@@ -541,6 +541,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **For package 3, not urgent.** In the filmed hand-over (dev150 request 25, printed hand) the box is set down with 16.6 N, above 10 N for 232 ms, against 11.6 N before the hand's repair. One run each. Look at it in `p3j-score2`.
 - **Spoon on the real arm.** The film round found again what `attempts.jsonl` has since `89fb315`: feeling calls a table in free air. The option `patient` helps and presses harder; the way for the first day is the thick handle without feeling. No new round for it.
 
+**Track orders, 28 December 2026, 08:30 UTC (lead), after round 6 of package 3 was merged (`d3637ed`).** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Second candidate.** `plant/candidate6.py`, name `p3j-r6`, camera only. Its counts (mid 275, first build 258 of 300) come from the two development sets on which its steps were found: nobody quotes them as a gain or a forecast. Only
+  `unfold` is shown on fresh requests. `known` keeps the planner of round 4.
+- **Say beside it:** delivered runs that press above 10 N went from 60 to 110 of 1,200; the guard would have stopped 20 of the 1,200 runs, 2 of them delivered, so it stays watching only; `unfold` doesn't hold under errors larger than a first build
+  (`rough` 3 of 9 requests).
+- **The next claim** is read on two new sets together, `once02` and `once03`, 300 requests, because one set of 150 would often be too small for the expected gain. The plan of evaluation is being written in work/pkg3 before the sets are drawn. This
+  replaces the targets of 27 December: 270 of 300 at `mid` and 225 of 300 at `firstbuild`, the brief's 90% and 75%, reported as reached or missed. Only the lead draws and opens a set.
+- **Plans of two hands** (int-study9, `8c52895`, work/claim1). A separate agent recounted it. `far` of `feel` (the hand goes over the dish and touches farther out) wins bowls that no hand can feel for, but at most 2 of the 300 development requests
+  as a first build, and it needs 10 s more in `plant/attempts.py`. It stays out of this claim. If it is built later: two switches, the first acting only where no place is found today. The choice by rating (`spare`) is not built.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
