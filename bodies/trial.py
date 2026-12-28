@@ -4,6 +4,13 @@
     python -m bodies.trial jobs           writes those lists again
     python -m bodies.trial paired --base BASE --batch BATCH       request by request against outboard155, once both have run
     python -m bodies.trial round4 aharobot > jobs.jsonl           the candidate of package 3 on another body, for the same entry
+    python -m bodies.trial design > jobs.jsonl          the robot as its drawings say ("design": bodies.DESIGNS), candidate of package 3, both controllers, first 60 of dev150, none and firstbuild
+    python -m bodies.trial used                         writes data/fresh.json: every public request that a job of the queue, of any track, or attempts.jsonl names
+    python -m bodies.trial fresh design|common          30 requests that nobody used, firstbuild, both controllers: the robot as drawn, or outboard155 with the common hand and the wrist of 92 g
+
+THE RULE OF THE DRAW, written down on 28 December 2026 before any of these requests was drawn, planned or run. From the public sets homesthree (from index 60 on), homesfour and homesfive drop every request in
+data/fresh.json. Order the rest of each of the 15 tasks by sha256("design|SET|INDEX") and take the first in a familiar room (cells same and item) and the first in an unfamiliar one (room and both). Where a task
+has none left of one kind, take the second of the other and say so. Nothing about a room, a program or a result goes into it. A request that is refused or fails for another reason stays in.
 
 Both sides are judged by one rule for hard hits, and the output says by which: a run without a list of its hits, made before 23 December 2026, 13:00
 UTC, takes that rule from both. So base02 stays the base for the lists p6-cmp and p6-screen-f, which ran before it. base03 is for later ones.
@@ -42,6 +49,81 @@ def round4(body, count=150):
     """The candidate of package 3 (plant/candidate.py) on another body: its own jobs for the exact room, with the body and the conditions of this comparison."""
     from plant import candidate
     return [dict(j, body=body, conditions=list(CONDITIONS)) for j in candidate.jobs("dev150", indices=range(count)) if j["controller"] == "known"]
+
+
+CHECKED = ("none", "firstbuild")          # conditions of the lists of a design
+FRESH = "fresh.json"
+
+
+def designed(p):
+    """The parameters of a job with the word that names a whole robot (bodies.DESIGNS) spelled out. The record then holds body, hand and wrist and needs no list to be read."""
+    name = p.get("design")
+    if name is None:
+        return p
+    if name not in bodies.DESIGNS or {"body", "hand", "wrist"} & set(p):
+        raise ValueError(f"design is one of {', '.join(bodies.DESIGNS)} and stands alone, without body, hand or wrist: {name}")
+    return dict({k: v for k, v in p.items() if k != "design"}, **bodies.DESIGNS[name])
+
+
+def design(count=60, name="drawn"):
+    """The candidate of package 3 on the robot as drawn."""
+    from plant import candidate
+    return [dict(j, design=name, conditions=list(CHECKED)) for j in candidate.jobs("dev150", indices=range(count))]
+
+
+def named(x, sets):
+    """Every (set, index) that the parameters of a job name, however deep. Beside plant.unseen.named it reads lists of indices, as in lists that only plan."""
+    if isinstance(x, dict):
+        name, many = x.get("set") or x.get("block"), x.get("indices")
+        if isinstance(name, str) and name in sets:
+            yield from ((name, i) for i in ([x.get("index")] + (many if isinstance(many, list) else [])) if isinstance(i, int))
+        for v in x.values():
+            yield from named(v, sets)
+    elif isinstance(x, list):
+        for v in x:
+            yield from named(v, sets)
+
+
+def used():
+    """{set: indices} of the public requests that somebody used, as plant.unseen.used counts them, and those of lists of indices. Asks the queue, read only."""
+    from plant import unseen
+    from simq import store
+    found = {k: set(v) for k, v in unseen.used().items()}
+    with store.connect() as db:
+        for params, in db.execute("SELECT params FROM jobs WHERE params LIKE '%homes%'"):
+            for name, index in named(json.loads(params), found):
+                found[name].add(index)
+    return {k: sorted(v) for k, v in found.items()}
+
+
+def drawn(gone):
+    """[(set, index), ...], two of each task, by THE RULE OF THE DRAW. ``gone``: what ``used`` said when the list was made."""
+    import hashlib
+    from fable import g7
+    from plant import unseen
+    from robot.home_layout import FULL
+    from score.sets import G7
+    pool = {}
+    for name in unseen.SETS:
+        for r in g7.requests(blocks=[G7.index(name)]):
+            if r["index"] >= unseen.FROM.get(name, 0) and r["index"] not in gone[name]:
+                pool.setdefault((r["task"], r["cell"] in ("same", "item")), []).append((hashlib.sha256(f"design|{name}|{r['index']}".encode()).hexdigest(), name, r["index"]))
+    out = []
+    for task in dict.fromkeys(FULL):
+        near, far = (sorted(pool.get((task, home), [])) for home in (True, False))
+        first = near[:1] + far[:1]
+        out += (first + near[len(near[:1]):] + far[len(far[:1]):])[:2]
+    return [x[1:] for x in out]
+
+
+def fresh(side, name="drawn"):
+    """The candidate of package 3 as a first build on the requests of the draw, on the robot as drawn or on the common one."""
+    from plant import candidate
+    from .model import DATA
+    more = dict(design={"design": name}, common={})[side]
+    for where, index in drawn(json.loads((DATA / FRESH).read_text())["used"]):
+        for controller, given in candidate.SIDES["candidate"].items():
+            yield dict(set=where, index=index, controller=controller, conditions=["firstbuild"], contacts="all", **given, **more)
 
 
 def may(body, controller, switches):
@@ -93,6 +175,7 @@ def camera(*given, **options):
 
 def one(p):
     from score import controllers, run
+    p = designed(p)
     allowed(p)
     body, where = p.get("body", "outboard155"), dict(controllers.WHERE)
     try:
@@ -153,17 +236,21 @@ def paired(base, other):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("jobs", "paired", "round4"))
-    ap.add_argument("body", nargs="?", choices=SWITCHED)
+    ap.add_argument("what", choices=("jobs", "paired", "round4", "design", "used", "fresh"))
+    ap.add_argument("body", nargs="?", choices=(*SWITCHED, "design", "common"), help="of round4 a body, of fresh a side")
     ap.add_argument("--base", default="base02")
     ap.add_argument("--batch", action="append", default=[])
     a = ap.parse_args()
     from .model import DATA
-    if (a.what == "round4") != bool(a.body):
-        ap.error("round4 needs a body, and nothing else takes one")
-    if a.what == "round4":
-        for j in round4(a.body):
+    if a.body not in dict(round4=SWITCHED, fresh=("design", "common")).get(a.what, (None,)):
+        ap.error("round4 needs a body and fresh a side, and nothing else takes one")
+    if a.what in ("round4", "design", "fresh"):
+        for j in dict(round4=round4, fresh=fresh).get(a.what, lambda _: design())(a.body):
             print(json.dumps(j))
+        return
+    if a.what == "used":
+        rows = ",\n".join(f'  {json.dumps(k)}: {json.dumps(v)}' for k, v in used().items())
+        (DATA / FRESH).write_text('{\n "about": "Public requests that a job of the queue, of any track, or attempts.jsonl named when this was written: python -m bodies.trial used. The draw leaves them out.",\n "used": {\n' + rows + '\n }\n}\n')
         return
     if a.what == "jobs":
         (DATA / "jobs").mkdir(exist_ok=True)
