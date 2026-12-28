@@ -193,6 +193,16 @@ class Unit(unittest.TestCase):
         self.assertIn("pitch {} to {}, roll {} to {} and yaw {} to {}".format(*(x[k] for k in ("pitch", "roll", "yaw") for x in (low, high))), said)
         self.assertIn(f"{z['pitch'][2]:.0f}, {z['roll'][2]:.0f} and {z['yaw'][2]:.0f} if", said)
 
+    def test_the_way_up_that_is_left_out_is_that_of_the_manifest(self):
+        """The list kept the angles of the first drawing, 19 to 29 degrees, through two newer ones."""
+        from hardware.hand import mjcf
+        said, up = [x for x in bodies.LEFT_OUT if x.startswith("the end of the way up")], mjcf.manifest()["wrist"]["swing"]["hand_up_deg"].values()
+        self.assertEqual(len(said), 1)
+        self.assertIn(f"meets the yoke at {min(up):g} to {max(up):g} degrees", said[0])
+        robot = still(self.prog)
+        limit = np.degrees(robot.m.joint("apitch").range)
+        self.assertIn(f"The simulated joint goes {-limit[0]:.0f},", said[0])
+
     def test_a_scored_run_refuses_what_would_not_reach_the_planner(self):
         """Its planner works in a process of its own. A switch that is taken and does nothing gives rows with a wrong label: 52 of them, on 27 December 2026."""
         from score import run
