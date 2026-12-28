@@ -351,7 +351,8 @@ def build(name):
     if base in ("cross_low", "cross_high"):
         return cross(*W.CROSS[base.endswith("high")])
     if base == "spindle":
-        return solid(drilled(bush("z", *W.SPINDLE, W.CROSS[0][0], W.SPINDLE_TOP, 0., 0.), base))
+        out = bush("z", *W.SPINDLE, W.CROSS[0][0], W.SPINDLE_TOP, 0., 0.)
+        return solid(drilled(out.fillet(W.SPINDLE_EDGE, [e for e in out.Edges() if e.geomType() == "CIRCLE" and abs(e.radius() - W.SPINDLE[1] / 2.) < 1e-6]), base))
     if base == "yaw_shim":
         return bush("z", W.YAW_RINGS, W.SPINDLE[0] + .2, W.CROSS[1][1], W.YAW_Z[0], 0., 0.)  # touches the inner ring only
     if base.startswith("yaw_ball"):
@@ -811,7 +812,7 @@ BY_HAND = """  threads      three M5 in 'nutbar' and one M3 in 'tongue': the sho
                in 'cage_top', three M5 in 'bridge', six M3 in 'hub'
   bearings     the seats in 'plate', 'roll_wheel', 'arm', the cheeks, the cage and the servo pulleys are drawn {glued} mm wider than the bearing and filled with retaining compound. Put the axle through both 6801 while it sets,
                and the spindle through both 6904: the axle aligns them, not the seats. If a bearing does not go in, the shop means its .127 mm for each edge: open the seat with emery cloth on a round stick until it falls in
-  spindle      cut the tube to {tube:.0f} mm and square, round its lower edge inside, where the cable leaves it, and use emery cloth on it until it slides into both yaw bearings. Its holes in the cross plates and in the hub of the yaw
+  spindle      cut the tube to {tube:.0f} mm and square, round both its edges inside by {edge:g} mm: the cable moves over the lower one and is pulled in over the upper one. Use emery cloth on it until it slides into both yaw bearings. Its holes in the cross plates and in the hub of the yaw
                pulley are {air} mm wider: epoxy, 24 hours, both cross plates screwed to both arms while it sets
   tabs         the slots in arms, pitch wheels and cage have {tab} mm of air on each side. File a tab that does not go in. Epoxy fills the rest when everything stands in line. The cage needs no glue to hold
   neck bearing push the 3804 in from the side of the pinion until it stands on the thin ring 'cheek_shim', which touches its outer ring only. Try it dry first: press it on the ring and turn its inner ring with a finger. It has to turn as
@@ -1005,7 +1006,7 @@ def write(folder):
     thin = [f"{n.replace('+1', '')} {web:.2f} of {thick:.2f}" for n, (thick, web) in sorted(webs().items(), key=lambda v: v[1][1])]
     near = [f"     {n.replace('+1', ''):20} {a:.1f} x {b:.1f} mm, it asks for {c:.1f} x {d:.1f}" for n in stocks for (a, b), (c, d) in ((footprint(build(n))[1:], sorted(v * W.INCH for v in W.SMALLEST[sheet_name(n)])),) if min(a - c, b - d) < 1.]
     turned_ = [f"  {n:2} x {what:52} {strong:14} {torque:16} {where}" for n, what, strong, torque, where in screw_list()]
-    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, sink=W.SINK, deep=W.SINK[1] + .15, left=W.SHEET4 - W.SINK[1], pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
+    hand = BY_HAND.format(thin=W.AIR, under=W.PULLEY_Z[0] - W.SERVO_PLATE[1], pin=W.LOCK["pin"][1], sag=W.SAG, glued=W.GLUED, tube=W.SPINDLE_TOP - W.CROSS[0][0], air=W.TUBE_AIR, tab=W.TAB_AIR, axle=P.AXLE_SEAT - W.AXLE_END, edge=W.SPINDLE_EDGE, sink=W.SINK, deep=W.SINK[1] + .15, left=W.SHEET4 - W.SINK[1], pull=2. * yoke.TIGHT, loop=W.LOOP["long"], ring=(2. * W.CLUTCH["outer"], 2. * W.CLUTCH["inner"], W.CLUTCH["lining"]))
     (folder / "READ_ME_WRIST_NOT_RELEASED.txt").write_text(PAGE.format(
         grades="\n".join(grades), printed="\n".join(said), sheets="\n".join(rows), steps="\n".join(steps), holes="\n".join(holes), webs=";\n     ".join(", ".join(thin[i:i + 7]) for i in range(0, len(thin), 7)), least="\n".join(near), screws="\n".join(turned_), gaps="; ".join(gaps_), first=", ".join(FIRST), hand=hand,
         pitch=sum(W.TEETH["pitch"]) / 2., roll=sum(W.TEETH["roll"]) / 2., under=fill["under"], lean=lean, falls="\n".join(falls), trials=trials, forward=W.FORWARD, need=loose_belt()[0], long=W.PULLEY["long"], free=yoke.idle(), low=W.SLIP[0],

@@ -1232,7 +1232,7 @@ with mock.patch.dict(drive, bridge=C.box(-300., -215., -36., 36., *W.BRIDGE)):
             out = Path(folder) / "WRIST_NOT_RELEASED"
             page = (out / "READ_ME_WRIST_NOT_RELEASED.txt").read_text()
             for words in ("NOT part of the coupon plates", "ASK THE SHOP FIRST", "3.3, 4.2 mm", "2.5, 5.3 mm", "mm wide at the bottom", "FIRST ORDER", "BY HAND AFTERWARDS", "retaining compound", "ORDER OF THE TRIALS", "WITHOUT POWER THE HAND FALLS",
-                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "counterbore cutter for M5", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
+                          "WHEN THE CLUTCH HAS SLIPPED", "touch + 1.5", "or DIN 933", "ONE ROW DOES NOT HOLD", "PULL THE PIN OUT", "LOCK PIN IN", "both its edges inside", "counterbore cutter for M5", "cheek_shim", "'pulley_shim' lies on the horn", "nothing in it looks for that"):
                 self.assertIn(words, page)
             self.assertNotIn("every row holds", page)
             for name in ("pinion", "pinion_fatter", "pinion_fattest", "roll_pinion_fattest", "arm", "cage_top", "hub", "rim_web", "bridge"):

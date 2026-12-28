@@ -118,6 +118,7 @@ BALL_RING = 12.4, 9.25                  # outside and bore of the small one
 CROSS = (69., 69. + SHEET4), (88., 88. + SHEET4)        # z of the two cross plates
 SLOTS = 12.5, 8.                        # |x| and width of their tabs in the arms
 SPINDLE = 20., 14.                      # aluminium tube, glued into both cross plates. The cables go through it
+SPINDLE_EDGE = 1.                       # radius of both its inner edges: the cable moves over the lower one and is pulled in over the upper one
 SPINDLE_TOP = 158.                      # its upper end, above the heads of the clutch screws, so no wire lies on them
 SWING = 69.                             # nothing between |y| 0 and 18 stands closer to the pitch axis than this
 NUT_WASHER = 10., 1.                    # washer DIN 125 for M5 between the nut of an arm and the edge of the cross plate: outside, thickness. The round face of a nut, 6.9 mm, would press on 4 mm2 there
