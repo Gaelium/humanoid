@@ -1141,7 +1141,7 @@ class Hand(unittest.TestCase):
         need = sum(p["count"] * p["g"] for p in mjcf.manifest()["wrist"]["parts"].values() if p["made"] == "printed")          # for one wrist, without supports
         row = next(r for r in rows if r["id"] == "petg_wrist")
         self.assertLess(1.05 * need, 1000. * float(row["broad"]))
-        for group, where in (("sheets_unit", ("palm", "foot", "leaf", "hub")), ("sheets_yoke", ("yoke", "forearm"))):                 # every piece that is cut is paid for
+        for group, where in (("sheets_unit", ("foot", "leaf", "hub")), ("sheets_yoke", ("palm", "yoke", "forearm"))):                 # every piece that is cut is paid for. The roll drive, "palm", stands with the other drives
             cut = sum(p["count"] for p in mjcf.manifest()["wrist"]["parts"].values() if ("sheet" in p["made"] or "spring" in p["made"]) and p["moves"] in where)
             self.assertEqual(cut, int(next(r for r in rows if r["id"] == group)["broad"]), group)
         self.assertGreaterEqual(float(row["buy_pair"]), float(row["broad"]) + float(row["slim"]))
