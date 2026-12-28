@@ -208,12 +208,17 @@ def sponge_grasps(d, origin, force):
     return out
 
 
-def lofted(grasps, up):
+BESIDE = .022      # m of the upright pads that stay beside the scrubbing block when it is held higher. With 11 and 13 mm the block slid through the hand while it wiped, 7 of 8 runs
+
+
+def lofted(grasps, up, top=None):
     """Before every level or shallow pinch the same one ``up`` higher. A level hand holds with upright pads whose lower edge is planned 12 mm above the worktop, or 3 to 6 mm above the wet
-    stock of a brush, and it never feels for the height: with the hands 6 mm low the pads land on it."""
+    stock of a brush, and it never feels for the height: with the hands 6 mm low the pads land on it. ``top`` (m in the room): of a scrubbing block, which a level hand must not hold by
+    less than BESIDE."""
     out = []
     for g in grasps:
-        if g.tcp[4] < 1.:
+        slips = top is not None and g.tcp[4] == 0. and top - (g.tcp[2] + up - .048) < BESIDE
+        if g.tcp[4] < 1. and not slips:
             out.append(replace(g, label=g.label.replace(g.family, f"{g.family}+{1000 * up:.0f}"), family=f"{g.family}+{1000 * up:.0f}", tcp=shifted(g.tcp, (0., 0., up))))
         out.append(g)
     return out
@@ -252,7 +257,7 @@ class Wipe(PickPlace):
             out = brush_grasps(d, origin, yaws, self.squeeze)
         else:
             out = sponge_grasps(d, origin, self.squeeze)
-        return lofted(out, self.up) if self.up else out
+        return lofted(out, self.up, None if self.kind == "palmbrush" else origin[2] + d["dims"][2]) if self.up else out
 
     def tiers(self, origin):
         """Grasp candidates grouped by preference; a later group is used only if the earlier one fails.

@@ -61,6 +61,10 @@ class Loft(unittest.TestCase):
         self.assertEqual([id(g) for g in both if any(g is x for x in usual)], [id(g) for g in usual])
         more = [g for g in both if not any(g is x for x in usual)]
         self.assertEqual(len(more), sum(g.tcp[4] < 1. for g in usual))
+        thin = skills_wipe.lofted(usual, .006, origin[2] + .035)        # a block 35 mm high: a level hand 6 mm higher would hold it by 13 mm of its pads
+        self.assertEqual([g.family for g in thin if "+" in g.family], [g.family for g in more if g.tcp[4]])
+        high = skills_wipe.lofted(usual, .006, origin[2] + .043)
+        self.assertEqual({g.family for g in high if g.tcp[4] == 0.}, {"side60+6", "side60", "side64"})
         for g in more:
             after = both[next(n for n, x in enumerate(both) if x is g) + 1]
             np.testing.assert_allclose(g.tcp - after.tcp, [0., 0., .006, 0., 0., 0.], atol=1e-12)
