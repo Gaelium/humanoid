@@ -241,6 +241,14 @@ class Softer(unittest.TestCase):
         at = {s.name: s.t0 for s in b.segments}
         self.assertEqual([b.feedback.lift, b.feedback.begin, b.feedback.drop, b.feedback.land, b.feedback.release], [at[k] for k in ("Lift", "Tare", "Place", "Land", "Release")])
 
+    def test_questions_side_by_side_take_as_long_as_the_longest_way_to_the_answer(self):
+        from control.core import search_s, together_s
+        calls = [4000, 4000, 20000, 8000]
+        for item, how in (("cup", "c"), ("bowl", "c: two hands")):
+            self.assertAlmostEqual(together_s(calls, how, item, 4), search_s(20000, how, item), places=2)
+            self.assertAlmostEqual(together_s(calls, how, item, 2), 1. + sum(search_s(n, how, item) - 1. for n in (4000, 20000)), places=2)
+            self.assertAlmostEqual(together_s(calls, how, item, 1), search_s(sum(calls), how, item, 4), places=1)
+
     def squeeze(self, **options):
         """{phase: [N asked of hand a]} on a robot that does what it is told and feels nothing."""
         robot = attempts.Robot(dict(self.bin.c, mode="E"), self.bin)

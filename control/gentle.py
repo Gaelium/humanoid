@@ -81,7 +81,10 @@ class Settings:
     # Study 12 (28 December 2026), prototypes for the round after round 6, all off
     stand: float = 0.           # N, squeeze of two hands on a bin while it stands on something, as control/force.py does it for a dish: firm only in the air
     fade: float = 0.            # s at the end of "Land" in which the squeeze of two hands fades to ``last``, so that a dish or bin slips down onto its support instead of falling when the jaws open
-    follow: float = 0.          # m that the hands on a bin sink meanwhile. It stands on one edge then, askew about the line between the hands, and is pressed flat by no more than the pads can hold
+    follow: float = 0.          # m/s with which the hands on a bin sink meanwhile, for ``flat`` s instead of ``fade``. It often stands on one edge, askew about the line between the hands, and is
+                                # pressed flat like that. Only while the support carries its weight and pushes with less than ``enough``: 2.5 mm/s without a look pressed bins that hung .1 mm high with 15 N
+    flat: float = 1.2           # s
+    enough: float = 2.          # N of push beyond the weight at which they sink no further
     slip: float = 5.            # N from which on it fades slowly: more than that holds every article
     last: float = .4            # N left when the jaws open
     level: float = 0.           # m above its place from which on a dish in level hands is watched by the lag of the lift, from "Lower" on. No cell of such a hand sees its support
@@ -232,7 +235,7 @@ class Gentle(Part):
         self.pause = next((s.t1 - s.t0 for s in segs if s.name == "Land"), 0.)
         self.cap = {}                                               # N, most that a hand may squeeze now
         self.flat = bool(settings.level and self.dish and self.lands and any(-ctl.kin[k].fk(end["ab".index(k)])[1][2, 0] < DOWN for k in self.placing))
-        self.goal, self.fades = {}, {}
+        self.goal, self.fades, self.push = {}, {}, {}
         self.stood = {}                                             # height at which such a dish was felt to stand
         self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
@@ -294,10 +297,13 @@ class Gentle(Part):
         if self.stood:
             for k in self.placing:
                 self.cap[k] = max(s.ease, min(self.cap.get(k, full), full) - 12. * ctl.step_s)
-        if s.fade and len(self.placing) == 2 and name == "Land" and ctl.left <= s.fade:
-            v = 1. - ctl.left / s.fade                              # the first fifth down to ``slip``, then evenly
+        fade = s.fade if self.dish or not s.follow else s.flat
+        if fade and len(self.placing) == 2 and name == "Land" and ctl.left <= fade:
+            v = 1. - ctl.left / fade                                # the first fifth down to ``slip``, then evenly
+            push, weight = sum(self.push.values()), sum(self.weight.values())
+            down = s.follow * ctl.step_s if not self.dish and .5 * weight <= push < weight + s.enough else 0.
             for k in self.placing:
-                ctl.trim[k][2] -= 0. if self.dish else s.follow * ctl.step_s / s.fade
+                ctl.trim[k][2] -= down
                 top = self.fades.setdefault(k, min(self.cap.get(k, full), full))
                 knee = min(top, s.slip)
                 self.cap[k] = min(self.cap.get(k, top), top + (knee - top) * min(1., 5. * v) if v < .2 else knee + (min(knee, s.last) - knee) * (v - .2) / .8)
@@ -476,6 +482,7 @@ class Gentle(Part):
             log["handed"] = True
         felt = bool(log["felt_mm"])
         f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
+        self.push = f
         cell = all(self.sensor(k, "place").zero is not None and self.sensor(k, "place").source == "axial" for k in f)
         near = all(plan[k] - self.put[k] < (s.near if cell else s.air) for k in f)
         enough = s.hit if self.dish else sum(self.weight.values()) + (s.touch if near else s.hit)
