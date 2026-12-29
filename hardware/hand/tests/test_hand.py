@@ -1134,6 +1134,8 @@ class Hand(unittest.TestCase):
             self.assertAlmostEqual(flank, W.PLAY / 2. * np.cos(np.radians(20.)), 2)
         self.assertGreater(min(w["palm_mm"].values()), .5)
         self.assertGreater(w["swing"]["unit_to_yoke_hand_down_mm"], .5)
+        self.assertEqual(set(w["swing"]["converter_to_yoke_mm"]), {"room_board", "room_data"})                      # the converter with its plug and its wires pass the pinions on the whole way of the pitch joint
+        self.assertGreater(min(w["swing"]["converter_to_yoke_mm"].values()), .5)
         self.assertGreater(min(w["swing"]["hand_up_deg"].values()), 15.)                          # the simulated joint goes 58 degrees up: a limit of the drawing, said in yoke.py
         self.assertIn("58 degrees up", " ".join(yoke.__doc__.split()))
         self.assertGreater(w["swing"]["yaw_free_deg"], W.YAW_TURN)  # the first drawing ran into the block after 11 degrees and nobody had turned it
