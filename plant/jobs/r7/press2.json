@@ -1,0 +1,13 @@
+{
+ "step": "press2",
+ "base": ["dry", "carton", "deeper", "loft", "spoon"],
+ "plans": ["p3m-press2-plan"],
+ "looked": 22,
+ "could": 158,
+ "acts": 20,
+ "refused": {"a": 2, "b": 2},
+ "why": {"path": 20},
+ "tasks": {"bowl": 9, "mug": 2, "plate": 7, "bin": 2},
+ "familiar": 17,
+ "run": [["fresh7", 30], ["fresh7", 166], ["fresh7", 28], ["fresh7", 78], ["fresh7", 22], ["fresh7", 126], ["fresh7", 82], ["fresh7", 160], ["fresh7", 10], ["fresh7", 16], ["fresh7", 54], ["fresh7", 76], ["fresh7", 87], ["fresh7", 21], ["fresh7", 18], ["fresh7", 66], ["fresh7", 130], ["fresh7", 34], ["fresh7", 64], ["fresh7", 83]]
+}
