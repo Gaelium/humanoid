@@ -324,6 +324,15 @@ class Decision(unittest.TestCase):
         arm = t["versions"]["aharobot"][-1]
         self.assertIn(f"AhaRobot with one arm lands at {arm['reserve']:,.0f} dollars. With the plain controller it is at most {100 * (73 - arm['at_most']['plain'][0]) / 150:.1f} points behind", t["turn"][2])
 
+    def test_the_brakes_and_the_number_of_lines_are_those_of_the_robot_as_drawn(self):
+        t = self.t["none"]
+        self.assertIn(f"About {t['rows']['outboard155']['unconfirmed'][1]} lines", t["rows"]["outboard155"]["effort"])
+        for body, words in (("outboard155", "{:.0f} dollars of it, because the scope asks"), ("aharobot", "The brakes are {:.0f} dollars of it")):
+            buys = {r["id"]: r["qty"] for r in cost.lines(body, drawn=True)}            # two brakes on the pitch joints, with their magnets, channels and cable
+            gone = dict(pitch_brakes=dict(qty=0), brakeflex=dict(qty=0), magnets=dict(qty=buys["magnets"] - 2), switching=dict(qty=buys["switching"] - 2))
+            less = cost.total(body, drawn=True)["with_reserve"] - cost.total(body, change=gone, drawn=True)["with_reserve"]
+            self.assertIn(words.format(less), t["versions"][body][0]["open"])
+
     def test_where_the_drawn_wrist_could_be_cheaper(self):
         """The three dearest rows are the three that are named, with their sums."""
         rows, text = decision.unit_and_yoke("outboard155"), " ".join(self.t["none"]["cheaper_wrist"])

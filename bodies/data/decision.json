@@ -100,7 +100,7 @@
   "outboard155": {
    "payload": "not measured. Calculated: with the hand level it holds 3.9 kg at the torque of the model and 1.0 kg at what the wrist servos are rated for",
    "reach": "two links of .365 m; hand height .17 to 1.30 m",
-   "effort": "high: own design, never built. About 107 lines, machined joints, belt reductions, two braked lifts, wiring of ten moving cables",
+   "effort": "high: own design, never built. About 127 lines, machined joints, belt reductions, two braked lifts, wiring of ten moving cables",
    "risk": "no part of it was ever tested, and more than two thirds of its lines have no confirmed price. As a first build it came within 30 mm of tipping in 18 of 135 runs, all of them runs in which the hand or arm also hit something; AhaRobot did so in 0 of 134 as a first build and in 1 of 134 without errors",
    "left_out": "laptop, depth camera, printer, tools, labour, spares, certification, wet protection"
   },
