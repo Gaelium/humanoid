@@ -3,7 +3,7 @@
     python -m bodies.table                                      costs, planning screen, no success yet
     python -m simq results BATCH > runs.jsonl
     python -m bodies.table --runs runs.jsonl --condition mid --controller known       with delivered success of the comparison
-    python -m bodies.table --hand-usd 144                       with another price for the goods of the pair of hands
+    python -m bodies.table --hand-usd 144                       the common hand and wrist of the bill of December, with another price for the goods of the pair of hands
     python -m bodies.table --json
 
 Success is package 2's headline, delivered with touch: a deliberate fingertip touch on the support is allowed up to
@@ -12,6 +12,7 @@ every body exist, and a planning screen is never used in their place. All bodies
 by which (``one_rule``). The rule of the brief is applied only then:
 of the bodies cheaper than the present one, recommend the cheapest that is within 5 points of the best body and
 lands under 5,000 dollars with a 10 percent reserve. Buying is the owner's decision.
+Costs are those of the robot as it is drawn (bodies/cost.py), also beside runs of the simpler robot with the common hand and wrist.
 """
 import argparse
 import json
@@ -109,7 +110,7 @@ def build(records=(), hand_usd=None):
     screen = json.loads(path.read_text()) if path.exists() else dict(bodies={})
     rows = {}
     for body in ROBOTS:
-        money, plan = cost.total(body, hand_usd), screen["bodies"].get(f"{body}/broad", {})
+        money, plan = cost.total(body, hand_usd, drawn=hand_usd is None), screen["bodies"].get(f"{body}/broad", {})
         found = results.get(body)
         rows[body] = dict(
             **{k: SPEC[body][k] for k in ("title", "commercial_use", "licence", "licence_link", "licence_read")},
@@ -121,7 +122,7 @@ def build(records=(), hand_usd=None):
             delivered_usd=float(money["delivered"]), with_reserve=float(money["with_reserve"]), under_ceiling=money["under"],
             reserve_range=[float(x) for x in money["reserve_range"]],
             unconfirmed=[money["unconfirmed_lines"], money["lines"], float(money["unconfirmed_usd"])],
-            no_confirmed_price=[r["id"] for r in cost.lines(body) if not r["confirmed"]])
+            no_confirmed_price=[r["id"] for r in cost.lines(body, drawn=hand_usd is None) if not r["confirmed"]])
     pick, why = rule(rows, rates["points_from_best"], rates["ceiling_usd"])
     if pick and not rows[pick]["commercial_use"]:
         why += "; its licence bans commercial use, so only if the design is never sold"
@@ -159,6 +160,7 @@ def show(t):
     print(f"Recommendation: {t['recommend'] or 'none'} ({t['why']})")
     print(f"Rule: cheaper than {PRESENT}, within {t['points']} points of the best body, under {t['ceiling']:,} dollars with the {t['reserve']:.0%} reserve.")
     ends = "; ".join(f"{b} {r['reserve_range'][0]:,.0f} to {r['reserve_range'][1]:,.0f}" for b, r in t["rows"].items())
+    print("Costs of the robots as drawn: hands, force sensors, wrist." if t["hand_usd"] is None else "Costs with the common hand and wrist of the bill of December, and another price for the hands.")
     print(f"Simulation only. Cost with {t['tax']:.0%} tax and {t['duty_china']:.1%} duty on lines from China. With the reserve and "
           f"{t['duty_range'][0]:.1%} on the servos alone or {t['duty_range'][1]:.1%} on every line: {ends}.")
 

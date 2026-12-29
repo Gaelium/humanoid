@@ -14,6 +14,7 @@ xle_cart,IKEA RASKOG cart,ea,39.99,,listing,https://www.ikea.com/us/en/p/raskog-
 xle_wheel,"5 inch driven wheel, hub and motor mount",ea,15,,estimate,,,two-wheel base of release 0.4.0; no parts list found
 xle_clamp,Table clamps,set,8.99,,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
 xle_board,Bus servo adapter board,ea,10.55,,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
+ballast,8 kg of ballast for a base with one arm,set,20,,estimate,,,a guess of 26 December
 xle_cables,"USB hub, USB cables, servo leads and 12 V leads",set,73.94,,maker_bill,https://xlerobot.readthedocs.io/en/latest/hardware/getting_started/material.html,2026-12-22,
 xle_station,"EcoFlow RIVER 3 power station, 245 Wh, 12.6 V 126 W car socket and one 100 W USB-C",ea,249,,listing,https://us.ecoflow.com/products/river-3-portable-power-station,2026-12-23,"in stock at the maker. In place of the Anker SOLIX C300 DC of the parts list (179.99), sold out at its maker. One arm runs from USB-C, the other from the car socket"
 charger,24 V 2 A smart charger Schauer JAC0891-34,ea,54.95,,listing,https://www.batterystuff.com/battery-chargers/24-volt/schauer-chargers-24v-2-amp-smart-charger-jac0891-34.html,2026-12-23,"offer, 4 left; 64.00 before"

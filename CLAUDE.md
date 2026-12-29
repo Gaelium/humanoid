@@ -586,6 +586,8 @@ in this phase unless you are package 1; if one would help, describe it under req
   (4) The candidate is also run on the robot as drawn before it is frozen, against round 6 on the same robot.
 - **Bars of the full list** on the four open sets, 600 requests, camera, delivered with touch: firstbuild at least 513 (round 6: 493), mid at least 538 (530), none at least 548 (548), firstbuild-high at least 511 (511), and delivered runs above 10 N
   at most 93 of 1,200 on once02 and once03 and at most 110 of 1,200 on dev150 and once01. It is a gate and no claim.
+- **Price.** The robot as drawn costs 6,953 dollars with 10% reserve, not 5,638: the older sums left out the force sensors and most of the wrist. No servo price brings AhaRobot with two arms under 5,000 any more, so 14.83 and 15.34 above
+  are out of date. The rule of the brief is meant for two arms (lead): hand-overs, bins, bowls and plates need both.
 - **What the hand can't do.** 10 of the 20 unfamiliar shelves have an opening below 177 mm, which this hand can't enter in any pose, because the belt case stands 154 mm above the pitch axis. That is for a later drawing of the hand, not for the controller.
 
 ## Standing limits
