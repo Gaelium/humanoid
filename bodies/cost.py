@@ -100,8 +100,9 @@ def ranges():
 
 
 def within(row):
-    """(lowest, highest) price of one unit of this line. A confirmed one doesn't move; the servo of all bodies has its own list, ``servos``."""
-    if row["confirmed"]:
+    """(lowest, highest) price of one unit of this line. A confirmed one doesn't move. Neither does the servo that all bodies share, whatever is asked for it: its low and high end are the prices in its own list,
+    ``servos``, and moving one of them once more would make a price that nobody asks."""
+    if row["confirmed"] or row["id"] in rates()["servo_lines"]:
         return row["unit_usd"], row["unit_usd"]
     z = rates()["drawn"]
     if row["id"] in z["ranges"]:
@@ -200,7 +201,7 @@ def servo_at(body, row, drawn=True):
 
 
 def span(body):
-    """(lowest, highest) sum of the robot as drawn with the reserve: every guess at one end, and with it the cheapest known servo and the lowest duty, or the dearest known servo and the highest duty."""
+    """(lowest, highest) sum of the robot as drawn with the reserve: every price that no shop page confirms at one end, and with it the cheapest known servo and the lowest duty, or the dearest known servo and the highest duty."""
     return tuple(total(body, duty=duty, change=servo_at(body, servos()[k]["price"]), drawn=True, guess=guess)["with_reserve"] for guess, k, duty in (("low", -1, "duty_low"), ("high", 0, "duty_high")))
 
 
@@ -290,7 +291,7 @@ def main():
               f"delivered {t['delivered']:>8}  +10% {t['with_reserve']:>8} ({t['reserve_range'][0]} to {t['reserve_range'][1]})  {'under' if t['under'] else 'OVER':5}  "
               f"unconfirmed {t['unconfirmed_lines']}/{t['lines']} lines, {t['unconfirmed_usd']}")
     if drawn:
-        print("The robot as it is drawn now, with the 10% reserve. Nothing of it is bought. low and high: every guess at one end, with the cheapest known servo and the lowest duty, or the dearest and the highest")
+        print("The robot as it is drawn now, with the 10% reserve. Nothing of it is bought. low and high: every price that no shop page confirms at one end, with the cheapest known servo and the lowest duty, or the dearest and the highest")
         for t in table:
             low, high = span(t["body"])
             goods = t["goods"] + t["freight"]

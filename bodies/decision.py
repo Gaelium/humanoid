@@ -338,7 +338,7 @@ def show(t):
         print(f"  stability    " + (f"{tip[0][0]} of {tip[0][1]} runs came within {TIP:.0f} mm of tipping, middle value {tip[1]:.0f} mm" if tip else "nothing ran"))
         print(f"  price        {r['price_drawn']:,.0f} with 8% tax and duty, {r['reserve_drawn']:,.0f} with the reserve, {r['duty_range'][0]:,.0f} to {r['duty_range'][1]:,.0f} at the lowest or highest duty "
               f"(servo {cheap['usd']:.2f}: {r['duty_range_cheap_servo'][0]:,.0f} to {r['duty_range_cheap_servo'][1]:,.0f}). With the common hand and wrist that ran here {r['reserve']:,.0f}. "
-              f"{r['unconfirmed'][0]} of {r['unconfirmed'][1]} lines unconfirmed, {r['guessed']:.0%} of the money is a guess: {r['low']:,.0f} with every guess, servo and duty at its low end, {r['high']:,.0f} at the high end")
+              f"{r['unconfirmed'][0]} of {r['unconfirmed'][1]} lines unconfirmed, {r['guessed']:.0%} of the money is a guess: {r['low']:,.0f} with every unconfirmed price, servo and duty at its low end, {r['high']:,.0f} at the high end")
         print(f"  left out     {r['left_out']}")
         print(f"  building     {r['effort']}")
         print(f"  risk         {r['risk']}")

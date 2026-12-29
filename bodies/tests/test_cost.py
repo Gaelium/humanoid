@@ -156,6 +156,20 @@ class Cost(unittest.TestCase):
         for low, high, source in ranges.values():
             self.assertTrue(low < high and source)
 
+    def test_the_servo_keeps_its_own_price_in_the_low_and_the_high_sum(self):
+        """The low sum takes the cheapest known servo at exactly its price and the high sum the dearest. Both are worked out here a second time, with the servos added by hand."""
+        keys, asked = cost.rates()["servo_lines"], [s["price"] for s in cost.servos()]
+        cheap, dear = (f(p["usd"] for p in asked) for f in (min, max))
+        for body in bodies.ROBOTS:
+            for p in asked:
+                rows = [r for r in cost.lines(body, change=cost.servo_at(body, p), drawn=True) if r["id"] in keys]
+                self.assertEqual([r["id"] for r in rows], keys)
+                self.assertEqual({cost.within(r) for r in rows}, {(p["usd"], p["usd"])}, body)
+            n, none = sum(r["qty"] for r in rows), {k: dict(qty=0) for k in keys}
+            for end, guess, usd, duty in zip(cost.span(body), ("low", "high"), (cheap, dear), ("duty_low", "duty_high")):
+                rest = cost.total(body, duty=duty, change=none, drawn=True, guess=guess)["with_reserve"]
+                self.assertAlmostEqual(end, rest + n * usd * (1 + D(".08") + cost.rates()[duty]) * D("1.1"), delta=D(".02"), msg=f"{body} {guess}")
+
     def test_every_line_is_classed(self):
         for body, drawn in ((b, d) for b in bodies.ROBOTS for d in (False, True)):
             for r in cost.lines(body, drawn=drawn):

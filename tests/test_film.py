@@ -2689,6 +2689,7 @@ class Design(unittest.TestCase):
         self.assertEqual(z["Parts for one robot"][0], f"${price}")
         t = cost.total(self.who["body"], drawn=True)                    # STATUS.md is written by hand: it has to say what the command says today
         self.assertEqual(z["Parts for one robot"][1], round(t["with_reserve"]))
+        self.assertIn("it lies between ${:,.0f} and ${:,.0f}".format(*cost.span(self.who["body"])), (ROOT / "STATUS.md").read_text())
         self.assertIn("two thirds of it guessed", next(x["more"] for x in self.facts if x["says"] == "Parts for one robot"))
         self.assertAlmostEqual(float(t["guessed_usd"] / (t["goods"] + t["freight"])), 2 / 3, delta=.03)
         self.assertEqual(z["Height"][0], "1.365 m")
