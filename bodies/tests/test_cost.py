@@ -11,6 +11,7 @@ from unittest import mock
 import bodies
 from bodies import ceiling, cost, decision, model, table, trial
 from bodies.tests.test_bodies import compiled
+from hardware.hand import price
 from plant import candidate
 from tests.test_score_verdict import run as judged
 
@@ -104,16 +105,67 @@ class Cost(unittest.TestCase):
         b = cost.bridge()
         self.assertAlmostEqual(b["start"] + b["repriced_with_tax"] + b["duty_now_explicit"], b["common_scope"], delta=D("0.02"))
 
-    def test_every_line_is_classed(self):
+    def test_the_robot_as_drawn_pays_nothing_twice_and_leaves_nothing_out(self):
+        """Every row of hardware/hand/parts.csv is either in the sum of the drawn robot or named in data/rates.json with the line that already pays for it."""
+        z, rows = cost.rates()["drawn"], price.rows()
         for body in bodies.ROBOTS:
-            for r in cost.lines(body):
+            now, old = {r["id"]: r for r in cost.lines(body, drawn=True)}, {r["id"]: r for r in cost.lines(body)}
+            self.assertEqual(len(now), len(cost.lines(body, drawn=True)))
+            for r in rows:
+                usd = D(r["buy_pair"]) * D(r["unit_usd"])
+                out = r["group"] == "test" or r["group"] == "yoke" and body not in z["yoke_on"]
+                with self.subTest(body=body, row=r["id"]):
+                    if usd and not out and r["id"] not in z["not_taken"]:
+                        self.assertEqual((now[r["id"]]["usd"], now[r["id"]]["china"], now[r["id"]]["confirmed"]), (usd, r["china"] == "1", r["class"] == "listing"))
+                    elif r["id"] in now:                        # the bill's own line of that name, not this row
+                        self.assertNotEqual(now[r["id"]]["why"], "hardware/hand/parts.csv")
+            for key, line in z["not_taken"].items():
+                self.assertIn(line.removeprefix("line "), now, key)
+            names = {(k, r["item"]) for k, r in now.items()}                         # pins, bearing and bridge are in both lists, for other parts
+            self.assertEqual({k for k, r in old.items() if (k, r["item"]) not in names}, {r["id"] for r in old.values() if r["group"] == "hand" and r["id"] != "wrist_extra"} | set(z["drops"]) & set(old))
+            self.assertEqual(now["wrist"]["qty"], old["wrist"]["qty"])              # the servos of the drawn wrist are those of the arm
+            self.assertEqual({r["id"] for r in now.values() if r["group"] == "sensor"}, {r["id"] for r in rows if r["group"] in ("cell", "unit") and r["class"] != "included"})
+            self.assertEqual((now["cell"]["qty"], now["bridge"]["qty"]), (2, 2))    # one of each for each hand: the converter's address is fixed
+            shops = {cost.shop(r["link"]) for r in now.values() if r["why"] != "hardware/hand/parts.csv"}
+            self.assertFalse(shops & set(now["drawn_freight"]["note"].split(", ")))
+        same = [sum(r["usd"] for r in cost.lines(b, drawn=True) if r["group"] in ("hand", "sensor", "wrist") and r["id"] != "wrist_extra") for b in bodies.ROBOTS[:3]]
+        self.assertEqual(len(set(same)), 1)                                         # one hand, one sensor, one wrist for all that can carry them
+
+    def test_what_was_quoted_and_the_way_from_there(self):
+        """The sums of STATUS.md until 28 December 2026 can still be made, and the steps lead from them to today's."""
+        old = cost.rates()["drawn"]["until"]["hand_usd"]
+        for body, usd in zip(bodies.ROBOTS, ("5638.24", "5647.74", "5244.32", "3207.91")):
+            way = cost.steps(body)
+            self.assertEqual((cost.total(body, old)["with_reserve"], way[0][2]), (D(usd), D(usd)))
+            self.assertEqual(way[-1][2], cost.total(body, drawn=True)["with_reserve"])
+            self.assertEqual(sum(more for _, more, _ in way[1:]), way[-1][2] - way[0][2])
+
+    def test_a_guess_lies_between_its_two_ends(self):
+        ranges = cost.rates()["drawn"]["ranges"]
+        self.assertLessEqual(set(ranges), {r["id"] for r in price.rows()})
+        for body in bodies.ROBOTS:
+            for r in cost.lines(body, drawn=True):
+                low, high = cost.within(r)
                 with self.subTest(body=body, line=r["id"]):
-                    self.assertIn(r["basis"], ("listing", "maker_bill", "carried", "estimate"))
+                    self.assertTrue(0 < low <= r["unit_usd"] <= high)
+                    self.assertEqual(low == high, r["confirmed"] or low == high == r["unit_usd"])
+            low, high = cost.span(body)
+            t = cost.total(body, drawn=True)
+            self.assertTrue(low < t["reserve_range"][0] and t["reserve_range"][1] < high)
+            self.assertEqual(t["guessed_usd"], sum(r["usd"] for r in cost.lines(body, drawn=True) if r["basis"] in ("carried", "estimate")))
+        for low, high, source in ranges.values():
+            self.assertTrue(low < high and source)
+
+    def test_every_line_is_classed(self):
+        for body, drawn in ((b, d) for b in bodies.ROBOTS for d in (False, True)):
+            for r in cost.lines(body, drawn=drawn):
+                with self.subTest(body=body, line=r["id"], drawn=drawn):
+                    self.assertIn(r["basis"], ("listing", "maker_bill", "carried", "estimate", *["search"] * drawn))
                     self.assertRegex(r["checked"], r"^20\d\d-\d\d-\d\d")
                     self.assertEqual(r["confirmed"], r["basis"] == "listing")
                     if r["basis"] in ("listing", "maker_bill"):
                         self.assertTrue(r["link"].startswith("https://") and r["checked"])
-            t = cost.total(body)
+            t = cost.total(body, drawn=drawn)
             self.assertAlmostEqual(sum(t["groups"].values()), t["goods"] + t["freight"], delta=D("0.10"))
             self.assertAlmostEqual(t["with_reserve"], t["delivered"] * D("1.1"), delta=D("0.01"))
             low, high = t["reserve_range"]
