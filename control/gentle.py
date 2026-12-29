@@ -95,6 +95,9 @@ class Settings:
     edge: float = 0.            # share of the weight that the support carries at which the first edge of a bin is taken to stand. From then on the hands come down with ``tread`` only, and loosen to
                                 # ``stand``: held with 16 N it can't turn flat between the pads, and snaps flat under both arms with 12 N
     tread: float = .0005        # m/s
+    settle: float = 0.          # N, squeeze to which two hands loosen on a bin that was felt, and sink on with ``creep``. Level hands don't feel that only one edge stands: the other hung 1 mm high,
+                                # and fell flat with 13 to 18 N as the jaws let go. So weak a squeeze slips before it presses
+    sag: float = .002           # m that they sink like that at most
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -318,7 +321,7 @@ class Gentle(Part):
                     self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
             elif name == "Land" and len(self.log["felt_mm"]) == 2:
                 for k in ctl.arms:
-                    self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
+                    self.cap[k] = max(s.settle or s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
         if self.stood:
             for k in self.placing:
                 self.cap[k] = max(s.ease, min(self.cap.get(k, full), full) - 12. * ctl.step_s)
@@ -528,6 +531,8 @@ class Gentle(Part):
             if level < self.home.get(k, -1.):
                 level = min(self.home[k], self.top[k], level + s.jerk * dt)
                 self.home[k] = self.home[k] if level < min(self.home[k], self.top[k]) else -1.
+            elif s.settle and name == "Land" and felt and not self.dish and len(self.placing) == 2 and self.cap.get(k, np.inf) <= s.settle and f[k] <= self.weight[k] + s.free:
+                level = max(level - self.creep * dt, min(level, self.put[k] + 1e-3 * log["felt_mm"][k] - s.sag))
             elif self.found >= 2 or name == "Release":
                 level = max(level, min(self.top.get(k, self.put[k] + s.back), level + self.up(f[k], self.weight[k] + s.free)))
             elif name == "Place":
