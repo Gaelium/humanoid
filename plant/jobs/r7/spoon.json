@@ -1,0 +1,13 @@
+{
+ "step": "spoon",
+ "base": ["dry", "carton", "deeper", "loft"],
+ "plans": ["p3m-spoon-plan"],
+ "looked": 51,
+ "could": 51,
+ "acts": 0,
+ "refused": {"a": 9, "b": 9},
+ "why": {},
+ "tasks": {},
+ "familiar": 0,
+ "run": []
+}
