@@ -32,6 +32,7 @@ MOVE = .020                                     # m, the farthest end place
 RINGS, AGAIN, ASKED = (0., .005, .010, .015), 200, 25   # m from the goal, one after the other; poses looked at for each; how many of them go through the whole check
 WORTH = .003                                    # m, less than this nearer is not looked for
 STEM = .181                                     # m from the handle of a spoon to the palm, as in the usual grasps. The search draws 150 to 179 mm, which leaves the noses 0.2 mm above the surface
+EVEN = .9                                       # share of the cores that such a search really uses, a guess
 LESS = .0005                                    # m that a nearer plan may keep less than the first one, of the smallest gap along the way
 
 
@@ -166,9 +167,9 @@ def ways(skill, rng):
     skill.carries, skill.offsets = more_carries, more_offsets
 
 
-def plan(case, room, prepare=None, near=False, stem=False, left=np.inf, **options):
+def plan(case, room, prepare=None, near=False, stem=False, left=np.inf, cores=1, **options):
     """-> (program or None, note). ``prepare``: as in control/roomy.py. ``near``: spend a far end place only when nothing nearer plans. ``left``: s that the robot may still think;
-    only the search for a nearer place goes by it."""
+    only the search for a nearer place goes by it. ``cores``: how many poses a computer can rate at a time (EVEN); the note says what that spares, and the search stays the same."""
     if room["item"] not in skills.SINGLE:
         return None, dict(tried=0, why="one arm and a free article only")
     skill = skills.make(case, room, **options)
@@ -198,6 +199,8 @@ def plan(case, room, prepare=None, near=False, stem=False, left=np.inf, **option
         nearer = closer(s, whole, z, pool, lambda: s.checks + skill.p.calls > most, prog.screen - LESS)
         prog, more = nearer or prog, dict(first_mm=round(1e3 * first, 1), nearer=nearer is not None)
     checks = s.checks + skill.p.calls
+    if cores > 1:                               # draws come by themselves, refined ones in blocks of 1000 that look only at what was there before the block
+        more["spared_s"] = round((1. - 1. / (EVEN * cores)) * poses * (COMPILED if how == "c" else CHECK), 2)
     return prog, dict(tried=tried, checks=checks, best_mm=round(1e3 * pool[0][0], 1), found=prog is not None, think_s=search_s(checks, how, room["item"]), **more)
 
 

@@ -78,6 +78,17 @@ class Settings:
     off: float = .006           # m that the jaws must have opened before that
     stop: float = 15.           # N against a hand on its way in at which it stops. The next reading must say so too. 0: no guard
     leave: tuple = (.02, .04)   # m and m/s, how it backs off
+    # Study 12 (28 December 2026), prototypes for the round after round 6, all off
+    stand: float = 0.           # N, squeeze of two hands on a bin while it stands on something, as control/force.py does it for a dish: firm only in the air
+    fade: float = 0.            # s at the end of "Land" in which the squeeze of two hands fades to ``last``, so that a dish or bin slips down onto its support instead of falling when the jaws open
+    follow: float = 0.          # m/s with which the hands on a bin sink meanwhile, for ``flat`` s instead of ``fade``. It often stands on one edge, askew about the line between the hands, and is
+                                # pressed flat like that. Only while the support carries its weight and pushes with less than ``enough``: 2.5 mm/s without a look pressed bins that hung .1 mm high with 15 N
+    flat: float = 1.2           # s
+    enough: float = 2.          # N of push beyond the weight at which they sink no further
+    slip: float = 5.            # N from which on it fades slowly: more than that holds every article
+    last: float = .4            # N left when the jaws open
+    level: float = 0.           # m above its place from which on a dish in level hands is watched by the lag of the lift, from "Lower" on. No cell of such a hand sees its support
+    sunk: float = 6.            # N of lag, both hands together, at which such a dish is taken to stand
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -98,6 +109,27 @@ def land(prog, seconds):
     prog.path.t[:] = [prog.path.t[0], *(s.t1 for s in prog.segments)]
     prog.finish()
     return True
+
+
+def pace(prog, more):
+    """Give the named segments of a planned program so many seconds more: the same way, slower, or a longer wait. The scorer's windows come from the program and move with it, and so do
+    the times of a dish that lands by the feedback of its program. -> {name: seconds} of those it has"""
+    hook, names = getattr(prog, "feedback", None), [s.name for s in prog.segments]
+    more = {k: float(x) for k, x in more.items() if k in names and x > 0.}
+    if prog.c["room"]["item"] in SKIP or not more:
+        return {}
+    late = 0.
+    for s in prog.segments:
+        s.t0, late = round(s.t0 + late, 5), late + more.get(s.name, 0.)
+        s.t1 = round(s.t1 + late, 5)
+    prog.path.t[:] = [prog.path.t[0], *(s.t1 for s in prog.segments)]
+    prog.finish()
+    if hasattr(hook, "SOFT"):
+        t = prog.path.t
+        hook.begin, hook.drop = t[names.index("Tare")], t[names.index("Tare") + 1]
+        hook.lift, hook.land, hook.release = (t[names.index(k)] for k in ("Lift", "Land", "Release"))
+        hook.reset()
+    return more
 
 
 class Up:
@@ -201,6 +233,10 @@ class Gentle(Part):
         self.opened, self.raised, self.ahead, self.struck, self.back = {}, {}, {k: [] for k in ctl.arms}, {}, None
         self.still = 0
         self.pause = next((s.t1 - s.t0 for s in segs if s.name == "Land"), 0.)
+        self.cap = {}                                               # N, most that a hand may squeeze now
+        self.flat = bool(settings.level and self.dish and self.lands and any(-ctl.kin[k].fk(end["ab".index(k)])[1][2, 0] < DOWN for k in self.placing))
+        self.goal, self.fades, self.push = {}, {}, {}
+        self.stood = {}                                             # height at which such a dish was felt to stand
         self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
             ctl.hook.SOFT = settings.ease
@@ -226,6 +262,8 @@ class Gentle(Part):
             return
         if self.dish and self.lands and s.clear and name in ("Release", "Withdraw"):
             self.rise(name, u)
+        if self.flat and name in ("Lower", "Tare", "Place", "Land", "Release"):
+            self.watch(name)
         if self.grips and name in ("Enter", "Grip"):
             for k in ctl.arms:
                 if name == "Grip":
@@ -239,8 +277,64 @@ class Gentle(Part):
                 self.sensor(k, "empty").rest()
             elif ctl.segment() is self.carry and ending:
                 self.sensor(k, "place").rest()
-        if self.placing and name in ("Place", "Land", "Release"):
+        if self.placing and name in ("Place", "Land", "Release") and not self.flat:
             self.lower(name, u)
+        if s.stand or s.fade or self.flat:
+            self.ease(name)
+
+    def ease(self, name):
+        """The squeeze follows what the article needs: ``stand`` for a bin that stands on something, and none at all, slowly, before the jaws open."""
+        ctl, s = self.ctl, self.s
+        full = max((g.force_N or 0. for g in ctl.plain.jaw.values()), default=0.)
+        if s.stand and len(ctl.arms) == 2 and not self.dish and full:
+            if name in ("Grip", "Lift"):
+                lifted = ctl.k * ctl.step_s - next(x.t0 for x in ctl.prog.segments if x.name == "Lift")
+                for k in ctl.arms:
+                    self.cap[k] = s.stand + (ctl.prog.effort - s.stand) * min(1., max(0., (lifted - .15) / .2))
+            elif name == "Land" and len(self.log["felt_mm"]) == 2:
+                for k in ctl.arms:
+                    self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
+        if self.stood:
+            for k in self.placing:
+                self.cap[k] = max(s.ease, min(self.cap.get(k, full), full) - 12. * ctl.step_s)
+        fade = s.fade if self.dish or not s.follow else s.flat
+        if fade and len(self.placing) == 2 and name == "Land" and ctl.left <= fade:
+            v = 1. - ctl.left / fade                                # the first fifth down to ``slip``, then evenly
+            push, weight = sum(self.push.values()), sum(self.weight.values())
+            down = s.follow * ctl.step_s if not self.dish and .5 * weight <= push < weight + s.enough else 0.
+            for k in self.placing:
+                ctl.trim[k][2] -= down
+                top = self.fades.setdefault(k, min(self.cap.get(k, full), full))
+                knee = min(top, s.slip)
+                self.cap[k] = min(self.cap.get(k, top), top + (knee - top) * min(1., 5. * v) if v < .2 else knee + (min(knee, s.last) - knee) * (v - .2) / .8)
+        if self.cap:
+            ctl.plain = replace(ctl.plain, jaw={k: api.Grip(g.open_m, None if g.force_N is None else min(g.force_N, self.cap.get(k, g.force_N))) for k, g in ctl.plain.jaw.items()})
+
+    def watch(self, name):
+        """A dish in level hands. Their cells look along the table, so the landing of the program reads nothing, goes on down by all it may and never eases the squeeze: a bowl that hung 8 mm low
+        was pressed with 15 to 40 N for seconds. Here the lag of the lift is watched from ``level`` above the place on. Once the dish stands the hands stay where they were and
+        let it slip; a dish that is not felt goes no deeper than planned, and is let down by the same easing at the end."""
+        ctl, s, hook = self.ctl, self.s, self.ctl.hook
+        hook.down = 0.
+        plan = {k: ctl.height(k, ctl.plain.q[k]) - hook.offset for k in self.placing}
+        if name != "Release" and not self.stood:
+            f = {}
+            for k in self.placing:
+                self.past.setdefault(k, deque(maxlen=round(s.late / ctl.step_s))).append(plan[k])
+                f[k] = self.lag.setdefault(k, Lag(ctl, k, s.stiff))(plan[k], plan[k] - self.put[k] > s.level)
+                self.log["place_N"][k] = round(max(self.log["place_N"].get(k, 0.), f[k]), 2)
+            if s.trace and ctl.k % 4 == 0:
+                self.log["seen"].append([round(ctl.reading.t, 3), name, *(round(f[k], 2) for k in f), *(round(1e3 * (plan[k] - self.put[k]), 2) for k in f)])
+            self.found = self.found + 1 if ctl.reading.fresh and sum(f.values()) >= s.sunk else 0 if ctl.reading.fresh else self.found
+            if self.found >= 3 or name == "Land":
+                self.stood = {k: self.past[k][0] if self.found >= 3 else plan[k] for k in f}
+                self.log["felt_mm"] = {k: round(1e3 * (plan[k] - self.put[k]), 2) if self.found >= 3 else None for k in f}
+        for k in self.stood:
+            goal = max(0., self.stood[k] - plan[k])                 # back to where it was felt, no faster than jerk
+            now = self.extra[k]
+            self.extra[k] = min(goal, now + (s.jerk * ctl.step_s + max(0., goal - self.goal.get(k, goal))))
+            self.goal[k] = goal
+            ctl.trim[k][2] += self.extra[k] - now
 
     def guard(self):
         """The cell looks along the hand, so this works for level hands too. The program stands still from the first reading above ``stop``. -> does it stand still now?"""
@@ -388,6 +482,7 @@ class Gentle(Part):
             log["handed"] = True
         felt = bool(log["felt_mm"])
         f = {k: self.load(k, name, plan[k], self.level.get(k, plan[k]), felt) for k in self.placing}
+        self.push = f
         cell = all(self.sensor(k, "place").zero is not None and self.sensor(k, "place").source == "axial" for k in f)
         near = all(plan[k] - self.put[k] < (s.near if cell else s.air) for k in f)
         enough = s.hit if self.dish else sum(self.weight.values()) + (s.touch if near else s.hit)

@@ -221,6 +221,53 @@ class Clear(unittest.TestCase):
         self.assertLess(up[-1][1], 2e-5)
 
 
+class Softer(unittest.TestCase):
+    """The prototypes of study 12, all off by default."""
+
+    @classmethod
+    def setUpClass(cls):
+        case = sets.request("dev150", 11)           # a bin
+        cls.bin = controllers.known(controllers.brief(case, {}), case["room"], land=1.8).prog
+
+    def test_more_seconds_move_the_landing_of_a_dish_with_them(self):
+        case = sets.request("dev150", 18)
+        brief = controllers.brief(case, {})
+        a = controllers.known(brief, case["room"]).prog
+        b = controllers.known(brief, case["room"], pace=dict(plate=dict(Place=.8, Land=.6, Nothing=3.), bin=dict(Place=9.))).prog
+        self.assertAlmostEqual(b.duration, a.duration + 1.4, places=4)
+        for s, t in zip(a.segments, b.segments):
+            np.testing.assert_array_equal(s.q1, t.q1)
+            self.assertAlmostEqual(t.t1 - t.t0, s.t1 - s.t0 + dict(Place=.8, Land=.6).get(s.name, 0.), places=4)
+        at = {s.name: s.t0 for s in b.segments}
+        self.assertEqual([b.feedback.lift, b.feedback.begin, b.feedback.drop, b.feedback.land, b.feedback.release], [at[k] for k in ("Lift", "Tare", "Place", "Land", "Release")])
+
+    def test_questions_side_by_side_take_as_long_as_the_longest_way_to_the_answer(self):
+        from control.core import search_s, together_s
+        calls = [4000, 4000, 20000, 8000]
+        for item, how in (("cup", "c"), ("bowl", "c: two hands")):
+            self.assertAlmostEqual(together_s(calls, how, item, 4), search_s(20000, how, item), places=2)
+            self.assertAlmostEqual(together_s(calls, how, item, 2), 1. + sum(search_s(n, how, item) - 1. for n in (4000, 20000)), places=2)
+            self.assertAlmostEqual(together_s(calls, how, item, 1), search_s(sum(calls), how, item, 4), places=1)
+
+    def squeeze(self, **options):
+        """{phase: [N asked of hand a]} on a robot that does what it is told and feels nothing."""
+        robot = attempts.Robot(dict(self.bin.c, mode="E"), self.bin)
+        ctl, r, out = control.make(copy.deepcopy(self.bin), robot.spec, robot.kin, gentle=options or True), robot.connect(), {}
+        while (c := ctl.step(r)) is not None:
+            out.setdefault(c.phase, []).append(c.jaw["a"].force_N)
+            r = replace(r, t=r.t + .005, fresh=True, q={k: np.asarray(q) for k, q in c.q.items()}, jaw={k: .011 if g.force_N else g.open_m for k, g in c.jaw.items()})
+        return out
+
+    def test_a_bin_is_held_firmly_only_in_the_air_and_slips_down_at_the_end(self):
+        full = float(self.bin.effort)
+        old, new = self.squeeze(), self.squeeze(stand=.5 * full, fade=.6)
+        self.assertEqual([max(old["Grip"]), max(old["Transfer"]), min(old["Land"])], [full] * 3)
+        self.assertEqual([max(new["Grip"]), min(new["Transfer"]), new["Land"][0]], [.5 * full, full, full])
+        self.assertTrue(all(y <= x + 1e-9 for x, y in zip(new["Land"], new["Land"][1:])))
+        self.assertLess(new["Land"][-1], .5)
+        self.assertTrue(all(x is None for x in new["Release"]))
+
+
 class Net(unittest.TestCase):
     """The descent of the spoon hand onto a table that the reading does not show."""
 

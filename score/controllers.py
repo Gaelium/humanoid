@@ -81,7 +81,7 @@ def _plan(case, room, options, think_s=0.):
     refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
-    options = dict(options)
+    options, spared = dict(options), 0.
     stroke = options.pop("stroke", False) and room["item"] in WIPES
     if stroke:                                  # package 3: the longer wipe first
         longer = _plan(case, room, dict(options, travel=STROKE), think_s)
@@ -94,7 +94,9 @@ def _plan(case, room, options, think_s=0.):
             longer.info["stroke"] = note
             return longer
         think_s += asked
+        spared = longer.info.get("spared_s", 0.)
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
+    pace, cores = options.pop("pace", None), options.pop("cores", 1)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
     if wide or ample or edge:
         from control.core import LONGEST
@@ -109,8 +111,12 @@ def _plan(case, room, options, think_s=0.):
             from rig.planner import pair as prepare
     if options.pop("roomy", False):             # package 3: ask for more clearance first
         from control import roomy
-        prog, skill, how, extra = roomy.plan(case, room, prepare, make, **options)
+        calls = []
+        prog, skill, how, extra = roomy.plan(case, room, prepare, make, calls, **options)
         how, think_s = how or "python: switched off", think_s + extra.get("think_s", 0.)
+        if cores > 1 and calls:                 # study 12: the questions side by side on so many free cores of the robot's computer. Every search keeps its budget, so the plan is the same
+            from control.core import together_s
+            spared += extra["think_s"] - together_s(calls, how, room["item"], cores)
         extra = dict(roomy=extra)
     else:
         skill = make(case, room, **options)
@@ -130,8 +136,9 @@ def _plan(case, room, options, think_s=0.):
                 search={k: found.get(k) for k in ("deepest", "stages")}, fast=how, **extra)
     if prog is None and wide:                   # package 3: more grasps, stops and routes, only where the lists of the skill have none
         from control import wide as w
-        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
+        prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {}), **({"cores": cores} if cores > 1 else {})})
         think_s += info["wide"].get("think_s", 0.)
+        spared += info["wide"].get("spared_s", 0.)
     if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
         from control import ample as a
         prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
@@ -141,10 +148,16 @@ def _plan(case, room, options, think_s=0.):
         info["edge"] = e.plan(prog, accelerate if fast else None, left=LONGEST - think_s, **(edge if isinstance(edge, dict) else {}))
         think_s += info["edge"].get("think_s", 0.)
     if prog is not None and think_s:
-        prog.notes["think_s"] = round(think_s, 2)
+        prog.notes["think_s"] = round(think_s - spared, 2)
+    if cores > 1:
+        info["spared_s"] = round(spared, 2)
     if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
         from control import gentle
         info["land_s"] = pause if gentle.land(prog, pause) else 0.
+    if prog is not None and pace:               # study 12: {item: {segment: seconds more}}, for a slower way or a longer wait; "bowl level" counts instead of "bowl" for one in level hands
+        from control import gentle
+        level = " level" * str(prog.notes.get("holds")).startswith("level")
+        info["pace"] = gentle.pace(prog, {**pace.get(room["item"], {}), **pace.get(room["item"] + level, {})})
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
