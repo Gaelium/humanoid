@@ -3,6 +3,7 @@ from collections import Counter
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -71,6 +72,9 @@ class Once(unittest.TestCase):
         self.index = self.root / "score" / "scenes" / "index.json"
         self.index.write_text(json.dumps({sets.FINAL: json.loads(sets.INDEX.read_text())[sets.FINAL]}))
         self.at(self.root)
+        there = patch.dict(os.environ, SIMQ_HOME=str(self.root.parent / "simq"))         # the queue beside this checkout, not that of the machine
+        there.start()
+        self.addCleanup(there.stop)
         self.git("init", "-q")
         self.commit("start")
 
@@ -188,6 +192,61 @@ class Once(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not the frozen set"):
             sets.claim("trytwo", "HEAD", [dict(set="trytwo", index=0, controller="known", conditions=["none"])], self.SAY)
         self.assertEqual(sets.claims(), {})
+
+    def test_nothing_is_opened_when_something_is_missing_afterwards(self):
+        """The set was on record as open before the job list was written: a folder that was not there spent it for nothing."""
+        self.cli("once", "trythree", "--first", 15)
+        self.commit("the set")
+        work, vault = self.root.parent, self.root.parent / "once"
+        file, good, simq = work / "jobs", work / "claimed", work / "simq"
+        file.write_text("\n".join(json.dumps(dict(set="trythree", index=i, controller="known", conditions=["none"])) for i in range(3)))
+        (work / "kept").write_text("somebody's list")
+        (work / "link").symlink_to(work / "nowhere")
+        for name in ("shut", "simq"):
+            (work / name).mkdir()
+        before = self.index.read_bytes()
+        claim = lambda out: self.cli("claim", "trythree", "--commit", "HEAD", "--jobs", file, "--say", self.SAY, "--out", out)
+
+        def refused(said, *words):
+            self.assertTrue(said.startswith("trythree was not opened: "), said)
+            for w in words:
+                self.assertIn(w, said)
+            self.assertEqual((self.index.read_bytes(), sets.claims(), (vault / "opened.jsonl").exists(), good.exists()), (before, {}, False, False))
+            self.assertIn("trythree 15 requests, as frozen, shut", self.cli("check"))
+
+        def closed(path, mode):
+            was = path.stat().st_mode
+            self.addCleanup(path.chmod, was)
+            path.chmod(mode)
+            return lambda: path.chmod(was)
+        refused(claim(work / "kept"), "kept is there already, and --out must be a new file")
+        self.assertEqual((work / "kept").read_text(), "somebody's list")
+        refused(claim(work / "link"), "link is there already")
+        refused(claim(work / "none" / "claimed"), "none, the folder of --out, is not there")
+        refused(claim(file / "claimed"), "jobs, the folder of --out, is not there")
+        refused(claim(work / ("x" * 300)), "can't be written (File name too long)")
+        for path, mode, out, words in ((work / "shut", 0o500, work / "shut" / "claimed", "nothing can be written into"), (self.index, 0o400, good, "index.json can't be written"),
+                                       (vault, 0o500, good, "opened.jsonl can't be written"), (simq, 0o500, good, "the queue can't unpack the commit into")):
+            with self.subTest(path.name):
+                back = closed(path, mode)
+                refused(claim(out), words)
+                back()
+        with patch.dict(os.environ, SIMQ_HOME=str(work / "other" / "simq")):
+            refused(claim(good), "its jobs look for the set in", "not in " + str(vault))
+        with patch.object(sets, "ROOM", 1e30):
+            refused(claim(good), "are free on the disk of")
+        back = closed(self.index, 0o400)
+        refused(claim(work / "none" / "claimed"), "the folder of --out, is not there; ", "index.json can't be written")        # all of it at once
+        back()
+        # Somebody else was faster: it is refused as before, and no list is left that looks like an open one.
+        first = [{}, *[dict(trythree=dict(set="trythree", claim="trythree-other", commit="c" * 40, say="x", at="today"))] * 3]
+        with patch.object(sets, "claims", side_effect=first):
+            self.assertIn("A set is unseen only once", claim(good))
+        self.assertFalse(good.exists())
+        # The index can't be written after all: the set is open, and the message says so and where the jobs are.
+        with patch.object(sets, "enter", side_effect=OSError(28, "No space left on device")):
+            self.assertRegex(claim(good), "trythree IS OPEN for claim trythree-.*its jobs are in .*claimed. Only .*index.json could not be written .No space left on device.: copy the claim there from .*opened.jsonl")
+        self.assertEqual({json.loads(x)["claim"] for x in good.read_text().splitlines()}, {sets.claims()["trythree"]["claim"]})
 
     def test_names_and_sizes(self):
         for name, n, why in (("dev150", 150, "taken"), ("Once", 150, "small letters"), ("../x", 150, "small letters"), ("once01", 15, "Only a throw-away one"), ("tryx", 20, "15, 30")):

@@ -22,6 +22,8 @@ Once sets: 150 requests that nobody has seen, built like dev150, for ONE claim. 
   4. python -m score.sets claim once01 --commit REV --jobs jobs.jsonl --say "With these options known delivers more at firstbuild than without" --out claimed.jsonl
      The sentence says what is claimed, for which condition and column. It goes to work/once/opened.jsonl with the commit and the hash of every job, before there
      is any result. claimed.jsonl holds the same jobs with the number of the claim. There is no way back: a second claim on this set is refused.
+     So everything that is needed afterwards is tried first, and the list is written before the opening is on record. If the output, the index or the folder in
+     which the queue unpacks commits can't be written, the command says so and the set stays shut.
      The claim also stands in score/scenes/index.json from now on: commit that, so that a lost log doesn't make the set look unseen.
   5. python -m simq submit --batch NAME --track pkg2 --commit REV --entry score.run:one --jobs claimed.jsonl, then score.table and score.table compare. The separate
      agent who checks the claim submits the same list again under another batch name.
@@ -44,6 +46,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import subprocess
 import zlib
 
@@ -56,6 +59,7 @@ DEV, FINAL = "dev150", "final1500"
 DEV_ORIGIN = 61_000_000
 ONCE = 2_000_000_000, 4_292_000_000             # first seed of a once set, and the end
 G7 = ("homesone", "homestwo", "homesthree", "homesfour", "homesfive")
+ROOM = 20e6                                     # bytes that must be free where a claim writes
 _cache = {}
 
 
@@ -177,8 +181,34 @@ def spent(name, z):
             f"Draw a new one for a new claim: python -m score.sets once NAME")
 
 
-def claim(name, rev, jobs, say):
-    """Opens a once set for one claim -> its jobs with the number of the claim."""
+def missing(out=None):
+    """What a claim needs once its opening is on record and would not find now, in words. Looks only. A set that is open and has no job list is spent for nothing.
+    out: the file for the jobs."""
+    if out is not None:
+        folder = out.absolute().parent
+        if os.path.lexists(out):
+            yield f"{out} is there already, and --out must be a new file"
+        elif not folder.is_dir():
+            yield f"{folder}, the folder of --out, is not there"
+        elif not os.access(folder, os.W_OK | os.X_OK):
+            yield f"nothing can be written into {folder}, the folder of --out"
+    for path in (INDEX, home() / "opened.jsonl"):
+        if not os.access(path if path.exists() else path.parent, os.W_OK):
+            yield f"{path} can't be written"
+    queue = Path(os.environ.get("SIMQ_HOME") or ROOT.parent / "simq").absolute()           # as simq/store.py
+    if queue.resolve().parent != home().parent.resolve():
+        yield f"the queue lies in {queue} (SIMQ_HOME), and its jobs look for the set in {queue.parent / 'once'}, not in {home()}"
+    exports = queue / "src"
+    there = next(p for p in (exports, *exports.parents) if p.exists())                      # the queue makes the rest itself
+    if not there.is_dir() or not os.access(there, os.W_OK | os.X_OK):
+        yield f"the queue can't unpack the commit into {exports}: nothing can be written into {there}"
+    for folder in dict.fromkeys(p for p in (out and out.absolute().parent, INDEX.parent, home(), there) if p and p.is_dir()):
+        if shutil.disk_usage(folder).free < ROOM:
+            yield f"less than {ROOM / 1e6:.0f} MB are free on the disk of {folder}"
+
+
+def claim(name, rev, jobs, say, out=None):
+    """Opens a once set for one claim -> its jobs with the number of the claim. ``out``: a new file for them. It is written before the opening is on record, and taken away again if that is refused."""
     entry = listed().get(name, {})
     if entry.get("kind") != "once":
         raise ValueError(f"{name} is no once set" + (", it is open to everybody" if name in listed() else " of this checkout"))
@@ -198,14 +228,41 @@ def claim(name, rev, jobs, say):
     prints = [print_of(p) for p in jobs]
     if len(set(prints)) != len(prints):
         raise ValueError("A job is in the list twice")
+    if wrong := list(missing(out)):
+        raise ValueError(f"{name} was not opened: {'; '.join(wrong)}")
     number = f"{name}-" + hashlib.sha256("|".join([commit, say, *prints]).encode()).hexdigest()[:12]
-    with open(home() / "opened.jsonl", "a") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        if name in claims():
-            raise PermissionError(spent(name, claims()[name]))
-        f.write(json.dumps(dict(set=name, claim=number, commit=commit, say=say, at=datetime.datetime.now().isoformat(timespec="seconds"), jobs=prints)) + "\n")
-    enter(name, dict(entry, claim=number, commit=commit, say=say, at=claims()[name]["at"]))     # to be committed: a lost log doesn't make the set unseen again
-    return [dict(p, claim=number) for p in jobs]
+    claimed = [dict(p, claim=number) for p in jobs]
+    if out is not None:
+        write_new(name, out, "".join(json.dumps(p, sort_keys=True) + "\n" for p in claimed))
+    try:
+        with open(home() / "opened.jsonl", "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            if name in claims():
+                raise PermissionError(spent(name, claims()[name]))
+            f.write(json.dumps(dict(set=name, claim=number, commit=commit, say=say, at=datetime.datetime.now().isoformat(timespec="seconds"), jobs=prints)) + "\n")
+    except BaseException:
+        if out is not None and claims().get(name, {}).get("claim") != number:       # it is not open for this list
+            out.unlink()
+        raise
+    try:
+        enter(name, dict(entry, claim=number, commit=commit, say=say, at=claims()[name]["at"]))     # to be committed: a lost log doesn't make the set unseen again
+    except OSError as error:
+        raise OSError(f"{name} IS OPEN for claim {number}" + f", and its jobs are in {out}" * (out is not None) + f". Only {INDEX} could not be written ({error.strerror}): copy the claim there from {home() / 'opened.jsonl'}") from None
+    return claimed
+
+
+def write_new(name, out, text):
+    """A new file in one piece or none."""
+    try:
+        f = open(out, "x")
+    except OSError as error:
+        raise ValueError(f"{name} was not opened: {out} can't be written ({error.strerror})") from None
+    try:
+        with f:
+            f.write(text)
+    except OSError as error:
+        out.unlink()
+        raise ValueError(f"{name} was not opened: {out} can't be written ({error.strerror})") from None
 
 
 def running():
@@ -331,10 +388,9 @@ def main():
                 z = draw(a.name, a.first)
                 print(f"{a.name}: {z['cases']} requests, {z['bytes']} bytes, sha256 {z['sha256']}. Commit score/scenes/index.json. The set stays shut until it is opened for a claim")
             elif a.do == "claim":
-                if not (a.commit and a.jobs and a.out) or a.out.exists():
+                if not (a.commit and a.jobs and a.out):
                     raise ValueError("A claim needs --commit, --jobs, --say and --out, and --out must be a new file")
-                jobs = claim(a.name, a.commit, [json.loads(x) for x in a.jobs.read_text().splitlines() if x.strip()], a.say)
-                a.out.write_text("".join(json.dumps(p, sort_keys=True) + "\n" for p in jobs))
+                jobs = claim(a.name, a.commit, [json.loads(x) for x in a.jobs.read_text().splitlines() if x.strip()], a.say, a.out)
                 print(f"{a.name} is open for claim {jobs[0]['claim']} and for nothing else: {len(jobs)} jobs in {a.out}")
             else:
                 z = retire(a.name)
