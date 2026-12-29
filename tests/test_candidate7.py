@@ -160,6 +160,9 @@ class Read(unittest.TestCase):
 
     def test_the_robot_as_drawn_and_the_steps_together(self):
         text = self.read(dict(six=self.lines(c7.drawn("r6")), seven=self.lines(c7.drawn("r7"), lambda p, c: dict(ok=False, final="g", steps=dict(loft=True), cause="gripping") if p["index"] == 6 and p["set"] == "dev150" else None)), "drawn", "six", "seven")
+        self.assertIn("RAN ON THE ROBOT AS DRAWN", text)
+        self.assertIn("LEFT OUT of the runs with the drawn wrist", text)
+        self.assertNotIn("AS DRAWN", said(c7.say))
         self.assertIn("robot as drawn, dev150, round 6 -> this candidate, 60 requests\nnone: with touch 60 -> 59 of 60", text)
         self.assertIn("the 30 requests of bodies.trial fresh, round 6 -> this candidate, 30 requests\nfirstbuild: with touch 30 -> 30 of 30", text)
         stored = lambda step, batch: ({}, {(*k, c): dict(ok=True, press=0., refusal=None, path=["p", "f"], cause="none") for k in map(tuple, trial7.known(step)["run"]) for c in c7.CONDITIONS})

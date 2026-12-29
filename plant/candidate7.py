@@ -47,6 +47,8 @@ FILE = trial7.OUT / "candidate7.json"
 SAID = ("Simulated, camera, one generator of rooms, body outboard155. The jaws squeeze round articles with 22 N, dishes with 11, bins with 16, cartons with 20 and the end of a spoon's handle with 15, and nothing can break in the "
         "simulation")
 OPEN = "All four sets are known to the authors of the steps, so this is a gate and no claim"
+AS_DRAWN = ("THIS LIST RAN ON THE ROBOT AS DRAWN: printed hand, drawn wrist with its weight and size, and the reading of a force sensor with noise, not an ideal one. What the next sentences say about the force reading "
+            "and about 92 g belongs to the simple robot of the other lists. ")
 EXPECTED = dict(
     joint="Written before the draw. 30 requests, 23 to 27 of them with a plan. carton acts on the 2 hand-overs, no other step on anything. Every other run ends in the very state of round 6. Of 120 runs 0 or 1 won, none lost.",
     together="Written before the list ran. 40 requests, 160 runs, all of them end in the state of the trial of their step alone.",
@@ -64,8 +66,9 @@ def assumes():
     return [x for x in new if x not in old] + old
 
 
-def say():
-    print(f"{SAID}. {OPEN}. {candidate6.LIMITS}")
+def say(robot=""):
+    """robot: what a list ran on, where that is not the simple robot of the other lists."""
+    print(f"{SAID}. {OPEN}. {robot}{candidate6.LIMITS}")
     for x in assumes():
         print(f"ASSUMED: {x}")
 
@@ -272,7 +275,10 @@ def judge(a, b):
 def read(what, *given):
     write = given[-1] == "write"
     batches = given[:-1] if write else given
-    say()
+    say(AS_DRAWN * (what == "drawn"))
+    if what == "drawn":
+        from bodies import LEFT_OUT
+        print("LEFT OUT of the runs with the drawn wrist. Nothing of it is built, and all of this makes a real one worse:", *LEFT_OUT, sep="\n  ")
     if what == "together":
         b = results(*batches, together())["r7"]
         a, step = {}, alone()
