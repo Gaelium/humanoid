@@ -14,5 +14,6 @@
  "state": "stays",
  "counts": {"none": {"of": 20, "before": 20, "after": 20, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 20, "before": 20, "after": 20, "above_10N": [3, 0], "won": [], "lost": []}, "firstbuild": {"of": 20, "before": 17, "after": 19, "above_10N": [2, 0], "won": [["fresh7", 311], ["homesfour", 282]], "lost": []}, "firstbuild-high": {"of": 20, "before": 17, "after": 19, "above_10N": [4, 0], "won": [["homesfive", 281], ["homesfour", 282]], "lost": []}},
  "bar": ["met: wins more than it loses at mid and firstbuild together: 2 won, 0 lost", "met: delivered runs above 10 N do not rise: 9 to 0", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 2 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
- "kept": true
+ "kept": true,
+ "notes": ["won: fresh7 311 and homesfour 282 at firstbuild, homesfive 281 and homesfour 282 at firstbuild-high, all of them slipped at the hand-over. fresh7 338 stays lost at both first builds: the taking hand gave way by 19 mm and the phase Share ended before its jaws had closed"]
 }

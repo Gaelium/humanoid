@@ -14,5 +14,6 @@
  "state": "stays",
  "counts": {"none": {"of": 6, "before": 5, "after": 6, "above_10N": [1, 0], "won": [["fresh7", 235]], "lost": []}, "mid": {"of": 6, "before": 5, "after": 6, "above_10N": [0, 0], "won": [["fresh7", 221]], "lost": []}, "firstbuild": {"of": 6, "before": 0, "after": 4, "above_10N": [0, 0], "won": [["fresh7", 221], ["fresh7", 225], ["fresh7", 233], ["fresh7", 241]], "lost": []}, "firstbuild-high": {"of": 6, "before": 4, "after": 5, "above_10N": [1, 1], "won": [["fresh7", 221]], "lost": []}},
  "bar": ["met: wins more than it loses at mid and firstbuild together: 5 won, 0 lost", "met: delivered runs above 10 N do not rise: 2 to 1", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 1 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
- "kept": true
+ "kept": true,
+ "notes": ["won at firstbuild: 225, 233, 241, where the pads met the worktop with 9 to 16 N, and 221, where the hand rubbed on the block (also at mid and firstbuild-high); at none 235. Not won: 259 at firstbuild, no higher hold was found and the pad meets the worktop at the release; 235 at both first builds, the pads still meet the worktop while it wipes, or it ends 7 mm off"]
 }

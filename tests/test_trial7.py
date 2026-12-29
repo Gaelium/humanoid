@@ -232,6 +232,20 @@ class Bar(Fake):
         self.assertIn("mid: with touch 20 -> 19 of 20", said)
         self.assertIn("5 requests", self.read(lambda side, k, c: None, kind="drawn")[-1])
 
+    def test_their_counts_stand_beside_the_outcome_and_are_written_once(self):
+        self.read(lambda side, k, c: dict(ok=False) if (side, k, c) == (0, 0, "mid") else None)
+        self.say(trial7.read, "dry", "ran", "write")
+        self.given(dict(more=self.ran("dry", lambda side, k, c: dict(ok=False) if (side, k, c) == (1, 1, "firstbuild") else None, "again")))
+        self.say(trial7.look, "dry", "again", "more")
+        self.assertNotIn("again", trial7.known("dry"))
+        self.say(trial7.look, "dry", "again", "more", "write")
+        trial7.note("dry", "the", "pad on the stock")
+        z = trial7.known("dry")
+        self.assertEqual((z["kept"], z["counts"]["mid"]["before"], z["again"]["counts"]["firstbuild"]["after"], z["again"]["requests"], z["again"]["other_state"], z["notes"]), (True, 19, 19, 20, 80, ["the pad on the stock"]))
+        self.assertEqual(z["again"]["counts"]["firstbuild"]["lost"], [z["run"][1]])
+        with self.assertRaisesRegex(ValueError, "written already"):
+            self.say(trial7.look, "dry", "again", "more", "write")
+
 
 class Acts(unittest.TestCase):
     """What counts as a change, on open development requests."""

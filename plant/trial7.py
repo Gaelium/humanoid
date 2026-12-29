@@ -7,7 +7,8 @@
     python -m plant.trial7 again STEP             the same requests with other hidden errors. Entry study10.again:one
     python -m plant.trial7 drawn STEP             the first 5 on the robot as drawn. Entry bodies.trial:one
     python -m plant.trial7 read STEP BATCH [write]     won, lost, presses, refusals and broken jobs by condition and by name, and the bar. write: puts the outcome into plant/jobs/r7/STEP.json
-    python -m plant.trial7 look STEP again|drawn BATCH      the same for these two lists, without a bar
+    python -m plant.trial7 look STEP again|drawn BATCH [write]      the same for these two lists, without a bar. write: puts the counts into plant/jobs/r7/STEP.json, beside the outcome
+    python -m plant.trial7 note STEP TEXT         one more sentence for plant/jobs/r7/STEP.json: why a request was lost
     python -m plant.trial7 keep STEP yes|no WHY   for a step that was NOT SHOWN or that the lead decides
     python -m plant.trial7 state                  every step, and what the base arm of the next one has
     python -m plant.trial7 returns                the detector of the step beside on 300 further rooms. Entry plant.trial7:returns
@@ -297,6 +298,29 @@ def show(step, a, b, kind="first"):
     return n
 
 
+def numbers(n):
+    """What stays of the counts in the file of a step."""
+    return {c: dict(of=x["of"], before=x["before"], after=x["after"], above_10N=x["hard"], won=[k[:2] for k in x["won"]], lost=[k[:2] for k in x["lost"]]) for c, x in n.items()}
+
+
+def look(step, kind, batch, write=None):
+    a, b = rows(step, batch, kind)
+    n = show(step, a, b, kind)
+    if write:
+        z = known(step)
+        if kind in z:
+            raise ValueError(f"The list {kind} of {step} is written already")
+        z[kind] = dict(batch=batch, requests=len({k[:2] for k in b}), other_state=sum(a[k]["path"] != b[k]["path"] for k in a.keys() & b.keys()), counts=numbers(n))
+        save(step, z)
+
+
+def note(step, *text):
+    z = known(step)
+    if not z or not text:
+        raise ValueError("note STEP TEXT, for a step that has a file")
+    save(step, dict(z, notes=[*z.get("notes", ()), " ".join(text)]))
+
+
 def read(step, batch, write=None):
     a, b = rows(step, batch)
     n = show(step, a, b)
@@ -309,7 +333,7 @@ def read(step, batch, write=None):
     if write:
         if "state" in z:
             raise ValueError(f"The outcome of {step} is written already")
-        z.update(batch=batch, state=state, counts={c: dict(of=x["of"], before=x["before"], after=x["after"], above_10N=x["hard"], won=[k[:2] for k in x["won"]], lost=[k[:2] for k in x["lost"]]) for c, x in n.items()},
+        z.update(batch=batch, state=state, counts=numbers(n),
                  bar=[f"{'met' if good else 'MISSED'}: {text}" for good, text in lines])
         if state != "not shown":
             z["kept"] = state == "stays"
@@ -395,9 +419,7 @@ if __name__ == "__main__":
     if what in lists:
         for job in lists[what](*given):
             print(json.dumps(job))
-    elif what == "look":
-        show(given[0], *rows(given[0], given[2], given[1]), given[1])
-    elif what in ("choose", "read", "keep", "state", "detector"):
-        dict(choose=choose, read=read, keep=keep, state=state, detector=detector)[what](*given)
+    elif what in ("choose", "read", "look", "note", "keep", "state", "detector"):
+        dict(choose=choose, read=read, look=look, note=note, keep=keep, state=state, detector=detector)[what](*given)
     else:
         print(__doc__)
