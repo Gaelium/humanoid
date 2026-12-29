@@ -1,7 +1,7 @@
 """The job lists of study 16 and how they are read. Entry score.run:one, --timeout 7200. Everything simulated, camera, body outboard155, the four open development sets.
 
     python -m study16.lists keep BATCH          writes study16/acts.json from the finished list of study16.arms: on which requests each step acts, and the program of candidate 7 there
-    python -m study16.lists alone|five|over|bundle|rest        prints the jobs
+    python -m study16.lists alone|five|over|bundle|level|rest        prints the jobs
     python -m study16.lists read ARM BATCH ...  won and lost by name and condition, presses above 10 N, refusals, thinking and seconds, against the stored runs of round 6
     python -m study16.lists same BATCH          do the runs of candidate 7 on bowls, plates, bins, mugs and refused requests (p3l-r7) end as those of round 6? It may be unfinished
     python -m study16.lists gate ARM BASE BATCH ...     the 600 requests: runs of BASE (p3l-r7) where the arm changes nothing, its own runs where it does. BASE has to be finished
@@ -12,6 +12,8 @@ WHICH RUNS, fixed on 29 December 2026 after the planning list and before any of 
            they disturb each other
   over     over on its 43 requests
   bundle   the five with the settings of press2, on every request on which one of the five acts
+  level    the five and of press only the part for bowls in level hands (LEVEL in study16/arms.py), on every bowl in level hands. Added on 29 December before any run of this study had a result. Decides whether far can
+           stand without the rest of press2. EXPECTED: the deliveries of the five, and above 10 N half as many as they have on these bowls
   rest     the settings of press2 where none of the five acts: dishes, bins and mugs that no stored run with these settings covers, and 6 that one covers, to see that it still holds. For the gate count alone
 EXPECTED, written before any run, delivered with touch, runs won less lost, none / mid / firstbuild / firstbuild-high: far 0 / +5 / +8 / +2 and about 11 more runs above 10 N; near 0 / 0 / +4 / +1; over 0 / 0 / +2 / 0 and
 about 6 fewer above 10 N; both +3 / +3 / +1 / +3; shelf +3 / +3 / +3 / +3; the five together +6 / +10 / +15 / +8, about 10 more above 10 N; with press2 the same deliveries give or take 2, and far fewer above 10 N. That is less
@@ -86,12 +88,16 @@ def rest():
     return old + [k for k in pool if k not in have]
 
 
+def level():
+    return [(r["set"], r["index"]) for r in json.loads(ACTS.read_text()) if r["task"] == "bowl" and str(r["holds"]).startswith("level")]
+
+
 def alone():
     return [(s, k) for s in ("far", "near", "both", "shelf") for k, on in acts().items() if s in on]
 
 
 LISTS = dict(alone=lambda: [job(s, k) for s, k in alone()], over=lambda: [job("over", k) for k, on in acts().items() if "over" in on], five=lambda: [job("five", k) for k in acts() if k not in alike()],
-             bundle=lambda: [job("five+press2", k) for k in acts()], rest=lambda: [job("press2", k) for k in rest()])
+             level=lambda: [job("five+level", k) for k in level()], bundle=lambda: [job("five+press2", k) for k in acts()], rest=lambda: [job("press2", k) for k in rest()])
 
 
 # --- reading ------------------------------------------------------------------------------------------
