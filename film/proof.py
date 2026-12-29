@@ -542,7 +542,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with 
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
                 guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
                 unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
-                beside="sees more of the side walls", loft="holds wiping tools higher")
+                beside="sees more of the side walls", loft="holds wiping tools higher",
+                upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
@@ -551,6 +552,7 @@ TRAINED = "These counts are from the development set: the programs were develope
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
              force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+             reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table")    # of these switches, and only of them
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
@@ -697,12 +699,12 @@ def sentences(z, take, ref, words):
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem", "beside", "loft"})) and ref["count"][1] > 1 and not ref.get("verified"))))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem", "beside", "loft", "upward", "handle", "ride", "both", "reread"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
-    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
+    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force", "reread") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
     want += [TAKEN["stroke"]] * ("stroke" in on)
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
     felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}

@@ -32,7 +32,8 @@ STEPS = dict(feel="feels for the table", look="looks again", eye="looks with a c
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
              unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
-             beside="sees more of the side walls", loft="holds wiping tools higher")
+             beside="sees more of the side walls", loft="holds wiping tools higher",
+             upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
@@ -40,6 +41,7 @@ INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
                force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+               reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table")
                     # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
@@ -555,7 +557,7 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
-LATER = {"force", "unfold", "stroke", "walls", "stem", "beside", "loft"}       # the steps of plant/candidate6.py and these two were found on once01 too, which nobody had run before when the claim about the older steps was read on it
+LATER = {"force", "unfold", "stroke", "walls", "stem", "beside", "loft", "upward", "handle", "ride", "both", "reread"}         # the steps of plant/candidate6.py and those of round 7 were found on once01 too, which nobody had run before when the claim about the older steps was read on it
 
 
 def tuned(takes):
