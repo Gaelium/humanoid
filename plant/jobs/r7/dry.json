@@ -9,5 +9,10 @@
  "why": {"path": 12, "effort": 6, "notes": 12},
  "tasks": {"palmbrush": 12},
  "familiar": 0,
- "run": [["fresh7", 201], ["fresh7", 181], ["fresh7", 211], ["fresh7", 203], ["fresh7", 197], ["fresh7", 195], ["fresh7", 217], ["fresh7", 215], ["fresh7", 199], ["fresh7", 187], ["fresh7", 213], ["fresh7", 191]]
+ "run": [["fresh7", 201], ["fresh7", 181], ["fresh7", 211], ["fresh7", 203], ["fresh7", 197], ["fresh7", 195], ["fresh7", 217], ["fresh7", 215], ["fresh7", 199], ["fresh7", 187], ["fresh7", 213], ["fresh7", 191]],
+ "batch": "p3m-dry",
+ "state": "stays",
+ "counts": {"none": {"of": 12, "before": 12, "after": 12, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 12, "before": 12, "after": 12, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild": {"of": 12, "before": 10, "after": 12, "above_10N": [0, 0], "won": [["fresh7", 181], ["fresh7", 199]], "lost": []}, "firstbuild-high": {"of": 12, "before": 11, "after": 12, "above_10N": [0, 0], "won": [["fresh7", 181]], "lost": []}},
+ "bar": ["met: wins more than it loses at mid and firstbuild together: 2 won, 0 lost", "met: delivered runs above 10 N do not rise: 0 to 0", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 1 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": true
 }
