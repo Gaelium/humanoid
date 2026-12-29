@@ -49,10 +49,10 @@ Known, which is told the exact room, met both targets there. All four sets are d
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve, for the robot as drawn: ours 72 ($6,953), flat forearm 73 ($6,963), AhaRobot 71 ($6,559, no commercial use), XLeRobot 1 ($3,680, arms too short). The counts are those of a simpler robot. Two thirds of our sum are guesses, it lies between $5,102 and $11,033. The sums until 28 December ($5,638 for ours) left out the force sensors and most of the wrist. At these prices no price of the servo brings AhaRobot with two arms under $5,000 (with one arm it costs $4,956), and our wrist does not fit its forearm as drawn. The 300 jobs with the newer controller have begun | Scores, licences and the new prices worked out again, "ready to merge". The rerun is not checked yet |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others.
-- **Last merge that changed code** (the wrist, 28 December): 13 of 13 test modules pass, and the hand's own passed on the same files before the merge; 60 of 60 regression runs keep their final state.
+- **Last merges that changed code:** the wrist (28 December), 14 of 14 test modules pass; the prices (29 December), 8 of 8. After each, 60 of 60 regression runs keep their final state.
 - **Cross-machine check:** 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
 - **Films:** 27 in `work/films/sim/`, all 27 true today by `python -m film check`; a separate reader has cleared 26 for showing to others, with a caveat each. The 14 that named an old weight of the wrist were drawn again on 28 December
-  without a number; the lead looked at four of the new end cards. Their "newest controller" is round 4, not round 6. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
+  without a number, `8-new-design` and `7-reel` once more on 29 December with the new price; the lead looked at five of the new cards. Their "newest controller" is round 4, not round 6. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
