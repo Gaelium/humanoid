@@ -89,6 +89,22 @@ class Reread(unittest.TestCase):
         names = [{n for n in home_room.room(room).split('"') if n.startswith("upper_unit")} for room in (d, other)]
         self.assertEqual((names[0], len(names[1])), ({"upper_unit"}, len(steps)))
 
+    def test_the_second_reading_takes_its_time(self):
+        """Booked before the planners of LAST are asked, also where it finds nothing new, and never without the switch."""
+        case, brief, shot = frame("once03", 24)
+        for other in (None, dict(item="shelf", drive=0.)):
+            asked = []
+
+            def plan(case, room, options, think=0., usual=True):
+                asked.append(think)
+                return controllers.Plan(refusal="no_path", believed=room, spent=think + 5.)
+            with mock.patch.object(controllers, "_plan", plan), mock.patch.object(see, "again", lambda *a: (other, {})):
+                found = controllers.camera(brief, *shot, reread=True, upward=True)
+                self.assertNotIn("reread", controllers.camera(brief, *shot).info)
+            self.assertEqual(found.info["reread"]["think_s"], see.AGAIN)
+            self.assertTrue(np.allclose(asked, [0., 5. + see.AGAIN, 0.] if other else [0., 0.]))
+            self.assertTrue(other or found.spent == 5. + see.AGAIN)
+
     def test_a_cabinet_that_was_seen_is_not_guessed_again(self):
         case, brief, d, frames = believed("dev150", 79)
         self.assertIsNone(see.again(dict(d, overhang=0.), frames)[0])
