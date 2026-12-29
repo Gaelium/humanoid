@@ -304,6 +304,7 @@ def board(d, frames):
 CAN = .0588, .1255      # m, no wider and no higher: a canister as these kitchens have them (58 by 124 mm). The jar of a shelf is 60 to 75 mm wide and 117 to 154 high
 JAR = .117, .155        # m
 PROUD = .002            # m below the highest ray
+SHOWN = .07             # m farther in than the middle of the jar that the worktop has to show. The fingers reach 40 mm beyond it
 
 
 def again(d, frames):
@@ -361,6 +362,10 @@ def shelf(d, frames):
         if moved > .02:                         # the estimate had taken a canister
             d = dict(d, x=item[0] - d["drive"], y=item[1], dims=[item[2], item[2], item[3], d["dims"][3]])
             note["jar_moved_mm"] = round(1e3 * moved, 1)
+    top = s.cloud[np.abs(s.cloud[:, 2] - s.table) < .006]
+    deep = [max(top[np.abs(top[:, 1] - y) < .01, 0], default=0.) - d["x"] - d["drive"] for y in d["y"] + np.arange(-.15, .151, .03)]
+    if np.median(deep) < SHOWN:                 # once01 84: the jar shows its foot only, and a canister beside it would not show at all
+        return None, dict(note, seen_behind_mm=round(1e3 * float(np.median(deep))), why="the board hides what stands beside the jar")
     others = [q for q in seen if q is not item and np.hypot(q[0] - d["x"] - d["drive"], q[1] - d["y"]) > .05]
     d = dict(d, neighbors=[[q[0] - d["x"] - d["drive"], q[1] - d["y"], 0.] for q in others], clutter=len(others))
     x, free, hit = d["front"] + d["drive"] + INSET, {}, {}

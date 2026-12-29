@@ -200,8 +200,8 @@ class Gentle(Part):
         self.carry = segs[names.index("Place") - 1] if self.lands else None
         end = next((s.q1 for s in segs if s.name == "Place"), None)
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
-        self.turns = any(s.name == "Place" and abs(s.q1["ab".index(k)][4] - s.q0["ab".index(k)][4]) > .002 for s in segs for k in self.placing)
-        if self.turns and settings.depth:       # control/upward.py: the lift hardly moves then, so its lag tells late or never, and what is under the wrist has a millimetre. The article stands
+        self.turns = "down_deg" in prog.notes and any(s.name == "Place" and abs(s.q1["ab".index(k)][4] - s.q0["ab".index(k)][4]) > .002 for s in segs for k in self.placing)
+        if self.turns and settings.depth:       # only programs of control/upward.py: the lift hardly moves then, so its lag tells late or never, and what is under the wrist has a millimetre. The article stands
             self.s = settings = replace(settings, depth=0.)         # where the hand is as high as it was at the grip
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
