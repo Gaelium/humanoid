@@ -62,7 +62,7 @@
    "from": [{"set":"fresh7","tasks":["bowl","plate"],"cells":"any"}],
    "needs": ["press"],
    "after": ["press"],
-   "expected": "It acts on about 1 dish in 9: 8 to 14 of what press leaves of 120. Firstbuild 4 to 8 more, mid 2 to 4 more, none unchanged, high 0 to 2 more. Runs get about 20 s longer. Presses are the risk: without press nearly every such run pressed."},
+   "expected": "It acts on about 1 dish in 9: 8 to 14 of what press leaves of 120. Firstbuild 4 to 8 more, mid 2 to 4 more, none unchanged. High is the risk: a separate reader's own list of 10 dishes won 3 and lost 3 there, so between 2 more and 1 fewer. Runs get about 20 s longer. Presses are the risk: without press nearly every such run pressed."},
   "near": {
    "question": "Do dishes that hang to one side of the line between the two hands slip less with 22 N?",
    "options": {},

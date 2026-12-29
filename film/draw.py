@@ -320,21 +320,35 @@ def fit(draw, x, y, text, size, color, width, low):
 
 
 def who(draw, r, size, width, most, bold=False):
-    """The controller and what is added to it: in plain words where they fit, else with the names of the switches. What the robot has to go by stays in plain words."""
+    """The controller and what is added to it: in plain words where they fit, else with the names of the switches, as many as fit. What the robot has to go by stays in plain words."""
     try:
         clip.lines(draw, words.controller(r), size, width, bold, most)
         return words.controller(r)
     except ValueError:
-        return words.controller(r, True)
+        return fewer(draw, words.controller(r, True), width, most, bold)
+
+
+def fewer(draw, text, width, lines=3, bold=True):
+    """The names of the switches as far as they go into so many lines of the smallest letters, and how many more there are."""
+    names = text.split(", ")
+    for most in range(len(names), 0, -1):
+        some = ", ".join(names[:most]) + f" and {len(names) - most} more" * (most < len(names))
+        try:
+            clip.lines(draw, some, clip.LEAST, width, bold, lines)
+            return some
+        except ValueError:
+            continue
+    raise ValueError(f"No room for: {text}")
 
 
 def told_who(draw, x, y, r, width):
-    """The controller under one half of a pair, in two lines. A robot with more switches than fit there gets three of the smallest letters, which take 12 px more. -> y below it"""
-    text = who(draw, r, 34, width, 2, True)
+    """The controller under one half of a pair, in two lines. A robot with more switches than fit there gets three of the smallest letters, which take 12 px more, and says how many more there are where those
+    don't hold them all. -> y below it"""
+    text = who(draw, r, 34, width, 3, True)
     try:
         return put(draw, x, y, text, 34, bold=True, width=width, most=2)
     except ValueError:
-        return put(draw, x, y, text, clip.LEAST, bold=True, width=width, most=3)
+        return put(draw, x, y, fewer(draw, text, width), clip.LEAST, bold=True, width=width, most=3)
 
 
 def told_added(draw, r):
@@ -528,15 +542,17 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
 
         owed = [[x for x in (words.ruled(r, ref), words.developed(r, ref), *words.assumed(r), words.sensor(r), words.drawn(r), words.unbuilt(r)) if x] for take, ref in zip(takes, refs) for r in [take["record"]]]
 
-        def column(draw, n, less, small=True):
-            """One run, with letters that are ``less`` px smaller. small: with the sentences that it owes. -> the y below it"""
+        def column(draw, n, less, small=True, brief=False):
+            """One run, with letters that are ``less`` px smaller. small: with the sentences that it owes. brief: with as many names of switches as two lines hold. -> the y below it"""
             take, ref = takes[n], refs[n]
             x, r = n * (W - HALF[0]) + 40, take["record"]
             word, color = verdict_words(r)
             sign(draw, x + 56, 234, 56, r["delivered_with_touch"])
             y = put(draw, x + 140, 196, word, 66, color, True)
             name = who(draw, r, 34 - less, 860, 3, True)
-            y = put(draw, x, y + 34, name, 34 - less, bold=True, width=860, most=3 + (len(clip.lines(draw, name, clip.LEAST, 860, True)[0]) > 3)) + 14        # the 19 steps of round 6 need a fourth line
+            name = name if name == words.controller(r) else words.controller(r, True)
+            name = fewer(draw, name, 860, 2) if brief else name
+            y = put(draw, x, y + 34, name, 34 - less, bold=True, width=860, most=max(3, len(clip.lines(draw, name, clip.LEAST, 860, True)[0]))) + 14        # the 19 steps of round 6 need a fourth line, and all of round 7 a fifth
             y = put(draw, x, y, words.reason(r, take.moments), 36 - less, width=860, most=7) + 14
             if r["cause"] != "none":
                 y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
@@ -545,13 +561,13 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
 
-        def both(draw, less, small):
+        def both(draw, less, small, brief=False):
             """The two columns. small: with their sentences, else those stand below over the whole width, each once and with the half that it belongs to. -> the y below everything"""
-            y = max(column(draw, n, less, small) for n in (0, 1)) + 14 * (not small)
+            y = max(column(draw, n, less, small, brief) for n in (0, 1)) + 14 * (not small)
             for x in dict.fromkeys(owed[0] + owed[1]) if not small else ():
                 y = put(draw, 40, y, f"{'' if x in owed[0] and x in owed[1] else 'Left: ' if x in owed[0] else 'Right: '}{x}.", clip.LEAST, WHITE, width=W - 80, most=2)
             return y
-        how = next(((k, small) for small in (True, False) for k in range(0, 11, 2) if both(ImageDraw.Draw(dark.copy()), k, small) <= H - 74), None)
+        how = next((x for x in ((k, small, brief) for small, brief in ((True, False), (False, False), (False, True)) for k in range(0, 11, 2)) if both(ImageDraw.Draw(dark.copy()), *x) <= H - 74), None)
         if how is None:
             raise ValueError("The end card has more words than room")
         both(draw, *how)

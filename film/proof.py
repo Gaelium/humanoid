@@ -554,7 +554,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
-             **dict.fromkeys(("handle", "near", "box"), "Some dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in this simulation: a thin plate and a soft box are untested"),
+             **dict.fromkeys(("handle", "near", "box"), "Dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in the simulation: thin plates and soft boxes are untested"),
              **dict.fromkeys(("beside", "dry", "deeper", "loft", "share", "far", "level"), "Assumed, not seen: brushes, boxes, side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))    # of these switches, and only of them
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
              share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"))     # where the options of a record have the steps of round 7

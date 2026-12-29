@@ -38,16 +38,15 @@ HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim l
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their own (control/wide.py). All others only say how a switch does its work, see settings
-DETAILS = {("feel", "far"): "feeling farther out where a dish leaves no place beside it", ("feel", "over"): "the feeling hand goes over a dish", ("centre", "share"): "the hand that takes a box over gives way",
-           ("gentle", "stand"): "a bin that stands is held loosely", ("gentle", "fade"): "letting go slowly", ("gentle", "follow"): "following a bin down", ("gentle", "level"): "level hands notice when a bowl stands",
-           ("force", "near"): "22 N on dishes that hang to one side", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
+DETAILS = {("feel", "far"): "far places", ("feel", "over"): "a way over dishes", ("centre", "share"): "a hand that gives way", ("gentle", "stand"): "loosely held bins", ("gentle", "fade"): "slow letting go",
+           ("gentle", "follow"): "following bins down", ("gentle", "level"): "level hands", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
                force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
-               **dict.fromkeys(("handle", "near", "box"), "Some dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in this simulation: a thin plate and a soft box are untested"),
-               **dict.fromkeys(("beside", "dry", "deeper", "loft", "share", "far", "level"), "Assumed, not seen: brushes, boxes, side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))
+               **dict.fromkeys(("beside", "dry", "deeper", "loft", "share", "far", "level"), "Assumed, not seen: brushes, boxes, side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"),
+               **dict.fromkeys(("handle", "near", "box"), "Dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in the simulation: thin plates and soft boxes are untested"))
                     # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about.
                     # The steps of round 7 share two sentences, because one each would not fit on a card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
@@ -647,7 +646,9 @@ def ruled(r, ref):
 
 
 def source(take, label=""):
+    """The settings stand here up to a length for which a card has room, else in the record alone."""
     ref, more = take["ref"], settings(take["record"])
+    more = "settings as in its record" if len(more) > 200 else more
     return f"{label + ', ' if label else ''}batch {ref['batch']}, request {ref['index']} of {take['record']['request']['set']}, commit {take['commit'][:9]}" + f", {more}" * bool(more)
 
 
