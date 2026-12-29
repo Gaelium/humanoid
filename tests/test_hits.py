@@ -50,6 +50,12 @@ class Beside(unittest.TestCase):
                 self.assertEqual(old, new, index)
 
 
+def same(plan):
+    """What has to stay as it was, without the sentence of the switch, which stands beside every plan."""
+    seen_ = {k: v for k, v in plan.info.get("seen", {}).items() if k != "assumes"}
+    return dict({k: v for k, v in plan.info.items() if k != "seen"}, **({"seen": seen_} if seen_ else {})), plan.prog.notes, run.sha(plan.prog.recipe())
+
+
 class Loft(unittest.TestCase):
     """A level hand on a scrubber, 6 mm higher. Brushes are left to the switch dry: on fresh ones loft failed its own rule."""
 
@@ -75,7 +81,7 @@ class Loft(unittest.TestCase):
                   seen("once03", i, roomy=True, stroke=True, cabinet=True, rears=True, tops=True, walls=True, loft=True)) for i in (6, 149, 66)]     # held from above, a brush, held by a level hand
         for i, a, b in tools:
             if i != 66:
-                self.assertEqual((a.info, a.prog.notes, run.sha(a.prog.recipe())), (b.info, b.prog.notes, run.sha(b.prog.recipe())), i)
+                self.assertEqual(same(a), same(b), i)
             else:
                 self.assertIn("+6", b.prog.notes["grasp"])
                 self.assertEqual((b.info["loft"]["on"], b.info["loft"]["was"]), (True, a.prog.notes["grasp"]))
@@ -85,7 +91,7 @@ class Loft(unittest.TestCase):
 
     def test_only_wiping_tools_hear_of_it(self):
         a, b = (seen("dev150", 0, roomy=True, **more) for more in ({}, dict(loft=True)))
-        self.assertEqual((a.info, a.prog.notes, run.sha(a.prog.recipe())), (b.info, b.prog.notes, run.sha(b.prog.recipe())))
+        self.assertEqual(same(a), same(b))
 
 
 class Box(unittest.TestCase):
