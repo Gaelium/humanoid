@@ -16,6 +16,10 @@ whether deeper and over go to the next round.
           hand pushes the plate with 90 N), once03 48 (slips), 63 (palm on a partition), 138 (64 N); the five that are delivered after a press above 10 N on the way to the place, once02 63, 78, 123, once03 93,
           dev150 137; the four others that get another place, once01 48, 63, 108, 137; and two that rise to the same place and had nothing wrong, once01 2, dev150 48. EXPECTED once02 48 and once03 138 won, fewer
           presses, nothing lost. Before this list one smoke run each of once03 138 (delivered) and once01 3 (lost as before), and one of once02 48 that led to the rule for hands that can't rise.
+
+again, fixed while "second" was waiting and after six smoke runs of its requests at firstbuild. Entry study10.again:one, which draws other hidden errors for the same request. DECIDES whether the steps win because of
+the errors that they were built on. The requests that round 6 loses at firstbuild and that a smoke run or the first list wins with the switch, for dry one of each set: 17, each before and after, under firstbuild,
+          firstbuild-high and rough (15 mm and 9 mm). EXPECTED at firstbuild and firstbuild-high at least 14 of 17 after, 5 to 9 before; at rough after at least 8.
 """
 import json
 import sys
@@ -28,6 +32,8 @@ FAR = [("dev150", 47), ("once01", 47), ("once03", 2), ("once03", 47), ("once03",
 DEEPER = [("dev150", 45), ("dev150", 105), ("dev150", 106), ("once01", 129), ("once02", 46), ("once02", 105), ("once02", 136), ("once03", 9), ("once03", 45)]
 OVER = [("once01", 3), ("once02", 48), ("once03", 48), ("once03", 63), ("once03", 138), ("once02", 63), ("once02", 78), ("once02", 123), ("once03", 93), ("dev150", 137), ("once01", 48), ("once01", 63), ("once01", 108),
         ("once01", 137), ("once01", 2), ("dev150", 48)]
+AGAIN = [(x, "dry") for x in DRY if x in (("dev150", 59), ("once01", 59), ("once02", 74), ("once03", 59))] + [(x, "far") for x in FAR if x != ("dev150", 3)] + [(x, "deeper") for x in DEEPER if x[1] == 105 or x == ("dev150", 45)] + \
+        [(x, "over") for x in (("once02", 48), ("once03", 138))]
 WAYS = dict(dry=dict(planner=dict(dry=True)), far=dict(feel=dict(far=True)), deeper=dict(planner=dict(deeper=True)), over=dict(feel=dict(over=True)))
 
 
@@ -39,7 +45,12 @@ def job(name, index, *ways, conditions=CONDITIONS):
     return dict(set=name, index=index, controller="camera", conditions=conditions, contacts="all", options=options, planner=planner)
 
 
-LISTS = dict(first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "far", "over") for x in OVER])
+def again():
+    other = dict(conditions=["firstbuild", "firstbuild-high", "rough"])
+    return [dict(j, draw=1) for x, w in AGAIN for j in (job(*x, **other), job(*x, *(("far", "over") if w == "over" else (w,)), **other))]
+
+
+LISTS = dict(again=again, first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "far", "over") for x in OVER])
 
 if __name__ == "__main__":
     for x in LISTS[sys.argv[1]]():
