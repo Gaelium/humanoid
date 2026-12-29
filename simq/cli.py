@@ -16,7 +16,8 @@
 
 A job is one JSON object passed to MODULE:FUNCTION, which returns one JSON object (see rig/record.py).
 A job that cannot reach or plan something RETURNS a refusal; it does not raise. Five failures in a row at the
-start hold the batch: status and submit then say so and how it is let go ("hold"). Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
+start hold the batch. status and submit say when a batch is held, for its failures or by hand, and how it is let go ("hold").
+Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
 Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
 A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
@@ -54,7 +55,7 @@ def counts(db, name=None):
                 del c[k]
         if waiting and c["queued"]:
             c["waiting"] = f"{waiting['why']}, since {waiting['since']}"
-        if why := store.hold(c["name"], c["held"]):
+        if why := store.hold(db, c["name"], c["held"]):
             c["hold"] = why
         native = store.native(c["commit_sha"])
         if native not in (None, "ok"):
@@ -138,7 +139,7 @@ def main():
                               a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0, a.mem)
         b = db.execute("select track, priority, held from batches where name=?", (a.batch,)).fetchone()
         print(f"{a.batch}: {n} jobs added at {sha[:9]}, priority {b['priority']}" + f". The batch belongs to track {b['track']}, not to {a.track}" * (b["track"] != a.track))
-        if why := store.hold(a.batch, b["held"]):
+        if why := store.hold(db, a.batch, b["held"]):
             print(f"{a.batch} is {why}")
     elif a.do == "status":
         for c in counts(db, a.batch):

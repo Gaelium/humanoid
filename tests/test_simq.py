@@ -102,6 +102,36 @@ class Queue(Home):
         now = json.loads(self.call("status", "b"))
         self.assertEqual((now["held"], now["queued"], "hold" in now), (0, 10, False))
 
+    def test_a_batch_that_was_held_by_hand(self):
+        """Two lists of 23 December were held by hand, and all their jobs cancelled before one had run. status said that their first five results were all failures."""
+        self.submit("x", "echo", [dict(i=i) for i in range(6)])
+        self.call("cancel", "x")
+        db = sqlite3.connect(self.home / "queue.sqlite", isolation_level=None)
+        self.addCleanup(db.close)
+        db.execute("update batches set held=1")
+        s = json.loads(self.call("status", "x"))
+        self.assertEqual((s["held"], s["cancelled"], s["error"], s["hold"]), (1, 6, 0, "HELD by hand: nothing of it has failed. The queue file does not say who did it or why, so ask the lead first. "
+                                                                              "python -m simq retry x lets it go, and also queues its 6 cancelled jobs again"))
+        self.assertEqual(json.loads(self.call("wait", "x", code=4))["hold"], s["hold"])
+        self.assertEqual(self.submit("x", "echo", [dict(i=6)]).splitlines()[1:], ["x is " + s["hold"]])
+        # The results in the order in which they ended, then the cancelled jobs. Five failures at the start count as the queue's own hold, also when a job that was still running has ended well since.
+        rule, hand = "HELD: its first five results were all failures", "HELD by hand: "
+        only = "and the queue itself holds a batch only when the first five all are. "
+        for ended, dropped, start, end in (("eeeee", 2, rule, "runs its failed and its cancelled jobs again. If the code has to change, use a new name"), ("etetee", 0, rule, "use a new name"), ("eeeeed", 0, rule, "use a new name"),
+                                           ("", 0, hand + "nothing of it has failed. ", "retry x lets it go"), ("dd", 1, hand + "nothing of it has failed. ", "and also queues its 1 cancelled job again"),
+                                           ("eeee", 0, hand + "4 of its 4 results are failures, " + only, "and also queues its 4 failed jobs again"),
+                                           ("deeeeet", 3, hand + "6 of its 7 results are failures, " + only, "and also queues its 6 failed jobs and its 3 cancelled jobs again")):
+            with self.subTest(ended=ended, dropped=dropped):
+                db.execute("delete from jobs")
+                for i, c in reversed(list(enumerate(ended))):               # the order in the queue is another one
+                    db.execute("insert into jobs(batch,key,params,status,ended) values('x',?,'{}',?,?)", (str(i), dict(e="error", t="timeout", d="done")[c], 1000. + i))
+                for i in range(dropped):
+                    db.execute("insert into jobs(batch,key,params,status) values('x',?,'{}','cancelled')", (f"c{i}",))
+                said = json.loads(self.call("status", "x"))["hold"]
+                self.assertTrue(said.startswith(start) and said.endswith(end), said)
+        self.assertIn("9 requeued", self.call("retry", "x"))
+        self.assertNotIn("hold", json.loads(self.call("status", "x")))
+
     def test_crash_gives_the_reason_and_the_finished_parts(self):
         self.submit("c", "crash", [dict(parts=2, hard=True), dict(parts=0)])
         self.submit("e", "echo", [dict(i=0)])
@@ -191,6 +221,8 @@ class Queue(Home):
                 at = {n: json.loads(self.call("status", n)) for n in ("first", "later", "broken")}
                 self.assertEqual([(at[n]["done"], at[n]["queued"], at[n]["held"]) for n in at], [(2, 2, 2), (0, 1, 2), (0, 1, 1)])
                 self.assertEqual([("simq resume" in at[n]["hold"], "simq retry" in at[n]["hold"]) for n in at], [(True, False), (True, False), (False, True)])
+                self.assertTrue(at["broken"]["hold"].startswith("HELD by hand: nothing of it has failed. "))
+                self.assertTrue(at["broken"]["hold"].endswith("python -m simq retry broken lets it go"))
                 r = subprocess.run([sys.executable, "-m", "simq", "smoke", "--entry", "simq.testing:echo", "--params", "{}"], cwd=ROOT, env=self.env, capture_output=True, text=True)
                 self.assertIn("paused", r.stderr)
                 self.call("resume")

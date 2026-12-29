@@ -78,16 +78,24 @@ def limit(row):
     return ("mem_mib" in row.keys() and row["mem_mib"]) or memory.LIMIT
 
 
-PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start
+PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start, or that somebody held by hand
 
 
-def hold(name, held):
-    """Why no job of this batch starts and how it is let go, in words, or None."""
+def hold(db, name, held):
+    """Why no job of this batch starts and how it is let go, in words, or None. Only finish() holds a batch for its failures. Whoever writes a 1 into the file by hand
+    leaves no reason there, so the results have to tell the two apart."""
     if held == PAUSED:
         return "HELD with the whole queue, which is paused. It goes on after python -m simq resume, which only the owner or the lead types"
-    if held:
+    if not held:
+        return None
+    ended = [r["status"] != "done" for r in db.execute("select status from jobs where batch=? and status in ('done','error','timeout') order by ended, id", (name,))]     # True: it failed
+    if len(ended) >= 5 and all(ended[:5]):
         return (f"HELD: its first five results were all failures, so no job of it starts any more. First look why: python -m simq results {name}. Then python -m simq retry {name} lets it go, "
                 "and runs its failed and its cancelled jobs again. If the code has to change, use a new name")
+    dropped = db.execute("select count(*) from jobs where batch=? and status='cancelled'", (name,)).fetchone()[0]
+    again = " and ".join(f"its {n} {what} job{'s' * (n > 1)}" for n, what in ((sum(ended), "failed"), (dropped, "cancelled")) if n)
+    why = f"{sum(ended)} of its {len(ended)} results are failures, and the queue itself holds a batch only when the first five all are" if any(ended) else "nothing of it has failed"
+    return f"HELD by hand: {why}. The queue file does not say who did it or why, so ask the lead first. python -m simq retry {name} lets it go" + f", and also queues {again} again" * bool(again)
 
 
 def paused():
