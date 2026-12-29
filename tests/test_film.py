@@ -24,6 +24,7 @@ from PIL import Image
 import numpy as np
 
 import control
+from bodies import cost
 from control import force
 import film as package
 from film.__main__ import main as package_main
@@ -2684,9 +2685,12 @@ class Design(unittest.TestCase):
         self.assertEqual(z["Height of the wrists"], ("{:.2f} to {:.2f} m".format(*body["lift_m"]), body["lift_m"]))
         self.assertEqual(z["Opening of each hand"], (f"{P.BROAD.opening:.0f} mm", [P.SLIM.opening, P.SLIM.heel, P.BROAD.heel]))
         self.assertEqual(P.SLIM.opening, P.BROAD.opening)
-        price, = re.findall(r"with the new hand: ours|with 10% reserve and the new hand: ours \d+ \(\$([\d,]+)\)", (ROOT / "STATUS.md").read_text())
+        price, = re.findall(r"with 10% reserve, for the robot as drawn: ours \d+ \(\$([\d,]+)\)", (ROOT / "STATUS.md").read_text())
         self.assertEqual(z["Parts for one robot"][0], f"${price}")
-        self.assertIn("load cell", next(x["more"] for x in self.facts if x["says"] == "Parts for one robot"))
+        t = cost.total(self.who["body"], drawn=True)                    # STATUS.md is written by hand: it has to say what the command says today
+        self.assertEqual(z["Parts for one robot"][1], round(t["with_reserve"]))
+        self.assertIn("two thirds of it guessed", next(x["more"] for x in self.facts if x["says"] == "Parts for one robot"))
+        self.assertAlmostEqual(float(t["guessed_usd"] / (t["goods"] + t["freight"])), 2 / 3, delta=.03)
         self.assertEqual(z["Height"][0], "1.365 m")
 
     def test_a_number_that_changes_is_noticed(self):

@@ -201,6 +201,8 @@ class Table(unittest.TestCase):
         self.assertIn("drives the base straight ahead only, in every plan on every body", text)
         self.assertIn("costs the five-axis arm of xlerobot most", text)
         self.assertEqual(t["base"], table.STRAIGHT)
+        self.assertIn("Costs of the robots as drawn", text)
+        self.assertEqual({b: t["rows"][b]["with_reserve"] for b in bodies.ROBOTS}, {b: float(cost.total(b, drawn=True)["with_reserve"]) for b in bodies.ROBOTS})
         for body in bodies.ROBOTS:
             self.assertEqual(text.count(f"Simulation flatters {body}: "), len(t["rows"][body]["flatters"]))
             self.assertTrue(t["rows"][body]["flatters"])

@@ -89,8 +89,8 @@ def numbers(m, who):
         same(f"width of the {hand} finger", 1e-3 * P.HANDS[hand].heel, 2. * float(m.geom(t + "lpad").size[2]), 1e-9)
     openings = {P.HANDS[h].opening for h in hands.values()}
     status = " ".join((ROOT / "STATUS.md").read_text().split())            # where its lines break says nothing
-    price = re.search(r"prices with 10% reserve and the new hand: ours \d+ \(\$([\d,]+)\)", status)
-    if len(openings) != 1 or not price or "It needs a load cell in each hand" not in status:
+    price = re.search(r"prices with 10% reserve, for the robot as drawn: ours \d+ \(\$([\d,]+)\)", status)
+    if len(openings) != 1 or not price or "Two thirds of our sum are guesses" not in status:
         wrong.append("STATUS.md does not say the price with reserve, or what is not in it, as this film quotes it" if len(openings) == 1 else "the two hands open differently")
     if wrong:
         raise SystemExit("The film of the design would say what is not so: " + "; ".join(wrong))
@@ -99,7 +99,7 @@ def numbers(m, who):
            dict(says="Reach of each arm", text=f"{rounded(arm, 2)} m", more="from the shoulder to the wrist", value=round(arm, 6), source="bodies/data/bodies.json, upper_m + fore_m"),
            dict(says="Height of the wrists", text=f"{rounded(lift[0], 2)} to {rounded(lift[1], 2)} m", more="each arm has its own lift", value=lift, source="bodies/data/bodies.json, lift_m"),
            dict(says="Opening of each hand", text=f"{rounded(min(openings), 0)} mm", more=f"fingers {' and '.join(rounded(P.HANDS[h].heel, 0) for h in hands.values())} mm wide", value=[min(openings), *(P.HANDS[h].heel for h in hands.values())], source="hardware/hand/params.py, opening and heel"),
-           dict(says="Parts for one robot", text=f"${price[1]}", more="estimate with 10% reserve. Without the load cell in each hand that the newest controller needs", value=int(price[1].replace(",", "")), source="STATUS.md, package 6")]
+           dict(says="Parts for one robot", text=f"${price[1]}", more="with 10% reserve, two thirds of it guessed. Hands, force sensors and wrist as drawn", value=int(price[1].replace(",", "")), source="STATUS.md, package 6")]
     return out
 
 

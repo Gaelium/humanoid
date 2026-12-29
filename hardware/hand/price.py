@@ -2,8 +2,9 @@
 
 Reads parts.csv. Only the class "listing" counts as confirmed: a public price page opened on that date. It is not a quotation, and
 nothing has been bought. Tax and duty stand apart; both rates are package 6's (bodies/data/rates.json of 23 December 2026). Printing,
-assembly, postage, the scale that tests coupon_wrist and the countersink bit are not in it, nor is the wrist: it is a concept (wristcad.py), and its rows, groups "unit" and "yoke", make sums of their own. For python -m bodies.cost --hand-usd take the line
-"for package 6": goods with the duty on the new parts, without the PETG that package 6 has in its own line.
+assembly, postage, the scale that tests coupon_wrist and the countersink bit are not in it, nor is the wrist: it is a concept (wristcad.py), and its rows, groups "unit" and "yoke", make sums of their own.
+python -m bodies.cost reads parts.csv by itself since 28 December 2026, the wrist too, and says what the whole robot costs. The line "for package 6" (goods with the
+duty on the new parts, without the PETG that package 6 has in its own line) is what it was given before that, without the wrist.
 """
 import csv
 from pathlib import Path
