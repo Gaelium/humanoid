@@ -320,11 +320,11 @@ def again(d, frames):
     if abs(d["overhang"] - DEEP) > 1e-6:
         return None, dict(why="no guess of a cabinet")
     strips, at = range(int(-WIDE / STRIP), int(WIDE / STRIP)), []
-    for x in np.arange(wall - DEEP, wall - SLIM + 1e-9, .03):
+    for x in np.arange(wall - DEEP, wall - SLIM + 1e-9, .015):
         top = ceiling(frames, x)
         at.append((float(x), float(np.percentile([top.get(k, d["z"]) for k in strips], 25))))
     low = np.minimum.accumulate([z for _, z in at])
-    steps = [(a, b, float(z)) for (a, _), b, z in zip(at, [x for x, _ in at[1:]] + [wall], low)]
+    steps = [(a, b, float(z)) for (a, _), b, z in zip(at, [x for x, _ in at[1:]] + [wall], [*low[1:], low[-1]])]      # as low as the depth at its far end leaves it
     if steps[-1][2] <= d["z"] + .02:
         return None, dict(why="no height")
     return dict(d, steps=steps), dict(steps=[[round(v, 4) for v in s] for s in steps])

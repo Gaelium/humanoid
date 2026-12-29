@@ -2,7 +2,7 @@
 
 The usual grasps hold the handle at most a fifth of the spoon's length from its middle, and lift straight up. Over a spoon the hand stands 335 mm high. Under a cabinet that hangs little higher
 (or that the camera can't rule out: control/see.py) every millimetre of lift is missing, and every centimetre nearer to the robot helps. So here the handle may be held up to a third of the
-length from its middle, square across as always, and the first move goes 60 or 100 mm towards the robot while the spoon rises by 7 or 9.
+length from its middle, square across as always, and the first move goes 60 or 100 mm towards the robot while the spoon rises by 7 or 9. The last 4 mm at the goal are steep.
 
 Asked last, so no request that plans today changes. The gaps are the usual ones. Off by default (the planner switch handle, score/controllers.py).
 """
@@ -17,6 +17,7 @@ from . import upward, wide
 DRAWS, REFINED = 16000, 24000
 ALONG = -.35, .20               # of the spoon's length, from its middle to the end of the handle and to the bowl. The handle ends at -0.40
 OUT, RISES = (.06, .10), (.0066, .009)          # m towards the robot and up, both in the first move. The usual gap of a carried article is 6 mm
+STEEP = .006, .0042            # m, the same for the very end, the other way round: a spoon that goes farther than 10 mm to the side in the last 3 mm above the table is pushed, not set down (score/way.py)
 BACKS = (.13, .18, .24, .32, .40, .48, .08)     # m, as in fable/skills.py
 FREE = .0035                    # m that a carried article keeps more than the hand at the grip
 
@@ -48,16 +49,20 @@ class Search(wide.Search):
         tcp, width = self.grasp(z)
         goal, theta = self.goal + [z["gx"], z["gy"], 0.], self.theta + z["turn"]
         base, gap, best = (self.d["drive"] + z["shift"], 0., 0.), min(.104, width + .026), -1.
-        for out in OUT:
-            q, margin = kin.inverse(w.arms[z["tag"]], np.stack([tcp, skills.moved_grasp(tcp, self.origin, goal, theta)]) + np.array([-out, 0., RISES[0], 0., 0., 0.]), base, z["branch"])
-            room = .012 if margin.min() >= 0. else -1.
-            for k in (0, 1) if room > 0. else ():
-                pair = [w.stow["a"], w.stow["b"]]
-                pair[i] = q[k]
-                w.set(pair[0], pair[1], base, (gap, .092) if i == 0 else (.092, gap), skills.article_pose_at(w, goal, theta) if k else None)
-                self.checks += 1
-                room = min(room, w.clearance(held=z["tag"], graze=self.thin)[0] - FREE)
-            best = max(best, room)
+        ends = np.stack([tcp, skills.moved_grasp(tcp, self.origin, goal, theta)])
+
+        def moved(k, out, up):                  # k: 0 at the spoon's place, 1 at its goal
+            q, margin = kin.inverse(w.arms[z["tag"]], ends[k:k + 1] + np.array([-out, 0., up, 0., 0., 0.]), base, z["branch"])
+            if margin.min() < 0.:
+                return -1.
+            pair = [w.stow["a"], w.stow["b"]]
+            pair[i] = q[0]
+            w.set(pair[0], pair[1], base, (gap, .092) if i == 0 else (.092, gap), skills.article_pose_at(w, goal, theta) if k else None)
+            self.checks += 1
+            return min(.012, w.clearance(held=z["tag"], graze=self.thin)[0] - FREE)
+        last = moved(1, *STEEP)
+        for out in OUT if last >= least else ():
+            best = max(best, min(last, moved(0, out, RISES[0]), moved(1, out, STEEP[1])))
             if best >= least:
                 break
         return float(min(v, best)) if best >= least else least - .001
@@ -71,12 +76,13 @@ def ways(skill, rng):
         for out in OUT:
             for up in RISES:
                 for back in BACKS:
-                    a, e = skills.shifted(grip, (-out, 0., up)), skills.shifted(put, (-out, 0., up))
+                    f = skills.shifted(put, (-STEEP[0], 0., STEEP[1]))
+                    a, e = skills.shifted(grip, (-out, 0., up)), skills.shifted(put, (-out, 0., STEEP[1]))      # e as low as f: a cabinet of steps gets lower towards the wall
                     b, d = skills.shifted(a, (-back, 0., 0.)), np.array(e)
                     d[0] = min(b[0], e[0])
                     c = .5 * (b + d)
                     c[3], c[2] = b[3], max(grip[2], put[2]) + skills.APEX
-                    yield up, [a, b, c, d, e]
+                    yield up, [a, b, c, d, e, f]
         yield from usual(grip, put, lip, rise)
     skill.carries = carries
     wide.ways(skill, rng)
