@@ -1,13 +1,13 @@
 """Round 7, step 0: does the merge of the four studies change anything while every new switch is off? Whole records against the stored rows of the lists of round 6. Simulated.
 
     python -m plant.same7 jobs            30 jobs, entry score.run:one
-    python -m plant.same7 check BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
+    python -m plant.same7 check BATCH ...     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
     python -m plant.same7 steps ENTRY     the other way round: does each step still do what its study ran? One stored job of each, asked for again. ENTRY: one of the three of STUDIED
     python -m plant.same7 steps check BATCH ...     these against the stored ones
 
 THE RULE, written down on 29 December 2026 before any of these jobs ran. Camera: of each of the 15 tasks the request of the four open sets with the smallest sha256("round7|same|SET|INDEX"), then
 of all others the 5 smallest. Candidate of round 6. Exact room: of all 600 requests the 10 with the smallest sha256("round7|same known|SET|INDEX"). Candidate of round 4. Conditions none, mid,
-firstbuild, firstbuild-high. Nothing about a plan or a result goes into it.
+firstbuild, firstbuild-high, where the stored list had them all. Nothing about a plan or a result goes into it.
 
 THE RULE for the steps, written down the same day before any of those jobs ran: of the newest list of a study that has the step (STUDIED) the job with the smallest sha256("round7|steps|STEP|SET|INDEX"), of the
 scrubbers alone for loft and of those that the step plans for both. A difference is allowed where the merge meant one: the sentences of ASSUMES, and notes.last, the name of the last planner. Anything else
@@ -23,6 +23,7 @@ from . import candidate, candidate6
 
 SETS = "dev150", "once01", "once02", "once03"
 STORED = dict(camera=dict(dev150="p3j-r6", once01="p3j-r6", once02="once02-r6", once03="once03-r6"), known=dict(dev150="p3h-r4", once01="once01-r4", once02="once02-r6", once03="once03-r6"))
+RAN = {("known", "once02"): ["mid", "firstbuild"], ("known", "once03"): ["mid", "firstbuild"]}      # the claim ran the exact room under two conditions only. metrics.order counts the conditions of a job
 CLOCK = {"plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s"}      # wall time of this computer, as in score/regress.py
 NUMBER = {"request.claim"}          # the number of the claim for which once02 and once03 were opened. They are open now, and a job names none
 
@@ -80,7 +81,7 @@ def drawn():
 
 
 def job(controller, name, index):
-    return dict(set=name, index=index, controller=controller, conditions=candidate.CONDITIONS, contacts="all", options=candidate.OPTIONS, planner=candidate6.PLANNER[controller])
+    return dict(set=name, index=index, controller=controller, conditions=RAN.get((controller, name), candidate.CONDITIONS), contacts="all", options=candidate.OPTIONS, planner=candidate6.PLANNER[controller])
 
 
 def leaves(x, at=""):
@@ -105,13 +106,15 @@ def stored(controller, name, wanted):
     return out
 
 
-def check(batch):
+def check(*batches):
     from simq import store
-    new = {(x["params"]["controller"], x["params"]["set"], x["params"]["index"], r["condition"]["name"]): r for x in store.results(batch) if x["status"] == "done" for r in x["record"]["runs"]}
     want = drawn()
+    new = {(x["params"]["controller"], x["params"]["set"], x["params"]["index"], r["condition"]["name"]): r for batch in batches for x in store.results(batch)
+           if x["status"] == "done" and x["params"] == json.loads(json.dumps(job(*(x["params"][k] for k in ("controller", "set", "index"))))) for r in x["record"]["runs"]}
     old = {(c, name, *k): r for c in STORED for name in SETS for k, r in stored(c, name, {i for a, b, i in want if (a, b) == (c, name)}).items()}
     good = 0
-    for key in ((*w, n) for w in want for n in candidate.CONDITIONS):
+    keys = [(*w, n) for w in want for n in job(*w)["conditions"]]
+    for key in keys:
         if key not in new or key not in old:
             print(*key, "MISSING", "in the new list" if key not in new else "in the stored one")
             continue
@@ -120,7 +123,7 @@ def check(batch):
         good += not odd
         if odd:
             print(*key, f"{len(odd)} fields differ:", "; ".join(f"{k} {a.get(k, 'none')!r} -> {b.get(k, 'none')!r}"[:200] for k in odd[:6]))
-    total = len(want) * len(candidate.CONDITIONS)
+    total = len(keys)
     print(f"{good} of {total} runs equal in every field. Not compared: {', '.join(sorted(CLOCK | NUMBER))}")
     return int(good < total)
 
@@ -136,4 +139,4 @@ if __name__ == "__main__":
             if entry == sys.argv[2]:
                 print(json.dumps(studied(step)["params"]))
     else:
-        sys.exit(check(sys.argv[2]))
+        sys.exit(check(*sys.argv[2:]))
