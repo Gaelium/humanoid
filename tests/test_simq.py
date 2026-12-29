@@ -89,7 +89,18 @@ class Queue(Home):
         s = json.loads(self.call("status", "b"))
         self.assertTrue(s["held"] and 5 <= s["error"] <= 6 and s["queued"] >= 3)
         self.assertIn("boom", self.rows("b")[0]["error"])
-        self.call("wait", "b", code=4)
+        self.assertEqual(json.loads(self.call("wait", "b", code=4))["hold"], s["hold"])
+        # Why, and the way out, for whoever looks and for whoever adds to it. A batch that isn't held says nothing of it.
+        self.assertIn("HELD: its first five results were all failures", s["hold"])
+        self.assertIn("python -m simq retry b lets it go", s["hold"])
+        self.assertNotIn("hold", json.loads(self.call("status", "t")))
+        said = self.submit("b", "boom", [dict(i=9)]).splitlines()
+        self.assertTrue(said[0].startswith("b: 1 jobs added at "), said)
+        self.assertEqual(said[1:], ["b is " + s["hold"]])
+        self.assertEqual(len(self.submit("t", "nap", [dict(s=31)]).splitlines()), 1)
+        self.call("retry", "b")
+        now = json.loads(self.call("status", "b"))
+        self.assertEqual((now["held"], now["queued"], "hold" in now), (0, 10, False))
 
     def test_crash_gives_the_reason_and_the_finished_parts(self):
         self.submit("c", "crash", [dict(parts=2, hard=True), dict(parts=0)])
@@ -173,12 +184,13 @@ class Queue(Home):
                 self.assertIn("2 of its jobs still run", said)
                 self.assertIn("at rest", said)
                 self.assertEqual(store.at_work(), [])
-                self.submit("later", "echo", [dict(i=2)])
+                self.assertIn("later is HELD with the whole queue, which is paused. It goes on after python -m simq resume, which only the owner or the lead types", self.submit("later", "echo", [dict(i=2)]))
                 (self.home / "paused").rename(self.home / "aside")          # as an older queue sees it
                 time.sleep(2.5)
                 (self.home / "aside").rename(self.home / "paused")
                 at = {n: json.loads(self.call("status", n)) for n in ("first", "later", "broken")}
                 self.assertEqual([(at[n]["done"], at[n]["queued"], at[n]["held"]) for n in at], [(2, 2, 2), (0, 1, 2), (0, 1, 1)])
+                self.assertEqual([("simq resume" in at[n]["hold"], "simq retry" in at[n]["hold"]) for n in at], [(True, False), (True, False), (False, True)])
                 r = subprocess.run([sys.executable, "-m", "simq", "smoke", "--entry", "simq.testing:echo", "--params", "{}"], cwd=ROOT, env=self.env, capture_output=True, text=True)
                 self.assertIn("paused", r.stderr)
                 self.call("resume")
@@ -231,6 +243,39 @@ class Queue(Home):
                 self.assertIn("1 jobs added", again([0, n], *(("--priority", "31") if n % 2 else ())))         # the same priority, or none
                 after = now()
                 self.assertEqual((after[0], after[1][:-1], after[1][-1][4]), (before[0], before[1], "queued"))
+
+    def test_submit_refuses_what_a_batch_would_not_take_over(self):
+        """--timeout, --note and --exclusive belong to the whole batch, and were ignored without a word when it existed with others."""
+        def again(name, jobs, *more, code=0):
+            r = subprocess.run([sys.executable, "-m", "simq", "submit", "--batch", name, "--track", "pkg1", "--entry", "simq.testing:echo", "--jobs", "-", *more], cwd=ROOT, env=self.env,
+                               input="\n".join(json.dumps(dict(i=i)) for i in jobs), capture_output=True, text=True)
+            self.assertEqual(r.returncode, code, r.stderr)
+            self.assertNotIn("Traceback", r.stderr)
+            return r.stdout + r.stderr
+
+        def now():
+            db = sqlite3.connect(self.home / "queue.sqlite")
+            try:
+                return [db.execute(f"select {what} order by 1").fetchall() for what in ("name, timeout, note, exclusive, priority, held from batches", "id, batch, status from jobs")]
+            finally:
+                db.close()
+        again("plain", [0])                                                            # nothing asked for: the usual values
+        again("own", [0], "--timeout", "7200", "--note", "why it runs", "--exclusive")
+        self.assertEqual(now()[0], [("own", 7200., "why it runs", 1, 10, 0), ("plain", 900., "", 0, 10, 0)])
+        before = now()
+        for name, more, words in (("plain", ("--timeout", "7200"), "exists with a timeout of 900 s, and submit does not change that. Nothing was added. Without --timeout the new jobs join it as it is"),
+                                  ("plain", ("--note", "x"), "exists without a note, and"), ("plain", ("--exclusive",), "exists to run beside other jobs, not exclusively, and"),
+                                  ("own", ("--timeout", "900"), "a timeout of 7200 s"), ("own", ("--note", "x"), 'with the note "why it runs"'), ("own", ("--note", ""), 'with the note "why it runs"'),
+                                  ("own", ("--timeout", "60", "--note", "x", "--exclusive"), 'exists with a timeout of 7200 s and with the note "why it runs", and submit does not change that. Nothing was added. '
+                                   "Without --timeout and --note the new jobs"),
+                                  ("own", ("--timeout", "60", "--mem", "500"), "a timeout of 7200 s")):
+            with self.subTest(name, more=more):
+                self.assertIn(words, again(name, [0, 1], *more, code=1))
+                self.assertEqual(now(), before)                                         # no job more, no limit changed
+        self.assertIn("own: 1 jobs added", again("own", [0, 1]))                        # none of them: the batch keeps what it has
+        self.assertIn("own: 1 jobs added", again("own", [2], "--timeout", "7200", "--note", "why it runs", "--exclusive"))
+        self.assertIn("plain: 1 jobs added", again("plain", [1], "--timeout", "900", "--note", ""))
+        self.assertEqual(now()[0], before[0])
 
     def test_two_agents_who_submit_the_same_new_batch_at_once(self):
         """The second one looked before the first had written, and ended in a traceback of the database. Now it waits, finds the batch and is told in words, or adds its jobs."""
