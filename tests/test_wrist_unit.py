@@ -25,6 +25,81 @@ def still(prog, unit=None, cell=None, **kw):
     return sim.G7Robot(prog.c, prog, **({"sensors": cell} if cell else {}), **kw)
 
 
+FACES = "x0", "y0", "z0", "x1", "y1", "z1"          # of a box: lower corner, then upper corner
+# Faces for which the drawing gives no number. Where the lower part of an arm ends and its shoulder begins, both inside the box of the cheeks. Where the box over the cable ends at the back: from about 82 mm behind the
+# spindle on the cable lies below it, by a straight line between the points of wristcad.top_cable(). The two sides of the tail: 21.2 mm come from an older drawing, the widest thing behind the bracket now is the converter, 18.2.
+FREE = {"arm z1", "shoulder z0", "cable x0", "tail y0", "tail y1"}
+
+
+def drawn(more):
+    """Where the drawing has the faces of the boxes of UNITS["drawn"]: {box: {face: (mm, mm by which the box may stand out beyond that)}}, for a box of a pair as on the left side. From wristparams.py and
+    manifest.json. Four sizes stand in neither: 3 mm of an arm over the upper cross plate, 16 for the half width of the servo plate at its back end and 7.5 for the bridge behind the shaft of a servo, all three
+    in wristcad.py, and 10.11 from the shaft of a servo to the near end of its case, cad.servo(). Heads and nuts have their standard sizes, wristcad.HEADS.
+    ``more``: the boxes themselves. Three of them follow the belt in steps, and where a step stands is nobody's number: there the next box has to begin."""
+    from hardware.hand import mjcf, wristparams as W
+    w = mjcf.manifest()["wrist"]
+    size, rooms = {n: p["box_mm"] for n, p in w["parts"].items()}, w["rooms_mm"]
+    yaw = next(b for b in package.cases(remote=True) if b.name == "yawcase")            # the shapes that every robot has: what lies between these two faces is in them
+    behind, before = 1e3 * yaw.lo[0], 1e3 * yaw.hi[0]
+    m5, m5_high, m3_high, m5_hexagon, m6_nut = 4.25, 5., 1.65, 4.62, 10. / 3.**.5
+    top = W.CROSS[1][1] + 3.
+    low = size["arm+1"][2] - top                                                        # an arm ends in half a circle round the pitch axis
+    servo, servo_low = size["pitch_servo+1"], W.AXIS - 10.11
+    strip, screw = W.SERVO_PLATE[0] - W.SHEET8, .5 * sum(W.SERVO_PLATE) + m5_hexagon    # the strip under the servo plate, and the long screws in the middle of the plate
+    spool = size["spool"][1] / 2.
+
+    def belt(x):
+        """|y| of its outside: the line that touches the yaw pulley and a servo pulley."""
+        (a, b), far, side = (W.PULLEY[k] * W.PULLEY["pitch"] / 2. / np.pi + 1.17 for k in ("yaw", "servo")), -W.PULLEY["x"], W.PULLEY["y"]
+        tilt = np.arctan2(side, far) - np.arcsin((a - b) / np.hypot(far, side))
+        return a / np.cos(tilt) - x * np.tan(tilt), .95
+    loops = dict(y0=0., z0=(W.PULLEY["belt"][0], .25), z1=(W.PULLEY["belt"][1], .95))
+    out = dict(
+        arm=dict(x0=-low, x1=low, y0=W.ARM[0], y1=W.ARM[1], z0=-low),
+        shoulder=dict(x0=-W.HEAD_WIDE, x1=W.HEAD_WIDE, y0=W.ARM[0], y1=W.ARM[1] + m5_high, z1=top),
+        end=dict(x0=(-m6_nut, .3), x1=(m6_nut, .3), y0=W.ARM[1], y1=w["ends_mm"], z0=(-m6_nut, .3), z1=(m6_nut, .3)),
+        cheek=dict(x0=-W.HEAD_WIDE, x1=W.HEAD_WIDE, y0=W.ARM[0], y1=W.CHEEK[1][1] + m3_high, z0=W.AXIS - W.HEAD_WIDE, z1=W.CHEEK_TOP),
+        motor=dict(x0=-servo[0] / 2., x1=servo[0] / 2., y0=W.PITCH_HORN, y1=W.PITCH_HORN + servo[1], z0=servo_low, z1=servo_low + servo[2]),
+        cage=dict(x0=W.CAGE["back"], x1=W.CAGE["wide"], y0=0., y1=W.CAGE["wide"], z0=W.CAGE["low"][0], z1=W.CAGE["top"][1]),
+        bolts=dict(x0=min(W.CAGE["bolts"]) - m5, x1=max(W.CAGE["bolts"]) + m5, y0=W.CAGE["bolt_y"] - m5, y1=W.CAGE["bolt_y"] + m5, z0=W.CAGE["low"][0] - m5_high, z1=W.CAGE["low"][0]),
+        jacks=dict(x0=W.JACK["front"], x1=W.CAGE["back"], y0=0., y1=W.JACK["y"] + m5_hexagon, z0=strip, z1=screw),
+        plate=dict(x0=before, x1=W.JACK["front"], y0=0., y1=W.JACK["half"], z0=strip, z1=screw),
+        heel=dict(x0=W.JACK["front"] - size["servo_plate"][0], x1=(behind, .6), y0=0., y1=16., z0=strip, z1=W.SERVO_PLATE[1]),
+        back=dict(loops, x0=before, x1=more["mid"]["x0"], y1=belt(more["back"]["x0"])),
+        mid=dict(loops, x0=more["back"]["x1"], x1=more["near"]["x0"], y1=belt(more["mid"]["x0"])),
+        near=dict(x0=more["mid"]["x1"], x1=W.FLANGE, y0=0., y1=belt(more["near"]["x0"]), z0=W.YAW_Z[1] + W.YAW_BALL[1][2], z1=W.SPINDLE_TOP),
+        bridge=dict(x0=W.PULLEY["x"] - 7.5, x1=W.PULLEY["x"] - 7.5 + size["bridge"][0], y0=0., y1=size["bridge"][1] / 2., z0=W.BRIDGE[0], z1=W.BRIDGE[1]),
+        cable=dict(x1=rooms["room_bore"][1], y0=0., y1=rooms["room_bore"][3], z0=W.SPINDLE_TOP, z1=rooms["room_top"][5]),
+        case=dict(x0=-W.TONGUE[1] - m5_high, x1=1e3 * package.BACK, y0=-spool, y1=spool, z0=-spool, z1=spool),
+        tail=dict(x0=w["box_mm"][0], x1=-W.BRACKET[0], z0=w["box_mm"][4], z1=w["box_mm"][4] + W.CELL["long"]))
+    return {box: {face: x if isinstance(x, tuple) else (x, .12) for face, x in faces.items()} for box, faces in out.items()}
+
+
+def misplaced(unit):
+    """Every face of the boxes of ``unit`` that is not where the drawing has it, as text. A box may lie inside what is drawn by .08 mm, because its numbers are rounded to a tenth."""
+    from hardware.hand import mjcf, wristparams as W
+    flat = lambda lo, hi: dict(zip(FACES, 1e3 * np.array([*lo, *hi])))
+    sides = {"l": {}, "r": {}}
+    for _, name, lo, hi in unit.more:                                                   # the right one of a pair, seen in the mirror
+        sides[name[-1]][name[:-1]] = flat(lo, hi) if name[-1] == "l" else flat((lo[0], -hi[1], lo[2]), (hi[0], -lo[1], hi[2]))
+    out = []
+    for side, more in sides.items():
+        boxes = dict(more, case=flat(*unit.case), tail=flat(*unit.tail))
+        want = drawn(more)
+        assert set(want) == set(boxes), set(want) ^ set(boxes)
+        for box, faces in want.items():
+            for face, (mm, spare) in faces.items():
+                beyond = (boxes[box][face] - mm) * (1 if face[1] == "1" else -1)
+                if not -.08 <= beyond <= spare:
+                    out.append(f"{box} {face} {side}: {boxes[box][face]:.2f} mm, drawn {mm:.2f}")
+        # what holds for the faces in FREE
+        if not boxes["shoulder"]["z0"] <= min(W.CHEEK_TOP, boxes["arm"]["z1"]):
+            out.append(f"shoulder {side}: a gap below it")
+        if min(-boxes["tail"]["y0"], boxes["tail"]["y1"]) < mjcf.manifest()["wrist"]["rooms_mm"]["room_board"][3]:
+            out.append("tail: the converter stands out of its side")
+    return out
+
+
 class Unit(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -76,7 +151,7 @@ class Unit(unittest.TestCase):
 
     def test_drawn_is_the_wrist_of_the_manifest(self):
         """Mass, middle and size of the unit against the solids of hardware/hand, and the sensor against its calculation: whoever changes the drawing changes these too."""
-        from hardware.hand import cell, mjcf, params as P
+        from hardware.hand import cell, mjcf, params as P, wristparams as W
         w, unit = mjcf.manifest()["wrist"], package.UNITS["drawn"]
         kg, (x, _, z) = 1e-3 * w["pitching"]["g"], 1e-3 * np.array(w["pitching"]["mm"])
         self.assertAlmostEqual(unit.pitching[0] + .092, kg, places=4)
@@ -86,56 +161,41 @@ class Unit(unittest.TestCase):
         self.assertAlmostEqual(unit.palm[0], 1e-3 * (w["grams"]["palm"] - own), places=3)
         tube = (30.**2 - 26.**2) * 365. * 2.70e-6                                 # kg of the forearm itself, which the drawing leaves out
         self.assertAlmostEqual(unit.yoke[0], 1e-3 * w["grams"]["yoke"] - .203 + 1e-3 * w["grams"]["forearm"] + tube - .700, places=3)
-        x0, x1, y0, y1, z0, z1 = 1e-3 * np.array(w["box_mm"])
-        self.assertLess(abs(unit.tail[0][0] - x0) + abs(unit.tail[0][2] - z0) + abs(unit.case[1][2] - z1), 1e-4)
-        # what stands out besides: read from the solids' own numbers, wristparams.py, to a tenth of a millimetre
-        from hardware.hand import wristparams as W
-        more = {name[:-1]: 1e3 * np.array([lo, hi]) for _, name, lo, hi in unit.more if name.endswith("l")}
-        self.assertEqual({name[:-1] for _, name, _, _ in unit.more}, {"arm", "shoulder", "end", "cheek", "motor", "cage", "bolts", "jacks", "plate", "heel", "back", "mid", "near", "bridge", "cable"})
+        self.assertEqual(misplaced(unit), [])
         self.assertEqual([name for _, name, _, _ in unit.more if name[0] in "lr"], [])              # the planners would take it for a finger
-        for name, want in (("arm", (W.ARM[0], W.ARM[1])), ("end", (W.ARM[1], w["ends_mm"])), ("cage", (0., W.CAGE["wide"])), ("motor", (W.PITCH_HORN, W.PITCH_HORN + 37.8))):
-            np.testing.assert_allclose(more[name][:, 1], want, atol=.11, err_msg=name)
-        self.assertAlmostEqual(more["arm"][0, 2], -18., places=6)
-        self.assertAlmostEqual(more["shoulder"][1, 2], W.CROSS[1][1] + 3., delta=.1)
-        np.testing.assert_allclose(more["cheek"][0], [-W.HEAD_WIDE, W.ARM[0], 10.5], atol=.11)                       # with the arm itself, which is wider there than beside the pitch axis
-        self.assertTrue(more["cheek"][1, 0] == W.HEAD_WIDE and more["cheek"][1, 1] > W.CHEEK[1][1] + 1.6 and more["cheek"][1, 2] == W.CHEEK_TOP)                  # the heads of the M3 stand on it
-        np.testing.assert_allclose(more["cage"][:, [0, 2]].T.ravel(), [W.CAGE["back"], W.CAGE["wide"], W.CAGE["low"][0], W.CAGE["top"][1]], atol=.11)
-        np.testing.assert_allclose(more["bolts"][:, 2], [W.CAGE["low"][0] - 5., W.CAGE["low"][0]], atol=.11)
-        self.assertTrue(more["bolts"][0, 0] <= min(W.CAGE["bolts"]) - 4.25 and more["bolts"][1, 0] >= max(W.CAGE["bolts"]) + 4.25)
-        np.testing.assert_allclose(more["bridge"][:, 2], W.BRIDGE, atol=.11)
-        back, side = W.PULLEY["x"], W.PULLEY["y"] + W.PULLEY["servo"] * 5. / 2. / np.pi + 1.2                     # the belt, half as wide as this where the servo pulleys stand
-        front = W.PULLEY["yaw"] * 5. / 2. / np.pi + 1.2
-        self.assertGreaterEqual(more["near"][1, 0], W.FLANGE)
-        self.assertGreaterEqual(more["near"][1, 2], W.SPINDLE_TOP)
-        for name in ("back", "mid", "near"):
-            x = more[name][0, 0]
-            self.assertTrue(0. < more[name][1, 1] - (front + (side - front) * x / back) < 2., (name, x))
-            self.assertGreaterEqual(more[name][1, 2], W.PULLEY["belt"][1])
-        # the stop of the servo plate: two long screws from the front of the plate to the cage and over the two ends of its upper sheet, the plate with its strip
-        thick = 4.62                                                                                                # radius of a head over its corners, wristcad.HEADS
-        np.testing.assert_allclose(more["jacks"][:, 0], [W.JACK["front"], W.CAGE["back"]], atol=.11)
-        self.assertTrue(0. <= more["jacks"][1, 1] - (W.JACK["y"] + thick) < .2, more["jacks"])
-        for name in ("jacks", "plate"):
-            self.assertTrue(more[name][0, 2] <= W.SERVO_PLATE[0] - W.SHEET8 + 1e-9 and more[name][1, 2] >= .5 * sum(W.SERVO_PLATE) + thick, more[name])
-            self.assertGreaterEqual(more[name][1, 2], more["back"][0, 2])                                           # no gap up to the belt
-        np.testing.assert_allclose(more["plate"][1, :2], [W.JACK["front"], W.JACK["half"]], atol=.11)
-        np.testing.assert_allclose(more["heel"][:, 2], [W.SERVO_PLATE[0] - W.SHEET8, W.SERVO_PLATE[1]], atol=.11)   # the back end of the servo plate and its strip
-        # plug and wires of the converter lie in the tail, and nothing but the head of one M5 stands out of its front, less than 2 mm
         self.assertEqual([body for body, *_ in unit.more if body not in ("turret", "fore")], [])
+        # plug and wires of the converter lie in the tail, and nothing but the head of one M5 stands out of its front, less than 2 mm
         lo, hi = 1e3 * np.array(unit.tail)
         for name in ("room_board", "room_wire", "room_data"):
             box = np.array(w["rooms_mm"][name]).reshape(3, 2)
             self.assertTrue((box[:, 0] >= lo - .01).all() and (box[:, 1] <= hi + .01).all(), (name, box))
-        self.assertAlmostEqual(-W.BRACKET[0], hi[0], delta=.11)
         self.assertTrue(0. < 5. - W.HEAD_SINK[1] < 2.)                                                                    # an M5 head is 5 mm high
-        x0, x1 = 1e3 * np.array([next(b for b in package.cases(remote=True) if b.name == "yawcase").lo[0], next(b for b in package.cases(remote=True) if b.name == "yawcase").hi[0]])
-        self.assertTrue(x0 < more["plate"][0, 0] <= x1 + 1e-9)                                                      # what lies behind is in the yaw case of structure()
         real, told = sim.CELLS["honest"].cell, dict(zip(("bend", "side"), cell.crooked()))
         self.assertAlmostEqual(real.hangs, cell.hangs() - 1e-3 * w["grams"]["palm"], places=3)
         for name, value in told.items():
             self.assertTrue(1.3 * value < getattr(real, name) < 2. * value, (name, value))
         self.assertGreater(real.drift, 6. / 60. * .05 * .99)
         self.assertGreater(sim.CELLS["honest"].force_noise, max(cell.noise().values()))
+
+    def test_a_face_that_moves_by_a_millimetre_is_noticed(self):
+        """Many faces could be moved inwards without a word: the boxes were compared with the drawing in some places only. Every face of every box, one after the other, in memory."""
+        unit, noticed, not_noticed = package.UNITS["drawn"], 0, set()
+
+        def moved(corners, face, way):
+            """1 mm: inwards for ``way`` 1, outwards for -1."""
+            corners = np.array(corners)
+            corners[face // 3, face % 3] += 1e-3 * way * (1 if face < 3 else -1)
+            return tuple(map(tuple, corners))
+        for way in (1, -1):
+            for face in range(6):
+                rows = [(name[:-1], replace(unit, more=(*unit.more[:i], (body, name, *moved((lo, hi), face, way)), *unit.more[i + 1:]))) for i, (body, name, lo, hi) in enumerate(unit.more)]
+                for box, other in (*rows, ("case", replace(unit, case=moved(unit.case, face, way))), ("tail", replace(unit, tail=moved(unit.tail, face, way)))):
+                    if misplaced(other):
+                        noticed += 1
+                    else:
+                        not_noticed.add((f"{box} {FACES[face]}", way))
+        self.assertEqual(not_noticed, {(name, way) for name in FREE for way in (1, -1)})
+        self.assertEqual(noticed, 2 * (6 * (len(unit.more) + 2) - 2 * 3 - 2))              # three of the five stand on both sides
 
     def test_the_case_can_hit_and_the_weight_cannot(self):
         with package.carried():

@@ -61,12 +61,41 @@ def upgrade(db):
                 db.execute(f"alter table {table} add column {column} int")
 
 
+def differs(old, timeout, note, exclusive):
+    """-> [(option, what the batch has)] for everything that is asked for (not None) and that the batch ``old`` has otherwise."""
+    out = []
+    if timeout is not None and timeout != old["timeout"]:
+        out.append(("--timeout", f"with a timeout of {old['timeout']:g} s"))
+    if note is not None and note != (old["note"] or ""):
+        out.append(("--note", f'with the note "{old["note"]}"' if old["note"] else "without a note"))
+    if exclusive is not None and bool(exclusive) != bool(old["exclusive"]):
+        out.append(("--exclusive", "to run with no other job beside it" if old["exclusive"] else "to run beside other jobs, not exclusively"))
+    return out
+
+
 def limit(row):
     """MiB that a claimed job and everything it starts may use together."""
     return ("mem_mib" in row.keys() and row["mem_mib"]) or memory.LIMIT
 
 
-PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start
+PAUSED = 2          # batches.held while the queue is paused; 1 is a batch that failed five times at its start, or that somebody held by hand
+
+
+def hold(db, name, held):
+    """Why no job of this batch starts and how it is let go, in words, or None. Only finish() holds a batch for its failures. Whoever writes a 1 into the file by hand
+    leaves no reason there, so the results have to tell the two apart."""
+    if held == PAUSED:
+        return "HELD with the whole queue, which is paused. It goes on after python -m simq resume, which only the owner or the lead types"
+    if not held:
+        return None
+    ended = [r["status"] != "done" for r in db.execute("select status from jobs where batch=? and status in ('done','error','timeout') order by ended, id", (name,))]     # True: it failed
+    if len(ended) >= 5 and all(ended[:5]):
+        return (f"HELD: its first five results were all failures, so no job of it starts any more. First look why: python -m simq results {name}. Then python -m simq retry {name} lets it go, "
+                "and runs its failed and its cancelled jobs again. If the code has to change, use a new name")
+    dropped = db.execute("select count(*) from jobs where batch=? and status='cancelled'", (name,)).fetchone()[0]
+    again = " and ".join(f"its {n} {what} job{'s' * (n > 1)}" for n, what in ((sum(ended), "failed"), (dropped, "cancelled")) if n)
+    why = f"{sum(ended)} of its {len(ended)} results are failures, and the queue itself holds a batch only when the first five all are" if any(ended) else "nothing of it has failed"
+    return f"HELD by hand: {why}. The queue file does not say who did it or why, so ask the lead first. python -m simq retry {name} lets it go" + f", and also queues {again} again" * bool(again)
 
 
 def paused():
@@ -192,11 +221,15 @@ def key_of(params):
     return hashlib.sha256(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note="", exclusive=False, gpu=0, mem=None):
+TIMEOUT = 900.      # seconds a job may take when nothing else is asked for
+
+
+def submit(db, name, track, rev, entry, jobs, timeout=None, priority=None, note=None, exclusive=None, gpu=0, mem=None):
     """Add jobs. The same name may be submitted again with the same commit: only new jobs are added, and a ``mem`` given then is the limit
     of every job of the batch that starts from now on. Another ``priority`` than the batch has is refused and nothing is added: it would move jobs that
-    somebody else queued, past lists of a third, and only the lead sees all of them. All of it is one transaction, so that of two agents who submit the
-    same new name at once the second one finds the batch of the first."""
+    somebody else queued, past lists of a third, and only the lead sees all of them. Another ``timeout``, ``note`` or ``exclusive`` is refused as well: each
+    belongs to the whole batch and would have been ignored. None: not asked for, so a new batch gets the usual value and an old one keeps its own.
+    All of it is one transaction, so that of two agents who submit the same new name at once the second one finds the batch of the first."""
     if mem is not None and not 0 < mem <= memory.MOST:
         raise SystemExit(f"A job may use at most {memory.MOST} MiB")
     if mem is not None and not has(db, "batches", "mem_mib"):
@@ -211,9 +244,12 @@ def submit(db, name, track, rev, entry, jobs, timeout=900., priority=None, note=
         if old and priority is not None and priority != old["priority"]:
             raise SystemExit(f"Batch {name} exists with priority {old['priority']}, and submit does not move a batch: only the lead does. Nothing was added. "
                              f"Without --priority the new jobs join it at {old['priority']}; for another place in the queue use a new name.")
+        if old and (other := differs(old, timeout, note, exclusive)):
+            raise SystemExit(f"Batch {name} exists {' and '.join(has for _, has in other)}, and submit does not change that. Nothing was added. "
+                             f"Without {' and '.join(option for option, _ in other)} the new jobs join it as it is; for something else use a new name.")
         if not old:
             db.execute("insert into batches(name,track,commit_sha,entry,priority,timeout,created,note,held,exclusive,gpu) values(?,?,?,?,?,?,?,?,?,?,?)",
-                       (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, timeout, time.time(), note, PAUSED * paused(), exclusive, gpu))
+                       (name, track, sha, entry, PRIORITY.get(track, 60) if priority is None else priority, TIMEOUT if timeout is None else timeout, time.time(), note or "", PAUSED * paused(), bool(exclusive), gpu))
         if mem is not None:
             if old and mem < limit(old) and db.execute("select 1 from jobs where batch=? and status='running' limit 1", (name,)).fetchone():
                 # they keep the limit they started with, and claim counts on the one of the batch

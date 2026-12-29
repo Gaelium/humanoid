@@ -5,7 +5,7 @@
   python -m simq wait BATCH [--timeout S]  block until the batch has no open jobs; exit 3 on timeout, 4 if held
   python -m simq results BATCH             latest result line per job, JSONL on stdout
   python -m simq cancel BATCH              drop queued jobs
-  python -m simq retry BATCH               requeue error and timeout jobs and lift a hold
+  python -m simq retry BATCH               requeue error, timeout and cancelled jobs and lift a hold
   python -m simq compare A B               verdict agreement and every disagreement; a batch, a JSONL or a CSV each
   python -m simq submit --gpu [MIB] ...    the same on the GPU lane, one job at a time (rules: simq/gpu.py)
   python -m simq gpu [--until-empty]       the GPU lane, beside the queue; started by the lead only
@@ -16,7 +16,8 @@
 
 A job is one JSON object passed to MODULE:FUNCTION, which returns one JSON object (see rig/record.py).
 A job that cannot reach or plan something RETURNS a refusal; it does not raise. Five failures in a row at the
-start hold the batch. Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
+start hold the batch. status and submit say when a batch is held, for its failures or by hand, and how it is let go ("hold").
+Files a job wants to keep go to the folder in $SIMQ_OUT (one per job, not tracked).
 Undo every patch before returning: one process runs many jobs. An export has no .git and an empty .local.
 Jobs always run from an export of a COMMIT, never from a working tree. Commit first, then submit.
 A job with several runs keeps each finished one with simq.parts.keep, so that a crash later in the job doesn't lose it.
@@ -25,7 +26,7 @@ limit and the peak. "peak_mib" in status is the largest peak of the batch, and i
 A job starts only if the rest of the machine keeps enough memory even when all jobs take what they may, so a batch with a large --mem may wait
 until others have ended; "waiting" in status then says so (limits and reasons: simq/memory.py).
 "native" in status, wait and every result line says NOT BUILT when a commit runs on slow Python code instead of rig/*.c.
-A batch name is never reused after a code change. A batch that exists keeps its priority: submit refuses another one instead of ignoring it.
+A batch name is never reused after a code change. A batch that exists keeps its priority, timeout, note and --exclusive: submit refuses another one instead of ignoring it.
 """
 import argparse
 import importlib
@@ -54,6 +55,8 @@ def counts(db, name=None):
                 del c[k]
         if waiting and c["queued"]:
             c["waiting"] = f"{waiting['why']}, since {waiting['since']}"
+        if why := store.hold(db, c["name"], c["held"]):
+            c["hold"] = why
         native = store.native(c["commit_sha"])
         if native not in (None, "ok"):
             c["native"] = native
@@ -72,14 +75,14 @@ def main():
     s.add_argument("--entry", required=True, help="module:function taking and returning one dict")
     s.add_argument("--jobs", required=True, help="JSONL file, one parameter object per line; - for stdin")
     s.add_argument("--commit", default="HEAD")
-    s.add_argument("--timeout", type=float, default=900.)
+    s.add_argument("--timeout", type=float, help=f"seconds a job may take, default {store.TIMEOUT:g}. A batch that exists keeps its own, and its note and --exclusive: anything else is refused, and nothing is added")
     s.add_argument("--priority", type=int, help="lower runs first; default by track. A batch that exists keeps the one it has: another one is refused, and nothing is added")
-    s.add_argument("--note", default="")
+    s.add_argument("--note")
     s.add_argument("--gpu", nargs="?", type=int, const=3328, default=0, metavar="MIB",
                    help="run on the GPU lane, under its Python 3.12 and MuJoCo 4.1.0; free VRAM needed at the start, at least 3328")
     s.add_argument("--mem", type=int, metavar="MIB", help=f"memory limit of a job and everything it starts, default {memory.LIMIT}, at most {memory.MOST}. "
                    "For a batch that exists: of the jobs that start from now on; then retry those that were stopped")
-    s.add_argument("--exclusive", action="store_true", help="run these jobs with no other job beside them (timing)")
+    s.add_argument("--exclusive", action="store_true", default=None, help="run these jobs with no other job beside them (timing)")
     for name in ("status", "wait", "results", "cancel", "retry"):
         p = sub.add_parser(name)
         p.add_argument("batch", nargs="?" if name == "status" else None)
@@ -134,8 +137,10 @@ def main():
         text = sys.stdin.read() if a.jobs == "-" else open(a.jobs).read()
         n, sha = store.submit(db, a.batch, a.track, a.commit, a.entry, [json.loads(x) for x in text.splitlines() if x.strip()],
                               a.timeout, a.priority, a.note, a.exclusive, max(a.gpu, 3328) if a.gpu else 0, a.mem)
-        b = db.execute("select track, priority from batches where name=?", (a.batch,)).fetchone()
+        b = db.execute("select track, priority, held from batches where name=?", (a.batch,)).fetchone()
         print(f"{a.batch}: {n} jobs added at {sha[:9]}, priority {b['priority']}" + f". The batch belongs to track {b['track']}, not to {a.track}" * (b["track"] != a.track))
+        if why := store.hold(db, a.batch, b["held"]):
+            print(f"{a.batch} is {why}")
     elif a.do == "status":
         for c in counts(db, a.batch):
             print(json.dumps(c))

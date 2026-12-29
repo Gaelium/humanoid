@@ -375,14 +375,22 @@ def plain(name, s):
 
 def swings(items):
     """What passes what when the wrist turns: the smallest distance between the pitching unit and the yoke from level to 103 degrees down, and how far up the hand gets at four roll angles
-    before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. And the yaw joint: the smallest distance between what hangs on the spindle and the
+    before the palm, a roll servo or the coil of the cable comes within .3 mm of the yoke or of a pinion. The converter with its plug and its wires turn with the unit too: their smallest distance
+    from the yoke on the whole way, from 20 degrees up to 103 down. And the yaw joint: the smallest distance between what hangs on the spindle and the
     forearm over the whole turn of the simulated joint to both sides, and how far it could turn before that falls below .3 mm, 180 being all the way. Degrees and mm."""
     turn = lambda s, axis, a: s.rotate(cq.Vector(0, 0, 0), cq.Vector(*axis), a) if a else s
     small = "screw", "nut", "shim", "ball", "pulley", "yaw", "washer", "spindle", "hub", "rim", "lining", "lid", "spring", "dowel"
     still = [plain(n, s) for n, g, s in items if (g == "yoke" or n in ("cage_low", "tube30")) and not n.startswith(small)]
     unit = [plain(n, s) for n, g, s in items if g in ("foot", "leaf", "hub") and not n.startswith(("pitch_wheel", "ring", "screw", "nut", "leaf", "crown", "foot", "tube"))]
-    coil = [s for n, s in wristcad.rooms() if n == "room_coil"]
+    rooms = dict(wristcad.rooms())
+    coil = [rooms["room_coil"]]
     down = min(closest([turn(s, (0, 1, 0), a) for s in unit + coil], still, 20.) for a in range(0, 104, 8))
+    converter = {}
+    for n in ("room_board", "room_data"):
+        near = 20.
+        for a in range(-int(loop.TRAVEL[0]), 1 - int(loop.TRAVEL[1]), 3):
+            near = closest([turn(rooms[n], (0, 1, 0), a)], still, near)
+        converter[n] = round(float(near), 2)
     front, up = [plain(n, s) for n, g, s in items if n.startswith("roll_pinion")] + [cad.build("palm", "broad")] + [cad.roll_servo(s) for s in (1, -1)], {}
     for roll in (0., 45., 90., 135.):
         moving = [turn(s, (1, 0, 0), roll) for s in front] + unit + coil
@@ -401,7 +409,7 @@ def swings(items):
             if gap < .3:
                 free[i] = max(0., a - 5.)
                 break
-    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free), loop=loop_free(items))
+    return dict(unit_to_yoke_hand_down_mm=round(float(down), 2), converter_to_yoke_mm=converter, hand_up_deg=up, yoke_to_forearm_mm=round(float(least), 2), yaw_free_deg=min(free), loop=loop_free(items))
 
 
 def loop_free(items):

@@ -1631,6 +1631,10 @@
   },
   "swing": {
    "unit_to_yoke_hand_down_mm": 0.52,
+   "converter_to_yoke_mm": {
+    "room_board": 0.82,
+    "room_data": 1.74
+   },
    "hand_up_deg": {
     "0": 20.0,
     "45": 20.0,

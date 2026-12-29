@@ -41,6 +41,7 @@ of spoon, bin, block and scrubber none.
 python -m score.press BATCH lists the presses run by run, and python -m score.why BATCH says what went wrong first in the runs that the errors spoil.
 
 A line that begins with ASSUMED says what a planner switch of these runs takes for true without having seen it (score/controllers.py, ASSUMES). It goes with every number quoted from them.
+The lines from LEFT OUT on, below everything else, say what the simulation of the drawn wrist leaves out (bodies.LEFT_OUT). They stand there when a run had that wrist, and go with every count of it.
 
 The headline is delivered with touch (score/verdict.py). Its interval and the causes belong to it. Every request is counted, refused ones too. "doubt" counts headline successes in
 which the contact model overlapped by more than 5 mm (deep_contact). --touch-n recomputes everything for another limit.
@@ -176,6 +177,15 @@ def named_apart(z):
 def assumed(runs):
     """What the planner switches of these runs take for true without having seen it (score/controllers.py, ASSUMES)."""
     return sorted({x for r in runs for x in controllers.assumes(r["options"], r["controller"])})
+
+
+def left_out(runs):
+    """What stands under every count with the drawn wrist: lines, none for a list without it."""
+    n = sum((r["options"].get("wrist") or {}).get("mass") == "drawn" for r in runs)
+    if not n:
+        return []
+    import bodies
+    return [f"LEFT OUT of the {n} runs with the drawn wrist. Nothing of it is built, and all of this makes a real one worse:", *(f"  {x}" for x in bodies.LEFT_OUT)]
 
 
 def cell(rs):
@@ -497,11 +507,13 @@ def main():
         print(text(summary(studies), studies, lost, open_jobs, other))
     for x in [*bad, *lost]:
         print("NO RESULT", x)
+    if wrist := left_out([*runs, *studies]):
+        print("\n".join(["", *wrist]))
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         data = dict(batches=a.batches, commits=sorted({r["commit"] or "" for r in runs}), machines=sorted({r["machine"] or "" for r in runs}),
                     touch=peaks(runs), hits=hard(runs) if newest(runs) else note, way=note or carrying(runs), computing=computing(runs), press=presses(runs), handled=handled(runs), unreachable=beyond(runs), assumes=assumed(runs), **({"made": z} if (z := origin(a.batches)) else {}), simulated=True, table=rows, causes=ranking(rows), jobs_without_result=bad,
-                    **({"studies": dict(about=STUDIES, table=summary(studies), jobs_without_result=lost)} if studies else {}))
+                    **({"studies": dict(about=STUDIES, table=summary(studies), jobs_without_result=lost)} if studies else {}), **({"left_out": wrist} if wrist else {}))
         body = json.dumps(data, indent=1)[:-2] + ',\n "runs": [\n' + ",\n".join(json.dumps(compact(r)) for r in [*runs, *studies]) + "\n]}\n"
         json.loads(body)
         a.out.write_text(body)
