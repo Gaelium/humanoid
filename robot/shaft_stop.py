@@ -4,6 +4,7 @@ Angular speed and angle are positive towards increasing spring compression.
 The motor and plate cases have the same entrance state. Disconnected inertia
 is deliberately separated from the reflected motor parameters.
 """
+# The friction in dry() is model M6 of BAM (https://github.com/Rhoban/bam at a3d02daa3d97c0af5736bc9f47b3209537db7141, Apache 2.0, see NOTICE). Changed by Gaelium: numbers rounded, formula written again for arrays, closing direction only.
 import numpy as np
 
 from . import load_stop

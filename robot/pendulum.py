@@ -4,6 +4,7 @@ Parameter estimates rounded from Rhoban/BAM at a3d02daa3d97c0af5736bc9f47b320953
 bam/params/feetech_sts3215_12V/{m1,m6}.json. See design/pendulum.md.
 The model's extrapolated slopes are not hardware current or torque limits.
 """
+# M1, M6 and the friction in Motor.dry are from BAM (https://github.com/Rhoban/bam at a3d02daa3d97c0af5736bc9f47b3209537db7141, Apache 2.0, see NOTICE). Changed by Gaelium: numbers rounded, formula written again as code of our own.
 from dataclasses import dataclass,replace
 from functools import lru_cache
 import json
