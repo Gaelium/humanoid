@@ -7,6 +7,11 @@
   "cases": 1500,
   "sha256": "266c4f9df34519238d9bb671592065b5210b739667ef15168ddb54c063d3c24e"
  },
+ "fresh7": {
+  "cases": 440,
+  "kind": "public",
+  "sha256": "ba47616a3ab3b4ae6220f39eafd0746c90ee35ceaec451458bd8e51e83a0fe81"
+ },
  "once01": {
   "at": "2026-12-26T02:53:32",
   "cases": 150,

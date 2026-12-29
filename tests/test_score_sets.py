@@ -62,6 +62,19 @@ class Public(unittest.TestCase):
         self.assertGreaterEqual(min(seeds), 70_000_000)
         self.assertLess(max(seeds) + 1_000_003, 80_000_000)
 
+    def test_contents(self):
+        from robot import home_holdout
+        cases = sets.read(sets.PUBLIC)["cases"]
+        self.assertEqual([(c["task"], c["cell"], c["seed"]) for c in cases], sets.public())
+        self.assertEqual(sets.listed()[sets.PUBLIC]["kind"], "public")
+        for i, c in enumerate(cases):
+            self.assertEqual(c["room"]["item"], c["task"])
+            self.assertGreaterEqual(min(home_holdout.structural_margins(c["room"])), 0.)
+            self.assertEqual(bool(c["options"].get("load_audit")), c["task"] in ("plate", "bowl", "spoon"))
+        self.assertEqual(sets.request(sets.PUBLIC, 7)["familiar"], cases[7]["cell"] in sets.FAMILIAR)
+        others = [c["seed"] for name in (sets.DEV, "once01", "once02", "once03") for c in sets.read(name)["cases"]]
+        self.assertFalse({c["seed"] for c in cases} & {*others})
+
     def test_no_claim_can_use_it(self):
         job = dict(set=sets.PUBLIC, index=0, controller="known", conditions=["none"])
         with self.assertRaisesRegex(ValueError, "never for a claim"):
