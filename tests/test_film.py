@@ -1516,7 +1516,7 @@ class Pictures(unittest.TestCase):
                 self.assertEqual([x for x in drawn if x in every], want)
                 self.assertIn(draw.told_added(clip.canvas()[1], takes[1]["record"]) + ".", drawn)
                 drawn.clear()
-        takes, refs = self.pairs(newest=dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"]))            # and beside a checked claim
+        takes, refs = self.pairs(newest=dict(candidate.OPTIONS, planner=dict(candidate6.PLANNER["camera"], reread=True)))            # and beside a checked claim
         tile = lambda take, cam, size, *a: SimpleNamespace(take=take, size=size, at=lambda t: (Image.new("RGB", size), clip.GREEN, True))
         with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", tile), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: ending(frame(3., False))), \
                 patch.object(pairs, "put", lambda d, x, y, text, *a, **k: drawn.append(text) or put(d, x, y, text, *a, **k)):
