@@ -41,6 +41,7 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
+LOFT, LEVEL = .006, 1.                           # m, so much higher a level hand is asked to hold a wiping tool with the switch loft: what a first build is low by. rad, a hand that points down less
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
 LOW = .009          # m between the open hand and the wet stock of a palm brush under which the switch dry looks for a higher hold: 6 for hands that are too low, 3 for the zeros of the joints
 LATER = 20.         # s of thinking that wide leaves for ample and edge
@@ -83,10 +84,22 @@ def _plan(case, room, options, think_s=0.):
     """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
     refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
-    from fable import skills
+    from fable import kin, skills
     options, spared = dict(options), 0.
     if options.pop("dry", False) and room["item"] == "palmbrush":       # package 3: a brush that would be held close above its wet stock is held higher
         return _dry(case, room, options, think_s)
+    loft = options.pop("loft", False) and room["item"] in WIPES
+    if loft:                                    # package 3: where a wiping tool would be held by a level hand, one that holds it higher is asked for
+        usual = _plan(case, room, options, think_s)
+        grasp = usual.prog and next(s for s in usual.prog.segments if s.name == "Grip")
+        if usual.prog is None or kin.forward(usual.prog.arms[grasp.grip], grasp.q0["ab".index(grasp.grip)], (grasp.base0, 0., 0.))[4] >= LEVEL:
+            return usual
+        higher = _plan(case, room, dict(options, up=LOFT), usual.prog.notes.get("think_s", think_s))
+        out = higher if higher.prog is not None and f"+{1000 * LOFT:.0f}/" in higher.prog.notes["grasp"] else usual
+        out.info["loft"] = dict(on=out is higher, was=usual.prog.notes["grasp"], think_s=higher.info.get("roomy", {}).get("think_s"))
+        if out is usual and higher.info.get("roomy"):       # what was asked in vain is thought all the same
+            usual.prog.notes["think_s"] = round(usual.prog.notes.get("think_s", think_s) + higher.info["roomy"]["think_s"], 2)
+        return out
     stroke = options.pop("stroke", False) and room["item"] in WIPES
     if stroke:                                  # package 3: the longer wipe first
         longer = _plan(case, room, dict(options, travel=STROKE), think_s)
@@ -203,8 +216,8 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, **options):
-    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, **options):
+    """``beside``: a side return counts too where the picture shows it only beside the worktop, not in front of it (control/see.py). ``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
     not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
@@ -234,7 +247,7 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
+    look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
     taken, note = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"), force=force, stroke=options.get("stroke"))), "camera"), {}
     if look or second:
         from control import see

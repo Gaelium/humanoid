@@ -24,12 +24,14 @@ def beside(prog, to=TO):
     return "/" in hold and float(hold.split("/")[1]) < to
 
 
-def tighten(prog, room, round=MOST, dish=DISH, bin=BIN, near=None, to=TO):
-    """Changes the squeeze of a finished program. ``near``: N for a dish that hangs beside the line between the hands (beside), instead of ``dish``. ``to``: degrees between the hands from which on it no longer hangs beside. -> note for the record."""
+def tighten(prog, room, round=MOST, dish=DISH, bin=BIN, near=None, to=TO, box=None):
+    """Changes the squeeze of a finished program. ``near``: N for a dish that hangs beside the line between the hands (beside), instead of ``dish``. ``to``: degrees between the hands from which on it no longer hangs beside.
+    ``box``: N per jaw for the carton that goes from hand to hand, off by default. It is held with 12 N whatever it weighs; the heaviest and slickest in four development sets need 7.9 for its weight alone, and
+    what tilts it comes on top. -> note for the record."""
     k, was = room["item"], float(prog.effort)
     if near and k in DISHES and beside(prog, to):
         dish = near
-    want = round if k in ROUND else dish if k in DISHES else bin if k == "bin" else None
+    want = round if k in ROUND else dish if k in DISHES else bin if k == "bin" else box if k == "handoff" else None
     if want is None:
         return dict(on=False, why="its squeeze comes neither from weight nor from friction", was=was)
     if not 0. < want <= MOST:

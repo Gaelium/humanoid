@@ -4,14 +4,20 @@ A hand that comes down beside the middle of the wall meets it with one finger. T
 the stiff arm, about 7 N/mm, so the other finger never arrives and the dish slips out at the lift. Here the hand follows the push along its
 closing direction, level with the surface, while the jaws close, and keeps the place it found to the end of the run.
 
+``share`` (off by default) does the same for the hand that takes an article out of the other hand. The article sits in the first hand where the hand met it, a first build up to 10 mm farther in or
+out than planned, and that is the closing direction of the second hand. Its one finger then pushes against an article that the first hand holds, its jaws are still open when the first hand
+lets go, and the article falls. What it gives way by is right at the goal too: the whole scene is off by it. It stands still again as soon as its jaws are as far closed as the article is wide.
+
 It reads the encoders and the joints that report load, nothing else, and takes no extra time. The idea and all numbers are from
 study_firstbuild/centre.py on int-check4 (3739540), set there by looking at failed requests 0 to 59 of the development set.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
 from .core import Part
+
+HELD, STILL, NEARLY = 10, .0002, .003      # the jaws have closed on the article: they moved less than STILL (m) over so many ticks, NEARLY (m) from its believed width
 
 
 @dataclass(frozen=True)
@@ -22,16 +28,25 @@ class Settings:
     least: float = .5           # N, below this the hand stands still
     most: float = .022          # m, largest correction
     tare: float = .20           # s at the end of the way in, where nothing is touched yet
+    share: float = 0.           # m/s, like ``fast`` for the hand that takes over, in "Share". 0: it stands still
+    clear: float = 3.5          # N, like ``firm`` for that hand, which stands still below it
 
 
 class Centre(Part):
     def __init__(self, ctl, settings=Settings()):
         super().__init__(ctl)
         self.s = settings
-        self.on = len(ctl.arms) == 2 and any(j.reports_load for k in ctl.arms for j in ctl.spec.arms[k])
-        self.log = ctl.log["centre"] = dict(on=self.on, why=None if self.on else "one hand" if len(ctl.arms) < 2 else "no joint reports its load",
-                                            moved_mm={}, peak_N={})
-        self.tare, self.moved = {k: [] for k in ctl.arms}, {k: 0. for k in ctl.arms}
+        taking = next((s for s in ctl.prog.segments if s.name == "Share"), None) if settings.share else None
+        self.hands, self.way, self.shut = (ctl.arms, "Enter", "Grip") if taking is None else (taking.grip.strip(ctl.arms), "Receive", "Share")
+        many = len(ctl.arms) == 2 or taking is not None
+        self.on = many and any(j.reports_load for k in self.hands for j in ctl.spec.arms[k])
+        self.log = ctl.log["centre"] = dict(on=self.on, why=None if self.on else "no joint reports its load" if many else "one hand", moved_mm={}, peak_N={})
+        if taking is not None:                      # its own friction reads as up to 3 N once it moves: only what is clearly more moves it
+            self.s = replace(settings, fast=settings.share, firm=settings.clear, gain=0.)
+            n = ctl.prog.notes
+            self.wide = ctl.prog.scene["dims"][0 if (n["pick_turn"] + n["rel"]) % 2 else 1]
+        self.jaw = []
+        self.tare, self.moved = {k: [] for k in self.hands}, {k: 0. for k in self.hands}
 
     def before(self, name):
         if name == "Enter":                         # a second attempt starts from the plan again
@@ -54,17 +69,23 @@ class Centre(Part):
         return np.linalg.pinv(w, rcond=.1)
 
     def during(self, name, u):
-        if not self.on or name not in ("Enter", "Grip"):
+        if not self.on or name not in (self.way, self.shut):
             return
         ctl, s = self.ctl, self.s
-        for k in ctl.arms:
+        for k in self.hands:
             load = np.nan_to_num(ctl.reading.load[k])
-            if name == "Enter":
+            if name == self.way:
                 if ctl.left <= s.tare:
                     self.tare[k].append(load)
                 continue
             if not self.tare[k]:
                 continue
+            if self.shut == "Share":                # both fingers have arrived: what it still reads is its own friction
+                self.jaw.append(ctl.reading.jaw[k])
+                if len(self.jaw) > HELD and self.jaw[-1] < self.wide + NEARLY and self.jaw[-HELD] - self.jaw[-1] < STILL:
+                    self.log["held_mm"] = round(1e3 * self.jaw[-1], 2)
+                    self.tare[k] = []
+                    continue
             q = np.array(ctl.reading.q[k], dtype=float)
             side = ctl.kin[k].fk(q)[1][:, 1]
             f = float(side @ (self.aim(k, q) @ (load - np.mean(self.tare[k], axis=0))))
