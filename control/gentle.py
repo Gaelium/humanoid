@@ -208,7 +208,8 @@ class Gentle(Part):
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
         self.turns = "down_deg" in prog.notes and any(s.name == "Place" and abs(s.q1["ab".index(k)][4] - s.q0["ab".index(k)][4]) > .002 for s in segs for k in self.placing)
         if self.turns:                          # only programs of control/upward.py. The height of a hand differs by 2 mm or so between two places, so it looks for the support that much deeper
-            self.s = settings = replace(settings, hover=.001, depth=.0024, creep=.0022)
+            low = bool((prog.notes.get("edge") or {}).get("places"))    # but only if it has felt for the height: what is under the wrist has a few millimetres, and an unfelt error can eat them
+            self.s = settings = replace(settings, hover=.001, depth=.0024, creep=.0022) if low else replace(settings, depth=0.)
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
         self.way, self.on_rim, self.apart, self.caught = {}, {}, {}, not self.dish
