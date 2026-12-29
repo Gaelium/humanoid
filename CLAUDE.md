@@ -590,6 +590,12 @@ in this phase unless you are package 1; if one would help, describe it under req
   are out of date. The rule of the brief is meant for two arms (lead): hand-overs, bins, bowls and plates need both.
 - **What the hand can't do.** 10 of the 20 unfamiliar shelves have an opening below 177 mm, which this hand can't enter in any pose, because the belt case stands 154 mm above the pitch axis. That is for a later drawing of the hand, not for the controller.
 
+**Track orders, 29 December 2026, 09:40 UTC (lead), after the body decision (`fb13ccd`) was merged.** Merge `integration`.
+
+- **The body is decided on paper:** our own, `outboard155`, two arms, nothing is bought. `python -m bodies.decision` prints it. AhaRobot is out by its price; by its count only just (128 of 150, line 130), so nobody writes that it is the worse robot.
+  No further list on other bodies: `p6-xle2-known` was cancelled because no result of it could move the decision.
+- **If the price ever lets AhaRobot back in,** the same squeeze on dishes for every body, on requests nobody has used. The trial runs behind the 131 lie in `work/briefs/chk6e-29dec`.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
