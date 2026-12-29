@@ -5,12 +5,13 @@ from unittest import mock
 
 import numpy as np
 
-from control import handle, see, upward
+from control import both, handle, see, upward
+from fable import skills
 from rig.planner import accelerate
 from robot import home_room
 from score import conditions, controllers, run, sets
 
-ALL = dict(upward=True, handle=True, ride=True, reread=True)
+ALL = dict(upward=True, handle=True, ride=True, both=True, reread=True)
 
 
 def frame(name, index):
@@ -59,6 +60,7 @@ class Last(unittest.TestCase):
         self.assertIsNone(upward.plan({}, dict(item="spoon"))[0])
         self.assertIsNone(upward.plan({}, dict(item="bowl"))[0])
         self.assertIsNone(handle.plan({}, dict(item="cup"))[0])
+        self.assertIsNone(both.plan({}, dict(item="cup"))[0])
 
 
 class Reread(unittest.TestCase):
@@ -89,6 +91,19 @@ class Reread(unittest.TestCase):
         case, brief, d, frames = believed("dev150", 79)
         self.assertIsNone(see.again(dict(d, overhang=0.), frames)[0])
         self.assertIsNone(see.again(dict(d, overhang=.30), frames)[0])
+
+
+class Both(unittest.TestCase):
+    def test_a_plate_in_an_alcove(self):
+        """dev150 138: the usual list has no plan, not even in the exact room. The stop lies between the usual ones, the grips between the usual headings, and the goal stays."""
+        case = sets.request("dev150", 138)
+        brief = controllers.brief(case, {})
+        self.assertIsNone(skills.make(brief, case["room"]).plan())
+        prog, note = both.plan(brief, case["room"], accelerate, 60.)
+        self.assertTrue(prog.check["feasible"])
+        self.assertEqual(note["first_mm"], 0.)
+        self.assertGreaterEqual(note["apart_deg"], 150)
+        self.assertLess(note["think_s"], 60.)
 
 
 class End(unittest.TestCase):

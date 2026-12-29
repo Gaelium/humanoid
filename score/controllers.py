@@ -6,8 +6,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
 Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge, unfold and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
-upward, handle and ride (both controllers) are asked where nothing else plans: fingers tilted up under a low board, a spoon by the end of its handle, a carry along the joints and with the
-base driving (control/upward.py, handle.py, ride.py). reread (camera only) reads the frame once more before they are asked.
+upward, handle, ride and both (both controllers) are asked where nothing else plans: fingers tilted up under a low board, a spoon by the end of its handle, a carry along the joints and with the
+base driving, two hands at more stops and with more grips (control/upward.py, handle.py, ride.py, both.py). reread (camera only) reads the frame once more before they are asked.
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.

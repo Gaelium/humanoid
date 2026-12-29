@@ -32,7 +32,7 @@ STEPS = dict(feel="feels for the table", look="looks again", eye="looks with a c
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
              unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
-             upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", reread="reads its picture twice")
+             upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
@@ -556,7 +556,7 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
-LATER = {"force", "unfold", "stroke", "walls", "stem", "upward", "handle", "ride", "reread"}         # the steps of plant/candidate6.py were found on once01 too, which nobody had run before when the claim about the older steps was read on it
+LATER = {"force", "unfold", "stroke", "walls", "stem", "upward", "handle", "ride", "both", "reread"}         # the steps of plant/candidate6.py were found on once01 too, which nobody had run before when the claim about the older steps was read on it
 
 
 def tuned(takes):
