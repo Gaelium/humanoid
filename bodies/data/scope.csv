@@ -121,4 +121,5 @@ xle_station,power,0,0,0,1,0,
 xle_wheel,base,0,0,0,2,0,
 xle_clamp,frame,0,0,0,1,0,
 xle_board,control,0,0,0,0,0,the interfaces line has the buffers of two servo buses on every body: rates.json
+ballast,base,0,0,0,0,0,only the version with one arm buys it: data/decision.json
 xle_cables,harness,0,0,0,1,0,

@@ -74,6 +74,56 @@
   "Import line: it covers the braked lift motors, whose duty is in no other line. A body without them does not pay it. Everything else from China pays duty by rate.",
   "Servos: every body pays one price for the same servo. It is 20.63 dollars, the only one confirmed on a shop page; where another price is tried, it is tried on every body."
  ],
+ "drawn": {
+  "about": "The robot as it is drawn on 28 December 2026. Printed hands, force sensors and wrist come from hardware/hand/parts.csv, row by row, in the place of the common hand (group hand) and of the wrist gears of 15 December (line gears). Its jaw servos are the line wrist_extra and its filament is in the line filament, so neither is paid twice.",
+  "until": {
+   "hand_usd": 272.72,
+   "hand_cell_usd": 19.8,
+   "note": "What was quoted until 28 December: 272.72 dollars for two hands with their duty and without any load cell, and 19.80 for the cells: two of 3.95 and two converters of 5.95 from the bill of 16 December. The drawing has another cell since 27 December, 7.00 dollars and from China, and a sensor unit around it. Neither the unit nor yoke and drives were in any sum."
+  },
+  "not_taken": {
+   "servo": "line wrist_extra",
+   "petg": "line filament",
+   "petg_wrist": "line filament"
+  },
+  "drops": [
+   "gears"
+  ],
+  "yoke_on": [
+   "outboard155",
+   "outboard155_flat",
+   "aharobot"
+  ],
+  "wrist": {
+   "outboard155": "the wrist as drawn. It clamps the square 30 mm tube of this forearm",
+   "outboard155_flat": "the same wrist at the same price. ASSUMED: its cage and the plate of its yaw servos have to be drawn anew for a tube of 60 x 24 mm, and nobody has done it",
+   "aharobot": "the same wrist at the same price. ASSUMED, AND IT DOES NOT FIT AS DRAWN: the cage clamps a square tube of 30 mm and the makers' forearm is a slotted profile of 20 x 40; the yaw servos sit 248 mm behind the yaw axis and their plate ends 304 mm behind it, where the makers' elbow axis is 265 mm away and its bracket leaves about 200 mm; the cables run inside the tube, and that profile has no such room. So cage, yaw drive, belt and cable path would have to be drawn anew. The makers' own wrist has one servo for each axis and no seat for the sensor, and no run of ours has it",
+   "xlerobot": "two sensor units and its own wrist, no yoke. ASSUMED, AND IT DOES NOT FIT: this arm turns the hand by one servo for each axis and has no pitch axle or toothed wheels that the unit could hang on, so a unit of its own would have to be drawn. It is priced like the drawn one, which weighs 332 g on an arm that can't hold up the common hand"
+  },
+  "ships_free": [
+   "sendcutsend.com"
+  ],
+  "ships_free_note": "Free shipping in the United States from 39 dollars, by sendcutsend.com/pricing, read 2026-12-28.",
+  "checked": "2026-12-27",
+  "guess_range": [
+   0.75,
+   1.5
+  ],
+  "guess_range_note": "A judgement of 28 December 2026, for guesses that nobody ever gave a low and a high price. Lines of the bill of 14 December have their own three prices in fable/design/bom.json.",
+  "ranges": {
+   "sheets_unit": [4.05, 11.21, "the shop's own example, a piece of 5052 aluminium .187 inch thick, 3.5 x 2.5 inch: 11.21 for one, 4.05 each for a hundred, sendcutsend.com/services/sheet-cutting, read 2026-12-28, 'general estimates'. Of each shape of the wrist 2 to 8 are needed. Another shop's test with 80 x 40 mm of 3.2 mm: 36.35 for one, 5.08 each for ten, ponoko.com, 3 December 2026"],
+   "sheets_yoke": [4.05, 11.21, "as sheets_unit"],
+   "sheets_first": [4.05, 11.21, "as sheets_unit"],
+   "plate": [4.05, 20, "low as sheets_unit. The 19.51 behind its price of 20 stood on 29 December beside nine of the eleven examples on sendcutsend.com/pricing, acrylic and steel as well, so it is no price of this plate"],
+   "axle": [7.49, 29.99, "both from search results, hardware/hand/parts.csv"],
+   "tpu": [37.79, 41.99, "both from a search result, hardware/hand/parts.csv"],
+   "inner_ring": [6.77, 14.85, "both from a search result, hardware/hand/parts.csv"],
+   "pins": [0.08, 1.6, "from search results, hardware/hand/parts.csv"],
+   "bearing_3804": [7.6, 41, "elsewhere, hardware/hand/parts.csv"],
+   "bearing_608": [1.06, 12.49, "two pages of one shop, hardware/hand/parts.csv"],
+   "belt": [3, 8, "elsewhere, hardware/hand/parts.csv"]
+  }
+ },
  "owner_supplies": [
   "laptop with a discrete GPU",
   "depth camera",
