@@ -11,6 +11,7 @@ lets go, and the article falls. What it gives way by is right at the goal too: t
 It reads the encoders and the joints that report load, nothing else, and takes no extra time. The idea and all numbers are from
 study_firstbuild/centre.py on int-check4 (3739540), set there by looking at failed requests 0 to 59 of the development set.
 """
+from collections import deque
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -30,6 +31,9 @@ class Settings:
     tare: float = .20           # s at the end of the way in, where nothing is touched yet
     share: float = 0.           # m/s, like ``fast`` for the hand that takes over, in "Share". 0: it stands still
     clear: float = 3.5          # N, like ``firm`` for that hand, which stands still below it
+    rest: bool = False          # both hands on a bin stand still once all four fingers have arrived. What the joints still read is the bin that rubs on the table and the friction of the arms, and the
+                                # hands followed it with 15 mm/s: a bin that was held already was dragged over the table for 5 mm, and rattled there with 17 N
+    thin: float = .020          # m, jaws on the wall of a bin are no wider open than that
 
 
 class Centre(Part):
@@ -46,11 +50,14 @@ class Centre(Part):
             n = ctl.prog.notes
             self.wide = ctl.prog.scene["dims"][0 if (n["pick_turn"] + n["rel"]) % 2 else 1]
         self.jaw = []
+        self.rests, self.jaws = settings.rest and self.shut == "Grip" and ctl.prog.c["room"]["item"] == "bin", {k: deque(maxlen=HELD) for k in self.hands}
         self.tare, self.moved = {k: [] for k in self.hands}, {k: 0. for k in self.hands}
 
     def before(self, name):
         if name == "Enter":                         # a second attempt starts from the plan again
             self.tare, self.moved = {k: [] for k in self.tare}, {k: 0. for k in self.moved}
+            self.jaws = {k: deque(maxlen=HELD) for k in self.jaws}
+            self.log.pop("rest_s", None)
         return
         yield
 
@@ -72,6 +79,12 @@ class Centre(Part):
         if not self.on or name not in (self.way, self.shut):
             return
         ctl, s = self.ctl, self.s
+        if self.rests and name == self.shut:
+            for k, x in self.jaws.items():
+                x.append(ctl.reading.jaw[k])
+            if "rest_s" in self.log or all(len(x) == HELD and x[-1] < s.thin and abs(x[0] - x[-1]) < STILL for x in self.jaws.values()):
+                self.log.setdefault("rest_s", round(ctl.left, 2))
+                return
         for k in self.hands:
             load = np.nan_to_num(ctl.reading.load[k])
             if name == self.way:
