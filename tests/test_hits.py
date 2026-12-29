@@ -57,7 +57,7 @@ def same(plan):
 
 
 class Loft(unittest.TestCase):
-    """A level hand on a scrubber, 6 mm higher. Brushes are left to the switch dry: on fresh ones loft failed its own rule."""
+    """Grasps on a scrubber 6 mm higher than the usual ones, asked for first where a level hand would hold it. Brushes are left to the switch dry: on fresh ones loft failed its own rule."""
 
     def test_the_higher_one_comes_first_and_the_usual_one_stays(self):
         room = sets.request("once03", 66)["room"]

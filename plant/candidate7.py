@@ -11,7 +11,7 @@ how each of them is read. Everything simulated.
     python -m plant.candidate7 read drawn BATCH_OF_R6 BATCH_OF_R7 [write]      write: puts the counts into plant/jobs/r7/candidate7.json
     python -m plant.candidate7 say                what stands beside every number of this candidate
 
-Out of round 7: press, press2 and beside missed their bars. far, near, over, both and shelf were not tried, because each of them presses harder and needs press or press2 (plant/jobs/r7, one file for each).
+Out of round 7: press, press2 and beside missed their bars. far, near, over, both and shelf were not tried: far, both and shelf need press or press2, near and over need far (plant/jobs/r7, one file for each).
 
 THE RULE OF THE JOINT TRIAL, written down on 29 December 2026 before any of its requests was drawn, planned with this candidate or run. From the public block fresh7 (score/sets.py) drop every request that a
 step of this round has run (plant/jobs/r7). Order the rest of each of the 15 tasks by sha256("round7|joint|fresh7|INDEX") and take the first in a familiar room and the first in an unfamiliar one; where a task has
@@ -34,7 +34,8 @@ ARMS = dict(r6=dict(options=candidate.OPTIONS, planner=candidate6.PLANNER["camer
 STEPS = dict(          # on fresh requests, runs under four conditions, delivered with touch. tests/test_candidate7.py holds every count against plant/jobs/r7
     dry="A palm brush is held higher above its wet stock. It acts on 12 of the 66 fresh brushes looked at, all in unfamiliar rooms: 3 runs won and 0 lost of 48.",
     carton="The hand that takes a carton over gives way while its jaws close, and both hands squeeze with 20 N. It acts on 20 of the 23 fresh hand-overs looked at: 4 runs won and 0 lost of 80, above 10 N 9 to 0.",
-    loft="A level hand holds a scrubber 6 mm higher. It acts on 6 of the 66 fresh scrubbers looked at, all in unfamiliar rooms: 7 runs won and 0 lost of 24.",
+    loft="Where a level hand would hold a scrubber, the planner first asks for grasps 6 mm higher than its usual ones. It acts on 6 of the 66 fresh scrubbers looked at, all in unfamiliar rooms: 7 runs won and 0 lost of 24. "
+         "4 of the 5 changed plans hold the scrubber with a hand inclined by 46 degrees and as low over the worktop as the level hand was, within 1 mm, and 6 of the 7 wins are theirs. So it may be the other grasp that helps, not more height.",
     deeper="NOT SHOWN. A level hand that squeezed a round article out opens, goes in and closes again. It acts on 2 of the 216 fresh requests looked at: 0 runs won and 0 lost of 8. It stays because nothing was lost.",
     spoon="NOT SHOWN. A spoon without a plan is looked for once more, after a second reading of the picture, and held by the end of its handle (the switches reread and handle). It acts on 0 of the 51 fresh spoons "
           "looked at, so nothing ran: 0 runs won and 0 lost of 0. It stays because nothing was lost.")

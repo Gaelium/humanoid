@@ -338,6 +338,13 @@ class Acts(unittest.TestCase):
         x, = trial7.returns(dict(rooms=[[c["task"], c["cell"], c["seed"]]]))["returns"]
         found = [sum(f["found"] for f in x[k]["faces"]) for k in ("before", "after")]
         self.assertEqual((x["seen"], found[1] - found[0], x["after"]["false"]), (True, 1, 0))
+        text = io.StringIO()
+        with mock.patch("simq.store.results", lambda batch: [dict(status="done", record=dict(returns=[x]))]), contextlib.redirect_stdout(text):
+            trial7.detector("b")
+        old = {f["sign"] for f in x["before"]["faces"] if f["found"]}
+        new, = [f for f in x["after"]["faces"] if f["found"] and f["sign"] not in old]
+        for word in (f"sideways by at most {abs(new['error_y_mm']):.1f} mm", "Only the sideways place is judged", f"up to {abs(new['error_x_mm']):.0f} mm beside the true front end", f"leaves out at most {new['unmodeled_mm']:.1f} mm"):
+            self.assertIn(word, text.getvalue())
 
 
 if __name__ == "__main__":

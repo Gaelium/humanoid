@@ -442,8 +442,10 @@ def detector(batch, far_mm=10.):
     fresh = [(r, f) for r in seen_ for s, f in faces(r, "after").items() if s not in faces(r, "before")]
     wrong = [r["seed"] for r in seen_ if r["after"]["false"] > r["before"]["false"]] + [r["seed"] for r, f in fresh if abs(f["error_y_mm"]) > far_mm]
     missed = sum(not f["found"] for r in seen_ for f in r["before"]["faces"])
-    print(f"simulated, {len(got)} of {PLAN['detector']['rooms']} rooms, {len(seen_)} seen by the estimate: {missed} side returns missed without beside, {len(fresh)} of them found with it, off by at most "
-          f"{max((abs(f['error_y_mm']) for _, f in fresh), default=0.):.1f} mm; false: {len(wrong)} {wrong or ''} (0 allowed)")
+    worst = lambda k: max((abs(f[k]) for _, f in fresh), default=0.)
+    print(f"simulated, {len(got)} of {PLAN['detector']['rooms']} rooms, {len(seen_)} seen by the estimate: {missed} side returns missed without beside, {len(fresh)} of them found with it, their face off sideways by at most "
+          f"{worst('error_y_mm'):.1f} mm; false: {len(wrong)} {wrong or ''} (0 allowed). Only the sideways place is judged. What the picture shows of them begins up to {worst('error_x_mm'):.0f} mm beside the true front end "
+          f"and ends up to {worst('error_top_mm'):.0f} mm beside the true top, and the block that the planner keeps clear of leaves out at most {worst('unmodeled_mm'):.1f} mm of the true return")
 
 
 if __name__ == "__main__":

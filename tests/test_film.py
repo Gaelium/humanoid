@@ -1181,7 +1181,7 @@ class Pictures(unittest.TestCase):
             self.assertIn(x, card)
         for x in ("dishes are held with 22 N", "side walls", "the lifts"):
             self.assertNotIn(x, card)
-        for name, does in dict(dry="holds a brush higher", loft="holds a sponge higher", deeper="reaches in again if a cup slips out", reread="reads its picture twice", handle="holds a spoon by its end").items():
+        for name, does in dict(dry="holds a brush higher", loft="tries more grips on a sponge", deeper="reaches in again if a cup slips out", reread="reads its picture twice", handle="holds a spoon by its end").items():
             self.assertIn(does, words.controller(r), name)
         self.assertEqual(words.settings(r), "feel with beside 0.015 and net True, centre with a hand that gives way, wide with near True and stem True, guard with watch True, force with 20 N on boxes")
 

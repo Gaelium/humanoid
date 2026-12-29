@@ -13,7 +13,8 @@ control.edge.Settings and needs ample, land the seconds of a pause. All of them 
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
 pace (both controllers), {article: {segment: s}}, gives these segments of a finished program so many seconds more (control/gentle.py). "bowl level" counts beside "bowl" for one in level hands.
 deeper (both controllers), True or a dict of control.deeper.Settings, gives the grip 2 s more where a level hand holds a round article with the ends of its pads only, and lets the hand go in and close again (control/deeper.py).
-dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) asks for a scrubber LOFT higher where a level hand would hold it.
+dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) first asks for grasps on a
+scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
@@ -45,7 +46,8 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                dry="the switch dry takes the proportions of the simulated palm brush for true: its wet stock is .406 of its height, and the dry part of the handle begins 19% of the height above that",
                deeper="the switch deeper takes the whole room to be as far off as the article. If the article alone was seen in the wrong place, by up to 20 mm, the hand comes nearer to the wall behind it "
                       "than the planner allowed",
-               loft="the switch loft takes the hands to sit too low, as in a first build of the simulation. Where they sit too high it helps nothing",
+               loft="the switch loft takes the hands to sit too low by 6 mm, as in a first build of the simulation, and so first asks for grasps on a scrubber that are 6 mm higher. Where the hands sit too high that "
+                     "reason falls away. In its trial on 6 fresh requests it won one run there and lost none",
                handle="the switch handle squeezes a spoon with 15 N per jaw near the end of its handle, not with 5 near its middle. No article can break in the simulation, so what that does to a thin handle is "
                       "untested",
                near="the setting near of the switch force squeezes a dish that hangs beside the line between the two hands harder than with 11 N per jaw, with 22 in round 7. No dish can break in the "
@@ -75,7 +77,7 @@ INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share
                     # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
-LOFT, LEVEL = .006, 1.                           # m, so much higher a level hand is asked to hold a scrubber with the switch loft: what a first build is low by. rad, a hand that points down less
+LOFT, LEVEL = .006, 1.                           # m, so much higher than usual are the grasps that the switch loft asks for first: what a first build is low by. rad, only where the usual plan holds the scrubber with a hand that points down less
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
 LOW = .009          # m between the open hand and the wet stock of a palm brush under which the switch dry looks for a higher hold: 6 for hands that are too low, 3 for the zeros of the joints
 LATER = 20.         # s of thinking that wide leaves for ample and edge
@@ -267,7 +269,8 @@ def _dry(case, room, options, think_s):
 
 
 def _loft(case, room, options, think_s):
-    """The usual plan for a scrubber, or one that holds it LOFT higher (fable/skills_wipe.py, lofted) if a level or shallow hand would hold it. Both searches are thought."""
+    """The usual plan for a scrubber. If a level or shallow hand would hold it, the one with a grasp LOFT higher than the usual form of that grasp (fable/skills_wipe.py, lofted), where one plans. That may be
+    another grasp than the usual plan has, and no higher: on fresh7 221, 225, 235 and 241 a level hand became an inclined one. Both searches are thought."""
     from fable import kin
     usual = _plan(case, room, options, think_s)
     if usual.prog is None:

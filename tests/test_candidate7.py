@@ -8,9 +8,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+import numpy as np
+
 from plant import candidate, candidate6, candidate7 as c7, trial7
 from robot.home_layout import FULL
-from score import sets
+from score import controllers, sets
 
 plain = lambda x: json.loads(json.dumps(x))
 WHAT = dict(ok=True, press=0., refusal=None, broke=None, cause="none", final="f", task="cup", familiar=True, end_s=20., think_s=5., steps={}, first="")
@@ -46,6 +48,28 @@ class What(unittest.TestCase):
         for step in ("press", "press2", "beside", "far", "near", "over", "both", "shelf"):
             self.assertFalse(trial7.known(step)["kept"], step)
             self.assertIn(step, c7.__doc__.split("Out of round 7:")[1])
+        needs = {k: trial7.STEPS[k]["needs"] for k in ("far", "near", "over", "both", "shelf")}         # why these were not tried: what each of them stands on, not how hard it presses
+        self.assertEqual(needs, dict(far=["press2"], both=["press2"], shelf=["press2"], near=["far"], over=["far"]))
+        self.assertIn("far, both and shelf need press or press2, near and over need far", c7.__doc__)
+
+    def test_what_loft_changed_is_said_as_it_was(self):
+        """The sentence said "holds a scrubber 6 mm higher", and none of the six is held 6 mm higher than without the step. A separate reader found it."""
+        z = trial7.known("loft")
+        holds = {(s, i): (old, low, new, high) for s, i, old, low, new, high in z["holds"]["first"]}
+        self.assertEqual({*holds}, {tuple(k) for k in z["run"]})
+        self.assertEqual({x[0] for x in holds.values()}, {"side64"})                                   # a level hand before
+        changed = {k: x for k, x in holds.items() if x[0] != x[2]}
+        inclined = {k for k, x in changed.items() if x[2].startswith("p0.80")}                          # .80 rad
+        self.assertLess(max(abs(holds[k][3] - holds[k][1]) for k in inclined), 1.)
+        self.assertLess(max(x[3] - x[1] for x in holds.values()), 6.)
+        won = [tuple(k) for n in z["counts"].values() for k in n["won"]]
+        self.assertIn(f"{len(inclined)} of the {len(changed)} changed plans", c7.STEPS["loft"])
+        self.assertIn(f"inclined by {np.degrees(.8):.0f} degrees", c7.STEPS["loft"])
+        self.assertIn(f"{sum(k in inclined for k in won)} of the {len(won)} wins are theirs", c7.STEPS["loft"])
+        for n in (z["counts"], z["again"]["counts"]):                                                  # with the hands too high: score/controllers.py says so beside every number
+            high = n["firstbuild-high"]
+            self.assertEqual((high["of"], len(high["won"]), len(high["lost"])), (6, 1, 0))
+        self.assertIn("on 6 fresh requests it won one run there and lost none", controllers.ASSUMES["loft"])
 
     def test_what_it_takes_for_true_is_said(self):
         text = said(c7.say)
