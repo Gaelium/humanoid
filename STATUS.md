@@ -1,31 +1,41 @@
 # Status · integration
 
-One page, rewritten after each merge. Plan: the owner's brief of 22 December 2026. Older versions: `git log STATUS.md`.
+Rewritten after each merge. Plan: the owner's brief of 22 December 2026. Older versions: `git log STATUS.md`.
 **Everything here is simulated or a mock arm. No result comes from a real arm.** All five owner decisions are checked.
 
 ## Score
 
-**150 requests that nobody had run before** (`once01`, opened once, on 26 December): 15 tasks, 75 in familiar and 75 in unfamiliar rooms. Body `outboard155`. `known` is told the exact
-room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar + unfamiliar); the last three columns are as a first build too:
+**300 requests that nobody had run before** (`once02` and `once03`, opened once, on 28 December, and read together): 15 tasks, 150 in familiar and 150 in unfamiliar rooms, body `outboard155`, one depth frame
+from the camera. **Delivered with touch** of 300 (familiar + unfamiliar); the last three columns are as a first build too:
 
 | Controller | No errors | Mid | **First build** | Hands too high | No press above 10 N | Any touch fails | Strict |
 |---|---|---|---|---|---|---|---|
-| known, original | 138 | 106 | 75 (44 + 31) | 97 | 66 | 78 | 62 |
-| known, first steps (`p3d-steps`) | 140 | 132 | 123 (74 + 49) | 125 | 93 | 93 | 81 |
-| known, newest (`p3h-r4`) | 140 | 135 | **128 (75 + 53)** | 128 | 111 | 82 | 72 |
-| camera, original | 86 | 74 | 52 (40 + 12) | 64 | 45 | 52 | 45 |
-| camera, first steps | 124 | 112 | 103 (66 + 37) | 107 | 82 | 77 | 69 |
-| camera, newest | 130 | 118 | **110 (67 + 43)** | 112 | 104 | 74 | 66 |
+| original (`base`) | 188 | 152 | 117 (85 + 32) | 154 | 100 | 119 | 95 |
+| round 4 (`p3h-r4`) | 254 | 237 | 223 (141 + 82) | 232 | 207 | 144 | 125 |
+| **round 6, the best so far** (`p3j-r6`) | 267 | 255 | **235 (145 + 90)** | 250 | 210 | 150 | 132 |
+| round 4, told the exact room | not run | 265 | 251 (144 + 107) | not run | 224 | 156 | 130 |
 
-- **Verified gain, in simulation only:** as a first build the newest controller beats the original one, camera by 39 points (95% interval 31 to 47; 23 to 55 when whole tasks are drawn again), known
-  by 35 (27 to 44; 17 to 54). What is compared, and in which order, was committed before the set was opened. One separate agent recounted all 3,600 runs, another reran 209 of the 900 jobs: 836 of
-  836 runs equal. Data: `score/results/once01-r4.*`.
-- **No gain is claimed over the first steps:** 110 against 103 (p = .065) and 128 against 123. The newest presses less hard, but that was not part of the claim.
-- **Limits.** It needs a load cell in each hand and may touch the table with a fingertip, up to 10 N. If any touch counts as a collision, known gains nothing (82 against 78) and is worse than the first
-  steps (93). Without errors known gains nothing either. It is slower: about 24 s against 19 s, once 218 s. Its margins fit errors of the size used here, and all rooms come from one generator.
-- **The camera assumes** that the top of a side counter is level where the picture doesn't show it, that side walls reach the back, and where the worktop ends and the draining board stands. At most 17 of its 110
-  deliveries lean on that. A real kitchen that differs would be hit.
-- **Brief's targets, on this set:** known meets both (mid 90%, first build 85%), camera misses both (79%, 73%). On the development set the newest had 137 and 125. The final set is unopened.
+- **Verified gain, in simulation only:** as a first build round 6 beats the original controller by 39 points (95% interval 33 to 45; 27 to 52 when whole tasks are drawn again) and round 4 by 4 points (2.3 to 6.9; 1.0 to
+  7.8). At mid it beats round 4 by 6 points (3.8 to 9.3; 1.8 to 10.5). It lost no request that round 4 delivered in these two conditions. What is compared, and in which order, was committed before the sets were drawn. One separate agent recounted all
+  4,200 runs with code of its own, another reran 274 of the 1,200 jobs: 976 of 976 runs equal. Data: `score/results/claim-r6.*`.
+- **Targets of the brief:** first build 235 of 300, target 225 (75%): **reached**. Mid 255 of 300, target 270 (90%): **missed**.
+- **It does not press less.** Deliveries without a press above 10 N went only from 207 to 210 against round 4 (p = .66), and delivered runs above 10 N from 64 to 93 of 1,200. About half of the gain over round 4 comes from
+  squeezing harder, 22 N on round articles. No article can break in the simulation, so that is untested for a thin cup.
+- **Limits.** It needs a load cell in each hand and may touch the table with a fingertip, up to 10 N. If any touch counts as a collision, the first build still gains (119 to 150), but without errors it is behind the original (188 to 173). The gain over
+  round 4 doesn't show in one set alone (`once03`) or in familiar rooms alone. Delivered runs take 38 s on average, the original's 21 s. All rooms come from one generator.
+- **The camera assumes** that the top of a side counter is level where the picture doesn't show it, and where the worktop ends and the draining board stands. A real kitchen that differs would be hit.
+- **What still fails as a first build, 65 of 300:** 29 have no plan or miss the article in the picture (22 of them have no plan even with the exact room known, 10 are shelves), about 20 touch furniture, a neighbour or the article on the way in, 5 lose the grip. 60 of the 65 are in unfamiliar rooms.
+
+**150 requests that nobody had run before** (`once01`, opened on 26 December), the earlier claim, which the films quote. "Newest" there is round 4. Counted again and partly rerun by two other agents:
+
+| Controller, of 150 | No errors | Mid | First build |
+|---|---|---|---|
+| camera, original | 86 | 74 | 52 |
+| camera, newest then | 130 | 118 | 110 |
+| known, original | 138 | 106 | 75 |
+| known, newest then | 140 | 135 | 128 |
+
+Known, which is told the exact room, met both targets there. All four sets are development sets now; the final set of 1,500 is unopened.
 
 ## Packages
 
@@ -33,21 +43,20 @@ room, `camera` gets one depth frame. **Delivered with touch** of 150 (familiar +
 |---|---|---|
 | 1 Fast simulation | Merged. 4 workers, a memory limit for every job | "Ready to merge": 40 of 40 verdicts equal |
 | 2 Score | Merged. Known limits are listed in `score/verdict.py` | 2,700 stored runs keep their verdict |
-| 3 Last centimetres | Merged, all off by default. Claim checked and verified. **Printed hand:** the program now waits as long as it needs to close, and four hand-overs it used to drop are delivered in 31 of 32 runs. On 30 unused requests, both controllers, without errors and as a first build, 113 of 120 runs with the common hand and 108 with the printed one: neither a difference nor equality is shown. Its closing speed is calculated, never measured. New option `cells` stops a hand whose load cell breaks: 0 of 148 runs then pressed above 10 N, without it 11. It doesn't catch a cell that drifts. **Second candidate** (`p3j-r6`, camera): five steps against the camera's failures. On the two development sets together, of 300: mid 252 to 275, first build 235 to 258, none lost. They were found on these sets, so this is no claim and no forecast. On 30 unused requests picked where the steps act, first build 15 to 20, none lost. It presses harder: delivered runs above 10 N went from 60 to 110 of 1,200, and no article can break in the simulation. For `known` the steps bring nothing. Next: a claim on 300 requests nobody has seen; what is compared, in which order, and what counts against us is committed | Claim: two separate agents, it holds, with the limits above. Printed hand: "ready to merge". Second candidate: "ready to merge", counted again, 15 requests rerun equal, no leak found |
-| 4 Real arm | **Seven rounds merged, mock arm only.** The program refuses to start before all servo labels are read, and stops creeping or jumping encoders sooner. **Forecast before calibration, 400 tries each: block 355, plate 295, spoon 117.** The plate didn't get better: a round plate that turned about its own axis now counts as standing (183 by the old rule). A wooden spoon with a 15 mm handle, played without feeling for the table: 358. Known gaps: an encoder that shows only part of the way, a creeping wrist roll (up to half a turn), stiff arms are mostly stopped | "Ready to merge", plugging in and torque allowed by the page of this commit, on the conditions below. On 12 new arms block 234, plate 224, spoon 44 of 240 |
-| 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm, so palm, fingers and coupons stayed as they were. That wrist is a calculated concept: nobody prints, buys or builds it. The whole wrist is now drawn and merged, not released. In the part that tilts it weighs 332 g where the simulated robot has 92 g. Sensor unit, yoke and roll drive could be tried on a bench once the shop has answered, pitch drive, yaw joint and cables are still concepts, because the yaw belt and its printed pulleys are over their limits in a crash. In simulation, counted by two agents, known, first build: with the drawn weight and size 53 of 60 delivered with touch, without them 55; both losses are its case against furniture, which the planner doesn't know yet. Running: a yaw drive that holds, and the robot as designed (printed hands, this wrist, a sensor with errors). No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
+| 3 Last centimetres | Merged, all off by default, both claims above verified. With the printed hand instead of the common one, on 30 unused requests, 108 against 113 of 120 runs: neither a difference nor equality is shown. Its closing speed is calculated, never measured. Next: a round on what still fails, and on pressing less | Both claims hold, with the limits above |
+| 4 Real arm | **Seven rounds merged, mock arm only.** The program refuses to start before all servo labels are read. **Forecast before calibration, 400 tries each: block 355, plate 295, spoon 117.** The plate counts a round plate that turned about its own axis as standing (183 by the old rule). A wooden spoon with a 15 mm handle, played without feeling for the table: 358. Known gaps: an encoder that shows only part of the way, a creeping wrist roll, stiff arms are mostly stopped | "Ready to merge", plugging in and torque allowed by the page of this commit, on the conditions below |
+| 5 Hand | Merged. **The coupon plates may be printed**, by their page. The force sensor sits in the wrist behind the palm. That wrist is drawn and calculated, not released: nobody prints, buys or builds it. In the part that tilts it weighs 332 g where the simulated robot has 92 g. A newer drawing, in which only the clutch linings are over a limit (a bench trial of about $45 has to settle that), is being checked, and the robot as drawn is being counted again; the count before it was a little worse than the simpler robot. No hand on a robot. A robot that tips over is not covered. A pair costs $304 in goods, with sensors | "Ready to merge" on these conditions; all 58 print files identical to those in `work/print/hand` |
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
-- **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others. A separate agent: "ready to merge".
-- After the last merge that changed code of the controller (second candidate, 28 December) the 19 test modules it touches pass and 60 of 60 regression runs kept their final state. The merge after it (film captions, queue, no home paths in public files) changes no controller: 10 of 10 modules pass, the same 60 of 60, and a separate agent got the arm page and the printing page byte for byte as before. The merge of the printed hand was on GitHub an hour before its tests ended, because an agent pushed it by accident.
-- Cross-machine check: 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
-- **Films:** 27 in `work/films/sim/`. A separate reader has cleared 26 for showing to others, with a caveat each; `try-beside` is only a test of the tool. Since the wrist was merged `python -m film check` calls 14 of them out of date for one number, the drawn weight of the wrist (433 g on the card, 332 g now). They are drawn again once, after the claim has been read and the new wrist is merged; from then on the card says "several times as heavy" and stays true from 276 to 919 g. Until then say it aloud. Best for outsiders:
-  `7-reel` (89 s). The verified controller beside the original one: `9-before-after`. New hands: 3 of 4 runs delivered with touch, 2 of 4 before the hand's repair, which is no score. Mock arm: block, plate and spoon with
-  the present program, on one hidden arm 20, 19 and 1 of 20 tries. The spoon program believes in a table it hasn't touched; that is known and has a way round it (thick handle, without feeling).
+- **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others.
+- **Last merge that changed code** (28 December): 10 of 10 test modules pass, 60 of 60 regression runs keep their final state.
+- **Cross-machine check:** 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
+- **Films:** 27 in `work/films/sim/`; a separate reader has cleared 26 for showing to others, with a caveat each. 14 of them name an old weight of the drawn wrist (433 g) and are drawn again once the new wrist is merged. Until then say it aloud. They
+  show round 4, not round 6. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-The second camera candidate on 300 unseen requests (plan committed and checked by a separate agent before they were drawn; both sets opened on 28 December, about 8.5 hours of runs in the queue, nobody reads a part of them); the wrist as a design that can be built (running); AhaRobot with the newer controller.
+The new wrist and the count of the robot as drawn; AhaRobot with the newer controller; a round of package 3 on what still fails in unfamiliar rooms and on pressing less; the films once more.
 
 ## Blocked until the owner is back
 

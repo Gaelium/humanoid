@@ -20,22 +20,24 @@
  },
  "once02": {
   "at": "2026-12-28T04:26:20",
-  "bytes": 21831,
   "cases": 150,
   "claim": "once02-a57084467b78",
   "commit": "612ebda5d92550fc1111c658227fc68d73c00d48",
-  "kind": "once",
+  "kind": "development",
+  "once": "68ebd5240e6a236194b22418c1e219bfca5a45cbf37d3cc34887a41bcfa8043f",
+  "retired": "2026-12-28",
   "say": "Sets once02 and once03 read together, 300 requests, camera controller, body outboard155, common hand broad, column delivered with touch, two-sided sign test (McNemar exact) over the 300 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, the candidate of round 6 against the base controller without options; (2) firstbuild, the candidate of round 6 against the candidate of round 4; (3) mid, the candidate of round 6 against the candidate of round 4. Everything else (none, firstbuild-high, gentle, that is delivered with touch and no press above 10 N, delivered, strict, by set, by room, by task, known) is reported beside it as secondary and never as the claim. The targets of the brief, 270 of 300 at mid and 225 of 300 at firstbuild, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test.",
-  "sha256": "68ebd5240e6a236194b22418c1e219bfca5a45cbf37d3cc34887a41bcfa8043f"
+  "sha256": "c16ef1f193ac28d735130ea931f2641511b165c4507bea138b7af81dcf3a9f95"
  },
  "once03": {
   "at": "2026-12-28T04:26:21",
-  "bytes": 21805,
   "cases": 150,
   "claim": "once03-08af31aa0e19",
   "commit": "612ebda5d92550fc1111c658227fc68d73c00d48",
-  "kind": "once",
+  "kind": "development",
+  "once": "eb09e87a0de9b08596f3b4a622254c355e0ff67102571b5d5c5097e6faac3fdb",
+  "retired": "2026-12-28",
   "say": "Sets once02 and once03 read together, 300 requests, camera controller, body outboard155, common hand broad, column delivered with touch, two-sided sign test (McNemar exact) over the 300 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, the candidate of round 6 against the base controller without options; (2) firstbuild, the candidate of round 6 against the candidate of round 4; (3) mid, the candidate of round 6 against the candidate of round 4. Everything else (none, firstbuild-high, gentle, that is delivered with touch and no press above 10 N, delivered, strict, by set, by room, by task, known) is reported beside it as secondary and never as the claim. The targets of the brief, 270 of 300 at mid and 225 of 300 at firstbuild, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test.",
-  "sha256": "eb09e87a0de9b08596f3b4a622254c355e0ff67102571b5d5c5097e6faac3fdb"
+  "sha256": "0a2ad332c08b56af24d31f0283037c02be23ac3e5ee5efdc3447fe90cd5b77a6"
  }
 }

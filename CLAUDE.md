@@ -563,6 +563,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Nobody merges** a change to `score/`, `plant/`, `control/`, `robot/`, `rig/`, `fable/`, `bodies/` or `native/` into integration before the claim has been read. Drawings in `hardware/` may be merged. `int-wristplan` waits.
 - **Queue.** The `pkg5-*` lists of the robot as designed run first, then the claim, then the body comparison. Nobody adds a list above priority 26 until the claim has finished.
 
+**Track orders, 28 December 2026, 22:00 UTC (lead), after the claim on `once02` and `once03` was read and checked.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **The claim is verified** (two separate agents, 28 December): all three comparisons stand. Quote it from `STATUS.md`, with its limits. `score/results/claim-r6.csv` has one row per run. `once02` and `once03` are development sets from now on:
+  the next claim needs new once sets, which only the lead draws and opens.
+- **The freeze is over.** `score/ plant/ control/ robot/ rig/ fable/ bodies/ native/` may be changed and merged again, one track at a time, by the lead. `int-wristset` comes first.
+- **Runs that the controller stopped itself** (cause `controller`), named as the plan asks: round 6, once02 1 and once03 16, both mugs, 5 runs; round 4 with the camera the same two and the plates once02 3 and once03 3, 13 runs; known once03 16, 76 and 79, 4 runs.
+  None of them is a win of (2) or (3).
+- **Next round of package 3, two aims.** (1) What still fails with the camera in unfamiliar rooms and can be won: 22 of the 29 refusals have no plan even with the exact room, so they are looked at last. (2) Pressing: a new candidate may not press
+  above 10 N in more delivered runs than round 6 does (93 of 1,200 on these two sets), and a step that lowers that number without losing a delivery is a gain too. Steps are found on the four open sets (dev150, once01, once02, once03) and tried on fresh requests that a committed rule draws.
+- **Beside every number of round 6:** 22 N on round articles, and nothing can break in the simulation.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

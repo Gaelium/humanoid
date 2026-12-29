@@ -1,0 +1,7525 @@
+{
+ "simulated": true,
+ "batches": [
+  "once02-r6",
+  "once03-r6"
+ ],
+ "sets": [
+  "once02",
+  "once03"
+ ],
+ "claims": {
+  "once02": "once02-a57084467b78",
+  "once03": "once03-08af31aa0e19"
+ },
+ "say": "Sets once02 and once03 read together, 300 requests, camera controller, body outboard155, common hand broad, column delivered with touch, two-sided sign test (McNemar exact) over the 300 pairs of each comparison, level 5 percent, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, the candidate of round 6 against the base controller without options; (2) firstbuild, the candidate of round 6 against the candidate of round 4; (3) mid, the candidate of round 6 against the candidate of round 4. Everything else (none, firstbuild-high, gentle, that is delivered with touch and no press above 10 N, delivered, strict, by set, by room, by task, known) is reported beside it as secondary and never as the claim. The targets of the brief, 270 of 300 at mid and 225 of 300 at firstbuild, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test.",
+ "level": 0.05,
+ "stands": [
+  1,
+  2,
+  3
+ ],
+ "comparisons": [
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 100,
+    "b": 210,
+    "gains": 115,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 117,
+   "b": 235,
+   "gains": 123,
+   "losses": 5,
+   "p": 1.6197373698416143e-30,
+   "ci95_points": [
+    33.5,
+    45.2
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    26.5,
+    51.8
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.4266666666666667,
+   "detectable": {
+    "60": 24.3,
+    "150": 15.3,
+    "300": 10.8
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 300,
+   "pooled_runs": 900,
+   "better": 149,
+   "worse": 7,
+   "pooled_p": 6.91301708512042e-38,
+   "where": {
+    "bin, familiar": [
+     1,
+     0
+    ],
+    "bin, unfamiliar": [
+     6,
+     0
+    ],
+    "block, familiar": [
+     5,
+     0
+    ],
+    "block, unfamiliar": [
+     6,
+     0
+    ],
+    "bowl, familiar": [
+     6,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     9,
+     0
+    ],
+    "handoff, unfamiliar": [
+     6,
+     0
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, familiar": [
+     1,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     5,
+     0
+    ],
+    "plate, familiar": [
+     9,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, familiar": [
+     5,
+     0
+    ],
+    "rack, unfamiliar": [
+     5,
+     0
+    ],
+    "scrubber, familiar": [
+     5,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     4,
+     2
+    ],
+    "shelf, familiar": [
+     6,
+     2
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    11,
+    14,
+    15,
+    17,
+    18,
+    20,
+    25,
+    27,
+    28,
+    33,
+    34,
+    36,
+    40,
+    44,
+    46,
+    47,
+    56,
+    59,
+    61,
+    63,
+    64,
+    65,
+    69,
+    70,
+    71,
+    75,
+    76,
+    77,
+    78,
+    79,
+    81,
+    85,
+    88,
+    92,
+    93,
+    94,
+    96,
+    100,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    116,
+    117,
+    119,
+    121,
+    123,
+    124,
+    129,
+    130,
+    133,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148,
+    4,
+    5,
+    6,
+    9,
+    10,
+    13,
+    14,
+    17,
+    18,
+    19,
+    20,
+    25,
+    26,
+    27,
+    31,
+    34,
+    36,
+    39,
+    40,
+    43,
+    45,
+    50,
+    57,
+    61,
+    64,
+    65,
+    70,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    85,
+    87,
+    88,
+    93,
+    94,
+    96,
+    99,
+    100,
+    106,
+    110,
+    111,
+    116,
+    118,
+    119,
+    121,
+    122,
+    123,
+    124,
+    125,
+    129,
+    133,
+    135,
+    139,
+    141,
+    145
+   ],
+   "lost": [
+    39,
+    105,
+    111,
+    66,
+    69
+   ],
+   "number": 1,
+   "against": "base"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 207,
+    "b": 210,
+    "gains": 12,
+    "losses": 9
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 6,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 223,
+   "b": 235,
+   "gains": 12,
+   "losses": 0,
+   "p": 0.00048828125,
+   "ci95_points": [
+    2.3,
+    6.9
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    1.0,
+    7.8
+   ],
+   "tasks_p": 0.03125,
+   "changing": 0.04,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2,
+    "300": 3.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 43,
+   "pooled_runs": 900,
+   "better": 25,
+   "worse": 0,
+   "pooled_p": 5.960464477539063e-08,
+   "where": {
+    "bin, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    61,
+    76,
+    88,
+    107,
+    116,
+    123,
+    137,
+    1,
+    51,
+    116,
+    121
+   ],
+   "lost": [],
+   "number": 2,
+   "against": "round4"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 223,
+    "b": 235,
+    "gains": 17,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 7,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 237,
+   "b": 255,
+   "gains": 18,
+   "losses": 0,
+   "p": 7.62939453125e-06,
+   "ci95_points": [
+    3.8,
+    9.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    1.8,
+    10.5
+   ],
+   "tasks_p": 0.015625,
+   "changing": 0.06,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.6,
+    "300": 4.0
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 43,
+   "pooled_runs": 900,
+   "better": 25,
+   "worse": 0,
+   "pooled_p": 5.960464477539063e-08,
+   "where": {
+    "bin, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, unfamiliar": [
+     3,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    48,
+    61,
+    76,
+    88,
+    90,
+    105,
+    107,
+    116,
+    123,
+    137,
+    48,
+    51,
+    71,
+    116,
+    121,
+    137,
+    138
+   ],
+   "lost": [],
+   "number": 3,
+   "against": "round4"
+  }
+ ],
+ "targets": {
+  "mid": {
+   "target": 270,
+   "delivered": 255,
+   "n": 300,
+   "reached": false,
+   "wilson95": [
+    0.8052,
+    0.886
+   ],
+   "tasks95": [
+    0.7632,
+    0.9255
+   ]
+  },
+  "firstbuild": {
+   "target": 225,
+   "delivered": 235,
+   "n": 300,
+   "reached": true,
+   "wilson95": [
+    0.7333,
+    0.8262
+   ],
+   "tasks95": [
+    0.6889,
+    0.8702
+   ]
+  }
+ },
+ "secondary": [
+  {
+   "condition": "none",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 161,
+    "b": 250,
+    "gains": 94,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 188,
+   "b": 267,
+   "gains": 80,
+   "losses": 1,
+   "p": 6.782881022934827e-23,
+   "ci95_points": [
+    21.5,
+    31.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    18.4,
+    33.9
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.27,
+   "detectable": {
+    "60": 19.0,
+    "150": 12.2,
+    "300": 8.6
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 300,
+   "pooled_runs": 900,
+   "better": 149,
+   "worse": 7,
+   "pooled_p": 6.91301708512042e-38,
+   "where": {
+    "bin, unfamiliar": [
+     6,
+     0
+    ],
+    "block, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, unfamiliar": [
+     9,
+     0
+    ],
+    "cup, unfamiliar": [
+     7,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     6,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     7,
+     0
+    ],
+    "plate, unfamiliar": [
+     5,
+     0
+    ],
+    "rack, unfamiliar": [
+     6,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     6,
+     0
+    ],
+    "shelf, familiar": [
+     4,
+     0
+    ],
+    "sink, unfamiliar": [
+     6,
+     0
+    ],
+    "spoon, familiar": [
+     7,
+     0
+    ],
+    "spoon, unfamiliar": [
+     4,
+     1
+    ]
+   },
+   "gained": [
+    2,
+    3,
+    4,
+    6,
+    10,
+    11,
+    14,
+    15,
+    20,
+    27,
+    28,
+    46,
+    47,
+    48,
+    56,
+    59,
+    62,
+    66,
+    69,
+    75,
+    76,
+    87,
+    94,
+    107,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    118,
+    119,
+    124,
+    135,
+    136,
+    137,
+    140,
+    141,
+    145,
+    146,
+    148,
+    149,
+    2,
+    4,
+    6,
+    14,
+    15,
+    16,
+    19,
+    27,
+    28,
+    31,
+    34,
+    39,
+    45,
+    47,
+    48,
+    57,
+    62,
+    71,
+    75,
+    76,
+    79,
+    87,
+    88,
+    94,
+    99,
+    106,
+    107,
+    111,
+    116,
+    119,
+    124,
+    129,
+    135,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    19
+   ],
+   "against": "base",
+   "what": "none"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 131,
+    "b": 235,
+    "gains": 107,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 152,
+   "b": 255,
+   "gains": 105,
+   "losses": 2,
+   "p": 7.123167455112855e-29,
+   "ci95_points": [
+    29.0,
+    40.0
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    23.4,
+    45.3
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.3566666666666667,
+   "detectable": {
+    "60": 22.0,
+    "150": 14.0,
+    "300": 9.9
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 300,
+   "pooled_runs": 900,
+   "better": 149,
+   "worse": 7,
+   "pooled_p": 6.91301708512042e-38,
+   "where": {
+    "bin, unfamiliar": [
+     7,
+     0
+    ],
+    "block, familiar": [
+     3,
+     0
+    ],
+    "block, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, familiar": [
+     4,
+     0
+    ],
+    "bowl, unfamiliar": [
+     7,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     8,
+     0
+    ],
+    "plate, familiar": [
+     4,
+     0
+    ],
+    "plate, unfamiliar": [
+     6,
+     1
+    ],
+    "rack, familiar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     7,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     5,
+     1
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    11,
+    14,
+    15,
+    17,
+    20,
+    27,
+    28,
+    33,
+    34,
+    42,
+    46,
+    47,
+    48,
+    56,
+    59,
+    61,
+    63,
+    64,
+    65,
+    66,
+    69,
+    71,
+    75,
+    76,
+    78,
+    79,
+    88,
+    92,
+    94,
+    96,
+    102,
+    107,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    118,
+    119,
+    121,
+    123,
+    124,
+    129,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148,
+    149,
+    4,
+    6,
+    13,
+    14,
+    17,
+    19,
+    20,
+    27,
+    31,
+    34,
+    39,
+    45,
+    47,
+    48,
+    57,
+    59,
+    61,
+    64,
+    65,
+    71,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    87,
+    88,
+    94,
+    99,
+    100,
+    106,
+    107,
+    111,
+    116,
+    118,
+    119,
+    121,
+    124,
+    129,
+    133,
+    135,
+    137,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    3,
+    69
+   ],
+   "against": "base",
+   "what": "mid"
+  },
+  {
+   "condition": "firstbuild-high",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "gentle": {
+    "a": 129,
+    "b": 219,
+    "gains": 96,
+    "losses": 6
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "taken_by_hits": [
+    5,
+    8
+   ],
+   "taken_by_way": [
+    1,
+    3
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 154,
+   "b": 250,
+   "gains": 98,
+   "losses": 2,
+   "p": 7.969072864542661e-27,
+   "ci95_points": [
+    26.8,
+    37.6
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    20.3,
+    44.1
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.3333333333333333,
+   "detectable": {
+    "60": 21.2,
+    "150": 13.5,
+    "300": 9.6
+   },
+   "conditions": [
+    "firstbuild",
+    "firstbuild-high",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 396,
+   "pooled_runs": 1200,
+   "better": 151,
+   "worse": 7,
+   "pooled_p": 8.872012076893914e-38,
+   "where": {
+    "bin, unfamiliar": [
+     6,
+     0
+    ],
+    "block, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, familiar": [
+     5,
+     0
+    ],
+    "bowl, unfamiliar": [
+     9,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     7,
+     0
+    ],
+    "plate, familiar": [
+     4,
+     0
+    ],
+    "plate, unfamiliar": [
+     5,
+     1
+    ],
+    "rack, familiar": [
+     4,
+     0
+    ],
+    "rack, unfamiliar": [
+     5,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     5,
+     0
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     9,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    10,
+    11,
+    14,
+    15,
+    17,
+    20,
+    27,
+    28,
+    33,
+    34,
+    46,
+    47,
+    48,
+    56,
+    59,
+    61,
+    63,
+    64,
+    66,
+    69,
+    75,
+    76,
+    79,
+    88,
+    92,
+    93,
+    94,
+    96,
+    102,
+    107,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    119,
+    121,
+    123,
+    124,
+    133,
+    135,
+    136,
+    137,
+    138,
+    140,
+    141,
+    146,
+    148,
+    149,
+    2,
+    4,
+    6,
+    9,
+    11,
+    12,
+    13,
+    14,
+    17,
+    18,
+    19,
+    27,
+    31,
+    34,
+    39,
+    45,
+    47,
+    57,
+    61,
+    62,
+    64,
+    73,
+    75,
+    76,
+    77,
+    79,
+    87,
+    88,
+    99,
+    106,
+    107,
+    111,
+    116,
+    118,
+    119,
+    121,
+    122,
+    124,
+    129,
+    133,
+    135,
+    137,
+    138,
+    139,
+    141,
+    149
+   ],
+   "lost": [
+    105,
+    3
+   ],
+   "against": "base",
+   "what": "firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 161,
+    "b": 250,
+    "gains": 94,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 161,
+   "b": 250,
+   "gains": 94,
+   "losses": 5,
+   "p": 2.3807607549403916e-22,
+   "ci95_points": [
+    24.2,
+    35.4
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    20.2,
+    38.7
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.33,
+   "detectable": {
+    "60": 21.1,
+    "150": 13.5,
+    "300": 9.5
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 303,
+   "pooled_runs": 900,
+   "better": 152,
+   "worse": 7,
+   "pooled_p": 5.305540826188196e-38,
+   "where": {
+    "bin, familiar": [
+     6,
+     0
+    ],
+    "bin, unfamiliar": [
+     4,
+     0
+    ],
+    "block, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, familiar": [
+     1,
+     2
+    ],
+    "bowl, unfamiliar": [
+     5,
+     1
+    ],
+    "cup, unfamiliar": [
+     7,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     8,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     6,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     7,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     7,
+     0
+    ],
+    "rack, unfamiliar": [
+     6,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     4,
+     1
+    ],
+    "sink, unfamiliar": [
+     6,
+     0
+    ],
+    "spoon, familiar": [
+     7,
+     0
+    ],
+    "spoon, unfamiliar": [
+     4,
+     1
+    ]
+   },
+   "gained": [
+    1,
+    2,
+    3,
+    4,
+    10,
+    14,
+    15,
+    20,
+    25,
+    26,
+    27,
+    28,
+    40,
+    46,
+    47,
+    48,
+    55,
+    59,
+    62,
+    66,
+    69,
+    71,
+    75,
+    76,
+    85,
+    86,
+    87,
+    91,
+    92,
+    94,
+    101,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    118,
+    119,
+    124,
+    130,
+    131,
+    135,
+    136,
+    137,
+    138,
+    140,
+    141,
+    145,
+    148,
+    149,
+    3,
+    4,
+    6,
+    11,
+    14,
+    15,
+    16,
+    19,
+    25,
+    26,
+    27,
+    28,
+    31,
+    34,
+    39,
+    45,
+    48,
+    57,
+    71,
+    75,
+    76,
+    79,
+    85,
+    87,
+    88,
+    94,
+    99,
+    100,
+    106,
+    107,
+    111,
+    119,
+    123,
+    124,
+    129,
+    130,
+    131,
+    135,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    19,
+    122,
+    17,
+    69,
+    137
+   ],
+   "against": "base",
+   "what": "gentle, none"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 131,
+    "b": 235,
+    "gains": 107,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 131,
+   "b": 235,
+   "gains": 107,
+   "losses": 3,
+   "p": 3.4193114307046536e-28,
+   "ci95_points": [
+    29.2,
+    40.4
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    24.5,
+    44.9
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.36666666666666664,
+   "detectable": {
+    "60": 22.4,
+    "150": 14.2,
+    "300": 10.0
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 303,
+   "pooled_runs": 900,
+   "better": 152,
+   "worse": 7,
+   "pooled_p": 5.305540826188196e-38,
+   "where": {
+    "bin, familiar": [
+     6,
+     0
+    ],
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "block, familiar": [
+     3,
+     0
+    ],
+    "block, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, familiar": [
+     6,
+     1
+    ],
+    "bowl, unfamiliar": [
+     3,
+     0
+    ],
+    "cup, familiar": [
+     2,
+     0
+    ],
+    "cup, unfamiliar": [
+     5,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     2,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     1
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     8,
+     0
+    ],
+    "plate, familiar": [
+     5,
+     0
+    ],
+    "plate, unfamiliar": [
+     4,
+     0
+    ],
+    "rack, familiar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     7,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     5,
+     1
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    14,
+    15,
+    17,
+    18,
+    20,
+    26,
+    27,
+    28,
+    30,
+    32,
+    33,
+    34,
+    41,
+    42,
+    46,
+    48,
+    59,
+    61,
+    64,
+    65,
+    66,
+    69,
+    70,
+    71,
+    75,
+    76,
+    79,
+    88,
+    90,
+    91,
+    92,
+    93,
+    94,
+    96,
+    100,
+    101,
+    102,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    116,
+    117,
+    118,
+    119,
+    121,
+    123,
+    124,
+    129,
+    131,
+    135,
+    136,
+    137,
+    138,
+    141,
+    148,
+    149,
+    4,
+    6,
+    13,
+    14,
+    17,
+    19,
+    20,
+    26,
+    27,
+    31,
+    32,
+    34,
+    39,
+    57,
+    59,
+    61,
+    64,
+    65,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    86,
+    87,
+    88,
+    94,
+    99,
+    100,
+    106,
+    111,
+    118,
+    119,
+    124,
+    129,
+    133,
+    135,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    10,
+    69,
+    122
+   ],
+   "against": "base",
+   "what": "gentle, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 100,
+    "b": 210,
+    "gains": 115,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     744
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 100,
+   "b": 210,
+   "gains": 115,
+   "losses": 5,
+   "p": 2.9954333738275177e-28,
+   "ci95_points": [
+    30.9,
+    42.5
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    24.6,
+    49.5
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.4,
+   "detectable": {
+    "60": 23.5,
+    "150": 14.8,
+    "300": 10.5
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 303,
+   "pooled_runs": 900,
+   "better": 152,
+   "worse": 7,
+   "pooled_p": 5.305540826188196e-38,
+   "where": {
+    "bin, familiar": [
+     8,
+     0
+    ],
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "block, familiar": [
+     5,
+     0
+    ],
+    "block, unfamiliar": [
+     6,
+     0
+    ],
+    "bowl, familiar": [
+     6,
+     0
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     10,
+     0
+    ],
+    "handoff, unfamiliar": [
+     6,
+     0
+    ],
+    "mug, familiar": [
+     4,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, familiar": [
+     1,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     5,
+     0
+    ],
+    "plate, familiar": [
+     3,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "rack, familiar": [
+     4,
+     0
+    ],
+    "rack, unfamiliar": [
+     3,
+     0
+    ],
+    "scrubber, familiar": [
+     5,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     4,
+     2
+    ],
+    "shelf, familiar": [
+     5,
+     2
+    ],
+    "sink, familiar": [
+     1,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    14,
+    15,
+    20,
+    25,
+    26,
+    27,
+    33,
+    34,
+    36,
+    40,
+    41,
+    42,
+    44,
+    46,
+    59,
+    61,
+    64,
+    65,
+    69,
+    70,
+    71,
+    75,
+    76,
+    77,
+    79,
+    81,
+    85,
+    86,
+    88,
+    90,
+    93,
+    94,
+    96,
+    100,
+    101,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    116,
+    117,
+    119,
+    121,
+    122,
+    124,
+    129,
+    130,
+    131,
+    133,
+    135,
+    136,
+    138,
+    141,
+    4,
+    5,
+    6,
+    9,
+    10,
+    13,
+    14,
+    17,
+    19,
+    20,
+    25,
+    26,
+    27,
+    31,
+    34,
+    36,
+    39,
+    40,
+    43,
+    45,
+    50,
+    57,
+    61,
+    64,
+    65,
+    70,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    85,
+    86,
+    87,
+    88,
+    92,
+    94,
+    96,
+    100,
+    101,
+    106,
+    110,
+    111,
+    118,
+    119,
+    122,
+    124,
+    125,
+    129,
+    130,
+    135,
+    139,
+    141,
+    145
+   ],
+   "lost": [
+    39,
+    105,
+    111,
+    66,
+    69
+   ],
+   "against": "base",
+   "what": "gentle, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "gentle": {
+    "a": 129,
+    "b": 219,
+    "gains": 96,
+    "losses": 6
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     992
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "taken_by_hits": [
+    5,
+    8
+   ],
+   "taken_by_way": [
+    1,
+    3
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 129,
+   "b": 219,
+   "gains": 96,
+   "losses": 6,
+   "p": 5.657185283317709e-22,
+   "ci95_points": [
+    24.4,
+    35.8
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    20.6,
+    39.8
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.34,
+   "detectable": {
+    "60": 21.4,
+    "150": 13.7,
+    "300": 9.7
+   },
+   "conditions": [
+    "firstbuild",
+    "firstbuild-high",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 393,
+   "pooled_runs": 1200,
+   "better": 154,
+   "worse": 10,
+   "pooled_p": 2.1794802976921357e-37,
+   "where": {
+    "bin, familiar": [
+     7,
+     0
+    ],
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "block, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, familiar": [
+     3,
+     2
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     2,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     1
+    ],
+    "mug, familiar": [
+     4,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     7,
+     0
+    ],
+    "plate, familiar": [
+     4,
+     1
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, familiar": [
+     3,
+     1
+    ],
+    "rack, unfamiliar": [
+     5,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     5,
+     0
+    ],
+    "sink, familiar": [
+     3,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, familiar": [
+     9,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    10,
+    11,
+    14,
+    15,
+    18,
+    20,
+    25,
+    26,
+    27,
+    28,
+    32,
+    34,
+    41,
+    42,
+    46,
+    59,
+    61,
+    64,
+    66,
+    69,
+    70,
+    71,
+    75,
+    76,
+    79,
+    88,
+    90,
+    93,
+    94,
+    96,
+    100,
+    102,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    117,
+    119,
+    121,
+    124,
+    131,
+    133,
+    135,
+    136,
+    138,
+    140,
+    141,
+    148,
+    149,
+    4,
+    6,
+    9,
+    12,
+    13,
+    14,
+    17,
+    19,
+    26,
+    27,
+    31,
+    34,
+    39,
+    45,
+    57,
+    61,
+    62,
+    64,
+    73,
+    75,
+    76,
+    78,
+    79,
+    86,
+    87,
+    88,
+    99,
+    101,
+    106,
+    107,
+    111,
+    118,
+    119,
+    122,
+    123,
+    124,
+    129,
+    131,
+    135,
+    138,
+    139,
+    141,
+    149
+   ],
+   "lost": [
+    78,
+    105,
+    122,
+    10,
+    43,
+    92
+   ],
+   "against": "base",
+   "what": "gentle, firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "by": "delivered",
+   "n": 300,
+   "a": 188,
+   "b": 173,
+   "gains": 46,
+   "losses": 61,
+   "p": 0.17564027334487997,
+   "ci95_points": [
+    -11.8,
+    1.8
+   ],
+   "tasks95_points": [
+    -24.3,
+    11.6
+   ],
+   "against": "base",
+   "what": "delivered, none"
+  },
+  {
+   "condition": "mid",
+   "by": "delivered",
+   "n": 300,
+   "a": 154,
+   "b": 165,
+   "gains": 47,
+   "losses": 36,
+   "p": 0.2722689459720479,
+   "ci95_points": [
+    -2.3,
+    9.7
+   ],
+   "tasks95_points": [
+    -12.6,
+    18.0
+   ],
+   "against": "base",
+   "what": "delivered, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "by": "delivered",
+   "n": 300,
+   "a": 119,
+   "b": 150,
+   "gains": 56,
+   "losses": 25,
+   "p": 0.0007521260646340775,
+   "ci95_points": [
+    4.6,
+    16.2
+   ],
+   "tasks95_points": [
+    -4.8,
+    26.6
+   ],
+   "against": "base",
+   "what": "delivered, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "by": "delivered",
+   "n": 300,
+   "a": 157,
+   "b": 163,
+   "gains": 46,
+   "losses": 40,
+   "p": 0.5900356111485574,
+   "ci95_points": [
+    -4.1,
+    8.1
+   ],
+   "tasks95_points": [
+    -16.9,
+    16.7
+   ],
+   "against": "base",
+   "what": "delivered, firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "by": "strict",
+   "n": 300,
+   "a": 184,
+   "b": 166,
+   "gains": 42,
+   "losses": 60,
+   "p": 0.09183767826908232,
+   "ci95_points": [
+    -12.6,
+    0.6
+   ],
+   "tasks95_points": [
+    -25.6,
+    11.4
+   ],
+   "against": "base",
+   "what": "strict, none"
+  },
+  {
+   "condition": "mid",
+   "by": "strict",
+   "n": 300,
+   "a": 139,
+   "b": 158,
+   "gains": 45,
+   "losses": 26,
+   "p": 0.03192716208321237,
+   "ci95_points": [
+    0.8,
+    11.9
+   ],
+   "tasks95_points": [
+    -9.5,
+    20.3
+   ],
+   "against": "base",
+   "what": "strict, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "by": "strict",
+   "n": 300,
+   "a": 95,
+   "b": 132,
+   "gains": 54,
+   "losses": 17,
+   "p": 1.2526823964854769e-05,
+   "ci95_points": [
+    7.0,
+    17.8
+   ],
+   "tasks95_points": [
+    -1.3,
+    25.2
+   ],
+   "against": "base",
+   "what": "strict, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "by": "strict",
+   "n": 300,
+   "a": 122,
+   "b": 143,
+   "gains": 49,
+   "losses": 28,
+   "p": 0.02203345876482212,
+   "ci95_points": [
+    1.3,
+    12.8
+   ],
+   "tasks95_points": [
+    -11.9,
+    21.3
+   ],
+   "against": "base",
+   "what": "strict, firstbuild-high"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "gentle": {
+    "a": 51,
+    "b": 107,
+    "gains": 59,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 61,
+   "b": 122,
+   "gains": 64,
+   "losses": 3,
+   "p": 6.801200228001569e-16,
+   "ci95_points": [
+    32.1,
+    49.1
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    26.3,
+    55.0
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.44666666666666666,
+   "detectable": {
+    "60": 24.9,
+    "150": 15.6
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 158,
+   "pooled_runs": 450,
+   "better": 76,
+   "worse": 4,
+   "pooled_p": 4.4239273520561026e-20,
+   "where": {
+    "bin, unfamiliar": [
+     5,
+     0
+    ],
+    "block, familiar": [
+     2,
+     0
+    ],
+    "block, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, familiar": [
+     3,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "cup, unfamiliar": [
+     3,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, familiar": [
+     5,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "mug, unfamiliar": [
+     3,
+     0
+    ],
+    "palmbrush, familiar": [
+     1,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     3,
+     0
+    ],
+    "plate, familiar": [
+     5,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, familiar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     3,
+     0
+    ],
+    "scrubber, familiar": [
+     3,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     1
+    ],
+    "shelf, familiar": [
+     2,
+     1
+    ],
+    "sink, unfamiliar": [
+     2,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     2,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    11,
+    14,
+    15,
+    17,
+    18,
+    20,
+    25,
+    27,
+    28,
+    33,
+    34,
+    36,
+    40,
+    44,
+    46,
+    47,
+    56,
+    59,
+    61,
+    63,
+    64,
+    65,
+    69,
+    70,
+    71,
+    75,
+    76,
+    77,
+    78,
+    79,
+    81,
+    85,
+    88,
+    92,
+    93,
+    94,
+    96,
+    100,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    116,
+    117,
+    119,
+    121,
+    123,
+    124,
+    129,
+    130,
+    133,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148
+   ],
+   "lost": [
+    39,
+    105,
+    111
+   ],
+   "against": "base",
+   "what": "firstbuild, once02"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "gentle": {
+    "a": 49,
+    "b": 103,
+    "gains": 56,
+    "losses": 2
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    4
+   ],
+   "taken_by_way": [
+    1,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 56,
+   "b": 113,
+   "gains": 59,
+   "losses": 2,
+   "p": 1.6410484082740595e-15,
+   "ci95_points": [
+    29.9,
+    46.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    24.4,
+    51.6
+   ],
+   "tasks_p": 0.000244140625,
+   "changing": 0.4066666666666667,
+   "detectable": {
+    "60": 23.7,
+    "150": 14.9
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 142,
+   "pooled_runs": 450,
+   "better": 73,
+   "worse": 3,
+   "pooled_p": 9.025400750790587e-19,
+   "where": {
+    "bin, familiar": [
+     1,
+     0
+    ],
+    "bin, unfamiliar": [
+     1,
+     0
+    ],
+    "block, familiar": [
+     3,
+     0
+    ],
+    "block, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, familiar": [
+     3,
+     0
+    ],
+    "cup, unfamiliar": [
+     3,
+     0
+    ],
+    "handoff, familiar": [
+     4,
+     0
+    ],
+    "handoff, unfamiliar": [
+     3,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     2,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     2,
+     0
+    ],
+    "plate, familiar": [
+     4,
+     0
+    ],
+    "rack, familiar": [
+     4,
+     0
+    ],
+    "rack, unfamiliar": [
+     2,
+     0
+    ],
+    "scrubber, familiar": [
+     2,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     3,
+     1
+    ],
+    "shelf, familiar": [
+     4,
+     1
+    ],
+    "sink, unfamiliar": [
+     3,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     3,
+     0
+    ]
+   },
+   "gained": [
+    4,
+    5,
+    6,
+    9,
+    10,
+    13,
+    14,
+    17,
+    18,
+    19,
+    20,
+    25,
+    26,
+    27,
+    31,
+    34,
+    36,
+    39,
+    40,
+    43,
+    45,
+    50,
+    57,
+    61,
+    64,
+    65,
+    70,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    85,
+    87,
+    88,
+    93,
+    94,
+    96,
+    99,
+    100,
+    106,
+    110,
+    111,
+    116,
+    118,
+    119,
+    121,
+    122,
+    123,
+    124,
+    125,
+    129,
+    133,
+    135,
+    139,
+    141,
+    145
+   ],
+   "lost": [
+    66,
+    69
+   ],
+   "against": "base",
+   "what": "firstbuild, once03"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "gentle": {
+    "a": 61,
+    "b": 124,
+    "gains": 63,
+    "losses": 0
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     381
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 14,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 75,
+   "b": 131,
+   "gains": 56,
+   "losses": 0,
+   "p": 2.7755575615628914e-17,
+   "ci95_points": [
+    30.0,
+    45.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    25.3,
+    48.7
+   ],
+   "tasks_p": 0.0001220703125,
+   "changing": 0.37333333333333335,
+   "detectable": {
+    "60": 22.6,
+    "150": 14.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 158,
+   "pooled_runs": 450,
+   "better": 76,
+   "worse": 4,
+   "pooled_p": 4.4239273520561026e-20,
+   "where": {
+    "bin, unfamiliar": [
+     5,
+     0
+    ],
+    "block, familiar": [
+     2,
+     0
+    ],
+    "block, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, familiar": [
+     2,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "cup, unfamiliar": [
+     3,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "mug, unfamiliar": [
+     3,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     4,
+     0
+    ],
+    "plate, familiar": [
+     3,
+     0
+    ],
+    "plate, unfamiliar": [
+     4,
+     0
+    ],
+    "rack, unfamiliar": [
+     4,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     2,
+     0
+    ],
+    "shelf, familiar": [
+     2,
+     0
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ],
+    "sink, unfamiliar": [
+     2,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     2,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    4,
+    5,
+    10,
+    11,
+    14,
+    15,
+    17,
+    20,
+    27,
+    28,
+    33,
+    34,
+    42,
+    46,
+    47,
+    48,
+    56,
+    59,
+    61,
+    63,
+    64,
+    65,
+    66,
+    69,
+    71,
+    75,
+    76,
+    78,
+    79,
+    88,
+    92,
+    94,
+    96,
+    102,
+    107,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    118,
+    119,
+    121,
+    123,
+    124,
+    129,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148,
+    149
+   ],
+   "lost": [],
+   "against": "base",
+   "what": "mid, once02"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "gentle": {
+    "a": 70,
+    "b": 111,
+    "gains": 44,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     363
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    4
+   ],
+   "taken_by_way": [
+    1,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 77,
+   "b": 124,
+   "gains": 49,
+   "losses": 2,
+   "p": 1.1786127629420662e-12,
+   "ci95_points": [
+    23.7,
+    39.5
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    19.3,
+    44.2
+   ],
+   "tasks_p": 0.000244140625,
+   "changing": 0.34,
+   "detectable": {
+    "60": 21.4,
+    "150": 13.7
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 142,
+   "pooled_runs": 450,
+   "better": 73,
+   "worse": 3,
+   "pooled_p": 9.025400750790587e-19,
+   "where": {
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "block, familiar": [
+     1,
+     0
+    ],
+    "block, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, familiar": [
+     2,
+     0
+    ],
+    "bowl, unfamiliar": [
+     3,
+     0
+    ],
+    "cup, unfamiliar": [
+     3,
+     0
+    ],
+    "handoff, familiar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     2,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     4,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     1
+    ],
+    "rack, familiar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     3,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     3,
+     0
+    ],
+    "shelf, familiar": [
+     3,
+     1
+    ],
+    "sink, unfamiliar": [
+     3,
+     0
+    ],
+    "spoon, familiar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     3,
+     0
+    ]
+   },
+   "gained": [
+    4,
+    6,
+    13,
+    14,
+    17,
+    19,
+    20,
+    27,
+    31,
+    34,
+    39,
+    45,
+    47,
+    48,
+    57,
+    59,
+    61,
+    64,
+    65,
+    71,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    87,
+    88,
+    94,
+    99,
+    100,
+    106,
+    107,
+    111,
+    116,
+    118,
+    119,
+    121,
+    124,
+    129,
+    133,
+    135,
+    137,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    3,
+    69
+   ],
+   "against": "base",
+   "what": "mid, once03"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "familiar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "gentle": {
+    "a": 68,
+    "b": 129,
+    "gains": 63,
+    "losses": 2
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 11,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 85,
+   "b": 145,
+   "gains": 62,
+   "losses": 2,
+   "p": 2.2562247209423347e-16,
+   "ci95_points": [
+    31.8,
+    48.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    21.1,
+    59.6
+   ],
+   "tasks_p": 0.0009765625,
+   "changing": 0.4266666666666667,
+   "detectable": {
+    "60": 24.3,
+    "150": 15.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 109,
+   "pooled_runs": 450,
+   "better": 64,
+   "worse": 2,
+   "pooled_p": 1.315137235224917e-16,
+   "where": {
+    "bin, familiar": [
+     1,
+     0
+    ],
+    "block, familiar": [
+     5,
+     0
+    ],
+    "bowl, familiar": [
+     6,
+     0
+    ],
+    "handoff, familiar": [
+     9,
+     0
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "palmbrush, familiar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     9,
+     0
+    ],
+    "rack, familiar": [
+     5,
+     0
+    ],
+    "scrubber, familiar": [
+     5,
+     0
+    ],
+    "shelf, familiar": [
+     6,
+     2
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ]
+   },
+   "gained": [
+    4,
+    5,
+    17,
+    18,
+    25,
+    33,
+    34,
+    36,
+    40,
+    44,
+    61,
+    64,
+    65,
+    69,
+    77,
+    78,
+    81,
+    85,
+    92,
+    93,
+    94,
+    96,
+    100,
+    121,
+    123,
+    124,
+    129,
+    130,
+    133,
+    4,
+    5,
+    9,
+    13,
+    17,
+    18,
+    25,
+    26,
+    31,
+    34,
+    36,
+    39,
+    40,
+    43,
+    61,
+    64,
+    65,
+    73,
+    77,
+    78,
+    85,
+    93,
+    94,
+    96,
+    99,
+    100,
+    121,
+    122,
+    123,
+    124,
+    125,
+    129,
+    133
+   ],
+   "lost": [
+    39,
+    69
+   ],
+   "against": "base",
+   "what": "firstbuild, familiar"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "unfamiliar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "gentle": {
+    "a": 32,
+    "b": 81,
+    "gains": 52,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    4
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 32,
+   "b": 90,
+   "gains": 61,
+   "losses": 3,
+   "p": 4.742842403537839e-15,
+   "ci95_points": [
+    30.2,
+    47.1
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    26.6,
+    50.0
+   ],
+   "tasks_p": 0.000244140625,
+   "changing": 0.4266666666666667,
+   "detectable": {
+    "60": 24.3,
+    "150": 15.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 191,
+   "pooled_runs": 450,
+   "better": 85,
+   "worse": 5,
+   "pooled_p": 2.239462261516611e-22,
+   "where": {
+    "bin, unfamiliar": [
+     6,
+     0
+    ],
+    "block, unfamiliar": [
+     6,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     6,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     5,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     5,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     4,
+     2
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    10,
+    11,
+    14,
+    15,
+    20,
+    27,
+    28,
+    46,
+    47,
+    56,
+    59,
+    63,
+    70,
+    71,
+    75,
+    76,
+    79,
+    88,
+    107,
+    108,
+    109,
+    110,
+    113,
+    115,
+    116,
+    117,
+    119,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148,
+    6,
+    10,
+    14,
+    19,
+    20,
+    27,
+    45,
+    50,
+    57,
+    70,
+    75,
+    76,
+    79,
+    80,
+    87,
+    88,
+    106,
+    110,
+    111,
+    116,
+    118,
+    119,
+    135,
+    139,
+    141,
+    145
+   ],
+   "lost": [
+    105,
+    111,
+    66
+   ],
+   "against": "base",
+   "what": "firstbuild, unfamiliar"
+  },
+  {
+   "condition": "mid",
+   "rooms": "familiar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "gentle": {
+    "a": 94,
+    "b": 142,
+    "gains": 50,
+    "losses": 2
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     435
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 10,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 112,
+   "b": 149,
+   "gains": 38,
+   "losses": 1,
+   "p": 1.4551915228366852e-10,
+   "ci95_points": [
+    18.0,
+    32.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    11.1,
+    41.3
+   ],
+   "tasks_p": 0.001953125,
+   "changing": 0.26,
+   "detectable": {
+    "60": 18.6,
+    "150": 12.0
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 109,
+   "pooled_runs": 450,
+   "better": 64,
+   "worse": 2,
+   "pooled_p": 1.315137235224917e-16,
+   "where": {
+    "block, familiar": [
+     3,
+     0
+    ],
+    "bowl, familiar": [
+     4,
+     0
+    ],
+    "handoff, familiar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     5,
+     0
+    ],
+    "plate, familiar": [
+     4,
+     0
+    ],
+    "rack, familiar": [
+     3,
+     0
+    ],
+    "scrubber, familiar": [
+     1,
+     0
+    ],
+    "shelf, familiar": [
+     5,
+     1
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ],
+    "spoon, familiar": [
+     10,
+     0
+    ]
+   },
+   "gained": [
+    4,
+    5,
+    17,
+    33,
+    34,
+    42,
+    61,
+    64,
+    65,
+    69,
+    78,
+    92,
+    94,
+    96,
+    102,
+    121,
+    123,
+    124,
+    129,
+    4,
+    13,
+    17,
+    31,
+    34,
+    39,
+    61,
+    64,
+    65,
+    73,
+    77,
+    78,
+    94,
+    99,
+    100,
+    121,
+    124,
+    129,
+    133
+   ],
+   "lost": [
+    69
+   ],
+   "against": "base",
+   "what": "mid, familiar"
+  },
+  {
+   "condition": "mid",
+   "rooms": "unfamiliar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "gentle": {
+    "a": 37,
+    "b": 93,
+    "gains": 57,
+    "losses": 1
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     309
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    4
+   ],
+   "taken_by_way": [
+    1,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 13,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 40,
+   "b": 106,
+   "gains": 67,
+   "losses": 1,
+   "p": 4.675621868843738e-19,
+   "ci95_points": [
+    35.9,
+    52.1
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    28.9,
+    58.3
+   ],
+   "tasks_p": 0.000244140625,
+   "changing": 0.4533333333333333,
+   "detectable": {
+    "60": 25.1,
+    "150": 15.8
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 191,
+   "pooled_runs": 450,
+   "better": 85,
+   "worse": 5,
+   "pooled_p": 2.239462261516611e-22,
+   "where": {
+    "bin, unfamiliar": [
+     7,
+     0
+    ],
+    "block, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, unfamiliar": [
+     7,
+     0
+    ],
+    "cup, unfamiliar": [
+     6,
+     0
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     5,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     8,
+     0
+    ],
+    "plate, unfamiliar": [
+     6,
+     1
+    ],
+    "rack, unfamiliar": [
+     7,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     5,
+     0
+    ],
+    "sink, unfamiliar": [
+     5,
+     0
+    ],
+    "spoon, unfamiliar": [
+     5,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    10,
+    11,
+    14,
+    15,
+    20,
+    27,
+    28,
+    46,
+    47,
+    48,
+    56,
+    59,
+    63,
+    66,
+    71,
+    75,
+    76,
+    79,
+    88,
+    107,
+    108,
+    109,
+    110,
+    113,
+    116,
+    117,
+    118,
+    119,
+    135,
+    136,
+    137,
+    138,
+    141,
+    146,
+    148,
+    149,
+    6,
+    14,
+    19,
+    20,
+    27,
+    45,
+    47,
+    48,
+    57,
+    59,
+    71,
+    75,
+    76,
+    79,
+    80,
+    87,
+    88,
+    106,
+    107,
+    111,
+    116,
+    118,
+    119,
+    135,
+    137,
+    138,
+    139,
+    141,
+    148,
+    149
+   ],
+   "lost": [
+    3
+   ],
+   "against": "base",
+   "what": "mid, unfamiliar"
+  },
+  {
+   "condition": "none",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 239,
+    "b": 250,
+    "gains": 14,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 4,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 254,
+   "b": 267,
+   "gains": 13,
+   "losses": 0,
+   "p": 0.000244140625,
+   "ci95_points": [
+    2.5,
+    7.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    0.6,
+    8.9
+   ],
+   "tasks_p": 0.125,
+   "changing": 0.043333333333333335,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2,
+    "300": 3.4
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 43,
+   "pooled_runs": 900,
+   "better": 25,
+   "worse": 0,
+   "pooled_p": 5.960464477539063e-08,
+   "where": {
+    "bin, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     3,
+     0
+    ]
+   },
+   "gained": [
+    3,
+    11,
+    62,
+    107,
+    111,
+    116,
+    137,
+    141,
+    2,
+    3,
+    51,
+    71,
+    116
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "none"
+  },
+  {
+   "condition": "firstbuild-high",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "gentle": {
+    "a": 213,
+    "b": 219,
+    "gains": 17,
+    "losses": 11
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "taken_by_hits": [
+    6,
+    8
+   ],
+   "taken_by_way": [
+    4,
+    3
+   ],
+   "dropped": {},
+   "tasks_changed": 6,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 232,
+   "b": 250,
+   "gains": 18,
+   "losses": 0,
+   "p": 7.62939453125e-06,
+   "ci95_points": [
+    3.8,
+    9.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    1.1,
+    11.7
+   ],
+   "tasks_p": 0.03125,
+   "changing": 0.06,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.6,
+    "300": 4.0
+   },
+   "conditions": [
+    "firstbuild",
+    "firstbuild-high",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 61,
+   "pooled_runs": 1200,
+   "better": 27,
+   "worse": 0,
+   "pooled_p": 1.4901161193847656e-08,
+   "where": {
+    "bin, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, unfamiliar": [
+     4,
+     0
+    ],
+    "mug, familiar": [
+     4,
+     0
+    ],
+    "mug, unfamiliar": [
+     2,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    48,
+    61,
+    76,
+    88,
+    107,
+    116,
+    123,
+    136,
+    137,
+    1,
+    2,
+    51,
+    61,
+    116,
+    121,
+    137,
+    138
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 239,
+    "b": 250,
+    "gains": 14,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 6,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 239,
+   "b": 250,
+   "gains": 14,
+   "losses": 3,
+   "p": 0.012725830078125,
+   "ci95_points": [
+    1.1,
+    6.8
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -0.1,
+    7.8
+   ],
+   "tasks_p": 0.125,
+   "changing": 0.056666666666666664,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.4,
+    "300": 3.9
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 26,
+   "pooled_runs": 900,
+   "better": 29,
+   "worse": 15,
+   "pooled_p": 0.0072950248419374475,
+   "where": {
+    "bin, unfamiliar": [
+     2,
+     1
+    ],
+    "bowl, familiar": [
+     0,
+     1
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     3,
+     0
+    ],
+    "shelf, familiar": [
+     0,
+     1
+    ]
+   },
+   "gained": [
+    1,
+    3,
+    48,
+    62,
+    111,
+    116,
+    137,
+    141,
+    1,
+    3,
+    16,
+    18,
+    51,
+    71
+   ],
+   "lost": [
+    122,
+    146,
+    69
+   ],
+   "against": "round4",
+   "what": "gentle, none"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 223,
+    "b": 235,
+    "gains": 17,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 8,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 223,
+   "b": 235,
+   "gains": 17,
+   "losses": 5,
+   "p": 0.01690053939819336,
+   "ci95_points": [
+    1.0,
+    7.4
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    0.6,
+    7.8
+   ],
+   "tasks_p": 0.0390625,
+   "changing": 0.07333333333333333,
+   "detectable": {
+    "60": 12.9,
+    "150": 6.2,
+    "300": 4.5
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 26,
+   "pooled_runs": 900,
+   "better": 29,
+   "worse": 15,
+   "pooled_p": 0.0072950248419374475,
+   "where": {
+    "bin, familiar": [
+     0,
+     2
+    ],
+    "bin, unfamiliar": [
+     1,
+     0
+    ],
+    "bowl, familiar": [
+     0,
+     1
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "cup, familiar": [
+     2,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     1
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     1
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "rack, familiar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ],
+    "sink, familiar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    30,
+    48,
+    61,
+    76,
+    88,
+    90,
+    102,
+    105,
+    107,
+    116,
+    123,
+    133,
+    137,
+    51,
+    73,
+    133,
+    138
+   ],
+   "lost": [
+    86,
+    33,
+    45,
+    122,
+    131
+   ],
+   "against": "round4",
+   "what": "gentle, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "gentle": {
+    "a": 207,
+    "b": 210,
+    "gains": 12,
+    "losses": 9
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     789
+    ],
+    [
+     0,
+     813
+    ]
+   ],
+   "taken_by_hits": [
+    4,
+    5
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 9,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 207,
+   "b": 210,
+   "gains": 12,
+   "losses": 9,
+   "p": 0.6636238098144531,
+   "ci95_points": [
+    -2.2,
+    4.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -2.4,
+    5.2
+   ],
+   "tasks_p": 0.75,
+   "changing": 0.07,
+   "detectable": {
+    "60": 12.9,
+    "150": 6.1,
+    "300": 4.4
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 26,
+   "pooled_runs": 900,
+   "better": 29,
+   "worse": 15,
+   "pooled_p": 0.0072950248419374475,
+   "where": {
+    "bin, familiar": [
+     0,
+     1
+    ],
+    "bin, unfamiliar": [
+     1,
+     1
+    ],
+    "bowl, familiar": [
+     0,
+     1
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     0,
+     1
+    ],
+    "plate, unfamiliar": [
+     0,
+     1
+    ],
+    "rack, familiar": [
+     1,
+     1
+    ],
+    "rack, unfamiliar": [
+     1,
+     2
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ],
+    "shelf, familiar": [
+     0,
+     1
+    ],
+    "sink, familiar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    2,
+    42,
+    61,
+    76,
+    88,
+    90,
+    107,
+    116,
+    133,
+    1,
+    51,
+    61
+   ],
+   "lost": [
+    18,
+    28,
+    32,
+    56,
+    63,
+    148,
+    99,
+    131,
+    133
+   ],
+   "against": "round4",
+   "what": "gentle, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "rooms": "all",
+   "by": "gentle",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "gentle": {
+    "a": 213,
+    "b": 219,
+    "gains": 17,
+    "losses": 11
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     1052
+    ],
+    [
+     0,
+     1084
+    ]
+   ],
+   "taken_by_hits": [
+    6,
+    8
+   ],
+   "taken_by_way": [
+    4,
+    3
+   ],
+   "dropped": {},
+   "tasks_changed": 9,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 213,
+   "b": 219,
+   "gains": 17,
+   "losses": 11,
+   "p": 0.34492845088243484,
+   "ci95_points": [
+    -1.5,
+    5.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -2.9,
+    6.9
+   ],
+   "tasks_p": 0.5078125,
+   "changing": 0.09333333333333334,
+   "detectable": {
+    "60": 12.9,
+    "150": 7.1,
+    "300": 5.1
+   },
+   "conditions": [
+    "firstbuild",
+    "firstbuild-high",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 32,
+   "pooled_runs": 1200,
+   "better": 34,
+   "worse": 22,
+   "pooled_p": 0.015620726759247083,
+   "where": {
+    "bin, familiar": [
+     0,
+     1
+    ],
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, familiar": [
+     0,
+     4
+    ],
+    "bowl, unfamiliar": [
+     1,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "mug, unfamiliar": [
+     2,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     3
+    ],
+    "plate, unfamiliar": [
+     1,
+     1
+    ],
+    "rack, familiar": [
+     1,
+     2
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ],
+    "shelf, familiar": [
+     1,
+     0
+    ],
+    "sink, familiar": [
+     2,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    42,
+    61,
+    69,
+    71,
+    76,
+    88,
+    90,
+    102,
+    107,
+    133,
+    136,
+    1,
+    51,
+    61,
+    123,
+    138
+   ],
+   "lost": [
+    33,
+    63,
+    77,
+    86,
+    122,
+    32,
+    33,
+    43,
+    77,
+    93,
+    133
+   ],
+   "against": "round4",
+   "what": "gentle, firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "by": "delivered",
+   "n": 300,
+   "a": 163,
+   "b": 173,
+   "gains": 10,
+   "losses": 0,
+   "p": 0.001953125,
+   "ci95_points": [
+    1.8,
+    6.0
+   ],
+   "tasks95_points": [
+    0.3,
+    7.1
+   ],
+   "against": "round4",
+   "what": "delivered, none"
+  },
+  {
+   "condition": "mid",
+   "by": "delivered",
+   "n": 300,
+   "a": 157,
+   "b": 165,
+   "gains": 8,
+   "losses": 0,
+   "p": 0.0078125,
+   "ci95_points": [
+    1.4,
+    5.2
+   ],
+   "tasks95_points": [
+    0.4,
+    6.1
+   ],
+   "against": "round4",
+   "what": "delivered, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "by": "delivered",
+   "n": 300,
+   "a": 144,
+   "b": 150,
+   "gains": 6,
+   "losses": 0,
+   "p": 0.03125,
+   "ci95_points": [
+    0.7,
+    4.3
+   ],
+   "tasks95_points": [
+    -0.3,
+    5.4
+   ],
+   "against": "round4",
+   "what": "delivered, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "by": "delivered",
+   "n": 300,
+   "a": 155,
+   "b": 163,
+   "gains": 8,
+   "losses": 0,
+   "p": 0.0078125,
+   "ci95_points": [
+    1.4,
+    5.2
+   ],
+   "tasks95_points": [
+    0.0,
+    6.1
+   ],
+   "against": "round4",
+   "what": "delivered, firstbuild-high"
+  },
+  {
+   "condition": "none",
+   "by": "strict",
+   "n": 300,
+   "a": 156,
+   "b": 166,
+   "gains": 10,
+   "losses": 0,
+   "p": 0.001953125,
+   "ci95_points": [
+    1.8,
+    6.0
+   ],
+   "tasks95_points": [
+    0.3,
+    7.1
+   ],
+   "against": "round4",
+   "what": "strict, none"
+  },
+  {
+   "condition": "mid",
+   "by": "strict",
+   "n": 300,
+   "a": 149,
+   "b": 158,
+   "gains": 10,
+   "losses": 1,
+   "p": 0.01171875,
+   "ci95_points": [
+    1.0,
+    5.7
+   ],
+   "tasks95_points": [
+    0.4,
+    6.4
+   ],
+   "against": "round4",
+   "what": "strict, mid"
+  },
+  {
+   "condition": "firstbuild",
+   "by": "strict",
+   "n": 300,
+   "a": 125,
+   "b": 132,
+   "gains": 7,
+   "losses": 0,
+   "p": 0.015625,
+   "ci95_points": [
+    1.0,
+    4.7
+   ],
+   "tasks95_points": [
+    0.1,
+    5.7
+   ],
+   "against": "round4",
+   "what": "strict, firstbuild"
+  },
+  {
+   "condition": "firstbuild-high",
+   "by": "strict",
+   "n": 300,
+   "a": 134,
+   "b": 143,
+   "gains": 9,
+   "losses": 0,
+   "p": 0.00390625,
+   "ci95_points": [
+    1.6,
+    5.6
+   ],
+   "tasks95_points": [
+    0.4,
+    6.4
+   ],
+   "against": "round4",
+   "what": "strict, firstbuild-high"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "gentle": {
+    "a": 104,
+    "b": 107,
+    "gains": 9,
+    "losses": 6
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 5,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 114,
+   "b": 122,
+   "gains": 8,
+   "losses": 0,
+   "p": 0.0078125,
+   "ci95_points": [
+    2.7,
+    10.2
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    0.8,
+    10.2
+   ],
+   "tasks_p": 0.0625,
+   "changing": 0.05333333333333334,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 27,
+   "pooled_runs": 450,
+   "better": 15,
+   "worse": 0,
+   "pooled_p": 6.103515625e-05,
+   "where": {
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    61,
+    76,
+    88,
+    107,
+    116,
+    123,
+    137
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "firstbuild, once02"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "gentle": {
+    "a": 103,
+    "b": 103,
+    "gains": 3,
+    "losses": 3
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "taken_by_hits": [
+    3,
+    4
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 3,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 109,
+   "b": 113,
+   "gains": 4,
+   "losses": 0,
+   "p": 0.125,
+   "ci95_points": [
+    0.1,
+    6.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -0.4,
+    6.7
+   ],
+   "tasks_p": 0.25,
+   "changing": 0.02666666666666667,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 16,
+   "pooled_runs": 450,
+   "better": 10,
+   "worse": 0,
+   "pooled_p": 0.001953125,
+   "where": {
+    "bin, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    1,
+    51,
+    116,
+    121
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "firstbuild, once03"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "gentle": {
+    "a": 112,
+    "b": 124,
+    "gains": 13,
+    "losses": 1
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     396
+    ],
+    [
+     0,
+     411
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 6,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 120,
+   "b": 131,
+   "gains": 11,
+   "losses": 0,
+   "p": 0.0009765625,
+   "ci95_points": [
+    4.1,
+    12.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    2.0,
+    12.7
+   ],
+   "tasks_p": 0.03125,
+   "changing": 0.07333333333333333,
+   "detectable": {
+    "60": 12.9,
+    "150": 6.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 27,
+   "pooled_runs": 450,
+   "better": 15,
+   "worse": 0,
+   "pooled_p": 6.103515625e-05,
+   "where": {
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    48,
+    61,
+    76,
+    88,
+    90,
+    105,
+    107,
+    116,
+    123,
+    137
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "mid, once02"
+  },
+  {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "gentle": {
+    "a": 111,
+    "b": 111,
+    "gains": 4,
+    "losses": 4
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     393
+    ],
+    [
+     0,
+     402
+    ]
+   ],
+   "taken_by_hits": [
+    3,
+    4
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 5,
+   "had": [
+    150,
+    150
+   ],
+   "both": 150,
+   "n": 150,
+   "a": 117,
+   "b": 124,
+   "gains": 7,
+   "losses": 0,
+   "p": 0.015625,
+   "ci95_points": [
+    2.1,
+    9.3
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    0.9,
+    9.3
+   ],
+   "tasks_p": 0.0625,
+   "changing": 0.04666666666666667,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 16,
+   "pooled_runs": 450,
+   "better": 10,
+   "worse": 0,
+   "pooled_p": 0.001953125,
+   "where": {
+    "bin, unfamiliar": [
+     2,
+     0
+    ],
+    "bowl, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     2,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    48,
+    51,
+    71,
+    116,
+    121,
+    137,
+    138
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "mid, once03"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "familiar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "gentle": {
+    "a": 128,
+    "b": 129,
+    "gains": 6,
+    "losses": 5
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 2,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 141,
+   "b": 145,
+   "gains": 4,
+   "losses": 0,
+   "p": 0.125,
+   "ci95_points": [
+    0.1,
+    6.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -0.4,
+    8.0
+   ],
+   "tasks_p": 0.5,
+   "changing": 0.02666666666666667,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 8,
+   "pooled_runs": 450,
+   "better": 5,
+   "worse": 0,
+   "pooled_p": 0.0625,
+   "where": {
+    "mug, familiar": [
+     3,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    61,
+    123,
+    1,
+    121
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "firstbuild, familiar"
+  },
+  {
+   "condition": "firstbuild",
+   "rooms": "unfamiliar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "gentle": {
+    "a": 79,
+    "b": 81,
+    "gains": 6,
+    "losses": 4
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "taken_by_hits": [
+    3,
+    4
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 5,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 82,
+   "b": 90,
+   "gains": 8,
+   "losses": 0,
+   "p": 0.0078125,
+   "ci95_points": [
+    2.7,
+    10.2
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    0.8,
+    10.6
+   ],
+   "tasks_p": 0.0625,
+   "changing": 0.05333333333333334,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.3
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 35,
+   "pooled_runs": 450,
+   "better": 20,
+   "worse": 0,
+   "pooled_p": 1.9073486328125e-06,
+   "where": {
+    "bin, unfamiliar": [
+     3,
+     0
+    ],
+    "bowl, unfamiliar": [
+     2,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    76,
+    88,
+    107,
+    116,
+    137,
+    51,
+    116
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "firstbuild, unfamiliar"
+  },
+  {
+   "condition": "mid",
+   "rooms": "familiar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "gentle": {
+    "a": 138,
+    "b": 142,
+    "gains": 8,
+    "losses": 4
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     450
+    ],
+    [
+     0,
+     450
+    ]
+   ],
+   "taken_by_hits": [
+    1,
+    1
+   ],
+   "taken_by_way": [
+    0,
+    0
+   ],
+   "dropped": {},
+   "tasks_changed": 3,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 145,
+   "b": 149,
+   "gains": 4,
+   "losses": 0,
+   "p": 0.125,
+   "ci95_points": [
+    0.1,
+    6.7
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -0.4,
+    6.7
+   ],
+   "tasks_p": 0.25,
+   "changing": 0.02666666666666667,
+   "detectable": {
+    "60": 12.9,
+    "150": 5.2
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 8,
+   "pooled_runs": 450,
+   "better": 5,
+   "worse": 0,
+   "pooled_p": 0.0625,
+   "where": {
+    "cup, familiar": [
+     1,
+     0
+    ],
+    "mug, familiar": [
+     2,
+     0
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    61,
+    90,
+    123,
+    121
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "mid, familiar"
+  },
+  {
+   "condition": "mid",
+   "rooms": "unfamiliar",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "gentle": {
+    "a": 85,
+    "b": 93,
+    "gains": 9,
+    "losses": 1
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     339
+    ],
+    [
+     0,
+     363
+    ]
+   ],
+   "taken_by_hits": [
+    3,
+    4
+   ],
+   "taken_by_way": [
+    2,
+    2
+   ],
+   "dropped": {},
+   "tasks_changed": 7,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 150,
+   "a": 92,
+   "b": 106,
+   "gains": 14,
+   "losses": 0,
+   "p": 0.0001220703125,
+   "ci95_points": [
+    5.6,
+    15.1
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    2.5,
+    16.9
+   ],
+   "tasks_p": 0.015625,
+   "changing": 0.09333333333333334,
+   "detectable": {
+    "60": 12.9,
+    "150": 7.1
+   },
+   "conditions": [
+    "firstbuild",
+    "mid",
+    "none"
+   ],
+   "pooled_change": 35,
+   "pooled_runs": 450,
+   "better": 20,
+   "worse": 0,
+   "pooled_p": 1.9073486328125e-06,
+   "where": {
+    "bin, unfamiliar": [
+     4,
+     0
+    ],
+    "bowl, unfamiliar": [
+     3,
+     0
+    ],
+    "cup, unfamiliar": [
+     1,
+     0
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     0
+    ],
+    "rack, unfamiliar": [
+     1,
+     0
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ]
+   },
+   "gained": [
+    11,
+    48,
+    76,
+    88,
+    105,
+    107,
+    116,
+    137,
+    48,
+    51,
+    71,
+    116,
+    137,
+    138
+   ],
+   "lost": [],
+   "against": "round4",
+   "what": "mid, unfamiliar"
+  }
+ ],
+ "known": {
+  "mid": {
+   "condition": "mid",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "gentle": {
+    "a": 246,
+    "b": 235,
+    "gains": 13,
+    "losses": 24
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    0,
+    2
+   ],
+   "dropped": {
+    "none": [
+     300,
+     0
+    ]
+   },
+   "tasks_changed": 11,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 265,
+   "b": 255,
+   "gains": 8,
+   "losses": 18,
+   "p": 0.07551869750022888,
+   "ci95_points": [
+    -7.0,
+    -0.0
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -7.0,
+    0.1
+   ],
+   "tasks_p": 0.0869140625,
+   "changing": 0.08666666666666667,
+   "detectable": {
+    "60": 12.9,
+    "150": 6.8,
+    "300": 4.9
+   },
+   "conditions": [
+    "firstbuild",
+    "mid"
+   ],
+   "pooled_change": -26,
+   "pooled_runs": 600,
+   "better": 16,
+   "worse": 31,
+   "pooled_p": 0.016201039162979214,
+   "where": {
+    "bin, unfamiliar": [
+     0,
+     3
+    ],
+    "bowl, unfamiliar": [
+     1,
+     3
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     0,
+     2
+    ],
+    "mug, unfamiliar": [
+     0,
+     1
+    ],
+    "plate, familiar": [
+     1,
+     0
+    ],
+    "plate, unfamiliar": [
+     3,
+     3
+    ],
+    "rack, unfamiliar": [
+     0,
+     1
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     0
+    ],
+    "shelf, familiar": [
+     0,
+     1
+    ],
+    "sink, unfamiliar": [
+     1,
+     2
+    ],
+    "spoon, unfamiliar": [
+     0,
+     2
+    ]
+   },
+   "gained": [
+    48,
+    108,
+    113,
+    117,
+    123,
+    141,
+    107,
+    138
+   ],
+   "lost": [
+    3,
+    16,
+    19,
+    57,
+    62,
+    87,
+    2,
+    3,
+    11,
+    28,
+    55,
+    56,
+    62,
+    63,
+    69,
+    109,
+    115,
+    146
+   ]
+  },
+  "firstbuild": {
+   "condition": "firstbuild",
+   "rooms": "all",
+   "by": "touch",
+   "study": false,
+   "assumes": [
+    [],
+    [
+     "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+     "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+     "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+     "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+    ]
+   ],
+   "press_limit_N": 10.0,
+   "press_unknown": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "gentle": {
+    "a": 224,
+    "b": 210,
+    "gains": 18,
+    "losses": 32
+   },
+   "rule": "hard hits and pushes count",
+   "without_hits": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "without_way": [
+    [
+     0,
+     554
+    ],
+    [
+     0,
+     542
+    ]
+   ],
+   "taken_by_hits": [
+    2,
+    5
+   ],
+   "taken_by_way": [
+    0,
+    2
+   ],
+   "dropped": {
+    "none": [
+     300,
+     0
+    ]
+   },
+   "tasks_changed": 13,
+   "had": [
+    300,
+    300
+   ],
+   "both": 300,
+   "n": 300,
+   "a": 251,
+   "b": 235,
+   "gains": 14,
+   "losses": 30,
+   "p": 0.022628841205914796,
+   "ci95_points": [
+    -9.9,
+    -1.0
+   ],
+   "tasks": 15,
+   "tasks95_points": [
+    -9.9,
+    -1.0
+   ],
+   "tasks_p": 0.01171875,
+   "changing": 0.14666666666666667,
+   "detectable": {
+    "60": 13.7,
+    "150": 9.0,
+    "300": 6.4
+   },
+   "conditions": [
+    "firstbuild",
+    "mid"
+   ],
+   "pooled_change": -26,
+   "pooled_runs": 600,
+   "better": 16,
+   "worse": 31,
+   "pooled_p": 0.016201039162979214,
+   "where": {
+    "bin, unfamiliar": [
+     1,
+     4
+    ],
+    "bowl, unfamiliar": [
+     2,
+     5
+    ],
+    "cup, unfamiliar": [
+     0,
+     1
+    ],
+    "cupboard, unfamiliar": [
+     1,
+     0
+    ],
+    "handoff, unfamiliar": [
+     1,
+     1
+    ],
+    "mug, familiar": [
+     0,
+     1
+    ],
+    "mug, unfamiliar": [
+     1,
+     0
+    ],
+    "palmbrush, unfamiliar": [
+     0,
+     2
+    ],
+    "plate, familiar": [
+     2,
+     0
+    ],
+    "plate, unfamiliar": [
+     1,
+     5
+    ],
+    "rack, unfamiliar": [
+     0,
+     3
+    ],
+    "scrubber, unfamiliar": [
+     1,
+     2
+    ],
+    "shelf, familiar": [
+     2,
+     2
+    ],
+    "sink, unfamiliar": [
+     1,
+     2
+    ],
+    "spoon, unfamiliar": [
+     1,
+     2
+    ]
+   },
+   "gained": [
+    2,
+    10,
+    108,
+    113,
+    117,
+    123,
+    137,
+    141,
+    33,
+    39,
+    76,
+    79,
+    116,
+    129
+   ],
+   "lost": [
+    1,
+    3,
+    19,
+    39,
+    57,
+    62,
+    74,
+    87,
+    105,
+    111,
+    118,
+    2,
+    3,
+    11,
+    28,
+    47,
+    48,
+    55,
+    56,
+    59,
+    62,
+    63,
+    66,
+    69,
+    71,
+    109,
+    137,
+    138,
+    146,
+    148
+   ]
+  }
+ },
+ "pressed_above_10_N": {
+  "candidate camera none": 17,
+  "round4 camera none": 15,
+  "base camera none": 27,
+  "candidate camera mid": 20,
+  "round4 camera mid": 14,
+  "base camera mid": 21,
+  "candidate camera firstbuild": 25,
+  "round4 camera firstbuild": 16,
+  "base camera firstbuild": 17,
+  "candidate camera firstbuild-high": 31,
+  "round4 camera firstbuild-high": 19,
+  "base camera firstbuild-high": 25,
+  "round4 known mid": 19,
+  "round4 known firstbuild": 27
+ },
+ "assumes": [
+  "the switch edge, where the camera sees the room, takes the left and right ends of the worktop (0.66 m from the middle of the robot, felt for only where no side panel was seen) and the place of the draining board (at a fixed distance from the cup) from the known measures of the simulated kitchens, not from the picture. Of the edges only the front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
+  "the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the simulation, so what 22 N do to a thin cup is untested",
+  "the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface that is cleaner",
+  "the switch tops takes the top of a return beside the robot as level over the first 40 to 440 mm, which the picture does not show: that holds in every simulated room, but a real return that steps up there would be hit. Thin objects that stand on a counter beside the robot are mostly not seen, and would be hit too"
+ ],
+ "broke": 0,
+ "broken": [],
+ "stands_if_broken_had_delivered": null,
+ "again": [],
+ "left_out": 0,
+ "strangers": {}
+}
