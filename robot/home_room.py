@@ -74,6 +74,10 @@ def room(d):
         width=min(.65,d["aisle"]*.5-.030)
         pieces.append(block("upper_unit",(wall-depth,0.,d["z"]+d["under"]+.198),
                             (depth,width,.198),CREAM))
+        if d.get("steps"):  # control/see.py: a guessed cabinet of several depths, each as low as nothing was seen to pass under it
+            top=d["z"]+d["under"]+.396
+            pieces[-1:]=[block("upper_unit"+str(n or ""),((a+b)*.5,0.,(z+top)*.5),((b-a)*.5,width,(top-z)*.5),CREAM)
+                         for n,(a,b,z) in enumerate(d["steps"])]
     return "".join(pieces)
 
 

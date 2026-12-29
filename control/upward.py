@@ -13,10 +13,11 @@ import numpy as np
 
 from fable import kin, skills
 
-from . import wide
-from .core import COMPILED, CHECK, SETUP, search_s
+from . import ample, wide
+from .core import CHECK, COMPILED, SETUP
 
 DRAWS, REFINED, TRIED, CHECKS = 10000, 15000, 300, 200000       # as in control/wide.py, fewer: there is less to choose from
+SEVERAL, THINKS = 12, 45.                        # programs that are compared, and s of thinking after which none is looked for once there is one
 UP = -.75, -.06                                 # rad, pitch of the hand: fingers up
 HOLD = .150, .176                               # m from the wrist to the axis of the article: the steel of the pads ends at 170, the strip in front of it at 182
 RISES = ((.012, 0.), (.010, 0.), (.008, 0.), (.0065, 0.), (.004, .03), (.002, .045), (0., .055), (0., .065))    # m that the wrist rises, rad that the hand tilts more
@@ -82,42 +83,54 @@ def slower(prog, fast=FAST):
     return prog.finish()
 
 
-def plan(case, room, prepare=None, left=np.inf, **options):
-    """-> (program or None, note). As control.wide.plan."""
-    if room["item"] not in skills.SINGLE or room["item"] == "spoon":
-        return None, dict(tried=0, why="one arm and an article that stands only")
+def pick(case, room, prepare, left, search, ways, drawn, name, tune=None, **options):
+    """What control/handle.py shares: draw poses, let the skill check whole actions with them, and among up to SEVERAL programs take the one that risks least (control/ample.py), not the
+    first: a hand under a board or a cabinet has a few millimetres on every side, and which of them an error eats depends on the plan. -> (program or None, note)"""
     skill = skills.make(case, room, **options)
     how = prepare(skill) if prepare else None
     kept = wide.DRAWS, wide.REFINED
-    s, prog = Search(skill, case["seed"]), None
+    s, prog = search(skill), None
     try:
-        wide.DRAWS, wide.REFINED = DRAWS, REFINED
+        wide.DRAWS, wide.REFINED = drawn
         pool = s.best()
     finally:
         wide.DRAWS, wide.REFINED = kept
     ways(skill)
-    tried, more, poses = 0, {}, s.checks
+    tried, more, poses, found = 0, {}, s.checks, []
     each = COMPILED if how == "c" else CHECK
+    shifted = ample.Shifted(case, room, prepare)
+
+    def spent():
+        return SETUP + each * (s.checks + skill.p.calls) + (ample.LOOK if how == "c" else CHECK) * shifted.p.calls
 
     def whole(z):
         nonlocal tried
         tcp, width = s.grasp(z)
-        g = skills.Grasp(f"up{tried}", tcp, width, 5. if room["item"] == "block" else 9., f"up{tried}")
+        g = skills.Grasp(f"{name}{tried}", tcp, width, 5. if room["item"] in ("spoon", "block") else 9., f"{name}{tried}")
         tried += 1
         c, parts = skill.candidate(z["tag"], z["branch"], z["shift"], g, s.origin, s.goal + [z["gx"], z["gy"], 0.], s.theta + z["turn"])
-        found = None if c is None else slower(skill.program((c, dict(parts, turn=z["turn"]))))
-        return found if found is not None and found.check["feasible"] else None
-    for v, z in pool[:TRIED]:
-        if v < skill.near or skill.p.calls > CHECKS or SETUP + each * (s.checks + skill.p.calls) > left:
+        got = None if c is None else skill.program((c, dict(parts, turn=z["turn"])))
+        if got is not None and tune:
+            got = tune(got)
+        return got if got is not None and got.check["feasible"] else None
+    for v, z in [x for x in pool if x[0] >= skill.near][:TRIED]:
+        if spent() > (min(left, THINKS) if found else left) or len(found) >= SEVERAL:
             break
-        prog = whole(z)
-        if prog is not None:
-            break
-    if prog is not None:
-        first = hypot(z["gx"], z["gy"])
-        nearer = wide.closer(s, whole, z, pool, lambda: SETUP + each * (s.checks + skill.p.calls) > left, prog.screen - wide.LESS)
-        prog, more = nearer or prog, dict(first_mm=round(1e3 * first, 1), nearer=nearer is not None)
-        prog.notes["up_deg"] = round(float(-np.degrees(kin.forward(prog.arms[prog.primary], next(x for x in prog.segments if x.name == "Grip").q0["ab".index(prog.primary)])[4])), 1)
-    checks = s.checks + skill.p.calls
-    return prog, dict(tried=tried, checks=checks, poses=poses, best_mm=round(1e3 * pool[0][0], 1), found=prog is not None, think_s=search_s(checks, how, room["item"]),
-                      stages=dict(skill.log), witness={k: dict(v.most_common(2)) for k, v in skill.witness.items() if v}, **more)
+        got = whole(z)
+        if got is not None:
+            # The height is taken as felt for before (control/edge.py or feel.py): nothing under a board stands 9 mm of it. An end place that is off the goal leaves less for the
+            # errors of the arm: 5 mm of it count as one offset of 24
+            found.append((shifted.risk(got, felt="Enter")[0] + hypot(z["gx"], z["gy"]) / .005, len(found), got, z))
+    if found:
+        risk, _, prog, z = min(found, key=lambda x: x[:2])
+        more = dict(first_mm=round(1e3 * hypot(z["gx"], z["gy"]), 1), found=len(found), risks=[round(x[0], 1) for x in found])
+        prog.notes["down_deg"] = round(float(np.degrees(ample.pitch(prog))), 1)
+    return prog, dict(dict(tried=tried, checks=s.checks + skill.p.calls, poses=poses, best_mm=round(1e3 * pool[0][0], 1), found=0, think_s=round(spent(), 2),
+                           stages=dict(skill.log), witness={k: dict(v.most_common(2)) for k, v in skill.witness.items() if v}), **more)
+
+
+def plan(case, room, prepare=None, left=np.inf, **options):
+    """-> (program or None, note). As control.wide.plan."""
+    if room["item"] not in skills.SINGLE or room["item"] == "spoon":
+        return None, dict(tried=0, why="one arm and an article that stands only")
+    return pick(case, room, prepare, left, lambda skill: Search(skill, case["seed"]), ways, (DRAWS, REFINED), "up", slower, **options)

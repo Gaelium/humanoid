@@ -6,7 +6,8 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
 Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge, unfold and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
-upward (both controllers) lets one hand reach in with its fingers tilted up where nothing else plans (control/upward.py).
+upward, handle and ride (both controllers) are asked where nothing else plans: fingers tilted up under a low board, a spoon by the end of its handle, a carry along the joints and with the
+base driving (control/upward.py, handle.py, ride.py). reread (camera only) reads the frame once more before they are asked.
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
@@ -31,6 +32,8 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     "front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
                force="the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the "
                      "simulation, so what 22 N do to a thin cup is untested",
+               reread="the switch reread takes a shelf board as level behind its front edge, with nothing hanging lower under it: the picture shows the opening at the front edge only. It also takes "
+                      "every round thing up to 58.8 mm wide and 125 mm high as one of the canisters of the simulated kitchens, and the jar as 117 to 155 mm high",
                stroke="the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface "
                       "that is cleaner")
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
@@ -42,6 +45,7 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
 LATER = 20.         # s of thinking that wide leaves for ample and edge
+SOONER = 10.        # s, the same for the second reading of a frame
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -51,6 +55,7 @@ class Plan:
     refusal: str = None
     believed: dict = None                       # the room the planner used
     info: dict = field(default_factory=dict)
+    spent: float = 0.                           # s of thinking behind a refusal, for a second reading of the frame
 
 
 def brief(request, machine, seed=0):
@@ -74,17 +79,32 @@ def assumes(options, controller):
     """What the switches of a run take for true, as sentences. ``options`` and ``controller`` as in its record. The study tops="strip" assumes nothing of the kind, and who is told
     the true room (known) knows where the worktop and the draining board end."""
     on = options.get("planner") or {}
-    return [ASSUMES["tops"]] * (on.get("tops") not in (None, False, "strip")) + [ASSUMES[k] for k in ("edge", "force") if controller == "camera" and on.get(k)] + [ASSUMES["stroke"]] * bool(on.get("stroke"))
+    return [ASSUMES["tops"]] * (on.get("tops") not in (None, False, "strip")) + [ASSUMES[k] for k in ("edge", "force", "reread") if controller == "camera" and on.get(k)] + [ASSUMES["stroke"]] * bool(on.get("stroke"))
 
 
-def _plan(case, room, options, think_s=0.):
+LAST = "upward", "handle", "ride"               # planners that are asked last, one after the other (control/upward.py, handle.py, ride.py)
+
+
+def _last(case, room, fast, on, options, left, info):
+    """What the usual lists and the wide search don't look for. -> (program or None, s of thinking)"""
+    from importlib import import_module
+    from rig.planner import accelerate
+    prog, spent = None, 0.
+    for name in LAST:
+        if on.get(name) and prog is None and left - spent > 5.:
+            prog, info[name] = import_module(f"control.{name}").plan(case, room, accelerate if fast else None, left=left - spent, **options)
+            spent += info[name].get("think_s", 0.)
+    return prog, spent
+
+
+def _plan(case, room, options, think_s=0., usual=True):
     """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
     refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
     stroke = options.pop("stroke", False) and room["item"] in WIPES
-    if stroke:                                  # package 3: the longer wipe first
+    if stroke and usual:                        # package 3: the longer wipe first
         longer = _plan(case, room, dict(options, travel=STROKE), think_s)
         asked = longer.info.get("roomy", {}).get("think_s")
         if asked is None:                       # without roomy the usual search is charged nowhere, but this one is an extra one
@@ -97,8 +117,8 @@ def _plan(case, room, options, think_s=0.):
         think_s += asked
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
-    upward = options.pop("upward", False)
-    if wide or ample or edge or upward:
+    last = {k: options.pop(k, False) for k in LAST}
+    if wide or ample or edge or any(last.values()):
         from control.core import LONGEST
     prepare, make = None, skills.make
     if fast:
@@ -109,7 +129,11 @@ def _plan(case, room, options, think_s=0.):
         from control.unfold import make
         if fast:
             from rig.planner import pair as prepare
-    if options.pop("roomy", False):             # package 3: ask for more clearance first
+    if not usual:                               # a second reading of the frame, after a refusal: the last planners only
+        options.pop("roomy", None)
+        skill = prog = None
+        how, wide = "", False
+    elif options.pop("roomy", False):           # package 3: ask for more clearance first
         from control import roomy
         prog, skill, how, extra = roomy.plan(case, room, prepare, make, **options)
         how, think_s = how or "python: switched off", think_s + extra.get("think_s", 0.)
@@ -134,10 +158,9 @@ def _plan(case, room, options, think_s=0.):
         from control import wide as w
         prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
         think_s += info["wide"].get("think_s", 0.)
-    if prog is None and upward:                 # package 3: fingers tilted up, for what stands deep under a low board. Only where nothing else has a plan
-        from control import upward as up
-        prog, info["upward"] = up.plan(case, room, accelerate if fast else None, left=LONGEST - think_s - LATER * bool(ample), **options)
-        think_s += info["upward"].get("think_s", 0.)
+    if prog is None and any(last.values()):     # package 3: other hands and other ways, only where nothing else has a plan
+        prog, spent = _last(case, room, fast, last, options, LONGEST - think_s - (LATER if usual else SOONER) * bool(ample), info)
+        think_s += spent
     if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
         from control import ample as a
         prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
@@ -151,10 +174,10 @@ def _plan(case, room, options, think_s=0.):
     if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
         from control import gentle
         info["land_s"] = pause if gentle.land(prog, pause) else 0.
-    if skill is None:
+    if skill is None and usual:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
-        return Plan(refusal="no_path", believed=room, info=info)
+        return Plan(refusal="no_path", believed=room, info=info, spent=think_s)
     return Plan(prog, believed=room, info=info)
 
 
@@ -164,8 +187,9 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, **options):
-    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, reread=False, **options):
+    """``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
+    ``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
     not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
@@ -196,14 +220,20 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
     look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
-    taken, note = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"), force=force, stroke=options.get("stroke"))), "camera"), {}
+    taken, note = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"), force=force, stroke=options.get("stroke"), reread=reread)), "camera"), {}
     if look or second:
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
+    last = {k: options.pop(k, False) for k in LAST} if reread else {}
     plan = _plan(case, room, options, note.get("think_s", 0.))
+    if reread and plan.refusal == "no_path" and any(last.values()):
+        from control import see
+        other, how = see.again(room, [(calibration, image), *([other] if second else [])])
+        then = _plan(case, other or room, {**{k: v for k, v in options.items() if k not in ("wide", "unfold", "stroke")}, **last}, plan.spent, usual=False)
+        plan = Plan(then.prog, then.refusal, then.believed, dict(plan.info, **{k: v for k, v in then.info.items() if k not in ("checks", "candidates", "search", "fast")}, reread=how))
     if force and plan.prog is not None:
         from control import force as f
-        plan.info["force"] = f.tighten(plan.prog, room, **(force if isinstance(force, dict) else {}))
+        plan.info["force"] = f.tighten(plan.prog, plan.believed, **(force if isinstance(force, dict) else {}))
     if note or taken:
         plan.info["seen"] = dict(note, **({"assumes": taken} if taken else {}))
     return plan
