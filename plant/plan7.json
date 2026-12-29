@@ -14,7 +14,7 @@
   "far, both, shelf and deeper at the same time, when press has been read. far acts only on dishes that have a plan, both only on dishes and bins that have none, deeper only on round articles that have a plan, shelf only on shelves that have none",
   "near, when far has been read",
   "over, when near has been read",
-  "beside, when all others have been read, because it can act on every task but shelf, drawer and cupboard. The brief has it before far. It comes last here so that nothing waits for it, and so that it is tried on the robot of which it will be a part"],
+  "beside, when press, dry, carton, loft and deeper have been read, because it can act on every task but shelf, drawer and cupboard. Until 29 December, 07:50 UTC it stood last of all here; the order of work of that day has it before far, near, over and the refused plans, as the brief does. Changed before any fresh request was planned"],
  "steps": {
   "press": {
    "question": "Does the robot press less often on what supports the article, without losing a delivery, when it holds a standing bin loosely, lets go slowly, follows a bin down, notices with level hands when a bowl stands, and moves slower near the table?",
@@ -52,7 +52,7 @@
    "from": [{"set":"fresh7","tasks":["bowl","plate","bin","mug","palmbrush","scrubber","handoff","spoon","cup","block","sink","rack"],"cells":"unfamiliar"}],
    "sees": true,
    "needs": [],
-   "after": ["press","dry","carton","loft","spoon","far","both","shelf","deeper","near","over"],
+   "after": ["press","dry","carton","loft","deeper"],
    "expected": "The estimate changes in about 8 of 100 unfamiliar rooms, the plan in most of these: 10 to 15 requests. None 1 more, mid 1 to 2 more, firstbuild 1 more with 1 lost. Presses are the risk: 13 to 19 in the study, without the step press.",
    "extra": "The detector alone on 300 further rooms (python -m plant.trial7 returns), no plan: 0 false allowed, a false one is a return that is believed where none stands within 10 mm. Known loss, whatever comes out: palm brush once03 119 at both first builds"},
   "far": {
