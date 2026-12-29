@@ -47,6 +47,7 @@ FLAT = .0017            # m: the spread of the points of a plane that is met hea
 LATE = 55, .025, .030   # points, m along the counter and m of height that a return beside the worktop shows at least
 RAYS = 20               # so many rays in a strip, or points on the upper edge, prove something
 THINK = .10             # s of computing per frame, all steps together (median 0.093 s on a slow core of this laptop, 0.069 on a fast one). The robot stands still for it
+AGAIN = .17             # s of computing per frame for the second reading (again): 0.02 to 0.16 s on a slow core for 9 requests that have no plan, the most for a guessed cabinet. Also where it finds nothing new
 
 
 def second():

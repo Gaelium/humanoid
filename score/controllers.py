@@ -330,7 +330,8 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     if reread and plan.refusal == "no_path" and any(last.values()):
         from control import see
         other, how = see.again(room, [(calibration, image), *([other] if second else [])])
-        plan.info["reread"] = how
+        how["think_s"] = see.AGAIN * (1 + bool(second))         # the robot stands still for this too, whether it helps or not
+        plan.info["reread"], plan.spent = how, plan.spent + how["think_s"]
         if other or room["item"] != "shelf":    # a shelf that can't be read again may have a canister for its jar
             then = _plan(case, other or room, {**{k: v for k, v in options.items() if k not in ("wide", "unfold", "stroke")}, **last}, plan.spent, usual=False)
             plan = Plan(then.prog, then.refusal, then.believed, dict(then.info, **plan.info))

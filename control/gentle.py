@@ -95,8 +95,6 @@ class Settings:
     edge: float = 0.            # share of the weight that the support carries at which the first edge of a bin is taken to stand. From then on the hands come down with ``tread`` only, and loosen to
                                 # ``stand``: held with 16 N it can't turn flat between the pads, and snaps flat under both arms with 12 N
     tread: float = .0005        # m/s
-    grasp: float = 0.           # m, jaw opening above which a hand on a dish has not closed on its wall, whatever its fingers do: one of them stands against the wall. It keeps the weak squeeze, so
-                                # that it does not push the dish ahead of it, tilted and scraping on its foot. The hand goes to the dish instead (``seek`` of control/centre.py)
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -420,7 +418,7 @@ class Gentle(Part):
             gaps = self.gaps.setdefault(k, deque(maxlen=16))
             if ctl.reading.fresh:
                 gaps.append(ctl.reading.jaw[k])
-            still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < (s.grasp if s.grasp and self.dish else ctl.prog.gap - .004)
+            still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < ctl.prog.gap - .004
             full = self.squeeze.get(k, s.soft)
             self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
