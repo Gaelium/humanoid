@@ -9,5 +9,10 @@
  "why": {"path": 20},
  "tasks": {"bowl": 5, "bin": 5, "plate": 8, "mug": 2},
  "familiar": 11,
- "run": [["fresh7", 17], ["fresh7", 159], ["fresh7", 142], ["fresh7", 72], ["fresh7", 70], ["fresh7", 113], ["fresh7", 71], ["fresh7", 58], ["fresh7", 140], ["fresh7", 176], ["fresh7", 98], ["fresh7", 118], ["fresh7", 143], ["fresh7", 93], ["fresh7", 3], ["fresh7", 175], ["fresh7", 84], ["fresh7", 33], ["fresh7", 148], ["fresh7", 20]]
+ "run": [["fresh7", 17], ["fresh7", 159], ["fresh7", 142], ["fresh7", 72], ["fresh7", 70], ["fresh7", 113], ["fresh7", 71], ["fresh7", 58], ["fresh7", 140], ["fresh7", 176], ["fresh7", 98], ["fresh7", 118], ["fresh7", 143], ["fresh7", 93], ["fresh7", 3], ["fresh7", 175], ["fresh7", 84], ["fresh7", 33], ["fresh7", 148], ["fresh7", 20]],
+ "batch": "p3m-press",
+ "state": "out",
+ "counts": {"none": {"of": 20, "before": 19, "after": 19, "above_10N": [6, 1], "won": [], "lost": []}, "mid": {"of": 20, "before": 15, "after": 16, "above_10N": [2, 3], "won": [["fresh7", 3]], "lost": []}, "firstbuild": {"of": 20, "before": 14, "after": 15, "above_10N": [8, 5], "won": [["fresh7", 3]], "lost": []}, "firstbuild-high": {"of": 20, "before": 18, "after": 18, "above_10N": [7, 7], "won": [], "lost": []}},
+ "bar": ["met: no delivery lost in any condition: 0 lost, 2 won", "MISSED: delivered runs above 10 N fall by at least a third: 23 to 16", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 0 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": false
 }
