@@ -1,0 +1,13 @@
+{
+ "step": "loft",
+ "base": [],
+ "plans": ["p3m-loft-plan"],
+ "looked": 66,
+ "could": 66,
+ "acts": 6,
+ "refused": {"a": 0, "b": 0},
+ "why": {"path": 5, "notes": 6},
+ "tasks": {"scrubber": 6},
+ "familiar": 0,
+ "run": [["fresh7", 233], ["fresh7", 225], ["fresh7", 241], ["fresh7", 221], ["fresh7", 259], ["fresh7", 235]]
+}

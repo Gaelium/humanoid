@@ -1,0 +1,13 @@
+{
+ "step": "carton",
+ "base": [],
+ "plans": ["p3m-carton-plan"],
+ "looked": 23,
+ "could": 78,
+ "acts": 20,
+ "refused": {"a": 3, "b": 3},
+ "why": {"effort": 20},
+ "tasks": {"handoff": 20},
+ "familiar": 12,
+ "run": [["fresh7", 308], ["fresh7", 311], ["fresh7", 338], ["fresh7", 312], ["fresh7", 310], ["homesfour", 103], ["fresh7", 326], ["fresh7", 320], ["fresh7", 329], ["homesfive", 281], ["homesfive", 43], ["homesfive", 100], ["fresh7", 304], ["fresh7", 301], ["homesfour", 282], ["fresh7", 303], ["homesthree", 222], ["fresh7", 316], ["fresh7", 324], ["homesthree", 101]]
+}

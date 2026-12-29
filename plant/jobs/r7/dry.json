@@ -1,0 +1,13 @@
+{
+ "step": "dry",
+ "base": [],
+ "plans": ["p3m-dry-plan"],
+ "looked": 66,
+ "could": 66,
+ "acts": 12,
+ "refused": {"a": 1, "b": 1},
+ "why": {"path": 12, "effort": 6, "notes": 12},
+ "tasks": {"palmbrush": 12},
+ "familiar": 0,
+ "run": [["fresh7", 201], ["fresh7", 181], ["fresh7", 211], ["fresh7", 203], ["fresh7", 197], ["fresh7", 195], ["fresh7", 217], ["fresh7", 215], ["fresh7", 199], ["fresh7", 187], ["fresh7", 213], ["fresh7", 191]]
+}
