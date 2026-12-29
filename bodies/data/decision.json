@@ -1,6 +1,25 @@
 {
  "v": 1,
- "about": "Words and settings for python -m bodies.decision. Counts come from compared.csv, prices from bodies/cost.py, plans from screen.json. Prices are those of the robot as it is drawn on 28 December 2026: printed hands, a force sensor in each wrist, yoke and drives (data/rates.json, drawn). The counts belong to simpler robots. Everything here is simulated or calculated; no body was built, bought or measured.",
+ "about": "Words and settings for python -m bodies.decision. Counts come from compared.csv, prices from bodies/cost.py, plans from screen.json. Prices are those of the robot as it is drawn on 28 December 2026: printed hands, a force sensor in each wrist, yoke and drives (data/rates.json, drawn). The counts belong to simpler robots. Everything here is simulated or calculated; no body was built, bought or measured. first: the words of the first screen. round4.means, smoke and options were written before the lists p6-r4-aharobot and p6-r4-flat had a result; round4.written says when, and they stay as they were. round4.result was written afterwards.",
+ "first": {
+  "date": "29 December 2026",
+  "recommended": "our own body with two arms, outboard155. Buy nothing for it now.",
+  "because": "Why not now: its wrist is not released, and two thirds of its sum are guesses. It may cost anything from 5,102 to 11,033 dollars. Buying is your decision.",
+  "others": [
+   "AhaRobot needed 130 of 150, a line fixed on 26 December before any result, and has 128. That is a close miss: against ours -12 to -1 points, where the rule allows -5. It is out by its price too: 6,559 dollars, where the rule allows 5,000.",
+   "The flat forearm shows no difference to ours (-8 to 2 points) and costs 10 dollars more.",
+   "XLeRobot's arms are too short. Its count is from before a repair of our search; since then 9 of 150 have a plan, so no count of it can be above 9."
+  ],
+  "change": [
+   "To buy ours: a released wrist, for which a bench trial has to settle the pressure on its clutch linings; written prices for its cut pieces and for the servos, with shipping and duty; and first picks with the real arm that show whether the assumed errors are right.",
+   "To take AhaRobot instead: a count within 5 points of ours, with settings made for its own arm and on requests that nobody has used; a wrist that fits its forearm for at most 98 dollars before tax, with servos at 14 dollars; and your word that the robot is never sold."
+  ],
+  "not_shown": [
+   "They come from development requests. Planner and controller were tuned on them with our body, which favours ours.",
+   "They belong to a robot with simpler hands, a lighter wrist and a perfect sensor. As drawn, our body delivers less: 200 against 214 of 240 runs. As drawn, the other bodies never ran, and the drawn wrist doesn't fit AhaRobot's forearm.",
+   "The exact room was given. With the camera the same controller delivers 223 where the exact room gives 251, of 300 other requests, on our body only."
+  ]
+ },
  "lists": {
   "outboard155": "base02",
   "outboard155_flat": "p6-cmp-outboard155_flat-known",
@@ -12,14 +31,26 @@
   "steps": "steps04"
  },
  "round4": {
-  "about": "The candidate of package 3, round 4 (plant/candidate.py: python -m plant.candidate say), with the exact room, on the three bodies that may still be chosen. Simulated, 150 requests of dev150. Ours is the finished list p3h-r4 of package 3; the two others were submitted on 26 December 2026. The list of ours has no runs under tuned, so there is nothing to compare there.",
+  "about": "The candidate of package 3, round 4 (plant/candidate.py: python -m plant.candidate say), with the exact room, on the three bodies that may still be chosen. Simulated, 150 requests of dev150. Ours is the list p3h-r4 of package 3; the two others were submitted on 26 December 2026 and finished on 29 December, 150 of 150 jobs each. The list of ours has no runs under tuned, so there is nothing to compare there.",
   "base": "p3h-r4",
   "lists": {
    "aharobot": "p6-r4-aharobot",
    "outboard155_flat": "p6-r4-flat"
   },
   "decides": "firstbuild",
-  "open": "OPEN on 28 December 2026, 150 jobs each. The words below that speak of a price were written anew on that day, before either list had a single result. python -m bodies.decision gather takes each of them when all its jobs are done. The answer comes when both are in.",
+  "written": {
+   "what counts": "26 December 2026",
+   "price": "28 December 2026",
+   "within": "28 December 2026",
+   "not within": "28 December 2026",
+   "if the guesses are too high": "28 December 2026, one number corrected on 29 December",
+   "what the lists do not run": "28 December 2026",
+   "how sure a miss is": "26 December 2026",
+   "the flat forearm": "26 December 2026",
+   "if the claim fails": "26 December 2026",
+   "smoke": "26 December 2026",
+   "options": "26 December 2026"
+  },
   "means": {
    "what counts": "Fixed on 26 December 2026, before either list had a result. The count delivered with touch as a first build (firstbuild) decides. Within 5 points means at most 7 of 150 requests fewer than the best of the three bodies. Ours delivered 137, so AhaRobot needs 130, and more if AhaRobot or the flat forearm beats 137. The intervals by request and by task stand beside the count and don't move the line. No errors (134 needed), mid and tuned are reported and decide nothing.",
    "price": "Written anew on 28 December 2026, before either list had a result. The price is that of the robot as it is drawn, with the force sensors that this controller needs and the wrist around them. With the 10% reserve ours lands at 6,953 dollars, the flat forearm at 6,963, and AhaRobot at 6,559 with the servo at the confirmed 20.63 and at 6,231 at 14. No price of the servo turns the rule any more: with servos for nothing AhaRobot lands at 5,539. Until 28 December the sums left out sensor units, yoke and drives, and 14.83 dollars a servo was the turning price.",
@@ -88,12 +119,24 @@
     "means": "the same",
     "says": "The same on every body: seconds per collision check, measured on this laptop, for which the robot stands still."
    }
-  ]
+  ],
+  "result": {
+   "date": "29 December 2026",
+   "says": [
+    "The line was missed. AhaRobot delivers 128 of 150 as a first build and needed 130; it is 6.0 points behind ours, where 5 are allowed. By the words fixed before, the miss is called close, because the interval by request, -12 to -1 points, still reaches above -5. The answer is the same.",
+    "Without errors AhaRobot is within 5 points (140, and 135 were needed, because the flat forearm has 142 there and not only the 141 of ours). With middle errors it is not (132 of 134). Neither decides.",
+    "AhaRobot lost 13 requests that ours delivered and won 4 that ours lost. Of the 13, two have no plan (plate 108, block 140), three went wrong on the way in (spoon 94, cup 105, sink 117), six while gripping or carrying (plates 3, 18 and 123, bowl 62, cup 15, hand-over 70), and in two the controller stopped (mugs 61 and 121).",
+    "Those two stops were real hits: the hand ran into the mug with about 40 N by its own reading and pressed it down with 129 N. On our body the program felt for an edge first on both requests, on AhaRobot it planned no such touch. With these two it would have met the line, so the miss may be the tuning and not the robot, as was said before. This was looked up after the result and moves nothing: the price keeps AhaRobot out either way.",
+    "Runs with a jump of the contact force above 1,000 N, named as the lead asked on 26 December: flat forearm, rack 28 without errors (11,902 N, a miss), and AhaRobot, bowl 62 with middle errors (2,354 N between two fingers, after the bowl was lost). No run of the three lists fails through one as a first build.",
+    "The claim on once01 held where it matters here (27 December, two separate agents: exact room, 128 against 75 of 150 as a first build), so the counts of round 4 decide and not those of the plain controller.",
+    "On 29 December no separate agent had counted these two lists again."
+   ]
+  }
  },
  "compared": [
   "Simulated only. 150 development requests (dev150: 15 tasks with 10 each, 75 in familiar and 75 in unfamiliar rooms), the exact room given (controller known), one condition at a time, and every body with the same planner, skills, hand and scorer.",
-  "The controller is the plain one of base02, without any step of package 3. Hard hits are judged by the older rule on both sides, because base02 kept no list of them.",
-  "These requests were used while the planner was made on outboard155, so they favour it. Nothing here was run on requests that nobody had seen.",
+  "Two controllers. The plain one of base02 has no step of package 3 and ran on all four bodies; its hard hits are judged by the older rule on both sides, because base02 kept no list of them. The one of round 4 ran on three bodies and is judged by the newer rules, which count every hit above 10 N.",
+  "These requests were used while planner and controller were made on outboard155, so they favour it. Nothing here was run on requests that nobody had seen.",
   "The counts and the prices belong to different robots. The runs have the common hand, a light wrist and a perfect force sensor; the prices are those of the hands, sensors and wrist that are drawn. On outboard155 the robot as drawn delivered 200 of 240 runs where the simpler one delivered 214, with the controller of round 4. On the other bodies it never ran."
  ],
  "bodies": {
@@ -101,29 +144,33 @@
    "payload": "not measured. Calculated: with the hand level it holds 3.9 kg at the torque of the model and 1.0 kg at what the wrist servos are rated for",
    "reach": "two links of .365 m; hand height .17 to 1.30 m",
    "effort": "high: own design, never built. About 127 lines, machined joints, belt reductions, two braked lifts, wiring of ten moving cables",
-   "risk": "no part of it was ever tested, and more than two thirds of its lines have no confirmed price. As a first build it came within 30 mm of tipping in 18 of 135 runs, all of them runs in which the hand or arm also hit something; AhaRobot did so in 0 of 134 as a first build and in 1 of 134 without errors",
-   "left_out": "laptop, depth camera, printer, tools, labour, spares, certification, wet protection"
+   "risk": "no part of it was ever tested, and more than two thirds of its lines have no confirmed price. As a first build with the plain controller it came within 30 mm of tipping in 18 of 135 runs, all of them runs in which the hand or arm also hit something; AhaRobot did so in 0 of 134 as a first build and in 1 of 134 without errors. With the controller of round 4 it was 0 of 141 for ours and 1 of 140 for AhaRobot",
+   "left_out": "laptop, depth camera, printer, tools, labour, spares, certification, wet protection",
+   "licence_short": "yes, our own design (CERN-OHL-P-2.0)"
   },
   "outboard155_flat": {
    "payload": "as outboard155",
    "reach": "as outboard155, and the forearm lies 26 mm lower over the hand, so it fits under more shelves (67 against 50 of 100 shelf requests planned)",
    "effort": "high: as outboard155, plus finding that tube",
    "risk": "as outboard155, and the 60 x 24 x 2 mm tube is an estimate that no supplier has confirmed",
-   "left_out": "as outboard155"
+   "left_out": "as outboard155",
+   "licence_short": "yes, our own design (CERN-OHL-P-2.0)"
   },
   "aharobot": {
    "payload": "1.5 kg an arm, published. Calculated with the common hand and wrist: as outboard155, because the wrist decides",
    "reach": ".75 m level reach published; hand height .11 to 1.30 m",
    "effort": "middle to high: built and documented by its makers, but 28 bus servos, printed joints and our own wrist, brakes and stop chain come on top",
    "risk": "the licence: never for sale, and changes must be shared under the same terms. The drawn wrist does not fit its forearm and would have to be drawn anew. Its price hangs on that wrist and on 30 servos, and its parts from China carry most duty of all bodies. The runs here flatter it: goals arrive at 200 Hz, its firmware takes 66, and it has less damping than the model",
-   "left_out": "as outboard155"
+   "left_out": "as outboard155",
+   "licence_short": "NO, its licence \"prohibits ANY commercial use\""
   },
   "xlerobot": {
    "payload": ".6 to 1 kg an arm, published without saying at which reach. Calculated: stretched level it can't hold up the common hand (.17 kg too heavy at 1.8 N m), and with the weight of its own jaw it holds .2 kg at 1.8 N m and nothing at the rated .981",
    "reach": ".36 m from the edge of the cart published, hand height .5 to 1.25 m, no lift; links of .116 and .135 m",
    "effort": "low: printed arms on a household cart, documented, but stop chain and brakes are ours",
    "risk": "its arms are too short and too weak for these tasks. Its makers call this version the last with these servos because of speed, noise and payload",
-   "left_out": "as outboard155"
+   "left_out": "as outboard155",
+   "licence_short": "yes, Apache-2.0"
   }
  },
  "cuts_note": "What is left out or replaced, by line of data/scope.csv: less = so many fewer, times = that share of the quantity, usd = another price with its source. The same cuts are made on every body, on the lines that it buys.",
@@ -379,7 +426,7 @@
    },
    "effect": {
     "outboard155": "loses bowl, plate, bin and handoff (40 of 150). The count is a ceiling: every other request as with two arms",
-    "aharobot": "as for outboard155. With the controller of package 3 nothing is known until the list p6-r4-aharobot is in"
+    "aharobot": "as for outboard155"
    },
    "open": {
     "outboard155": "half of the plates, hands, sensors, wrist pieces and machining is taken from the sums for two arms, packs are bought whole, and the ballast is a guess of 20 dollars",
@@ -402,31 +449,32 @@
   "As a first build it needs 66, and the counts alone don't rule that out: with the weight of its own jaw 79 and 91 are left at 1.8 N m, and with the common hand 78 and 89 at stall torque. But our own body keeps 72 of its 135 plans as a first build, and the same share of 115 is about 61. That share is an inference and was not run."
  ],
  "turn": [
-  "On outboard155 the controller of package 3 delivers 124 of 150 as a first build against 70 (checked by separate agents, with limits: simulated, development requests, a load cell in each hand, and 97 against 64 if pressing an object on its support above 10 N counted as a failure). It was never run on another body, so the order of the bodies under it is not known. Its successor, the candidate of round 4, has now been sent to run on two of them.",
-  "It can't change the recommendation any more, whatever the lists say. As drawn, with force sensors and wrist, AhaRobot lands at 6,559 dollars with the servo at 20.63, at 6,295 at the 15.30 that its own project page names and at 6,231 at 14. With servos for nothing it is 5,539, so no price of the servo brings it under 5,000 dollars. Until 28 December the sums left out sensor units, yoke and drives, and the turning price was 14.83 dollars. With one lift for both arms it would land at 6,210, and that was never simulated on it with any controller. With the wrist of its makers and no force sensor it lands at 4,926, or 4,664 with the servo at 14, but that robot never ran here and this controller can't work without the sensor. XLeRobot can't be saved by a controller, because at most 97 of 150 requests are in its reach with the cart at one stop for picking and placing, about 115 if it may drive in between, and 130 are needed without errors.",
-  "It does decide about one arm. With the plain controller, which delivers 5 of 40 requests for two arms as a first build, one arm is at most 4.0 points behind, near enough for the rule by its count, but as drawn it lands at 5,271 dollars and so it is over the ceiling; with the controller of package 3, which delivers 36 of those 40, it is at least 24 points behind as well. AhaRobot with one arm lands at 4,956 dollars. With the plain controller it is at most 3.3 points behind, so by the letter the rule would let it pass. It gives up the same 40 requests, and with the newer controller nothing is known of it.",
-  "The lists that settle it are open: the candidate of round 4 (plant/candidate.py) on aharobot and on outboard155_flat, p6-r4-aharobot and p6-r4-flat, exact room, conditions none, tuned, mid and firstbuild, all 150 requests of dev150, 150 jobs each, read against p3h-r4, the same controller on our own body. If ours stays the best body, AhaRobot needs 134 of 150 without errors and 130 as a first build. What each result will mean was written down before there was one, see the controller of round 4.",
-  "Before anybody chooses AhaRobot, the same list belongs on aharobot_66hz and aharobot_own, which have the makers' control rate and damping. bodies/trial.py lets the switches of package 3 through on aharobot and outboard155_flat only."
+  "No. As a first build, with the exact room, the controller of round 4 delivers 137 of 150 on our own body, 133 on the flat forearm and 128 on AhaRobot. With the plain controller it was 72, 73 and 71. Every body gained, ours most. The step before it, the controller of package 3 of 23 December, ran on outboard155 only: 124 of 150 against 70 (checked by separate agents, with limits: simulated, development requests, a load cell in each hand, and 97 against 64 if pressing an object on its support above 10 N counted as a failure).",
+  "By its price AhaRobot was out before the result. As drawn, with force sensors and wrist, AhaRobot lands at 6,559 dollars with the servo at 20.63, at 6,295 at the 15.30 that its own project page names and at 6,231 at 14. With servos for nothing it is 5,539, so no price of the servo brings it under 5,000 dollars. Until 28 December the sums left out sensor units, yoke and drives, and the turning price was 14.83 dollars. With one lift for both arms it would land at 6,210, and that was never simulated on it with any controller. With the wrist of its makers and no force sensor it lands at 4,926, or 4,664 with the servo at 14, but that robot never ran here and this controller can't work without the sensor. XLeRobot can't be saved by a controller, because at most 97 of 150 requests are in its reach with the cart at one stop for picking and placing, about 115 if it may drive in between, and 130 are needed without errors.",
+  "One arm is no way round it. The lead decided on 29 December 2026 that the rule means two arms, because hand-overs, bins, bowls and plates need both. By the letter, with the plain controller, which delivers 5 of 40 requests for two arms as a first build, one arm of ours is at most 4.0 points behind, near enough for the rule by its count, but as drawn it lands at 5,271 dollars and so it is over the ceiling. AhaRobot with one arm lands at 4,956 dollars. With the plain controller it is at most 3.3 points behind, so there the letter would let it pass. With the controller of round 4 that is over: it delivers 36 of those 40 on our own body and 32 on AhaRobot, and with one arm ours is at most 101 of 150, 24.0 points behind, and AhaRobot at most 96, 27.3 points behind.",
+  "The lists that settled it: p6-r4-aharobot and p6-r4-flat (commit efe8e07), the candidate of round 4 (plant/candidate.py), exact room, conditions none, tuned, mid and firstbuild, all 150 requests of dev150, 150 jobs each, read against p3h-r4, the same controller on our own body. AhaRobot needed 130 as a first build and 135 of 150 without errors. What each result would mean was written down before there was one, see the controller of round 4.",
+  "AhaRobot as its makers run it, with their control rate and damping (aharobot_66hz and aharobot_own), was not run with this controller. That list belongs before any choice of AhaRobot; as it is out, nobody needs it now. bodies/trial.py lets the switches of package 3 through on aharobot and outboard155_flat only."
  ],
  "recommendation": [
-  "The rule names no body with two arms, and at the prices expected here no price of the servo changes that: AhaRobot scores like ours (71 against 72 of 150 as a first build), but as drawn, with force sensors and wrist, it lands with the 10% reserve at 6,559 dollars with the servo at the confirmed 20.63 dollars, and at 6,231 with the servo at the 14 dollars of XLeRobot's parts list.",
-  "AhaRobot comes under 5,000 dollars with two lifts only without our wrist, at 4,926 with the one of its makers and no force sensor, a robot that no run of ours has and that the new controller can't use, or with one arm, at 4,956 and without the 40 requests that need two, and in any case only if it is never sold, because its licence forbids any commercial use; you have said that there is no plan to sell.",
-  "XLeRobot is out: it lands at 3,680 dollars, but its arms are too short, with at most 97 of 150 requests in reach if the cart stays at one stop for picking and placing and about 115 if it may drive in between, where 130 are needed without errors.",
-  "Our own body is the choice if you want to stay free to sell, but as drawn it is over 5,000 dollars in every version (6,953 as it is, 6,473 with one lift, every cheaper source and the 14 dollar servo), with one arm it lands at 5,271 (5,195 with that servo) and can't do bowl, plate, bin and handoff, 40 of the 150 requests, and with two arms a flat forearm scored 73 against 72 of 150 for about 10 dollars more.",
-  "Buying is your decision, but buy nothing for either body yet, because 66% of our sum is guessed and it lies anywhere from 5,102 to 11,033 dollars with every unconfirmed price at its low or its high end: first try the real arm, get a written price for the cut pieces of the wrist and for the servos, both with shipping and duty, and let us look for a cheaper wrist."
+  "Our own body with two arms, outboard155, is the choice: with the controller of round 4 it delivers most as a first build, 137 of 150, and it leaves you free to sell. As drawn it lands at 6,953 dollars with the 10% reserve. No version with two arms comes under 5,000: the cheapest that is offered, with one lift, every cheaper source and the 14 dollar servo, is 6,473.",
+  "Not with one arm: with one arm it lands at 5,271 dollars (5,195 with that servo) and can't do bowl, plate, bin and handoff, 40 of the 150 requests.",
+  "Not the flat forearm: it scored 133 against 137 of 150, and 73 against 72 of 150 with the plain controller, for about 10 dollars more. That shows no difference in either direction, so there is no reason to draw the arm anew.",
+  "Not AhaRobot: 128 against 137 of 150 where 130 were needed, and 71 against 72 of 150 with the plain controller. As drawn, with force sensors and wrist, it lands at 6,559 dollars with the servo at the confirmed 20.63, and at 6,231 with the servo at the 14 dollars of XLeRobot's parts list. It comes under 5,000 dollars with two lifts only without our wrist, at 4,926 with the one of its makers and no force sensor, a robot that no run of ours has and that the new controller can't use, or with one arm, at 4,956 and without the 40 requests that need two. And its licence forbids any commercial use; you have said that there is no plan to sell.",
+  "Not XLeRobot: it lands at 3,680 dollars, but its arms are too short, with at most 97 of 150 requests in reach if the cart stays at one stop for picking and placing and about 115 if it may drive in between, where 130 are needed without errors.",
+  "Buying is your decision, but buy nothing yet: the wrist is not released, 66% of our sum is guessed, and it lies anywhere from 5,102 to 11,033 dollars with every unconfirmed price at its low or its high end. First try the real arm, get a written price for the cut pieces of the wrist and for the servos, both with shipping and duty, and let us look for a cheaper wrist."
  ],
  "not_yet": [
   "The drawn wrists with their servos and force sensors (about 1,408 dollars before tax): nothing of them is released. The real arm first shows how much its servos sag, warm up and play under a steady load. If they hold less than assumed, the wrist changes on every body.",
   "Shoulder and elbow drives, spindles and links: the error sizes of a first build are assumptions. The first calibrated picks show whether they are right, and with them what stiffness the arm needs.",
   "Both hands beyond the printed test pieces, and the load cells: the real jaw shows whether feeling the table through the motors is enough.",
-  "Lifts, base, batteries and the stop chain: they depend on one arm or two, and on the body.",
-  "Anything for AhaRobot, until a wrist that fits it is drawn, has a price that keeps the robot under 5,000 dollars and has run on it with the new controller, and your word that the robot will never be sold.",
+  "Lifts, base, batteries and the stop chain: they no longer wait for the choice between one arm and two or between the bodies. They wait for the wrist and for the first picks of the real arm, because without those the robot can't work, and for your word on the whole sum.",
+  "Anything for AhaRobot: it missed the line by 2 of 150 requests and is over 5,000 dollars. It comes back only with a count within 5 points of ours, with a wrist that fits it, keeps the robot under 5,000 dollars and has run on it with the new controller, and with your word that the robot will never be sold.",
   "Duty is moving. An exclusion that could lower it for servos alone ends on 9 January 2027, which would leave AhaRobot at 6,389 dollars. A higher rate is proposed with comments until 5 January; it would lift AhaRobot to 6,642, or to 6,298 at 14 dollars a servo (data/rates.json). Neither turns the rule."
  ],
  "newer": {
   "xlerobot": "p6-xle2-known"
  },
- "newer_note": "gather takes a list from here in the place of the older one as soon as every job of it is done. It runs after the repair of our five-axis search, commit a160bb8. p6-xle2-light and p6-xle2-screen of the same commit were cancelled on 26 December 2026 before any job of them had run, because they decide nothing any more",
+ "newer_note": "gather takes a list from here in the place of the older one as soon as every job of it is done. p6-xle2-known runs after the repair of our five-axis search, commit a160bb8, and had not begun on 29 December 2026. It decides nothing any more: at most 9 of 150 can be delivered and 66 would be needed. p6-xle2-light and p6-xle2-screen of the same commit were cancelled on 26 December 2026 before any job of them had run",
  "own_wrist": {
   "about": "AhaRobot with the wrist of its makers: one servo for each axis (their firmware, data/bodies.json), so six servos fewer, no force sensor, no yoke and four parcels fewer. The printed hands stay in the price, but their palm is made for two roll servos and would need another seat. No run of ours has such a robot, and the controllers of package 3 need the sensor.",
   "cut": {
@@ -447,5 +495,6 @@
   "Cut pieces of the sensor units: a stiff block in place of leaves, hub and cell could save most of the 319 dollars of the sensor. The robot could not feel any more, and every controller of package 3 needs that: as a first build the plain controller delivers 72 of 150 and the one of round 4 delivers 137.",
   "Screws, spacers and glue of the yoke: fewer lengths and one shop could save perhaps 40 dollars, a guess. Nothing is lost if the strength classes stay, but the drawing has to be gone through for it.",
   "Without any loss that we know: the four bearings 3804 are counted at 17.82 dollars, and other pages have them from 7.60, which would save 41 dollars. The static rating of the cheaper one has to be read first: 693 N are asked."
- ]
+ ],
+ "older_list": "The count of xlerobot is from before the repair of our search. After it 9 of 150 are planned, so it can't be above 9 in any condition. The list p6-xle2-known (150 jobs, not run on 29 December 2026) would give the exact count and decides nothing. Its 47 of 1500 in the wider screen are from before the repair too, and that screen won't be repeated."
 }
