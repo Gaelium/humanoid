@@ -57,18 +57,25 @@ class Loft(unittest.TestCase):
         room = sets.request("once03", 66)["room"]
         origin = np.array([room["x"] + room["drive"], room["y"], room["z"]])
         usual = skills_wipe.sponge_grasps(room, origin, 20.)
-        both = skills_wipe.lofted(usual, .006)
+        both = skills_wipe.lofted(usual, .006, origin, origin[2] + 1.)
         self.assertEqual([id(g) for g in both if any(g is x for x in usual)], [id(g) for g in usual])
         more = [g for g in both if not any(g is x for x in usual)]
         self.assertEqual(len(more), sum(g.tcp[4] < 1. for g in usual))
-        thin = skills_wipe.lofted(usual, .006, origin[2] + .035)        # a block 35 mm high: a level hand 6 mm higher would hold it by 13 mm of its pads
+        thin = skills_wipe.lofted(usual, .006, origin, origin[2] + .035)        # a block 35 mm high: a level hand 6 mm higher would hold it by 13 mm of its pads
         self.assertEqual([g.family for g in thin if "+" in g.family], [g.family for g in more if g.tcp[4]])
-        high = skills_wipe.lofted(usual, .006, origin[2] + .043)
+        high = skills_wipe.lofted(usual, .006, origin, origin[2] + .043)
         self.assertEqual({g.family for g in high if g.tcp[4] == 0.}, {"side60+6", "side60", "side64"})
         for g in more:
             after = both[next(n for n, x in enumerate(both) if x is g) + 1]
             np.testing.assert_allclose(g.tcp - after.tcp, [0., 0., .006, 0., 0., 0.], atol=1e-12)
             self.assertNotEqual((g.label, g.family), (after.label, after.family))
+
+    def test_a_brush_is_not_held_by_the_tips_alone(self):
+        room = sets.request("once03", 59)["room"]
+        origin = np.array([room["x"] + room["drive"], room["y"], room["z"]])
+        level = {g.family for g in skills_wipe.lofted(skills_wipe.brush_grasps(room, origin, [np.pi / 2.]), .006, origin) if g.tcp[4] == 0. and "+" in g.family}
+        self.assertTrue(level)
+        self.assertFalse([name for name in level if name.endswith("x179+6")])
 
     def test_a_level_hand_goes_higher_and_other_plans_stay(self):
         tools = [(i, seen("once03", i, roomy=True, stroke=True, cabinet=True, rears=True, tops=True, walls=True),

@@ -90,7 +90,7 @@ def _plan(case, room, options, think_s=0.):
         if usual.prog is None or kin.forward(usual.prog.arms[grasp.grip], grasp.q0["ab".index(grasp.grip)], (grasp.base0, 0., 0.))[4] >= LEVEL:
             return usual
         higher = _plan(case, room, dict(options, up=LOFT), usual.prog.notes.get("think_s", think_s))
-        out = higher if higher.prog is not None and "+" in higher.prog.notes["grasp"] else usual
+        out = higher if higher.prog is not None and f"+{1000 * LOFT:.0f}/" in higher.prog.notes["grasp"] else usual
         out.info["loft"] = dict(on=out is higher, was=usual.prog.notes["grasp"], think_s=higher.info.get("roomy", {}).get("think_s"))
         if out is usual and higher.info.get("roomy"):       # what was asked in vain is thought all the same
             usual.prog.notes["think_s"] = round(usual.prog.notes.get("think_s", think_s) + higher.info["roomy"]["think_s"], 2)

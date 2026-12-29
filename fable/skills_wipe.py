@@ -209,15 +209,16 @@ def sponge_grasps(d, origin, force):
 
 
 BESIDE = .022      # m of the upright pads that stay beside the scrubbing block when it is held higher. With 11 and 13 mm the block slid through the hand while it wiped, 7 of 8 runs
+REACHED = .020      # m from the TCP to the middle of the tool. The noses end 29 mm beyond the TCP: with 24 mm and a first build 10 mm off, the tips close beyond the middle of the brush and it falls over
 
 
-def lofted(grasps, up, top=None):
+def lofted(grasps, up, origin, top=None):
     """Before every level or shallow pinch the same one ``up`` higher. A level hand holds with upright pads whose lower edge is planned 12 mm above the worktop, or 3 to 6 mm above the wet
     stock of a brush, and it never feels for the height: with the hands 6 mm low the pads land on it. ``top`` (m in the room): of a scrubbing block, which a level hand must not hold by
-    less than BESIDE."""
+    less than BESIDE. Without it the tool is a brush, and a level hand goes no higher where it holds it farther out than REACHED."""
     out = []
     for g in grasps:
-        slips = top is not None and g.tcp[4] == 0. and top - (g.tcp[2] + up - .048) < BESIDE
+        slips = g.tcp[4] == 0. and (np.linalg.norm(g.tcp[:2] - origin[:2]) > REACHED if top is None else top - (g.tcp[2] + up - .048) < BESIDE)
         if g.tcp[4] < 1. and not slips:
             out.append(replace(g, label=g.label.replace(g.family, f"{g.family}+{1000 * up:.0f}"), family=f"{g.family}+{1000 * up:.0f}", tcp=shifted(g.tcp, (0., 0., up))))
         out.append(g)
@@ -257,7 +258,7 @@ class Wipe(PickPlace):
             out = brush_grasps(d, origin, yaws, self.squeeze)
         else:
             out = sponge_grasps(d, origin, self.squeeze)
-        return lofted(out, self.up, None if self.kind == "palmbrush" else origin[2] + d["dims"][2]) if self.up else out
+        return lofted(out, self.up, origin, None if self.kind == "palmbrush" else origin[2] + d["dims"][2]) if self.up else out
 
     def tiers(self, origin):
         """Grasp candidates grouped by preference; a later group is used only if the earlier one fails.
