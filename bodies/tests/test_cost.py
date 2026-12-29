@@ -481,7 +481,7 @@ class Decision(unittest.TestCase):
         self.assertIn(f"{count['aharobot'] + 3} against {count['outboard155'] + 16 - had['outboard155']} of 150, inside the line of {z['needed']}", said)
         self.assertIn(f"on its {sum(not r['firstbuild'] for r in ran['aharobot'])} misses that have a plan", said)
         self.assertIn("It is a hint and no result", said)
-        self.assertIn("all 1,800 runs of the three lists get the verdict that is stored", said)
+        self.assertIn("all 1,800 runs with the exact room, 600 from each of the three lists, get the verdict that is stored", said)
         self.assertEqual(sum(len(lists[n]) for n in z["lists"].values()) * 4, 1800)                    # 150 requests, four conditions each
 
     def test_the_words_of_the_first_screen(self):
