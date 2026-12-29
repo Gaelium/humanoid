@@ -9,5 +9,9 @@
  "why": {},
  "tasks": {},
  "familiar": 0,
- "run": []
+ "run": [],
+ "state": "not shown",
+ "kept": true,
+ "decided": "NOT SHOWN: it acts on 0 of 51 spoons that no step has run. It stays by the rule of the brief, may stay if nothing was lost, and plant/candidate7.py has to name it as not shown. The lead may take it out: python -m plant.trial7 keep spoon no WHY",
+ "notes": ["9 of the 51 have no plan in either arm: 2 were not seen, and 7 were looked for in vain. The second reading of the picture is booked with .17 s since aa9fcc0, and the search for a grip at the end of the handle stops at 150 s of thinking in all"]
 }
