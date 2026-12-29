@@ -283,8 +283,8 @@ def bar(draw, takes_t, end, first, y, x0=24, x1=W - 24, phases=()):
         draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=RED, outline=INK)
 
 
-def card(picture, rows, good, gap=24, most=4, top=262):
-    """End card over the last picture. rows: (text, size, colour, bold). most: lines that one of them may take. top: px, where the first one begins"""
+def card(picture, rows, good, gap=24, most=4, top=262, whole=False):
+    """End card over the last picture. rows: (text, size, colour, bold). most: lines that one of them may take. top: px, where the first one begins. whole: the smallest letters go over the whole width, below the sign"""
     dark = Image.blend(picture, Image.new("RGB", picture.size, INK), .84)
     dark.paste(picture.crop((0, 0, W, 128)), (0, 0))
     draw = ImageDraw.Draw(dark)
@@ -293,17 +293,18 @@ def card(picture, rows, good, gap=24, most=4, top=262):
     sign(draw, 210, top + 68, 92, good)
     y = top
     for text, size, color, bold in rows:
-        y = put(draw, 350, y, text, size, color, bold, width=W - 350 - 120, most=most) + gap
+        x, right = (60, 60) if whole and size == clip.LEAST and y > top + 180 else (350, 120)
+        y = put(draw, x, y, text, size, color, bold, width=W - x - right, most=most) + gap
     if y > H:
         raise ValueError(f"The end card is {y} px high")
     return dark
 
 
 def full_card(picture, rows, good):
-    """card, with smaller letters below the verdict where there are more words than room, and at last with less space: a run with every switch has four sentences about what was assumed."""
-    for less, gap, top in [*((n, 24, 262) for n in range(0, 13, 2)), (12, 14, 262), (12, 6, 150)]:
+    """card, with smaller letters below the verdict where there are more words than room, then with less space, and at last with the small ones over the whole width: a run of plant/candidate7.py has seven sentences about what was assumed."""
+    for less, gap, top, *whole in [*((n, 24, 262) for n in range(0, 13, 2)), (12, 14, 262), (12, 6, 150), (12, 10, 150, True), (12, 6, 150, True)]:
         try:
-            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good, gap, top=top)
+            return card(picture, [rows[0], *((text, max(clip.LEAST, size - less), *more) for text, size, *more in rows[1:])], good, gap, top=top, whole=bool(whole))
         except ValueError as why:
             wrong = why
     raise wrong
@@ -371,8 +372,9 @@ def side(draw, r, shown):
     """The column beside the picture."""
     x, y, wide = 1314, 128 + WIDE[1] + 22, WIDE[0] - 8
     y = put(draw, x, y, "Controller", 26, TEAL, True)
-    many = len(words.switches(r["options"])) > 3
-    y = put(draw, x, y, who(draw, r, 26 if many else 30, wide, 3 + many), 26 if many else 30, width=wide, most=3 + many) + 10 - 7 * many
+    n = len(words.switches(r["options"]))
+    many, rows = n > 3, 3 + (n > 3) + (n > 19)           # plant/candidate6.py has 19 and plant/candidate7.py 24, whose newest names stand last
+    y = put(draw, x, y, who(draw, r, 26 if many else 30, wide, rows), 26 if many else 30, width=wide, most=rows) + 10 - 7 * many
     y = put(draw, x, y, "What is off, unknown to the robot", 26, TEAL, True)
     y = put(draw, x, y, words.errors(r["condition"]).split(": ", 1)[-1], 28, width=wide, most=5) + 10
     if shown:
@@ -543,7 +545,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
         owed = [[x for x in (words.ruled(r, ref), words.developed(r, ref), *words.assumed(r), words.sensor(r), words.drawn(r), words.unbuilt(r)) if x] for take, ref in zip(takes, refs) for r in [take["record"]]]
 
         def column(draw, n, less, small=True, brief=False):
-            """One run, with letters that are ``less`` px smaller. small: with the sentences that it owes. brief: with as many names of switches as two lines hold. -> the y below it"""
+            """One run, with letters that are ``less`` px smaller. small: with the sentences that it owes. brief: with as many names of switches as two lines hold, and 2 with less space between. -> the y below it"""
+            gap = 6 if brief == 2 else 14
             take, ref = takes[n], refs[n]
             x, r = n * (W - HALF[0]) + 40, take["record"]
             word, color = verdict_words(r)
@@ -552,11 +555,11 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             name = who(draw, r, 34 - less, 860, 3, True)
             name = name if name == words.controller(r) else words.controller(r, True)
             name = fewer(draw, name, 860, 2) if brief else name
-            y = put(draw, x, y + 34, name, 34 - less, bold=True, width=860, most=max(3, len(clip.lines(draw, name, clip.LEAST, 860, True)[0]))) + 14        # the 19 steps of round 6 need a fourth line, and all of round 7 a fifth
-            y = put(draw, x, y, words.reason(r, take.moments), 36 - less, width=860, most=7) + 14
+            y = put(draw, x, y + 20 + gap, name, 34 - less, bold=True, width=860, most=max(3, len(clip.lines(draw, name, clip.LEAST, 860, True)[0]))) + gap        # the 19 steps of round 6 need a fourth line, and all of round 7 a fifth
+            y = put(draw, x, y, words.reason(r, take.moments), 36 - less, width=860, most=7) + gap
             if r["cause"] != "none":
-                y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + 14
-            y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + 14
+                y = put(draw, x, y, words.cause(r) + ".", 34 - less, AMBER, True, width=860, most=3) + gap
+            y = put(draw, x, y, words.told(ref, r["condition"]) + ".", 34 - less, WHITE, True, width=860, most=3) + gap
             for more in owed[n] * small:
                 y = put(draw, x, y, more + ".", 28 - less // 2, WHITE, width=860, most=3) + 14
             return put(draw, x, y, words.source(take, "" if ref["count"][1] else ref.get("label", "")) + ".", 26, GREY, width=860, most=4)
@@ -567,7 +570,7 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
             for x in dict.fromkeys(owed[0] + owed[1]) if not small else ():
                 y = put(draw, 40, y, f"{'' if x in owed[0] and x in owed[1] else 'Left: ' if x in owed[0] else 'Right: '}{x}.", clip.LEAST, WHITE, width=W - 80, most=2)
             return y
-        how = next((x for x in ((k, small, brief) for small, brief in ((True, False), (False, False), (False, True)) for k in range(0, 11, 2)) if both(ImageDraw.Draw(dark.copy()), *x) <= H - 74), None)
+        how = next((x for x in ((k, small, brief) for small, brief in ((True, False), (False, False), (False, True), (False, 2)) for k in range(0, 11, 2)) if both(ImageDraw.Draw(dark.copy()), *x) <= H - 74), None)
         if how is None:
             raise ValueError("The end card has more words than room")
         both(draw, *how)

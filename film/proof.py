@@ -542,7 +542,7 @@ SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with 
                 mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
                 guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
                 unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
-                beside="sees more of the side walls", loft="holds a scrubber higher", dry="holds a brush higher", deeper="reaches in again if a cup slips out", pace="moves slower near the table",
+                beside="sees more of the side walls", loft="holds a sponge higher", dry="holds a brush higher", deeper="reaches in again if a cup slips out", pace="moves slower near the table",
                 upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
@@ -554,8 +554,10 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
-             **dict.fromkeys(("handle", "near", "box"), "Dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in the simulation: thin plates and soft boxes are untested"),
-             **dict.fromkeys(("beside", "dry", "deeper", "loft", "share", "far", "level"), "Assumed, not seen: brushes, boxes, side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))    # of these switches, and only of them
+             **dict.fromkeys(("handle", "box"), "Boxes are held with 20 N, a spoon at the end of its handle with 15. Nothing breaks in the simulation: a soft box is untested"),
+             near="Some dishes are held with 22 N. Nothing breaks in the simulation: a thin plate is untested",
+             **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
+             **dict.fromkeys(("beside", "far", "level"), "Assumed, not seen: side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))    # of these switches, and only of them
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
              share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"))     # where the options of a record have the steps of round 7
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
@@ -703,7 +705,8 @@ def sentences(z, take, ref, words):
     out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
     out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem", "pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"})) and ref["count"][1] > 1 and not ref.get("verified"))))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] in ("once01", "once02", "once03") and bool({*on} & {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"})
+                                                                       or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))

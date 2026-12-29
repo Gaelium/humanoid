@@ -2,6 +2,7 @@
 
     python -m plant.same7 jobs            30 jobs, entry score.run:one
     python -m plant.same7 check BATCH ...     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
+    python -m plant.same7 jobs short, check short BATCH ...     every third of the 30, for a proof after a later merge: 7 with the camera and 3 with the exact room
     python -m plant.same7 steps ENTRY     the other way round: does each step still do what its study ran? One stored job of each, asked for again. ENTRY: one of the three of STUDIED
     python -m plant.same7 steps check BATCH ...     these against the stored ones
 
@@ -25,6 +26,7 @@ SETS = "dev150", "once01", "once02", "once03"
 STORED = dict(camera=dict(dev150="p3j-r6", once01="p3j-r6", once02="once02-r6", once03="once03-r6"), known=dict(dev150="p3h-r4", once01="once01-r4", once02="once02-r6", once03="once03-r6"))
 RAN = {("known", "once02"): ["mid", "firstbuild"], ("known", "once03"): ["mid", "firstbuild"]}      # the claim ran the exact room under two conditions only. metrics.order counts the conditions of a job
 CLOCK = {"plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s"}      # wall time of this computer, as in score/regress.py
+SHORT = 3
 NUMBER = {"request.claim"}          # the number of the claim for which once02 and once03 were opened. They are open now, and a job names none
 
 
@@ -106,9 +108,9 @@ def stored(controller, name, wanted):
     return out
 
 
-def check(*batches):
+def check(*batches, every=1):
     from simq import store
-    want = drawn()
+    want = drawn()[::every]
     new = {(x["params"]["controller"], x["params"]["set"], x["params"]["index"], r["condition"]["name"]): r for batch in batches for x in store.results(batch)
            if x["status"] == "done" and x["params"] == json.loads(json.dumps(job(*(x["params"][k] for k in ("controller", "set", "index"))))) for r in x["record"]["runs"]}
     old = {(c, name, *k): r for c in STORED for name in SETS for k, r in stored(c, name, {i for a, b, i in want if (a, b) == (c, name)}).items()}
@@ -130,7 +132,7 @@ def check(*batches):
 
 if __name__ == "__main__":
     if sys.argv[1] == "jobs":
-        for d in drawn():
+        for d in drawn()[::SHORT if sys.argv[2:] == ["short"] else 1]:
             print(json.dumps(job(*d)))
     elif sys.argv[1:3] == ["steps", "check"]:
         sys.exit(checksteps(*sys.argv[3:]))
@@ -139,4 +141,5 @@ if __name__ == "__main__":
             if entry == sys.argv[2]:
                 print(json.dumps(studied(step)["params"]))
     else:
-        sys.exit(check(*sys.argv[2:]))
+        short = sys.argv[2:3] == ["short"]
+        sys.exit(check(*sys.argv[2 + short:], every=SHORT if short else 1))
