@@ -89,6 +89,14 @@ class Settings:
     last: float = .4            # N left when the jaws open
     level: float = 0.           # m above its place from which on a dish in level hands is watched by the lag of the lift, from "Lower" on. No cell of such a hand sees its support
     sunk: float = 6.            # N of lag, both hands together, at which such a dish is taken to stand
+    # Round 7, the second attempt at pressing less (press2 in plant/plan7.json), all off. From traces of the presses that the settings above leave
+    firm: float = 0.            # s before the lift in which the squeeze on a bin grows from ``stand`` to all of it. Growing with the lift, as ``stand`` alone has it, it comes late: the bin turned
+                                # between the pads as its last edge left the table, by .4 degrees, hung 2 mm lower and landed on one edge
+    edge: float = 0.            # share of the weight that the support carries at which the first edge of a bin is taken to stand. From then on the hands come down with ``tread`` only, and loosen to
+                                # ``stand``: held with 16 N it can't turn flat between the pads, and snaps flat under both arms with 12 N
+    tread: float = .0005        # m/s
+    grasp: float = 0.           # m, jaw opening above which a hand on a dish has not closed on its wall, whatever its fingers do: one of them stands against the wall. It keeps the weak squeeze, so
+                                # that it does not push the dish ahead of it, tilted and scraping on its foot. The hand goes to the dish instead (``seek`` of control/centre.py)
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -252,6 +260,7 @@ class Gentle(Part):
         self.flat = bool(settings.level and self.dish and self.lands and any(-ctl.kin[k].fk(end["ab".index(k)])[1][2, 0] < DOWN for k in self.placing))
         self.goal, self.fades, self.push = {}, {}, {}
         self.stood = {}                                             # height at which such a dish was felt to stand
+        self.first = False                                          # does the first edge of a bin stand now?
         self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
             ctl.hook.SOFT = settings.ease
@@ -305,7 +314,10 @@ class Gentle(Part):
             if name in ("Grip", "Lift"):
                 lifted = ctl.k * ctl.step_s - next(x.t0 for x in ctl.prog.segments if x.name == "Lift")
                 for k in ctl.arms:
-                    self.cap[k] = s.stand + (ctl.prog.effort - s.stand) * min(1., max(0., (lifted - .15) / .2))
+                    self.cap[k] = s.stand + (ctl.prog.effort - s.stand) * min(1., max(0., 1. + lifted / s.firm if s.firm else (lifted - .15) / .2))
+            elif self.first and name in ("Place", "Land"):
+                for k in ctl.arms:
+                    self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
             elif name == "Land" and len(self.log["felt_mm"]) == 2:
                 for k in ctl.arms:
                     self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
@@ -408,7 +420,7 @@ class Gentle(Part):
             gaps = self.gaps.setdefault(k, deque(maxlen=16))
             if ctl.reading.fresh:
                 gaps.append(ctl.reading.jaw[k])
-            still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < ctl.prog.gap - .004
+            still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < (s.grasp if s.grasp and self.dish else ctl.prog.gap - .004)
             full = self.squeeze.get(k, s.soft)
             self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
@@ -506,9 +518,13 @@ class Gentle(Part):
         near = all(plan[k] - self.put[k] < (s.near if cell else s.air) for k in f)
         enough = s.hit if self.dish else sum(self.weight.values()) + (s.touch if near else s.hit)
         self.found = self.count(self.found, (near or cell) and sum(f.values()) >= enough, [self.sensor(k, "place") for k in f])
+        if s.edge and not self.dish and name != "Release" and len(self.placing) == 2 and ctl.reading.fresh:       # not for good: what was noise goes on as before
+            self.first = near and sum(f.values()) >= max(s.edge * sum(self.weight.values()), 1.5 if cell else 3.)
+            if self.first:
+                log.setdefault("edge_mm", round(1e3 * float(np.mean([self.level.get(k, plan[k]) - self.put[k] for k in f])), 2))
         for k in self.placing:
             level = self.level.get(k, plan[k])
-            down = max(self.put[k] - (.003 if self.dish else self.depth), level - (s.sink if self.dish else self.creep) * dt)
+            down = max(self.put[k] - (.003 if self.dish else self.depth), level - (s.sink if self.dish else s.tread if self.first else self.creep) * dt)
             if self.found >= 2 and not felt:        # first back to where the hand was when it touched
                 log["felt_mm"][k], self.top[k], self.home[k] = round(1e3 * (level - self.put[k]), 2), level + s.back, self.past[k][-min(len(self.past[k]), round((s.late if cell else s.slow) / dt))]
             if level < self.home.get(k, -1.):
@@ -521,7 +537,7 @@ class Gentle(Part):
                 if felt:
                     level = max(goal, down) if cell else level      # the lag says nothing once the hand has stopped
                 elif self.found == 0:               # the first reading that says so stops the hand, the second one is believed
-                    level = max(min(goal, down) if self.hover and near else goal, level - .15 * dt)     # never slower than ``creep``, for the friction
+                    level = max(down if self.first else min(goal, down) if self.hover and near else goal, level - .15 * dt)     # never slower than ``creep``, for the friction
             elif not felt or self.dish:             # found once is enough: whoever goes on looks for the noise. A dish that hangs askew has to come down flat
                 level = down
             self.level[k] = level

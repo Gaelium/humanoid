@@ -30,6 +30,9 @@ class Settings:
     tare: float = .20           # s at the end of the way in, where nothing is touched yet
     share: float = 0.           # m/s, like ``fast`` for the hand that takes over, in "Share". 0: it stands still
     clear: float = 3.5          # N, like ``firm`` for that hand, which stands still below it
+    seek: float = 0.            # N, like ``firm`` for one of two hands whose jaws are still wider open than ``wide``: one finger stands against the wall of a dish, and the hand goes to the dish with
+                                # ``fast`` instead of pushing the dish ahead of it. Belongs to ``grasp`` of control/gentle.py. 0: off
+    wide: float = .020          # m, the wall of a dish between closed jaws is 12 to 18 mm wide
 
 
 class Centre(Part):
@@ -90,7 +93,8 @@ class Centre(Part):
             side = ctl.kin[k].fk(q)[1][:, 1]
             f = float(side @ (self.aim(k, q) @ (load - np.mean(self.tare[k], axis=0))))
             self.log["peak_N"][k] = round(max(self.log["peak_N"].get(k, 0.), abs(f)), 2)
-            v = np.sign(f) * (s.fast if abs(f) > s.firm else s.gain * abs(f) if abs(f) > s.least else 0.)
+            firm = s.seek if s.seek and self.shut == "Grip" and ctl.prog.c["room"]["item"] in ("bowl", "plate") and ctl.reading.jaw[k] > s.wide else s.firm
+            v = np.sign(f) * (s.fast if abs(f) > firm else s.gain * abs(f) if abs(f) > s.least else 0.)
             step = float(np.clip(self.moved[k] + v * ctl.step_s, -s.most, s.most)) - self.moved[k]
             self.moved[k] += step
             level = side * (1., 1., 0.)             # the height is right by the touch: a slanted jaw must not climb the wall
