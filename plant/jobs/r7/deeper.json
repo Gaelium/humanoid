@@ -9,5 +9,14 @@
  "why": {"path": 2, "notes": 2},
  "tasks": {"shelf": 1, "cup": 1},
  "familiar": 1,
- "run": [["homesfive", 37], ["homesfour", 183]]
+ "run": [["homesfive", 37], ["homesfour", 183]],
+ "batch": "p3m-deeper",
+ "state": "not shown",
+ "counts": {"none": {"of": 2, "before": 2, "after": 2, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 2, "before": 2, "after": 2, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild": {"of": 2, "before": 1, "after": 1, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild-high": {"of": 2, "before": 1, "after": 1, "above_10N": [0, 0], "won": [], "lost": []}},
+ "bar": ["MISSED: wins more than it loses at mid and firstbuild together: 0 won, 0 lost", "met: delivered runs above 10 N do not rise: 0 to 0", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 0 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "again": {"batch": "p3m-deeper-again", "requests": 2, "other_state": 8, "counts": {"none": {"of": 2, "before": 2, "after": 2, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 2, "before": 1, "after": 1, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild": {"of": 2, "before": 0, "after": 2, "above_10N": [0, 0], "won": [["homesfive", 37], ["homesfour", 183]], "lost": []}, "firstbuild-high": {"of": 2, "before": 0, "after": 2, "above_10N": [0, 0], "won": [["homesfive", 37], ["homesfour", 183]], "lost": []}}},
+ "drawn": {"batch": "p3m-deeper-drawn", "requests": 2, "other_state": 8, "counts": {"none": {"of": 2, "before": 2, "after": 2, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 2, "before": 2, "after": 2, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild": {"of": 2, "before": 1, "after": 1, "above_10N": [0, 0], "won": [], "lost": []}, "firstbuild-high": {"of": 2, "before": 1, "after": 1, "above_10N": [0, 0], "won": [], "lost": []}}},
+ "kept": true,
+ "decided": "NOT SHOWN: 2 of 216 fresh requests is too few for the bar. It stays by the rule of the brief (may stay if nothing was lost: 0 lost in the first list, with other errors and on the robot as drawn), and plant/candidate7.py has to name it as not shown. The lead may take it out: python -m plant.trial7 keep deeper no WHY",
+ "notes": ["in the first list the second closing never happened, the jaws stopped at the width of the article in 8 of 8 runs. With other hidden errors it happened in 4 of 8 runs, all at a first build, and all 4 were delivered, where the arm without the step lost all 4 (shelf homesfive 37 and cup homesfour 183, squeezed out of the hand). On the robot as drawn it never happened", "homesfive 37 is lost at both first builds in both arms of the first list, and at mid with other errors: the jaws close on the jar, and it slips on the way"]
 }
