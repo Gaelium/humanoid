@@ -378,6 +378,8 @@ def keep(step, answer, *why):
     if answer not in ("yes", "no") or not why:
         raise ValueError("keep STEP yes|no WHY")
     z = known(step)
+    if z.get("run") == []:                      # planned, and it acts on nothing: there is no batch to read
+        z["state"] = "not shown"
     if answer == "yes" and z.get("state") == "out":
         raise ValueError(f"{step} missed its bar, and a step that misses goes out")
     if answer == "yes" and any(x["lost"] for x in z.get("counts", {}).values()) and z.get("state") == "not shown":

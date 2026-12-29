@@ -39,7 +39,9 @@ HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim l
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their own (control/wide.py). All others only say how a switch does its work, see settings
 DETAILS = {("feel", "far"): "far places", ("feel", "over"): "a way over dishes", ("centre", "share"): "a hand that gives way", ("gentle", "stand"): "loosely held bins", ("gentle", "fade"): "slow letting go",
-           ("gentle", "follow"): "following bins down", ("gentle", "level"): "level hands", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
+           ("gentle", "follow"): "following bins down", ("gentle", "level"): "level hands",
+           ("gentle", "firm"): "a firm grip before the lift", ("gentle", "edge"): "slow first edges", ("gentle", "middle"): "an eye for the middle of a bin",
+           ("centre", "rest"): "hands that stand still", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
                force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",

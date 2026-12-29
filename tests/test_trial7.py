@@ -36,8 +36,9 @@ class Plan(unittest.TestCase):
 
     def test_what_must_not_be_combined(self):
         needs = {k: s["needs"] for k, s in trial7.STEPS.items()}
-        for k in ("far", "both", "shelf"):
-            self.assertIn("press", needs[k])
+        for k in ("far", "both", "shelf"):         # on the second attempt at pressing less, because the first one is out
+            self.assertEqual((needs[k], trial7.STEPS[k]["after"]), (["press2"], ["press2"]))
+        self.assertEqual((needs["press2"], trial7.STEPS["press2"]["after"], trial7.STEPS["press2"]["bar"]), ([], ["press"], "press"))
         for k in ("near", "over"):
             self.assertIn("far", needs[k])
         self.assertEqual((trial7.STEPS["carton"]["options"], trial7.STEPS["carton"]["planner"]), (dict(centre=dict(share=.03)), dict(force=dict(box=20.))))
@@ -110,7 +111,7 @@ class Draw(Fake):
         import hashlib
         self.assertEqual(pool, sorted(pool, key=lambda k: hashlib.sha256(f"round7|dry|{k[0]}|{k[1]}".encode()).hexdigest()))
         self.assertTrue(all(sets.request(*k)["cell"] in ("room", "both") for k in trial7.pool("shelf")))
-        self.assertEqual({s: len(trial7.pool(s)) for s in ("press", "beside", "far", "shelf")}, dict(press=180, beside=206, far=120, shelf=56))
+        self.assertEqual({s: len(trial7.pool(s)) for s in ("press", "press2", "beside", "far", "shelf")}, dict(press=180, press2=180, beside=206, far=120, shelf=56))
 
     def test_the_first_twenty_on_which_it_acts(self):
         pool = trial7.pool("dry")
@@ -139,16 +140,25 @@ class Draw(Fake):
         self.assertEqual(len(trial7.pool("far")), 115)
 
     def test_a_step_waits_for_what_it_needs(self):
-        with self.assertRaisesRegex(ValueError, "only tried on top of press"):
+        with self.assertRaisesRegex(ValueError, "press2 waits for press"):
+            trial7.arms("press2")
+        trial7.keep("press", "no", "a test")
+        with self.assertRaisesRegex(ValueError, "only tried on top of press2"):
             trial7.arms("far")
-        trial7.keep("press", "yes", "a test")
+        trial7.keep("press2", "yes", "a test")
         base, (a, b) = trial7.arms("far")
-        self.assertEqual((base, a["options"]["gentle"], b["options"]["feel"].get("far"), a["options"]["feel"].get("far")), (["press"], trial7.STEPS["press"]["options"]["gentle"], True, None))
+        self.assertEqual((base, a["options"]["gentle"], b["options"]["feel"].get("far"), a["options"]["feel"].get("far")), (["press2"], trial7.STEPS["press2"]["options"]["gentle"], True, None))
         with self.assertRaisesRegex(ValueError, "beside waits for dry"):
             trial7.arms("beside")
-        trial7.keep("press", "no", "a test")
-        with self.assertRaisesRegex(ValueError, "only tried on top of press"):
+        trial7.keep("press2", "no", "a test")
+        with self.assertRaisesRegex(ValueError, "only tried on top of press2"):
             trial7.arms("far")
+
+    def test_a_step_that_acts_on_nothing_is_not_shown(self):
+        self.given(dict(plans=self.planned("dry", lambda k: False)))
+        self.say(trial7.choose, "dry", "plans")
+        trial7.keep("dry", "yes", "nothing was lost")
+        self.assertEqual((trial7.known("dry")["state"], trial7.known("dry")["kept"], list(trial7.jobs("dry"))), ("not shown", True, []))
 
     def test_the_base_is_what_had_stayed_when_the_planning_was_asked_for(self):
         self.given(dict(plans=self.planned("dry", lambda k: True)))

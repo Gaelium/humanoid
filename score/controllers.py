@@ -59,6 +59,9 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
 NOTHING = dict(pace="the switch pace goes by the clock of the program: the same way, slower, or a longer wait",
                over="the setting over of feel lets the feeling hand go over a dish, on a way that is checked in the believed room like every other",
                stand="the settings stand, fade and follow of gentle hold a bin loosely while it stands on something, and let a dish or bin slip down before the jaws open, by the clock and by the load cells",
+               firm="the settings firm and edge of gentle say by the clock and the load cells when two hands squeeze harder or loosen, and middle leaves out a bin that is held beside its middle, by the grip "
+                    "that was planned",
+               rest="the setting rest of centre lets two hands stand still once their jaws have closed on a bin",
                upward="the switch upward tilts the fingers up under a low board, inside the usual gaps. What it takes for true about the board and the jar is what reread says",
                both="the switch both asks for more stops and grips of two hands. The end place may stand up to 12 mm beside the goal, of the 25 that count as delivered",
                ride="the switch ride carries an article along the joints. It is a study that no candidate has")

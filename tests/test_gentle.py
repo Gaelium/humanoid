@@ -2,11 +2,12 @@
 import copy
 from dataclasses import replace
 import unittest
+from unittest import mock
 
 import numpy as np
 
 import control
-from control import edge, feel, gentle
+from control import core, edge, feel, gentle
 from plant import attempts
 from rig import api
 from score import controllers, sets
@@ -258,6 +259,72 @@ class Softer(unittest.TestCase):
         self.assertTrue(all(y <= x + 1e-9 for x, y in zip(new["Land"], new["Land"][1:])))
         self.assertLess(new["Land"][-1], .5)
         self.assertTrue(all(x is None for x in new["Release"]))
+
+    def test_the_whole_squeeze_is_there_before_the_bin_leaves_the_table(self):
+        full = float(self.bin.effort)
+        late, soon = self.squeeze(stand=.5 * full), self.squeeze(stand=.5 * full, firm=.3)
+        self.assertEqual((late["Grip"][-1], late["Lift"][0], soon["Grip"][0] <= .5 * full), (.5 * full, .5 * full, True))
+        self.assertAlmostEqual(soon["Lift"][0], full)
+        self.assertEqual(soon["Grip"][-70], .5 * full)                  # .35 s before the lift not yet
+
+    def test_a_bin_held_beside_its_middle_keeps_the_grip_that_braces_it(self):
+        off = copy.deepcopy(self.bin)
+        for s in off.segments:
+            if getattr(s, "holds", None):           # both hands .028 along their walls
+                (a, i), (b, j) = s.holds.values()
+                way = np.append(.028 * np.array([b[1] - a[1], a[0] - b[0]]) / np.hypot(*(b - a)[:2]), np.zeros(len(a) - 2))
+                s.holds = {k: (x + way, n) for k, (x, n) in s.holds.items()}
+        self.assertAlmostEqual(core.lever(self.bin), 0., places=6)
+        self.assertAlmostEqual(core.lever(off), .028, places=6)
+        cup = sets.request("dev150", 0)
+        self.assertEqual(core.lever(controllers.known(controllers.brief(cup, {}), cup["room"]).prog), 0.)
+        full = float(self.bin.effort)
+        on = dict(stand=.5 * full, firm=.3, edge=.3, follow=.001, fade=.6)
+        self.assertNotEqual(self.squeeze(**on, middle=.01), self.squeeze())
+        with mock.patch.object(gentle, "lever", lambda prog: .028):
+            self.assertEqual(self.squeeze(**on, middle=.01), self.squeeze())
+            self.assertNotEqual(self.squeeze(**on, middle=.03), self.squeeze())
+        for prog, rests in ((off, False), (self.bin, True)):
+            robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+            for options, want in ((True, False), (dict(rest=.01), rests)):
+                self.assertEqual(control.make(copy.deepcopy(prog), robot.spec, robot.kin, centre=options).parts[0].rests, want)
+
+    def test_hands_that_hold_a_bin_stand_still(self):
+        """The joints read the same push all the time. With ``rest`` the hands follow it only until all four fingers have arrived."""
+        prog = self.bin
+        robot = attempts.Robot(dict(prog.c, mode="E"), prog)
+        at = next(s.t0 for s in prog.segments if s.name == "Grip")
+        moved = {}
+        for rest in (0., .01):
+            ctl, r = control.make(copy.deepcopy(prog), robot.spec, robot.kin, centre=dict(rest=rest)), robot.connect()
+            part, seen = ctl.parts[0], []
+            while (c := ctl.step(r)) is not None and c.phase != "Lift":
+                t = ctl.k * ctl.step_s
+                push = {k: np.linalg.pinv(part.aim(k, np.asarray(c.q[k]))) @ (5. * ctl.kin[k].fk(np.asarray(c.q[k]))[1][:, 1]) if t > at else np.zeros(6) for k in "ab"}
+                r = replace(r, t=r.t + .005, fresh=True, q={k: np.asarray(q) for k, q in c.q.items()}, load=push, jaw={k: .011 if t > at + .5 else .050 for k in "ab"})
+                seen.append(part.moved["a"])
+            moved[rest] = seen
+        self.assertAlmostEqual(moved[0.][-1], .022, places=4)
+        self.assertLess(moved[.01][-1], .012)
+        self.assertEqual(moved[.01][-1], moved[.01][-40])
+
+    def test_the_first_edge_of_a_bin_slows_the_hands_and_loosens_them(self):
+        """A support that carries a third of the bin and no more: the hands go on down with ``tread``, not with ``creep``."""
+        full, sunk = float(self.bin.effort), {}
+        for edge in (0., .3):
+            robot = attempts.Robot(dict(self.bin.c, mode="E"), self.bin)
+            ctl, r = control.make(copy.deepcopy(self.bin), robot.spec, robot.kin, gentle=dict(stand=.5 * full, firm=.3, edge=edge)), robot.connect()
+            part, seen = ctl.parts[0], []
+            with mock.patch.object(gentle.Gentle, "load", lambda self, k, name, plan, level, felt: (self.weight.setdefault(k, 3.), 1.7 if name in ("Place", "Land") and plan - self.put[k] < .001 else 0.)[1]):
+                while (c := ctl.step(r)) is not None and c.phase != "Release":
+                    if c.phase == "Land":
+                        seen.append((part.level["a"] - part.put["a"], c.jaw["a"].force_N))
+                    r = replace(r, t=r.t + .005, fresh=True, q={k: np.asarray(q) for k, q in c.q.items()}, jaw={k: .011 if g.force_N else g.open_m for k, g in c.jaw.items()})
+            sunk[edge] = seen
+        way = {k: v[0][0] - v[60][0] for k, v in sunk.items()}          # in .3 s
+        self.assertAlmostEqual(way[0.], .3 * .0015, delta=5e-5)
+        self.assertAlmostEqual(way[.3], .3 * .0005, delta=5e-5)
+        self.assertEqual((sunk[0.][60][1], sunk[.3][60][1]), (full, .5 * full))
 
 
 class Net(unittest.TestCase):
