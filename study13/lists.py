@@ -3,6 +3,7 @@ trials press and press2 of round 7 have run (plant/jobs/r7).
 
     python -m study13.lists trace > FILE            the runs of round 6 that press while the jaws close or the dish rises, once more with study13/trace.py
 """
+import hashlib
 import json
 import sys
 
@@ -33,18 +34,22 @@ def stored():
     return out
 
 
+def drawn(k):
+    return hashlib.sha256(f"study13|{k[0]}|{k[1]}".encode()).hexdigest()
+
+
 def press(r, part=None):
     x = r["metrics"].get("press") or {}
     return float((x if part is None else (x.get("parts") or {}).get(part, {})).get("peak_N") or 0.)
 
 
 def trace():
-    """Every delivered run of round 6 that pressed above 10 N before the dish was up, by request."""
+    """Every delivered run of round 6 that pressed above 10 N before the dish was up, by request: the first 40 of the 51 by a hash."""
     todo = {}
     for (name, i, c), r in stored().items():
         if r["delivered_with_touch"] and press(r, "grasp") > 10.:
             todo.setdefault((name, i), []).append(c)
-    return [job(*k, c) for k, c in sorted(todo.items())]
+    return [job(*k, todo[k]) for k in sorted(todo, key=drawn)[:40]]
 
 
 if __name__ == "__main__":
