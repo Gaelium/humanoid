@@ -1,10 +1,15 @@
 """The scored comparison: job lists, the entry on other bodies, the count request by request. Nothing here moves a robot."""
+import contextlib
 import copy
+import io
 import json
+from pathlib import Path
 import sys
+import tempfile
 import types
 import unittest
 from unittest import mock
+from unittest.mock import patch
 
 import numpy as np
 
@@ -144,11 +149,34 @@ class Design(unittest.TestCase):
             self.assertEqual((r["body"], r["hand"], r["options"]["wrist"], r["delivered_with_touch"]), ("outboard155", "cad_pair", bodies.DESIGNS["drawn"]["wrist"], False))
 
     def test_what_is_left_out_stands_under_the_counts(self):
+        """Whichever command prints them, once and below everything else. A list without the drawn wrist says nothing of it."""
+        from score import table as counts
         run = lambda **options: dict(options=options)
-        self.assertEqual(trial.left_out([run(), run(wrist=dict(cell="honest"))]), [])
-        said = trial.left_out([run(), run(wrist=dict(mass="drawn", plan=True))])
+        self.assertEqual(counts.left_out([run(), run(wrist=dict(cell="honest"))]), [])
+        said = counts.left_out([run(), run(wrist=dict(mass="drawn", plan=True))])
         self.assertIn("1 runs with the drawn wrist", said[0])
         self.assertEqual(len(said), 1 + len(bodies.LEFT_OUT))
+
+        def printed(main, *a):
+            out = io.StringIO()
+            with patch("sys.argv", ["x", *map(str, a)]), contextlib.redirect_stdout(out):
+                main()
+            return out.getvalue()
+        drawn = trial.design()[0]                                               # jobs that died are enough: they count as failures of their robot
+        common = {k: v for k, v in drawn.items() if k not in ("wrist", "hand")}
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, jobs, n in (("mixed", [common, drawn], 2), ("study", [dict(common, study=True), dict(drawn, study=True)], 2), ("plain", [common], 0), ("neither", [common, dict(common, study=True)], 0)):
+                with self.subTest(name):
+                    file, data = Path(tmp) / name, Path(tmp) / f"{name}.json"
+                    file.write_text("".join(json.dumps(dict(batch="x", job=i, params=p, status="error", error="died")) + "\n" for i, p in enumerate(jobs)))
+                    text = printed(counts.main, file, "--allow", "study", "--out", data)
+                    self.assertEqual(printed(trial.main, "table", file), text)
+                    self.assertEqual(printed(trial.main, "table", file, "--out", Path(tmp) / "again"), text)
+                    self.assertEqual((Path(tmp) / "again").read_bytes(), data.read_bytes())
+                    self.assertEqual(text.count("LEFT OUT"), bool(n))
+                    self.assertEqual(json.loads(data.read_text()).get("left_out"), [said[0].replace("1 runs", f"{n} runs"), *said[1:]] if n else None)
+                    if n:
+                        self.assertTrue(text.endswith("\n\n" + "\n".join(json.loads(data.read_text())["left_out"]) + "\n"), text[-300:])
 
     def test_the_draw_follows_its_rule(self):
         """Two of each task, one in either kind of room where both are left, none that was used, and the same again."""
