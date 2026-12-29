@@ -159,12 +159,13 @@ class Lag:
     SLOW = .004                 # m/s, slowest speed that is learned from
 
     def __init__(self, ctl, tag, stiff, turns=False):
-        """``turns``: the hand turns while it goes down (control/upward.py), so the lag of its pitch would pass for one of the lift, and only the lift's own joint is looked at."""
+        """``turns``: the hand turns while it goes down (control/upward.py), so the lag of its pitch would pass for one of the lift. Then only the lift's own joint is looked at, and only while
+        the hand sinks at one speed after that: what the lag is in the first moments there counts as free air."""
         self.ctl, self.tag, self.stiff, self.turns = ctl, tag, stiff, turns
         self.sent, self.free, self.line, self.now = deque(maxlen=16), [], None, 0.
 
     def __call__(self, level, air):
-        """``level``: the height commanded in this tick. ``air``: nothing can be touched yet, so this reading is one to learn from."""
+        """``level``: the height commanded in this tick. ``air``: nothing can be touched yet, so this reading is one to learn from. None: it says nothing."""
         r = self.ctl.reading
         height = (lambda q: q[0]) if self.turns else lambda q: self.ctl.height(self.tag, q)
         if self.turns:
@@ -175,7 +176,12 @@ class Lag:
             late = [x for x in self.sent if x[0] <= at + 1e-6][-2:]
             if len(late) == 2:
                 here, speed = height(r.q[self.tag]) - late[1][1], (late[0][1] - late[1][1]) / (late[1][0] - late[0][0])
-                if air and speed > self.SLOW:
+                if self.turns:
+                    if air:
+                        self.free.append(here)
+                    elif air is not None and len(self.free) >= 10:
+                        self.now = self.stiff * (here - float(np.mean(self.free)))
+                elif air and speed > self.SLOW:
                     self.free.append((here, speed))
                 elif not air and len(self.free) >= 10:
                     if self.line is None:
@@ -201,8 +207,8 @@ class Gentle(Part):
         end = next((s.q1 for s in segs if s.name == "Place"), None)
         self.put = {k: ctl.height(k, end["ab".index(k)]) for k in self.placing}
         self.turns = "down_deg" in prog.notes and any(s.name == "Place" and abs(s.q1["ab".index(k)][4] - s.q0["ab".index(k)][4]) > .002 for s in segs for k in self.placing)
-        if self.turns and settings.depth:       # only programs of control/upward.py: the lift hardly moves then, so its lag tells late or never, and what is under the wrist has a millimetre. The article stands
-            self.s = settings = replace(settings, depth=0.)         # where the hand is as high as it was at the grip
+        if self.turns:                          # only programs of control/upward.py. The height of a hand differs by 2 mm or so between two places, so it looks for the support that much deeper
+            self.s = settings = replace(settings, hover=.001, depth=.0024, creep=.0022)
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
         self.way, self.on_rim, self.apart, self.caught = {}, {}, {}, not self.dish
@@ -363,7 +369,11 @@ class Gentle(Part):
             self.weight[k] = believed if a is None or not cell or self.dish else float(np.clip(a - up.zero, 0., 15.))
             self.log["weight_N"][k] = round(self.weight[k], 2)
             self.lag[k] = Lag(self.ctl, k, self.s.stiff, self.turns)
-        lag = self.lag[k](level, plan - self.put[k] > self.s.air) if name != "Release" and not felt else 0.
+        air = plan - self.put[k] > self.s.air
+        if self.turns:
+            t = self.ctl.k * self.ctl.step_s - self.ctl.segment().t0
+            air = None if name != "Land" or t < .10 else t < .40
+        lag = self.lag[k](level, air) if name != "Release" and not felt else 0.
         return max(up(), lag - self.s.margin) if cell else lag
 
     def early(self, name, plan):

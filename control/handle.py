@@ -15,7 +15,8 @@ from fable import kin, skills
 from . import upward, wide
 
 DRAWS, REFINED = 16000, 24000
-ALONG = -.35, .20               # of the spoon's length, from its middle to the end of the handle and to the bowl. The handle ends at -0.40
+ALONG = -.32, .20               # of the spoon's length, from its middle to the end of the handle and to the bowl. The handle ends at -0.40, and half a pad is 16 mm
+FIRM = 15.                      # N per jaw instead of 5: so far out the bowl turned a spoon by 19 degrees between the pads (once03 49 with the exact room, mid)
 OUT, RISES = (.06, .10), (.0066, .009)          # m towards the robot and up, both in the first move. The usual gap of a carried article is 6 mm
 STEEP = .006, .0042            # m, the same for the very end, the other way round: a spoon that goes farther than 10 mm to the side in the last 3 mm above the table is pushed, not set down (score/way.py)
 BACKS = (.13, .18, .24, .32, .40, .48, .08)     # m, as in fable/skills.py
@@ -88,9 +89,14 @@ def ways(skill, rng):
     wide.ways(skill, rng)
 
 
+def firmer(prog):
+    prog.effort = max(prog.effort, FIRM)
+    return prog
+
+
 def plan(case, room, prepare=None, left=np.inf, **options):
     """-> (program or None, note). As control.upward.plan."""
     if room["item"] != "spoon":
         return None, dict(tried=0, why="a spoon only")
     return upward.pick(case, room, prepare, left, lambda skill: Search(skill, case["seed"], stem=True), lambda skill: ways(skill, np.random.default_rng([case["seed"], 9000])),
-                       (DRAWS, REFINED), "end", **options)
+                       (DRAWS, REFINED), "end", firmer, **options)

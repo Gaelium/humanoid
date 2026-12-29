@@ -82,7 +82,7 @@ def assumes(options, controller):
     return [ASSUMES["tops"]] * (on.get("tops") not in (None, False, "strip")) + [ASSUMES[k] for k in ("edge", "force", "reread") if controller == "camera" and on.get(k)] + [ASSUMES["stroke"]] * bool(on.get("stroke"))
 
 
-LAST = "upward", "handle", "ride"               # planners that are asked last, one after the other (control/upward.py, handle.py, ride.py)
+LAST = "upward", "handle", "ride", "both"       # planners that are asked last, one after the other (control/upward.py, handle.py, ride.py, both.py)
 
 
 def _last(case, room, fast, on, options, left, info):
