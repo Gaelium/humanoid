@@ -574,6 +574,20 @@ in this phase unless you are package 1; if one would help, describe it under req
   above 10 N in more delivered runs than round 6 does (93 of 1,200 on these two sets), and a step that lowers that number without losing a delivery is a gain too. Steps are found on the four open sets (dev150, once01, once02, once03) and tried on fresh requests that a committed rule draws.
 - **Beside every number of round 6:** 22 N on round articles, and nothing can break in the simulation.
 
+**Track orders, 29 December 2026, 06:30 UTC (lead), after the wrist (`ca783dd`) was merged and the four studies for round 7 of package 3 have reported.** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Robot as drawn.** Printed hand, drawn wrist, honest sensor, controller of round 4: 200 of 240 development runs against 214 with the simpler robot, 41 of 60 against 47 on fresh requests. Quote it beside every number of the simpler
+  robot that is meant to say something about the design. One request won or lost by half a millimetre of a box says nothing: judge a part of the wrist by many requests.
+- **Round 7 is built** by the brief `rank.brief_for_package_3` in `work/briefs/round7-studies-29dec.json`, in work/pkg3. Nobody quotes the sums of the studies (firstbuild 529, mid 547 of 600) outside this file: they were never run together and were
+  found on the same requests.
+- **Lead decisions.** (1) A new public development block with seeds from 70,000,000 to 79,999,999 may be drawn, by a rule committed first; package 3 may add it to `score/sets.py`. (2) `reread` with `upward` may take the
+  underside of a shelf board as level behind its front edge with nothing hanging lower, and the sizes of canisters and jars from the simulated kitchens. That is an assumption about kitchens like `tops`: it is named beside every number, and the
+  counts are also given without the requests on which it acted. (3) Steps that act on different tasks may be tried at the same time. Each step gets one trial on fresh requests with the bar written down before, and no second form on them.
+  (4) The candidate is also run on the robot as drawn before it is frozen, against round 6 on the same robot.
+- **Bars of the full list** on the four open sets, 600 requests, camera, delivered with touch: firstbuild at least 513 (round 6: 493), mid at least 538 (530), none at least 548 (548), firstbuild-high at least 511 (511), and delivered runs above 10 N
+  at most 93 of 1,200 on once02 and once03 and at most 110 of 1,200 on dev150 and once01. It is a gate and no claim.
+- **What the hand can't do.** 10 of the 20 unfamiliar shelves have an opening below 177 mm, which this hand can't enter in any pose, because the belt case stands 154 mm above the pitch axis. That is for a later drawing of the hand, not for the controller.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
