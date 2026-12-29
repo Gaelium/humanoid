@@ -1,5 +1,6 @@
 """The planners that are asked last (control/upward.py, handle.py, ride.py) and the second reading of a frame (control/see.py, again): off by default, and without a say where a plan exists.
 Planning alone, no physics."""
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -38,16 +39,17 @@ class Last(unittest.TestCase):
             self.assertEqual(more.info["seen"]["assumes"], [controllers.ASSUMES[k] for k in ("reread", "handle")])
 
     def test_they_are_asked_one_after_the_other_and_share_the_time(self):
-        asked = []
+        asked, found = [], SimpleNamespace(notes={})
 
         def one(name, found):
             def plan(case, room, prepare=None, left=0., **options):
                 asked.append((name, round(left)))
                 return found, dict(think_s=30.)
             return plan
-        with mock.patch("control.upward.plan", one("upward", None)), mock.patch("control.handle.plan", one("handle", "a plan")), mock.patch("control.ride.plan", one("ride", None)):
+        with mock.patch("control.upward.plan", one("upward", None)), mock.patch("control.handle.plan", one("handle", found)), mock.patch("control.ride.plan", one("ride", None)):
             info = {}
-            self.assertEqual(controllers._last({}, {}, True, ALL, {}, 100., info), ("a plan", 60.))
+            self.assertEqual(controllers._last({}, {}, True, ALL, {}, 100., info), (found, 60.))
+            self.assertEqual(found.notes, dict(last="handle"))
             self.assertEqual((asked, sorted(info)), ([("upward", 100), ("handle", 70)], ["handle", "upward"]))
             asked.clear()
             self.assertEqual(controllers._last({}, {}, True, ALL, {}, 33., {}), (None, 30.))
