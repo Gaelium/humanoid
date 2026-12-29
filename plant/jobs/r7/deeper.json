@@ -1,0 +1,13 @@
+{
+ "step": "deeper",
+ "base": [],
+ "plans": ["p3m-deeper-plan"],
+ "looked": 216,
+ "could": 216,
+ "acts": 2,
+ "refused": {"a": 79, "b": 79},
+ "why": {"path": 2, "notes": 2},
+ "tasks": {"shelf": 1, "cup": 1},
+ "familiar": 1,
+ "run": [["homesfive", 37], ["homesfour", 183]]
+}
