@@ -56,7 +56,7 @@ Known, which is told the exact room, met both targets there. All four sets are d
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-AhaRobot with the newer controller; a round of package 3 on what still fails in unfamiliar rooms, on pressing less and on the robot as drawn; films of the newest controller after that.
+A round of package 3, running now, on what still fails in unfamiliar rooms, on pressing less and on the robot as drawn; films of the newest controller after that.
 
 ## Blocked until the owner is back
 
