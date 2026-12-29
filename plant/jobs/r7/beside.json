@@ -9,5 +9,11 @@
  "why": {"path": 7, "notes": 8, "edge": 1},
  "tasks": {"scrubber": 2, "palmbrush": 1, "rack": 1, "handoff": 1, "bin": 1, "bowl": 1, "spoon": 1},
  "familiar": 0,
- "run": [["fresh7", 239], ["fresh7", 219], ["fresh7", 434], ["fresh7", 317], ["fresh7", 249], ["fresh7", 155], ["fresh7", 53], ["fresh7", 345]]
+ "run": [["fresh7", 239], ["fresh7", 219], ["fresh7", 434], ["fresh7", 317], ["fresh7", 249], ["fresh7", 155], ["fresh7", 53], ["fresh7", 345]],
+ "batch": "p3m-beside",
+ "state": "out",
+ "counts": {"none": {"of": 8, "before": 8, "after": 7, "above_10N": [2, 2], "won": [], "lost": [["fresh7", 434]]}, "mid": {"of": 8, "before": 7, "after": 6, "above_10N": [1, 0], "won": [], "lost": [["fresh7", 155]]}, "firstbuild": {"of": 8, "before": 5, "after": 4, "above_10N": [1, 1], "won": [], "lost": [["fresh7", 155]]}, "firstbuild-high": {"of": 8, "before": 5, "after": 4, "above_10N": [2, 1], "won": [], "lost": [["fresh7", 155]]}},
+ "bar": ["MISSED: wins more than it loses at mid and firstbuild together: 0 won, 2 lost", "met: delivered runs above 10 N do not rise: 6 to 4", "MISSED: loses none at none: 1 lost", "MISSED: at firstbuild-high not more lost than won: 0 won, 1 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": false,
+ "notes": ["all 8 returns that it believes stand there in the true room, off by at most 1.5 mm. The step does what its text says, no bug. Without it none of the 32 runs met such a return: round 6 plans past them unseen, and the way was free by luck. With the return known the planner takes another hold or place to stand", "bin fresh7 155, lost at mid, firstbuild and firstbuild-high: two hands on a slant instead of level ones. A palm meets the canister beside the bin with 32 to 35 N on the way in at mid and firstbuild, and in all three runs the bin slips as it is let down", "rack fresh7 434, lost at none: the other arm goes in with 4 mm to the basket, as the first one did, and with the 2 mm that the picture is off a pad meets it with 62 N. Both plans fail 23 of 24 trial offsets by their own rating, and both arms lose the request in the other three conditions", "detector on 300 further public rooms, no plan, batch p3m-returns: 292 seen, 24 of the 29 returns found that round 6 misses, off by at most 2.0 mm, 0 false. This part of the bar is met"]
 }
