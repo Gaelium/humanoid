@@ -225,6 +225,45 @@ class Bar(Fake):
             with self.assertRaisesRegex(ValueError, why):
                 trial7.rows("dry", name)
 
+    def test_a_job_of_the_base_without_a_result_never_helps_the_step(self):
+        """Found by the separate reader of the foundation: it counted as a win."""
+        def ran(step, result, **how):
+            batch = self.ran(step, result)
+            both = trial7.arms(step)[1]
+            i = [i for i, x in enumerate(batch) if x["params"]["planner"] == both[0]["planner"] and x["params"]["options"] == both[0]["options"]][0]     # request 0, base arm
+            batch[i].update(status="timeout", record=None, **how)
+            self.given(dict(ran=batch))
+        self.read(lambda *a: None)
+        ran("dry", lambda *a: None, attempt=1)
+        with self.assertRaisesRegex(ValueError, "no result after one try: .*simq retry ran"):
+            self.say(trial7.read, "dry", "ran")
+        for result, won in ((lambda *a: None, 0), (lambda side, k, c: dict(ok=False) if (side, k, c) == (1, 1, "mid") else None, 0), (lambda side, k, c: dict(ok=False) if (side, k, c) == (0, 1, "mid") else None, 1)):
+            ran("dry", result, attempt=2)
+            state, lines, _ = trial7.judge("dry", trial7.counts(*trial7.rows("dry", "ran")))
+            self.assertEqual(state, "stays" if won else "out", lines)
+            self.assertIn(f"{won} won", lines[0][1])
+        said = self.say(trial7.read, "dry", "ran")
+        self.assertIn("broken without the step: ", said)
+        press = lambda n: lambda side, k, c: dict(press=20.) if c == "mid" and k < (9 if not side else n) else None
+        self.read(press(6), "press")
+        ran("press", press(6), attempt=2)
+        state, lines, _ = trial7.judge("press", trial7.counts(*trial7.rows("press", "ran")))
+        self.assertIn("by at least a third: 8 to 5", lines[1][1])           # the pair counts on neither side
+        self.assertEqual(state, "stays")
+
+    def test_a_program_of_the_base_that_breaks_is_named_and_the_bar_is_printed_twice(self):
+        self.read(lambda *a: None)
+        self.given(dict(ran=self.ran("dry", lambda side, k, c: dict(ok=False, broke="controller") if (side, k, c) == (0, 0, "mid") else None)))
+        said = self.say(trial7.read, "dry", "ran", "write")
+        self.assertIn("as if the programs that broke had delivered too: OUT", said)
+        z = trial7.known("dry")
+        self.assertEqual((z["state"], z["as_if_these_had_delivered"]["state"], len(z["base_broke"])), ("stays", "out", 1))
+
+    def test_what_is_taken_for_true_stands_beside_the_numbers(self):
+        said = self.read(lambda *a: None)[-1]
+        self.assertIn("ASSUMED: (this step) the switch dry takes the proportions", said)
+        self.assertIn("ASSUMED: the switch tops takes", said)
+
     def test_the_other_two_lists_are_read_without_a_bar(self):
         said = self.read(lambda side, k, c: None, kind="first")[-1]
         said = self.read(lambda side, k, c: dict(ok=False) if (side, k, c) == (1, 0, "mid") else None, kind="again")[-1]

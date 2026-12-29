@@ -232,8 +232,8 @@ def rows(step, batch, kind="first"):
     for text, p in want.items():
         side = out[p["planner"] == both[1]["planner"] and p["options"] == both[1]["options"]]
         x = got[text]
-        if x["status"] != "done":
-            side.update({(p["set"], p["index"], c): dict(ok=False, press=None, refusal=None, broke=x["status"], cause="no result", path=None, task="?", familiar=None) for c in CONDITIONS})
+        if x["status"] != "done":               # after one retry, see gone(). It counts against the step: not delivered if it is the step's, delivered if it belongs to the base (the lead's rule for claims)
+            side.update({(p["set"], p["index"], c): dict(ok=side is out[0], press=None, refusal=None, broke=x["status"], cause="no result", path=None, task="?", familiar=None, lost=True) for c in CONDITIONS})
             continue
         for r in x["record"]["runs"]:
             m = r["metrics"]
@@ -243,18 +243,29 @@ def rows(step, batch, kind="first"):
     return out
 
 
+def gone(batch):
+    """Jobs without a result that have had one try only. Nothing is judged before the second."""
+    from simq import store
+    return [f"{x['params']['set']} {x['params']['index']}" for x in store.results(batch) if x["status"] != "done" and x.get("attempt", 1) < 2]
+
+
+def as_if(a):
+    """The base arm as if every program of it that broke inside a finished job had delivered."""
+    return {k: dict(r, ok=True) if r["broke"] and not r["ok"] else r for k, r in a.items()}
+
+
 def hard(r):
     from score import verdict
     return r["ok"] and (r["press"] or 0.) > verdict.PRESS_N
 
 
 def counts(a, b):
-    """{condition: counts and names}, what the bar asks for."""
+    """{condition: counts and names}, what the bar asks for. What pressed in a job without a result nobody knows, so such a pair is in neither sum of the presses."""
     out = {}
     for c in CONDITIONS:
         keys = sorted(k for k in a.keys() & b.keys() if k[2] == c)
         out[c] = dict(of=len(keys), before=sum(a[k]["ok"] for k in keys), after=sum(b[k]["ok"] for k in keys), won=[k for k in keys if b[k]["ok"] and not a[k]["ok"]], lost=[k for k in keys if a[k]["ok"] and not b[k]["ok"]],
-                      hard=[sum(hard(z[k]) for k in keys) for z in (a, b)], new_hard=[k for k in keys if hard(b[k]) and not hard(a[k])], hard_from_refused=[k for k in keys if hard(b[k]) and a[k]["refusal"]],
+                      hard=[sum(hard(z[k]) for k in keys if not (a[k].get("lost") or b[k].get("lost"))) for z in (a, b)], new_hard=[k for k in keys if hard(b[k]) and not hard(a[k])], hard_from_refused=[k for k in keys if hard(b[k]) and a[k]["refusal"]],
                       refused=[k for k in keys if b[k]["refusal"] and not a[k]["refusal"]], broke=[k for k in keys if b[k]["broke"]], broke_before=[k for k in keys if a[k]["broke"]])
     return out
 
@@ -276,9 +287,18 @@ def judge(step, n):
     return "not shown" if few else "stays" if good else "out", lines, every("lost")
 
 
+def supposed(step):
+    """What the two arms take for true without having seen it, as sentences. Those of the step alone are marked."""
+    from score import controllers
+    without, with_ = ({*controllers.assumes(dict(x["options"], planner=x["planner"]), "camera")} for x in arms(step)[1])
+    return [f"{'(this step) ' if x not in without else ''}{x}" for x in sorted(with_, key=lambda x: (x in without, x))]
+
+
 def show(step, a, b, kind="first"):
     n, name = counts(a, b), lambda k: f"{b[k]['task'] if b[k]['task'] != '?' else a[k]['task']} {k[0]} {k[1]}"
     print(PLAN["said"])
+    for x in supposed(step):
+        print(f"ASSUMED: {x}")
     print(f"{step}, {dict(first='first list', again='other hidden errors, a study', drawn='robot as drawn')[kind]}, on top of {', '.join(known(step)['base']) or 'round 6'}: {len({k[:2] for k in b})} requests, "
           f"{sum(a[k]['path'] != b[k]['path'] for k in a.keys() & b.keys())} of {len(b)} runs end in another state than without the step")
     for c, z in n.items():
@@ -292,7 +312,9 @@ def show(step, a, b, kind="first"):
     if limit := STEPS[step].get("name_above"):
         for side, z in (("without", a), ("with", b)):
             print(f"every run above {limit:g} N {side} the step: " + (", ".join(f"{name(k)} {k[2]} {z[k]['press']:.1f} N{'' if z[k]['ok'] else ' (not delivered)'}" for k in sorted(z) if (z[k]["press"] or 0.) > limit) or "-"))
-    both = [k for k in a.keys() & b.keys() if a[k]["ok"] and b[k]["ok"]]
+    other = {k[:2] for k in a.keys() & b.keys() if a[k]["ok"] != b[k]["ok"] or hard(a[k]) != hard(b[k])}
+    print(f"delivery or press above 10 N changes in some condition on {len(other)} of {len({k[:2] for k in b})} requests")
+    both = [k for k in a.keys() & b.keys() if a[k]["ok"] and b[k]["ok"] and not a[k].get("lost") and not b[k].get("lost")]
     if both:
         print(f"where both deliver, {len(both)} runs, the step makes them {sum(b[k]['end_s'] - a[k]['end_s'] for k in both) / len(both):+.1f} s longer; longest run {max(b[k]['end_s'] for k in both):.0f} s")
     return n
@@ -322,6 +344,8 @@ def note(step, *text):
 
 
 def read(step, batch, write=None):
+    if lack := gone(batch):
+        raise ValueError(f"{len(lack)} jobs of {batch} have no result after one try: {', '.join(lack)}. First python -m simq retry {batch}. After the second try a lost job counts against the step")
     a, b = rows(step, batch)
     n = show(step, a, b)
     state, lines, lost = judge(step, n)
@@ -329,12 +353,19 @@ def read(step, batch, write=None):
     print(f"it acts on {z['acts']} of {z['looked']} requests looked at")
     for good, text in lines:
         print(f"  {'met   ' if good else 'MISSED'} {text}")
+    apart = {}
+    if broke := sorted(k for k in a if a[k]["broke"]):
+        second, others, _ = judge(step, counts(as_if(a), b))
+        apart = dict(base_broke=[[*k, a[k]["broke"]] for k in broke], as_if_these_had_delivered=dict(state=second, bar=[f"{'met' if good else 'MISSED'}: {text}" for good, text in others]))
+        print(f"broken without the step: {', '.join(f'{k[0]} {k[1]} {k[2]}' for k in broke)}. A job without a result after two tries counts as delivered above; once more as if the programs that broke had delivered too: {second.upper()}")
+        for good, text in others:
+            print(f"  {'met   ' if good else 'MISSED'} {text}")
     print(f"{step}: {state.upper()}" + (f", fewer than 3 requests. It may stay only if nothing was lost: {lost} lost. The lead decides: python -m plant.trial7 keep {step} yes|no WHY" if state == "not shown" else ""))
     if write:
         if "state" in z:
             raise ValueError(f"The outcome of {step} is written already")
         z.update(batch=batch, state=state, counts=numbers(n),
-                 bar=[f"{'met' if good else 'MISSED'}: {text}" for good, text in lines])
+                 bar=[f"{'met' if good else 'MISSED'}: {text}" for good, text in lines], **apart)
         if state != "not shown":
             z["kept"] = state == "stays"
         elif lost:
