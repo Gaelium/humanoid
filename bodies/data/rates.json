@@ -97,7 +97,7 @@
   "wrist": {
    "outboard155": "the wrist as drawn. It clamps the square 30 mm tube of this forearm",
    "outboard155_flat": "the same wrist at the same price. ASSUMED: its cage and the plate of its yaw servos have to be drawn anew for a tube of 60 x 24 mm, and nobody has done it",
-   "aharobot": "the same wrist at the same price. ASSUMED, AND IT DOES NOT FIT AS DRAWN: the cage clamps a square tube of 30 mm and the makers' forearm is a slotted profile of 20 x 40; the yaw servos sit 248 mm behind the yaw axis and their plate ends 296 mm behind it, where the makers' elbow axis is 265 mm away and its bracket leaves about 200 mm; the cables run inside the tube, and that profile has no such room. So cage, yaw drive, belt and cable path would have to be drawn anew. The makers' own wrist has one servo for each axis and no seat for the sensor, and no run of ours has it",
+   "aharobot": "the same wrist at the same price. ASSUMED, AND IT DOES NOT FIT AS DRAWN: the cage clamps a square tube of 30 mm and the makers' forearm is a slotted profile of 20 x 40; the yaw servos sit 248 mm behind the yaw axis and their plate ends 304 mm behind it, where the makers' elbow axis is 265 mm away and its bracket leaves about 200 mm; the cables run inside the tube, and that profile has no such room. So cage, yaw drive, belt and cable path would have to be drawn anew. The makers' own wrist has one servo for each axis and no seat for the sensor, and no run of ours has it",
    "xlerobot": "two sensor units and its own wrist, no yoke. ASSUMED, AND IT DOES NOT FIT: this arm turns the hand by one servo for each axis and has no pitch axle or toothed wheels that the unit could hang on, so a unit of its own would have to be drawn. It is priced like the drawn one, which weighs 332 g on an arm that can't hold up the common hand"
   },
   "ships_free": [
@@ -114,7 +114,7 @@
    "sheets_unit": [4.05, 11.21, "the shop's own example, a piece of 5052 aluminium .187 inch thick, 3.5 x 2.5 inch: 11.21 for one, 4.05 each for a hundred, sendcutsend.com/services/sheet-cutting, read 2026-12-28, 'general estimates'. Of each shape of the wrist 2 to 8 are needed. Another shop's test with 80 x 40 mm of 3.2 mm: 36.35 for one, 5.08 each for ten, ponoko.com, 3 December 2026"],
    "sheets_yoke": [4.05, 11.21, "as sheets_unit"],
    "sheets_first": [4.05, 11.21, "as sheets_unit"],
-   "plate": [4.05, 20, "low as sheets_unit. The 19.51 behind its price of 20 stood on 28 December beside ten of the eleven examples on sendcutsend.com/pricing, acrylic and steel as well, so it is no price of this plate"],
+   "plate": [4.05, 20, "low as sheets_unit. The 19.51 behind its price of 20 stood on 29 December beside nine of the eleven examples on sendcutsend.com/pricing, acrylic and steel as well, so it is no price of this plate"],
    "axle": [7.49, 29.99, "both from search results, hardware/hand/parts.csv"],
    "tpu": [37.79, 41.99, "both from a search result, hardware/hand/parts.csv"],
    "inner_ring": [6.77, 14.85, "both from a search result, hardware/hand/parts.csv"],
