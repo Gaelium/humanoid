@@ -1,0 +1,13 @@
+{
+ "step": "beside",
+ "base": ["dry", "carton", "deeper", "loft"],
+ "plans": ["p3m-beside-plan"],
+ "looked": 175,
+ "could": 175,
+ "acts": 8,
+ "refused": {"a": 3, "b": 3},
+ "why": {"path": 7, "notes": 8, "edge": 1},
+ "tasks": {"scrubber": 2, "palmbrush": 1, "rack": 1, "handoff": 1, "bin": 1, "bowl": 1, "spoon": 1},
+ "familiar": 0,
+ "run": [["fresh7", 239], ["fresh7", 219], ["fresh7", 434], ["fresh7", 317], ["fresh7", 249], ["fresh7", 155], ["fresh7", 53], ["fresh7", 345]]
+}
