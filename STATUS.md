@@ -49,14 +49,14 @@ Known, which is told the exact room, met both targets there. All four sets are d
 | 6 Body | Merged: `python -m bodies.decision`. **Don't buy a body yet.** First build, known, older controller, of 150, prices with 10% reserve and the new hand: ours 72 ($5,638), flat forearm 73 ($5,648), AhaRobot 71 ($5,244, no commercial use), XLeRobot 1 ($3,208, arms too short). With the newer controller AhaRobot stays under $5,000 only below $14.83 a servo; the one confirmed price is $20.63. 300 jobs with that controller are queued | "Ready to merge": scores, prices and licences worked out again; the rerun is still queued |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others.
-- **Last merge that changed code** (28 December): 10 of 10 test modules pass, 60 of 60 regression runs keep their final state.
+- **Last merge that changed code** (the wrist, 28 December): 13 of 13 test modules pass, and the hand's own passed on the same files before the merge; 60 of 60 regression runs keep their final state.
 - **Cross-machine check:** 158 of the first 159 rows equal, 221 of 443 still queued, bar 435.
-- **Films:** 27 in `work/films/sim/`; a separate reader has cleared 26 for showing to others, with a caveat each. 14 of them name an old weight of the drawn wrist (433 g) and are being drawn again. Until then say it aloud. They
-  show round 4, not round 6. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
+- **Films:** 27 in `work/films/sim/`, all 27 true today by `python -m film check`; a separate reader has cleared 26 for showing to others, with a caveat each. The 14 that named an old weight of the wrist were drawn again on 28 December
+  without a number; the lead looked at four of the new end cards. Their "newest controller" is round 4, not round 6. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-AhaRobot with the newer controller; a round of package 3 on what still fails in unfamiliar rooms, on pressing less and on the robot as drawn; the films once more.
+AhaRobot with the newer controller; a round of package 3 on what still fails in unfamiliar rooms, on pressing less and on the robot as drawn; films of the newest controller after that.
 
 ## Blocked until the owner is back
 
