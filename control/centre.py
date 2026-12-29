@@ -16,7 +16,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .core import Part
+from .core import Part, lever
 
 HELD, STILL, NEARLY = 10, .0002, .003      # the jaws have closed on the article: they moved less than STILL (m) over so many ticks, NEARLY (m) from its believed width
 
@@ -31,8 +31,9 @@ class Settings:
     tare: float = .20           # s at the end of the way in, where nothing is touched yet
     share: float = 0.           # m/s, like ``fast`` for the hand that takes over, in "Share". 0: it stands still
     clear: float = 3.5          # N, like ``firm`` for that hand, which stands still below it
-    rest: bool = False          # both hands on a bin stand still once all four fingers have arrived. What the joints still read is the bin that rubs on the table and the friction of the arms, and the
-                                # hands followed it with 15 mm/s: a bin that was held already was dragged over the table for 5 mm, and rattled there with 17 N
+    rest: float = 0.            # m. Both hands on a bin stand still once all four fingers have arrived, if the line between them passes its middle by less than this. What the joints still read is the bin
+                                # that rubs on the table and the friction of the arms, and the hands followed it with 15 mm/s: a bin that was held already was dragged over the table for 5 mm, and
+                                # rattled there with 17 N. One that is held beside its middle needs just that: it braces the hands, and without it the bin turned by 4 degrees in the carry
     thin: float = .020          # m, jaws on the wall of a bin are no wider open than that
 
 
@@ -50,7 +51,7 @@ class Centre(Part):
             n = ctl.prog.notes
             self.wide = ctl.prog.scene["dims"][0 if (n["pick_turn"] + n["rel"]) % 2 else 1]
         self.jaw = []
-        self.rests, self.jaws = settings.rest and self.shut == "Grip" and ctl.prog.c["room"]["item"] == "bin", {k: deque(maxlen=HELD) for k in self.hands}
+        self.rests, self.jaws = self.on and self.shut == "Grip" and ctl.prog.c["room"]["item"] == "bin" and lever(ctl.prog) < settings.rest, {k: deque(maxlen=HELD) for k in self.hands}
         self.tare, self.moved = {k: [] for k in self.hands}, {k: 0. for k in self.hands}
 
     def before(self, name):

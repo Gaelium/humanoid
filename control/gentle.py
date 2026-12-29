@@ -31,7 +31,7 @@ from fable.program import Segment
 from rig import api
 
 from . import feel
-from .core import Part
+from .core import Part, lever
 
 DOWN = .5                       # share of the approach axis that points down from which on the cell is used
 STILL = 12                      # equal readings in a row that no live cell gives
@@ -95,9 +95,10 @@ class Settings:
     edge: float = 0.            # share of the weight that the support carries at which the first edge of a bin is taken to stand. From then on the hands come down with ``tread`` only, and loosen to
                                 # ``stand``: held with 16 N it can't turn flat between the pads, and snaps flat under both arms with 12 N
     tread: float = .0005        # m/s
-    settle: float = 0.          # N, squeeze to which two hands loosen on a bin that was felt, and sink on with ``creep``. Level hands don't feel that only one edge stands: the other hung 1 mm high,
-                                # and fell flat with 13 to 18 N as the jaws let go. So weak a squeeze slips before it presses
-    sag: float = .002           # m that they sink like that at most
+    swell: float = 0.           # s in which the squeeze of two hands on a dish grows to all of it once the fingers stand still, instead of .14. Often only one finger has arrived by then: it pushes the dish
+                                # to the middle of the jaws, 3 to 9 mm over the table, and the foot rattles
+    middle: float = 0.          # m from the middle of a bin to the line between the hands, from which on ``stand``, ``firm``, ``edge``, ``follow`` and ``fade`` leave it as it was. A bin that is held 28 mm
+                                # beside its middle turns about that line in the carry, by 4 degrees, unless the hands have braced themselves on it with the whole squeeze while it still stood
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -251,6 +252,8 @@ class Gentle(Part):
         if self.turns:                          # only programs of control/upward.py. The height of a hand differs by 2 mm or so between two places, so it looks for the support that much deeper
             low = bool((prog.notes.get("edge") or {}).get("places"))    # but only if it has felt for the height: what is under the wrist has a few millimetres, and an unfelt error can eat them
             self.s = settings = replace(settings, hover=.001, depth=.0024, creep=.0022) if low else replace(settings, depth=0.)
+        if settings.middle and item == "bin" and len(ctl.arms) == 2 and lever(prog) >= settings.middle:
+            self.s = settings = replace(settings, stand=0., firm=0., edge=0., follow=0., fade=0.)
         self.hand, self.lag, self.risen, self.weight, self.gaps, self.squeeze = {}, {}, {}, {}, {}, {}
         self.extra, self.found, self.level, self.top, self.home, self.past = {k: 0. for k in self.placing}, 0, {}, {}, {}, {}
         self.way, self.on_rim, self.apart, self.caught = {}, {}, {}, not self.dish
@@ -321,7 +324,7 @@ class Gentle(Part):
                     self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
             elif name == "Land" and len(self.log["felt_mm"]) == 2:
                 for k in ctl.arms:
-                    self.cap[k] = max(s.settle or s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
+                    self.cap[k] = max(s.stand, self.cap.get(k, ctl.prog.effort) - 40. * ctl.step_s)
         if self.stood:
             for k in self.placing:
                 self.cap[k] = max(s.ease, min(self.cap.get(k, full), full) - 12. * ctl.step_s)
@@ -423,7 +426,7 @@ class Gentle(Part):
                 gaps.append(ctl.reading.jaw[k])
             still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < ctl.prog.gap - .004
             full = self.squeeze.get(k, s.soft)
-            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
+            self.squeeze[k] = min(1., full + ((1. - s.soft) / s.swell if s.swell and self.dish else 5.) * ctl.step_s) if still or u > .6 or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
         for k in ctl.arms:
             if self.grips and self.dish and self.aside(k, u):
@@ -531,8 +534,6 @@ class Gentle(Part):
             if level < self.home.get(k, -1.):
                 level = min(self.home[k], self.top[k], level + s.jerk * dt)
                 self.home[k] = self.home[k] if level < min(self.home[k], self.top[k]) else -1.
-            elif s.settle and name == "Land" and felt and not self.dish and len(self.placing) == 2 and self.cap.get(k, np.inf) <= s.settle and f[k] <= self.weight[k] + s.free:
-                level = max(level - self.creep * dt, min(level, self.put[k] + 1e-3 * log["felt_mm"][k] - s.sag))
             elif self.found >= 2 or name == "Release":
                 level = max(level, min(self.top.get(k, self.put[k] + s.back), level + self.up(f[k], self.weight[k] + s.free)))
             elif name == "Place":
