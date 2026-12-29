@@ -590,6 +590,21 @@ in this phase unless you are package 1; if one would help, describe it under req
   are out of date. The rule of the brief is meant for two arms (lead): hand-overs, bins, bowls and plates need both.
 - **What the hand can't do.** 10 of the 20 unfamiliar shelves have an opening below 177 mm, which this hand can't enter in any pose, because the belt case stands 154 mm above the pitch axis. That is for a later drawing of the hand, not for the controller.
 
+**Track orders, 29 December 2026, 09:40 UTC (lead), after the body decision (`fb13ccd`) was merged.** Merge `integration`.
+
+- **The body is decided on paper:** our own, `outboard155`, two arms, nothing is bought. `python -m bodies.decision` prints it. AhaRobot is out by its price; by its count only just (128 of 150, line 130), so nobody writes that it is the worse robot.
+  No further list on other bodies: `p6-xle2-known` was cancelled because no result of it could move the decision.
+- **If the price ever lets AhaRobot back in,** the same squeeze on dishes for every body, on requests nobody has used. The trial runs behind the 131 lie in `work/briefs/chk6e-29dec`.
+
+**Track orders, 29 December 2026, 09:50 UTC (lead), after the first three trials of round 7 (press out, dry and carton stay).** For the writer of the second trials and everyone after. They override your prompt where they differ.
+
+- **press stays out.** Delivered runs above 10 N fell from 23 to 16 of 80, and the bar allowed 15. The bar was written before, so nobody moves it, and no repetition with other errors brings the step back.
+- **A second attempt, `press2`, comes first,** before far, near, over, both and shelf (owner's rule: three honest attempts with different ideas). It has to differ in the idea, not in a number: start from why the bin fresh7 142 presses only with the step (held loosely it
+  hangs lower and askew) and why nothing fell at firstbuild-high (7 to 7). Find it on the 20 requests of press and on the four open sets. Then write question, settings and expectation into `plant/plan7.json` and commit them before a fresh request is planned. One trial on 20 requests
+  that no step has run, on top of what stayed, with the bar of press word for word. If it misses too, a third attempt only with another new idea and unused requests; else the line rests for this round.
+- **What needs press may stand on `press2` instead.** If neither stays, far, near, over, both and shelf are out of round 7, as the brief says. Their own bars don't change.
+- **Say beside it** that two forms were tried. The gate on 600 requests and a claim on unseen sets decide, not this trial.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
