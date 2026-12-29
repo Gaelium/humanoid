@@ -28,11 +28,11 @@ CLOCK = {"plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metri
 NUMBER = {"request.claim"}          # the number of the claim for which once02 and once03 were opened. They are open now, and a job names none
 
 
-MEANT = "metrics.seen.assumes", "metrics.notes.last"
+MEANT = "metrics.seen.assumes", "metrics.notes.last", "metrics.dry.think_s"          # the last one is a new field of the record
 STUDIED = dict(press=("p3k-press-after2", "study12.trace:one", None), dry=("s10-first", "score.run:one", ("planner", "dry")), carton=("p3k-hits-share", "study_hits.trace:one", None),
-               beside=("p3k-hits-beside", "study_hits.trace:one", None), far=("s10-first", "score.run:one", ("options", "feel", "far")), over=("s10-way", "score.run:one", ("options", "feel", "over")),
-               deeper=("s10-way", "score.run:one", ("planner", "deeper")), loft=("p3k-hits-loft3", "study_hits.trace:one", None), shelf=("s10-last5", "score.run:one", None), both=("s10-last4", "score.run:one", None),
-               spoon=("s10-last6", "score.run:one", None))
+               beside=("p3k-hits-beside", "study_hits.trace:one", None), far=("s10-first", "score.run:one", ("options", "feel", "far")), deeper=("s10-way", "score.run:one", ("planner", "deeper")), loft=("p3k-hits-loft3", "study_hits.trace:one", None), shelf=("s10-last5", "score.run:one", None), both=("s10-last4", "score.run:one", None),
+               spoon=("s10-last6", "score.run:one", None),
+               over=("p3l-step7o", "score.run:one", None))      # the job that the rule took from s10-way (d915c46), once more at 9b9c919, which changed the room of the rising hand: against the older one the merge differed
 
 
 def studied(step):
