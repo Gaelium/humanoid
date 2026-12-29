@@ -9,5 +9,10 @@
  "why": {"path": 5, "notes": 6},
  "tasks": {"scrubber": 6},
  "familiar": 0,
- "run": [["fresh7", 233], ["fresh7", 225], ["fresh7", 241], ["fresh7", 221], ["fresh7", 259], ["fresh7", 235]]
+ "run": [["fresh7", 233], ["fresh7", 225], ["fresh7", 241], ["fresh7", 221], ["fresh7", 259], ["fresh7", 235]],
+ "batch": "p3m-loft",
+ "state": "stays",
+ "counts": {"none": {"of": 6, "before": 5, "after": 6, "above_10N": [1, 0], "won": [["fresh7", 235]], "lost": []}, "mid": {"of": 6, "before": 5, "after": 6, "above_10N": [0, 0], "won": [["fresh7", 221]], "lost": []}, "firstbuild": {"of": 6, "before": 0, "after": 4, "above_10N": [0, 0], "won": [["fresh7", 221], ["fresh7", 225], ["fresh7", 233], ["fresh7", 241]], "lost": []}, "firstbuild-high": {"of": 6, "before": 4, "after": 5, "above_10N": [1, 1], "won": [["fresh7", 221]], "lost": []}},
+ "bar": ["met: wins more than it loses at mid and firstbuild together: 5 won, 0 lost", "met: delivered runs above 10 N do not rise: 2 to 1", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 1 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": true
 }
