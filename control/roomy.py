@@ -42,9 +42,9 @@ def questions(item):
     yield {}
 
 
-def plan(case, room, prepare=None, make=None, each=None, **options):
+def plan(case, room, prepare=None, make=None, **options):
     """-> (program or None, last skill, its answer of ``prepare``, note). ``prepare`` is called with every new skill before it plans,
-    for example rig.planner.accelerate, which a controller may not import. ``make``: who makes the skills, for example control.unfold.make. ``each``: a list that gets the checks of every question."""
+    for example rig.planner.accelerate, which a controller may not import. ``make``: who makes the skills, for example control.unfold.make."""
     calls = tried = 0
     for more in questions(room["item"]):
         skill = (make or skills.make)(case, room, **{**options, **more})
@@ -54,8 +54,6 @@ def plan(case, room, prepare=None, make=None, each=None, **options):
         prog = skill.plan()
         calls += skill.p.calls
         tried += 1
-        if each is not None:
-            each.append(skill.p.calls)
         if prog is not None and prog.check["feasible"]:
             break
         prog = None

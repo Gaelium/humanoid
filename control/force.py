@@ -25,11 +25,11 @@ def beside(prog, to=TO):
 
 
 def tighten(prog, room, round=MOST, dish=DISH, bin=BIN, near=None, to=TO, box=None):
-    """Changes the squeeze of a finished program. ``near``: N for a dish that hangs beside the line between the hands (beside), instead of ``dish``. ``to``: degrees between the hands from which on it no longer hangs beside.
+    """Changes the squeeze of a finished program. ``near``: N for a dish that hangs beside the line between the hands (beside), instead of ``dish``, unless control/both.py planned it. ``to``: degrees between the hands from which on it no longer hangs beside.
     ``box``: N per jaw for the carton that goes from hand to hand, off by default. It is held with 12 N whatever it weighs; the heaviest and slickest in four development sets need 7.9 for its weight alone, and
     what tilts it comes on top. -> note for the record."""
     k, was = room["item"], float(prog.effort)
-    if near and k in DISHES and beside(prog, to):
+    if near and k in DISHES and beside(prog, to) and prog.notes.get("last") != "both":     # not on a plan that only control/both.py found: with 22 N dev150 138 was lost at 2 of 4 conditions, with 11 at 1
         dish = near
     want = round if k in ROUND else dish if k in DISHES else bin if k == "bin" else box if k == "handoff" else None
     if want is None:

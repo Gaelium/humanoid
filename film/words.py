@@ -32,18 +32,24 @@ STEPS = dict(feel="feels for the table", look="looks again", eye="looks with a c
              mug="has a second way to see a mug", ample="prefers plans that stand more errors", edge="feels where the table ends", land="pauses before letting go", gentle="sets things down softly",
              guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
              unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
-             beside="sees more of the side walls", loft="holds wiping tools higher",
+             beside="sees more of the side walls", loft="holds a scrubber higher", dry="holds a brush higher", deeper="reaches in again if a cup slips out", pace="moves slower near the table",
              upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
 HANDS = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
              sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")          # bodies/__init__.py
 WATCHES = "notes when something pushes back"        # the guard with watch: it never stops a run
 INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their own (control/wide.py). All others only say how a switch does its work, see settings
+DETAILS = {("feel", "far"): "feeling farther out where a dish leaves no place beside it", ("feel", "over"): "the feeling hand goes over a dish", ("centre", "share"): "the hand that takes a box over gives way",
+           ("gentle", "stand"): "a bin that stands is held loosely", ("gentle", "fade"): "letting go slowly", ("gentle", "follow"): "following a bin down", ("gentle", "level"): "level hands notice when a bowl stands",
+           ("force", "near"): "22 N on dishes that hang to one side", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
                force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
-               stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table")
-                    # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about
+               stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
+               **dict.fromkeys(("handle", "near", "box"), "Some dishes, boxes and spoons are held with up to 22, 20 and 15 N. Nothing breaks in this simulation: a thin plate and a soft box are untested"),
+               **dict.fromkeys(("beside", "dry", "deeper", "loft", "share", "far", "level"), "Assumed, not seen: brushes, boxes, side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))
+                    # by switch, on every end card, also of a run in which the step had nothing to do: a spoon is not gripped hard, and nobody wipes with a mug. So each sentence names what it is about.
+                    # The steps of round 7 share two sentences, because one each would not fit on a card
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
@@ -222,13 +228,15 @@ def added(r, most=None):
 
 def settings(r):
     """Switches that run with numbers of their own, for the small print"""
-    said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else f"{k} with " + " and ".join(f"{a} {b}" for a, b in v.items())
+    own = lambda k, v: [DETAILS.get((k, a), f"{a} {b}") for a, b in v.items() if b or (k, a) not in DETAILS]
+    said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else \
+        f"up to {max(max(x.values()) for x in v.values()):g} s slower with {', '.join(a for a in v if ' ' not in a)}" if k == "pace" else f"{k} with " + " and ".join(own(k, v))
     return ", ".join(said(k, v) for k, v in switches(r["options"]).items() if isinstance(v, dict))
 
 
 def assumed(r):
     """What the controller of this run took for true without having seen it, as sentences: ASSUMES in score/controllers.py for a stranger."""
-    return [ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])]
+    return [*dict.fromkeys(ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"]))]
 
 
 def sensor(r):
@@ -557,7 +565,7 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
-LATER = {"force", "unfold", "stroke", "walls", "stem", "beside", "loft", "upward", "handle", "ride", "both", "reread"}         # the steps of plant/candidate6.py and those of round 7 were found on once01 too, which nobody had run before when the claim about the older steps was read on it
+LATER = {"force", "unfold", "stroke", "walls", "stem", "pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"}         # the steps of plant/candidate6.py and those of round 7 were found on once01 too, which nobody had run before when the claim about the older steps was read on it
 
 
 def tuned(takes):

@@ -26,17 +26,6 @@ def search_s(checks, how, item, asked=1):
     return round(SETUP + checks * (PAIR if item in ("bowl", "plate", "bin") else COMPILED if how == "c" else CHECK), 2)
 
 
-def together_s(calls, how, item, cores):
-    """The same for questions that a computer with so many free cores answers side by side: ``calls`` are the checks of each, in the order in which they are asked. The answer is still that of the first
-    question that has one, so the robot waits for all before it, and the plan is the same."""
-    free, last = [0.] * cores, 0.
-    for n in calls:
-        k = free.index(min(free))
-        free[k] += search_s(n, how, item) - SETUP
-        last = max(last, free[k])
-    return round(SETUP + last, 2)
-
-
 class Part:
     """One behaviour that can be switched on alone."""
 

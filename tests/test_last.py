@@ -35,7 +35,7 @@ class Last(unittest.TestCase):
             self.assertEqual((usual.refusal, more.refusal), (None, None))
             self.assertEqual(run.sha(usual.prog.recipe()), run.sha(more.prog.recipe()))
             self.assertEqual({*more.info} - {*usual.info}, {"seen"})
-            self.assertEqual(more.info["seen"]["assumes"], [controllers.ASSUMES["reread"]])
+            self.assertEqual(more.info["seen"]["assumes"], [controllers.ASSUMES[k] for k in ("reread", "handle")])
 
     def test_they_are_asked_one_after_the_other_and_share_the_time(self):
         asked = []
