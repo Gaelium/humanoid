@@ -9,6 +9,8 @@ Switches of the planning step ("planner" in a job, all off): roomy, wide, ample,
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
+deeper (both controllers), True or a dict of control.deeper.Settings, gives the grip 2 s more where a level hand holds a round article with the ends of its pads only, and lets the hand go in and close again (control/deeper.py).
+dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it.
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -40,6 +42,7 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
+LOW = .009          # m between the open hand and the wet stock of a palm brush under which the switch dry looks for a higher hold: 6 for hands that are too low, 3 for the zeros of the joints
 LATER = 20.         # s of thinking that wide leaves for ample and edge
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
@@ -82,6 +85,8 @@ def _plan(case, room, options, think_s=0.):
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options, spared = dict(options), 0.
+    if options.pop("dry", False) and room["item"] == "palmbrush":       # package 3: a brush that would be held close above its wet stock is held higher
+        return _dry(case, room, options, think_s)
     stroke = options.pop("stroke", False) and room["item"] in WIPES
     if stroke:                                  # package 3: the longer wipe first
         longer = _plan(case, room, dict(options, travel=STROKE), think_s)
@@ -97,6 +102,7 @@ def _plan(case, room, options, think_s=0.):
         spared = longer.info.get("spared_s", 0.)
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
     pace, cores = options.pop("pace", None), options.pop("cores", 1)
+    deeper = options.pop("deeper", False)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
     if wide or ample or edge:
         from control.core import LONGEST
@@ -158,11 +164,37 @@ def _plan(case, room, options, think_s=0.):
         from control import gentle
         level = " level" * str(prog.notes.get("holds")).startswith("level")
         info["pace"] = gentle.pace(prog, {**pace.get(room["item"], {}), **pace.get(room["item"] + level, {})})
+    if prog is not None and deeper:             # package 3: more time to grip where only the ends of the pads hold a round article, for control/deeper.py
+        from control import deeper as e
+        ahead = e.longer(prog, e.Settings(**(deeper if isinstance(deeper, dict) else {})))
+        info["deeper"] = None if ahead is None else round(1e3 * ahead, 1)
     if skill is None:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
         return Plan(refusal="no_path", believed=room, info=info)
     return Plan(prog, believed=room, info=info)
+
+
+def _dry(case, room, options, think_s):
+    """The usual plan for a palm brush, or one with holds higher above the wet stock (fable/skills_wipe.py, raised) if the hand would come nearer to it than LOW. Both searches are thought."""
+    from control import feel
+    usual = _plan(case, room, options, think_s)
+    if usual.prog is None:
+        return usual
+
+    def over(prog):
+        return float(feel.clearance(prog, prog.notes["arm"], "Grip")[0]) - .406 * float(room["dims"][2])
+    low = over(usual.prog)
+    usual.info["dry"] = note = dict(on=False, over_mm=round(1e3 * low, 1))
+    if low >= LOW:
+        return usual
+    high = _plan(case, room, dict(options, over=True), usual.prog.notes.get("think_s", 0.))
+    if high.prog is None:
+        from control.core import search_s
+        usual.prog.notes["think_s"] = round(usual.prog.notes.get("think_s", 0.) + search_s(high.info["checks"], high.info["fast"], room["item"]), 2)
+        return usual
+    high.info["dry"] = dict(note, on=True, over_mm=round(1e3 * over(high.prog), 1), before_mm=note["over_mm"])
+    return high
 
 
 def known(case, room, force=False, **options):
