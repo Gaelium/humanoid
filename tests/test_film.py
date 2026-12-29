@@ -1189,7 +1189,8 @@ class Pictures(unittest.TestCase):
         # whatever the code knows today, asked for by a candidate or not. fast only makes the planner quicker
         planner = {*re.findall(r'options\.pop\("(\w+)"', inspect.getsource(controllers._plan))} - {"fast"}
         planner |= {k for f in (controllers.known, controllers.camera) for k, x in inspect.signature(f).parameters.items() if x.default is not x.empty}
-        self.assertLessEqual({"roomy", "land", "unfold", "stroke", "force", "walls", "mug"}, planner)     # so it is found where it stands
+        planner |= {*controllers.LAST}
+        self.assertLessEqual({"roomy", "land", "unfold", "stroke", "force", "walls", "mug", "reread"}, planner)     # so it is found where it stands
         options = {k for k, x in inspect.signature(control.make).parameters.items() if x.default is not x.empty}
         for table in (words.STEPS, proof.SWITCHES):
             self.assertEqual((planner | options | {b for _, b in words.INSIDE}) ^ {*table}, set())

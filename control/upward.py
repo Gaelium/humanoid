@@ -24,6 +24,8 @@ RISES = ((.012, 0.), (.010, 0.), (.008, 0.), (.0065, 0.), (.004, .03), (.002, .0
 BACKS = (.46, .42, .38, .34, .30, .26, .22, .18, .14, .10)      # m, ways in and out, level
 FAST = .25                                      # m/s, highest speed of the hand on them
 WRIST = .155                                    # m from the wrist to the TCP
+DEEP = 1.08                                     # m, a worktop up to which a hand that points down still comes to feel for it: the lift ends at 1.30, and edge found no place at 1.10
+SMALLER = .6                                    # of the offsets of control/ample.py: 5.4 mm in height and 8 to 11 sideways
 
 
 class Search(wide.Search):
@@ -88,6 +90,7 @@ def pick(case, room, prepare, left, search, ways, drawn, name, tune=None, **opti
     first: a hand under a board or a cabinet has a few millimetres on every side, and which of them an error eats depends on the plan. -> (program or None, note)"""
     skill = skills.make(case, room, **options)
     how = prepare(skill) if prepare else None
+    felt = "Enter" if room["z"] < DEEP else None
     kept = wide.DRAWS, wide.REFINED
     s, prog = search(skill), None
     try:
@@ -118,9 +121,11 @@ def pick(case, room, prepare, left, search, ways, drawn, name, tune=None, **opti
             break
         got = whole(z)
         if got is not None:
-            # The height is taken as felt for before (control/edge.py or feel.py): nothing under a board stands 9 mm of it. An end place that is off the goal leaves less for the
-            # errors of the arm: 5 mm of it count as one offset of 24
-            found.append((shifted.risk(got, felt="Enter")[0] + hypot(z["gx"], z["gy"]) / .005, len(found), got, z))
+            # Up to DEEP the height is taken as felt for before (control/edge.py or feel.py). Nothing in a low opening stands all of the 24 offsets, so they count at SMALLER of their
+            # size too. An end place that is off the goal leaves less for the errors of the arm: 5 mm of it count as one offset
+            way = shifted.ways(got)
+            bad = sum(shifted.hits(got, way, tuple(f * v for v in s), felt) is not None for f in (SMALLER, 1.) for s in ample.trials(ample.pitch(got)))
+            found.append((.5 * bad + hypot(z["gx"], z["gy"]) / .005, len(found), got, z))
     if found:
         risk, _, prog, z = min(found, key=lambda x: x[:2])
         more = dict(first_mm=round(1e3 * hypot(z["gx"], z["gy"]), 1), found=len(found), risks=[round(x[0], 1) for x in found])
