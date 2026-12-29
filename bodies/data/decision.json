@@ -4,15 +4,16 @@
  "first": {
   "date": "29 December 2026",
   "recommended": "our own body with two arms, outboard155. Buy nothing for it now.",
-  "because": "Why not now: its wrist is not released, and two thirds of its sum are guesses. It may cost anything from 5,102 to 11,033 dollars. Buying is your decision.",
+  "because": "Why not now: its wrist is not released, and two thirds of its sum are guesses. The parts may cost anything from 5,102 to 11,033 dollars, and laptop, depth camera, printer, tools, labour and spares are not in that. Buying is your decision.",
   "others": [
-   "AhaRobot needed 130 of 150, a line fixed on 26 December before any result, and has 128. That is a close miss: against ours -12 to -1 points, where the rule allows -5. It is out by its price too: 6,559 dollars, where the rule allows 5,000.",
+   "The rule of the brief: a cheaper body may replace ours if its count is within 5 points of the best one and it lands under 5,000 dollars with the reserve. No body does both, so ours stays. Ours is over 5,000 itself, at 6,953 dollars: that limit is asked only of a body that would replace it.",
+   "AhaRobot is out by its price, 6,559 dollars. By its count it is out only just: it needed 130 of 150, a line fixed on 26 December before any result, and has 128. It is 6 points behind ours (interval -12 to -1 points) where 5 are allowed. That miss is weak evidence: in single trial runs a firmer hold on dishes would have brought it to 131 of 150, a hint found afterwards on the same requests.",
    "The flat forearm shows no difference to ours (-8 to 2 points) and costs 10 dollars more.",
-   "XLeRobot's arms are too short. Its count is from before a repair of our search; since then 9 of 150 have a plan, so no count of it can be above 9."
+   "XLeRobot's arms are too short. Its count is from before a repair of our search. Since then the search finds a plan for 9 of 150, so with this search and the common hand it can't deliver more than 9. Its reach alone, whatever the search, allows about 115, where 130 are needed without errors."
   ],
   "change": [
    "To buy ours: a released wrist, for which a bench trial has to settle the pressure on its clutch linings; written prices for its cut pieces and for the servos, with shipping and duty; and first picks with the real arm that show whether the assumed errors are right.",
-   "To take AhaRobot instead: a count within 5 points of ours, with settings made for its own arm and on requests that nobody has used; a wrist that fits its forearm for at most 98 dollars before tax, with servos at 14 dollars; and your word that the robot is never sold."
+   "To take AhaRobot instead: a count within 5 points of the best body on requests that nobody has used, with the same firmer hold on dishes for every body; sensor units, yokes and drives of both wrists together for at most 98 dollars before tax, where they cost 1,134 as drawn, with servos at 14 dollars, in a form that fits its forearm; and your word that the robot is never sold."
   ],
   "not_shown": [
    "They come from development requests. Planner and controller were tuned on them with our body, which favours ours.",
@@ -124,12 +125,16 @@
    "date": "29 December 2026",
    "says": [
     "The line was missed. AhaRobot delivers 128 of 150 as a first build and needed 130; it is 6.0 points behind ours, where 5 are allowed. By the words fixed before, the miss is called close, because the interval by request, -12 to -1 points, still reaches above -5. The answer is the same.",
-    "Without errors AhaRobot is within 5 points (140, and 135 were needed, because the flat forearm has 142 there and not only the 141 of ours). With middle errors it is not (132 of 134). Neither decides.",
+    "Without errors AhaRobot is within 5 points (140 of 150, where 135 were needed, because the flat forearm has 142 there and not only the 141 of ours). With middle errors it is not (132 of 150, where 134 were needed). Neither decides.",
     "AhaRobot lost 13 requests that ours delivered and won 4 that ours lost. Of the 13, two have no plan (plate 108, block 140), three went wrong on the way in (spoon 94, cup 105, sink 117), six while gripping or carrying (plates 3, 18 and 123, bowl 62, cup 15, hand-over 70), and in two the controller stopped (mugs 61 and 121).",
-    "Those two stops were real hits: the hand ran into the mug with about 40 N by its own reading and pressed it down with 129 N. On our body the program felt for an edge first on both requests, on AhaRobot it planned no such touch. With these two it would have met the line, so the miss may be the tuning and not the robot, as was said before. This was looked up after the result and moves nothing: the price keeps AhaRobot out either way.",
+    "Those two stops were real hits: the hand ran into the mug with about 40 N by its own reading and pressed it down with 129 N. On our body the program felt for an edge first on both requests. On AhaRobot it planned no such touch, because the one edge that it could feel for helps too little by its own reckoning. This was looked up after the result and moves nothing. Made to feel that one edge in a trial run, the hand ran into both mugs again (0 of 2 won), so that touch alone does not win them.",
     "Runs with a jump of the contact force above 1,000 N, named as the lead asked on 26 December: flat forearm, rack 28 without errors (11,902 N, a miss), and AhaRobot, bowl 62 with middle errors (2,354 N between two fingers, after the bowl was lost). No run of the three lists fails through one as a first build.",
     "The claim on once01 held where it matters here (27 December, two separate agents: exact room, 128 against 75 of 150 as a first build), so the counts of round 4 decide and not those of the plain controller.",
-    "On 29 December no separate agent had counted these two lists again."
+    "A separate agent counted again on 29 December 2026, with code of its own: all 1,800 runs of the three lists get the verdict that is stored. 50 of the 300 jobs of the two new lists, drawn by a rule before that agent had seen a result, ran a second time: 200 of 200 runs equal.",
+    "The miss is weak evidence that the body is worse. It is 2 requests of 150, and one number of the controller could move it. The same agent held dishes with 11 N in the air instead of 6 (control/force.py of round 6, as it stands), in single trial runs on every dish with a plan: AhaRobot went from 13 to 16 of 18 (won plates 18 and 123 and bowl 62, lost none), ours from 16 to 16 of 19. That would be 131 against 137 of 150, inside the line of 130. It is a hint and no result: it was picked after the misses had been seen and tried on the same requests, and the flat forearm was not run with it. It also presses harder: AhaRobot's delivered dishes with a press above 10 N go from 4 to 9.",
+    "Numbers set for AhaRobot's own arm won nothing on its 12 misses that have a plan: 0 of 12 with the stiffness of its own lift in gentle, and 0 of 12 with gentle and centre set for its softer arm as well. ample was not tried again.",
+    "So the words of 28 December, out twice, by its price and by its score, say too much about the score. The price keeps AhaRobot out, the count only just.",
+    "The order of the bodies depends on the column. As a first build, ours, flat forearm and AhaRobot of 150: with no press above 10 N 129, 123 and 120, but where any touch fails 78, 79 and 81, and strict 67, 71 and 75. The rule is read with delivered with touch, because your answer 4 leads with it."
    ]
   }
  },
@@ -474,7 +479,7 @@
  "newer": {
   "xlerobot": "p6-xle2-known"
  },
- "newer_note": "gather takes a list from here in the place of the older one as soon as every job of it is done. p6-xle2-known runs after the repair of our five-axis search, commit a160bb8, and had not begun on 29 December 2026. It decides nothing any more: at most 9 of 150 can be delivered and 66 would be needed. p6-xle2-light and p6-xle2-screen of the same commit were cancelled on 26 December 2026 before any job of them had run",
+ "newer_note": "gather takes a list from here in the place of the older one as soon as every job of it is done. p6-xle2-known runs after the repair of our five-axis search, commit a160bb8, and had not begun on 29 December 2026. It decides nothing any more: with this search and the common hand at most 9 of 150 can be delivered, and 66 would be needed as a first build. p6-xle2-light and p6-xle2-screen of the same commit were cancelled on 26 December 2026 before any job of them had run",
  "own_wrist": {
   "about": "AhaRobot with the wrist of its makers: one servo for each axis (their firmware, data/bodies.json), so six servos fewer, no force sensor, no yoke and four parcels fewer. The printed hands stay in the price, but their palm is made for two roll servos and would need another seat. No run of ours has such a robot, and the controllers of package 3 need the sensor.",
   "cut": {
@@ -496,5 +501,5 @@
   "Screws, spacers and glue of the yoke: fewer lengths and one shop could save perhaps 40 dollars, a guess. Nothing is lost if the strength classes stay, but the drawing has to be gone through for it.",
   "Without any loss that we know: the four bearings 3804 are counted at 17.82 dollars, and other pages have them from 7.60, which would save 41 dollars. The static rating of the cheaper one has to be read first: 693 N are asked."
  ],
- "older_list": "The count of xlerobot is from before the repair of our search. After it 9 of 150 are planned, so it can't be above 9 in any condition. The list p6-xle2-known (150 jobs, not run on 29 December 2026) would give the exact count and decides nothing. Its 47 of 1500 in the wider screen are from before the repair too, and that screen won't be repeated."
+ "older_list": "The count of xlerobot is from before the repair of our search. After it 9 of 150 are planned, so with this search and the common hand it can't be above 9 in any condition. That is a limit of the search and not of the body: without a planner 30 of 150 are left at the strength that our model allows, from our stops of the base. The list p6-xle2-known (150 jobs, not run on 29 December 2026) would give the exact count and decides nothing. Its 47 of 1500 in the wider screen are from before the repair too, and that screen won't be repeated."
 }
