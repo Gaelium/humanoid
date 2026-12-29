@@ -1,6 +1,7 @@
 {
  "about": "The trials of round 7 of package 3, fixed on 29 December 2026 before any fresh request was planned. Read and used by plant/trial7.py, which says how. From rank.brief_for_package_3 of the studies of 29 December and the orders of the lead of that day (CLAUDE.md, 06:30 UTC). Everything is simulated",
  "said": "Simulated, camera, one generator of rooms. The robot squeezes round articles and dishes with up to 22 N and cartons with 20 N, and nothing can break in the simulation",
+ "results": "One file for each step that was tried: plant/jobs/r7/STEP.json, with the requests, the batches, the counts of the three lists, the bar line by line, why runs were lost, and whether the step was kept. python -m plant.trial7 state prints the state of all of them and the base arm of the next one",
  "most": 20,
  "conditions": ["none","mid","firstbuild","firstbuild-high"],
  "bar": {
