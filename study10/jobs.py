@@ -34,7 +34,9 @@ OVER = [("once01", 3), ("once02", 48), ("once03", 48), ("once03", 63), ("once03"
         ("once01", 137), ("once01", 2), ("dev150", 48)]
 AGAIN = [(x, "dry") for x in DRY if x in (("dev150", 59), ("once01", 59), ("once02", 74), ("once03", 59))] + [(x, "far") for x in FAR if x != ("dev150", 3)] + [(x, "deeper") for x in DEEPER if x[1] == 105 or x == ("dev150", 45)] + \
         [(x, "over") for x in (("once02", 48), ("once03", 138))]
-WAYS = dict(dry=dict(planner=dict(dry=True)), far=dict(feel=dict(far=True)), deeper=dict(planner=dict(deeper=True)), over=dict(feel=dict(over=True)))
+NEAR = [("dev150", 2), ("dev150", 3), ("dev150", 107), ("once01", 3), ("once01", 48), ("once01", 62), ("once01", 63), ("once01", 138), ("once02", 3), ("once02", 47), ("once02", 48), ("once02", 62), ("once02", 137), ("once02", 138),
+        ("once03", 3), ("once03", 48), ("once03", 63), ("once03", 138)]      # all dishes of the 600 whose hands stand 135 or 158 degrees apart. Written down, never submitted: only smoke runs so far
+WAYS = dict(near=dict(planner=dict(force=dict(near=22.))), dry=dict(planner=dict(dry=True)), far=dict(feel=dict(far=True)), deeper=dict(planner=dict(deeper=True)), over=dict(feel=dict(over=True)))
 
 
 def job(name, index, *ways, conditions=CONDITIONS):
@@ -50,7 +52,7 @@ def again():
     return [dict(j, draw=1) for x, w in AGAIN for j in (job(*x, **other), job(*x, *(("far", "over") if w == "over" else (w,)), **other))]
 
 
-LISTS = dict(again=again, first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "far", "over") for x in OVER])
+LISTS = dict(near=lambda: [job(*x, "near") for x in NEAR], again=again, first=lambda: [job(*x, "dry") for x in DRY] + [job(*x, "far") for x in FAR], second=lambda: [job(*x, "deeper") for x in DEEPER] + [job(*x, "far", "over") for x in OVER])
 
 if __name__ == "__main__":
     for x in LISTS[sys.argv[1]]():
