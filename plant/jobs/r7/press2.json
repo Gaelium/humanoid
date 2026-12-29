@@ -1,0 +1,21 @@
+{
+ "step": "press2",
+ "base": ["dry", "carton", "deeper", "loft", "spoon"],
+ "plans": ["p3m-press2-plan"],
+ "looked": 22,
+ "could": 158,
+ "acts": 20,
+ "refused": {"a": 2, "b": 2},
+ "why": {"path": 20},
+ "tasks": {"bowl": 9, "mug": 2, "plate": 7, "bin": 2},
+ "familiar": 17,
+ "run": [["fresh7", 30], ["fresh7", 166], ["fresh7", 28], ["fresh7", 78], ["fresh7", 22], ["fresh7", 126], ["fresh7", 82], ["fresh7", 160], ["fresh7", 10], ["fresh7", 16], ["fresh7", 54], ["fresh7", 76], ["fresh7", 87], ["fresh7", 21], ["fresh7", 18], ["fresh7", 66], ["fresh7", 130], ["fresh7", 34], ["fresh7", 64], ["fresh7", 83]],
+ "batch": "p3m-press2",
+ "state": "out",
+ "counts": {"none": {"of": 20, "before": 19, "after": 19, "above_10N": [3, 2], "won": [], "lost": []}, "mid": {"of": 20, "before": 17, "after": 17, "above_10N": [3, 2], "won": [], "lost": []}, "firstbuild": {"of": 20, "before": 16, "after": 16, "above_10N": [5, 4], "won": [], "lost": []}, "firstbuild-high": {"of": 20, "before": 18, "after": 18, "above_10N": [5, 3], "won": [], "lost": []}},
+ "bar": ["met: no delivery lost in any condition: 0 lost, 0 won", "MISSED: delivered runs above 10 N fall by at least a third: 16 to 11", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 0 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": false,
+ "again": {"batch": "p3m-press2-again", "requests": 20, "other_state": 80, "counts": {"none": {"of": 20, "before": 19, "after": 19, "above_10N": [3, 2], "won": [], "lost": []}, "mid": {"of": 20, "before": 17, "after": 17, "above_10N": [4, 4], "won": [], "lost": []}, "firstbuild": {"of": 20, "before": 18, "after": 17, "above_10N": [8, 7], "won": [], "lost": [["fresh7", 87]]}, "firstbuild-high": {"of": 20, "before": 18, "after": 18, "above_10N": [5, 5], "won": [], "lost": []}}},
+ "notes": ["10 of the 11 runs above 10 N that stay are the same runs with the same peak as without the step or nearly so: bowls and plates while the jaws close or as they rise (8), a dish met on the way in (fresh7 54 at firstbuild), a bowl being set down (28 at none, 15.7 to 10.3 N). The eleventh is new: plate 82 at none, 11.9 N as the jaws open. What the step took away is what bowls get as they are set down (16 at three conditions, 21 at none) and plates as they are let go (78, 87)", "only 2 of the 20 are bins, and neither pressed above 10 N in either arm. So the trial says nothing about the ideas that were new here, which are all for bins, and tests on dishes once more what press had: 16 to 11 there is much like 23 to 16", "with other hidden errors 20 to 18 of 80, and one delivery lost: plate fresh7 87 at firstbuild, an unfamiliar room, which presses with 47 N as it feels for the table in both arms and is lost in the carry with the step. The 20 runs of the condition none are the same as in the first list", "the same 160 runs once more with the net upward force of the support beyond the weight beside the press (batch p3n-net2, 160 of 160 with the same end state and peak): 8 of the 16 runs without the step and 4 of the 11 with it have more than 10 N of that. In the rest, all dishes, contacts of single steps point downwards and count twice (attempts.jsonl). Thought of after the outcome was known, so it changes neither the bar nor the outcome"],
+ "drawn": {"batch": "p3m-press2-drawn", "requests": 5, "other_state": 20, "counts": {"none": {"of": 5, "before": 4, "after": 4, "above_10N": [1, 1], "won": [], "lost": []}, "mid": {"of": 5, "before": 5, "after": 5, "above_10N": [1, 2], "won": [], "lost": []}, "firstbuild": {"of": 5, "before": 3, "after": 3, "above_10N": [1, 0], "won": [], "lost": []}, "firstbuild-high": {"of": 5, "before": 5, "after": 5, "above_10N": [0, 0], "won": [], "lost": []}}}
+}

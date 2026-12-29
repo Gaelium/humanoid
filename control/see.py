@@ -4,6 +4,7 @@ The estimate of the camera controller (robot/depth_pose.py, robot/side_view.py) 
 it in most rooms. The arm then runs into it. Input here: frames (nominal camera pose in the start frame, uint16 mm image) and that
 estimate. Output: the same estimate with keys that robot/home_room.py draws and the planner avoids. No true room, no label.
 
+beside    a side return that shows only beside the worktop, not in front of it. The estimate leaves those out, and the arm then hits them.
 cabinet   ``overhang`` and ``under``. The nearest flat upright face above the worktop with free space below it. When none shows, the lowest one that
           the frame does not rule out: 0.35 m deep, and as low as nothing was seen to pass below it. That guess can hang low in a room without one.
 tops      the height of a side return: lower only where rays really pass above it, and as high as one whose top is out of sight where nothing shows its top.
@@ -42,8 +43,11 @@ INSET = .05             # m, the front edge of a shelf board behind that of the 
 REACH = .16             # m to each side of the article: here the hand goes in
 SLACK = .010            # m below the highest ray
 FAR, FARTHER = .70, .92  # m from the middle: here a partition is looked for on a side without a return, and with the switch walls (true half aisles of familiar rooms begin at 0.71)
+FLAT = .0017            # m: the spread of the points of a plane that is met head on, within 5 mm of it. A cut through a level or slanting face spreads evenly, 2.9 mm (lowest one measured 2.05)
+LATE = 55, .025, .030   # points, m along the counter and m of height that a return beside the worktop shows at least
 RAYS = 20               # so many rays in a strip, or points on the upper edge, prove something
 THINK = .10             # s of computing per frame, all steps together (median 0.093 s on a slow core of this laptop, 0.069 on a fast one). The robot stands still for it
+AGAIN = .17             # s of computing per frame for the second reading (again): 0.02 to 0.16 s on a slow core for 8 requests that have no plan, the most for a guessed cabinet. Also where it finds nothing new
 
 
 def second():
@@ -301,6 +305,101 @@ def board(d, frames):
     return (dict(d, headroom=float(low)) if low > d["headroom"] else d), note
 
 
+CAN = .0588, .1255      # m, no wider and no higher: a canister as these kitchens have them (58 by 124 mm). The jar of a shelf is 60 to 75 mm wide and 117 to 154 high
+JAR = .117, .155        # m
+PROUD = .002            # m below the highest ray
+SHOWN = .07             # m farther in than the middle of the jar that the worktop has to show. The fingers reach 40 mm beyond it
+
+
+def again(d, frames):
+    """The same frames read once more, for a request that no plan was found for (planner switch reread). -> (another estimate or None, note)
+
+    steps     a cabinet that was not seen, but guessed: every depth from SLIM to DEEP keeps the height that the frame leaves it. Today's one box is as deep as the deepest and as low
+              as the slimmest could hang, and nothing is both. Idea and numbers of study_seen/stairs.py (int-study8), where it took the place of the box and lost a request
+    shelf     which of the round things is the jar, how high the opening is, and no guessed cabinet inside it, see below"""
+    if d["item"] == "shelf":
+        return shelf(d, frames)
+    if not d.get("overhang") or find(frames, d) is not None:
+        return None, dict(why="the cabinet was seen")
+    wall = d["wall"] + d["drive"]
+    if abs(d["overhang"] - DEEP) > 1e-6:
+        return None, dict(why="no guess of a cabinet")
+    strips, at = range(int(-WIDE / STRIP), int(WIDE / STRIP)), []
+    for x in np.arange(wall - DEEP, wall - SLIM + 1e-9, .015):
+        top = ceiling(frames, x)
+        at.append((float(x), float(np.percentile([top.get(k, d["z"]) for k in strips], 25))))
+    low = np.minimum.accumulate([z for _, z in at])
+    steps = [(a, b, float(z)) for (a, _), b, z in zip(at, [x for x, _ in at[1:]] + [wall], [*low[1:], low[-1]])]      # as low as the depth at its far end leaves it
+    if steps[-1][2] <= d["z"] + .02:
+        return None, dict(why="no height")
+    return dict(d, steps=steps), dict(steps=[[round(v, 4) for v in s] for s in steps])
+
+
+def shelf(d, frames):
+    """The jar stands deep under the board, with up to two canisters beside it, one of them nearer to the robot. robot/depth_pose.py likes what is near, and a canister passes for a jar: in 6 of
+    the 8 unfamiliar shelves of four sets that have such a canister it took it. Here a round thing as slim and as low as a canister counts as one while something else could be the jar. All other
+    round things are canisters. A jar that shows less than its least height has its top hidden and counts as tall as they get.
+
+    The opening is as high as rays pass under the lowest point of the board's front edge that they hit, the lowest strip over the jar and the hand counting. robot/depth_pose.py goes by the
+    strongest layer of points: that was a slice of the wall in 5 of 14 shelves, 25 to 30 mm too low, and it takes 273 mm where it finds none, 77 too much in once02 24.
+
+    ASSUMED: nothing hangs under the board lower than its front edge. A guessed cabinet stays outside, for the board hides from the camera what cabinet() asks rays for."""
+    from robot import depth_pose
+    note, item = {}, None
+    s = depth_pose.worktop("shelf", *frames[0])
+    seen = []
+    for p in depth_pose.pieces(s):
+        if np.ptp(p[:, :2], axis=0).max() > .12 or len(p) < 60:
+            continue
+        try:
+            (x, y), dims, _ = depth_pose.circular("shelf", p, s.table)
+        except depth_pose.Unseen:
+            continue
+        if .045 < dims[0] < .095:
+            seen.append((float(x), float(y), float(dims[0]), float(dims[2])))
+    cans = [q for q in seen if q[2] < CAN[0] and q[3] < CAN[1]]
+    jars = [q for q in seen if q not in cans]
+    here = d["x"] + d["drive"], d["y"]
+    if jars:
+        item = min(jars, key=lambda q: np.hypot(q[0] - here[0], q[1] - here[1]))
+        moved = float(np.hypot(item[0] - here[0], item[1] - here[1]))
+        if moved > .02:                         # the estimate had taken a canister
+            d = dict(d, x=item[0] - d["drive"], y=item[1], dims=[item[2], item[2], item[3], d["dims"][3]])
+            note["jar_moved_mm"] = round(1e3 * moved, 1)
+    top = s.cloud[np.abs(s.cloud[:, 2] - s.table) < .006]
+    deep = [max(top[np.abs(top[:, 1] - y) < .01, 0], default=0.) - d["x"] - d["drive"] for y in d["y"] + np.arange(-.15, .151, .03)]
+    if np.median(deep) < SHOWN:                 # once01 84: the jar shows its foot only, and a canister beside it would not show at all
+        return None, dict(note, seen_behind_mm=round(1e3 * float(np.median(deep))), why="the board hides what stands beside the jar")
+    others = [q for q in seen if q is not item and np.hypot(q[0] - d["x"] - d["drive"], q[1] - d["y"]) > .05]
+    d = dict(d, neighbors=[[q[0] - d["x"] - d["drive"], q[1] - d["y"], 0.] for q in others], clutter=len(others))
+    x, free, hit = d["front"] + d["drive"] + INSET, {}, {}
+    for cam, im in frames:
+        depth = np.asarray(im, float).ravel() * .001
+        t = (x - cam.eye[0]) / np.maximum(cam.rays[:, 0], 1e-6)
+        at = np.asarray(cam.eye) + cam.rays * t[:, None]
+        ok = (cam.rays[:, 0] > 1e-3) & (np.abs(at[:, 1] - d["y"]) < .24) & (at[:, 2] > d["z"] + .10) & (depth > .1)
+        for k, z, far in zip(np.floor(at[ok, 1] / STRIP).astype(int), at[ok, 2], (depth - t)[ok]):
+            (free if far > .02 else hit).setdefault(int(k), []).append(z)
+    tops, edges = {}, []
+    for k in range(int(np.floor((d["y"] - .20) / STRIP)), int(np.floor((d["y"] + .20) / STRIP)) + 1):
+        edge = min(hit.get(k, [np.inf]))
+        tops[k] = max((z for z in free.get(k, ()) if z < edge), default=0.)
+        edges += [tops[k]] * (edge - tops[k] < .006 and len(hit[k]) >= 3)
+    high = min(tops.values())
+    if len(edges) >= 3 and np.ptp(edges) < .004:        # its front edge shows in three strips or more and is level there: a board is straight, also where the picture ends
+        high = min(edges)
+    high += -d["z"] - PROUD
+    note.update(opening_mm=round(1e3 * high, 1), was_mm=round(1e3 * d["headroom"], 1), canisters=len(others))
+    if high < .12:
+        return None, dict(note, why="no opening seen")
+    a, b, h, mass = d["dims"]
+    if h < JAR[0]:
+        h = min(JAR[1], high - .004)
+        note["top_hidden"] = True
+    d = {k: v for k, v in d.items() if k not in ("overhang", "under", "steps")}
+    return dict(d, headroom=float(high), dims=[a, b, h, mass]), note
+
+
 def sides(d, frames, nearest=False):
     """The side returns once more, from all frames together (robot.side_view.include takes one). The article stays that of the first frame. ``nearest``: see robot.side_view.panels."""
     d = {k: x for k, x in d.items() if k != "observed_sides"}
@@ -309,11 +408,44 @@ def sides(d, frames, nearest=False):
     return dict(d, observed_sides=found, skirt=found[0]["sign"]) if found else d
 
 
+def beside(d, frames):
+    """Side returns that the picture shows only beside the worktop. robot/side_view.py wants 26 points of the face in front of the counter. On the right, the side of the camera, the picture
+    can begin farther back: 40 of the 289 unfamiliar rooms seen in four development sets have such a return, and its place counted as free. Here an upright plane counts wherever it stands
+    beside the counter, when its points lie flat (FLAT) and not at the height of the worktop. As there, the return is taken to begin in front of the worktop, and to be as high as ``tops`` finds it.
+    -> (estimate, note)"""
+    if d["item"] in (*FURNITURE, "shelf"):                          # there the sides of the furniture stand in that region
+        return d, None
+    front, wall, new, note = d["front"] + d["drive"], d["wall"] + d["drive"], [], {}
+    x, y, z = cloud(frames).T
+    level = np.abs(z - d["z"]) < .010
+    if d["item"] in ("sink", "rack"):
+        level |= np.abs(z - d["z"] - d["lip"]) < .010
+    for sign in (1, -1):
+        if any(w["sign"] == sign for w in d.get("observed_sides", ())):
+            continue
+        side = sign * y
+        ok = ~level & (x > front - .16) & (x < wall - .36) & (z > .23) & (z < 1.55) & (side > .41) & (side < .865)
+        for votes, inner in sorted(peaks(side[ok], 30), key=lambda v: v[1]):
+            q = ok & (np.abs(side - inner) < .005)
+            (a, b), (low, high) = (np.percentile(v[q], [3, 97]) for v in (x, z))
+            if q.sum() < LATE[0] or np.std(side[q] - inner) > FLAT or b - a < LATE[1] or high - low < LATE[2]:
+                continue
+            inner = float(np.median(side[q]))
+            new.append(dict(sign=sign, inner=inner, near=float(a), high=float(np.percentile(z[q], 99.8)), start=float(max(.10, front - .175)), end=float(wall), bounded=False, height=TALL,
+                            clear=inner - .006, points=int(q.sum()), late=True))
+            note[str(sign)] = dict(inner=inner, points=int(q.sum()))
+            break
+    old = list(d.get("observed_sides", ()))
+    return (dict(d, observed_sides=old + new, skirt=(old + new)[0]["sign"]) if new else d), note
+
+
 def more(d, frames, look, flat=True):
     """``look``: names of the steps that are switched on. ``flat``: see tops. -> (estimate, note with the seconds it takes)"""
     note = dict(think_s=THINK * len(frames), frames=len(frames))
     if len(frames) > 1 or "tops" in look:       # before everything that goes by the face of a return
         d = sides(d, frames, "tops" in look)
+    if "beside" in look:
+        d, note["beside"] = beside(d, frames)
     if "cabinet" in look:
         d, note["cabinet"] = cabinet(d, frames)
     if "rears" in look:

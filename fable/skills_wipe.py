@@ -150,6 +150,29 @@ class Regulator:
         return goals
 
 
+OVER, UP = .016, .014   # m between the open hand and the wet stock below it: 6 for hands that are too low, 3 for the zeros of the joints, 6 for a brush that the first finger tips by 4 degrees. m, most
+ROOMY = .010            # m, a way to such a hold that is narrower is none
+
+
+def raised(d, origin, grasps):
+    """The inclined and level pinches on a brush, so much higher that the open hand stays OVER above the stock. The dry part of the handle begins only 19% of the height above the stock (15 to 20 mm),
+    so the pads lose nothing of it by that: the usual level hold has its lower edge 2.5 or 5.5 mm above the stock, beside a neck that it can't touch. A hand 10 mm to the side pushes the brush with one
+    finger until the other arrives: it tips by 4 degrees, and the rim of its stock rises by 6 mm. Without the shallowest level hold (179): the handle lies 24 mm in front of the TCP there, and pads
+    that reach 15 squeeze it out if it lies 10 farther."""
+    out = []
+    for g in grasps:
+        up = round(min(UP, OVER - g.tcp[2] - lowest(kin.hand_axes(g.tcp)) + origin[2] + .406 * d["dims"][2]), 4)
+        if not g.family.startswith("top") and not g.family.endswith("x179"):
+            name = f"o{1e3 * up:.0f}" if up > .0005 else ""
+            out.append(replace(g, label=name + g.label, family=name + g.family, tcp=shifted(g.tcp, (0., 0., max(up, 0.)))))
+    return out
+
+
+def lowest(R):
+    """Height of the lowest corner of the finger faces from the TCP, m, below 0: nose and pads."""
+    return min(R[2] @ (x, 0., s * z) for x, z in ((.029, .032), (.015, .052)) for s in (-1, 1))
+
+
 def brush_grasps(d, origin, yaws, force=9.):
     """Pinches on the dry handle of the palm brush: top, inclined and horizontal."""
     a, _, h, _ = d["dims"]
@@ -208,12 +231,28 @@ def sponge_grasps(d, origin, force):
     return out
 
 
+BESIDE = .022      # m of the upright pads that stay beside the scrubbing block when it is held higher. With 11 and 13 mm the block slid through the hand while it wiped, 7 of 8 runs
+
+
+def lofted(grasps, up, top):
+    """Pinches of a scrubbing block: before every level or shallow one the same one ``up`` higher. A level hand holds with upright pads whose lower edge is planned 12 mm above the worktop, and it never
+    feels for the height: with the hands 6 mm low the pads land on it. ``top`` (m in the room): of the block, which a level hand must not hold by less than BESIDE."""
+    out = []
+    for g in grasps:
+        slips = g.tcp[4] == 0. and top - (g.tcp[2] + up - .048) < BESIDE
+        if g.tcp[4] < 1. and not slips:
+            out.append(replace(g, label=g.label.replace(g.family, f"{g.family}+{1000 * up:.0f}"), family=f"{g.family}+{1000 * up:.0f}", tcp=shifted(g.tcp, (0., 0., up))))
+        out.append(g)
+    return out
+
+
 class Wipe(PickPlace):
     """Single-arm grasp, unsupported lift, pressed strokes along x, release where it stood."""
 
     def __init__(self, case, room, depth=None, travel=None, pass_s=1.57, press=7., squeeze=None, speed=None,
-                 regulate=None, yaws=None, firm=30., **options):
+                 regulate=None, yaws=None, firm=30., over=False, up=0., **options):
         super().__init__(case, room, **options)
+        self.over = over                      # brush: only holds high above the wet stock (raised), and no narrow way to them
         self.kind = room["item"]
         brush = self.kind == "palmbrush"
         # Commanded descent of the hand below the grip height while wiping.
@@ -224,6 +263,7 @@ class Wipe(PickPlace):
         self.squeeze = squeeze if squeeze is not None else 20.     # pinch force per jaw (N)
         self.firm = firm                      # pinch force (N) of a brush pinch closing across the stroke
         self.yaws = yaws
+        self.up = up                          # m, scrubber: a level hand is asked for so much higher first (score/controllers.py, loft; off by default)
         self.regulate = (not brush) if regulate is None else regulate
         # Constant stroke speed: half the speed at which the sliding block would float.
         self.speed = speed
@@ -237,8 +277,10 @@ class Wipe(PickPlace):
         d = self.room
         if self.kind == "palmbrush":
             yaws = self.yaws if self.yaws is not None else [pi / 2., -pi / 2., *azimuths(d, origin, origin, 0.)]
-            return brush_grasps(d, origin, yaws, self.squeeze)
-        return sponge_grasps(d, origin, self.squeeze)
+            out = brush_grasps(d, origin, yaws, self.squeeze)
+        else:
+            out = sponge_grasps(d, origin, self.squeeze)
+        return lofted(out, self.up, origin[2] + d["dims"][2]) if self.up and self.kind != "palmbrush" else out
 
     def tiers(self, origin):
         """Grasp candidates grouped by preference; a later group is used only if the earlier one fails.
@@ -253,6 +295,8 @@ class Wipe(PickPlace):
         if self.kind != "palmbrush":
             return [out]
         across = [g for g in out if abs(cos(g.tcp[3])) <= ACROSS]
+        if self.over:
+            return [raised(self.room, origin, across)]
         # Otherwise: the heading closest to across first, and a firmer pinch (measured: 20 N lets a
         # slick brush pitch over on the roughest worktop at heading 0, 30 N holds it).
         rest = sorted((g for g in out if abs(cos(g.tcp[3])) > ACROSS), key=lambda g: round(abs(cos(g.tcp[3])), 3))
@@ -448,6 +492,8 @@ class Wipe(PickPlace):
 
     def program(self, best):
         clearance, z = best
+        if self.over and clearance < ROOMY:
+            return None
         d = self.room
         w = self.w
         tag, branch = z["tag"], z["branch"]

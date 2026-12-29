@@ -1,0 +1,21 @@
+{
+ "step": "carton",
+ "base": [],
+ "plans": ["p3m-carton-plan"],
+ "looked": 23,
+ "could": 78,
+ "acts": 20,
+ "refused": {"a": 3, "b": 3},
+ "why": {"effort": 20},
+ "tasks": {"handoff": 20},
+ "familiar": 12,
+ "run": [["fresh7", 308], ["fresh7", 311], ["fresh7", 338], ["fresh7", 312], ["fresh7", 310], ["homesfour", 103], ["fresh7", 326], ["fresh7", 320], ["fresh7", 329], ["homesfive", 281], ["homesfive", 43], ["homesfive", 100], ["fresh7", 304], ["fresh7", 301], ["homesfour", 282], ["fresh7", 303], ["homesthree", 222], ["fresh7", 316], ["fresh7", 324], ["homesthree", 101]],
+ "batch": "p3m-carton",
+ "state": "stays",
+ "counts": {"none": {"of": 20, "before": 20, "after": 20, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 20, "before": 20, "after": 20, "above_10N": [3, 0], "won": [], "lost": []}, "firstbuild": {"of": 20, "before": 17, "after": 19, "above_10N": [2, 0], "won": [["fresh7", 311], ["homesfour", 282]], "lost": []}, "firstbuild-high": {"of": 20, "before": 17, "after": 19, "above_10N": [4, 0], "won": [["homesfive", 281], ["homesfour", 282]], "lost": []}},
+ "bar": ["met: wins more than it loses at mid and firstbuild together: 2 won, 0 lost", "met: delivered runs above 10 N do not rise: 9 to 0", "met: loses none at none: 0 lost", "met: at firstbuild-high not more lost than won: 2 won, 0 lost", "met: no new refusal: 0 runs", "met: no broken job or program: 0 runs (without the step 0)"],
+ "kept": true,
+ "notes": ["won: fresh7 311 and homesfour 282 at firstbuild, homesfive 281 and homesfour 282 at firstbuild-high, all of them slipped at the hand-over. fresh7 338 stays lost at both first builds: the taking hand gave way by 19 mm and the phase Share ended before its jaws had closed", "robot as drawn, 5 hand-overs: 9 to 16 of 20 runs delivered, none lost. Without the step that robot loses the carton at the hand-over in 11 of 20 runs, with it in 4 (338 and 310 at both first builds, the carton slips when the first hand lets go). Two runs that were lost before now press above 10 N as they set down (308 at mid 19.9 N, 311 at firstbuild-high 10.7 N)"],
+ "again": {"batch": "p3m-carton-again", "requests": 20, "other_state": 80, "counts": {"none": {"of": 20, "before": 20, "after": 20, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 20, "before": 19, "after": 20, "above_10N": [0, 0], "won": [["homesfive", 281]], "lost": []}, "firstbuild": {"of": 20, "before": 17, "after": 19, "above_10N": [0, 0], "won": [["homesfive", 281], ["homesfour", 282]], "lost": []}, "firstbuild-high": {"of": 20, "before": 18, "after": 20, "above_10N": [1, 0], "won": [["homesfive", 281], ["homesfour", 282]], "lost": []}}},
+ "drawn": {"batch": "p3m-carton-drawn", "requests": 5, "other_state": 20, "counts": {"none": {"of": 5, "before": 5, "after": 5, "above_10N": [0, 0], "won": [], "lost": []}, "mid": {"of": 5, "before": 2, "after": 5, "above_10N": [0, 1], "won": [["fresh7", 308], ["fresh7", 311], ["fresh7", 338]], "lost": []}, "firstbuild": {"of": 5, "before": 1, "after": 3, "above_10N": [0, 0], "won": [["fresh7", 308], ["fresh7", 311]], "lost": []}, "firstbuild-high": {"of": 5, "before": 1, "after": 3, "above_10N": [0, 1], "won": [["fresh7", 308], ["fresh7", 311]], "lost": []}}}
+}

@@ -6,9 +6,16 @@ camera  one depth frame from the stowed robot, then the same planner on the esti
         git checks of that module. It does not see the overhead cabinet, and it guesses mass and friction.
 
 Switches of the planning step ("planner" in a job, all off): roomy, wide, ample, edge, unfold and land (both controllers), cabinet, rears, tops, board, mug, force and second (camera only).
+upward, handle, ride and both (both controllers) are asked where nothing else plans: fingers tilted up under a low board, a spoon by the end of its handle, a carry along the joints and with the
+base driving, two hands at more stops and with more grips (control/upward.py, handle.py, ride.py, both.py). reread (camera only) reads the frame once more before they are asked.
 Package 3 writes them. wide is True or {"near": true} (control/wide.py), ample is True or a dict of the arguments of control.ample.plan, edge True or a dict of
 control.edge.Settings and needs ample, land the seconds of a pause. All of them together may think for control.core.LONGEST seconds.
 unfold (both controllers) lets two hands unfold farther back where they find no way out at the stop (control/unfold.py), and answers their questions with rig/planner.c.
+pace (both controllers), {article: {segment: s}}, gives these segments of a finished program so many seconds more (control/gentle.py). "bowl level" counts beside "bowl" for one in level hands.
+deeper (both controllers), True or a dict of control.deeper.Settings, gives the grip 2 s more where a level hand holds a round article with the ends of its pads only, and lets the hand go in and close again (control/deeper.py).
+dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) first asks for grasps on a
+scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
+beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -30,8 +37,39 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     "front of the worktop comes from the picture. A real worktop or board that ends elsewhere, by up to about 20 mm, would be read as an error of the arm, and the hand would be moved wrong by as much",
                force="the switch force squeezes round articles with 22 N per jaw, dishes with 11 and bins with 16, because the picture shows neither weight nor friction. No article can break in the "
                      "simulation, so what 22 N do to a thin cup is untested",
+               reread="the switch reread takes a shelf board as level behind its front edge, with nothing hanging lower under it: the picture shows the opening at the front edge only. It also takes "
+                      "every round thing up to 58.8 mm wide and 125 mm high as one of the canisters of the simulated kitchens, and the jar as 117 to 155 mm high",
                stroke="the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface "
-                      "that is cleaner")
+                      "that is cleaner",
+               beside="the switch beside takes a narrow upright plane that shows only beside the worktop for the face of a side return if it is flat within 1.7 mm. In 589 simulated rooms nothing else was that "
+                      "flat, but the next plane came near it with 2.05 mm",
+               dry="the switch dry takes the proportions of the simulated palm brush for true: its wet stock is .406 of its height, and the dry part of the handle begins 19% of the height above that",
+               deeper="the switch deeper takes the whole room to be as far off as the article. If the article alone was seen in the wrong place, by up to 20 mm, the hand comes nearer to the wall behind it "
+                      "than the planner allowed",
+               loft="the switch loft takes the hands to sit too low by 6 mm, as in a first build of the simulation, and so first asks for grasps on a scrubber that are 6 mm higher. Where the hands sit too high that "
+                     "reason falls away. In its trial on 6 fresh requests it won one run there and lost none",
+               handle="the switch handle squeezes a spoon with 15 N per jaw near the end of its handle, not with 5 near its middle. No article can break in the simulation, so what that does to a thin handle is "
+                      "untested",
+               near="the setting near of the switch force squeezes a dish that hangs beside the line between the two hands harder than with 11 N per jaw, with 22 in round 7. No dish can break in the "
+                    "simulation, so what that does to a thin rim is untested",
+               box="the setting box of the switch force squeezes the carton of a hand-over harder than with 12 N per jaw, with 20 in round 7. No carton can be crushed in the simulation, so whether a real one "
+                   "stands that is untested",
+               share="the setting share of centre takes the carton of a hand-over to be as wide as the picture shows it, within 3 mm",
+               far="the setting far of feel takes the surface round a dish as level up to 0.28 m farther out, and as free of anything that the picture did not show",
+               level="the setting level of gentle works out from the lag of the lifts that a bowl in level hands stands on something, with 23 kN/m for a lift. That is a figure of the simulated robot and has to be "
+                     "measured on a real one")
+NOTHING = dict(pace="the switch pace goes by the clock of the program: the same way, slower, or a longer wait",
+               over="the setting over of feel lets the feeling hand go over a dish, on a way that is checked in the believed room like every other",
+               stand="the settings stand, fade and follow of gentle hold a bin loosely while it stands on something, and let a dish or bin slip down before the jaws open, by the clock and by the load cells",
+               firm="the settings firm and edge of gentle say by the clock and the load cells when two hands squeeze harder or loosen, and middle leaves out a bin that is held beside its middle, by the grip "
+                    "that was planned",
+               rest="the setting rest of centre lets two hands stand still once their jaws have closed on a bin",
+               upward="the switch upward tilts the fingers up under a low board, inside the usual gaps. What it takes for true about the board and the jar is what reread says",
+               both="the switch both asks for more stops and grips of two hands. The end place may stand up to 12 mm beside the goal, of the 25 that count as delivered",
+               ride="the switch ride carries an article along the joints. It is a study that no candidate has")
+                    # the switches of round 7 that take nothing more for true than the planner does. In no table: here so that nobody has to ask whether a sentence was forgotten
+SEEN = "edge", "force", "reread", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
+INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level")     # settings of an option or switch that take something for true themselves
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
                     # edge: control/edge.py feels for the sides of the boxes "surface" and "draining_board" that robot/home_room.py builds into the believed room (furnishing: half = .66
@@ -39,8 +77,11 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                     # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
+LOFT, LEVEL = .006, 1.                           # m, so much higher than usual are the grasps that the switch loft asks for first: what a first build is low by. rad, only where the usual plan holds the scrubber with a hand that points down less
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
+LOW = .009          # m between the open hand and the wet stock of a palm brush under which the switch dry looks for a higher hold: 6 for hands that are too low, 3 for the zeros of the joints
 LATER = 20.         # s of thinking that wide leaves for ample and edge
+SOONER = 10.        # s, the same for the second reading of a frame
 HERE = "guarded here"       # the mark (metrics.closed) of a planner that was patched in instead and ran beside what is hidden
 
 
@@ -50,6 +91,7 @@ class Plan:
     refusal: str = None
     believed: dict = None                       # the room the planner used
     info: dict = field(default_factory=dict)
+    spent: float = 0.                           # s of thinking behind a refusal, for a second reading of the frame
 
 
 def brief(request, machine, seed=0):
@@ -72,18 +114,44 @@ def anonymous(room):
 def assumes(options, controller):
     """What the switches of a run take for true, as sentences. ``options`` and ``controller`` as in its record. The study tops="strip" assumes nothing of the kind, and who is told
     the true room (known) knows where the worktop and the draining board end."""
-    on = options.get("planner") or {}
-    return [ASSUMES["tops"]] * (on.get("tops") not in (None, False, "strip")) + [ASSUMES[k] for k in ("edge", "force") if controller == "camera" and on.get(k)] + [ASSUMES["stroke"]] * bool(on.get("stroke"))
+    on = dict(options.get("planner") or {})
+    on["tops"] = on.get("tops") not in (None, False, "strip")
+    for part, name in INSIDE:
+        among = on if part == "force" else options
+        on[name] = isinstance(among.get(part), dict) and among[part].get(name)
+    return [x for k, x in ASSUMES.items() if on.get(k) and (controller == "camera" or k not in SEEN)]
 
 
-def _plan(case, room, options, think_s=0.):
+LAST = "upward", "handle", "ride", "both"       # planners that are asked last, one after the other (control/upward.py, handle.py, ride.py, both.py)
+
+
+def _last(case, room, fast, on, options, left, info):
+    """What the usual lists and the wide search don't look for. -> (program or None, s of thinking)"""
+    from importlib import import_module
+    from rig.planner import accelerate
+    prog, spent = None, 0.
+    for name in LAST:
+        if on.get(name) and prog is None and left - spent > 5.:
+            prog, info[name] = import_module(f"control.{name}").plan(case, room, accelerate if fast else None, left=left - spent, **options)
+            spent += info[name].get("think_s", 0.)
+            if prog is not None:
+                prog.notes["last"] = name       # control/force.py asks which of them it was
+    return prog, spent
+
+
+def _plan(case, room, options, think_s=0., usual=True):
     """As fable.sight.plan. ``fast`` answers the planner's queries with rig/planner.c, which finds the same program or
     refusal (a separate agent compared 163 of 163). info["fast"] says how: "c", "c: boxes only" (bowl, plate, bin) or
     "python: reason", which is right but slow. ``think_s``: seconds that a switch of seeing took; the robot stands still for them."""
     from fable import skills
     options = dict(options)
+    dry, loft = options.pop("dry", False), options.pop("loft", False)   # both ask the usual planners twice, so a second reading of the frame does without them
+    if dry and usual and room["item"] == "palmbrush":       # package 3: a brush that would be held close above its wet stock is held higher
+        return _dry(case, room, options, think_s)
+    if loft and usual and room["item"] == "scrubber":       # package 3: a block that would be held by a level hand is held higher. A brush is the business of dry
+        return _loft(case, room, options, think_s)
     stroke = options.pop("stroke", False) and room["item"] in WIPES
-    if stroke:                                  # package 3: the longer wipe first
+    if stroke and usual:                        # package 3: the longer wipe first
         longer = _plan(case, room, dict(options, travel=STROKE), think_s)
         asked = longer.info.get("roomy", {}).get("think_s")
         if asked is None:                       # without roomy the usual search is charged nowhere, but this one is an extra one
@@ -95,8 +163,10 @@ def _plan(case, room, options, think_s=0.):
             return longer
         think_s += asked
     fast, wide, extra, pause = options.pop("fast", True), options.pop("wide", False), {}, options.pop("land", 0.)
+    pace, deeper = options.pop("pace", None), options.pop("deeper", False)
     ample, edge = options.pop("ample", False), options.pop("edge", False)
-    if wide or ample or edge:
+    last = {k: options.pop(k, False) for k in LAST}
+    if wide or ample or edge or any(last.values()):
         from control.core import LONGEST
     prepare, make = None, skills.make
     if fast:
@@ -107,7 +177,11 @@ def _plan(case, room, options, think_s=0.):
         from control.unfold import make
         if fast:
             from rig.planner import pair as prepare
-    if options.pop("roomy", False):             # package 3: ask for more clearance first
+    if not usual:                               # a second reading of the frame, after a refusal: the last planners only
+        options.pop("roomy", None)
+        skill = prog = None
+        how, wide = "", False
+    elif options.pop("roomy", False):           # package 3: ask for more clearance first
         from control import roomy
         prog, skill, how, extra = roomy.plan(case, room, prepare, make, **options)
         how, think_s = how or "python: switched off", think_s + extra.get("think_s", 0.)
@@ -132,6 +206,9 @@ def _plan(case, room, options, think_s=0.):
         from control import wide as w
         prog, info["wide"] = w.plan(case, room, accelerate if fast else None, **{**options, **({"left": LONGEST - think_s - LATER * bool(ample), **wide} if isinstance(wide, dict) else {})})
         think_s += info["wide"].get("think_s", 0.)
+    if prog is None and any(last.values()):     # package 3: other hands and other ways, only where nothing else has a plan
+        prog, spent = _last(case, room, fast, last, options, LONGEST - think_s - (LATER if usual else SOONER) * bool(ample), info)
+        think_s += spent
     if prog is not None and ample:              # package 3: how many sideways offsets the plan stands, and a plan that stands more
         from control import ample as a
         prog, info["ample"] = a.plan(case, room, prog, accelerate if fast else None, left=LONGEST - think_s, **{**options, **(ample if isinstance(ample, dict) else {})})
@@ -145,11 +222,69 @@ def _plan(case, room, options, think_s=0.):
     if prog is not None and pause:              # package 3: seconds before the release in which control/gentle.py looks for the support
         from control import gentle
         info["land_s"] = pause if gentle.land(prog, pause) else 0.
-    if skill is None:
+    if prog is not None and pace:               # study 12: {item: {segment: seconds more}}, for a slower way or a longer wait; "bowl level" counts instead of "bowl" for one in level hands
+        from control import gentle
+        level = " level" * str(prog.notes.get("holds")).startswith("level")
+        info["pace"] = gentle.pace(prog, {**pace.get(room["item"], {}), **pace.get(room["item"] + level, {})})
+    if prog is not None and deeper:             # package 3: more time to grip where only the ends of the pads hold a round article, for control/deeper.py
+        from control import deeper as e
+        ahead = e.longer(prog, e.Settings(**(deeper if isinstance(deeper, dict) else {})))
+        info["deeper"] = None if ahead is None else round(1e3 * ahead, 1)
+    if skill is None and usual:
         return Plan(refusal="unsupported_task", believed=room, info=info)
     if prog is None or not prog.check["feasible"]:
-        return Plan(refusal="no_path", believed=room, info=info)
+        return Plan(refusal="no_path", believed=room, info=info, spent=think_s)
     return Plan(prog, believed=room, info=info)
+
+
+def _asked(plan, before, item):
+    """s that the robot has thought when a further question to the usual planners is answered, with a plan or without: all of it, not the last search alone. ``before``: s until then."""
+    from control.core import search_s
+    now = plan.prog.notes.get("think_s", before) if plan.prog is not None else plan.spent
+    return round(now + (0. if "roomy" in plan.info else search_s(plan.info["checks"], plan.info["fast"], item)), 2)      # without roomy the last search is charged nowhere
+
+
+def _dry(case, room, options, think_s):
+    """The usual plan for a palm brush, or one with holds higher above the wet stock (fable/skills_wipe.py, raised) if the hand would come nearer to it than LOW. Both searches are thought."""
+    from control import feel
+    usual = _plan(case, room, options, think_s)
+    if usual.prog is None:
+        return usual
+
+    def over(prog):
+        return float(feel.clearance(prog, prog.notes["arm"], "Grip")[0]) - .406 * float(room["dims"][2])
+    low = over(usual.prog)
+    usual.info["dry"] = note = dict(on=False, over_mm=round(1e3 * low, 1))
+    if low >= LOW:
+        return usual
+    before = usual.prog.notes.get("think_s", think_s)
+    high = _plan(case, room, dict(options, over=True), before)
+    after = _asked(high, before, room["item"])
+    note["think_s"] = round(after - before, 2)
+    out = usual if high.prog is None else high
+    out.prog.notes["think_s"] = after
+    if out is high:
+        high.info["dry"] = dict(note, on=True, over_mm=round(1e3 * over(high.prog), 1), before_mm=note["over_mm"])
+    return out
+
+
+def _loft(case, room, options, think_s):
+    """The usual plan for a scrubber. If a level or shallow hand would hold it, the one with a grasp LOFT higher than the usual form of that grasp (fable/skills_wipe.py, lofted), where one plans. That may be
+    another grasp than the usual plan has, and no higher: on fresh7 221, 225, 235 and 241 a level hand became an inclined one. Both searches are thought."""
+    from fable import kin
+    usual = _plan(case, room, options, think_s)
+    if usual.prog is None:
+        return usual
+    grasp = next(s for s in usual.prog.segments if s.name == "Grip")
+    if kin.forward(usual.prog.arms[grasp.grip], grasp.q0["ab".index(grasp.grip)], (grasp.base0, 0., 0.))[4] >= LEVEL:
+        return usual
+    before = usual.prog.notes.get("think_s", think_s)
+    high = _plan(case, room, dict(options, up=LOFT), before)
+    after = _asked(high, before, room["item"])
+    out = high if high.prog is not None and f"+{1000 * LOFT:.0f}/" in high.prog.notes["grasp"] else usual
+    out.info["loft"] = dict(on=out is high, was=usual.prog.notes["grasp"], think_s=round(after - before, 2))
+    out.prog.notes["think_s"] = after           # what was asked in vain is thought all the same
+    return out
 
 
 def known(case, room, force=False, **options):
@@ -158,8 +293,10 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, **options):
-    """``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, **options):
+    """``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
+    ``beside``: a side return counts too where the picture shows it only beside the worktop, not in front of it (control/see.py).
+    ``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
     not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
@@ -189,15 +326,24 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
-    look = [n for n, on in (("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
-    taken, note = assumes(dict(planner=dict(tops=tops, edge=options.get("edge"), force=force, stroke=options.get("stroke"))), "camera"), {}
+    look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
+    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread)), "camera"), {}
     if look or second:
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
+    last = {k: options.pop(k, False) for k in LAST} if reread else {}
     plan = _plan(case, room, options, note.get("think_s", 0.))
+    if reread and plan.refusal == "no_path" and any(last.values()):
+        from control import see
+        other, how = see.again(room, [(calibration, image), *([other] if second else [])])
+        how["think_s"] = see.AGAIN * (1 + bool(second))         # the robot stands still for this too, whether it helps or not
+        plan.info["reread"], plan.spent = how, plan.spent + how["think_s"]
+        if other or room["item"] != "shelf":    # a shelf that can't be read again may have a canister for its jar
+            then = _plan(case, other or room, {**{k: v for k, v in options.items() if k not in ("wide", "unfold", "stroke")}, **last}, plan.spent, usual=False)
+            plan = Plan(then.prog, then.refusal, then.believed, dict(then.info, **plan.info))
     if force and plan.prog is not None:
         from control import force as f
-        plan.info["force"] = f.tighten(plan.prog, room, **(force if isinstance(force, dict) else {}))
+        plan.info["force"] = f.tighten(plan.prog, plan.believed, **(force if isinstance(force, dict) else {}))
     if note or taken:
         plan.info["seen"] = dict(note, **({"assumes": taken} if taken else {}))
     return plan

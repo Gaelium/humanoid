@@ -6,11 +6,13 @@
     python -m score.sets once NAME        draws a new set that can be opened for one claim only, see below
     python -m score.sets claim NAME --commit REV --jobs FILE --say "SENTENCE" --out FILE     opens it
     python -m score.sets retire NAME      makes a used one a development set
+    python -m score.sets public           writes score/scenes/fresh7.json by the rule below. Done once; refuses to do it again
 
 ``dev150``      150 development requests, 10 per task, 75 in familiar and 75 in unfamiliar rooms. Look at them freely.
 ``final1500``   100 per task, 25 per cell. Outside the repository, opened only for a claim. The seeds come from a
                random salt inside the file, so the committed generator cannot rebuild it.
 ``homesone``.. the public G7 requests, for old rows only
+``fresh7``      440 public requests for the trials of round 7 of package 3, built by the generator of dev150, see THE FRESH BLOCK below
 
 Once sets: 150 requests that nobody has seen, built like dev150, for ONE claim. How the lead uses one, with once01 as the example:
   1. python -m score.sets once once01     on the branch that will be frozen. Commit score/scenes/index.json: it gets the hash and the size of the set and
@@ -35,6 +37,12 @@ refused. This stops mistakes. Somebody who wants to can unpack the file by hand,
 Seeds are 2,000,000,000 to 4,292,000,000. dev150 (61 million), the public G7 requests (12 million), fable/holdout.py (from 53.1 million) and the final set (100 million to
 1,999,999,999) lie below, cxbench far above (from 2**52). They fit 32 bits with everything that is added to a seed (up to 1,000,003), and numpy takes them.
 ``--first 15`` with a name that begins with "try" draws a throw-away set for tests, one request per task.
+
+THE FRESH BLOCK, by leave of the lead (29 December 2026), rule committed before the first room was made. Name fresh7, kind "public". Its tasks and numbers stand in FRESH, in that order: for bowl, plate, bin, mug, palmbrush,
+scrubber, handoff, spoon and cup the cells same, room, item, both in turn, so half of them are familiar; for shelf, block, drawer, cupboard, sink and rack room and both in turn, all unfamiliar. The seed of request k of a task is
+70,000,000 + 1,000 times the place of the task in FULL + k. With all that is added to a seed they stay under 72 million, and no other set has seeds from 70,000,000 to 79,999,999. Every room is taken as it comes: one that does not fit
+together stops the draw. The hidden errors come from a random salt in the file, as in dev150. The block is for development and never for a claim: claim, admit and plant/claimed6.py refuse it. Which step of round 7 may look at which of its
+requests, and in which order, stands in plant/plan7.json. Whoever tunes something on a request takes it out of there.
 """
 import argparse
 import copy
@@ -57,6 +65,9 @@ CELLS = ("same", "item", "room", "both")
 FAMILIAR = ("same", "item")
 DEV, FINAL = "dev150", "final1500"
 DEV_ORIGIN = 61_000_000
+PUBLIC, PUBLIC_ORIGIN = "fresh7", 70_000_000
+FRESH = dict(bowl=60, plate=60, bin=40, mug=20, palmbrush=40, scrubber=40, shelf=40, handoff=40, spoon=20, cup=20, block=12, drawer=12, cupboard=12, sink=12, rack=12)
+STRANGE = ("shelf", "block", "drawer", "cupboard", "sink", "rack")      # in FRESH only in unfamiliar rooms
 ONCE = 2_000_000_000, 4_292_000_000             # first seed of a once set, and the end
 G7 = ("homesone", "homestwo", "homesthree", "homesfour", "homesfive")
 ROOM = 20e6                                     # bytes that must be free where a claim writes
@@ -87,6 +98,13 @@ def dev():
     cells = [dev_cells(j) for j in range(len(FULL))]
     return [case(task, cells[j][k], DEV_ORIGIN + 100 * k + 4 * j + CELLS.index(cells[j][k]))
             for k in range(10) for j, task in enumerate(FULL)]
+
+
+def public():
+    """[(task, cell, seed)] of the fresh block, without making a room."""
+    from robot.home_layout import FULL
+    turn = lambda task: ("room", "both") if task in STRANGE else ("same", "room", "item", "both")
+    return [(task, turn(task)[k % len(turn(task))], PUBLIC_ORIGIN + 1000 * FULL.index(task) + k) for task, n in FRESH.items() for k in range(n)]
 
 
 def final(salt):
@@ -132,12 +150,12 @@ def enter(name, entry):
     return entry
 
 
-def store(path, name, salt, cases):
+def store(path, name, salt, cases, **more):
     with open(path, "x") as f:                          # frozen: an existing set is never replaced
         f.write(packed(name, salt, cases))
     if name in listed():
         raise ValueError(f"{name} is already in the index")
-    return enter(name, dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), cases=len(cases)))
+    return enter(name, dict(sha256=hashlib.sha256(path.read_bytes()).hexdigest(), cases=len(cases), **more))
 
 
 # --- once sets --------------------------------------------------------------------------------------
@@ -151,7 +169,7 @@ def home():
 
 
 def draw(name, count=150):
-    if not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in (DEV, FINAL, *G7) or name in listed() or (SCENES / f"{name}.json").exists() or (home() / f"{name}.once").exists():
+    if not re.fullmatch(r"[a-z][a-z0-9-]*", name) or name in (DEV, FINAL, PUBLIC, *G7) or name in listed() or (SCENES / f"{name}.json").exists() or (home() / f"{name}.once").exists():
         raise ValueError(f"{name} is taken, or no name in small letters and digits")
     if count != 150 and not (name.startswith("try") and count in range(15, 150, 15)):
         raise ValueError("A set has 150 requests. Only a throw-away one, whose name begins with try, may have 15, 30 and so on")
@@ -223,6 +241,8 @@ def put(name, log, line):
 def claim(name, rev, jobs, say, out=None):
     """Opens a once set for one claim -> its jobs with the number of the claim. ``out``: a new file for them. It is written before the opening is on record, and taken away again if that is refused."""
     entry = listed().get(name, {})
+    if entry.get("kind") == "public" or name == PUBLIC:
+        raise ValueError(f"{name} is a public block for trying steps, and never for a claim")
     if entry.get("kind") != "once":
         raise ValueError(f"{name} is no once set" + (", it is open to everybody" if name in listed() else " of this checkout"))
     if name in claims() or "claim" in entry:
@@ -299,6 +319,8 @@ def opened(name, number):
 
 def admit(p):
     """score.run asks this first: may the job ``p`` see its set?"""
+    if p["set"] == PUBLIC and p.get("claim"):
+        raise PermissionError(f"{PUBLIC} is a public block for trying steps. No job on it belongs to a claim")
     if is_once(p["set"]) and print_of(p) not in opened(p["set"], p.get("claim"))["jobs"]:
         raise PermissionError(f"This job is not in the list for which {p['set']} was opened. The list was fixed with the claim")
 
@@ -321,7 +343,7 @@ def retire(name):
 
 
 def path_of(name):
-    if name == DEV or listed().get(name, {}).get("kind") == "development":
+    if name == DEV or listed().get(name, {}).get("kind") in ("development", "public"):
         return SCENES / f"{name}.json"
     if is_once(name):
         return home() / f"{name}.once"
@@ -387,7 +409,7 @@ def salt(name, claim=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("do", choices=("check", "dev", "final", "once", "claim", "retire"))
+    ap.add_argument("do", choices=("check", "dev", "final", "once", "claim", "retire", "public"))
     ap.add_argument("name", nargs="?", help="of a once set")
     ap.add_argument("--out", type=Path, help="final: a folder; claim: the file for the jobs")
     ap.add_argument("--first", type=int, default=150, help="once: fewer requests, only for a set whose name begins with try")
@@ -422,6 +444,8 @@ def main():
             print(name, z["cases"], "requests,", ("as frozen" if same is True else str(same or "CHANGED")) + state)
     elif a.do == "dev":
         print(store(SCENES / f"{DEV}.json", DEV, secrets.token_hex(16), dev()))
+    elif a.do == "public":
+        print(store(SCENES / f"{PUBLIC}.json", PUBLIC, secrets.token_hex(16), [case(*x) for x in public()], kind="public"))
     else:
         if a.out is None or ROOT in (a.out.resolve(), *a.out.resolve().parents):
             raise SystemExit("--out must be a folder outside the repository")

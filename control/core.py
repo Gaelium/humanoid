@@ -19,6 +19,16 @@ TWO, BUILD = .0004, 1.          # s per check for two hands with rig.planner.pai
                                 # where 11 to 22 s are booked, study of 27 December 2026)
 
 
+def lever(prog):
+    """m, level, from the middle of an article to the line between the two hands that carry it. 0 where one hand carries it."""
+    held = next((x for x in (getattr(s, "holds", None) for s in prog.segments) if x and len(x) == 2), None)
+    if held is None:
+        return 0.
+    a, b = (np.asarray(rel, float)[:2] for rel, _ in held.values())
+    way = b - a
+    return float(abs(a[0] * way[1] - a[1] * way[0]) / max(np.hypot(*way), 1e-6))
+
+
 def search_s(checks, how, item, asked=1):
     """Seconds of robot time that a search before the start takes. ``how``: what rig.planner.accelerate or pair said. ``asked``: number of questions, which cost only two hands something."""
     if how == "c: two hands":

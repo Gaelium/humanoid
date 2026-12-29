@@ -24,7 +24,8 @@ retry, look and eye brought nothing that could be measured and are put aside: no
 
 A program whose planner says how long it thought (``prog.notes["think_s"]``, control/roomy.py and control/see.py) makes the robot stand
 still for that time first. One whose planner says where to feel for the edges of the supporting surface (``prog.notes["edge"]``, control/edge.py) makes it do that
-before it reaches for the article. The planner switches themselves are in score.controllers.
+before it reaches for the article. One whose planner held a round article with the ends of the pads and gave the grip more time for it (``prog.notes["deeper"]``,
+control/deeper.py) lets the hand go in and close again if the jaws pass the width of the article. The planner switches themselves are in score.controllers.
 
 The hand with sprung tips is not an option of the controller but the hand "sprung" (control/sprung.py). Tell ``feel`` its
 stiffness with ``give``. A controller made with any option has ``log``: per option whether it was ``on`` in this run, ``why``
@@ -85,6 +86,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if centre:
         from . import centre as c
         ctl.parts.append(c.Centre(ctl, _settings(c.Settings, centre)))
+    if getattr(prog, "notes", {}).get("deeper"):
+        from .deeper import Deeper
+        ctl.parts.append(Deeper(ctl))
     if gentle:
         from . import gentle as g
         ctl.parts.append(g.Gentle(ctl, _settings(g.Settings, gentle)))

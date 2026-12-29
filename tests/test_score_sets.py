@@ -50,6 +50,43 @@ class Development(unittest.TestCase):
             sets.store(sets.SCENES / f"{sets.DEV}.json", sets.DEV, "x", [])
 
 
+class Public(unittest.TestCase):
+    """The fresh block of round 7: open to everybody, and for no claim."""
+
+    def test_the_rule_alone(self):
+        got = sets.public()
+        self.assertEqual((len(got), Counter(t for t, *_ in got)), (440, sets.FRESH))
+        for task, n in sets.FRESH.items():
+            homes = Counter(c in sets.FAMILIAR for t, c, _ in got if t == task)
+            self.assertEqual(homes, {False: n} if task in sets.STRANGE else {True: n // 2, False: n // 2}, task)
+        seeds = [s for *_, s in got]
+        self.assertEqual(len({*seeds}), 440)
+        self.assertGreaterEqual(min(seeds), 70_000_000)
+        self.assertLess(max(seeds) + 1_000_003, 80_000_000)
+
+    def test_contents(self):
+        from robot import home_holdout
+        cases = sets.read(sets.PUBLIC)["cases"]
+        self.assertEqual([(c["task"], c["cell"], c["seed"]) for c in cases], sets.public())
+        self.assertEqual(sets.listed()[sets.PUBLIC]["kind"], "public")
+        for i, c in enumerate(cases):
+            self.assertEqual(c["room"]["item"], c["task"])
+            self.assertGreaterEqual(min(home_holdout.structural_margins(c["room"])), 0.)
+            self.assertEqual(bool(c["options"].get("load_audit")), c["task"] in ("plate", "bowl", "spoon"))
+        self.assertEqual(sets.request(sets.PUBLIC, 7)["familiar"], cases[7]["cell"] in sets.FAMILIAR)
+        others = [c["seed"] for name in (sets.DEV, "once01", "once02", "once03") for c in sets.read(name)["cases"]]
+        self.assertFalse({c["seed"] for c in cases} & {*others})
+
+    def test_no_claim_can_use_it(self):
+        job = dict(set=sets.PUBLIC, index=0, controller="known", conditions=["none"])
+        with self.assertRaisesRegex(ValueError, "never for a claim"):
+            sets.claim(sets.PUBLIC, "HEAD", [job], "With this the camera delivers more at firstbuild than without")
+        with self.assertRaisesRegex(ValueError, "is taken"):
+            sets.draw(sets.PUBLIC)
+        with self.assertRaisesRegex(PermissionError, "No job on it belongs to a claim"):
+            run.one(dict(job, claim="fresh7-000000000000"))
+
+
 class Final(unittest.TestCase):
     def test_refused_without_a_claim(self):
         for claim in (None, "", "yes", True):
