@@ -46,8 +46,8 @@ BODIES.update((name, {"design": VARIANTS.get(name, name)}) for name in (*ROBOTS[
 HANDS.update(cad_broad={"variant": "hand_broad"}, cad_slim={"variant": "hand_slim"}, cad_pair={"variant": "hand_pair_tube"})
 # A robot as its drawings say, by one word: "design" in a job of bodies.trial:one. drawn: the printed hands, slim on the left arm and broad on the right, which say themselves how long they take to close; the
 # wrist of hardware/hand/wristcad.py with its weight and its size, which the planner knows; a force sensor that errs as calculated. On outboard155, because that wrist clamps the square tube of this forearm:
-# for the flat one its cage would have to be drawn anew. Nothing of it is built. It leaves out what makes a real one worse, LEFT_OUT: ``python -m bodies.trial table BATCH``
-# prints that under the counts of every batch with the drawn wrist. score.table alone does not, so nobody quotes a count of it from there without that list.
+# for the flat one its cage would have to be drawn anew. Nothing of it is built. It leaves out what makes a real one worse, LEFT_OUT: score.table
+# prints that under the counts of every batch with the drawn wrist, and nobody quotes a count of it without that list. score.table compare doesn't print it.
 DESIGNS = {"drawn": dict(body="outboard155", hand="cad_pair", wrist=dict(mass="drawn", plan=True, cell="honest"))}
 LEFT_OUT = (
     "play: by the drawing pitch 20 to 26, roll 23 to 33 and yaw 7 to 18 mrad at the joint, by the teeth and the servos, and up to 42, 49 and 18 if the shop cuts as badly as it may (hardware/hand/yoke.py, play). "

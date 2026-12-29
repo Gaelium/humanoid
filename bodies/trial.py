@@ -5,7 +5,7 @@
     python -m bodies.trial paired --base BASE --batch BATCH       request by request against outboard155, once both have run
     python -m bodies.trial round4 aharobot > jobs.jsonl           the candidate of package 3 on another body, for the same entry
     python -m bodies.trial design > jobs.jsonl          the robot as its drawings say ("design": bodies.DESIGNS), candidate of package 3, both controllers, first 60 of dev150, none and firstbuild
-    python -m bodies.trial table BATCH [BATCH ...]      score.table, and under it what the simulation of the drawn wrist leaves out (bodies.LEFT_OUT). For every count of the robot as drawn
+    python -m bodies.trial table BATCH [BATCH ...]      score.table --allow study: runs with another "draw" get their table below the other one. Under both stands what the simulation of the drawn wrist leaves out
     python -m bodies.trial used                         writes data/fresh.json: every public request that a job of the queue, of any track, or attempts.jsonl names
     python -m bodies.trial fresh design|common          30 requests that nobody used, firstbuild, both controllers: the robot as drawn, or outboard155 with the common hand and the wrist of 92 g
 
@@ -128,12 +128,6 @@ def fresh(side, name="drawn"):
     for where, index in drawn(json.loads((DATA / FRESH).read_text())["used"]):
         for controller, given in candidate.SIDES["candidate"].items():
             yield dict(set=where, index=index, controller=controller, conditions=["firstbuild"], contacts="all", **given, **more)
-
-
-def left_out(runs):
-    """What stands under every count with the drawn wrist: lines, none for a list without it."""
-    n = sum((r["options"].get("wrist") or {}).get("mass") == "drawn" for r in runs)
-    return [f"LEFT OUT of the {n} runs with the drawn wrist. Nothing of it is built, and all of this makes a real one worse:", *(f"  {x}" for x in bodies.LEFT_OUT)] if n else []
 
 
 @contextlib.contextmanager
@@ -267,10 +261,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     if sys.argv[1:2] == ["table"]:
         from score import table
-        batches, sys.argv[1:2] = sys.argv[2:], ["--allow", "study"]
-        table.main()                            # it refuses with a sentence what is no list of results
-        print("\n".join(["", *left_out(table.load(batches, ("study",))[0])]))
-        return
+        sys.argv[1:2] = ["--allow", "study"]
+        return table.main()                     # it refuses with a sentence what is no list of results
     ap.add_argument("what", choices=("jobs", "paired", "round4", "design", "used", "fresh"))
     ap.add_argument("body", nargs="?", choices=(*SWITCHED, "design", "common"), help="of round4 a body, of fresh a side")
     ap.add_argument("--base", default="base02")
