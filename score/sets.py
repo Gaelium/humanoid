@@ -207,6 +207,19 @@ def missing(out=None):
             yield f"less than {ROOM / 1e6:.0f} MB are free on the disk of {folder}"
 
 
+def put(name, log, line):
+    """``line`` at the end of the open, unbuffered ``log``, the whole of it or nothing: with half a line in it no command could read the log any more, for any set."""
+    end, rest = os.fstat(log.fileno()).st_size, line.encode()
+    try:
+        while rest:
+            rest = rest[log.write(rest):]
+    except BaseException as error:
+        log.truncate(end)
+        if isinstance(error, OSError):
+            raise ValueError(f"{name} was not opened: {log.name} can't be written ({error.strerror})") from None
+        raise
+
+
 def claim(name, rev, jobs, say, out=None):
     """Opens a once set for one claim -> its jobs with the number of the claim. ``out``: a new file for them. It is written before the opening is on record, and taken away again if that is refused."""
     entry = listed().get(name, {})
@@ -234,15 +247,17 @@ def claim(name, rev, jobs, say, out=None):
     claimed = [dict(p, claim=number) for p in jobs]
     if out is not None:
         write_new(name, out, "".join(json.dumps(p, sort_keys=True) + "\n" for p in claimed))
+    on_record = False
     try:
-        with open(home() / "opened.jsonl", "a") as f:
+        with open(home() / "opened.jsonl", "ab", buffering=0) as f:
             fcntl.flock(f, fcntl.LOCK_EX)
             if name in claims():
                 raise PermissionError(spent(name, claims()[name]))
-            f.write(json.dumps(dict(set=name, claim=number, commit=commit, say=say, at=datetime.datetime.now().isoformat(timespec="seconds"), jobs=prints)) + "\n")
+            put(name, f, json.dumps(dict(set=name, claim=number, commit=commit, say=say, at=datetime.datetime.now().isoformat(timespec="seconds"), jobs=prints)) + "\n")
+            on_record = True
     except BaseException:
-        if out is not None and claims().get(name, {}).get("claim") != number:       # it is not open for this list
-            out.unlink()
+        if out is not None and not on_record:           # also when somebody else has just opened it with the very same claim: that one has a list of its own
+            out.unlink(missing_ok=True)
         raise
     try:
         enter(name, dict(entry, claim=number, commit=commit, say=say, at=claims()[name]["at"]))     # to be committed: a lost log doesn't make the set unseen again

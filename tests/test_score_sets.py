@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import resource
 import shutil
 import subprocess
 import tempfile
@@ -243,10 +244,27 @@ class Once(unittest.TestCase):
         with patch.object(sets, "claims", side_effect=first):
             self.assertIn("A set is unseen only once", claim(good))
         self.assertFalse(good.exists())
+        # The log takes only half of the line: the reason is named, no list is left, and what stood in the log is there to the letter, so that every command can still read it.
+        book, limits = vault / "opened.jsonl", resource.getrlimit(resource.RLIMIT_FSIZE)
+        book.write_text(json.dumps(dict(set="tryother", claim="tryother-1", commit="c" * 40, say="x" * 2000, at="today", jobs=[])) + "\n")
+        was = book.read_bytes()
+        resource.setrlimit(resource.RLIMIT_FSIZE, (len(was) + 100, limits[1]))
+        try:
+            said = claim(good)
+        finally:
+            resource.setrlimit(resource.RLIMIT_FSIZE, limits)
+        self.assertEqual(said, f"trythree was not opened: {book} can't be written (File too large)")
+        self.assertEqual((book.read_bytes(), good.exists(), self.index.read_bytes()), (was, False, before))
+        self.assertIn("trythree 15 requests, as frozen, shut", self.cli("check"))
         # The index can't be written after all: the set is open, and the message says so and where the jobs are.
         with patch.object(sets, "enter", side_effect=OSError(28, "No space left on device")):
             self.assertRegex(claim(good), "trythree IS OPEN for claim trythree-.*its jobs are in .*claimed. Only .*index.json could not be written .No space left on device.: copy the claim there from .*opened.jsonl")
         self.assertEqual({json.loads(x)["claim"] for x in good.read_text().splitlines()}, {sets.claims()["trythree"]["claim"]})
+        # Two people with the very same claim: the slower one is refused and keeps no list, and the list of the other one stays.
+        real, mine = sets.claims(), good.read_bytes()
+        with patch.object(sets, "claims", side_effect=[{}, *[real] * 3]):
+            self.assertIn("A set is unseen only once", claim(work / "twin"))
+        self.assertEqual(((work / "twin").exists(), good.read_bytes(), sets.claims()), (False, mine, real))
 
     def test_names_and_sizes(self):
         for name, n, why in (("dev150", 150, "taken"), ("Once", 150, "small letters"), ("../x", 150, "small letters"), ("once01", 15, "Only a throw-away one"), ("tryx", 20, "15, 30")):
