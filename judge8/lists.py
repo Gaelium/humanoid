@@ -12,6 +12,9 @@ turnedjoint, turneddish     the 62 requests on which the study looked for losses
 turnedlost  the 25 requests of lost23 that the turned list of the study left out, as a first build. EXPECTED 12 to 15 of 25, where a moved camera gives 18 and round 6 none
 level       sight for edge with the settings of press for bowls in level hands (LEVEL of study16/arms.py), on the 9 open and the used fresh7 bowls that level hands hold. DECIDES whether that part of a step that failed twice is worth naming
             in the brief. EXPECTED: the deliveries of sight give or take 1, and half as many above 10 N
+near        sight for edge with 22 N on dishes that hang to one side (the step near of study 16, force.near 22): the 18 open requests on which it acts and the 6 of fresh7 that round 7 has run. nearbase is sight without it on those of them that
+            the study of sight did not run. Added on 30 December after study 16 had been counted again and before a run of near with sight. DECIDES whether what slips with sight is held by near, and what it costs in presses. EXPECTED: 4 to
+            8 runs won, 0 or 1 lost of 96, above 10 N give or take 3
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -25,7 +28,8 @@ from study17 import jobs
 BEST = candidate7.ARMS["r7"]
 ALL = dict(jobs.PLANNER, nearer=True, both=True, upward=True)
 LEVEL = dict(options=dict(jobs.OPTIONS, gentle=arms.LEVEL["options"]["gentle"]), planner=dict(jobs.PLANNER, **arms.LEVEL["planner"]))
-ENTRY = dict(off="score.run:one", sight="study17.sight:one", plan="score.run:one", drawn="bodies.trial:one", over="study13.trace:one", all="study17.sight:one", turnedjoint="study17.sight:one", turneddish="study17.sight:one",
+NEAR = dict(jobs.PLANNER, force=dict(jobs.PLANNER["force"], near=22))
+ENTRY = dict(near="study17.sight:one", nearbase="study17.sight:one", off="score.run:one", sight="study17.sight:one", plan="score.run:one", drawn="bodies.trial:one", over="study13.trace:one", all="study17.sight:one", turnedjoint="study17.sight:one", turneddish="study17.sight:one",
              turnedlost="study17.sight:one", level="study17.sight:one", drawnsight="judge8.drawn:one")
 AGAIN = dict(sight=[("p3o-s17-lost23", "once02", 6), ("p3o-s17-lost23", "once03", 11), ("p3o-s17-lost23", "once03", 138), ("p3o-s17-lost01", "dev150", 47), ("p3o-s17-lost01", "once01", 1), ("p3o-s17-dishes", "fresh7", 3),
                     ("p3o-s17-joint", "fresh7", 174), ("p3o-s17-turned", "once02", 87), ("p3o-s17-turned", "once03", 11)],
@@ -56,6 +60,15 @@ def level():
     return [jobs.job(n, i, **LEVEL) for n, i in [*five.level(), *(("fresh7", i) for i in USED)]]
 
 
+def near():
+    return [k for k, on in five.acts().items() if "near" in on] + [("fresh7", r["index"]) for r in json.loads((five.ACTS.parent / "used.json").read_text()) if "near" in r["acts"]]
+
+
+def ran():
+    """What the study of sight has run in four conditions."""
+    return {(p["set"], p["index"]) for name in ("lost23", "lost01", "joint", "dishes") for p in jobs.LISTS[name]()}
+
+
 def turned(these):
     return [dict(p, conditions=["firstbuild"], world=dict(turned=True)) for p in these]
 
@@ -66,7 +79,8 @@ def drawnsight():
 
 
 LISTS = dict(off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
-             turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight)
+             turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
+             near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 
 if __name__ == "__main__":
     for x in LISTS[sys.argv[1]]():
