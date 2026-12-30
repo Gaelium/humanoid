@@ -206,7 +206,7 @@ def rows(step, batch, kind="first"):
     """-> (base arm, arm with the step), each {(set, index, condition): row}. A job without a result is a broken row in every condition. Raises where the batch is not the list of the step."""
     from score import verdict
     from simq import store
-    base, both = arms(step)[1], json.loads(json.dumps(arms(step)[1]))
+    both = json.loads(json.dumps(arms(step)[1]))
     want = {json.dumps(p, sort_keys=True): p for p in map(lambda p: json.loads(json.dumps(p)), jobs(step, kind))}
     got = {json.dumps(x["params"], sort_keys=True): x for x in store.results(batch)}
     if got.keys() - want.keys():

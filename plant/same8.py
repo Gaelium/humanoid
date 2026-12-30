@@ -179,11 +179,12 @@ LISTS = dict(moved=lambda: [z for _, _, z in moved()], shelves=shelves, turned=t
 def runs(batch, want):
     """{(set, index, condition): run} of these jobs alone. The file is read line by line, and a line with another name or other options is dropped before anything of its record is looked at."""
     from simq import store
-    text, out = {json.dumps(json.loads(json.dumps(p)), sort_keys=True) for p in want}, {}
+    plain = lambda p: json.dumps({k: v for k, v in p.items() if k != "claim"}, sort_keys=True)      # once02-r6 and once03-r6 name the claim for which the sets were opened; a job names none any more
+    text, out = {plain(json.loads(json.dumps(p))) for p in want}, {}
     with open(store.HOME / "results" / f"{batch}.jsonl") as f:
         for line in f:
             x = json.loads(line)
-            if x["status"] == "done" and json.dumps(x["params"], sort_keys=True) in text:
+            if x["status"] == "done" and plain(x["params"]) in text:
                 out.update({(x["params"]["set"], x["params"]["index"], r["condition"]["name"]): r for r in x["record"]["runs"]})
     return out
 
