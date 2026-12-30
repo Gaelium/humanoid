@@ -35,12 +35,12 @@ def scene(world, *hands, up=0.):
     return m, v
 
 
-def read(m, v, steps, compiled):
-    """What Press finds in the last 200 of so many steps, and the largest press by hand."""
+def read(m, v, steps, compiled, scale=False, article="box", still=False):
+    """What Press finds in the last 200 of so many steps, and the largest press by hand. ``still``: nothing moves, the contacts of this one state are looked at again and again."""
     own = [g for g in range(m.ngeom) if m.geom(g).name.startswith("finger")]
     bot = SimpleNamespace(m=m, v=v, i=0, dt=m.opt.timestep, mon=SimpleNamespace(robot=set(own)),
-                          task=SimpleNamespace(object={m.geom("box").id}, item=v.body("article"), furniture=False, lift=0.))
-    p, eye = press.Press(), None
+                          task=SimpleNamespace(object={m.geom(article).id}, item=v.body("article"), furniture=False, lift=0.))
+    p, eye = press.Press(scale), None
     if compiled:
         lib, physics, why = grazes.library()
         assert why is None, why
@@ -48,8 +48,11 @@ def read(m, v, steps, compiled):
         eye = grazes.Eye(m=m._address, d=v._address, force=grazes.address(physics.mj_contactForce), bad=none.ctypes.data, own=none.ctypes.data, alias=same.ctypes.data, room=0)
     p.start(bot, eye)
     p.tick("Grip")
+    if still:
+        mj.mj_forward(m, v)
     for i in range(1, steps + 1):
-        mj.mj_step(m, v)
+        if not still:
+            mj.mj_step(m, v)
         if i > steps - 200:
             lib.look(ct.addressof(eye), i) if compiled else p.watch(i)
     return p.found()["press"]
@@ -138,13 +141,112 @@ class Scenes(unittest.TestCase):
         self.assertEqual(self.both("", ((.5, 0, .5), (0, 0, 0))), dict(press.NOTHING, limit_N=10., weight_N=G))
 
 
+DOWN = .215, "", 1.2e-6, 326.16, (.0331, .2816)     # a pose of the dish below, found by a search with a fixed seed over 6,000 poses, 4 of which had a turned normal
+SIDE = '<geom name="side" type="box" size=".01 .3 .3" pos=".0601 0 .3"/>'
+
+
+class Scales(unittest.TestCase):
+    """What scales under each support would show over 10 ms."""
+
+    def both(self, make, steps=4000, **kw):
+        a, b = (read(*make(), steps, compiled, True, **kw) for compiled in (True, False))
+        self.assertEqual(a, b)                          # C and numpy, to the last digit that is written
+        z = a.pop("scale")
+        self.assertEqual(a, read(*make(), steps, True, **kw))       # and nothing else in the record changes
+        self.assertLessEqual(z["N"], a["peak_N"] + .01)
+        return z, a
+
+    def test_a_flat_push(self):
+        z, p = self.both(lambda: scene("", ((0, 0, .111), (0, 0, -20.))))
+        self.assertAlmostEqual(z["N"], 20., delta=.05)
+        self.assertEqual((z["mean_ms"], z["phase"], z["part"], z["parts"]), (10., "Grip", "grasp", dict(grasp=z["N"])))
+        self.assertAlmostEqual(p["peak_N"], z["N"], delta=.05)
+
+    def test_walls(self):
+        """A push against a wall counts, floor and wall of a corner add up, and so do two walls that press on the box from both sides."""
+        push = (-.061, 0, .05), (12., 0, 0)
+        self.assertAlmostEqual(self.both(lambda: scene(SIDE, push))[0]["N"], 12., delta=.3)
+        self.assertAlmostEqual(self.both(lambda: scene(SIDE, ((-.03, 0, .111), (0, 0, -8.)), push))[0]["N"], 20., delta=.8)
+        tight = "".join(f'<geom name="side{i}" type="box" size=".01 .3 .3" pos="{x} 0 .3"/>' for i, x in enumerate((-.0595, .0595)))
+        z, p = self.both(lambda: scene(tight, ((0, 0, .111), (0, 0, -3.))))
+        self.assertGreater(z["N"], 15.)                    # the finger pushes with 3 N, and the walls against each other with the rest
+        self.assertAlmostEqual(z["N"], p["peak_N"], delta=.05)
+
+    def dish(self, tilt, world="", depth=1e-5, turn=0., at=(0., 0.), push=15.):
+        """The round foot of a plate, 207 mm wide, tilted by so many degrees about y, its lowest point so deep in the table, and a finger on the middle that pushes down."""
+        m = mj.MjModel.from_xml_string(f'<mujoco><option timestep=".00025" cone="elliptic" impratio="8"><flag multiccd="enable"/></option><default><geom solref=".005 1" solimp=".94 .99 .001" friction=".6 .003 .0001" condim="4"/></default>'
+                                       f'<worldbody><geom name="table" type="box" size=".3 .65 .02" pos="0 0 -.02"/>{world}<body name="article"><freejoint/><geom name="foot" type="cylinder" size=".1035 .002" mass=".5"/></body>'
+                                       f'<body name="hand0" gravcomp="1"><joint type="slide" axis="1 0 0"/><joint type="slide" axis="0 1 0"/><joint type="slide" axis="0 0 1"/><geom name="finger0" type="sphere" size=".01" mass=".2"/></body></worldbody></mujoco>')
+        v, a, b, q = mj.MjData(m), np.zeros(4), np.zeros(4), np.zeros(4)
+        mj.mju_axisAngle2Quat(a, np.array([0., 1., 0.]), np.radians(tilt))
+        mj.mju_axisAngle2Quat(b, np.array([0., 0., 1.]), np.radians(turn))
+        mj.mju_mulQuat(q, b, a)
+        c, s = np.cos(np.radians(tilt)), np.sin(np.radians(tilt))
+        z = .1035 * s + .002 * c - depth
+        v.qpos[:7] = *at, z, *q
+        v.qpos[7:] = at[0], at[1], z + .012 / c - 1e-5
+        v.xfrc_applied[m.body("hand0").id, 2] = -push
+        return m, v
+
+    def test_a_tilted_dish(self):
+        """One edge on the table, the other on a block 10 mm high."""
+        block = '<geom name="neighbor0" type="box" size=".01 .05 .005" pos="-.09 0 .005"/>'
+        z, p = self.both(lambda: self.dish(3.05, block), article="foot")
+        self.assertAlmostEqual(z["N"], 15., delta=.3)
+        self.assertAlmostEqual(p["peak_N"], 15., delta=.3)
+
+    def test_a_contact_that_points_down(self):
+        """A state in which MuJoCo 3.3.7 turns the normal of one contact round, so that the table pulls there: the press counts that pull and what holds against it."""
+        make = lambda: self.dish(*DOWN)
+        m, v = make()
+        mj.mj_forward(m, v)
+        up = [float(v.contact.frame[j][2]) * (1. if m.geom(int(v.contact.geom[j][0])).name == "table" else -1.) for j in range(v.ncon) if m.geom("finger0").id not in v.contact.geom[j]]
+        if min(up) > 0.:
+            self.skipTest("this MuJoCo does not turn it")
+        z, p = self.both(make, 400, article="foot", still=True)
+        w, net = np.zeros(6), 0.
+        for j in range(v.ncon):
+            if m.geom("finger0").id not in v.contact.geom[j]:
+                mj.mj_contactForce(m, v, j, w)
+                net += w[0] * v.contact.frame[j][2] * (1. if m.geom(int(v.contact.geom[j][0])).name == "table" else -1.)
+        self.assertAlmostEqual(z["N"], max(0., net - .5 * G), delta=.02)
+        self.assertGreater(p["peak_N"], z["N"] + 5.)
+
+    def test_one_step_and_ten_ms(self):
+        for load, n, want in ((40., 1, 1.), (40., 20, 20.), (12., 40, 12.), (12., 90, 12.)):
+            p = press.Press(True)
+            p.hold = press.Hold(span=40)
+            for i, x in enumerate([0.] * 50 + [load] * n + [0.] * 50):
+                p.weigh(i, x)
+            self.assertAlmostEqual(p.hold.mean, want, places=9)
+            self.assertEqual(p.hold.when, 49 + min(n, 40))
+
+    def test_a_bump_is_less_than_its_peak(self):
+        z, p = self.both(lambda: scene("", ((0, 0, .1205), (0, 0, -3.)), up=.01), 300)
+        self.assertGreater(p["peak_N"], 15.)
+        self.assertLess(z["N"], .9 * p["peak_N"])
+        self.assertGreater(z["N"], 3.)
+
+    def test_the_mean_begins_anew_with_a_part(self):
+        p = press.Press(True)
+        p.robot, p.on, p.hold = SimpleNamespace(dt=.00025, task=SimpleNamespace(lift=.1, k="scrubber", item=SimpleNamespace(xpos=np.zeros(3)))), True, press.Hold(span=40)
+        for phase, load in (("Transfer", 0.), ("Wipe", 16.), ("Place", 0.), ("Place", 4.), ("Release", 0.)):
+            p.tick(phase)
+            for i in range(20):
+                p.weigh(i, load)
+        p.take()
+        z = p.scaled(.00025)
+        self.assertEqual((z["parts"], z["part"], z["phase"]), (dict(work=8., place=2.), "place", "Place"))       # half of the wipe, and nothing of it in what follows
+        self.assertEqual(z["N"], 2.)
+
+
 class Reading(unittest.TestCase):
-    def drive(self, compiled=True, leave=None, watch=True, seconds=99.):
+    def drive(self, compiled=True, leave=None, watch=True, seconds=99., scale=False):
         """Mug 1 of dev150, a whole run as a first build. -> (Grazes, final state)"""
         r = sets.request(sets.DEV, 1)
         plan = controllers.known(controllers.brief(r, {}), r["room"])
         e = conditions.Errors(conditions.CONDITIONS["firstbuild"], 1)
-        world, z = e.world(r["room"]), grazes.Grazes()
+        world, z = e.world(r["room"]), grazes.Grazes(scale)
         bot = sim.G7Robot(dict(plan.prog.c, mode="A", seed=2), plan.prog, world=world, zero=e.zero, play=e.play, seed=3, stepper=sim.STEPPERS["c"],
                           observers=(z,) if watch else (), build=conditions.builder(e, r["room"], world))
         player = control.make(plan.prog, bot.spec, bot.kin)
@@ -163,10 +265,16 @@ class Reading(unittest.TestCase):
         return z, state_hash(bot.v)
 
     def test_a_whole_run_by_three_readers(self):
-        (a, end), (b, same), (_, plain) = self.drive(), self.drive(compiled=False), self.drive(watch=False)
-        self.assertEqual((end, end), (same, plain))             # looking changes no bit
+        (a, end), (b, same), (_, plain), (c, more), (d, also) = self.drive(), self.drive(compiled=False), self.drive(watch=False), self.drive(scale=True), self.drive(compiled=False, scale=True)
+        self.assertEqual((end,) * 4, (same, plain, more, also))         # looking changes no bit
         x, y = (z.press.found(z.unread()) for z in (a, b))
         self.assertEqual(x, y)
+        x, y = (z.press.found(z.unread()) for z in (c, d))
+        self.assertEqual(x, y)
+        scale = x["press"].pop("scale")
+        self.assertEqual(x, a.press.found(a.unread()))          # the scales change no other field
+        self.assertTrue(0. < scale["N"] <= x["press"]["peak_N"] + .01, scale)
+        self.assertEqual(scale["N"], max(scale["parts"].values()))
         self.assertLessEqual({"grasp", "place"}, set(x["press"]["parts"]))
         self.assertGreater(x["press"]["parts"]["place"]["peak_N"], .5)
         self.assertGreater(x["closing_mm"], 0.)
