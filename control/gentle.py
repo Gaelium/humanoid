@@ -97,6 +97,16 @@ class Settings:
     tread: float = .0005        # m/s
     middle: float = 0.          # m from the middle of a bin to the line between the hands, from which on ``stand``, ``firm``, ``edge``, ``follow`` and ``fade`` leave it as it was. A bin that is held 28 mm
                                 # beside its middle turns about that line in the carry, by 4 degrees, unless the hands have braced themselves on it with the whole squeeze while it still stood
+    # Study 13 (29 December 2026), prototypes, all off
+    under: float = 0.           # m that both hands on a dish, pointing down, go towards its middle while their jaws begin to close, so that the outer and lower finger of each comes to the wall
+                                # first. It pushes in and up and takes weight off the table; the inner one pushes out and down, or stands on the rim. Then it is known which finger has
+                                # stopped the jaws, and the hand goes back out by what the opening says until the inner finger has arrived too
+    sway: float = .45           # s for the way in. A hand that comes to the wall on it stops there
+    away: float = .030          # m/s, that way back, at the most
+    deep: float = 0.            # m that the fingers of both hands on a dish reach farther down its wall than planned, 10 mm. Where a hand is 7 to 11 mm too far out only 2 to 5 mm are left of that, and at the
+                                # corners of a flat finger inside a round wall nothing: it comes down on the rim. Only as far as ``floor`` allows, so nothing for a plate
+    floor: float = .010         # m that the lowest tip stays above the surface as planned
+    turns: float = 0.           # s that the second hand waits with open jaws for the first one to hold the dish, at the most. The first one draws the dish to itself, and what the room is off by is gone for the second
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -262,7 +272,10 @@ class Gentle(Part):
         self.flat = bool(settings.level and self.dish and self.lands and any(-ctl.kin[k].fk(end["ab".index(k)])[1][2, 0] < DOWN for k in self.placing))
         self.goal, self.fades, self.push = {}, {}, {}
         self.stood = {}                                             # height at which such a dish was felt to stand
+        self.farther = {}
         self.first = False                                          # does the first edge of a bin stand now?
+        self.low = {k: dict(way=0., back=0., gaps=deque(maxlen=8), since=None, first=0., turn=-1., done=False) for k in ctl.arms
+                    if settings.under and self.dish and self.grips and -ctl.kin[k].fk(next(s.q1 for s in segs if s.name == "Enter")["ab".index(k)])[1][2, 0] >= DOWN}
         self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
             ctl.hook.SOFT = settings.ease
@@ -286,6 +299,8 @@ class Gentle(Part):
         ending = ctl.left <= s.tare
         if s.stop and name == "Enter" and self.guard():
             return
+        if s.deep and name == "Enter" and self.dish:
+            self.reach(u)
         if self.dish and self.lands and s.clear and name in ("Release", "Withdraw"):
             self.rise(name, u)
         if self.flat and name in ("Lower", "Tare", "Place", "Land", "Release"):
@@ -423,13 +438,74 @@ class Gentle(Part):
             if ctl.reading.fresh:
                 gaps.append(ctl.reading.jaw[k])
             still = len(gaps) == 16 and abs(gaps[0] - gaps[-1]) < 3e-4 and gaps[-1] < ctl.prog.gap - .004
+            if k in self.low:
+                self.beneath(k)
+                still = still and self.low[k]["done"]
             full = self.squeeze.get(k, s.soft)
-            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > .6 or full > s.soft else full
+            if s.turns and self.dish and not self.waits(k, gaps):
+                continue
+            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > (.85 if s.turns else .75 if self.low else .6) or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
+        for k in ctl.arms[1:] if s.turns and self.dish and "second_s" not in self.log else ():
+            jaw[k] = api.Grip(ctl.prog.gap)
         for k in ctl.arms:
             if self.grips and self.dish and self.aside(k, u):
                 jaw[k] = api.Grip(self.apart[k])
         ctl.plain = replace(ctl.plain, jaw=jaw)
+
+    def waits(self, k, gaps):
+        """May this hand squeeze harder yet? Says also when the second one may begin."""
+        ctl, s = self.ctl, self.s
+        t = ctl.k * ctl.step_s - ctl.segment().t0
+        if "second_s" not in self.log and ctl.segment().name == "Grip" and (
+                t > s.turns or k == ctl.arms[0] and len(gaps) == 16 and gaps[-1] < s.wall + .005 and gaps[0] - gaps[-1] < 3e-4 and self.squeeze.get(k, 0.) >= 1.):
+            self.log["second_s"] = round(t, 2)
+        return k == ctl.arms[0] or "second_s" in self.log
+
+    def reach(self, u):
+        """The hands of a dish go farther down its wall in the second half of the way in."""
+        ctl, v = self.ctl, min(1., max(0., 2. * u - 1.))
+        for k in ctl.arms:
+            if k not in self.farther:
+                high, R = feel.clearance(ctl.prog, k, "Grip")
+                down = -float(R[2, 0])
+                self.farther[k] = [min(self.s.deep, max(0., high - self.s.floor) / max(down, DOWN)) if down >= DOWN else 0., 0., R[:, 0]]
+                self.log.setdefault("deep_mm", {})[k] = round(1e3 * self.farther[k][0], 1)
+            most, now, way = self.farther[k]
+            goal = max(now, most * v ** 3 * (10 - 15 * v + 6 * v * v))
+            ctl.trim[k][:3] += (goal - now) * way
+            self.farther[k][1] = goal
+
+    def beneath(self, k):
+        """The outer finger first: in by ``under``, then, once something has stopped the jaws, out for as long as they are too wide open. The joints have play, 5 mm at the hand or more, so it is
+        the opening that says when the hand has come back and not the way it was sent. If that doesn't close them it was the other finger, and the hand goes the other way, once."""
+        ctl, s, x, dt = self.ctl, self.s, self.low[k], self.ctl.step_s
+        t, gap = ctl.k * dt - ctl.segment().t0, ctl.reading.jaw[k]
+        n = ctl.kin[k].fk(ctl.plain.q[k])[1][:, 1]
+        level = n * (1., 1., 0.) * np.sign(n[2]) / float(np.hypot(*n[:2]))      # level, although the jaws close along a line that rises towards the middle of the dish: so the tips come to lie deeper below the rim, and no nearer to the table
+        if ctl.reading.fresh:
+            x["gaps"].append((ctl.reading.t, gap))
+        v = min(1., t / s.sway)
+        way = x["way"] if x["since"] is not None or x["done"] else max(x["way"], s.under * v ** 3 * (10 - 15 * v + 6 * v * v))    # the clock is one tick ahead: in the last one of the phase ``t`` belongs to the lift
+        ctl.trim[k][:3] += (way - x["way"]) * level
+        x["way"] = way
+        if x["done"] or t < .2 or len(x["gaps"]) < 8:
+            return
+        (t0, g0), (t1, g1) = x["gaps"][0], x["gaps"][-1]
+        wide = .5 * (gap - s.wall)
+        if x["since"] is None:
+            if (g0 - g1) / max(t1 - t0, 1e-6) < .020:           # free jaws close with .030, and with .013 while they push a dish over the table
+                x["since"], x["first"] = t, gap
+                self.log.setdefault("under_mm", {}).setdefault(k, []).append([round(1e3 * gap, 1), round(t, 2)])
+            return
+        step = min(s.away, 4. * max(0., wide)) * dt
+        ctl.trim[k][:3] += x["turn"] * step * level
+        x["back"] += step
+        if wide < .0015 or x["back"] > s.under + .014:
+            x["done"] = True
+            self.log["under_mm"][k].append([round(1e3 * gap, 1), round(t, 2), round(1e3 * x["turn"] * x["back"], 1)])
+        elif x["back"] > .012 and gap > x["first"] - .003 and x["turn"] < 0.:
+            x["turn"], x["back"] = 1., 0.
 
     def give(self, k):
         """Rise while the jaws close and the hand is pushed up."""
@@ -446,7 +522,7 @@ class Gentle(Part):
         is missing, and closes again. Returns whether the jaws of this hand are held open now."""
         ctl, s, up = self.ctl, self.s, self.sensor(k, "grip", True)
         if k not in self.way:
-            n = self.on_rim[k] = self.count(self.on_rim.get(k, 0), up.source == "axial" and up.now >= s.rim and ctl.left > .8, [up]) if up.now else 0
+            n = self.on_rim[k] = self.count(self.on_rim.get(k, 0), up.source == "axial" and up.now >= s.rim and ctl.left > .8 and not (self.low and ctl.reading.jaw[k] < s.wall + .006), [up]) if up.now else 0
             gap, R = ctl.reading.jaw[k], ctl.kin[k].fk(ctl.plain.q[k])[1]
             if n < 2:
                 self.apart[k] = gap + s.open          # the first reading stops the finger, the second one says that it was no accident
