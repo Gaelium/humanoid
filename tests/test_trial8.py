@@ -108,14 +108,14 @@ class Unused(unittest.TestCase):
 
 
 class Fake(unittest.TestCase):
-    """A folder of its own for what the tool writes, results that nobody ran, and the check of package 2 taken as passed."""
+    """A folder of its own for what the tool writes, and results that nobody ran."""
 
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        for p in (mock.patch.object(unused, "OUT", Path(d.name) / "r8"), mock.patch.object(verdict, "study", lambda r: False)):
-            p.start()
-            self.addCleanup(p.stop)
+        p = mock.patch.object(unused, "OUT", Path(d.name) / "r8")
+        p.start()
+        self.addCleanup(p.stop)
 
     def given(self, **batches):
         p = mock.patch("simq.store.results", lambda name: plain(batches[name]))
@@ -172,7 +172,11 @@ class Fake(unittest.TestCase):
 
 class Draw(Fake):
     def test_nothing_is_planned_while_an_option_is_a_study(self):
-        with mock.patch.object(verdict, "study", lambda r: bool(r["options"].get("sight"))):
+        """Until 30 December 2026 sight was one. Since then it may be planned, and no arm of any step holds a study."""
+        self.assertEqual([p["step"] for p in trial8.planning("sight")][:1], ["sight"])
+        for given in (trial8.arm(list(trial8.STEPS)), trial8.arm([])):
+            self.assertFalse(verdict.study(dict(options=dict(given["options"], planner=given["planner"]))))
+        with mock.patch.object(verdict, "STUDY", (*verdict.STUDY, "sight")):
             for f in (lambda: list(trial8.planning("sight")), lambda: trial8.choose("sight", "plans")):
                 with self.assertRaisesRegex(ValueError, "still a study"):
                     f()

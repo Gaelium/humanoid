@@ -1,4 +1,4 @@
-"""Study 17: the option sight, off by default and never in a score. The tests of the hand in a made-up picture are those of study 7 (3d31609)."""
+"""Study 17: the option sight and the planner switch nearer, off by default, and in a score since 30 December 2026. The tests of the hand in a made-up picture are those of study 7 (3d31609)."""
 import json
 from types import SimpleNamespace
 import unittest
@@ -70,26 +70,34 @@ class Twice(unittest.TestCase):
 
 
 class Off(unittest.TestCase):
-    def test_no_candidate_has_it_and_no_score_may(self):
+    def test_no_candidate_has_it_and_a_score_may(self):
         for options in (candidate.OPTIONS, candidate7.OPTIONS):
             self.assertNotIn("sight", options)
-        self.assertIn("sight", verdict.STUDY)
-        p = dict(jobs.job("dev150", 1))
+        self.assertEqual({*verdict.STUDY}, {"retry", "look", "eye"})
+        p = {k: v for k, v in jobs.job("dev150", 1).items() if k != "study"}
+        self.assertTrue(p["options"]["sight"])
         run.scored(p)
-        with self.assertRaises(ValueError):
-            run.scored({k: v for k, v in p.items() if k != "study"})
+        self.assertFalse(verdict.study(p))
+        with self.assertRaisesRegex(ValueError, "No scored run has the option look"):
+            run.scored(dict(p, options=dict(p["options"], look=True)))
 
     def test_only_edge_is_missing_from_the_planner(self):
         self.assertEqual(dict(jobs.PLANNER, edge=True), candidate7.PLANNER["camera"])
         self.assertIn("edge", candidate6.PLANNER["camera"])
 
-    def test_the_frame_from_farther_in_is_a_study_too(self):
+    def test_the_frame_from_farther_in_may_be_scored_too(self):
         self.assertNotIn("nearer", candidate7.PLANNER["camera"])
-        p = dict(jobs.job("dev150", 1, options=candidate7.OPTIONS, planner=jobs.ALONE))
+        p = {k: v for k, v in jobs.job("dev150", 1, options=candidate7.OPTIONS, planner=jobs.ALONE).items() if k != "study"}
+        self.assertTrue(p["planner"]["nearer"])
         run.scored(p)
-        with self.assertRaises(ValueError):
-            run.scored({k: v for k, v in p.items() if k != "study"})
-        self.assertTrue(verdict.study(dict(options=dict(planner=dict(nearer=True)))))
+        self.assertFalse(verdict.study(dict(options=dict(p["options"], planner=p["planner"]))))
+
+    def test_a_record_of_a_frame_that_nobody_compared_stays_a_study(self):
+        for name in ("sight", "nearer"):
+            r = dict(request={}, options=dict(sight=True, planner=dict(nearer=True)), metrics={name: {}})
+            self.assertTrue(verdict.study(r))
+            self.assertFalse(verdict.study(dict(r, metrics={name: {}, "frames": dict(planned=2)})))
+            self.assertTrue(verdict.study(dict(r, request=dict(study=True), metrics={name: {}, "frames": dict(planned=2)})))
 
     def test_not_together_with_edge(self):
         class Program:

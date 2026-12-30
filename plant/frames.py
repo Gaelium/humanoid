@@ -4,7 +4,7 @@
     farther   one more frame before the program is planned, from up to 0.30 m farther in, for control/nearer.py. score.controllers.picture asks for it where the planner switch nearer is on
 
 This file is the one place that shapes the two frames, so that a checker can follow every number. The other side, what the controller makes of them, is control/sight.py and control/nearer.py. Since 30 December 2026
-score/looks.py makes every frame a second time and refuses a run in which one differs, so whoever changes a figure here changes it there. Both stay studies until the lead takes them out (score/verdict.py, STUDY).
+score/looks.py makes every frame a second time and refuses a run in which one differs, so whoever changes a figure here changes it there. Neither is a study any more (score/verdict.py, STUDY RUNS).
 
 THE CAMERA is the one that took the first frame: a depth camera on the right post, 512 x 384 pixels, focal length 375 pixels, 1.475 m up, looking 36 degrees down (robot/home_view.py, calibration "right"). The
 controller knows this nominal calibration and nothing else about it.

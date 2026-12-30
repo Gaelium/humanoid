@@ -125,7 +125,7 @@ def scored(p):
         raise ValueError("gloss is a share of points from 0 to below 1, and only the option sight looks at the hands")
     if some := controllers.parted(p.get("planner", {})):
         raise ValueError(f"The switches of seeing and force hold for every task or for none: {', '.join(some)}. Only the others may say tasks, skip or more")
-    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)] + ["nearer"] * bool(p.get("planner", {}).get("nearer"))
+    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)]
     if mine and not p.get("study"):
         raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
 

@@ -18,8 +18,8 @@ guard   True, or a dict of control.guard.Settings: stand still and end the run w
         runs never show in such a phase. It saves no run: one that it stops is a failure. For the home robot; the AM-ARM200 has stops of its own in arm/robot.py
 
 wipe    True, or a dict of control.wipe.Settings: the pressure of a wipe is regulated under a hand inclined by 17 to 30 degrees too, not only under a steeper one
-sight   True, or a dict of control.sight.Settings: before the reach and before the entry the fixed camera takes one more frame and the hands go to where it sees them. STUDIES ONLY until package 2 has
-        checked that frame (plant/frames.py says what it contains). The planner switch edge has to be off for the same article, because both correct the same error
+sight   True, or a dict of control.sight.Settings: before the reach and before the entry the fixed camera takes one more frame and the hands go to where it sees them. plant/frames.py says what
+        that frame contains, and score/looks.py compares each one. The planner switch edge has to be off for the same article, because both correct the same error
 
 cells   True, or a dict of control.cells.Settings: notice a load cell that is dead, stuck, silent or too noisy while something goes by it, a touch that was none and a hand that
         presses all the same, take the hand off and end the run with the reason. As long as nothing is wrong no command changes

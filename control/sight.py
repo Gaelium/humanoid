@@ -7,8 +7,8 @@ that posture, and the mounting error of the camera cancels, because the article 
 A second look follows right before the entry, where the posture is that of the grasp.
 
 It uses what a controller has: nominal calibration, frame, commands, the shape of the robot, the believed room. The world side is plant/frames.py, which says what a frame contains and where every number in it
-comes from. The scored robot gives that frame since 30 December 2026 (score/run.py), by leave of the lead, and only to this option. Its runs stay studies until package 2 has checked it. ASSUMED: camera and hand are as
-rigid as in the simulator, the hand has the shape of its model, and nothing glossy.
+comes from. The scored robot gives that frame since 30 December 2026 (score/run.py), by leave of the lead, and only to this option. score/looks.py compares every one with a second one made from the hidden
+draws. ASSUMED: camera and hand are as rigid as in the simulator, the hand has the shape of its model, and nothing glossy. An error of the base doesn't show, because camera and hand ride on it.
 A turned camera, which shows the hand less far off than the article, it cancels in part only. Under a shelf the arm can't make the correction, so shelves do without: {"skip": ["shelf"]}, control.chosen.
 """
 from dataclasses import dataclass

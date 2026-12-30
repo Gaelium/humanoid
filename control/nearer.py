@@ -1,4 +1,4 @@
-"""One more frame of the robot's own depth camera from farther in, before planning, for a request that the first frame gives no plan for. The planner switch nearer (score/controllers.py), a STUDY.
+"""One more frame of the robot's own depth camera from farther in, before planning, for a request that the first frame gives no plan for. The planner switch nearer (score/controllers.py), off by default.
 
 The camera looks 36 degrees down from .24 m beside the middle. From the start of a run it stands .5 to .8 m in front of the counter, and two things stay out of its picture that it sees from up to .30 m farther in:
 the cup on the floor of a deep sink, behind the front rim, and the space above a high counter, under a wall cabinet that hangs above the picture. There control/see.py guesses the lowest cabinet

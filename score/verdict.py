@@ -71,10 +71,9 @@ Two reasons. The options brought nothing that could be measured (writer's screen
   6  eye: its passive stereo sees steel, glaze and plain blocks as if they had texture, and the controller knows the exact shape of the article. A real
      camera of this kind may see much less. look is an older model that sees through hand and table.
   7  look, eye: score/looks.py missed 8 of 9 new leaks that were planted in pictures. A comparison with a picture rebuilt from the recorded draws would see most of them.
-     sight, and the planner switch nearer (study 17, 29 December 2026): each needs a further frame of the robot's own fixed camera. The lead has allowed it on 30 December, on the condition that a check with planted leaks
-     passes first, and that a separate agent traces what control/sight.py and control/nearer.py read. The check is there: score/looks.py makes every such frame a second time from the recorded draws and compares all of
-     it, score/planted.py plants the leaks, and a run that fails is refused. What it can't see stands in score/looks.py. The lead takes the names out of STUDY, nobody else.
-     nearer is refused as long as farther() in plant/frames.py lets the camera slip and the robot's arms in its picture stand still: the arms then tell how far the base has slipped, which no real camera would.
+sight, and the planner switch nearer (study 17), were studies until 30 December 2026: each needs a further frame of the robot's own fixed camera. The lead had set two conditions, and both are met. score/looks.py makes every such
+frame a second time from the recorded draws, compares all of it and refuses a run that differs; it found 72 of 72 planted leaks (score/planted.py). And a separate agent traced what control/sight.py and control/nearer.py read
+(int-check7r8, check_round8/) and found no leak. What neither can see stands in score/looks.py. A record with such a frame that nobody compared, from before that day, stays a study whatever it says.
 Whoever takes one of the options up again closes its points first, and then takes it out of STUDY. The numbers are those of the check.
 """
 from fable.compare import credited
@@ -83,7 +82,7 @@ NOW = 2                 # the rules of today, see ``rules``. Judged without them
 WIPED = ("scrubber", "palmbrush")
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
-STUDY = "retry", "look", "eye", "sight"      # options of control.make whose runs are studies and in no headline, see above
+STUDY = "retry", "look", "eye"      # options of control.make whose runs are studies and in no headline, see above
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 PRESS_N = 10.           # N, a held article on whatever supports it (score/press.py). For a column of its own and for ``gentle``: no verdict asks for it
@@ -108,7 +107,7 @@ def study(r):
     """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. So is one with frames of the fixed camera that nobody
     compared (score/looks.py), whatever STUDY says. Takes the parameters of a job as well."""
     seen = r.get("metrics") or {}
-    return bool((r.get("request") or r).get("study") or "sight" in seen and "frames" not in seen or any((r.get("options") or {}).get(k) for k in STUDY) or ((r.get("options") or {}).get("planner") or {}).get("nearer"))
+    return bool((r.get("request") or r).get("study") or {"sight", "nearer"} & seen.keys() and "frames" not in seen or any((r.get("options") or {}).get(k) for k in STUDY))
 
 
 def wrong_end(r):
