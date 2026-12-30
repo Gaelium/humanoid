@@ -5,6 +5,7 @@
 Base arm c7: plant/candidate7.py. The steps are those of plant/plan7.json, word for word: far, near, over, both, shelf. five: all of them. press2: the settings of press2, which missed its own bar.
 five+level: the five with the one part of press that study 10 asked for beside far, and nothing else of it: a bowl in level hands is felt to stand by the lag of the lifts, because no load cell of such a hand
 sees its support. It changes bowls in level hands only. It is a part of a step that failed twice as a whole, no new idea, and study16/lists.py says so beside its runs.
+lean+level: the same without over, added on 30 December after over had been read: it wins almost nothing that far or near don't win as well, and it acts on two thirds of all dishes.
 A run is the same where program, squeeze and places to feel are the same, so only requests on which one of them changes are worth a run. far, near and over change nothing in the planner's search: the
 program of c7 is asked once, and what the settings do with it is read off it. both and shelf are asked only where c7 has no plan.
 """
@@ -17,7 +18,7 @@ from plant import candidate7, trial7
 FIVE = "far", "near", "over", "both", "shelf"
 SETS = "dev150", "once01", "once02", "once03"
 BASE = trial7.kept()
-ARMS = {"c7": (), **{k: (k,) for k in FIVE}, "five": FIVE, "press2": ("press2",), "five+press2": (*FIVE, "press2"), "five+level": FIVE}
+ARMS = {"c7": (), **{k: (k,) for k in FIVE}, "five": FIVE, "press2": ("press2",), "five+press2": (*FIVE, "press2"), "five+level": FIVE, "lean+level": tuple(k for k in FIVE if k != "over")}
 LEVEL = dict(options=dict(gentle=dict(level=.016)), planner=dict(pace={"bowl level": dict(Lower=1, Land=.6)}))       # word for word as in press and press2
 FEELS = dict(c7={}, far=dict(far=True), over=dict(over=True), both=dict(far=True, over=True))
 EACH = 3            # requests in one job

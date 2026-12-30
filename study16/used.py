@@ -4,6 +4,7 @@ nobody has run is looked at, planned or run here. Everything simulated, camera.
     python -m study16.used plans               planning alone. Entry study16.arms:plans, --timeout 7200
     python -m study16.used keep FILE           writes study16/used.json from the plans, one JSON line per request as study16.arms:plans returns them: where the five act
     python -m study16.used runs|again          the five with LEVEL there. Entries score.run:one and study10.again:one (other hidden errors), --timeout 7200
+    python -m study16.used lean|leanagain      the same without over, where near and over both act. Added on 30 December, after the lists above had been read
     python -m study16.used read BATCH AGAIN    against the stored runs of the base arm in the trial that ran the request first
 
 WHICH, fixed on 29 December 2026 before any of them was planned with the five: every bowl and plate that the lists p3m-press, p3m-press2, p3m-beside or p3l-joint have run, and every request of p3l-joint that was
@@ -72,6 +73,12 @@ def jobs(kind):
             yield dict(lists.job(ARM, k), **(dict(draw=trial7.PLAN["again"]["draw"]) if kind == "again" else {}))
 
 
+def lean(kind):
+    for x in jobs(kind):
+        if {"near", "over"} <= set(acts()[x["set"], x["index"]]):
+            yield dict(x, **arms.arm("lean+level"))
+
+
 def read(*batches):
     for kind, batch in zip(("first", "again"), batches):
         got = {k: r for x in lists.runs(batch).values() for k, r in x.items()}
@@ -86,7 +93,10 @@ def read(*batches):
 
 if __name__ == "__main__":
     what, *given = sys.argv[1:] or ["help"]
-    if what in ("plans", "runs", "again"):
+    if what in ("lean", "leanagain"):
+        for x in lean(dict(lean="first", leanagain="again")[what]):
+            print(json.dumps(x))
+    elif what in ("plans", "runs", "again"):
         for x in planning() if what == "plans" else jobs(dict(runs="first").get(what, what)):
             print(json.dumps(x))
     elif what in ("keep", "read"):

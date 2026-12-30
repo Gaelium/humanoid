@@ -1,7 +1,7 @@
 """The job lists of study 16 and how they are read. Entry score.run:one, --timeout 7200. Everything simulated, camera, body outboard155, the four open development sets.
 
     python -m study16.lists keep BATCH          writes study16/acts.json from the finished list of study16.arms: on which requests each step acts, and the program of candidate 7 there
-    python -m study16.lists alone|five|over|only|other|bundle|level|rest|mugs        prints the jobs
+    python -m study16.lists alone|five|over|only|other|bundle|level|lean|rest|mugs        prints the jobs
     python -m study16.lists read ARM BATCH ...  won and lost by name and condition, presses above 10 N, refusals, thinking and seconds, against the stored runs of round 6
     python -m study16.lists same BATCH          do the runs of candidate 7 on bowls, plates, bins, mugs and refused requests (p3l-r7) end as those of round 6? It may be unfinished
     python -m study16.lists gate ARM BASE BATCH ...     the 600 requests: runs of BASE (p3l-r7) where the arm changes nothing, its own runs where it does. BASE has to be finished
@@ -15,6 +15,8 @@ WHICH RUNS, fixed on 29 December 2026 after the planning list and before any of 
   bundle   the five with the settings of press2, on every request on which one of the five acts
   level    the five and of press only the part for bowls in level hands (LEVEL in study16/arms.py), on every bowl in level hands. Added on 29 December before any run of this study had a result. Decides whether far can
            stand without the rest of press2. EXPECTED: the deliveries of the five, and above 10 N half as many as they have on these bowls
+  lean     that without over, where over changes what the others do. Added on 30 December, after over, five and level had been read, so it is chosen with the runs known. Decides whether over belongs into a
+           bundle. EXPECTED: the deliveries of the five with level give or take 2 of 32 runs, and as many above 10 N give or take 3. Where near and over both act, near alone stands for it; on the plates that only both plans, both alone
   rest     the settings of press2 where none of the five acts: dishes and bins that no stored run with these settings covers, and those of CONTROLS that one covers, to see that it still holds. For the gate count alone
   mugs     the same for mugs, on which press2 only drives in 2 s slower. Asked for last
 EXPECTED, written before any run, delivered with touch, runs won less lost, none / mid / firstbuild / firstbuild-high: far 0 / +5 / +8 / +2 and about 11 more runs above 10 N; near 0 / 0 / +4 / +1; over 0 / 0 / +2 / 0 and
@@ -94,6 +96,11 @@ def level():
     return [(r["set"], r["index"]) for r in json.loads(ACTS.read_text()) if r["task"] == "bowl" and str(r["holds"]).startswith("level")]
 
 
+def lean():
+    """Where over acts and no run of one step alone stands for the others: bowls in level hands, and where far and near act both."""
+    return [k for k, on in acts().items() if "over" in on and (k in level() or {"far", "near"} <= set(on))]
+
+
 def alone():
     return [(s, k) for s in ("far", "near", "both", "shelf") for k, on in acts().items() if s in on]
 
@@ -101,7 +108,7 @@ def alone():
 LISTS = dict(alone=lambda: [job(s, k) for s, k in alone()], over=lambda: [job("over", k) for k, on in acts().items() if "over" in on], only=lambda: [job("over", k) for k, on in acts().items() if on == ["over"] and k in alike()],
              other=lambda: [job("over", k) for k, on in acts().items() if "over" in on and not (on == ["over"] and k in alike())], five=lambda: [job("five", k) for k in acts() if k not in alike()],
              level=lambda: [job("five+level", k) for k in level()], bundle=lambda: [job("five+press2", k) for k in acts()], rest=lambda: [job("press2", k) for k in rest() if HOME(k[1]) != "mug"],
-             mugs=lambda: [job("press2", k) for k in rest() if HOME(k[1]) == "mug"])
+             lean=lambda: [job("lean+level", k) for k in lean()], mugs=lambda: [job("press2", k) for k in rest() if HOME(k[1]) == "mug"])
 
 
 # --- reading ------------------------------------------------------------------------------------------
@@ -125,10 +132,24 @@ def runs(*batches):
 def whole(name, got):
     """The runs of an arm on every request on which one of its steps acts: its own, and for the five those of the single step where only that one acts."""
     out = dict(got.get(name, {}))
-    if name == "five":
+    if name in ("five", "five+level"):          # LEVEL changes nothing but the bowls of the list level, which are all among the 59
+        out = dict(got.get("five", {}))
         for k, on in acts().items():
             if k in alike():
                 out.update({(*k, c): r for (s, i, c), r in got.get(on[0], {}).items() if (s, i) == k})
+        out.update(got.get(name, {}))
+    if name == "lean+level":
+        out = {}
+        for k, on in acts().items():
+            on = [x for x in on if x != "over"]
+            source = "lean+level" if k in lean() else "five+level" if k in level() else on[0] if len(on) == 1 else "five" if on else None
+            out.update({(*k, c): r for (s, i, c), r in got.get(source, {}).items() if (s, i) == k})
+    if name == "four":                          # the five without far. Where near and over both act beside far (2 plates) nobody ran the two together: near alone stands for them
+        out = {k: r for k, r in whole("five", got).items() if "far" not in acts()[k[:2]]}
+        for k, on in acts().items():
+            rest = [x for x in on if x != "far"]
+            if len(rest) < len(on) and rest:
+                out.update({(*k, c): r for (s, i, c), r in got[rest[-1] if "near" not in rest else "near"].items() if (s, i) == k})
     return out
 
 
@@ -155,6 +176,35 @@ def same(batch):
     keys = [k for k in new if HOME(k[1]) in ("bowl", "plate", "bin", "mug") or old[k]["refusal"]]
     odd = [k for k in keys if (old[k]["final"], old[k]["ok"], old[k]["refusal"]) != (new[k]["final"], new[k]["ok"], new[k]["refusal"])]
     print(f"{len(keys) - len(odd)} of {len(keys)} runs of {batch} on these requests end as in round 6; others: {odd}")
+
+
+def ran(p):
+    """Does this job of a study run candidate 7 on the open request, as far as its task goes? Its steps touch one task each, so a run of round 6 with the step of that task is one of candidate 7."""
+    o, q = p.get("options") or {}, p["planner"] if isinstance(p.get("planner"), dict) else {}
+    part = lambda x, k: x.get(k) if isinstance(x, dict) else None
+    return dict(palmbrush=q.get("dry") is True, handoff=part(o.get("centre"), "share") == .03 and part(q.get("force"), "box") == 20, scrubber=bool(q.get("loft")), cup=bool(q.get("deeper")), mug=bool(q.get("deeper")),
+                spoon=bool(q.get("handle") and q.get("reread"))).get(HOME(p["index"]), False)
+
+
+STUDIES = "s10-first", "s10-way", "p3k-hits-share", "p3k-hits-loft3", "p3l-step7a", "p3l-step7c"       # the runs of candidate 7's steps on open requests, in the form that it has
+
+
+def sofar(name, base, *batches):
+    """The same count while the list of the base isn't finished: its finished runs, then those of STUDIES, then those of round 6. An estimate, and no gate."""
+    old, got = candidate7.stored(), runs(*batches)
+    b, new = dict(old), {}
+    for batch in STUDIES:
+        for p, status, _, _, x in candidate7.lines(batch):
+            if status == "done" and p.get("set") in arms.SETS and ran(p):
+                new.update({(p["set"], p["index"], c): r for c, r in x.items()})
+    done = runs(base)["c7"]
+    print(f"\nESTIMATE. Candidate 7: {len({k[:2] for k in done})} requests from {base}, {len({k[:2] for k in new} - {k[:2] for k in done})} more from the studies of its steps, the others as in round 6")
+    b.update(new)
+    b.update(done)
+    for what, c in (("candidate 7", b), (name, {**b, **whole(name, got)})):
+        candidate7.compare(old, c, candidate7.CONDITIONS, title=f"{what}, all four sets, ")
+        for good, text in candidate7.judge(old, c):
+            print(f"  {'met   ' if good else 'MISSED'} {text}")
 
 
 def gate(name, base, *batches):
@@ -190,7 +240,7 @@ if __name__ == "__main__":
         old, got = candidate7.stored(), runs(*given[1:])
         for n in given[0].split(","):
             show(n, old, whole(n, got))
-    elif what in ("same", "gate"):
-        dict(same=same, gate=gate)[what](*given)
+    elif what in ("same", "gate", "sofar"):
+        dict(same=same, gate=gate, sofar=sofar)[what](*given)
     else:
         print(__doc__)
