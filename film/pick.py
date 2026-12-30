@@ -238,8 +238,8 @@ def jobs(name, plan):
         if name in c["of"] and c["kind"] != "design":
             wanted.setdefault(first_of(c["rule"]), set()).add(c["condition"])
     options = dict(who["options"])
-    planner = options.pop("planner", {})
-    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options) for i, z in sorted(wanted.items())]
+    planner, wrist = options.pop("planner", {}), options.pop("wrist", None)          # in a job both stand beside the options, see score.table.options
+    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options, **({"wrist": wrist} if wrist else {})) for i, z in sorted(wanted.items())]
 
 
 def run(name, priority=None):

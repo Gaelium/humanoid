@@ -3,7 +3,7 @@
 A film shows runs of the development set, on which the controllers were built. What a stranger may take home is another number: that of requests which nobody had run before.
 It is read from the result file of the claim (score/results/*.json) every time and never typed in, and so is the hand of its runs. What the wrist with its force sensor weighs changes with every drawing, so no card gives the grams: ``heavier`` says how many times,
 in words that stay true as long as they follow from the files of the hand. ``read`` refuses a comparison that the claim did not win, and one that STATUS.md does not call
-verified, with these very numbers. film/check.py reads it again behind every finished film, and film/proof.py counts the runs of the list (*.csv) once more.
+verified, with these very numbers in its first table. film/check.py reads it again behind every finished film, and film/proof.py counts the runs of the list (*.csv) once more.
 """
 from functools import lru_cache
 import json
@@ -13,7 +13,8 @@ from score import verdict
 
 from . import ROOT, words
 
-BESIDE = dict(original="base", newest="candidate")          # what film/shots.json calls a side, and what the claim calls it
+SIDES = dict(original=("base", "base"), earlier=("round4", "p3h-r4"), newest=("candidate", "p3j-r6"))        # the bars of the card: what the claim calls a side, and the name in backticks that its row has in STATUS.md
+CALLED = dict(original="original controller", earlier="earlier checked controller", newest="newest checked controller")         # "newest" alone would be wrong: plant/candidate7.py is newer, and nobody has checked it
 OLDER = "broad"                                             # the hand of these runs. Another one needs its own words
 SEVERAL = 3, 10                                             # "several times as heavy" is said from this many times up to less than that many: twice is not several, and ten times would be said too little
 GRAMS = re.compile(r"Each hand has a force sensor, .* weighs (\d+) g as drawn, (\d+) g (?:here|in the simulation)")          # the cards drawn before 28 December 2026
@@ -66,25 +67,43 @@ def missing(x, texts):
     return [f"its card gives the wrist {told[0]} g as drawn and {told[1]} g in the simulation, today it is {now[0]} g and {now[1]} g. Drawn again, it gives no number"] * (told != now)
 
 
+def table():
+    """The first table of STATUS.md, the one with the scores of the newest claim: {name in backticks: {column: the first number there}}. What stands in later tables says nothing here."""
+    rows, begun = [], False
+    for line in (ROOT / "STATUS.md").read_text().splitlines():
+        if line.startswith("|"):
+            begun = True
+            rows.append([x.replace("*", "").strip() for x in line.strip().strip("|").split("|")])
+        elif begun:
+            break
+    head = rows[0] if rows else []
+    return {name[1]: {column: int(n[0]) for column, x in zip(head[1:], row[1:]) if (n := re.match(r"\d+", x))} for row in rows[2:] if (name := re.search(r"`([\w-]+)`", row[0]))}
+
+
 def read(path, controller="camera"):
-    """The claim of the newest controller against the original one. -> dict(file, set, of, original, newest, ...)"""
-    z = json.loads((ROOT / path).read_text())
-    x = next((x for x in z["comparisons"] if x["controller"] == controller and x["against"] == "base"), None)
-    if x is None or x["number"] not in z["stands"] or x["condition"] != "firstbuild" or x["by"] != "touch":
-        raise SystemExit(f"{path} has no claim that stands for {controller} against the original controller")
-    status = (ROOT / "STATUS.md").read_text()
-    row = lambda name: next((re.findall(r"\d+", " ".join(line.split("|")[4:5])) for line in status.splitlines() if line.startswith(f"| {controller}, {name}")), [])
-    told = [row(name)[:1] for name in ("original", "newest")]                        # the column of a first build
-    if "**Verified gain, in simulation only:**" not in " ".join(status.split()) or told != [[str(x["a"])], [str(x["b"])]]:
-        raise SystemExit(f"STATUS.md does not call {x['a']} against {x['b']} of {x['n']} verified for {controller}: it says {told}")
-    return dict(file=path, hand=older(*(h for b in z["batches"] for h in hands(b))), set=z["set"], batch=z["batches"][0], controller=controller, condition=x["condition"], of=x["n"], original=x["a"], newest=x["b"], limit_N=verdict.TOUCH_N)
+    """The claim of the newest checked controller against the original one and against the one before it, all on the same requests as a first build. -> dict(file, sets, of, original, earlier, newest, ...)"""
+    if controller != "camera":
+        raise SystemExit(f"{path} has no claim for {controller}: it is about the controller that sees")
+    z, found = json.loads((ROOT / path).read_text()), {}
+    for x in z["comparisons"]:
+        if x["condition"] == "firstbuild" and x["by"] == "touch" and x["rooms"] == "all" and x["number"] in z["stands"]:
+            found[x["against"]] = x
+    against = [found.get(SIDES[k][0]) for k in ("original", "earlier")]
+    if None in against or len({(x["b"], x["n"]) for x in against}) != 1:
+        raise SystemExit(f"{path} has no claim that stands for a first build against {SIDES['original'][0]} and {SIDES['earlier'][0]}")
+    (old, before), n = against, against[0]["n"]
+    counts, page = dict(original=old["a"], earlier=before["a"], newest=old["b"]), table()
+    told = {k: page.get(name, {}).get("First build") for k, (_, name) in SIDES.items()}
+    if "**Verified gain, in simulation only:**" not in " ".join((ROOT / "STATUS.md").read_text().split()) or told != counts:
+        raise SystemExit(f"STATUS.md does not call {', '.join(f'{v} ({k})' for k, v in counts.items())} of {n} verified as a first build: its first table says {told}")
+    return dict(file=path, hand=older(*(h for b in z["batches"] for h in hands(b))), sets=z["sets"], batches=z["batches"], controller=controller, condition="firstbuild", of=n, **counts, limit_N=verdict.TOUCH_N)
 
 
 def said(v):
-    """The sentences of the cards. Every number in them comes from ``read``, and film/proof.py knows each of them."""
+    """The sentences of the cards. Every number in them comes from ``read`` or from the code that the controller ran, and film/proof.py knows each of them."""
     return dict(head=f"The checked result: {v['of']} other requests that nobody had run before",
                 note="Counted again, and a part of the runs repeated, by separate agents. The same errors as here",
-                limits=["Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
+                limits=["Simulated only, with an older hand than the one to be printed. No real robot has done any of this", words.ASSUMED["force"],
                         f"A light fingertip touch on the table, up to {v['limit_N']:.0f} N, is allowed: that is how the hand finds the table",
                         f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. {heavier()}"])
 
@@ -95,5 +114,5 @@ def sentences(v):
 
 
 def bars(v):
-    """What stands beside the two bars."""
-    return [f"original controller: {v['original']} of {v['of']}", f"newest controller: {v['newest']} of {v['of']}"]
+    """What stands beside the three bars."""
+    return [f"{CALLED[k]}: {v[k]} of {v['of']}" for k in SIDES]

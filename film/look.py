@@ -18,6 +18,7 @@ PARTS = SIM / "parts"
 HANDS = dict(cad_pair=dict(a="slim", b="broad"), cad_broad=dict(a="broad", b="broad"), cad_slim=dict(a="slim", b="slim"))      # name of a hand: its parts on the left and on the right arm
 SIMPLE = "[ab](palm|carrier|guide|[lr](stem|pad|strip|nose))"          # the boxes that are left out where the parts are drawn
 COLOURS = dict(servo=(.10, .11, .13), steel=(.74, .77, .80), tpu=(.96, .49, .09))
+WEIGHT = "[ab](unit|extra)"         # boxes that only carry the weight of the drawn wrist (robot/package.py, fit_unit): nothing can touch them, and they stick out of the parts whose weight they are
 SAID = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 
 
@@ -148,6 +149,13 @@ class Look:
         mj.mj_comPos(self.m, self.v)
         mj.mj_camlight(self.m, self.v)
         return self.v
+
+
+def unseen(m):
+    """Take the boxes of WEIGHT out of the picture, and out of the way of a camera that asks what it can see. The other boxes of that wrist are its size, and stay."""
+    for n in range(m.ngeom):
+        if re.fullmatch(WEIGHT, m.geom(n).name) and not m.geom_contype[n] and not m.geom_conaffinity[n]:
+            m.geom_matid[n], m.geom_rgba[n, 3] = -1, 0.
 
 
 def of(m, hand):

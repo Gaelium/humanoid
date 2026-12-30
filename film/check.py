@@ -82,9 +82,9 @@ def chosen(note, plan):
     now = [r for row in pick.answer(note["clip"], plan) for r in row]
     out = [f"the rule picks requests {[r['index'] for r in now]} today, the film shows {[r['index'] for r in note['runs']]}" + ", another run of the same" * ([r["index"] for r in now] == [r["index"] for r in note["runs"]])] * ([(r["who"], r["index"], r["final"]) for r in now] != [(r["who"], r["index"], r["final"]) for r in note["runs"]])
     for k, new in (("count", {r["who"]: r["count"] for r in now}), ("label", {r["who"]: plan["who"][r["who"]].get("label", "") for r in now}),
-                   ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]})):
+                   ("aside", {r["who"]: pick.aside(plan["who"][r["who"]], r["condition"]) for r in note["runs"]}), ("also", {r["who"]: r.get("also", "") for r in now})):
         old = {r["who"]: r.get(k, "") for r in note["runs"]}
-        out += [f"the film gives the {k} {old}, today it is {new}"] * (old != new)
+        out += [f"the film gives the {'second count' if k == 'also' else k} {old}, today it is {new}"] * (old != new)
     often, path = pick.common(plan["clips"][note["clip"]]), plan["clips"][note["clip"]].get("verified")
     checked = claim.read(path, note["runs"][0]["controller"]) if path else None
     then = {k: v for k, v in (note.get("verified") or {}).items() if k not in ("wrist_g", "simulated_g")}           # the grams stood here until 28 December 2026: claim.missing looks at them

@@ -519,7 +519,7 @@
   "card_s": 4,
   "end_s": 7,
   "verified": "score/results/claim-r6.json",
-  "about": "Words for somebody outside robotics, few enough to be read in the seconds that a card stays. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, the hand of all runs, and the present forecast for the real arm. The first and the sixth part show the newest hands, which did none of these jobs, so a card has to say {hand}.",
+  "about": "Words for somebody outside robotics, few enough to be read in the seconds that a card stays. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, how hard its controller grips a cup, the hand of all runs, and the present forecast for the real arm. The first and the sixth part show the newest hands, which did none of these jobs, so a card has to say {hand}.",
   "parts": [
    {
     "clip": "8-new-design",
@@ -535,7 +535,7 @@
    {
     "clip": "9-before-after",
     "title": "The same jobs, before and after",
-    "text": "Left in each pair: the first program. Right: the newest, failures too. Both use {hand} than the one you just saw.",
+    "text": "Left in each pair: the first program. Right: the newest checked one, failures too. Both use {hand} than the one you just saw.",
     "card_s": 5.5,
     "cut": [
      {
@@ -588,7 +588,8 @@
    {
     "clip": "9-still-failing-moving",
     "title": "What still fails",
-    "text": "The newest program failed in {missed} of {of} new jobs. In this practice job its hand hits the table.",
+    "text": "The newest checked program failed in {missed} of {of} new jobs. It grips a cup with {squeeze} N, and in this simulation nothing can break. In this practice job its hand hits the table.",
+    "card_s": 7,
     "cut": {
      "event": [
       1.5,

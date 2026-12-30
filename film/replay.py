@@ -89,7 +89,9 @@ def still(run, mj):
     from score import conditions, controllers, sets
     body, hand, wrist = run.get("body", "outboard155"), run.get("hand", "broad"), (run.get("wrist") or {}).get("mass")
     using = getattr(bodies, "using", None)
-    with using(body, hand) if using else contextlib.nullcontext():
+    if wrist:
+        from robot import package               # only the code of a run that had such a wrist knows how to carry one
+    with using(body, hand) if using else contextlib.nullcontext(), package.carried() if wrist else contextlib.nullcontext():
         request, room = sets.request(run["set"], run["index"]), None
         room = request["room"]
         errors = conditions.Errors(conditions.CONDITIONS[run["conditions"][0]], conditions.hidden(sets.salt(run["set"]), request, "errors"))

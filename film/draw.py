@@ -62,6 +62,7 @@ class Take(dict):
         self.m = mj.MjModel.from_binary_path(str(folder / "model.mjb"))
         self.m.vis.global_.offwidth, self.m.vis.global_.offheight, self.m.vis.quality.offsamples = W, H, 4
         self.m.vis.quality.shadowsize, self.m.vis.map.shadowclip = 8192, 4.5 / self.m.stat.extent       # sharp shadows, for the eye only
+        look.unseen(self.m)
         self.v, z = mj.MjData(self.m), np.load(folder / "take.npz")
         self.t, self.q, self.end, self.shown = z["t"], z["q"], float(z["t"][-1]), -1
         return z
@@ -389,18 +390,19 @@ def ran(refs):
 
 
 def owes(records, refs):
-    """For the note beside a film: what its cards have to say about a hand that nobody has built, and about a count of the development set, if they show one. film/check.py asks for both."""
-    said = dict(unbuilt=[words.unbuilt(r) for r in records], developed=[words.developed(r, ref) for r, ref in zip(records, refs)])
+    """For the note beside a film: what its cards have to say about a hand that nobody has built, about what the simulation of the robot as drawn leaves out, and about a count of the development set, if they show
+    one. film/check.py asks for all three."""
+    said = dict(unbuilt=[words.unbuilt(r) for r in records], left_out=[words.left_out(r) for r in records], developed=[words.developed(r, ref) for r, ref in zip(records, refs)])
     return {k: next(filter(None, x)) for k, x in said.items() if any(x)}
 
 
 def last_card(take, ref):
-    """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from. With a checked claim the count stands on the next card, see counted."""
+    """Rows of the end card: verdict, what went wrong, the cause in the record, the count, where the run comes from. With a checked claim the count stands on the next card, see counted, and what the robot as drawn owes the viewer on a second card, see about."""
     r, label = take["record"], ref.get("label", "")
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), words.developed(r, ref), *(() if ref.get("verified") else (*words.assumed(r), words.sensor(r))), words.drawn(r), words.unbuilt(r)]
+    more = [words.given(r), words.ruled(r, ref), words.developed(r, ref), *(() if ref.get("verified") or words.designed(r) else (*words.assumed(r), words.sensor(r))), *(() if words.designed(r) else (words.drawn(r), words.unbuilt(r)))]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] * (not ref.get("verified")) + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
@@ -409,6 +411,30 @@ def counted(take, ref):
     r = take["record"]
     heads = [(words.told(ref, r["condition"]) + ".", 34, GREY)] + [(words.tuned([take]) + ".", 34, GREY)] * bool(words.tuned([take]))
     return heads, ref["verified"], [x + "." for x in words.assumed(r)]
+
+
+def about(r):
+    """The second card of the robot as drawn: what the film shows of it, what its simulation leaves out, and what its controller takes for true. No count of it stands anywhere without these."""
+    return [words.unbuilt(r), *re.split(r"\. (?=The wrists)", words.drawn(r)), words.sensor(r), words.left_out(r), *words.assumed(r)]
+
+
+def page(last, title, texts):
+    """A card of sentences, one below the other, over the whole width and in letters as large as they can be."""
+    dark = Image.new("RGB", (W, H), INK)
+    dark.paste(last.crop((0, 0, W, 128)), (0, 0))
+    pen = ImageDraw.Draw(dark)
+
+    def written(d, size, gap):
+        y = put(d, 90, 170, title, 52, AMBER, True, width=W - 180) + gap
+        for text in texts:
+            d.ellipse((92, y + .45 * size, 104, y + .45 * size + 12), fill=TEAL)
+            y = put(d, 130, y, text + ".", size, WHITE, width=W - 220, most=4) + gap
+        return y
+    size = next((n for n in range(40, clip.LEAST - 1, -2) if written(ImageDraw.Draw(dark.copy()), n, 16) <= H - 30), None)
+    if size is None:
+        raise ValueError("The card about the robot has more words than room")
+    written(pen, size, 16)
+    return dark
 
 
 def single(take, ref, out, speed=1., watch=None, stills=None):
@@ -431,8 +457,8 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
         else:
             header(draw, title, second, "still picture")
         side(draw, r, [z for z in so_far if z["bad"]])
-        for text, y in zip(words.robot(r), (490, 530)):                 # on the picture that shows the whole robot
-            pill(draw, 1324, y, text, clip.lines(draw, text, 26, WIDE[0] - 48, True, 1)[1], INK, WHITE)
+        for n, text in enumerate(reversed(words.robot(r))):             # on the picture that shows the whole robot
+            pill(draw, 1324, 530 - 40 * n, text, clip.lines(draw, text, 26, WIDE[0] - 48, True, 1)[1], INK, WHITE)
         elsewhere(draw, eyes[0], t)
         pill(draw, 20, 146, f"Step: {take.step(t)}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = event or (so_far[-1] if so_far else None)
@@ -449,6 +475,8 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
     if ref.get("verified"):
         result = counted(take, ref)
         more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result), **owes([r], [ref]))
+    elif words.designed(r):
+        more.update(second=lambda p: page(p, ROBOT, about(r)), second_s=reading(about(r), 20.), card_says=[x[0] for x in rows] + [ROBOT, *about(r)])
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
@@ -458,14 +486,17 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             eye.close()
 
 
+ROBOT = "The robot in this film: as drawn, and simulated only"
+
+
 def reading(texts, most=LONGEST):
     """How long an end card stays, by its words"""
     return round(min(most, max(CARD, len(" ".join(texts).split()) / READ)), 1)
 
 
-def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, second=None, **more):
-    """Frames, last picture, end card, and after it a second one if there is one. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
-    times = list(clock)
+def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, second=None, second_s=None, **more):
+    """Frames, last picture, end card, and after it a second one if there is one, for second_s or RESULT_S seconds. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
+    times, second_s = list(clock), second_s or RESULT_S
     event_at = next((n / FPS for n, (t, _) in enumerate(times) if event is not None and t >= event - 1e-6), None)
     if stills is not None:
         names = []
@@ -479,7 +510,7 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD,
             picture.save(names[-1])
             if watch:
                 watch.look()
-        return names, dict(event_at=event_at, seconds=len(times) / FPS + last_s + card_s + RESULT_S * bool(second), **more)
+        return names, dict(event_at=event_at, seconds=len(times) / FPS + last_s + card_s + second_s * bool(second), **more)
     with clip.Writer(out, watch=watch) as film:
         for t, still in times:
             picture = frame(t, still)
@@ -488,7 +519,7 @@ def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD,
         at = film.t
         film.put(ending(picture), round(card_s * FPS))
         if second:
-            film.put(second(picture), round(RESULT_S * FPS))
+            film.put(second(picture), round(second_s * FPS))
     return film, dict(event_at=[] if event_at is None else [round(event_at, 2)], card_at=round(at, 2), **more)
 
 
@@ -785,6 +816,8 @@ def main(a):
     for take, r in zip(takes, refs):
         if r.get("final", take["record"]["hashes"].get("final")) != take["record"]["hashes"].get("final"):
             raise SystemExit(f"The take of request {r['index']} is not the run that was picked")
+    if kind != "single" and any(words.designed(z["record"]) for z in takes):
+        raise SystemExit("The robot as drawn is filmed one run at a time: only then there is a card for all that its simulation leaves out")
     out, stills = place(name, a.clip, a), [float(x) for x in a.stills.split(",")] if a.stills else None
     for take, r in zip(takes, refs):
         if false := proof.clip(take, r):

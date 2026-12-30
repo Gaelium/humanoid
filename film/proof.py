@@ -76,6 +76,7 @@ OBJECT = dict(cup="cup", mug="mug", bowl="bowl", plate="plate", spoon="spoon", b
               handoff="box", bin="bin", sink="cup", rack="cup", palmbrush="brush")
 LIMB = {"fingers": "lpad rpad lstrip rstrip lnose rnose lstem rstem".split(), "hand": "palm carrier guide".split(), "forearm": "fore riser drop yawcase beltcase".split(),
         "upper arm": "upper block ballast".split(), "wrist": "yoke pitch gear pinion spindle trunnion".split()}
+CARRIED = {"case", "tail", "unit", "extra"} | {x + s for x in "arm shoulder end cheek motor cage bolts jacks plate heel back mid near bridge cable".split() for s in "lr"}         # the boxes of the drawn wrist, by the letter of their arm (robot/package.py, fit_unit)
 THING = {"table": lambda g, task: g == "surface" and task != "shelf", "shelf": lambda g, task: g == "surface" and task == "shelf" or g.startswith(("upper_shelf", "shelf_side")),
          "draining board": lambda g, task: g == "draining_board", "sink floor": lambda g, task: g == "basin", "wall cabinet": lambda g, task: g == "upper_unit",
          "dish rack": lambda g, task: g.startswith(("tine", "wire", "basket")), "sink": lambda g, task: g.startswith(("lip", "tap", "spout")), "canister": lambda g, task: g.startswith("neighbor"),
@@ -94,7 +95,7 @@ def limb(geom):
         return "ab"[geom == "righttire"], "wheel"
     if geom in BASE:
         return "", "body"
-    word = next((w for w, names in LIMB.items() if geom[1:] in names or w == "wrist" and geom[1:].startswith(tuple(names))), None) if geom[:1] in "ab" else None
+    word = next((w for w, names in LIMB.items() if geom[1:] in names or w == "wrist" and (geom[1:] in CARRIED or geom[1:].startswith(tuple(names)))), None) if geom[:1] in "ab" else None
     return word and (geom[0], word)
 
 
@@ -548,10 +549,17 @@ FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim 
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
 UNMADE = "These hands are not built. The time that they need to close is calculated and was never measured"
+WRISTED = dict(mass="drawn", plan=True, cell="honest")           # the wrist that a record of the robot as drawn has, and what its cards say in place of the sentences about the simpler one
+PLAIN = "The wrists are shown as the simulation has them: as plain boxes, as large as the drawing makes them"
+NOTHING = "Nothing of this robot is built. The time that its hands need to close and the weight of its wrists are calculated and were never measured"
+ERRS = "Each hand has a force sensor. It errs here as a real one should by calculation, and no real one has been tried"
+LACKS = ("play: by the drawing", "most of the play in the wrists"), ("bending of the belt", "all bending"), ("friction of the drawn gears", "the friction of their gears and belts"), ("no drive of the drawn wrist has a brake", "hands that fall when the power goes off"), \
+    ("the hand meets the yoke at 19 to 20 degrees", "that a hand can tilt up by only about 20 degrees"), ("cables that move", "moving cables"), ("its creep", "the noise and drift of a real force sensor"), ("parts that break or slip", "everything that breaks or slips")
+                    # what bodies.LEFT_OUT says, and the words that answer it on the card
 TRAINED = "These counts are from the development set: the programs were developed on these requests"
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
-             force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+             force="The robot grips cups, mugs and jars with 22 N, bins with 16, dishes with 11. Nothing breaks in this simulation: a thin cup is untested",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
              **dict.fromkeys(("handle", "box"), "Boxes are held with 20 N, a spoon at the end of its handle with 15. Nothing breaks in the simulation: a soft box is untested"),
@@ -584,7 +592,7 @@ def called(k, v):
 
 
 def switched(r):
-    on = {**{k: v for k, v in r["options"].items() if k != "planner"}, **(r["options"].get("planner") or {})}
+    on = {**{k: v for k, v in r["options"].items() if k not in ("planner", "wrist")}, **(r["options"].get("planner") or {})}          # the wrist is a part of the robot
     if isinstance(on.get("wide"), dict):                # a step of round 6 that the code keeps inside another one
         on["stem"] = on["wide"].get("stem")
     return {k: v for k, v in on.items() if v and (k, v) != ("mug", "direct")}
@@ -596,6 +604,9 @@ def denied(z, texts):
     grip, wipe, out = z.m.get("force"), z.m.get("stroke"), []
     kind = "dishes" if z.task in ("bowl", "plate") else OBJECT[z.task] + "s"
     for x in texts:
+        told = {k: float(n) for names, n in re.findall(r"((?:[a-z]+(?:, | and ))*[a-z]+) with (\d+)", x) for k in re.split(", | and ", names)} if " grips " in x else {}
+        if told and grip:                                           # which objects, and how hard: the record has the squeeze before this step and the one after it
+            out += [x] * (abs(max(told[kind], grip["was"]) - grip.get("now", -1.)) > 1e-6 if kind in told else "now" in grip and z.task != "handoff")
         if got := re.search(r"\bgrips (?:([a-z, ]+) )?hard", x):
             hard = got[1] is None or kind in re.split(", | and ", got[1])
             out += [x] * (bool(grip) and hard != ("now" in grip and z.task != "handoff"))       # a carton that the setting box squeezes harder has words of its own
@@ -657,6 +668,13 @@ def tells(z, h, x):
     return bool(got) and z.in_accident(h) and any(limb(a) == named(got[1], got[2]) and (limb(b) == limb(a) if got[3] == "nothing" else z.is_it(got[3], b)) for a, b in ((h["part"], h["thing"]), (h["thing"], h["part"])))
 
 
+def lacks(text):
+    """Does this sentence name all that the simulation of the drawn robot leaves out, and nothing else? bodies.LEFT_OUT is read here, entry by entry."""
+    from bodies import LEFT_OUT
+    return len(LEFT_OUT) == len(LACKS) and all(sum(key in x for x in LEFT_OUT) == 1 for key, _ in LACKS) and re.fullmatch("This simulation leaves out what makes a real robot worse: (.+)", text) is not None \
+        and re.split(", | and (?=everything)", text.split(": ")[1]) == [x for _, x in LACKS]
+
+
 def built():
     """Why the printed hands can't be called unbuilt and never measured any more, [] while they can: the code of their closing says that nobody has measured it, and STATUS.md that no robot has such a hand."""
     code = (ROOT / "hardware" / "hand" / "mjcf.py").read_text()
@@ -702,10 +720,14 @@ def sentences(z, take, ref, words):
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
     out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more and not denied(z, [s["controller"]])))
     out.append(("controller", less, less == s["controller"] if len(on) < 2 else less.startswith(f"{r['controller']}: {what} + ") and {*less.split(" + ")[1].split(", ")} >= {*on} and less.count(", ") == len(on) + more - 1 + unseeing))
-    out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}"))
-    out.append(("drawn", s["drawn"], s["drawn"] == BOXES * r["hand"].startswith("cad_")))
-    out.append(("built", s["unbuilt"], s["unbuilt"] == UNMADE * r["hand"].startswith("cad_") and not (s["unbuilt"] and built())))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and any(r["options"].values()) or r["request"]["set"] in ("once01", "once02", "once03") and bool({*on} & {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"})
+    wrist, printed = bool(r["options"].get("wrist")), r["hand"].startswith("cad_")
+    if wrist and r["options"]["wrist"] != WRISTED:
+        out.append(("robot", str(r["options"]["wrist"]), None))                                 # a wrist that nobody has words for
+    out.append(("robot", s["robot"], s["robot"] == f"Body {r['body']} | {FITTED.get(r['hand'])}" + " | Wrists: as drawn, shown as boxes" * wrist))
+    out.append(("drawn", s["drawn"], s["drawn"] == BOXES * printed + ". " * (printed and wrist) + PLAIN * wrist))
+    out.append(("built", s["unbuilt"], s["unbuilt"] == (NOTHING if wrist else UNMADE * printed) and not (s["unbuilt"] and built())))
+    out.append(("left out", s["left_out"], lacks(s["left_out"]) if wrist else s["left_out"] == ""))
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and bool(on) or r["request"]["set"] in ("once01", "once02", "once03") and bool({*on} & {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"})
                                                                        or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
@@ -721,7 +743,7 @@ def sentences(z, take, ref, words):
     want = [*dict.fromkeys(want)]
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
     felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}
-    out.append(("sensor", s["sensor"], not r["options"].get("wrist") and (s["sensor"] == f"Each hand has a force sensor, here a perfect one. {HEAVY}" and not heavy() if felt else s["sensor"] == "")))
+    out.append(("sensor", s["sensor"], s["sensor"] == ERRS if wrist else (s["sensor"] == f"Each hand has a force sensor, here a perfect one. {HEAVY}" and not heavy() if felt else s["sensor"] == "")))
     out.append(("errors", s["errors"], errors_right(r["condition"], s["errors"])))
     out.append(("asked", s["asked"], ("degrees" if z.task == "cupboard" else "120 mm" if z.task == "drawer" else "25 mm") in s["asked"] and OBJECT[z.task] in s["asked"]))
     for x in s["moments"]:
@@ -763,7 +785,11 @@ def sentences(z, take, ref, words):
     (done, of), c = ref["count"], r["condition"]
     under = "these errors" if any(c[k] for k in ("pos_mm", "low_mm", "zero_mrad", "play_mrad")) or c["mu_scale"] != 1 else "no errors injected"
     only = f"{OBJECT[z.task]} " * bool(ref.get("count_task"))                       # a count over one task names it, and it is the task of this run
-    if ref.get("unscored"):                                                         # film/pick.py gives no such run once a list has counted it
+    if ref.get("also"):                                                             # two counts, and the first one names its errors
+        got = re.fullmatch(r"This robot with this controller delivered (\d+) of (\d+) requests with these errors \((.+?)\), and (\d+) of (\d+) with no errors injected(?: \((.+)\))?", s["count"])
+        out.append(("count", s["count"], bool(got) and [*map(int, got.groups()[:2])] == [done, of] and errors_right(c, f"these: {got[3]}") and [int(got[4]), int(got[5])] == [*ref["also"]["count"]] and ref["also"]["condition"] == "none" and of == int(got[5]) > 1
+                    and ("simpler robot" in (got[6] or "")) == (wrist and " checked " in f" {got[6]} ")))          # the claim is about the robot with the light wrist, and a label that names it says so
+    elif ref.get("unscored"):                                                         # film/pick.py gives no such run once a list has counted it
         out.append(("count", s["count"], s["count"] == "Not scored yet: no list has scored this body with these hands and this controller" and not of and bool(ref.get("uncounted"))))
     else:
         out.append(("count", s["count"], ref.get("count_task") in (None, z.task) and bool(re.fullmatch(rf"{done} of {of} {only}requests delivered by this controller with {under}( \(.+\))?", s["count"])) if of else s["count"] == "There is no count yet: " + ("this list holds only the run that is shown here" if ref.get("uncounted") else "the batch is not finished")))
@@ -790,17 +816,19 @@ def verified(v, texts):
     import csv
     path = ROOT / v["file"]
     runs = [r for r in csv.DictReader(path.with_suffix(".csv").read_text().splitlines()) if r["controller"] == v["controller"] and r["condition"] == "firstbuild"]
-    sides = {k: [int(r["delivered_with_touch"]) for r in runs if r["side"] == s] for k, s in dict(original="base", newest="candidate").items()}
-    n, old, new = len(sides["original"]), sum(sides["original"]), sum(sides["newest"])
+    sides = {s: {(r["set"], int(r["index"])): int(r["delivered_with_touch"]) for r in runs if r["side"] == s} for s in ("base", "round4", "candidate")}
+    n, (old, before, new) = len(sides["base"]), (sum(x.values()) for x in sides.values())
     page, limit = status(), f"{TOUCH_N:.0f} N"
-    known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"newest controller: {new} of {n}",
-             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this",
+    known = {f"The checked result: {n} other requests that nobody had run before", f"original controller: {old} of {n}", f"earlier checked controller: {before} of {n}", f"newest checked controller: {new} of {n}",
+             "Counted again, and a part of the runs repeated, by separate agents. The same errors as here", "Simulated only, with an older hand than the one to be printed. No real robot has done any of this", TAKEN["force"],
              f"A light fingertip touch on the table, up to {limit}, is allowed: that is how the hand finds the table",
              f"Each hand has a force sensor, and the simulated one is perfect. A real one is not. {HEAVY}"}
     out = [x for x in texts if x not in known] + [f"left out: {x}" for x in known if x not in texts]
-    asked = f"**{n} requests that nobody had run before** (`{v['set']}`", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}"
-    out += ["not all runs of the claim have the older hand on our own body"] * (robots(v["batch"]) != {("outboard155", "broad")} or not FITTED["broad"].startswith("Hands: older design"))
-    return out + heavy() + ["the two sides are not the same requests"] * (sorted(r["index"] for r in runs if r["side"] == "base") != sorted(r["index"] for r in runs if r["side"] == "candidate")) + [f"STATUS.md does not say: {x}" for x in asked if x not in page]
+    named = " and ".join(f"`{s}`" for s in sorted({s for s, _ in sides["base"]}))
+    asked = f"**{n} requests that nobody had run before** ({named}", "One separate agent recounted all", "another reran", "It needs a load cell in each hand", f"up to {limit}", "22 N on round articles"
+    out += ["not all runs of the claim have the older hand on our own body"] * (any(robots(b) != {("outboard155", "broad")} for b in v["batches"]) or not FITTED["broad"].startswith("Hands: older design"))
+    out += [f"the claim holds {len(runs)} runs, and {sum(map(len, sides.values()))} requests of its three sides"] * (len(runs) != 3 * n or n != sum(map(len, sides.values())) / 3)
+    return out + heavy() + ["the three sides are not the same requests"] * (len({frozenset(x) for x in sides.values()}) != 1) + [f"STATUS.md does not say: {x}" for x in asked if x not in page]
 
 
 # --- the mock arm (film/mock.py) --------------------------------------------------------------------

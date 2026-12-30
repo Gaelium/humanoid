@@ -5,7 +5,9 @@ import re
 
 import numpy as np
 
-from score import controllers, observe, verdict
+import bodies
+from control import force as squeeze
+from score import conditions, controllers, observe, verdict
 
 from . import look
 
@@ -44,7 +46,7 @@ DETAILS = {("feel", "far"): "far places", ("feel", "over"): "a way over dishes",
            ("centre", "rest"): "hands that stand still", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
-               force="The robot sees no weight, so it grips cups, mugs, jars, dishes and bins hard. Nothing breaks in this simulation: a thin cup is untested",
+               force=f"The robot grips cups, mugs and jars with {squeeze.MOST:g} N, bins with {squeeze.BIN:g}, dishes with {squeeze.DISH:g}. Nothing breaks in this simulation: a thin cup is untested",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
                **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
@@ -61,7 +63,7 @@ STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went
               releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
               simulation="the simulator or the program broke, not the robot")
 SIDE = dict(a="left", b="right")
-PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|carrier|guide", "hand"), ("yoke|pitch.*|gear.*|pinion.*|spindle|trunnion", "wrist"),
+PARTS = (("l(pad|strip|nose|stem)|r(pad|strip|nose|stem)", "fingers"), ("palm|carrier|guide", "hand"), ("yoke|pitch.*|gear.*|pinion.*|spindle|trunnion|case|tail|unit|extra|(arm|shoulder|end|cheek|motor|cage|bolts|jacks|plate|heel|back|mid|near|bridge|cable)[lr]", "wrist"),       # from case on: robot/package.py, UNITS
          ("fore|riser|drop|yawcase|beltcase", "forearm"), ("upper|block|ballast", "upper arm"))
 WHEELS = dict(lefttire="left wheel", righttire="right wheel")
 ROOM = (("surface", "table"), ("draining_board", "draining board"), ("basin", "sink floor"), ("upper_unit", "wall cabinet"), ("tine.*|wire.*|basket.*", "dish rack"),
@@ -174,7 +176,7 @@ def switches(options):
     """The switches that are on, those of the planner among them: {name: settings or True}"""
     flat = {**{k: v for k, v in options.items() if k != "planner"}, **(options.get("planner") or {})}
     flat.update({b: flat[a][b] for a, b in INSIDE if isinstance(flat.get(a), dict) and b in flat[a]})
-    flat = {k: v for k, v in flat.items() if (k, v) != ("mug", "direct")}      # the usual way to see a mug, by its name
+    flat = {k: v for k, v in flat.items() if (k, v) != ("mug", "direct") and k != "wrist"}      # the usual way to see a mug, by its name; and the wrist is a part of the robot, see designed
     order = [*STEPS, *sorted({*flat} - {*STEPS})]
     return {k: flat[k] for k in order if flat.get(k)}
 
@@ -206,19 +208,38 @@ def controller(r, short=False, label=""):
     return "".join([who, *(f" + {x}" for x in [*(plain(k, v) for k, v in on.items()), *more])])
 
 
+def designed(r):
+    """Had this run the wrist of the drawings, with its size, its weight and a force sensor that errs (bodies.DESIGNS, drawn)? SystemExit for any other wrist than that one and the light one of the simpler robot: the
+    sentences below would be false."""
+    wrist = r["options"].get("wrist")
+    if wrist and wrist != bodies.DESIGNS["drawn"]["wrist"]:
+        raise SystemExit(f"This robot was simulated with the wrist {wrist}: film/words.py has words for {bodies.DESIGNS['drawn']['wrist']} alone, and none for this one")
+    return bool(wrist)
+
+
 def robot(r):
-    """Which robot this is: its body and its hands."""
-    return f"Body {r['body']}", HANDS.get(r["hand"], f"Hands: {r['hand']}")
+    """Which robot this is: its body, its hands, and its wrist where that is the one of the drawings."""
+    return (f"Body {r['body']}", HANDS.get(r["hand"], f"Hands: {r['hand']}"), *(WRIST,) * designed(r))
 
 
 def drawn(r):
-    """What stands on an end card when the picture shows more than the simulation knows."""
-    return look.SAID if r["hand"] in look.HANDS else ""
+    """What stands on an end card when the picture shows more than the simulation knows, and of the drawn wrist, that it does not."""
+    return ". ".join([look.SAID] * (r["hand"] in look.HANDS) + [BOXED] * designed(r))
 
 
 def unbuilt(r):
-    """What a printed hand owes the viewer beside its shapes: nobody has made it, and how fast it closes comes from a calculation (hardware/hand/mjcf.py, Closing). Empty for all other hands."""
-    return UNBUILT if r["hand"] in look.HANDS else ""
+    """What a printed hand owes the viewer beside its shapes: nobody has made it, and how fast it closes comes from a calculation (hardware/hand/mjcf.py, Closing). So does the weight of the drawn wrist. Empty for all other hands."""
+    return UNMADE if designed(r) else UNBUILT if r["hand"] in look.HANDS else ""
+
+
+def left_out(r):
+    """What the simulation of the robot as drawn leaves out: every entry of bodies.LEFT_OUT, in a stranger's words. No count of that robot stands anywhere without it. Empty for the simpler robot."""
+    if not designed(r):
+        return ""
+    if len(LEFT) != len(bodies.LEFT_OUT) or not all(x.startswith(k) for (k, _), x in zip(LEFT, bodies.LEFT_OUT)):
+        raise SystemExit("bodies.LEFT_OUT names other things than film/words.py has words for: LEFT")
+    some = [text for _, text in LEFT]
+    return f"This simulation leaves out what makes a real robot worse: {', '.join(some[:-1])} and {some[-1]}"
 
 
 def added(r, most=None):
@@ -243,9 +264,10 @@ def assumed(r):
 
 
 def sensor(r):
-    """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. Empty for all other runs."""
-    if r["options"].get("wrist"):
-        raise SystemExit("This robot was simulated with a wrist that weighs something, or with a force sensor that errs: film/words.py has no words for that yet, and the usual ones would be false")
+    """A run whose controller works by force owes the viewer two things: its sensor is a perfect one, and the wrist that carries such a sensor weighs more than the simulated one. The robot as drawn has a sensor
+    that errs and that weight, and owes the viewer where both come from. Empty for all other runs."""
+    if designed(r):
+        return SENSED
     if not {"feel", "edge", "land", "gentle", "guard", "cells"} & {*switches(r["options"])}:
         return ""
     from .claim import heavier
@@ -566,6 +588,12 @@ def cause(r):
 
 
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
+UNMADE = "Nothing of this robot is built. The time that its hands need to close and the weight of its wrists are calculated and were never measured"
+WRIST = "Wrists: as drawn, shown as boxes"
+BOXED = "The wrists are shown as the simulation has them: as plain boxes, as large as the drawing makes them"
+SENSED = "Each hand has a force sensor. It errs here as a real one should by calculation, and no real one has been tried"
+LEFT = (("play:", "most of the play in the wrists"), ("bending", "all bending"), ("friction", "the friction of their gears and belts"), ("a hand that falls", "hands that fall when the power goes off"),
+        ("the end of the way up", "that a hand can tilt up by only about 20 degrees"), ("cables", "moving cables"), ("noise", "the noise and drift of a real force sensor"), ("parts that break", "everything that breaks or slips"))       # by how each entry of bodies.LEFT_OUT begins
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
 SEVENTH = {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"}        # the steps of round 7 were found on once02 and once03 too, on which the claim about those of plant/candidate6.py was read
@@ -580,7 +608,7 @@ def tuned(takes):
 def developed(r, ref):
     """For a card with a count and no checked claim beside it: a stranger has to know that a controller with added steps was developed on the very requests that are counted. The baseline has no such step."""
     on = {*switches(r["options"])}
-    seen = dict(dev150=bool(r["options"]), once01=bool(LATER & on), once02=bool(SEVENTH & on), once03=bool(SEVENTH & on))
+    seen = dict(dev150=bool(on), once01=bool(LATER & on), once02=bool(SEVENTH & on), once03=bool(SEVENTH & on))
     return DEVELOPED * bool(seen.get(r["request"]["set"]) and ref["count"][1] > 1 and not ref.get("verified"))
 
 
@@ -641,6 +669,9 @@ def told(ref, c):
     if ref.get("unscored"):
         return "Not scored yet: no list has scored this body with these hands and this controller"
     (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
+    if also := ref.get("also"):             # two counts of the same requests on the same robot: each beside the errors that it belongs to
+        by = lambda c: f"these errors ({', '.join(injected(c))})" if injected(c) else "no errors injected"
+        return f"This robot with this controller delivered {done} of {of} requests with {by(c)}, and {also['count'][0]} of {also['count'][1]} with {by(conditions.CONDITIONS[also['condition']].record())}" + f" ({ref['label']})" * bool(ref.get("label"))
     return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
 
@@ -661,6 +692,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), left_out=left_out(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), sensor=sensor(r), source=source(take))
