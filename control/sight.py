@@ -24,13 +24,15 @@ MOUNT = ("depth_unit", "camera_seat", "riser-1", "riser1")
 NEAR = .030             # m from the hand's believed surface, points farther away are something else
 OWN = .012              # m, and a point must not lie so close to the room or to another part of the robot
 LEAST = 60              # points
+MOST, TRIES = 900, 40   # points that the model is laid over, and trials of the fit: the most work of a look, whatever it sees. No fit of 208 looks needed more than 40
 
 
 @dataclass(frozen=True)
 class Settings:
     still: float = .35          # s that the hand stands before the frame can be there
     patience: float = 1.        # s to wait for it
-    think: float = 1.           # s to find the hand in it, while the robot stands. 0.4 to 1.8 s on a slow core of this laptop
+    think: float = 2.           # s to find the hand in it, while the robot stands, whether it takes them or not. On a slow core of this laptop 208 looks took .3 s in the middle, and with every trial of the fit used up
+                                # (MOST, TRIES) two hands take 0.9 to 1.4. The core itself stalls now and then: step_max_ms in the record says how long the longest step of a run really took
     points: int = 300           # fewer on the hand, or
     rest: float = .0007         # m, a worse fit in the middle: not believed. Where it was wrong by more than 4 mm it was .8 to 1.4 mm or ``firm`` below .004 (227 views, study7/hand.py on int-study7)
     firm: float = .008          # the least share of points whose surface holds the hand in the direction that is held worst. A hand seen flat on could slide
@@ -39,7 +41,7 @@ class Settings:
     own: float = .004           # m that the arm keeps from the rest of the robot on the way back, or what the plan had if that was less
     fade: float = .04           # m/s at which the correction goes there
     change: float = .008        # m, nor a second one that differs more from the first
-    limit: float = 9.           # s in all
+    limit: float = 14.          # s in all: tries + 1 looks of still, patience and think, and the way of the hands after two of them
     bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
                                 # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
 
@@ -75,6 +77,13 @@ def least(points, all_):
     return np.min([far(points, s) for s in all_], axis=0) if all_ else np.full(len(points), np.inf)
 
 
+def around(points, all_, margin):
+    """The points in the box round these shapes and ``margin`` more. A quick sieve before ``least``, which takes 0.2 s for a whole frame: it leaves out nothing that is within ``margin`` of a shape."""
+    size = [np.linalg.norm(s) if kind == 6 else np.hypot(s[0], s[1]) if kind == 5 else s[0] + s[1] if kind == 3 else s[0] for kind, _, _, s in all_]
+    low, high = np.min([z[1] - r for z, r in zip(all_, size)], axis=0) - margin, np.max([z[1] + r for z, r in zip(all_, size)], axis=0) + margin
+    return points[((points >= low) & (points <= high)).all(axis=1)]
+
+
 def grown(all_, bulk):
     """The same shapes, ``bulk`` larger on every side. Nothing gets thinner than 1 mm."""
     return [(kind, p, R, np.where(s > 0., np.maximum(s + bulk, .0005), s)) for kind, p, R, s in all_]
@@ -88,13 +97,16 @@ def find(cloud, model, tag, bulk=0.):
     hand = [tag + n for n in HAND]
     mine, other = shapes(m, v, hand), shapes(m, v, [n for n in model.names if n and n not in hand and n not in MOUNT])
     mine = grown(mine, bulk) if bulk else mine
+    if not mine:
+        return None
+    cloud = around(cloud, mine, NEAR)
     cloud = cloud[least(cloud, mine) < NEAR]
     if len(cloud) < LEAST:
         return None
     cloud = cloud[least(cloud, other) > OWN]
     if len(cloud) < LEAST:
         return None
-    seen, cloud = len(cloud), cloud[:: max(1, len(cloud) // 900)]
+    seen, cloud = len(cloud), cloud[:: -(-len(cloud) // MOST)]
     best = None
     for x in (0., .010, -.010):
         for y in (0., .010, -.010):
@@ -102,7 +114,7 @@ def find(cloud, model, tag, bulk=0.):
                 cost = float(np.minimum(np.abs(least(cloud - (x, y, z), mine)), .008).mean())
                 if best is None or cost < best[0]:
                     best = cost, np.array([x, y, z])
-    fit = least_squares(lambda t: np.append(least(cloud - t, mine), .02 * t), best[1], loss="soft_l1", f_scale=.0025, max_nfev=60)
+    fit = least_squares(lambda t: np.append(least(cloud - t, mine), .02 * t), best[1], loss="soft_l1", f_scale=.0025, max_nfev=TRIES)
     on = cloud - fit.x
     d = least(on, mine)
     on = on[np.abs(d) < .003]

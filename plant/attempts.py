@@ -49,7 +49,7 @@ from robot.home import Task
 WINDOWS = ("grip", "take", "release", "share", "stop")
 LIFTED = .02                    # m
 AGAIN = "retry", "look", "eye"  # options that came after the lists p3d-*, whose runs must stay as they are
-LIMIT = dict(think=150., clear=120., look=4., eye=5., feel=45., retry=60., edge=100., gentle=2., sight=9.)     # s that an option may add at most to any program
+LIMIT = dict(think=150., clear=120., look=4., eye=5., feel=45., retry=60., edge=100., gentle=2., sight=14.)     # s that an option may add at most to any program
 BRUSHES = "scrubber", "palmbrush"
 OPTION = {"+Think": "think", "+Clear": "clear", "+Look": "look", "+feel": "feel", "+Probe": "feel", "+Back": "feel", "+Edge": "edge",
           "+feel edge": "edge", "+Halt": "gentle", "+Sight": "sight"}   # by the whole name or the first word of the
@@ -84,7 +84,7 @@ def allowance(prog, options):
     seconds["retry"] = r.tries * again + (r.tries + 1) * (way + LEAVE)      # the last failure is left as well
     g = settings(gentle, "gentle")
     seconds["gentle"] = g.leave[0] / g.leave[1] + .3            # a hand that ran into something on the way in stops, goes back and ends the run
-    if options.get("sight"):                                    # control/sight.py: two looks and the way of the hands after each. A study
+    if options.get("sight"):                                    # control/sight.py: up to four looks and the way of the hands after two of them. A study
         from control import sight
         seconds["sight"] = settings(sight, "sight").limit
     edge = getattr(prog, "notes", {}).get("edge")               # what the planner found worth measuring (control/edge.py)

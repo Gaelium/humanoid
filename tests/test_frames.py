@@ -207,6 +207,42 @@ class Turned(unittest.TestCase):
         self.assertGreater(len(a["hashes"]["final"]), 10)
 
 
+class Time(unittest.TestCase):
+    """A look is charged 2 s, and what it may work is capped, so that a slow core has done it by then."""
+
+    def test_the_limit_fits_the_slowest_run(self):
+        s = sight.Settings()
+        slowest = (s.tries + 1) * (s.still + s.patience + s.think) + s.most / .08 + s.change / .08 + 2 * .005       # .08 m/s: control.core.Controller.glide
+        self.assertEqual(s.think, 2.)
+        self.assertLessEqual(slowest, s.limit)
+        self.assertLessEqual(s.limit, attempts.LIMIT["sight"])
+        self.assertLess(frames.STILL + frames.DELAY, s.still + 1e-9)            # the frame is there when the hand has stood still, so no patience is spent
+
+    def test_no_look_works_more_than_the_cap(self):
+        from tests.test_study17 import Hand
+        with bodies.using("outboard155"):
+            w, rng, seen = Hand().model(), np.random.default_rng(1), []
+            cloud = np.concatenate([Hand().cloud(w, rng) for _ in range(20)]) + rng.normal(0., .001, (24000, 3))
+            import scipy.optimize as so
+            fit = so.least_squares
+            with mock.patch.object(so, "least_squares", lambda f, x0, **k: seen.append((len(f(x0)) - 3, k["max_nfev"])) or fit(f, x0, **k)):
+                f = sight.find(cloud, w, "a")
+                sight.find(cloud[: sight.MOST + 1], w, "a")
+            self.assertGreater(f["points"], 10 * sight.MOST)
+            self.assertTrue(all(sight.MOST / 2 <= n <= sight.MOST and tries == sight.TRIES for n, tries in seen), seen)
+
+    def test_the_sieve_leaves_out_nothing_near_the_hand(self):
+        from tests.test_study17 import Hand
+        with bodies.using("outboard155"):
+            w = Hand().model()
+            hand = sight.shapes(w.m, w.v, ["a" + n for n in sight.HAND])
+        x = np.mean([z[1] for z in hand], axis=0) + np.random.default_rng(2).uniform(-.5, .5, (40000, 3))
+        kept = sight.around(x, hand, sight.NEAR)
+        near = lambda p: p[sight.least(p, hand) < sight.NEAR]
+        np.testing.assert_array_equal(near(kept), near(x))
+        self.assertLess(len(kept), .5 * len(x))
+
+
 class Bulk(unittest.TestCase):
     def test_a_hand_that_is_drawn_too_large_is_found_beside_its_place(self):
         from tests.test_study17 import Hand
