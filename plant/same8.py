@@ -15,6 +15,7 @@ off     sets dev150, once01, once02, once03, order sha256("round8|same|SET|INDEX
         planner of round 6, against p3j-r6, once02-r6 and once03-r6.
 seven   sets dev150 and once01, the first two that the list p3l-r7 runs, order sha256("round8|same seven|SET|INDEX"). The first two shelves, the first four hand-overs, then the first of each of the first four other tasks
         that come up: 10. The same conditions, options and planner of candidate 7, against the rows of p3l-r7 with just these names. No other row of that list is looked at before it is finished.
+        Added after the reading: the sentence about loft in metrics.seen.assumes was put in other words by 662a31b5, after p3l-r7 had begun. Such sentences are compared apart and printed.
 moved   the nine jobs with sight that the judge of round 8 had already asked for again (judge8.lists, sight: seven with a moved camera, two with a turned one) and his three jobs with nearer, against the stored rows of study 17. Four
         hand-overs are not among them: no list with everything off. To be run from the commit that moves the frames and changes nothing else, because the next one charges a look 2 s. What the move renames is left aside (MOVED).
         Written before the lists below ran, the same day:
@@ -197,7 +198,7 @@ def differ(a, b, aside=()):
 
 def check(what, batch):
     want = [job(what, *k) for k in drawn(what)]
-    new, old, good, whole = runs(batch, want), {}, 0, 0
+    new, old, good, whole, reworded = runs(batch, want), {}, 0, 0, {}
     for name in dict.fromkeys(STORED[what].values()):
         old.update(runs(name, [p for p in want if STORED[what][p["set"]] == name]))
     for p in want:
@@ -208,12 +209,17 @@ def check(what, batch):
                 print(*key, "MISSING", "in the new list" if key not in new else "in the stored one")
                 continue
             odd = differ(old[key], new[key])
+            for text in [(x, y) for k, x, y in odd if k.startswith("metrics.seen.assumes.")] if what == "seven" else ():
+                reworded.setdefault(text, []).append(key)
+            odd = [x for x in odd if what != "seven" or not x[0].startswith("metrics.seen.assumes.")]
             equal += not odd
             if odd:
                 print(*key, f"{len(odd)} fields differ:", "; ".join(f"{k} {x!r} -> {y!r}"[:200] for k, x, y in odd[:6]))
         good, whole = good + equal, whole + (equal == len(p["conditions"]))
         print(f"{task((p['set'], p['index']))} {p['set']} {p['index']}: {equal} of {len(p['conditions'])} runs equal, {sum(new.get((p['set'], p['index'], c), {}).get('delivered_with_touch', False) for c in p['conditions'])} delivered with touch")
     total = sum(len(p["conditions"]) for p in want)
+    for (x, y), keys in reworded.items():
+        print(f"In {len(keys)} of these runs a sentence that the record carries along reads otherwise: {x!r} -> {y!r}")
     print(f"{good} of {total} runs on {whole} of {len(want)} requests equal in every field. Not compared: {', '.join(sorted(same7.CLOCK | same7.NUMBER))}")
     return int(good < total)
 
