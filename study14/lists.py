@@ -4,6 +4,7 @@ the original controller squeeze with its own force. Nothing can break in the sim
     python -m study14.lists sample          24 jobs, entry study14.trace:one: round 6 and the original controller on 60 requests, firstbuild and firstbuild-high, where the stored rows don't answer already
     python -m study14.lists detector        24 jobs, same entry: round 6 on 12 bowls and 12 plates with the collision detector libccd in the whole run, four conditions. A study, never a score
     python -m study14.lists read sample|detector BATCH
+    python -m study14.lists stored          no new run: press and push_N of all 600 stored requests, both controllers, four conditions
     python -m plant.same7 jobs              30 stored jobs with the scales off, entry score.run:one; python -m plant.same7 check BATCH holds every field against the stored rows
 
 THE RULE, written down on 29 December 2026 before any of these jobs ran. Sample: of each of the 15 tasks the 4 requests of the 600 with the smallest sha256("study14|SET|INDEX"). Detector: of bowls and plates the 12
@@ -14,6 +15,10 @@ THE SECOND FIGURE is the one of score/press.py, THE SCALES, fixed in the same co
     bump     they do at some step, but not over 10 ms
     push     they do over 10 ms
 10 N is the limit of the press. The scales have none; the classes use it only to say what the count is made of.
+
+WHAT CAME OUT, 30 December 2026 (p3o-scale14, p3o-ccd14, p3o-same14). Sample, both conditions: round 6 delivers 95 of 120, 10 above 10 N: 1 turned, 5 bumps, 4 pushes. The original controller 53 of 120, 8 above 10 N: 0, 3
+and 5. So far fewer turned ones than expected here. Detector: 79 -> 78 of 96 delivered, above 10 N 41 -> 20, no turned normal in 74 million contacts. All 22 runs that go below 10 N by it, delivered in both, had a push_N of at
+most 10 N in their stored rows, and all 18 with more stay above: push_N, recorded since 24 December, already leaves the turned normals out. It leaves out bumps of an article that falls as well.
 
 WHY 24 JOBS AND NOT 120, changed on 30 December 2026 before any job of this study had started, to spare the queue six hours. All 240 runs of the sample are stored, with their press, and the scales can't show more than
 the press: a sum of vectors is not longer than its parts together, and a mean not higher than its highest step. So a run whose stored press is 10 N or less needs no second look. The list has the side and
@@ -186,12 +191,34 @@ def read_detector(batch):
         if a and a["delivered_with_touch"] != b["delivered_with_touch"]:
             print("  ", "won " if b["delivered_with_touch"] else "LOST", b["request"]["task"], *k[1:], a["cause"], "->", b["cause"])
     print({x: [sort(r) for r in new.values()].count(x) for x in ("turned", "bump", "push")})
+    pairs = [(old[k], new[k]) for k in new if k in old and old[k]["delivered_with_touch"] and new[k]["delivered_with_touch"]]
+    force = lambda r, what: r["metrics"]["press"].get(what, 0.)
+    for name, test in (("press above 10 N, push_N not", lambda r: force(r, "peak_N") > 10. >= force(r, "push_N")), ("push_N above 10 N", lambda r: force(r, "push_N") > 10.), ("neither", lambda r: force(r, "peak_N") <= 10.)):
+        some = [b for a, b in pairs if test(a)]
+        print(f"delivered in both, stored {name}: {len(some)}, of these above 10 N with libccd {sum(force(b, 'peak_N') > 10. for b in some)}")
+    print("medians of these: " + ", ".join(f"{what} {quarters([force(a, what) for a, _ in pairs]).split(' / ')[1]} -> {quarters([force(b, what) for _, b in pairs]).split(' / ')[1]} N" for what in ("peak_N", "push_N")))
     faults(new)
+
+
+def read_stored():
+    names = "none", "mid", *CONDITIONS
+    old = stored({(s, name, i, c) for s in SIDES for name in SETS for i in range(150) for c in names})
+    for s in SIDES:
+        for c in (*names, None):
+            mine = [r for k, r in old.items() if k[0] == s and c in (None, k[3])]
+            ok = [r for r in mine if r["delivered_with_touch"]]
+            hard = [r for r in ok if (verdict.press_N(r) or 0.) > 10.]
+            soft = [r for r in hard if r["metrics"]["press"]["push_N"] <= 10.]
+            dish = lambda x: sum(r["request"]["task"] in ("bowl", "plate") for r in x)
+            print(f"{s}, {c or 'all four'}: {len(ok)} of {len(mine)} delivered with touch, press above 10 N {len(hard)} ({100 * len(hard) / len(ok):.1f}%), push_N above 10 N {len(hard) - len(soft)} ({100 * (len(hard) - len(soft)) / len(ok):.1f}%); "
+                  f"bowls and plates {dish(hard)}, of these push_N up to 10 N {dish(soft)}; at most 1 ms above 10 N {sum(r['metrics']['press']['over_ms'] <= 1. for r in hard)}")
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "read":
         dict(sample=read_sample, detector=read_detector)[sys.argv[2]](sys.argv[3])
+    elif sys.argv[1] == "stored":
+        read_stored()
     else:
         for x in dict(sample=sample, detector=detector)[sys.argv[1]]():
             print(json.dumps(x))
