@@ -11,11 +11,14 @@ off     how far a hand is beside the wall along its closing axis, at the height 
 deep    how far the tips of the open hand reach under the line of the rim along the wall, mm. 10 is planned: the fingers overlap the wall by no more
 below   how far under the rim a finger touches, along the wall, mm. Under 0: on the rim or above it. None: it does not touch
 """
+from contextlib import nullcontext
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import mujoco as mj
 import numpy as np
 
+from robot import home_room
 from score import run
 
 WATCH = "Reach", "Enter", "Grip", "Lift", "+Probe", "+feel", "+Back off"
@@ -140,14 +143,31 @@ class Trace:
         self.clear()
 
 
+BEADS, BEAD = 48, .003       # number and radius, m
+
+
+def beads(d, vessel=home_room.vessel):
+    """The dish of robot/home_room.py on a ring of small balls instead of the edge of a flat cylinder. Weight, size, walls and friction are the same, and so is the height; it tips over a line 3 mm
+    farther in. A ball on a flat top always has a normal that points up; the general routine for a cylinder that stands askew on a box sometimes returns one that points down."""
+    parts = vessel(d)
+    if d["item"] not in ("bowl", "plate"):
+        return parts
+    i = next(i for i, x in enumerate(parts) if x.startswith('<geom name="foot"'))
+    r = float(ElementTree.fromstring(parts[i]).get("size").split()[0])
+    ring = [home_room.geom(f"bead{k}", "sphere", ((r - BEAD) * np.cos(a), (r - BEAD) * np.sin(a), BEAD), [BEAD], home_room.CREAM) for k, a in enumerate(2 * np.pi * np.arange(BEADS) / BEADS)]
+    return [*parts[:i], home_room.cylinder("foot", (0., 0., .004), r - .006, .004, home_room.CREAM), *ring, *parts[i + 1:]]
+
+
 def one(p):
     p, traces, build = dict(p), [], run.build
     watch, short = tuple(p.pop("watch", WATCH)), p.pop("short", False)          # short: without the rows
+    foot = p.pop("foot", None)                                                  # "beads": another world, never a score
 
     def built(prog, c, options, **kw):
         traces.append(Trace(watch))
         kw["observers"] = (*kw.get("observers", ()), traces[-1])
-        return build(prog, c, options, **kw)
+        with patch.object(home_room, "vessel", beads) if foot == "beads" else nullcontext():
+            return build(prog, c, options, **kw)
     with patch.object(run, "build", built):
         out = run.one(p)
     done = [x for x in traces if x.kind is not None]
