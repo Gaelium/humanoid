@@ -599,7 +599,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with 
                 guard="stops when something pushes back", cells="stops when a force sensor breaks", force="grips cups, mugs, jars, dishes and bins hard",
                 unfold="unfolds its arms earlier where space is tight", stroke="plans longer wipes", walls="looks farther out for side walls", stem="tries grips that fit a spoon",
                 beside="sees more of the side walls", loft="tries more grips on a sponge", dry="holds a brush higher", deeper="reaches in again if a cup slips out", pace="moves slower near the table",
-                upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice")
+                upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice",
+                lower="lowers an arm before it looks", wipe="presses a sponge more evenly")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
@@ -615,6 +616,8 @@ TRAINED = "These counts are from the development set: the programs were develope
 TAKEN = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
              edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
              force="The robot grips cups, mugs and jars with 22 N, bins with 16, dishes with 11. Nothing breaks in this simulation: a thin cup is untested",
+             lower="Assumed, not seen: nothing stands right in front of the robot, where it lowers an arm before it looks",
+             wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
              **dict.fromkeys(("handle", "box"), "Boxes are held with 20 N, a spoon at the end of its handle with 15. Nothing breaks in the simulation: a soft box is untested"),
@@ -622,7 +625,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
              **dict.fromkeys(("beside", "far", "level"), "Assumed, not seen: side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))    # of these switches, and only of them
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
-             share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"))     # where the options of a record have the steps of round 7
+             share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"), lower=("planner", "lower"), wipe=("wipe",))     # where the options of a record have the steps of round 7
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
@@ -817,7 +820,7 @@ def sentences(z, take, ref, words):
         there = r["options"]
         for name in path:
             there = there.get(name) if isinstance(there, dict) else None
-        want += [TAKEN[k]] * (bool(there) and (r["controller"] == "camera" or k not in ("beside", "near", "box", "share", "far")))
+        want += [TAKEN[k]] * (bool(there) and (r["controller"] == "camera" or k not in ("beside", "near", "box", "share", "far", "lower")))
     want = [*dict.fromkeys(want)]
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
     felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}

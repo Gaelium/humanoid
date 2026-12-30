@@ -166,7 +166,7 @@ def _one(p, box):
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
         there = dict(case, wrist_case=wrist["mass"]) if wrist.get("mass") else case            # the robot in the picture is the one that carries it
-        frames = controllers.picture(there, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
+        frames = controllers.picture(there, room, hidden("camera"), **{k: True for k in ("second", "lower") if p.get("planner", {}).get(k)})
         image = frames[1]
         from robot import home_view
         leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)

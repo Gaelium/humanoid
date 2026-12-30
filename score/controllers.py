@@ -16,6 +16,7 @@ deeper (both controllers), True or a dict of control.deeper.Settings, gives the 
 dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) first asks for grasps on a
 scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
+lower (camera only) takes the picture with the right arm LOWER m farther down, where it hides less of the side return behind it.
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -58,6 +59,9 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                far="the setting far of feel takes the surface round a dish as level up to 0.28 m farther out, and as free of anything that the picture did not show",
                level="the setting level of gentle works out from the lag of the lifts that a bowl in level hands stands on something, with 23 kN/m for a lift. That is a figure of the simulated robot and has to be "
                      "measured on a real one")
+ASSUMES.update(lower="the switch lower lets the right arm down by 250 mm, straight and in front of the robot, before anything was seen: nothing may stand there, between the robot and the worktop",
+               wipe="the option wipe reckons the drag of a scrubber or brush on the worktop as half of the press. On the way back of a stroke, where the drag hides the press from the load cell, the hand sinks "
+                    "by the clock")
 NOTHING = dict(pace="the switch pace goes by the clock of the program: the same way, slower, or a longer wait",
                over="the setting over of feel lets the feeling hand go over a dish, on a way that is checked in the believed room like every other",
                stand="the settings stand, fade and follow of gentle hold a bin loosely while it stands on something, and let a dish or bin slip down before the jaws open, by the clock and by the load cells",
@@ -68,7 +72,7 @@ NOTHING = dict(pace="the switch pace goes by the clock of the program: the same 
                both="the switch both asks for more stops and grips of two hands. The end place may stand up to 12 mm beside the goal, of the 25 that count as delivered",
                ride="the switch ride carries an article along the joints. It is a study that no candidate has")
                     # the switches of round 7 that take nothing more for true than the planner does. In no table: here so that nobody has to ask whether a sentence was forgotten
-SEEN = "edge", "force", "reread", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
+SEEN = "edge", "force", "reread", "lower", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
 INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level")     # settings of an option or switch that take something for true themselves
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
@@ -79,6 +83,7 @@ INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
 LOFT, LEVEL = .006, 1.                           # m, so much higher than usual are the grasps that the switch loft asks for first: what a first build is low by. rad, only where the usual plan holds the scrubber with a hand that points down less
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
+LOWER, LOWER_S = .25, 4.     # m, and s for the way there and back and to stand still: 2 x (.25 m at .2 m/s) + 1.5
 LOW = .009          # m between the open hand and the wet stock of a palm brush under which the switch dry looks for a higher hold: 6 for hands that are too low, 3 for the zeros of the joints
 LATER = 20.         # s of thinking that wide leaves for ample and edge
 SOONER = 10.        # s, the same for the second reading of a frame
@@ -116,6 +121,7 @@ def assumes(options, controller):
     the true room (known) knows where the worktop and the draining board end."""
     on = dict(options.get("planner") or {})
     on["tops"] = on.get("tops") not in (None, False, "strip")
+    on["wipe"] = options.get("wipe")
     for part, name in INSIDE:
         among = on if part == "force" else options
         on[name] = isinstance(among.get(part), dict) and among[part].get(name)
@@ -293,9 +299,11 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, **options):
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, lower=False, **options):
     """``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
     ``beside``: a side return counts too where the picture shows it only beside the worktop, not in front of it (control/see.py).
+    ``lower``: the picture was taken with the right carriage LOWER m below its place, where the hand on that side hides less of the room behind it (int-study15). The picture itself comes from
+    ``picture``; here only the time of the way down and up again is paid for.
     ``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
     ``tops``: the height of a side return from the rays that pass above it. Lead's decision of 24 December 2026: it may take the top as level over the stretch beside the robot that the picture does
@@ -327,10 +335,12 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
     look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
-    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread)), "camera"), {}
+    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread, lower=lower)), "camera"), {}
     if look or second:
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
+    if lower:
+        note = dict(note, lower_m=LOWER, think_s=note.get("think_s", 0.) + LOWER_S)
     last = {k: options.pop(k, False) for k in LAST} if reread else {}
     plan = _plan(case, room, options, note.get("think_s", 0.))
     if reread and plan.refusal == "no_path" and any(last.values()):
@@ -349,13 +359,24 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     return plan
 
 
-def picture(case, room, seed, second=False):
+def picture(case, room, seed, second=False, lower=False):
     """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave. ``second``: another calibration
-    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated."""
+    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated.
+    ``lower``: the right carriage stands LOWER m below its place while the picture is taken. The way down and up again is not simulated: it is straight, in front of the robot, and was free at its end or this raises."""
     from fable import hardware
     from fable.world import settings, stub_plan
     from robot import home_view
     _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
+    if lower:
+        import mujoco as mj
+        joint, arm = m.joint("blift").id, set()
+        v.qpos[m.jnt_qposadr[joint]] -= LOWER
+        mj.mj_forward(m, v)
+        for b in range(m.nbody):                # a body comes after its parent
+            if b == m.jnt_bodyid[joint] or m.body_parentid[b] in arm:
+                arm.add(b)
+        if any(v.contact.dist[k] < 0. and len({int(m.geom_bodyid[g]) in arm for g in v.contact.geom[k]}) == 2 for k in range(v.ncon)):
+            raise RuntimeError("The lowered arm touches something: the switch lower can't be used in this room")
     calibration, _, image = home_view.camera_frame(dict(camera_mount=case["camera_mount"], seed=seed), m, v)
     if second:
         from control import see
