@@ -130,12 +130,8 @@ def variants():
 
 def errors(r):
     """[(used, mm that the look is off the true error)] of every look of a run. The true errors stand in the record alone, the controller never has them."""
-    out, true, place, was = [], r["metrics"].get("sight") or [], -1, None
-    for k in ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or ():
-        place, was = place + (k["at"] != was), k["at"]
-        if place < len(true):
-            out.append((k["used"], sum((x - y) ** 2 for x, y in zip(k["off_mm"], true[place]["true_mm"][k["hand"]])) ** .5))
-    return out
+    from . import strange8                      # until 30 December 2026, evening, two stops called Reach were taken for one here, and every later look of such a run was held against the true error of the stop before it
+    return [(x["used"], x["off"]) for x in strange8.looks(r) if x["off"] is not None]
 
 
 def checkvariants(batch):
