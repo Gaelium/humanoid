@@ -32,7 +32,7 @@ def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
     c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "pressed", "waits") + ("batch",) * ("steps" in who)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted", "room")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "count_also", "uncounted", "room")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -217,10 +217,13 @@ def answer(name, plan):
         if plan["who"][n].get("unscored") and (lists := lists_of(plan["who"][n])):
             raise SystemExit(f"{n} is called not scored yet, and {', '.join(lists)} has counted this body, hand and controller: give the count in film/shots.json and draw the clip again")
     batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
-    counted = by_one_rule(sides, rule(*batches))
+    by = rule(*batches)
+    counted, beside = by_one_rule(sides, by), {}
+    if other := clip.get("count_also"):         # the same requests by the same controller with other errors
+        beside = {n: dict(also=dict(condition=other, count=count(s, clip["count_first"], clip.get("count_task")))) for n, s in by_one_rule({n: runs(plan["who"][n], other) for n in clip["of"]}, by).items()}
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"), **{k: plan["who"][n][k] for k in ("set",) if k in plan["who"][n]},
-                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
+                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}, **beside.get(n, {})))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
 
 

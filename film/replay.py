@@ -87,7 +87,7 @@ def still(run, mj):
     from robot import home_motion
     from robot.home_layout import FURNITURE
     from score import conditions, controllers, sets
-    body, hand = run.get("body", "outboard155"), run.get("hand", "broad")
+    body, hand, wrist = run.get("body", "outboard155"), run.get("hand", "broad"), (run.get("wrist") or {}).get("mass")
     using = getattr(bodies, "using", None)
     with using(body, hand) if using else contextlib.nullcontext():
         request, room = sets.request(run["set"], run["index"]), None
@@ -97,7 +97,8 @@ def still(run, mj):
         case = controllers.brief(request, bodies.settings(body, hand))
         if run["controller"] == "camera":
             case["camera_mount"] = controllers.MOUNT
-        _, m, v, _, _ = conditions.builder(errors, room, world)(settings(case, world), stub_plan())
+        # The robot that would have run, as score/run.py builds it: with the wrist that it carries, also when its planner was not told how large that is
+        _, m, v, _, _ = conditions.builder(errors, room, world)(dict(settings(case, world), **({"wrist_unit": wrist} if wrist else {})), stub_plan())
     goal, _ = home_motion.destination(world)
     goal[0] += world["drive"]
     task, item = request["task"], v.body("article")

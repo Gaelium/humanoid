@@ -1,5 +1,5 @@
 {
- "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. An entry that names a \"commit\" has no list at all: python -m film run WHO makes the runs that its clips show, and a rule \"first_of\" takes the first request of a task, which is known before anything has run. \"unscored\" says that nobody has counted this body, hand and controller together. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. \"verified\" names the result file of the claim that a separate agent has rerun: the end card gives its counts beside those of the development set, and by another name. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
+ "about": "The film plan as data. 'clips' holds the rules that choose the requests; they are committed before a clip is drawn and python -m film pick applies them to finished batches. 'who' says which batch a name stands for. The clips of package 3 leave one thing open, the name of the batch: \"batch\": null, with the \"steps\" that its runs must have. python -m film fill all=NAME feel=NAME cabinet=NAME writes these names, each once, after the list is finished. A count goes over the first \"count_first\" requests of the set, and with \"count_task\" only over those of that task: every one of them has to be in the batch. A side that is \"uncounted\" comes from a list that holds only the run that the clip shows, and the end card says so. An entry that names a \"commit\" has no list at all: python -m film run WHO makes the runs that its clips show, and a rule \"first_of\" takes the first request of a task, which is known before anything has run. \"count_also\" names a second condition: the end card gives the count of the same requests under it too. \"unscored\" says that nobody has counted this body, hand and controller together. \"{gentle}\" in an aside is worked out from the batches under \"pressed\", which made the same runs once more and measured how hard the object was pressed. \"verified\" names the result file of the claim that separate agents have checked: the end card gives its counts beside those of the development set, and by another name. Nothing else changes after the results are known, and a rule that finds no request gives no clip.",
  "set": "dev150",
  "quiet": [
   "base02"
@@ -61,11 +61,10 @@
    "list": "film-rears01"
   },
   "new": {
-   "batch": "film-new81",
-   "controller": "known",
+   "batch": "p3l-drawn-r6",
+   "controller": "camera",
    "body": "outboard155",
    "hand": "cad_pair",
-   "commit": "2d914fbd8d87cc35e44958197fe629e9e4463c42",
    "options": {
     "feel": {
      "beside": 0.015,
@@ -79,17 +78,31 @@
     "planner": {
      "roomy": true,
      "wide": {
-      "near": true
+      "near": true,
+      "stem": true
      },
      "land": 1.8,
      "ample": true,
-     "edge": true
+     "edge": true,
+     "cabinet": true,
+     "rears": true,
+     "tops": true,
+     "board": true,
+     "mug": "either",
+     "force": true,
+     "unfold": true,
+     "stroke": true,
+     "walls": true
+    },
+    "wrist": {
+     "mass": "drawn",
+     "cell": "honest",
+     "plan": true
     }
    },
-   "label": "newest controller, not verified, not scored yet",
-   "unscored": true,
-   "which": "The newest design at work: our own body with the printed hands (cad_pair: slim on the left arm, broad on the right) and the candidate of package 3, round 4 (plant/candidate.py, SIDES), in commit 2d914fb of integration, where the program waits as long as the printed hand needs to close and the hand opens as wide as it is asked to. The rule was written on 26 December 2026 before any of these runs was made (77f16ab), and it stands word for word: the first familiar request of mug, plate, drawer and hand-over, the same controller, errors, body and hands. The batch holds only the requests that the clips 8-new-* show, whatever comes out, so nothing is counted: film check says when a list with this body, hand and controller is finished. The first submission, film-new01, stopped before anything was simulated, because the entry score.run:one does not install a printed hand: no run was made.",
-   "again": "On 27 December 2026 film-new81 took the place of film-new02 (commit 050c900). Those four runs show the printed hand from before its repair: it stood more than 2 mm less open than asked. Only the code is newer. The outcome was known before film-new81 was written: a separate reader had run the same four requests once with the merged code and told the lead and the writer of the films that the mug is delivered, plate and hand-over are delivered as before, and the drawer still fails at gripping. So no result chose anything here, but nobody can call these four runs a surprise."
+   "label": "newest checked controller, checked on a simpler robot only",
+   "which": "The robot as its drawings say, at work: our own body, the printed hands (cad_pair: slim on the left arm, broad on the right), the drawn wrist with its size and weight, and a force sensor that errs (bodies.DESIGNS, drawn). What that simulation leaves out stands in bodies.LEFT_OUT. The controller is that of round 6 for the camera, the newest one with a checked claim. That claim is about the simpler robot of the clips 9-*, so the card says so. The one of round 7 has run on this robot too, in p3l-drawn-r7, and is not taken because nobody has checked it. The count is that of the list: the first 60 requests of dev150, as a first build and without errors.",
+   "again": "On 29 December 2026 p3l-drawn-r6 took the place of film-new81: those four runs had the wrist of the simpler robot, a perfect force sensor and a controller that was told the room, and no list had counted that robot. The rule of the clips stands word for word since 26 December: the first familiar request of mug, plate, drawer and hand-over. The runs of p3l-drawn-r6 were there already: whoever wrote this knew the two counts of the list, 51 of 60 without errors and 45 of 60 as a first build, and had not looked at these four requests."
   },
   "arm": {
    "label": "mock arm",
@@ -103,8 +116,9 @@
    "which": "The camera controller without any added step: the baseline of new claims (CLAUDE.md, 25 December 2026). base04 has the same final states as base02 at firstbuild, and its records can be replayed."
   },
   "newest": {
-   "batch": "p3h-r4",
+   "batch": "p3j-r6",
    "controller": "camera",
+   "set": "dev150",
    "options": {
     "feel": {
      "beside": 0.015,
@@ -118,7 +132,8 @@
     "planner": {
      "roomy": true,
      "wide": {
-      "near": true
+      "near": true,
+      "stem": true
      },
      "land": 1.8,
      "ample": true,
@@ -127,11 +142,16 @@
      "rears": true,
      "tops": true,
      "board": true,
-     "mug": "either"
+     "mug": "either",
+     "force": true,
+     "unfold": true,
+     "stroke": true,
+     "walls": true
     }
    },
-   "label": "newest controller",
-   "which": "The newest controller for the camera, the candidate of plant/candidate.py, on the development set. Its claim was verified on another set, once01, by two separate agents (STATUS.md, 27 December 2026)."
+   "label": "newest checked controller",
+   "which": "The controller of round 6 for the camera (plant/candidate6.py), on the development set. It is the newest one with a checked claim: two separate agents checked it on two other sets, once02 and once03, 300 requests that nobody had run before (STATUS.md, 28 December 2026). The one of round 7 is newer and not checked, so it is not taken here.",
+   "again": "On 29 December 2026 p3j-r6 took the place of p3h-r4, the controller of round 4, because the claim of round 6 had been checked. The rules of the clips stand word for word, and nothing else in them has changed. The runs of p3j-r6 were there already: whoever wrote this knew how many of the 150 are delivered under each condition, and had looked at no single request."
   }
  },
  "clips": {
@@ -369,10 +389,8 @@
     "first_of": "mug",
     "familiar": true
    },
-   "count_first": 150,
-   "uncounted": [
-    "new"
-   ]
+   "count_first": 60,
+   "count_also": "none"
   },
   "8-new-plate": {
    "kind": "single",
@@ -384,10 +402,8 @@
     "first_of": "plate",
     "familiar": true
    },
-   "count_first": 150,
-   "uncounted": [
-    "new"
-   ]
+   "count_first": 60,
+   "count_also": "none"
   },
   "8-new-drawer": {
    "kind": "single",
@@ -399,10 +415,8 @@
     "first_of": "drawer",
     "familiar": true
    },
-   "count_first": 150,
-   "uncounted": [
-    "new"
-   ]
+   "count_first": 60,
+   "count_also": "none"
   },
   "8-new-handoff": {
    "kind": "single",
@@ -414,10 +428,8 @@
     "first_of": "handoff",
     "familiar": true
    },
-   "count_first": 150,
-   "uncounted": [
-    "new"
-   ]
+   "count_first": 60,
+   "count_also": "none"
   },
   "9-newest-familiar": {
    "kind": "grid",
@@ -430,7 +442,7 @@
     "familiar": true
    },
    "count_first": 30,
-   "verified": "score/results/once01-r4.json",
+   "verified": "score/results/claim-r6.json",
    "speed": 2
   },
   "9-newest-unfamiliar": {
@@ -444,7 +456,7 @@
     "familiar": false
    },
    "count_first": 30,
-   "verified": "score/results/once01-r4.json",
+   "verified": "score/results/claim-r6.json",
    "speed": 2
   },
   "9-before-after": {
@@ -458,7 +470,7 @@
     "first": 6
    },
    "count_first": 30,
-   "verified": "score/results/once01-r4.json",
+   "verified": "score/results/claim-r6.json",
    "speed": 2,
    "about": "The first request of each of the first six tasks: the set begins with six different tasks, so these are its first six requests. Failures are shown too."
   },
@@ -477,7 +489,7 @@
     }
    },
    "count_first": 150,
-   "verified": "score/results/once01-r4.json"
+   "verified": "score/results/claim-r6.json"
   },
   "9-still-failing-moving": {
    "kind": "single",
@@ -495,7 +507,7 @@
     }
    },
    "count_first": 150,
-   "verified": "score/results/once01-r4.json",
+   "verified": "score/results/claim-r6.json",
    "about": "Written on 27 December 2026 after 9-still-failing had been picked: its most common cause is a refusal, and a robot that refuses stands still. This one is the most common cause among the failures in which the robot moved. Only the number of failures by cause was known then, no request and no picture. Neither film stands for the other."
   }
  },
@@ -505,7 +517,7 @@
   "most_s": 90,
   "card_s": 4,
   "end_s": 7,
-  "verified": "score/results/once01-r4.json",
+  "verified": "score/results/claim-r6.json",
   "about": "Words for somebody outside robotics, few enough to be read in the seconds that a card stays. A name in braces is a number that film/reel.py reads from a file of the repo: the checked claim, the hand of all runs, and the present forecast for the real arm. The first and the sixth part show the newest hands, which did none of these jobs, so a card has to say {hand}.",
   "parts": [
    {
