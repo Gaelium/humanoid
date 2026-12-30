@@ -28,6 +28,8 @@ beside      sight, near, nearer and both at once, after near had won 10 runs of 
             proposed stand together. EXPECTED: 24 of 24 runs end as with the step alone and sight, equal but for clocks and thinking time
 shelves     the 14 shelves that are delivered today and that no list with sight has run, after ``kept`` had lost one of its two shelves (dev150 69, both first builds: the jaw carrier brushed the jar with 48 and 52 N for 9 ms on the way in).
             DECIDES whether sight has to leave shelves alone. EXPECTED: 0 to 3 of 28 runs lost
+thin        after ``shelves`` had lost 5 of 28 runs, which no control of the study could show: 45 requests that are delivered as a first build today, five of each task of which fewer than ten had been run with sight, with the
+            four steps that are proposed. DECIDES whether sight has to leave another task alone. EXPECTED: 0 to 2 of 45 lost; two of one task would name it
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -110,9 +112,29 @@ def drawnsight():
 
 HANDED = [("p3l-r7", "dev150", 10), ("p3l-r7", "dev150", 25), ("p3l-r7", "dev150", 40), ("p3l-r7", "once01", 10), ("s15-single", "fresh7", 310)]
 KEPT = [("spoon", 16), ("block", 8), ("scrubber", 4), *((t, 2) for t in ("cup", "mug", "sink", "rack", "shelf", "drawer", "cupboard", "handoff", "palmbrush", "bin"))]
+RAN = ("p3o-s17-lost23", "p3o-s17-lost01", "j8-all", "j8b-all", "j8b-near", "j8b-nearbase", "j8c-keep", "j8c-mended", "j8d-shelves", "j8d-beside")
+THIN = "rack", "sink", "cup", "mug", "handoff", "drawer", "cupboard", "bin", "palmbrush"
+
+
+def thin():
+    """Five more of each task of THIN that are delivered today as a first build and that no list has run with sight."""
+    import hashlib
+    from simq import store
+    out, gone = {}, {(x["params"]["set"], x["params"]["index"]) for b in RAN for x in store.results(b)}
+    for batch, sets in (("p3l-r7", None), ("p3j-r6", ("dev150", "once01")), ("once02-r6", ("once02",)), ("once03-r6", ("once03",))):
+        for x in store.results(batch):
+            p = x["params"]
+            if p["controller"] == "camera" and (p.get("planner") or {}).get("unfold") and (sets is None or p["set"] in sets):
+                for r in (x.get("record") or {}).get("runs") or []:
+                    if r["condition"]["name"] == "firstbuild":
+                        out.setdefault((p["set"], p["index"]), (r["request"]["task"], r["delivered_with_touch"]))
+    rank = lambda k: hashlib.sha256(f"judge8|{k[0]}|{k[1]}".encode()).hexdigest()
+    return [k for t in THIN for k in sorted((k for k, v in out.items() if v == (t, True) and k not in gone), key=rank)[:5]]
+
+
 SHELVES = [("dev150", 39), ("dev150", 99), ("dev150", 129), ("once01", 39), ("once01", 69), ("once01", 99), ("once01", 129), ("once02", 69), ("once02", 99), ("once02", 129), ("once03", 9), ("once03", 39), ("once03", 99), ("once03", 129)]
 BESIDE = [("dev150", 108), ("once03", 108), ("once03", 138), ("once02", 62), ("fresh7", 83), ("once01", 87)]
-LISTS = dict(shelves=lambda: [jobs.job(*k, ["firstbuild", "firstbuild-high"]) for k in SHELVES], beside=lambda: [jobs.job(*k, planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in BESIDE], kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
+LISTS = dict(thin=lambda: [jobs.job(*k, ["firstbuild"], planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in thin()], shelves=lambda: [jobs.job(*k, ["firstbuild", "firstbuild-high"]) for k in SHELVES], beside=lambda: [jobs.job(*k, planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in BESIDE], kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
              turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
              near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 
