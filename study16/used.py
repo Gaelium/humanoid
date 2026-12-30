@@ -2,7 +2,7 @@
 nobody has run is looked at, planned or run here. Everything simulated, camera.
 
     python -m study16.used plans               planning alone. Entry study16.arms:plans, --timeout 7200
-    python -m study16.used keep BATCH          writes study16/used.json: where the five act
+    python -m study16.used keep FILE           writes study16/used.json from the plans, one JSON line per request as study16.arms:plans returns them: where the five act
     python -m study16.used runs|again          the five with LEVEL there. Entries score.run:one and study10.again:one (other hidden errors), --timeout 7200
     python -m study16.used read BATCH AGAIN    against the stored runs of the base arm in the trial that ran the request first
 
@@ -53,17 +53,16 @@ def planning():
             yield dict(kind=kind, requests=these[n:n + arms.EACH])
 
 
-def keep(batch):
-    from simq import store
-    rows = sorted((r for x in store.results(batch) if x["status"] == "done" for r in x["record"]["plans"]), key=lambda r: (r["set"], r["index"]))
+def keep(name):
+    rows = sorted(map(json.loads, Path(name).read_text().splitlines()), key=lambda r: (r["set"], r["index"]))
     if {(r["set"], r["index"]) for r in rows} != {k for _, k in asked()}:
-        raise ValueError(f"{batch} is not the whole list")
+        raise ValueError(f"{name} has not the plans of the whole list")
     FILE.write_text("[\n" + ",\n".join(" " + json.dumps({k: r.get(k) for k in ("set", "index", "task", "familiar", "refusal", "holds", "path", "acts", "five")}) for r in rows) + "\n]\n")
-    print(len(rows), {k: [r["index"] for r in rows if k in r["acts"]] for k in arms.FIVE}, "level:", [r["index"] for r in rows if str(r["holds"]).startswith("level")])
+    print(len(rows), {k: [r["index"] for r in rows if k in r["acts"]] for k in arms.FIVE}, "level:", [r["index"] for r in rows if str(r.get("holds")).startswith("level")])
 
 
 def acts():
-    return {(r["set"], r["index"]): r["acts"] for r in json.loads(FILE.read_text()) if r["acts"] or str(r["holds"]).startswith("level")}
+    return {(r["set"], r["index"]): r["acts"] for r in json.loads(FILE.read_text()) if r["acts"] or str(r.get("holds")).startswith("level")}
 
 
 def jobs(kind):
