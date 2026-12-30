@@ -44,6 +44,7 @@ sideways (``offset`` "scene" shifts everything), and the old feedback player wit
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes, and the article's way at every tick in metrics.track (score/way.py);
 metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
+``scale`` true adds metrics.press.scale, what scales under each support would have shown over 10 ms (score/press.py). Off by default, every other field stays as it is, and no verdict asks for it.
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
 ``wrist`` {"mass": NAME, "plan": true, "cell": NAME}, all optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
@@ -109,7 +110,7 @@ def scored(p):
     """Raises unless the job is a run that may be scored, or says that it is a study."""
     if p.get("study", False) not in (True, False):
         raise ValueError("study is true or false")
-    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)]
+    mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)] + ["nearer"] * bool(p.get("planner", {}).get("nearer"))
     if mine and not p.get("study"):
         raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
 
@@ -165,13 +166,16 @@ def _one(p, box):
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
         there = dict(case, wrist_case=wrist["mass"]) if wrist.get("mass") else case            # the robot in the picture is the one that carries it
-        frames = controllers.picture(there, room, hidden("camera"), **({"second": True} if p.get("planner", {}).get("second") else {}))
+        frames = controllers.picture(there, room, hidden("camera"), **{k: True for k in ("second", "lower", "nearer") if p.get("planner", {}).get(k)})
         image = frames[1]
         from robot import home_view
         leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)
-        if len(frames) > 2:
+        if p.get("planner", {}).get("second"):
             from control import see
             leaks.camera(frames[2], see.second(), frames[3])
+        if p.get("planner", {}).get("nearer"):
+            from control import nearer
+            leaks.camera(frames[-2], nearer.moved(frames[0], nearer.way(case["task"], *frames[:2])), frames[-1])
     broken, plan_s = {}, 0.
     planner_, how = _planner(name, box, back)
     try:
@@ -232,7 +236,7 @@ class Built:
         self.back = back = bool(p.get("legacy"))
         self.prog = prog = copy.deepcopy(plan.prog)
         start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
-        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(), Way()
+        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(bool(p.get("scale"))), Way()
         whole = p.get("offset", "article" if back else "scene") == "scene"
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")

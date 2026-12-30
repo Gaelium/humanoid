@@ -6,6 +6,7 @@
    Between two looks of Python a row for each pair of geoms adds up what it did: at most 5 ms, so no pause that matters is lost.
    Which pairs are forbidden comes from Python. score.grazes.Grazes.watch does the same as ``look`` in numpy, and
    score.press.Press.watch the same as ``press``, to the bit.
+   Where a run asks for it, ``press`` also keeps the scales of score/press.py, a second figure beside the press that changes none of the others.
    Structures are mirrored in score/grazes.py and score/press.py. Built by native/build.sh. */
 #include <math.h>
 #include <mujoco/mujoco.h>
@@ -23,6 +24,7 @@ typedef struct {
 } Row;
 
 enum {THINGS = 32};                                     /* supports of the article that are told apart within one step */
+enum {MEAN = 40};                                       /* steps over which the scales take their mean at most */
 
 typedef struct {
     const unsigned char *kind;                          /* per geom: 1 of the article, 2 of the robot, 0 of anything else */
@@ -32,6 +34,9 @@ typedef struct {
     long long at, over, held;                           /* that step; steps with a press above the limit; steps with a hand on the article while it touches something */
     long long faulty;                                   /* steps that were left out */
     int thing, sunk;                                    /* what it was pressed on most in that step; whether the last step overlapped like that */
+    int span, slot;                                     /* the scales: steps of their mean, 0 where nobody asked for them; the place in ``last`` of the next step */
+    long long when;                                     /* the step with which the highest mean ended */
+    double mean, last[MEAN];                            /* N: the highest mean, and what the scales had to carry beyond the weight in the last ``span`` steps */
 } Hold;
 
 typedef struct Eye {
@@ -50,13 +55,28 @@ typedef struct Eye {
 
 static Eye *eyes;                                       /* one for each robot that is watched */
 
+/* One more step on the scales. */
+static void weigh(Hold *h, long long s, double load) {
+    double sum = 0.;
+    if (!h->span)
+        return;
+    h->last[h->slot] = load;
+    h->slot = (h->slot + 1) % h->span;
+    for (int i = 0; i < h->span; i++)
+        sum += h->last[i];
+    if (sum / h->span > h->mean) {
+        h->mean = sum / h->span;
+        h->when = s;
+    }
+}
+
 /* The press of one step, see score/press.py: the normal forces of everything that touches the article and is no robot, without the part of its weight that
    they carry, while a hand is on it. The step in which one of these overlaps by more than ``deep``, and none did in the step before, is a fault of the contact model and
    tells nothing: a real overlap grows, and when it stays it counts from its second step on. */
 static void press(const Eye *e, Hold *h, long long s) {
     const mjData *d = e->d;
     int hands = 0, others = 0, sunk = 0, was = h->sunk, n = 0, thing[THINGS];
-    double sum = 0., up = 0., push[3] = {0., 0., 0.}, on[THINGS];
+    double sum = 0., up = 0., push[3] = {0., 0., 0.}, on[THINGS], load = 0., pan[THINGS][3];
     for (int c = 0; c < d->ncon; c++) {
         int a = d->contact[c].geom[0], b = d->contact[c].geom[1];
         if (a < 0 || b < 0 || (h->kind[a] == 1) == (h->kind[b] == 1))
@@ -69,8 +89,10 @@ static void press(const Eye *e, Hold *h, long long s) {
         }
     }
     h->sunk = sunk;
-    if (!hands || !others)
+    if (!hands || !others) {
+        weigh(h, s, 0.);
         return;
+    }
     if (sunk && !was) {
         h->faulty++;
         return;
@@ -96,15 +118,26 @@ static void press(const Eye *e, Hold *h, long long s) {
             k++;
         if (k == n && n < THINGS) {
             thing[n] = other;
+            pan[n][0] = pan[n][1] = pan[n][2] = 0.;
             on[n++] = 0.;
         }
-        if (k < THINGS)
+        if (k < THINGS) {
             on[k] += wrench[0];
+            for (int i = 0; i < 3; i++)
+                pan[k][i] += sign * x->frame[i] * wrench[0];
+        } else {
+            load += wrench[0];
+        }
     }
     double hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2]);
-    if (!(hand > 0.) || !n)
+    if (!(hand > 0.) || !n) {
+        weigh(h, s, 0.);
         return;
+    }
     double borne = up > h->weight ? h->weight : up > 0. ? up : 0., f = sum - borne;
+    for (int i = 0; i < n; i++)
+        load += sqrt(pan[i][0] * pan[i][0] + pan[i][1] * pan[i][1] + pan[i][2] * pan[i][2]);
+    weigh(h, s, load - borne);
     h->held++;
     h->over += f > h->limit;
     if ((f < hand ? f : hand) > h->push)

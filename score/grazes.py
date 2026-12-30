@@ -89,9 +89,9 @@ def _shut(lib, eye, kernel, *_held):
 
 
 class Grazes:
-    def __init__(self):
+    def __init__(self, scale=False):
         self.robot, self.seen, self.open, self.looks, self.eye, self.read, self.phase = None, [], {}, [], None, 0, ""
-        self.press = Press()                # looks through the same eye
+        self.press = Press(scale)           # looks through the same eye
 
     # --- looking -------------------------------------------------------------------------------
     def _start(self, robot):
