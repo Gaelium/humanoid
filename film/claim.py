@@ -5,6 +5,7 @@ It is read from the result file of the claim (score/results/*.json) every time a
 in words that stay true as long as they follow from the files of the hand. ``read`` refuses a comparison that the claim did not win, and one that STATUS.md does not call
 verified, with these very numbers in its first table. film/check.py reads it again behind every finished film, and film/proof.py counts the runs of the list (*.csv) once more.
 """
+import csv
 from functools import lru_cache
 import json
 import re
@@ -15,6 +16,7 @@ from . import ROOT, words
 
 SIDES = dict(original=("base", "base"), earlier=("round4", "p3h-r4"), newest=("candidate", "p3j-r6"))        # the bars of the card: what the claim calls a side, and the name in backticks that its row has in STATUS.md
 CALLED = dict(original="original controller", earlier="earlier checked controller", newest="newest checked controller")         # "newest" alone would be wrong: plant/candidate7.py is newer, and nobody has checked it
+ROOMS = dict(same=True, item=True, room=False, both=False)      # the column cell of the list: is the room a familiar one? (score/sets.py: the object, the room or both are new)
 OLDER = "broad"                                             # the hand of these runs. Another one needs its own words
 SEVERAL = 3, 10                                             # "several times as heavy" is said from this many times up to less than that many: twice is not several, and ten times would be said too little
 GRAMS = re.compile(r"Each hand has a force sensor, .* weighs (\d+) g as drawn, (\d+) g (?:here|in the simulation)")          # the cards drawn before 28 December 2026
@@ -67,8 +69,9 @@ def missing(x, texts):
     return [f"its card gives the wrist {told[0]} g as drawn and {told[1]} g in the simulation, today it is {now[0]} g and {now[1]} g. Drawn again, it gives no number"] * (told != now)
 
 
-def table():
-    """The first table of STATUS.md, the one with the scores of the newest claim: {name in backticks: {column: the first number there}}. What stands in later tables says nothing here."""
+def table(apart=False):
+    """The first table of STATUS.md, the one with the scores of the newest claim: {name in backticks: {column: the first number there}}. What stands in later tables says nothing here. apart: the two numbers in brackets behind
+    it instead, familiar and unfamiliar rooms, where a cell has them."""
     rows, begun = [], False
     for line in (ROOT / "STATUS.md").read_text().splitlines():
         if line.startswith("|"):
@@ -77,11 +80,24 @@ def table():
         elif begun:
             break
     head = rows[0] if rows else []
-    return {name[1]: {column: int(n[0]) for column, x in zip(head[1:], row[1:]) if (n := re.match(r"\d+", x))} for row in rows[2:] if (name := re.search(r"`([\w-]+)`", row[0]))}
+    got = (lambda x: (n := re.match(r"\d+ \((\d+) \+ (\d+)\)", x)) and [int(n[1]), int(n[2])]) if apart else lambda x: (n := re.match(r"\d+", x)) and int(n[0])
+    return {name[1]: {column: n for column, x in zip(head[1:], row[1:]) if (n := got(x)) is not None} for row in rows[2:] if (name := re.search(r"`([\w-]+)`", row[0]))}
+
+
+def rooms(path, controller):
+    """{side of the cards: [[delivered, of] in familiar rooms, [delivered, of] in unfamiliar ones]} as a first build, from the rows of the list beside the result file"""
+    out = {k: [[0, 0], [0, 0]] for k in SIDES}
+    with open((ROOT / path).with_suffix(".csv")) as rows:
+        for r in csv.DictReader(rows):
+            for k, (side, _) in SIDES.items():
+                if (r["side"], r["controller"], r["condition"]) == (side, controller, "firstbuild"):
+                    z = out[k][not ROOMS[r["cell"]]]
+                    z[0], z[1] = z[0] + int(r["delivered_with_touch"]), z[1] + 1
+    return out
 
 
 def read(path, controller="camera"):
-    """The claim of the newest checked controller against the original one and against the one before it, all on the same requests as a first build. -> dict(file, sets, of, original, earlier, newest, ...)"""
+    """The claim of the newest checked controller against the original one and against the one before it, all on the same requests as a first build. -> dict(file, sets, of, original, earlier, newest, rooms, ...)"""
     if controller != "camera":
         raise SystemExit(f"{path} has no claim for {controller}: it is about the controller that sees")
     z, found = json.loads((ROOT / path).read_text()), {}
@@ -96,7 +112,10 @@ def read(path, controller="camera"):
     told = {k: page.get(name, {}).get("First build") for k, (_, name) in SIDES.items()}
     if "**Verified gain, in simulation only:**" not in " ".join((ROOT / "STATUS.md").read_text().split()) or told != counts:
         raise SystemExit(f"STATUS.md does not call {', '.join(f'{v} ({k})' for k, v in counts.items())} of {n} verified as a first build: its first table says {told}")
-    return dict(file=path, hand=older(*(h for b in z["batches"] for h in hands(b))), sets=z["sets"], batches=z["batches"], controller=controller, condition="firstbuild", of=n, **counts, limit_N=verdict.TOUCH_N)
+    by, page = rooms(path, controller), table(apart=True)
+    if any([sum(x) for x in zip(*by[k])] != [counts[k], n] or page.get(SIDES[k][1], {}).get("First build", [x[0] for x in by[k]]) != [x[0] for x in by[k]] for k in SIDES):
+        raise SystemExit(f"The counts by rooms do not fit together: the list of {path} says {by}, its result {counts} of {n}, and STATUS.md {page}")
+    return dict(file=path, hand=older(*(h for b in z["batches"] for h in hands(b))), sets=z["sets"], batches=z["batches"], controller=controller, condition="firstbuild", of=n, **counts, rooms=by, limit_N=verdict.TOUCH_N)
 
 
 def said(v):
@@ -114,5 +133,5 @@ def sentences(v):
 
 
 def bars(v):
-    """What stands beside the three bars."""
-    return [f"{CALLED[k]}: {v[k]} of {v['of']}" for k in SIDES]
+    """What stands beside the three bars: the whole count, and the same by rooms, because nearly all that still fails is in unfamiliar ones."""
+    return [f"{CALLED[k]}: {v[k]} of {v['of']}{words.apart(v['rooms'][k])}" for k in SIDES]

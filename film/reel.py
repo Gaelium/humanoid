@@ -33,7 +33,7 @@ def numbers():
     from arm import trial
     from . import mock
     v = claim.read(pick.shots()["reel"]["verified"])
-    out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], earlier=v["earlier"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}", squeeze=f"{force.MOST:g}")
+    out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], earlier=v["earlier"], newest=v["newest"], missed=v["of"] - v["newest"], missed_unfamiliar=v["rooms"]["newest"][1][1] - v["rooms"]["newest"][1][0], limit=f"{v['limit_N']:.0f}", squeeze=f"{force.MOST:g}")
     arms = set()
     for thing in ("block", "spoon"):
         z = mock.forecast(mock.FORECAST, thing, dict(hashes=dict(code=trial.plays_hash())))

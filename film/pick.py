@@ -189,6 +189,35 @@ def count(rs, first, task=None):
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
 
 
+def by_rooms(rs, first, task=None):
+    """The same count apart: [[delivered, of] in familiar rooms, [delivered, of] in unfamiliar ones]"""
+    return [count({i: r for i, r in rs.items() if r["request"]["familiar"] is kind}, first, task) for kind in (True, False)]
+
+
+def apart(name, plan):
+    """{who: every count that the cards of a clip give, told apart by rooms: dict(count, also, whole, beyond)}. A pick is never changed, so this is worked out when a clip is drawn, and film/check.py does it again.
+    also: under the second condition. whole: over all requests, where a card has them because of an aside. beyond: dict(count, rooms) of the requests that the same list holds from other sets than the one that is counted, by the same
+    controller on the same robot under the same errors; only for the robot as drawn, whose card has no checked claim that speaks of other requests"""
+    clip, out = plan["clips"][name], {}
+    by, first, task = rule(*sorted({plan["who"][n]["batch"] for n in clip["of"]})), clip["count_first"], clip.get("count_task")
+    ruled = lambda who, condition: by_one_rule({"": runs(who, condition)}, by)[""]
+    for n in clip["of"]:
+        if n in clip.get("uncounted", ()):
+            continue
+        who = plan["who"][n]
+        out[n] = dict(count=by_rooms(ruled(who, clip["condition"]), first, task))
+        if other := clip.get("count_also"):
+            out[n]["also"] = by_rooms(ruled(who, other), first, task)
+            sets_ = {r["request"]["set"] for r in table.load([who["batch"]])[0]} - {who.get("set", plan["set"])}
+            rest = {(s, i): r for s in sorted(sets_) for i, r in ruled(dict(who, set=s), clip["condition"]).items()}
+            if rest:
+                two = [[sum(r["delivered_with_touch"] for r in z), len(z)] for kind in (True, False) for z in [[r for r in rest.values() if r["request"]["familiar"] is kind]]]
+                out[n]["beyond"] = dict(count=[sum(x) for x in zip(*two)], rooms=two)
+        if who.get("aside"):
+            out[n]["whole"] = by_rooms(ruled(who, clip["condition"]), 10**6)
+    return out
+
+
 def aside(who, condition):
     """The limit that a card names beside a count. "{gentle}" in it is worked out here and never typed in: how many of the delivered runs pressed no object on its support with more than
     verdict.PRESS_N. A batch from before that measure takes it from the batches "pressed", which made the very same runs once more: same request and options, same final state. Waits while

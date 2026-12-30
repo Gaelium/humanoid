@@ -7,7 +7,7 @@ import numpy as np
 
 import bodies
 from control import force as squeeze
-from score import conditions, controllers, observe, verdict
+from score import conditions, controllers, observe, verdict, way
 
 from . import look
 
@@ -70,8 +70,10 @@ ROOM = (("surface", "table"), ("draining_board", "draining board"), ("basin", "s
         ("lip.*|tap|spout", "sink"), ("neighbor.*", "canister"), ("back_wall|partition.*", "wall"), ("side_return|opposite_return|observed_side.*", "side panel"),
         ("upper_shelf|shelf_side.*", "shelf"), ("lintel|sill|side.*|inside_back", "cabinet"), ("case|plinth|panel.*|knob.*|edge.*|bench", "cabinet below"), ("floor", "floor"),
         ("box|caster|leftmast|rightmast|cross_tie|riser-1|camera_seat|depth_unit", "robot body"))           # an arm can hit its own robot: dev150 request 9 with the second candidate
+SLIP_MM = 8.            # robot/home.py, gate "slip": as far as the object may move in a hand that has to hold it. No verdict of today asks for this gate
 AGAIN = 1.              # s: a part that the robot touches again within this time is one event, not two
 LATE = .0075            # s, one tick and a half
+CAUGHT = 4              # ticks of 5 ms that a hand has to hold what fell, or it was not caught yet
 
 
 def lookup(name, table):
@@ -377,6 +379,42 @@ def grip(r, hands):
     return how and (f"{name} did not get a firm grip on the {it}" + " at first" * (how == "late"), "no firm grip at first" if how == "late" else "did not get a firm grip", who) or None
 
 
+def sank(r):
+    """The deepest fall of the object between the first grip and the release that no scoring rule calls a drop, because a finger still touched it or because it was short: (when it began, mm), or None. From every tick of the run
+    (metrics.track, score/way.py), so None too for a record from before those were kept. It begins when no hand has both fingers on the object any more, and ends when a hand has held it again for CAUGHT ticks, in the air all the while."""
+    m = r["metrics"]
+    if "slip" not in r["events"] or not m.get("track"):
+        return None
+    rows, w = way.ticks(m["track"]), m["observed"]["windows"]
+    t, z, bits = rows[:, 0], 1e3 * rows[:, 3], rows[:, 6].astype(int)
+    firm, best = (bits & 3 == 3) | (bits & 12 == 12), None
+    n, last = np.searchsorted(t, w["take"] - 1e-6), np.searchsorted(t, w["release"] - 1e-6)
+    while n < last:
+        if firm[n] or not n:
+            n += 1
+            continue
+        end = next((k for k in range(n, last - CAUGHT + 1) if firm[k:k + CAUGHT].all()), None)
+        if end is None:
+            break                               # nobody held it again before the release: that is no catch
+        mm = z[n - 1] - z[n - 1:end + 1].min()
+        if mm >= SLIP_MM and mm <= m["drift_mm"] + 1. and not (bits[n:end + 1] & way.REST).any() and (best is None or mm > best[1]):
+            best = float(t[n]), float(mm)
+        n = end + CAUGHT
+    return best
+
+
+def slipped(r):
+    """What a card has to tell of an object that moved in the grip by more than SLIP_MM, although no verdict counts it: (when or None, sentence, short, did it fall), or None when it did not."""
+    if "slip" not in r["events"] or not r["executed"]:
+        return None
+    it = noun(r)
+    if not (fell := sank(r)):
+        return None, f"The {it} slipped {beside(r['metrics']['drift_mm'], SLIP_MM)} mm in the grip", "slipped in the grip", False
+    share = r["metrics"]["observed"]["windows"]["share"]
+    how = f"When the first hand let go, the second one did not hold the {it} firmly" if share is not None and fell[0] >= share - 1e-6 else f"The grip on the {it} failed for a moment"
+    return fell[0], f"{how}: it fell {fell[1]:.0f} mm and was caught", "fell and was caught", True
+
+
 def hard(r):
     """The first hard hit of a run (metrics.hits, score/verdict.py), or None. A record from before the rule for hits has none."""
     return min(verdict.hard_hits(r), key=lambda z: z["start"], default=None)
@@ -417,7 +455,7 @@ def moved(r):
 
 
 def moments(take):
-    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard, ajar}]. Times are those of the scorer, only that
+    """What a viewer should see happen, in order: [{t, text, short, bad, at, counts, missed, brief, hard, ajar, caught}]. Times are those of the scorer, only that
     of a contact is its first touch, see began.
     at      where: places, or "article" or the letter of a hand, which film/draw.py looks up
     counts  this alone costs the headline
@@ -426,13 +464,14 @@ def moments(take):
     missed  the part, when the camera had missed what was touched, else ""
     brief   a contact without 20 ms in one piece: no collision for the scorer. Named when the camera had missed the part, or when the run
             is delivered, because a viewer can see it. "brushed" when the record says that it was no hard hit, "touched" when it does not know
-    ajar    the accident is a light touch while feeling, with a hand that stood less open than planned: the card says that the rule makes it a collision, not its force"""
+    ajar    the accident is a light touch while feeling, with a hand that stood less open than planned: the card says that the rule makes it a collision, not its force
+    caught  the object fell and a hand caught it. No rule counts that, and a viewer sees it: told in every run that was delivered, and in the others where no lost grip or drop says it already"""
     r, about = take["record"], take["about"]
     m, article, task = r["metrics"], about["article"], r["request"]["task"]
     seen, missed, out, lost, accident = m.get("observed") or dict(touches=[], accident_s=None), unseen(r), [], not r["delivered_with_touch"], None
 
-    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False, hard=False, ajar=False):
-        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief, hard=hard, ajar=ajar))
+    def add(t, text, short, bad=True, at=(), counts=False, missed="", brief=False, hard=False, ajar=False, caught=False):
+        out.append(dict(t=float(t), text=text, short=short, bad=bad, at=list(at), counts=counts, missed=missed, brief=brief, hard=hard, ajar=ajar, caught=caught))
     pressed, t0 = [z for z in seen["touches"] if z["peak_N"] > verdict.TOUCH_N], seen["accident_s"]
     if t0 is not None:
         a, b, at = contact(take, t0) or (*m["interference"], None)
@@ -491,6 +530,9 @@ def moments(take):
                                    ("solver", "The simulation became unstable", "simulator broke"), ("error", "The program broke", "program broke")):
             if event in r["event_s"]:
                 add(r["event_s"][event], text, few, counts=True)
+    told = lost and (bool(seen.get("drop")) or bool(m.get("first_loss")) and bool(grip(r, about["hands"])))
+    if not told and m.get("track") and (z := slipped(r)) and z[3]:
+        add(*z[:3], lost, at=["article"], caught=True)
     return sorted(out, key=lambda z: z["t"])
 
 
@@ -535,15 +577,17 @@ def decided(r, moments):
 
 
 def pressed(r):
-    """How hard the object was pressed on what carries it, for a run that was delivered: a press above PRESS_N is in no verdict, so the card has to say it."""
-    peak, it = verdict.press_N(r), noun(r)
+    """What a run that was delivered did not do, and what no verdict counts, so that the card has to say it: how hard the object was pressed on what carries it, where that is above PRESS_N, and that it slipped or fell in the
+    hands. After a fall no card says "no drop": a viewer sees one, so it says what the rule makes of it."""
+    peak, it, slip = verdict.press_N(r), noun(r), slipped(r)
+    clean = "No collision and no drop" if not slip else f"No collision. {slip[1]}. The scoring rule does not count that as a drop" if slip[3] else f"No collision and no drop. {slip[1]}"
     if peak is None and r["request"]["task"] not in OPEN:
         when = " before and after the wiping" * (r["request"]["task"] in ("scrubber", "palmbrush"))           # while it wipes the task has its own limit, see ending
-        return f"No collision and no drop. How hard the {it} was pressed on its support{when} was not recorded"
+        return f"{clean}. How hard the {it} was pressed on its support{when} was not recorded"
     if (peak or 0.) <= verdict.PRESS_N:
-        return "No collision, no drop, and nothing was pressed too hard"
+        return f"{clean}. Nothing was pressed too hard" if slip else "No collision, no drop, and nothing was pressed too hard"
     z = r["metrics"]["press"]
-    return (f"No collision and no drop. The {it} pressed on the {thing(z['thing'], (), r['request']['task'])} with up to {beside(peak, verdict.PRESS_N)} N, above {verdict.PRESS_N:.0f} N for {round(z['over_ms']) if z['over_ms'] >= 10. else z['over_ms']:g} ms. "
+    return (f"{clean}. The {it} pressed on the {thing(z['thing'], (), r['request']['task'])} with up to {beside(peak, verdict.PRESS_N)} N, above {verdict.PRESS_N:.0f} N for {round(z['over_ms']) if z['over_ms'] >= 10. else z['over_ms']:g} ms. "
             "That is not gentle, but it fails no run")
 
 
@@ -590,10 +634,10 @@ def cause(r):
 UNBUILT = "These hands are not built. The time that they need to close is calculated and was never measured"
 UNMADE = "Nothing of this robot is built. The time that its hands need to close and the weight of its wrists are calculated and were never measured"
 WRIST = "Wrists: as drawn, shown as boxes"
-BOXED = "The wrists are shown as the simulation has them: as plain boxes, as large as the drawing makes them"
-SENSED = "Each hand has a force sensor. It errs here as a real one should by calculation, and no real one has been tried"
-LEFT = (("play:", "most of the play in the wrists"), ("bending", "all bending"), ("friction", "the friction of their gears and belts"), ("a hand that falls", "hands that fall when the power goes off"),
-        ("the end of the way up", "that a hand can tilt up by only about 20 degrees"), ("cables", "moving cables"), ("noise", "the noise and drift of a real force sensor"), ("parts that break", "everything that breaks or slips"))       # by how each entry of bodies.LEFT_OUT begins
+BOXED = "The wrists are shown as the simulation has them: as plain boxes, as large as the drawing makes them. Two more boxes in each arm stand for weight alone and are not shown"        # film/look.py, WEIGHT
+SENSED = "Each hand has a force sensor. It errs here, with noise and drift that are calculated or assumed, and no real one has been tried"
+LEFT = (("play:", "part of the play in the wrists"), ("bending", "all bending"), ("friction", "the friction of their gears and belts"), ("a hand that falls", "hands that fall when the power goes off"),
+        ("the end of the way up", "that a hand can tilt up by only about 20 degrees"), ("cables", "moving cables"), ("noise", "that a real force sensor creeps and its zero can jump"), ("parts that break", "everything that breaks or slips"))       # by how each entry of bodies.LEFT_OUT begins
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
 SEVENTH = {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"}        # the steps of round 7 were found on once02 and once03 too, on which the claim about those of plant/candidate6.py was read
@@ -664,15 +708,31 @@ def asked(r):
 
 
 # --- the run among others ----------------------------------------------------------------------------
+def apart(rooms, short=False):
+    """A count told apart by rooms, to be put behind it. rooms: [[delivered, of], [delivered, of]], familiar ones first, or None. Never one count for both without it: the familiar rooms are the easy ones, and a stranger can't know that."""
+    if not rooms:
+        return ""
+    (a, n), (b, k) = rooms
+    if not (n and k):
+        return f", all in {'familiar' if n else 'unfamiliar'} rooms"
+    return f" (familiar rooms {a} of {n}, unfamiliar {b} of {k})" if short else f", {a} of {n} in familiar rooms and {b} of {k} in unfamiliar ones"
+
+
+def beyond(ref):
+    """The count of the requests that the same list holds beside those of the development set, as a sentence. Empty when there are none."""
+    z = (ref.get("rooms") or {}).get("beyond")
+    return f"The same list holds {z['count'][1]} requests from outside that set: {z['count'][0]} of them were delivered with these errors{apart(z['rooms'])}" if z else ""
+
+
 def told(ref, c):
-    """The count that a run belongs to. c: the condition in its record, because a count without injected errors has none to point at."""
+    """The count that a run belongs to, and beside it the same count by rooms (film/pick.py, apart). c: the condition in its record, because a count without injected errors has none to point at."""
     if ref.get("unscored"):
         return "Not scored yet: no list has scored this body with these hands and this controller"
-    (done, of), what = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests"
+    (done, of), what, rooms = ref["count"], f"{NOUNS[ref['count_task']]} requests" if ref.get("count_task") else "requests", ref.get("rooms") or {}
     if also := ref.get("also"):             # two counts of the same requests on the same robot: each beside the errors that it belongs to
         by = lambda c: f"these errors ({', '.join(injected(c))})" if injected(c) else "no errors injected"
-        return f"This robot with this controller delivered {done} of {of} requests with {by(c)}, and {also['count'][0]} of {also['count'][1]} with {by(conditions.CONDITIONS[also['condition']].record())}" + f" ({ref['label']})" * bool(ref.get("label"))
-    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
+        return f"This robot with this controller delivered {done} of {of} requests with {by(c)}{apart(rooms.get('count'))}, and {also['count'][0]} of {also['count'][1]} with {by(conditions.CONDITIONS[also['condition']].record())}{apart(rooms.get('also'))}" + f" ({ref['label']})" * bool(ref.get("label"))
+    return f"{done} of {of} {what} delivered by this controller with {'these errors' if injected(c) else 'no errors injected'}{apart(rooms.get('count'))}" + (f" ({'; '.join(filter(None, (ref.get('label'), ref.get('aside'))))})" if ref.get("label") else "") if of else f"There is no count yet: {'this list holds only the run that is shown here' if ref.get('uncounted') else 'the batch is not finished'}"
 
 
 def ruled(r, ref):
@@ -692,6 +752,6 @@ def source(take, label=""):
 def said(take, moments, ref):
     """Everything that the clips say about one run, by where it stands. moments: those of this module for this take."""
     r = take["record"]
-    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), left_out=left_out(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), errors=errors(r["condition"]),
+    return dict(title=TASKS[r["request"]["task"]], where=room(r), robot=" | ".join(robot(r)), drawn=drawn(r), unbuilt=unbuilt(r), left_out=left_out(r), developed=developed(r, ref), controller=controller(r), controller_short=controller(r, True), given=given(r), beyond=beyond(ref), errors=errors(r["condition"]),
                 errors_short=errors(r["condition"], True), asked=asked(r), steps=steps(take) if r["executed"] else [], moments=moments, reason=reason(r, moments), cause=cause(r), often=often(ref),
                 short="" if r["delivered_with_touch"] else short(r, moments), count=told(ref, r["condition"]), rule=ruled(r, ref), assumed=assumed(r), sensor=sensor(r), source=source(take))

@@ -23,7 +23,7 @@ from .board import drawing
 from .clip import AMBER, FPS, GREEN, GREY, H, INK, NAVY, RED, TEAL, W, WHITE, face, put
 
 HOLD = 1.5              # s the picture stops at the first event
-CARD, LONGEST = 4., 13. # s of end card: at least, and at most
+CARD, LONGEST = 4., 16. # s of end card: at least, and at most
 READ = 6.5              # words a second, for somebody who has just seen what the card is about
 LAST = 1.               # s of the last picture before the card
 RING = 2.5              # s of the run that a ring stays
@@ -48,11 +48,11 @@ class Take(dict):
         self["touches"] = [(row[0], name(row[1]), name(row[2]), row[3:].tolist()) for row in z["touches"]]
         self.moments = words.moments(self) if r["executed"] else []
         self.steps = words.steps(self) if r["executed"] else []
-        self.first = next((z for z in self.moments if z["bad"]), None)
+        self.first = next((z for z in self.moments if z["bad"]), None) or next((z for z in self.moments if z["caught"]), None)          # what fell and was caught fails no run, and a viewer sees it
         for z in self.moments:
             z["at"] = [self.place(z["t"], x) for x in z["at"]]
             z["part"] = next((b for t, _, b, _ in self["touches"] if z["missed"] and b in words.unseen(r) and abs(t - z["t"]) < .03), "")
-        self.marked = [z for z in self.moments if z["bad"] and z["at"]]
+        self.marked = [z for z in self.moments if (z["bad"] or z["caught"]) and z["at"]]
 
     def load(self, folder):
         """The model and the positions, if the files are those that the replay left. -> all that is in take.npz"""
@@ -92,6 +92,11 @@ class Take(dict):
     def step(self, t):
         """What the robot is trying at this time, in words."""
         return next((text for at, text in reversed(self.steps) if at <= t + 1e-6), "")
+
+
+def tone(z):
+    """The colour of what happened: red for what fails a run (and for the events of the mock arm, which don't say), amber for what fails none and is no part of the plan, else teal."""
+    return RED if z.get("bad", True) else AMBER if z.get("caught") else TEAL
 
 
 def ring(scene, center):
@@ -158,7 +163,7 @@ class Eye:
         out = Image.fromarray(self.r.render())
         if on:
             for point, _ in self.spots(event, cam):
-                self.mark(out, view.project(point, cam, *self.size), f"{event['missed']} the robot had not seen" if event["missed"] and self.size[0] > W // 3 else "")
+                self.mark(out, view.project(point, cam, *self.size), f"{event['missed']} the robot had not seen" if event["missed"] and self.size[0] > W // 3 else "", tone(event))
         return out
 
     def dress(self, scene):
@@ -166,15 +171,15 @@ class Eye:
         if self.ring is not None:
             ring(scene, self.ring)
 
-    def mark(self, picture, spot, label=""):
+    def mark(self, picture, spot, label="", color=RED):
         draw, (x, y), r = ImageDraw.Draw(picture), spot, round(.055 * self.size[1])
-        for k, color in ((5, INK), (0, RED)):
-            draw.ellipse((x - r - k, y - r - k, x + r + k, y + r + k), outline=color, width=6 + k // 2)
+        for k, shade in ((5, INK), (0, color)):
+            draw.ellipse((x - r - k, y - r - k, x + r + k, y + r + k), outline=shade, width=6 + k // 2)
         if label:
             wide, (w, h) = draw.textlength(label, font=face(28, True)) + 28, self.size
             middle = min(max(8, x - wide / 2), w - wide - 8)
             places = (x + r + 14, y - 19), (x - r - 14 - wide, y - 19), (middle, max(STEPS, y + r + 14)), (middle, y - r - 14 - 39)
-            pill(draw, *next(((a, b) for a, b in places if 8 <= a <= w - wide - 8 and STEPS <= b <= h - PLACE), places[2]), label, 28, RED)
+            pill(draw, *next(((a, b) for a, b in places if 8 <= a <= w - wide - 8 and STEPS <= b <= h - PLACE), places[2]), label, 28, color)
 
     def close(self):
         self.r.close()
@@ -281,7 +286,7 @@ def bar(draw, takes_t, end, first, y, x0=24, x1=W - 24, phases=()):
         draw.line((at(t), y - 3, at(t), y + 17), fill=NAVY, width=3)
     if first and takes_t >= first["t"] - 1e-6:
         x = at(first["t"])
-        draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=RED, outline=INK)
+        draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=tone(first), outline=INK)
 
 
 def card(picture, rows, good, gap=24, most=4, top=262, whole=False):
@@ -367,21 +372,27 @@ def told_added(draw, r):
 
 # --- one run -----------------------------------------------------------------------------------
 CLOSE, WIDE = (1290, 822), (590, 442)
+LOW = 958               # px: no word beside the picture stands lower, because the mark on the line of the run begins at 962
 
 
 def side(draw, r, shown):
-    """The column beside the picture."""
-    x, y, wide = 1314, 128 + WIDE[1] + 22, WIDE[0] - 8
-    y = put(draw, x, y, "Controller", 26, TEAL, True)
-    n = len(words.switches(r["options"]))
-    many, rows = n > 3, 3 + (n > 3) + (n > 19)           # plant/candidate6.py has 19 and plant/candidate7.py 24, whose newest names stand last
-    y = put(draw, x, y, who(draw, r, 26 if many else 30, wide, rows), 26 if many else 30, width=wide, most=rows) + 10 - 7 * many
-    y = put(draw, x, y, "What is off, unknown to the robot", 26, TEAL, True)
-    y = put(draw, x, y, words.errors(r["condition"]).split(": ", 1)[-1], 28, width=wide, most=5) + 10
-    if shown:
-        y = put(draw, x, y, "What went wrong", 26, RED, True)
-        for z in shown[:max(1, (960 - y) // 34)]:
-            y = put(draw, x, y, f"{z['t']:.1f} s: {z['short']}", 26, width=wide)
+    """The column beside the picture. It ends above LOW, where the line of the run and its mark begin: with many switches it names fewer of them, so that there is always room for what went wrong. -> y below it"""
+    x, wide, n = 1314, WIDE[0] - 8, len(words.switches(r["options"]))
+    many, most = n > 3, 3 + (n > 3) + (n > 19)           # plant/candidate6.py has 19 and plant/candidate7.py 24, whose newest names stand last
+
+    def written(d, rows, shown):
+        y = put(d, x, 128 + WIDE[1] + 14, "Controller", 26, TEAL, True)
+        y = put(d, x, y, who(d, r, 26 if many else 30, wide, rows), 26 if many else 30, width=wide, most=rows) + 10 - 6 * many
+        y = put(d, x, y, "What is off, unknown to the robot", 26, TEAL, True)
+        y = put(d, x, y, words.errors(r["condition"]).split(": ", 1)[-1], 26 if many else 28, width=wide, most=5) + 10 - 4 * many
+        if shown:
+            y = put(d, x, y, "What went wrong" if shown[0]["bad"] else "What happened", 26, tone(shown[0]), True)
+            for z in shown[:max(1, (LOW - y) // 33)]:
+                y = put(d, x, y, f"{z['t']:.1f} s: {z['short']}", 26, width=wide)
+        return y
+    sheet = ImageDraw.Draw(Image.new("RGB", (W, H)))
+    rows = next((k for k in range(most, 1, -1) if written(sheet, k, [dict(t=0., short="hit it", bad=True)]) <= LOW), 2)
+    return written(draw, rows, shown)
 
 
 def ran(refs):
@@ -402,14 +413,14 @@ def last_card(take, ref):
     word, color = verdict_words(r)
     how = f"A replay in MuJoCo {MUJOCO} that ends in the same state as the {ran([ref])} run." if r["executed"] else "The planner refused, so this is a still picture of the start."
     rows = [(word, 96, color, True), (words.reason(r, take.moments), 44, WHITE, False)] + [(words.cause(r) + "." + words.often(ref), 40, AMBER, True)] * (r["cause"] != "none")
-    more = [words.given(r), words.ruled(r, ref), words.developed(r, ref), *(() if ref.get("verified") or words.designed(r) else (*words.assumed(r), words.sensor(r))), *(() if words.designed(r) else (words.drawn(r), words.unbuilt(r)))]
+    more = [words.given(r), words.ruled(r, ref), words.developed(r, ref), words.beyond(ref), *(() if ref.get("verified") or words.designed(r) else (*words.assumed(r), words.sensor(r))), *(() if words.designed(r) else (words.drawn(r), words.unbuilt(r)))]
     return rows + [(words.told(ref, r["condition"]) + ".", 40, WHITE, True)] * (not ref.get("verified")) + [(x + ".", 32, WHITE, False) for x in more if x] + [(words.source(take, "" if ref["count"][1] else label) + f". {how} Not a real robot.", 28, GREY, False)]
 
 
 def counted(take, ref):
     """The second card of one run, where a claim was checked: the count of the set that the programs were developed on, small, and below it the checked count with its limits. -> what film/pairs.py asks for"""
     r = take["record"]
-    heads = [(words.told(ref, r["condition"]) + ".", 34, GREY)] + [(words.tuned([take]) + ".", 34, GREY)] * bool(words.tuned([take]))
+    heads = [(words.told(ref, r["condition"]) + ".", 32, GREY)] + [(words.tuned([take]) + ".", 32, GREY)] * bool(words.tuned([take]))
     return heads, ref["verified"], [x + "." for x in words.assumed(r)]
 
 
@@ -456,14 +467,14 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
             bar(draw, t, end, first, 976, phases=take["about"]["phases"])
         else:
             header(draw, title, second, "still picture")
-        side(draw, r, [z for z in so_far if z["bad"]])
+        side(draw, r, [z for z in so_far if z["bad"] or z.get("caught")])
         for n, text in enumerate(reversed(words.robot(r))):             # on the picture that shows the whole robot
             pill(draw, 1324, 530 - 40 * n, text, clip.lines(draw, text, 26, WIDE[0] - 48, True, 1)[1], INK, WHITE)
         elsewhere(draw, eyes[0], t)
         pill(draw, 20, 146, f"Step: {take.step(t)}" if r["executed"] else "The robot does not move", 34, INK, WHITE)
         z = event or (so_far[-1] if so_far else None)
         if z:
-            put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, RED if z["bad"] else TEAL, True, width=W - 48)
+            put(draw, 24, 1010, f"{z['t']:.1f} s: {z['text']}", 40, tone(z), True, width=W - 48)
         elif not r["executed"]:
             put(draw, 24, 1010, f"{words.reason(r, [])} {words.cause(r)}.", 40, RED, True, width=W - 48)
         else:
@@ -474,9 +485,9 @@ def single(take, ref, out, speed=1., watch=None, stills=None):
     rows, more = last_card(take, ref), dict(sensor=words.sensor(r), **owes([r], [ref]))
     if ref.get("verified"):
         result = counted(take, ref)
-        more = dict(second=lambda p: pairs.result(p, *result), card_says=[x[0] for x in rows] + pairs.says(*result), **owes([r], [ref]))
+        more = dict(second=lambda p: pairs.result(p, *result), second_s=reading(pairs.says(*result), RESULT_S), card_says=[x[0] for x in rows] + pairs.says(*result), **owes([r], [ref]))
     elif words.designed(r):
-        more.update(second=lambda p: page(p, ROBOT, about(r)), second_s=reading(about(r), 20.), card_says=[x[0] for x in rows] + [ROBOT, *about(r)])
+        more.update(second=lambda p: page(p, ROBOT, about(r)), second_s=reading(about(r), RESULT_S), card_says=[x[0] for x in rows] + [ROBOT, *about(r)])
     clock = Clock(end, speed, first and first["t"])
     try:
         return roll(out, clock, frame, lambda p: full_card(p, rows, r["delivered_with_touch"]), watch, stills, event=first and first["t"], card_s=reading([x[0] for x in rows[:-1]]),
@@ -495,8 +506,8 @@ def reading(texts, most=LONGEST):
 
 
 def roll(out, clock, frame, ending, watch, stills=None, event=None, card_s=CARD, last_s=LAST, second=None, second_s=None, **more):
-    """Frames, last picture, end card, and after it a second one if there is one, for second_s or RESULT_S seconds. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
-    times, second_s = list(clock), second_s or RESULT_S
+    """Frames, last picture, end card, and after it a second one if there is one, for second_s seconds. With ``stills`` (seconds of the clip) only those pictures are drawn, as PNG files. last_s: how long the last picture stays before the card"""
+    times, second_s = list(clock), second_s or 0.
     event_at = next((n / FPS for n, (t, _) in enumerate(times) if event is not None and t >= event - 1e-6), None)
     if stills is not None:
         names = []
@@ -560,8 +571,8 @@ def pair(takes, refs, out, speed=1., watch=None, stills=None):
                 sign(draw, x + 60, y + 86, 32, r["delivered_with_touch"])
                 draw.text((x + 110, y + 60), word, font=face(44, True), fill=color)
             z = event or next((z for z in reversed(take.moments) if z["t"] <= t + 1e-6), None)          # a touch that is meant is no event, but clip 3 is about it
-            if z and (z["bad"] or not over):
-                fit(draw, x + (420 if over else 20), y + 44, f"{z['t']:.1f} s: {z['text']}", 32, RED if z["bad"] else TEAL, HALF[0] - (440 if over else 40), H - 46)
+            if z and (z["bad"] or z.get("caught") or not over):
+                fit(draw, x + (420 if over else 20), y + 44, f"{z['t']:.1f} s: {z['text']}", 32, tone(z), HALF[0] - (440 if over else 40), H - 46)
         put(draw, 20, H - 44, "The robot is not told: " + ", ".join(injected) if injected else "Nothing is off that the robot is not told.", 28, GREY, width=W - 40)
         return picture
 
@@ -657,7 +668,7 @@ class Tile:
             strip(ImageDraw.Draw(image), self.size, good, "" if good else words.short(r, self.take.moments))
             return image, GREEN if good else RED, True
         if first and t >= first["t"]:
-            put_low(ImageDraw.Draw(image), self.size, first["short"])
+            put_low(ImageDraw.Draw(image), self.size, first["short"], tone(first))
             return image, AMBER, False
         return image, WHITE, False
 
@@ -671,7 +682,8 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     done, of = refs[0].get("whole", (0, 0))
     verified = refs[0].get("verified")
     r0, owed = takes[0]["record"], owes([z["record"] for z in takes], refs)
-    more = [] if verified else [x for x in (old, f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}" * bool(of), owed.get("developed"), *words.assumed(r0), words.sensor(r0), words.drawn(r0), owed.get("unbuilt")) if x]
+    rooms = refs[0].get("rooms") or {}
+    more = [] if verified else [x for x in (old, f"Of all {of} requests of this list {done} were delivered, {refs[0].get('aside')}" * bool(of), f"Of the {of} it delivered{words.apart(rooms.get('whole'))[1:]}" * bool(of and rooms.get("whole")), owed.get("developed"), *words.assumed(r0), words.sensor(r0), words.drawn(r0), owed.get("unbuilt")) if x]
     top, foot, name = 128, 134 + 34 * len(more), 42
     wide, high = W // cols, (H - top - foot) // rows
     size = (wide - 8) // 2 * 2, (high - name - 8) // 2 * 2
@@ -720,7 +732,7 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
         done, of = refs[0]["count"]
         text = f"{good} of these {len(takes)} delivered"
         if of != len(takes) and of:
-            text += f"; {done} of the first {of} requests"
+            text += f"; {done} of the first {of} requests{words.apart(rooms.get('count'), True)}"
         put(draw, 24, H - foot + 2, text, 42, bold=True, width=W - 48)
         if line := words.although(takes):
             put(draw, 24, H - 84, line, 28, GREY, width=W - 48)
@@ -731,14 +743,14 @@ def grid(takes, refs, out, speed=1., watch=None, stills=None):
     small = [x + "." for x in (*words.assumed(r0), words.drawn(r0), words.unbuilt(r0), old, f"Every request is shown, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {ran(refs)} runs of batch {refs[0]['batch']}, commit {takes[0]['commit'][:9]}") if x]
     if verified and refs[0]["count"][1] != 2 * len(takes):
         raise SystemExit("The card of a grid with a checked claim speaks of familiar and unfamiliar rooms, and the count is not over both")
-    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests, familiar and unfamiliar rooms", 40, GREY)], dict(sensor=words.sensor(r0), card_s=reading(more), **owed)
+    heads, more_ = [(f"{good} of these {len(takes)} delivered", 64, WHITE), (f"{refs[0]['count'][0]} of the first {refs[0]['count'][1]} requests{words.apart(rooms.get('count')) or ', familiar and unfamiliar rooms'}", 40, GREY)], dict(sensor=words.sensor(r0), card_s=reading(more), **owed)
     if verified:
         from . import pairs
-        more_ = dict(last_s=3., card_s=RESULT_S, card_says=pairs.says(heads, verified, small), **owed)
+        more_ = dict(last_s=3., card_s=reading(pairs.says(heads, verified, small), RESULT_S), card_says=pairs.says(heads, verified, small), **owed)
     return roll(out, clock, frame, ending, watch, stills, cameras=cams, **more_)
 
 
-RESULT_S = 9.           # s that the card with a checked claim stays
+RESULT_S = 30.          # s: the longest that a card of many sentences stays, the one with a checked claim or the one about the robot as drawn
 STRIP = 74              # px, the verdict of a tile with its reason
 
 
@@ -753,10 +765,10 @@ def strip(draw, size, good, why):
         put(draw, 10, y + 39, why, 28, INK, width=size[0] - 16)
 
 
-def put_low(draw, size, text):
+def put_low(draw, size, text, color=RED):
     wide = draw.textlength(text, font=face(26, True))
     draw.rectangle((0, size[1] - 38, min(size[0], wide + 20), size[1]), fill=INK)
-    draw.text((8, size[1] - 36), text, font=face(26, True), fill=RED)
+    draw.text((8, size[1] - 36), text, font=face(26, True), fill=color)
 
 
 # --- command ---------------------------------------------------------------------------------------
@@ -786,8 +798,8 @@ def main(a):
         pick.fixed()
         name, kind, speed, by = a.name or a.clip, z["kind"], z["speed"], pick.how(z)
         who = pick.shots()["who"]
-        rule, often = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip])
-        refs = [dict(r, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], r["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
+        rule, often, rooms = pick.rule(*z["results"]), pick.common(pick.shots()["clips"][a.clip]), pick.apart(a.clip, pick.shots())
+        refs = [dict(r, **{k: v for k, v in (("rooms", rooms.get(r["who"])),) if v}, label=who[r["who"]].get("label", ""), aside=pick.aside(who[r["who"]], r["condition"]), often=often, rule=rule) for row in z["runs"] for r in row]
         if (path := pick.shots()["clips"][a.clip].get("verified")):         # the counts of the claim that separate agents have checked, beside those of these requests
             verified = claim.read(path, refs[0]["controller"])
             if false := proof.verified(verified, claim.sentences(verified)):
@@ -805,7 +817,8 @@ def main(a):
         for r in refs:
             r["rule"] = rule
             try:
-                r["count"] = pick.count(pick.by_one_rule({"": pick.runs(r, r["condition"])}, rule)[""], 10**6)
+                every = pick.by_one_rule({"": pick.runs(r, r["condition"])}, rule)[""]
+                r["count"], r["rooms"] = pick.count(every, 10**6), dict(count=pick.by_rooms(every, 10**6))
             except pick.Waits:
                 pass
             r["label"] = ", ".join(filter(None, ("picked by hand", labels.get(r["batch"]))))
