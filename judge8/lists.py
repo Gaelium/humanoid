@@ -90,7 +90,7 @@ def kept():
     for batch, sets in (("p3l-r7", None), ("p3j-r6", ("dev150", "once01")), ("once02-r6", ("once02",)), ("once03-r6", ("once03",))):
         for x in store.results(batch):
             p, runs = x["params"], (x.get("record") or {}).get("runs") or []
-            if p["controller"] == "camera" and p["planner"].get("unfold") and (sets is None or p["set"] in sets) and len(runs) == 4:
+            if p["controller"] == "camera" and (p.get("planner") or {}).get("unfold") and (sets is None or p["set"] in sets) and len(runs) == 4:
                 out.setdefault((p["set"], p["index"]), (runs[0]["request"]["task"], all(r["delivered_with_touch"] for r in runs), bool(((runs[0]["metrics"].get("controller") or {}).get("feel") or {}).get("on"))))
     todo = []
     for task, n in dict(KEPT).items():
