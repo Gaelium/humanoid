@@ -2,7 +2,7 @@
 trials press and press2 of round 7 have run (plant/jobs/r7).
 
     python -m study13.lists trace > FILE            the runs of round 6 that press while the jaws close or the dish rises, once more with study13/trace.py
-    python -m study13.lists under|deep|turns|whole  one form of FORMS on the 29 dishes of the two trials
+    python -m study13.lists under|deep|turns|over|whole  one form of FORMS on the 29 dishes of the two trials
     python -m study13.lists way|slant               the runs in which the feeling hand presses, with ``over`` of control/feel.py, with ``over`` and ``slant``
 Entry study13.trace:one.
 """
@@ -64,6 +64,7 @@ FORMS = {
     "under": dict(options=dict(gentle=dict(SET, under=.008)), planner=dict(pace=LONGER)),
     "deep": dict(options=dict(gentle=dict(SET, deep=.005)), planner=dict(pace=PACE)),
     "turns": dict(options=dict(gentle=dict(SET, turns=1.4)), planner=dict(pace={k: dict(v, **({} if "level" in k else {"Grip": 1.3})) for k, v in PACE.items()})),
+    "over": dict(options=dict(feel=dict(candidate.OPTIONS["feel"], over=True))),
     "whole": dict(options=dict(gentle=dict(SET, under=.008), feel=dict(candidate.OPTIONS["feel"], over=True, slant=True)), planner=dict(pace=LONGER)),
 }
 
