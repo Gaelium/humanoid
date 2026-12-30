@@ -6,7 +6,7 @@ near the place where the joints say that it is, and moved until it fits. What it
 that posture, and the mounting error of the camera cancels, because the article was seen with the same one. The correction is kept to the end, faded where the arm can't make it (control/edge.py).
 A second look follows right before the entry, where the posture is that of the grasp.
 
-It uses what a controller has: nominal calibration, frame, commands, the shape of the robot, the believed room. The world side is study7/sight.py. It needs a second frame during the run, which
+It uses what a controller has: nominal calibration, frame, commands, the shape of the robot, the believed room. The world side is study17/sight.py. It needs a second frame during the run, which
 the scored robot does not give (score/run.py: one frame before the start). So its runs are studies until the lead allows that frame. ASSUMED: camera and hand are as rigid as in the simulator,
 the hand has the shape of its model, and nothing glossy.
 """
@@ -31,7 +31,7 @@ class Settings:
     patience: float = 1.        # s to wait for it
     think: float = 1.           # s to find the hand in it, while the robot stands. 0.4 to 1.8 s on a slow core of this laptop
     points: int = 300           # fewer on the hand, or
-    rest: float = .0007         # m, a worse fit in the middle: not believed. Where it was wrong by more than 4 mm it was .8 to 1.4 mm or ``firm`` below .004 (227 views, study7/hand.py)
+    rest: float = .0007         # m, a worse fit in the middle: not believed. Where it was wrong by more than 4 mm it was .8 to 1.4 mm or ``firm`` below .004 (227 views, study7/hand.py on int-study7)
     firm: float = .008          # the least share of points whose surface holds the hand in the direction that is held worst. A hand seen flat on could slide
     tries: int = 3              # stops of the reach at which it may look until it has found the hand once
     most: float = .025          # m, a larger correction is not believed
