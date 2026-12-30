@@ -51,6 +51,10 @@ make_s that of its constructor. It is the wall time of this computer, with the w
 Off by default. With ``plan``, which needs ``mass``, the planner knows how large that wrist is: it plans and checks clearances with its boxes (wrist_case, bodies.settings). Without it, it plans for a hand without them.
 Neither planner nor controller is told anything else but the noise and the step of the sensor; the drives balance the design mass. A camera sees the wrist that the robot carries, whatever the planner knows.
 All of it stands among the options of the record, so that no table takes such a run for one of the ordinary robot.
+``gloss`` from 0 to below 1, for the option sight only: hands of a black or glossy surface. This share of the points on them is missing in the frames that the robot takes while it runs (plant/frames.py). Off by default. It
+stands among the options of the record. The other thing that sight takes for granted, the shape of the hand, is a setting of its own: "sight": {"bulk": 0.002} lays a model over the picture whose hand is 2 mm larger
+on every side than the one that the robot has (control/sight.py). The robot itself is never changed.
+metrics.sight says what each of those frames should have found, from the simulator. The controller gets nothing of it.
 ``loads`` true keeps metrics.loads: what every joint drive gave at most and on average against its limits, as read at each tick of 5 ms, and how long wrist drives were at their limits.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
@@ -110,6 +114,10 @@ def scored(p):
     """Raises unless the job is a run that may be scored, or says that it is a study."""
     if p.get("study", False) not in (True, False):
         raise ValueError("study is true or false")
+    if p.get("planner", {}).get("lower") and p["planner"].get("nearer"):
+        raise ValueError("lower and nearer don't go together: the robot would drive in with its arm down, and nobody has looked at that")
+    if p.get("gloss") and not (p.get("options", {}).get("sight") and 0. < p["gloss"] < 1.):
+        raise ValueError("gloss is a share of points from 0 to below 1, and only the option sight looks at the hands")
     mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)] + ["nearer"] * bool(p.get("planner", {}).get("nearer"))
     if mine and not p.get("study"):
         raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
@@ -166,14 +174,15 @@ def _one(p, box):
     if name == "camera":
         case["camera_mount"] = controllers.MOUNT
         there = dict(case, wrist_case=wrist["mass"]) if wrist.get("mass") else case            # the robot in the picture is the one that carries it
-        frames = controllers.picture(there, room, hidden("camera"), **{k: True for k in ("second", "lower", "nearer") if p.get("planner", {}).get(k)})
+        more = {k: True for k in ("second", "lower", "nearer") if control.chosen(p.get("planner", {}).get(k), case["task"])}
+        frames = controllers.picture(there, room, hidden("camera"), **more)
         image = frames[1]
         from robot import home_view
         leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)
-        if p.get("planner", {}).get("second"):
+        if "second" in more:
             from control import see
             leaks.camera(frames[2], see.second(), frames[3])
-        if p.get("planner", {}).get("nearer"):
+        if "nearer" in more:
             from control import nearer
             leaks.camera(frames[-2], nearer.moved(frames[0], nearer.way(case["task"], *frames[:2])), frames[-1])
     broken, plan_s = {}, 0.
@@ -187,7 +196,7 @@ def _one(p, box):
         text = str(error) if isinstance(error, closed.Broken) else traceback.format_exc()
         plan, broken = controllers.Plan(refusal="other"), dict(broke="planner", error=text[-1500:])
     base = dict(format=record.RUN, source="sim", controller=name, body=body, hand=hand, stepper=p.get("stepper", "c"),
-                options=dict(p.get("options", {}), **{k: p[k] for k in ("planner", "wrist") if p.get(k)}),
+                options=dict(p.get("options", {}), **{k: p[k] for k in ("planner", "wrist", "gloss") if p.get(k)}),
                 request={k: request[k] for k in (*record.IDENTITY, "seed")}, refusal=plan.refusal, executed=plan.prog is not None,
                 plan_s=round(plan_s, 3), sim_s=0., duration_s=0., events=["error"] * bool(broken),
                 event_s=dict(error=0.) if broken else {})
@@ -241,12 +250,16 @@ class Built:
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")
         wrist = p.get("wrist", {})
+        sees = control.chosen(p.get("options", {}).get("sight"), prog) and not back      # the controller takes further frames of the robot's own camera (plant/frames.py)
+        if sees and not whole:
+            raise ValueError("The further frame of sight goes with the whole scene moved, offset scene")
         self.robot = build(prog, dict(prog.c, mode="A", seed=hidden("robot"), **({"wrist_unit": wrist["mass"]} if wrist.get("mass") else {})), p.get("options", {}), world=self.world,
                            zero=errors.zero if errors.condition.zero_mrad else None, play=errors.play, seed=hidden("readings"),
                            stepper=sim.STEPPERS[p.get("stepper", "c")], observers=(self.watch, self.grazes, self.way),
                            held=dict(held=True, plan=False)[p.get("start", "plan" if back else "held")],
                            build=conditions.builder(errors if whole else conditions.Errors(conditions.CONDITIONS["none"], 0), start, self.world),
-                           **({"sensors": sim.CELLS[wrist["cell"]]} if wrist.get("cell") else {}))
+                           **({"sensors": sim.CELLS[wrist["cell"]]} if wrist.get("cell") else {}),
+                           **({"own": dict(seed=hidden("camera"), shift=errors.shift, turned=errors.condition.turned, lost=p.get("gloss", 0.))} if sees else {}))
         if back:
             self.player = old.LegacyPlayer(prog, self.robot.spec, self.robot.kin)
             self.player.robot = self.robot
@@ -312,6 +325,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         r["metrics"].update(grazes=z.grazes.report(), track=z.way.track())
     if p.get("loads") and robot.i:
         r["metrics"]["loads"] = loads(robot, m)
+    if getattr(robot, "own", None):
+        r["metrics"]["sight"] = robot.own.looked
     if isinstance(getattr(player, "log", None), dict):
         r["metrics"]["controller"] = player.log         # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name

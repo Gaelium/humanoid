@@ -2,7 +2,8 @@
 
     python -m plant.same8 jobs off            20 jobs, entry score.run:one: the candidate of round 6 with every new switch off
     python -m plant.same8 jobs seven          10 jobs, the same for candidate 7
-    python -m plant.same8 check off|seven BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
+    python -m plant.same8 jobs moved          12 jobs of the studies with sight or nearer once more, now that plant/frames.py takes their frames
+    python -m plant.same8 check off|seven|moved BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
 
 THE RULE, written down on 30 December 2026 before any of these jobs ran. No plan and no result goes into it.
 off     sets dev150, once01, once02, once03, order sha256("round8|same|SET|INDEX"). The first four hand-overs, the first of each of the 14 other tasks, then the first two of all that are left: 20. At least four hand-overs,
@@ -10,6 +11,8 @@ off     sets dev150, once01, once02, once03, order sha256("round8|same|SET|INDEX
         planner of round 6, against p3j-r6, once02-r6 and once03-r6.
 seven   sets dev150 and once01, the first two that the list p3l-r7 runs, order sha256("round8|same seven|SET|INDEX"). The first two shelves, the first four hand-overs, then the first of each of the first four other tasks
         that come up: 10. The same conditions, options and planner of candidate 7, against the rows of p3l-r7 with just these names. No other row of that list is looked at before it is finished.
+moved   the nine jobs with sight that the judge of round 8 had already asked for again (judge8.lists, sight: seven with a moved camera, two with a turned one) and his three jobs with nearer, against the stored rows of study 17. Four
+        hand-overs are not among them: no list with everything off. To be run from the commit that moves the frames and changes nothing else, because the next one charges a look 2 s. What the move renames is left aside (MOVED).
 """
 import hashlib
 import json
@@ -22,6 +25,7 @@ from . import candidate, candidate6, candidate7, same7
 SETS = dict(off=("dev150", "once01", "once02", "once03"), seven=("dev150", "once01"))
 WORD = dict(off="same", seven="same seven")
 ARM = dict(off=dict(options=candidate.OPTIONS, planner=candidate6.PLANNER["camera"]), seven=dict(options=candidate7.OPTIONS, planner=candidate7.PLANNER["camera"]))
+MOVED = "sight", "metrics.sight", "condition.name", "condition.turned", "metrics.seen.assumes"          # where the true errors of each look stand, and the name of a turned camera
 STORED = dict(off=same7.STORED["camera"], seven=dict(dev150="p3l-r7", once01="p3l-r7"))
 
 
@@ -46,6 +50,28 @@ def drawn(what):
 
 def job(what, name, index):
     return dict(set=name, index=index, controller="camera", conditions=candidate.CONDITIONS, contacts="all", **ARM[what])
+
+
+def moved():
+    """[(batch, stored job, the same in the words of today)]"""
+    from judge8 import lists
+    from study17 import sight
+    return [(x[0], p, dict(sight.renewed(p), study=True)) for name, first in (("sight", "p3o-s17"), ("plan", "p3o-s17")) for x in lists.AGAIN[name] if x[0].startswith(first) for p in lists.stored(*x)]
+
+
+def checkmoved(batch):
+    good = total = 0
+    for name, before, now in moved():
+        old, new = runs(name, [before]), runs(batch, [now])
+        for c, d in zip(before["conditions"], now["conditions"]):
+            a, b = old.get((before["set"], before["index"], c)), new.get((now["set"], now["index"], d))
+            odd = differ(a, b, MOVED) if a and b else [("the run", bool(a), bool(b))]
+            looks = [a.get("sight") == b["metrics"].get("sight")] if a and b else []
+            good, total = good + (not odd and all(looks)), total + 1
+            if odd or not all(looks):
+                print(name, before["set"], before["index"], d, f"{len(odd)} fields differ, true errors of the looks equal: {looks}:", "; ".join(f"{k} {x!r} -> {y!r}"[:200] for k, x, y in odd[:6]))
+    print(f"{good} of {total} runs equal in every field, the true errors of the looks included. Not compared: {', '.join(sorted(same7.CLOCK | same7.NUMBER))}, {', '.join(MOVED[2:])}")
+    return int(good < total)
 
 
 def runs(batch, want):
@@ -91,9 +117,9 @@ def check(what, batch):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["jobs"]:
-        for k in drawn(sys.argv[2]):
-            print(json.dumps(job(sys.argv[2], *k)))
+        for p in [z for _, _, z in moved()] if sys.argv[2] == "moved" else [job(sys.argv[2], *k) for k in drawn(sys.argv[2])]:
+            print(json.dumps(p))
     elif sys.argv[1:2] == ["check"]:
-        sys.exit(check(*sys.argv[2:]))
+        sys.exit(checkmoved(sys.argv[3]) if sys.argv[2] == "moved" else check(*sys.argv[2:]))
     else:
         print(__doc__)

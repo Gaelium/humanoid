@@ -34,7 +34,7 @@ def sights(batch):
         for text in f:
             x = json.loads(text)
             for r in x["record"]["runs"] if x["status"] == "done" else ():
-                looks, true, t = ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or [], r.get("sight") or [], -1
+                looks, true, t = ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or [], r.get("sight") or r["metrics"].get("sight") or [], -1
                 was = None
                 for k in looks:
                     if k["at"] != was:

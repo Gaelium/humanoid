@@ -52,6 +52,7 @@ ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the pi
                lower="Assumed, not seen: nothing stands right in front of the robot, where it lowers an arm before it looks",
                nearer="Assumed, not seen: the floor up to 0.3 m farther in is free, where the robot drives closer for a second look",
                wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
+               sight="Assumed: the hands have the shape of their drawing and do not shine, where the robot looks at them before it grips",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
                **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
@@ -292,7 +293,7 @@ def errors(c, short=False):
     """The injected errors: known to the viewer, hidden from the controller. Only the joints are drawn between a least and a most
     (score/conditions.py), so only they are off by "up to" something. The scene moves by exactly this much, in a drawn direction."""
     name = {"none": "no errors", "firstbuild": "errors of a first build", "mid": "medium errors", "tuned": "errors of a tuned robot", "firstbuild-high": "errors of a first build, but higher",
-            "mid-high": "medium errors, but higher"}.get(c["name"], c["name"])
+            "mid-high": "medium errors, but higher", "firstbuild-turned": "errors of a first build, with a turned camera", "mid-turned": "medium errors, with a turned camera"}.get(c["name"], c["name"])
     numbers = injected(c)
     return name if short or not numbers else f"{name}: " + ", ".join(numbers)
 

@@ -68,7 +68,8 @@ Two reasons. The options brought nothing that could be measured (writer's screen
   6  eye: its passive stereo sees steel, glaze and plain blocks as if they had texture, and the controller knows the exact shape of the article. A real
      camera of this kind may see much less. look is an older model that sees through hand and table.
   7  look, eye: score/looks.py missed 8 of 9 new leaks that were planted in pictures. A comparison with a picture rebuilt from the recorded draws would see most of them.
-     sight (study 17, 29 December 2026): the scored robot gives one frame, before it starts, and score/looks.py doesn't know this second one. It is for the lead to allow it.
+     sight, and the planner switch nearer (study 17, 29 December 2026): each needs a second frame of the robot's own camera, and score/looks.py doesn't know that one. The lead has allowed it on 30 December, on the condition
+     that a check with planted leaks passes first. What the frame contains and where every number in it comes from: plant/frames.py.
 Whoever takes one of the options up again closes its points first, and then takes it out of STUDY. The numbers are those of the check.
 """
 from fable.compare import credited

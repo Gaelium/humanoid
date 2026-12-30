@@ -1,10 +1,7 @@
-"""The option sight on another robot: study17/sight.py inside of what bodies/trial.py sets up. Everything simulated."""
-import bodies
-from bodies import trial
+"""The entry of the judge's list with sight on the robot as drawn. Since 30 December 2026 the scored robot gives the further frame itself (plant/frames.py), so this is bodies.trial:one. Everything simulated."""
 from study17 import sight
 
 
 def one(p):
-    trial.allowed(p)
-    with bodies.using(p.get("body", "outboard155"), p.get("hand", "broad")), trial.redrawn(p):
-        return sight.one(p)
+    from bodies import trial
+    return trial.one(sight.renewed(p))

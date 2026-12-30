@@ -1,4 +1,4 @@
-"""See the own hand in the frame of the own fixed camera, and move the hands to where the camera sees the article: option ``sight``, off by default. A STUDY (study 7, 26 December 2026).
+"""See the own hand in the frame of the own fixed camera, and move the hands to where the camera sees the article: option ``sight``, off by default (study 7, 26 December 2026).
 
 The camera saw the article in one place and the arm goes to another, about 10 mm away on a first build. Nothing in the program notices, because camera and arm never look at the same thing. Here they
 do: before the hand reaches into the kitchen it stands open in front of the camera for a moment, the camera takes one more frame, the known shape of the hand is laid over the points
@@ -6,9 +6,10 @@ near the place where the joints say that it is, and moved until it fits. What it
 that posture, and the mounting error of the camera cancels, because the article was seen with the same one. The correction is kept to the end, faded where the arm can't make it (control/edge.py).
 A second look follows right before the entry, where the posture is that of the grasp.
 
-It uses what a controller has: nominal calibration, frame, commands, the shape of the robot, the believed room. The world side is study17/sight.py. It needs a second frame during the run, which
-the scored robot does not give (score/run.py: one frame before the start). So its runs are studies until the lead allows that frame. ASSUMED: camera and hand are as rigid as in the simulator,
-the hand has the shape of its model, and nothing glossy.
+It uses what a controller has: nominal calibration, frame, commands, the shape of the robot, the believed room. The world side is plant/frames.py, which says what a frame contains and where every number in it
+comes from. The scored robot gives that frame since 30 December 2026 (score/run.py), by leave of the lead, and only to this option. Its runs stay studies until package 2 has checked it. ASSUMED: camera and hand are as
+rigid as in the simulator, the hand has the shape of its model, and nothing glossy.
+A turned camera, which shows the hand less far off than the article, it cancels in part only. Under a shelf the arm can't make the correction, so shelves do without: {"skip": ["shelf"]}, control.chosen.
 """
 from dataclasses import dataclass
 
@@ -39,6 +40,8 @@ class Settings:
     fade: float = .04           # m/s at which the correction goes there
     change: float = .008        # m, nor a second one that differs more from the first
     limit: float = 9.           # s in all
+    bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
+                                # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
 
 
 def shapes(m, v, names):
@@ -72,13 +75,19 @@ def least(points, all_):
     return np.min([far(points, s) for s in all_], axis=0) if all_ else np.full(len(points), np.inf)
 
 
-def find(cloud, model, tag):
-    """``cloud``: points of the frame in the start frame of the base. ``model``: anything with m, v and names, set to the joints as commanded.
+def grown(all_, bulk):
+    """The same shapes, ``bulk`` larger on every side. Nothing gets thinner than 1 mm."""
+    return [(kind, p, R, np.where(s > 0., np.maximum(s + bulk, .0005), s)) for kind, p, R, s in all_]
+
+
+def find(cloud, model, tag, bulk=0.):
+    """``cloud``: points of the frame in the start frame of the base. ``model``: anything with m, v and names, set to the joints as commanded. ``bulk``: see Settings.
     -> dict(offset: m, where the camera sees the hand less where the joints say it is, points, rest) or None"""
     from scipy.optimize import least_squares
     m, v = model.m, model.v
     hand = [tag + n for n in HAND]
     mine, other = shapes(m, v, hand), shapes(m, v, [n for n in model.names if n and n not in hand and n not in MOUNT])
+    mine = grown(mine, bulk) if bulk else mine
     cloud = cloud[least(cloud, mine) < NEAR]
     if len(cloud) < LEAST:
         return None
@@ -165,7 +174,7 @@ class Sight(Edge):
         self.model.set(q["a"], q["b"], base=(x, 0., 0.), gaps=tuple(c.jaw[k].open_m for k in "ab"))
         cloud = home_view.calibration("right").cloud(image) + (x, 0., 0.)       # the camera rides on the base
         for k in self.arms:
-            f = find(cloud, self.model, k)
+            f = find(cloud, self.model, k, s.bulk)
             note = dict(at=name, hand=k, **({} if f is None else dict(off_mm=np.round(1e3 * f["offset"], 2).tolist(), points=f["points"], rest_mm=round(1e3 * f["rest"], 2), firm=round(f["firm"], 4))))
             good = f is not None and f["points"] >= s.points and f["rest"] <= s.rest and f["firm"] >= s.firm and np.linalg.norm(f["offset"]) <= s.most \
                 and (k not in self.goals or np.linalg.norm(f["offset"] + self.goals[k][:3]) <= s.change)

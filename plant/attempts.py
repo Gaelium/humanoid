@@ -42,7 +42,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from control import core, eye, feel, gentle, look, retry
+from control import chosen, core, eye, feel, gentle, look, retry
 from rig import g7
 from robot.home import Task
 
@@ -93,14 +93,17 @@ def allowance(prog, options):
 
 
 class Robot(g7.G7Robot):
-    def __init__(self, c, plan, options=None, camera=None, observers=(), **kw):
-        options = options or {}
+    def __init__(self, c, plan, options=None, camera=None, own=None, observers=(), **kw):
+        options = {k: chosen(v, plan) for k, v in (options or {}).items()}
         self.allowed, self.used = allowance(plan, options), Counter()
         longer = copy.deepcopy(plan)
         longer.duration = plan.duration + sum(self.allowed.values())        # recorders and the time limit are sized from this
         self.start = plan.at(0.)[1:3]               # joint goals and place of the base as the program begins
         self.camera = camera                        # plant.camera.Camera, or None
+        self.own = own                              # plant.frames.Own, or None
         super().__init__(c, longer, observers=(self._watch, *observers), **kw)
+        if own:
+            own.begin(self)
         self.plan.duration = self.task.stop = plan.duration
         self.extra = 0.
         self.attempts = 1
@@ -152,7 +155,7 @@ class Robot(g7.G7Robot):
             self.moved = max(self.moved, float(np.linalg.norm(here - self.task.origin)))
         if waits and (here[2] - self.task.origin[2] > LIFTED or (self.gripped or self.strict) and np.linalg.norm(here - self.stood) > LIFTED):
             self._late(t)
-        return reading
+        return self.own.after(self, command, reading) if self.own else reading
 
     def _watch(self, robot, t, phase, closed, pairs):
         """Observer: runs right after the scorer has sampled, while the contacts are still those of ``pairs``."""

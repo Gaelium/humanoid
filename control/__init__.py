@@ -18,8 +18,8 @@ guard   True, or a dict of control.guard.Settings: stand still and end the run w
         runs never show in such a phase. It saves no run: one that it stops is a failure. For the home robot; the AM-ARM200 has stops of its own in arm/robot.py
 
 wipe    True, or a dict of control.wipe.Settings: the pressure of a wipe is regulated under a hand inclined by 17 to 30 degrees too, not only under a steeper one
-sight   True, or a dict of control.sight.Settings: before the reach and before the entry the fixed camera takes one more frame and the hands go to where it sees them. A STUDY: no scored robot
-        gives that second frame (study17/sight.py does), and the planner switch edge has to be off, because both correct the same error
+sight   True, or a dict of control.sight.Settings: before the reach and before the entry the fixed camera takes one more frame and the hands go to where it sees them. STUDIES ONLY until package 2 has
+        checked that frame (plant/frames.py says what it contains). The planner switch edge has to be off for the same article, because both correct the same error
 
 cells   True, or a dict of control.cells.Settings: notice a load cell that is dead, stuck, silent or too noisy while something goes by it, a touch that was none and a hand that
         presses all the same, take the hand off and end the run with the reason. As long as nothing is wrong no command changes
@@ -38,6 +38,22 @@ not, and what it did. The simulated world for these options is the package plant
 from dataclasses import replace
 
 
+def chosen(value, item):
+    """An option of ``make`` or a switch of the planning step (score/controllers.py) for one article. Its settings may say for which tasks it holds, by three words that no part and no planner ever sees:
+    "tasks": [...]      on for these alone
+    "skip": [...]       off for these
+    "more": {task: {...}}       further settings for one task, on top of the others
+    ``item``: the article, or the program that carries it. -> False where it is off, else the value without these words. Whatever has none of them comes back as it is."""
+    if not isinstance(value, dict) or not {"tasks", "skip", "more"} & value.keys():
+        return value
+    item = item if isinstance(item, str) else item.c["room"]["item"]
+    value = dict(value)
+    tasks, skip, more = value.pop("tasks", None), value.pop("skip", ()), value.pop("more", {})
+    if tasks is not None and item not in tasks or item in skip:
+        return False
+    return dict(value, **more.get(item, {})) or True
+
+
 def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
@@ -45,6 +61,7 @@ def _settings(kind, value):
 def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None, cells=None, wipe=None, sight=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
+    look, feel, retry, clear, centre, eye, guard, gentle, cells, wipe, sight = (chosen(x, prog) for x in (look, feel, retry, clear, centre, eye, guard, gentle, cells, wipe, sight))
     if guard:                                       # around whatever the other options make
         from . import guard as g
         return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle, cells=cells, wipe=wipe, sight=sight), spec, kin, _settings(g.Settings, guard))
