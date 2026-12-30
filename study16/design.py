@@ -6,6 +6,7 @@
 The model: a fresh request behaves like one of the open requests on which the arm acts, drawn with replacement, all four conditions of it together. The steps were found on these very requests, so a win counts
 only with probability KEEP, and where it falls away the run is that of the base, press included. A loss always counts, and so does every press. KEEP: round 6 kept 12 of 23 as a first build and 18 of 23 at mid
 when it went from development to unseen sets (STATUS.md, plant/candidate6.py), and the steps of round 7 won on fresh requests 1.5 to 3 times less than their studies, but for loft. .5 is the fair guess, .75 a kind one.
+What it leaves out: runs lost on fresh requests that none of the open ones shows (study16/used.py found 4 in 168), and that a request on which over alone acts brings presses and no win.
 """
 from collections import Counter
 from math import comb
