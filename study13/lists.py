@@ -2,6 +2,9 @@
 trials press and press2 of round 7 have run (plant/jobs/r7).
 
     python -m study13.lists trace > FILE            the runs of round 6 that press while the jaws close or the dish rises, once more with study13/trace.py
+    python -m study13.lists under|deep|turns|whole  one form of FORMS on the 29 dishes of the two trials
+    python -m study13.lists way|slant               the runs in which the feeling hand presses, with ``over`` of control/feel.py, with ``over`` and ``slant``
+Entry study13.trace:one.
 """
 import hashlib
 import json
@@ -61,7 +64,7 @@ FORMS = {
     "under": dict(options=dict(gentle=dict(SET, under=.008)), planner=dict(pace=LONGER)),
     "deep": dict(options=dict(gentle=dict(SET, deep=.005)), planner=dict(pace=PACE)),
     "turns": dict(options=dict(gentle=dict(SET, turns=1.4)), planner=dict(pace={k: dict(v, **({} if "level" in k else {"Grip": 1.3})) for k, v in PACE.items()})),
-    "over": dict(options=dict(gentle=dict(SET, under=.008), feel=dict(candidate.OPTIONS["feel"], over=True)), planner=dict(pace=LONGER)),
+    "whole": dict(options=dict(gentle=dict(SET, under=.008), feel=dict(candidate.OPTIONS["feel"], over=True, slant=True)), planner=dict(pace=LONGER)),
 }
 
 
@@ -72,9 +75,9 @@ WAY = (("fresh7", 71, 0, ["firstbuild"]), ("fresh7", 82, 0, ["firstbuild"]), ("f
        ("once03", 93, 0, ["firstbuild"]))
 
 
-def way():
-    """Those with round 6 and the switch ``over`` of control/feel.py alone, which is off in round 6 and was never tried on them."""
-    return [job(s, i, c, dict(feel=dict(candidate.OPTIONS["feel"], over=True)), **(dict(draw=d) if d else {})) for s, i, d, c in WAY]
+def way(**more):
+    """Those with round 6 and the switch ``over`` of control/feel.py, which is off in round 6 and was never tried on them. slant=True: and with that one."""
+    return [job(s, i, c, dict(feel=dict(candidate.OPTIONS["feel"], over=True, **more)), **(dict(draw=d) if d else {})) for s, i, d, c in WAY]
 
 
 def form(name, requests=None, **more):
@@ -83,5 +86,5 @@ def form(name, requests=None, **more):
 
 
 if __name__ == "__main__":
-    for x in dict(trace=trace, way=way, **{k: lambda k=k: form(k) for k in FORMS})[sys.argv[1]]():
+    for x in dict(trace=trace, way=way, slant=lambda: way(slant=True), **{k: lambda k=k: form(k) for k in FORMS})[sys.argv[1]]():
         print(json.dumps(x))

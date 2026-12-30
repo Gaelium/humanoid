@@ -102,7 +102,7 @@ class Settings:
                                 # first. It pushes in and up and takes weight off the table; the inner one pushes out and down, or stands on the rim. Then it is known which finger has
                                 # stopped the jaws, and the hand goes back out by what the opening says until the inner finger has arrived too
     sway: float = .45           # s for the way in. A hand that comes to the wall on it stops there
-    away: float = .013          # m/s, that way back. The jaws close with 30 mm/s, so half of that is the most a finger can follow
+    away: float = .030          # m/s, that way back, at the most
     deep: float = 0.            # m that the fingers of both hands on a dish reach farther down its wall than planned, 10 mm. Where a hand is 7 to 11 mm too far out only 2 to 5 mm are left of that, and at the
                                 # corners of a flat finger inside a round wall nothing: it comes down on the rim. Only as far as ``floor`` allows, so nothing for a plate
     floor: float = .010         # m that the lowest tip stays above the surface as planned
@@ -274,7 +274,7 @@ class Gentle(Part):
         self.stood = {}                                             # height at which such a dish was felt to stand
         self.farther = {}
         self.first = False                                          # does the first edge of a bin stand now?
-        self.low = {k: dict(way=0., back=0., gaps=deque(maxlen=8), since=None, turn=-1., left=0., done=False) for k in ctl.arms
+        self.low = {k: dict(way=0., back=0., gaps=deque(maxlen=8), since=None, first=0., turn=-1., done=False) for k in ctl.arms
                     if settings.under and self.dish and self.grips and -ctl.kin[k].fk(next(s.q1 for s in segs if s.name == "Enter")["ab".index(k)])[1][2, 0] >= DOWN}
         self.depth, self.creep = settings.depth, settings.creep
         if settings.place and settings.ease and hasattr(ctl.hook, "SOFT"):
@@ -477,44 +477,35 @@ class Gentle(Part):
             self.farther[k][1] = goal
 
     def beneath(self, k):
-        """The outer finger first: in by ``under``, then, once something has stopped the jaws, out by half of what they are too wide open. If that doesn't close them it was
-        the other finger, and the hand goes the other way, once."""
+        """The outer finger first: in by ``under``, then, once something has stopped the jaws, out for as long as they are too wide open. The joints have play, 5 mm at the hand or more, so it is
+        the opening that says when the hand has come back and not the way it was sent. If that doesn't close them it was the other finger, and the hand goes the other way, once."""
         ctl, s, x, dt = self.ctl, self.s, self.low[k], self.ctl.step_s
         t, gap = ctl.k * dt - ctl.segment().t0, ctl.reading.jaw[k]
         n = ctl.kin[k].fk(ctl.plain.q[k])[1][:, 1]
-        inward = n * np.sign(n[2])                              # the jaws close along a line that rises towards the middle of the dish. The hand moves along it, so the outer finger stands still in the
-                                                                # room on the way back and doesn't lift the wall, and both keep their depth below the rim. But never lower than planned
+        level = n * (1., 1., 0.) * np.sign(n[2]) / float(np.hypot(*n[:2]))      # the jaws close along a line that rises towards the middle of the dish. Level, the tips come to lie deeper below the rim
         if ctl.reading.fresh:
             x["gaps"].append((ctl.reading.t, gap))
         v = min(1., t / s.sway)
-        way = x["way"] if x["since"] or x["done"] else max(x["way"], s.under * v ** 3 * (10 - 15 * v + 6 * v * v))   # the clock is one tick ahead: in the last one of the phase ``t`` belongs to the lift
-        go = way - x["way"]
+        way = x["way"] if x["since"] is not None or x["done"] else max(x["way"], s.under * v ** 3 * (10 - 15 * v + 6 * v * v))    # the clock is one tick ahead: in the last one of the phase ``t`` belongs to the lift
+        ctl.trim[k][:3] += (way - x["way"]) * level
         x["way"] = way
-        self.along(k, x, inward, go)
         if x["done"] or t < .2 or len(x["gaps"]) < 8:
             return
         (t0, g0), (t1, g1) = x["gaps"][0], x["gaps"][-1]
-        closing = (g0 - g1) / max(t1 - t0, 1e-6)
+        wide = .5 * (gap - s.wall)
         if x["since"] is None:
-            if closing < .020:                                  # free jaws close with .030, and with .013 while they push a dish over the table
-                x["since"], x["left"], x["done"] = t, max(0., .5 * (gap - s.wall)) + .0005, gap < s.wall + .003
-                self.log.setdefault("under_mm", {}).setdefault(k, []).append([round(1e3 * gap, 1), round(t, 2), int(x["turn"])])
+            if (g0 - g1) / max(t1 - t0, 1e-6) < .020:           # free jaws close with .030, and with .013 while they push a dish over the table
+                x["since"], x["first"] = t, gap
+                self.log.setdefault("under_mm", {}).setdefault(k, []).append([round(1e3 * gap, 1), round(t, 2)])
             return
-        step = min(x["left"], s.away * dt)
-        self.along(k, x, inward, x["turn"] * step)
-        x["left"], x["back"] = x["left"] - step, x["back"] + step
-        if x["left"] <= 1e-6 or t - x["since"] > .10 and closing < .5 * s.away:
-            if gap < s.wall + .006 or x["turn"] > 0.:
-                x["done"] = True
-            else:
-                x["since"], x["turn"] = None, 1.
-            self.log["under_mm"][k].append([round(1e3 * gap, 1), round(t, 2), round(1e3 * x["back"], 1)])
-
-    def along(self, k, x, inward, go):
-        x["net"] = x.get("net", 0.) + go
-        high = max(0., x["net"] * inward[2])
-        self.ctl.trim[k][:3] += go * inward * (1., 1., 0.) + np.array([0., 0., high - x.get("high", 0.)])
-        x["high"] = high
+        step = min(s.away, 4. * max(0., wide)) * dt
+        ctl.trim[k][:3] += x["turn"] * step * level
+        x["back"] += step
+        if wide < .0015 or x["back"] > s.under + .014:
+            x["done"] = True
+            self.log["under_mm"][k].append([round(1e3 * gap, 1), round(t, 2), round(1e3 * x["turn"] * x["back"], 1)])
+        elif x["back"] > .012 and gap > x["first"] - .003 and x["turn"] < 0.:
+            x["turn"], x["back"] = 1., 0.
 
     def give(self, k):
         """Rise while the jaws close and the hand is pushed up."""
