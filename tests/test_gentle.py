@@ -163,6 +163,93 @@ class Rim(unittest.TestCase):
             self.assertLessEqual(ctl.trim["a"][2], gentle.Settings().rise + 1e-9)
 
 
+class Wall(unittest.TestCase):
+    """The prototypes of study 13 on a dish whose wall, 16 mm between the pads, is not where the hands expect it. No dish moves here and nothing is pressed."""
+    @classmethod
+    def setUpClass(cls):
+        case = sets.request("dev150", 18)
+        cls.prog = controllers.known(controllers.brief(case, {}), case["room"], pace=dict(bowl={"Grip": 1.3}, plate={"Grip": 1.3})).prog
+        cls.robot = attempts.Robot(dict(cls.prog.c, mode="E"), cls.prog)
+
+    def close(self, off, **options):
+        """-> (controller, which finger came first, jaw openings, trims by hand) with the wall ``off`` m nearer to the middle of the dish than hand a believes, and as much farther out for hand b."""
+        prog, robot = self.prog, self.robot
+        ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, gentle=options or True)
+        enter, grip = (next(s for s in prog.segments if s.name == n) for n in ("Enter", "Grip"))
+        ctl.k = round(enter.t0 / .005)
+        r, jaw, first, gaps, trims, late = robot.connect(), dict.fromkeys("ab", prog.gap), {}, [], [], []
+        while ctl.k < round(grip.t1 / .005) - 1:
+            c = ctl.step(r)
+            for k, side in (("a", off), ("b", -off)):
+                n = robot.kin[k].fk(ctl.plain.q[k])[1][:, 1] * (1., 1., 0.)
+                n *= np.sign(robot.kin[k].fk(ctl.plain.q[k])[1][2, 1]) / np.linalg.norm(n)
+                left = side - float(ctl.trim[k][:3] @ n)
+                goal = c.jaw[k].open_m if c.jaw[k].force_N is None else 0.
+                jaw[k] = max(jaw[k] + float(np.clip(goal - jaw[k], -.00015, .00015)), .016 + 2. * abs(left))
+                if c.phase == "Grip" and jaw[k] <= .0161 + 2. * abs(left):
+                    first.setdefault(k, "outer" if left < 0. else "inner")
+            late.append(dict(jaw))
+            r = replace(r, t=r.t + .005, fresh=True, q=c.q, jaw=late[max(0, len(late) - 6)], wrist_N={k: -9. + .1 * np.sin(1e3 * ctl.k) for k in "ab"})
+            gaps.append(dict(jaw))
+            trims.append({k: v[:3].copy() for k, v in ctl.trim.items()})
+        return ctl, first, gaps, trims
+
+    def test_the_outer_finger_comes_first_and_both_arrive(self):
+        for off in (-.006, 0., .006):
+            ctl, first, gaps, trims = self.close(off, under=.008)
+            self.assertEqual(first, dict(a="outer", b="outer"), off)
+            self.assertLess(max(gaps[-1].values()), .0205, off)
+            for k in "ab":
+                self.assertLess(np.abs(np.diff([t[k] for t in trims], axis=0)).max(), 2.1e-4)      # no jump
+        _, first, _, _ = self.close(.006)
+        self.assertEqual(first, dict(a="inner", b="outer"))
+
+    def test_the_second_hand_waits_for_the_first(self):
+        ctl, _, gaps, _ = self.close(0., turns=1.4)
+        a, b = (next(n for n, g in enumerate(gaps) if g[k] < .020) for k in ctl.arms)
+        self.assertGreater(b - a, .3 / .005)
+        self.assertLess(ctl.log["gentle"]["second_s"], 1.4 + .01)
+
+    def test_deeper_only_as_far_as_the_table_allows(self):
+        for floor in (0., .010, .100):
+            ctl, _, _, trims = self.close(0., deep=.005, floor=floor)
+            for k in "ab":
+                high, R = feel.clearance(ctl.prog, k, "Grip")
+                sunk = -min(t[k][2] for t in trims)
+                self.assertAlmostEqual(sunk, min(.005 * -R[2, 0], max(0., high - floor)), places=4)
+
+    def test_off_by_default(self):
+        ctl, _, _, _ = self.close(0.)
+        self.assertFalse({"under_mm", "deep_mm", "second_s"} & set(ctl.log["gentle"]))
+
+    def test_slanted_the_hands_come_from_twice_as_far_out(self):
+        prog, robot = self.prog, self.robot
+        ctl = control.make(copy.deepcopy(prog), robot.spec, robot.kin, feel=dict(slant=True))
+        part = next(p for p in ctl.parts if isinstance(p, feel.Feel))
+        enter = next(s for s in prog.segments if s.name == "Enter")
+        ctl.reading, ctl.k = robot.connect(), round(enter.t0 / .005)
+        ctl.plain = core.play.HookPlayer.step(ctl, ctl.reading)
+        part.lean = {k: part.leaning(k, ctl.plain.q[k]) for k in ctl.arms}
+        for k in ctl.arms:
+            ctl.trim[k] += part.aside(k)
+        way = {k: [] for k in ctl.arms}
+        while ctl.k < round(enter.t1 / .005) - 1:
+            u = (ctl.k * .005 - enter.t0) / (enter.t1 - enter.t0)
+            ctl.plain = core.play.HookPlayer.step(ctl, ctl.reading)
+            part.during("Enter", u)
+            for k in ctl.arms:
+                p, R = robot.kin[k].fk(ctl.plain.q[k])
+                way[k].append((*(p + ctl.trim[k][:3]), *R[:, 0]))
+        for k, w in way.items():
+            w = np.array(w)
+            back, axis = w[0, :3] - w[-1, :3], w[-1, 3:]
+            self.assertAlmostEqual(np.linalg.norm(back[:2]), 2. * back[2] * np.linalg.norm(axis[:2]) / -axis[2], places=3)
+            self.assertGreater(-float(back[:2] @ axis[:2]), .008)
+            self.assertLess(np.linalg.norm(ctl.trim[k][:2]), 5e-4)
+        part.during("Grip", 0.)
+        self.assertLess(max(np.abs(ctl.trim[k][:2]).max() for k in ctl.arms), 1e-12)
+
+
 class Guard(unittest.TestCase):
     def enter(self, force):
         """-> (what ended the run, phases sent, trims) of a mug hand that reads force(n) in tick n of "Enter"."""

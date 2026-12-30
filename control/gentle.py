@@ -482,7 +482,7 @@ class Gentle(Part):
         ctl, s, x, dt = self.ctl, self.s, self.low[k], self.ctl.step_s
         t, gap = ctl.k * dt - ctl.segment().t0, ctl.reading.jaw[k]
         n = ctl.kin[k].fk(ctl.plain.q[k])[1][:, 1]
-        level = n * (1., 1., 0.) * np.sign(n[2]) / float(np.hypot(*n[:2]))      # the jaws close along a line that rises towards the middle of the dish. Level, the tips come to lie deeper below the rim
+        level = n * (1., 1., 0.) * np.sign(n[2]) / float(np.hypot(*n[:2]))      # level, although the jaws close along a line that rises towards the middle of the dish: so the tips come to lie deeper below the rim, and no nearer to the table
         if ctl.reading.fresh:
             x["gaps"].append((ctl.reading.t, gap))
         v = min(1., t / s.sway)

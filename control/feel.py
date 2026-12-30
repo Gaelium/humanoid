@@ -52,8 +52,9 @@ class Settings:
     far: bool = False           # two hands on a dish: only where no place close beside it is free, look all round it and up to 0.28 m farther out, and go there over the dish
     over: bool = False          # and to a place close by the hand goes 40 mm higher where it would pass within 14 mm of the dish. Both from int-study9 (90f1191), split in two.
                                 # Where it can't rise it looks for another place, with ``far`` also farther out, before it goes past the rim as it always did
-    slant: bool = False         # study 13: from the table on both hands come down to a dish along the way they point, at the height just found. Planned is straight down, with hands that lean 25 to 54
-                                # degrees: at the rim they are up to 10 mm farther in than at the end, and in a first build the outer finger came down on the rim with 14 to 80 N
+    slant: bool = False         # study 13: from the table on both hands come to a dish from farther out, at the height just found. Planned is a way in along the lean of the hand, 10 to 15 mm back at
+                                # its beginning; this doubles it. In a first build the feeling hand came back 7 to 8 mm farther in than it had left at the same command (play and friction of the
+                                # joints) and 5 mm too low, and its outer finger came down on the rim with 14 to 80 N
 
 
 class Force:
@@ -171,7 +172,7 @@ class Feel(Part):
         yield from ctl.glide("Probe", {k: ctl.trim[k] * (1., 1., 0., 1.) + (0., 0., z, 0.) + (self.aside(k) if k in self.lean and k != tag else 0.) for k in ctl.arms})
 
     def leaning(self, k, q):
-        """[height of the TCP at the end of the way in, m that are left to it, m outwards for each of these] of a hand that stands at joints q above the rim."""
+        """[height of the TCP at the end of the way in, m that are left to it, m farther out for each of these] of a hand that stands at joints q above the rim."""
         ctl = self.ctl
         z = [kin.forward(ctl.prog.arms[k], ctl.prog.at(next(s.t0 for s in ctl.prog.segments if s.name == n))[1]["ab".index(k)], (0., 0., 0.))[2] for n in ("Enter", "Grip")]
         p, R = ctl.kin[k].fk(q)
