@@ -4,6 +4,7 @@
     python -m study16.lists alone|five|over|only|other|bundle|level|lean|rest|mugs        prints the jobs
     python -m study16.lists read ARM BATCH ...  won and lost by name and condition, presses above 10 N, refusals, thinking and seconds, against the stored runs of round 6
     python -m study16.lists same BATCH          do the runs of candidate 7 on bowls, plates, bins, mugs and refused requests (p3l-r7) end as those of round 6? It may be unfinished
+    python -m study16.lists sofar ARM BASE BATCH ...    an estimate of what gate prints, before BASE is finished
     python -m study16.lists gate ARM BASE BATCH ...     the 600 requests: runs of BASE (p3l-r7) where the arm changes nothing, its own runs where it does. BASE has to be finished
 
 WHICH RUNS, fixed on 29 December 2026 after the planning list and before any of them ran. A run is worth a job only where program, squeeze or place to feel differ from candidate 7, so:
@@ -178,6 +179,17 @@ def same(batch):
     print(f"{len(keys) - len(odd)} of {len(keys)} runs of {batch} on these requests end as in round 6; others: {odd}")
 
 
+def elsewhere(got):
+    """What the settings of press2 do where none of the five acts, from the stored runs and the list ``rest``. Mugs without a run stay as they are."""
+    out = {}
+    for kind, names in COVERED.items():
+        for batch in names:
+            for p, status, _, _, x in candidate7.lines(batch):
+                if status == "done" and p["set"] in arms.SETS and HOME(p["index"]) in (("bin",) if kind == "bin" else ("bowl", "plate", "mug")):
+                    out.update({(p["set"], p["index"], c): r for c, r in x.items()})
+    return {**out, **got.get("press2", {})}
+
+
 def ran(p):
     """Does this job of a study run candidate 7 on the open request, as far as its task goes? Its steps touch one task each, so a run of round 6 with the step of that task is one of candidate 7."""
     o, q = p.get("options") or {}, p["planner"] if isinstance(p.get("planner"), dict) else {}
@@ -201,7 +213,7 @@ def sofar(name, base, *batches):
     print(f"\nESTIMATE. Candidate 7: {len({k[:2] for k in done})} requests from {base}, {len({k[:2] for k in new} - {k[:2] for k in done})} more from the studies of its steps, the others as in round 6")
     b.update(new)
     b.update(done)
-    for what, c in (("candidate 7", b), (name, {**b, **whole(name, got)})):
+    for what, c in (("candidate 7", b), (name, {**b, **(elsewhere(got) if name == "five+press2" else {}), **whole(name, got)})):
         candidate7.compare(old, c, candidate7.CONDITIONS, title=f"{what}, all four sets, ")
         for good, text in candidate7.judge(old, c):
             print(f"  {'met   ' if good else 'MISSED'} {text}")
@@ -212,14 +224,7 @@ def gate(name, base, *batches):
     old, a, got = candidate7.stored(), runs(base)["c7"], runs(*batches)
     if len(a) != 2400:
         raise ValueError(f"{base} is not finished: {len(a)} of 2400 runs")
-    b = dict(a)
-    if name == "five+press2":                   # where none of the five acts, the settings of press2 still do
-        for kind, names in COVERED.items():
-            for batch in names:
-                for p, status, _, _, x in candidate7.lines(batch):
-                    if status == "done" and p["set"] in arms.SETS and (HOME(p["index"]) == "bin") == (kind == "bin"):
-                        b.update({(p["set"], p["index"], c): r for c, r in x.items()})
-        b.update(got.get("press2", {}))
+    b = {**a, **(elsewhere(got) if name == "five+press2" else {})}
     mine = whole(name, got)
     lack = [k for k in acts() if (*k, "none") not in mine]
     b.update(mine)
