@@ -103,6 +103,10 @@ class Settings:
                                 # stopped the jaws, and the hand goes back out by what the opening says until the inner finger has arrived too
     sway: float = .45           # s for the way in. A hand that comes to the wall on it stops there
     away: float = .013          # m/s, that way back. The jaws close with 30 mm/s, so half of that is the most a finger can follow
+    deep: float = 0.            # m that the fingers of both hands on a dish reach farther down its wall than planned, 10 mm. Where a hand is 7 to 11 mm too far out only 2 to 5 mm are left of that, and at the
+                                # corners of a flat finger inside a round wall nothing: it comes down on the rim. Only as far as ``floor`` allows, so nothing for a plate
+    floor: float = .010         # m that the lowest tip stays above the surface as planned
+    turns: float = 0.           # s that the second hand waits with open jaws for the first one to hold the dish, at the most. The first one draws the dish to itself, and what the room is off by is gone for the second
     trace: bool = False         # keep what the part saw and did in the log, every fourth tick of the set-down
 
 
@@ -268,6 +272,7 @@ class Gentle(Part):
         self.flat = bool(settings.level and self.dish and self.lands and any(-ctl.kin[k].fk(end["ab".index(k)])[1][2, 0] < DOWN for k in self.placing))
         self.goal, self.fades, self.push = {}, {}, {}
         self.stood = {}                                             # height at which such a dish was felt to stand
+        self.farther = {}
         self.first = False                                          # does the first edge of a bin stand now?
         self.low = {k: dict(way=0., back=0., gaps=deque(maxlen=8), since=None, turn=-1., left=0., done=False) for k in ctl.arms
                     if settings.under and self.dish and self.grips and -ctl.kin[k].fk(next(s.q1 for s in segs if s.name == "Enter")["ab".index(k)])[1][2, 0] >= DOWN}
@@ -294,6 +299,8 @@ class Gentle(Part):
         ending = ctl.left <= s.tare
         if s.stop and name == "Enter" and self.guard():
             return
+        if s.deep and name == "Enter" and self.dish:
+            self.reach(u)
         if self.dish and self.lands and s.clear and name in ("Release", "Withdraw"):
             self.rise(name, u)
         if self.flat and name in ("Lower", "Tare", "Place", "Land", "Release"):
@@ -435,12 +442,39 @@ class Gentle(Part):
                 self.beneath(k)
                 still = still and self.low[k]["done"]
             full = self.squeeze.get(k, s.soft)
-            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > (.75 if self.low else .6) or full > s.soft else full
+            if s.turns and self.dish and not self.waits(k, gaps):
+                continue
+            self.squeeze[k] = min(1., full + 5. * ctl.step_s) if still or u > (.85 if s.turns else .75 if self.low else .6) or full > s.soft else full
         jaw = {k: api.Grip(g.open_m, None if g.force_N is None else g.force_N * self.squeeze.get(k, 1.)) for k, g in ctl.plain.jaw.items()}
+        for k in ctl.arms[1:] if s.turns and self.dish and "second_s" not in self.log else ():
+            jaw[k] = api.Grip(ctl.prog.gap)
         for k in ctl.arms:
             if self.grips and self.dish and self.aside(k, u):
                 jaw[k] = api.Grip(self.apart[k])
         ctl.plain = replace(ctl.plain, jaw=jaw)
+
+    def waits(self, k, gaps):
+        """May this hand squeeze harder yet? Says also when the second one may begin."""
+        ctl, s = self.ctl, self.s
+        t = ctl.k * ctl.step_s - ctl.segment().t0
+        if "second_s" not in self.log and ctl.segment().name == "Grip" and (
+                t > s.turns or k == ctl.arms[0] and len(gaps) == 16 and gaps[-1] < s.wall + .005 and gaps[0] - gaps[-1] < 3e-4 and self.squeeze.get(k, 0.) >= 1.):
+            self.log["second_s"] = round(t, 2)
+        return k == ctl.arms[0] or "second_s" in self.log
+
+    def reach(self, u):
+        """The hands of a dish go farther down its wall in the second half of the way in."""
+        ctl, v = self.ctl, min(1., max(0., 2. * u - 1.))
+        for k in ctl.arms:
+            if k not in self.farther:
+                high, R = feel.clearance(ctl.prog, k, "Grip")
+                down = -float(R[2, 0])
+                self.farther[k] = [min(self.s.deep, max(0., high - self.s.floor) / max(down, DOWN)) if down >= DOWN else 0., 0., R[:, 0]]
+                self.log.setdefault("deep_mm", {})[k] = round(1e3 * self.farther[k][0], 1)
+            most, now, way = self.farther[k]
+            goal = max(now, most * v ** 3 * (10 - 15 * v + 6 * v * v))
+            ctl.trim[k][:3] += (goal - now) * way
+            self.farther[k][1] = goal
 
     def beneath(self, k):
         """The outer finger first: in by ``under``, then, once something has stopped the jaws, out by half of what they are too wide open. If that doesn't close them it was
