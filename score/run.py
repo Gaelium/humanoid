@@ -14,6 +14,8 @@ What the leak checks cover
     What cameras hand over is searched too. For the planner (leaks.camera, leaks.borrowed): the calibration must be the nominal one with nothing
     tied to it, and no exact number of the true room may stand in the room that the planner worked out. For the controller, every frame of a camera on
     the hand before it is delivered (score/looks.py): fields, time, uncertainty, hidden numbers, places or pixels too good to be true.
+    With the option sight or the planner switch nearer every frame of the robot's own fixed camera is made a second time from the hidden draws and compared pixel by pixel, for planner and controller, and so is
+    everything that a reading brings (score/looks.py, planned and Fixed). It costs about .1 s for a frame.
     After the last run a second controller gets the recorded readings and must send the same bits, or something else than the
     readings decided: the clock, a random draw, an address in memory.
 What they cannot cover
@@ -44,7 +46,8 @@ sideways (``offset`` "scene" shifts everything), and the old feedback player wit
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes, and the article's way at every tick in metrics.track (score/way.py);
 metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
-``scale`` true adds metrics.press.scale, what scales under each support would have shown over 10 ms (score/press.py). Off by default, every other field stays as it is, and no verdict asks for it.
+metrics.press.scale is a second figure beside that: what scales under each support would have shown over 10 ms (score/press.py). In every record since 30 December 2026, ``scale`` false leaves it out. Every other field stays
+as it is, and no verdict asks for it.
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
 ``wrist`` {"mass": NAME, "plan": true, "cell": NAME}, all optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
@@ -54,7 +57,9 @@ All of it stands among the options of the record, so that no table takes such a 
 ``gloss`` from 0 to below 1, for the option sight only: hands of a black or glossy surface. This share of the points on them is missing in the frames that the robot takes while it runs (plant/frames.py). Off by default. It
 stands among the options of the record. The other thing that sight takes for granted, the shape of the hand, is a setting of its own: "sight": {"bulk": 0.002} lays a model over the picture whose hand is 2 mm larger
 on every side than the one that the robot has (control/sight.py). The robot itself is never changed.
-metrics.sight says what each of those frames should have found, from the simulator. The controller gets nothing of it.
+metrics.sight says what each of those frames should have found, from the simulator. The controller gets nothing of it. metrics.frames says how many frames were compared before the plan (planned) and in the run (exposed: when,
+given: how many reached the controller), and charged_s for how long the robot stands still for the computing of one look. metrics.looks_s has beside it how long this computer took for each: the step in which the controller got the frame,
+with the way there and back. plan_check_s and check_s: what the comparison itself took.
 ``loads`` true keeps metrics.loads: what every joint drive gave at most and on average against its limits, as read at each tick of 5 ms, and how long wrist drives were at their limits.
 ``start`` "plan" puts the true joints at the planned start instead of where the encoders read it (rig.g7, ``held``), as in
 all batches before 23 December; legacy runs do so by themselves.
@@ -168,7 +173,7 @@ def _one(p, box):
     body, hand, name = p.get("body", "outboard155"), p.get("hand", "broad"), p["controller"]
     wrist = p.get("wrist", {})
     case = controllers.brief(request, bodies.settings(body, hand, wrist.get("mass") if wrist.get("plan") else None), request["seed"] if back else 0)
-    room, image = request["room"], None
+    room, image, framed = request["room"], None, {}
     if name not in controllers.NAMES:
         raise ValueError(f"Unknown controller {name}")
     if name == "camera":
@@ -176,6 +181,9 @@ def _one(p, box):
         there = dict(case, wrist_case=wrist["mass"]) if wrist.get("mass") else case            # the robot in the picture is the one that carries it
         more = {k: True for k in ("second", "lower", "nearer") if control.chosen(p.get("planner", {}).get(k), case["task"])}
         frames = controllers.picture(there, room, hidden("camera"), **more)
+        if "nearer" in more or control.chosen(p.get("options", {}).get("sight"), case["task"]):         # a further frame of the fixed camera: all of them are made again
+            t = time.perf_counter()
+            framed = dict(frames=dict(planned=looks.planned(there, room, hidden("camera"), frames, **more)), plan_check_s=round(time.perf_counter() - t, 2))
         image = frames[1]
         from robot import home_view
         leaks.camera(frames[0], home_view.calibration(controllers.MOUNT), image)
@@ -203,7 +211,7 @@ def _one(p, box):
     base["request"].update(salt=sha(salt)[:12], legacy=back, claim=p.get("claim"), start=p.get("start", "plan" if back else "held"),
                            offset=p.get("offset", "article" if back else "scene"), **({"study": True} if p.get("study") else {}))
     hashes = dict(believed_room=sha(plan.believed) if plan.believed else None, room=sha(room))
-    metrics = dict(plan.info, closed=how, **broken)
+    metrics = dict(plan.info, closed=how, **broken, **framed)
     if image is not None:
         from robot.home_percept import pose_score
         from robot.ledger import digest
@@ -222,7 +230,8 @@ def _one(p, box):
     runs, played, decoy = {}, [], None
     if plan.prog is not None and not back:
         other = lambda stream: conditions.hidden("decoy", request, stream)
-        decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p).trace
+        decoy = Built(plan, room, conditions.Errors(conditions.DECOY, other("errors")), other, p)
+        decoy.trace
     # Every run has a controller in a new process, so it can't remember the last one. Nor may the order say which condition it is in.
     for n in np.random.default_rng([hidden("order"), 5]).permutation(p["conditions"]).tolist():
         errors = conditions.Errors(conditions.CONDITIONS[n], hidden("errors"))
@@ -245,7 +254,8 @@ class Built:
         self.back = back = bool(p.get("legacy"))
         self.prog = prog = copy.deepcopy(plan.prog)
         start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
-        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(bool(p.get("scale"))), Way()
+        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(bool(p.get("scale", True))), Way()
+        self.errors = errors
         whole = p.get("offset", "article" if back else "scene") == "scene"
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")
@@ -286,7 +296,9 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         secret = leaks.secrets(errors, [hidden(s) for s in ("errors", "robot", "readings", "camera")], salt, room, z.world,
                                plan.believed if r["controller"] == "camera" else None, r["request"])
         leaks.check(z.trace, secret)
-        leaks.same(z.trace, decoy)
+        leaks.same(z.trace, decoy.trace)
+        if getattr(robot, "own", None):
+            looks.scene(robot.m, robot.v, (decoy.robot.m, decoy.robot.v), errors, decoy.errors)
         try:
             player = box.controller(errors.condition.name, z.sealed(), z.options)
         except closed.Broken as error:
@@ -296,6 +308,8 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         played.append(player)
         if getattr(robot, "camera", None):          # every frame of the camera on the hand is searched before the controller gets it
             player = looks.Watch(player, robot, secret)
+        if getattr(robot, "own", None):             # and of the fixed camera every frame is made again and compared
+            player = looks.Fixed(player, robot, hidden("camera"), errors, p.get("gloss", 0.), pause(p, z.prog), r["metrics"].get("frames"))
     try:
         r["metrics"]["ended"] = play.run(robot, player)
         row = robot.score() if robot.i else dict(events=[], event_s={}, metrics={}, end_s=0.)
@@ -327,10 +341,18 @@ def _execute(r, plan, room, errors, hidden, salt, p, decoy, box, played):
         r["metrics"]["loads"] = loads(robot, m)
     if getattr(robot, "own", None):
         r["metrics"]["sight"] = robot.own.looked
+        r["metrics"].update(player.report())
     if isinstance(getattr(player, "log", None), dict):
         r["metrics"]["controller"] = player.log         # what its parts say they did, and which were switched on
     r["stepper"] = robot.stepper.name
     r["hashes"].update(assets=robot.assets, initial=robot.metrics["initial_sha256"], final=m.get("final_sha256"))
+
+
+def pause(p, prog):
+    """s that the robot stands still for the computing of one look of sight."""
+    from control import sight
+    mine = control.chosen(p["options"]["sight"], prog)
+    return (mine if isinstance(mine, dict) else {}).get("think", sight.Settings.think)
 
 
 def loads(robot, m):

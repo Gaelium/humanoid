@@ -29,7 +29,7 @@ the time above the limit, and the same in ``parts``
 and metrics.closing_mm, how far the article went sideways while the jaws closed. How far it had been moved before (prior_mm), how far it slid in the hand
 between grip and release (drift_mm) and its heading in the end (heading_deg) have always been in the records; ``heading`` says what the last is worth.
 
-THE SCALES, a second figure beside the press. Off by default: a job with "scale": true (score/run.py) gets metrics.press.scale and is the same in every other field. No verdict, column or limit asks for it, and PRESS_N was
+THE SCALES, a second figure beside the press, metrics.press.scale. In every record since 30 December 2026; a job with "scale": false (score/run.py) goes without and is the same in every other field. No verdict, column or limit asks for it, and PRESS_N was
 not made for it.
     scale = highest mean over MEAN_MS of  (what scales under each support would show, added up) - (what the supports carry of the weight), over the same steps as the press
 Every support piece (one shape: the worktop, a lip, a tine) stands on scales of its own that feel all directions: the normal forces of one piece are added as vectors, and the lengths of these sums are added up as numbers.
