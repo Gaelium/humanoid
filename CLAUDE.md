@@ -612,7 +612,8 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Pressing:** two forms failed on fresh requests, press (23 to 16 of 80, 15 allowed) and press2 (16 to 11, 10 allowed). Owner's rule: three honest attempts with different ideas before a line stops. Five studies and a judge prepare round 8 (`int-study13` to `int-study17`, `int-judge8`).
 - **The count of presses stays as it is,** although a contact of a dish's foot that points downwards counts twice in it. A second figure may be recorded beside it. No verdict, bar or published number changes by it.
 - **The cross-machine check has passed:** 442 of 443 rows equal, bar 435 (`python -m score.reproduce compare ramp-csv01`). Package 1 has nothing open.
-- **Films** follow the claim of round 6 (`int-film`). The second table of STATUS.md, on `once01`, goes when no film reads it any more.
+- **Films** follow the claim of round 6 since `986601f` (30 December, 03:50 UTC), and the table on `once01` is out of STATUS.md. For the next film round: the cards call the simulated force sensor "perfect", but it has noise, steps and a delay, only no drift; "about 51 kg" in `8-new-design` is the robot with the simple wrists, 52.5 kg with the drawn ones; the switch names in the small print mean nothing to a stranger. `takes/` and `picks/` of the mock arm hold home paths, so never hand out the whole folder.
+- **Package 2, not urgent.** A box that falls 16 mm between two hands and is caught with a finger still touching counts as no drop (dev150 request 25, round 6 on the robot as drawn). `once02` and `once03` have a few delivered runs of the kind, 9 to 25 mm. No verdict changes; name it under known limits in `score/verdict.py` at the next change there.
 
 ## Standing limits
 

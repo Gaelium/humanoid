@@ -26,16 +26,8 @@ from the camera. **Delivered with touch** of 300 (familiar + unfamiliar); the la
 - **The camera assumes** that the top of a side counter is level where the picture doesn't show it, and where the worktop ends and the draining board stands. A real kitchen that differs would be hit.
 - **What still fails as a first build, 65 of 300:** 29 have no plan or miss the article in the picture (22 of them have no plan even with the exact room known, 10 are shelves), about 20 touch furniture, a neighbour or the article on the way in, 5 lose the grip. 60 of the 65 are in unfamiliar rooms.
 
-**150 requests that nobody had run before** (`once01`, opened on 26 December), the earlier claim, which the films quote. "Newest" there is round 4. Counted again and partly rerun by two other agents:
-
-| Controller, of 150 | No errors | Mid | First build |
-|---|---|---|---|
-| camera, original | 86 | 74 | 52 |
-| camera, newest then | 130 | 118 | 110 |
-| known, original | 138 | 106 | 75 |
-| known, newest then | 140 | 135 | 128 |
-
-Known, which is told the exact room, met both targets there. All four sets are development sets now; the final set of 1,500 is unopened.
+**The earlier claim** was read on 150 other requests that nobody had run before (`once01`, opened on 26 December) and verified too. As a first build, original against round 4: camera 52 and 110 of 150, known (told the exact
+room) 75 and 128. Known met both targets there, with 135 at mid. Its table: `git show 74363a2:STATUS.md`. All four sets are development sets now; the final set of 1,500 is unopened.
 
 ## Packages
 
@@ -49,13 +41,14 @@ Known, which is told the exact room, met both targets there. All four sets are d
 | 6 Body | Decided on paper: `python -m bodies.decision`, the rest with `--all`. **Our own body with two arms, `outboard155`. Buy nothing yet:** its wrist is not released. As a first build, exact room, controller of round 4, delivered of 150 development requests, prices with 10% reserve, for the robot as drawn: ours 137 ($6,953), flat forearm 133 ($6,963), AhaRobot 128 ($6,559, no commercial use). XLeRobot, older controller only: 1 ($3,680, arms too short). With the older controller the first three had 72, 73 and 71. AhaRobot is out by its price: to replace ours, a cheaper body has to be under $5,000 and within 5 points, and no price of the servo gets it there with two arms. Ours is over $5,000 too, but the limit is asked only of a replacement. By its count AhaRobot is out only just: it needed 130, a line fixed before the result, and in trial runs a firmer hold on dishes would have made it 131 against 137, a hint found afterwards on the same requests. Two thirds of our sum are guesses, it lies between $5,102 and $11,033. The counts flatter: a simpler robot, told the exact room, on requests on which it was tuned with our body | Scores, licences and prices worked out again. With the controller of round 4 and the exact room all 1,800 runs counted again, every verdict equal, and 50 of the 300 new jobs run again, 200 of 200 runs equal. A separate reader found counts, prices and recommendation right; the five passages it objected to were repaired after that |
 
 - **Licence** (owner, 26 December): Apache 2.0 for the code, CERN-OHL-P-2.0 for the robot and hand designs, copyright Gaelium. `NOTICE` lists the parts of others.
-- **Last merges that changed code:** the wrist (28 December), 14 of 14 test modules pass; on 29 December the prices, 8 of 8, small repairs in queue, score sets and score table, 15 of 15 and the long hand test, and the body decision, 8 of 8; on 30 December round 7 of package 3, 22 of 22. After each, 60 of 60 regression runs keep their final state.
-- **Films:** 27 in `work/films/sim/`, all 27 true today by `python -m film check`; a separate reader has cleared 26 for showing to others, with a caveat each. The 14 that named an old weight of the wrist were drawn again on 28 December
-  without a number, `8-new-design` and `7-reel` once more on 29 December with the new price; the lead looked at five of the new cards. Their "newest controller" is round 4, not round 6; new ones are being made. Best for outsiders: `7-reel` (89 s) and `9-before-after`.
+- **Last merges that changed code:** the wrist (28 December), 14 of 14 test modules pass; on 29 December the prices, 8 of 8, small repairs in queue, score sets and score table, 15 of 15 and the long hand test, and the body decision, 8 of 8; on 30 December round 7 of package 3, 22 of 22, and the films, 17 of 17. After each, 60 of 60 regression runs keep their final state.
+- **Films:** 27 in `work/films/sim/`, all 27 true today by `python -m film check`. On 30 December 22 of them were drawn again: they quote the checked result of round 6 by rooms, and `8-new-*` show the robot as drawn at
+  work, on which that controller was never checked by a claim (45 of 60 development requests as a first build, 28 of 30 in familiar and 17 of 30 in unfamiliar rooms). A separate reader found nothing to repair in them. By mistake the
+  first versions of these 22 were overwritten; copies drawn again from the same runs lie in `older/`, and the tool now keeps the older film. Best for outsiders: `7-reel` (90 s), `9-before-after` and `8-new-mug`.
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-Running now: the 600 development requests with round 7; five studies for a last round of package 3 (a third idea against pressing on dishes, what the count of presses should measure, what the robot as drawn loses, the untried steps, what still fails); films of round 6 and of the robot as drawn at work.
+Running now: the 600 development requests with round 7; five studies for a last round of package 3 (a third idea against pressing on dishes, what the count of presses should measure, what the robot as drawn loses, the untried steps, what still fails).
 
 ## Blocked until the owner is back
 
