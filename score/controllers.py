@@ -17,7 +17,7 @@ dry (both controllers) holds a palm brush higher above its wet stock where the u
 scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
 lower (camera only) takes the picture with the right arm LOWER m farther down, where it hides less of the side return behind it.
-Every switch may say for which tasks it holds: {"tasks": ["shelf"]} and so on, control.chosen.
+Every switch that _plan reads, and nearer, may say for which tasks it holds: {"tasks": ["shelf"]} and so on, control.chosen. The switches of seeing and force may not.
 nearer (camera only, a study: a second frame before the start) drives in, takes one more frame and comes back where the first one gave no plan (control/nearer.py).
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
@@ -299,11 +299,18 @@ def _loft(case, room, options, think_s):
     return out
 
 
+def _chosen(options, task):
+    """The switches as they hold for this task, control.chosen. Only settings can say for which tasks they hold, so without any the package control isn't opened: one that breaks breaks as a controller, not here."""
+    if not any(isinstance(v, dict) for v in options.values()):
+        return dict(options)
+    from control import chosen
+    return {k: chosen(v, task) for k, v in options.items()}
+
+
 def known(case, room, force=False, **options):
     if force:                                   # and two hands would take the name for one of their own settings
         raise ValueError("Who is told the room knows weight and friction: the switch force is for the camera")
-    from control import chosen
-    return _plan(case, room, {k: chosen(v, room["item"]) for k, v in options.items()})
+    return _plan(case, room, _chosen(options, room["item"]))
 
 
 def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, lower=False, nearer=False, **options):
@@ -318,10 +325,10 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     not show, and every number won with it says so (ASSUMES; the record has the sentence in metrics.seen.assumes, and that of edge). "strip" (a study) takes every strip along the return by itself and assumes nothing.
     ``board``: a shelf board has to stand out. ``force``: the squeeze for the worst weight and friction (control/force.py). ``second``: and in ``other``, the calibration and image of the
     second camera."""
-    from control import chosen
     from fable import sight
     from robot.depth_pose import Unseen
-    nearer, options = chosen(nearer, case["task"]), {k: chosen(v, case["task"]) for k, v in options.items()}
+    options = _chosen(dict(options, nearer=nearer), case["task"])
+    nearer = options.pop("nearer")
     if lower and nearer:
         raise ValueError("lower and nearer don't go together: the robot would drive in with its arm down")
     if mug not in ("direct", "fitted", "either"):

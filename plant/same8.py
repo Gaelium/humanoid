@@ -6,7 +6,8 @@
     python -m plant.same8 jobs shelves        10 jobs: five shelves with candidate 7 and with everything that round 8 may add
     python -m plant.same8 jobs turned         3 jobs of candidate 7, each condition with the moved and with the turned camera
     python -m plant.same8 jobs looks          46 jobs with sight, to see how long a look takes in the queue and what its new clock costs
-    python -m plant.same8 check off|seven|moved|shelves|turned|looks BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
+    python -m plant.same8 jobs variants       16 jobs: eight of these requests with a hand that hardly shows, and with a hand that is 2 mm off the model
+    python -m plant.same8 check off|seven|moved|shelves|turned|looks|variants BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
 
 THE RULE, written down on 30 December 2026 before any of these jobs ran. No plan and no result goes into it.
 off     sets dev150, once01, once02, once03, order sha256("round8|same|SET|INDEX"). The first four hand-overs, the first of each of the 14 other tasks, then the first two of all that are left: 20. At least four hand-overs,
@@ -18,11 +19,14 @@ moved   the nine jobs with sight that the judge of round 8 had already asked for
         hand-overs are not among them: no list with everything off. To be run from the commit that moves the frames and changes nothing else, because the next one charges a look 2 s. What the move renames is left aside (MOVED).
         Written before the lists below ran, the same day:
 shelves the four shelves that candidate 7 delivers as a first build and that sight lost (dev150 39 and 69, once02 99, once03 99, judge of round 8), and once01 84, which has no plan. Candidate 7 against EIGHT, one commit. Every
-        field equal but the options themselves, the word study and the list of assumptions, or shelves are not left alone.
+        field equal but the options themselves, the word study and the list of assumptions, or shelves are not left alone. In r8-shelves (9eef95d9) every run moved the same, but the record noted {} for the switch pace, which was
+        on and found no bin. Since then pace says "tasks" like the others, and the list runs once more as r8-shelves2.
 turned  sets dev150 and once01, order sha256("round8|turned|SET|INDEX"), the first three of three tasks. Candidate 7 at mid, mid-turned, firstbuild, firstbuild-turned: equal in pairs but for the name of the condition, and the order
         of the runs. Then the arm without sight has to be run once only for both cameras.
 looks   the 46 requests of the judge's list kept (j8c-keep) that are no shelves, delivered by candidate 7 in all four conditions, with sight as it is now: charged 2 s, with capped work. DECIDES whether a look of the queue is done within its 2 s, and
         whether the cap or the clock loses anything. EXPECTED: none of some 370 looks over 2 s, and give or take 2 of 184 runs against j8c-keep.
+variants    order sha256("round8|variants|SET|INDEX") over the requests of looks, the first of each of the first eight tasks: "gloss": .7 (the camera loses 70% of the points on the hands) and "sight": {"bulk": .002} (the hand is 2 mm
+        thicker in the controller's model than it is), at none, firstbuild and firstbuild-turned. Shows that both work as plain settings of a job and what they do to the looks. No bar, and too few to tell what they cost.
 """
 import hashlib
 import json
@@ -37,7 +41,7 @@ WORD = dict(off="same", seven="same seven")
 ARM = dict(off=dict(options=candidate.OPTIONS, planner=candidate6.PLANNER["camera"]), seven=dict(options=candidate7.OPTIONS, planner=candidate7.PLANNER["camera"]))
 MOVED = "sight", "metrics.sight", "condition.name", "condition.turned", "metrics.seen.assumes"          # where the true errors of each look stand, and the name of a turned camera
 EIGHT = dict(options=dict(candidate7.OPTIONS, sight=dict(skip=["shelf"]), centre=dict(share=.03, rest=.01), gentle=dict(more=dict(bin=dict(stand=8, fade=.6, follow=.001, firm=.3, edge=.3, middle=.01)))),
-             planner=dict(candidate7.PLANNER["camera"], edge=dict(tasks=["shelf"]), force=dict(box=20, near=22), nearer=dict(skip=["shelf"]), both=True, pace=dict(bin=dict(Land=1.2))))
+             planner=dict(candidate7.PLANNER["camera"], edge=dict(tasks=["shelf"]), force=dict(box=20, near=22), nearer=dict(skip=["shelf"]), both=True, pace=dict(tasks=["bin"], bin=dict(Land=1.2))))
 LEFT = "options", "request.study", "metrics.seen.assumes"         # what two arms may differ in where a step does nothing
 SHELVES = ("dev150", 39), ("dev150", 69), ("once02", 99), ("once03", 99), ("once01", 84)
 STORED = dict(off=same7.STORED["camera"], seven=dict(dev150="p3l-r7", once01="p3l-r7"))
@@ -106,6 +110,40 @@ def looks():
     return [jobs[k] for k in sorted(jobs) if task((jobs[k]["set"], jobs[k]["index"])) != "shelf"]
 
 
+VARIANTS = dict(gloss=dict(gloss=.7), bulk=dict(options=dict(sight=dict(bulk=.002))))
+
+
+def variants():
+    seen = {}
+    for p in sorted(looks(), key=lambda p: hashlib.sha256(f"round8|variants|{p['set']}|{p['index']}".encode()).hexdigest()):
+        seen.setdefault(task((p["set"], p["index"])), p)
+    return [dict(p, conditions=["none", "firstbuild", "firstbuild-turned"], **dict(more, options=dict(p["options"], **more.get("options", {})))) for p in list(seen.values())[:8] for more in VARIANTS.values()]
+
+
+def errors(r):
+    """[(used, mm that the look is off the true error)] of every look of a run. The true errors stand in the record alone, the controller never has them."""
+    out, true, place, was = [], r["metrics"].get("sight") or [], -1, None
+    for k in ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or ():
+        place, was = place + (k["at"] != was), k["at"]
+        if place < len(true):
+            out.append((k["used"], sum((x - y) ** 2 for x, y in zip(k["off_mm"], true[place]["true_mm"][k["hand"]])) ** .5))
+    return out
+
+
+def checkvariants(batch):
+    want, plain = variants(), runs("r8-looks2", looks())
+    for name, some in (("gloss", want[::2]), ("bulk", want[1::2])):
+        new = runs(batch, some)
+        for c in some[0]["conditions"]:
+            keys = [k for k in new if k[2] == c]
+            for what, them in ((name, new), ("neither", plain)):
+                e = [x for k in keys if k in them for x in errors(them[k])]
+                used = sorted(mm for ok, mm in e if ok)
+                if used:
+                    print(f"{c}, {what}: with touch {sum(them[k]['delivered_with_touch'] for k in keys if k in them)} of {sum(k in them for k in keys)}, {len(used)} of {len(e)} looks used, off by {used[len(used) // 2]:.1f} mm in the middle, {used[-1]:.1f} at most")
+    return int(len(runs(batch, want)) < 3 * len(want))
+
+
 def checkpairs(what, batch):
     good = total = 0
     if what == "shelves":
@@ -135,7 +173,7 @@ def checklooks(batch):
     return int(len(new) < 4 * len(want))
 
 
-LISTS = dict(moved=lambda: [z for _, _, z in moved()], shelves=shelves, turned=turned, looks=looks)
+LISTS = dict(moved=lambda: [z for _, _, z in moved()], shelves=shelves, turned=turned, looks=looks, variants=variants)
 
 
 def runs(batch, want):
@@ -185,6 +223,6 @@ if __name__ == "__main__":
             print(json.dumps(p))
     elif sys.argv[1:2] == ["check"]:
         what, batch = sys.argv[2:]
-        sys.exit(checkmoved(batch) if what == "moved" else checklooks(batch) if what == "looks" else checkpairs(what, batch) if what in LISTS else check(what, batch))
+        sys.exit(checkmoved(batch) if what == "moved" else checklooks(batch) if what == "looks" else checkvariants(batch) if what == "variants" else checkpairs(what, batch) if what in LISTS else check(what, batch))
     else:
         print(__doc__)
