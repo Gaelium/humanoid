@@ -24,7 +24,7 @@ from . import grazes, sets, table, verdict
 
 REFERENCE = Path(__file__).resolve().parent / "regress30.json"
 CONDITIONS = ("none", "firstbuild")
-CLOCK = ("plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s")      # how long the computer took
+CLOCK = ("plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s", "metrics.check_s", "metrics.plan_check_s", *(f"metrics.looks_s.{n}" for n in range(12)))      # how long the computer took
 SAME = ("executed", "delivered_with_touch", "delivered", "strict", "cause")
 
 

@@ -155,7 +155,8 @@ class Repeats(unittest.TestCase):
         self.assertEqual((there, take["compared"]["hashes"]), (["take"], 2))
         self.assertGreater(take["compared"]["values"], 40)
         self.assertTrue(self.job(lambda r: (r.update(plan_s=9., sim_s=9.), r["metrics"].update(order=3, step_max_ms=7., step_max_at="Lift", steps_s=2., make_s=.1)))[0]["same_final_state"])      # clocks may differ
-        self.assertEqual({*shoot.FREE}, {"plan_s", "sim_s", "metrics.order", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s"})        # and nothing else
+        self.assertEqual({*shoot.FREE}, {"plan_s", "sim_s", "metrics.order", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s", "metrics.check_s", "metrics.plan_check_s",
+                                              *(f"metrics.looks_s.{n}" for n in range(12))})        # and nothing else
         for change, name in ((lambda r: r["hashes"].update(final="3" * 64), "final"), (lambda r: r["hashes"].pop("final"), "final"), (lambda r: r["hashes"].update(more="1"), "more"),
                              (lambda r: r.update(cause="carrying"), "cause"), (lambda r: r["event_s"].update(slip=1.), "event_s"),
                              # all that the labels speak about, not only hashes and verdicts
