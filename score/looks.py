@@ -6,7 +6,7 @@ and not the robot, and from the state of the simulated world at the exposure. Th
 
     planned    what the planner gets: how many frames, and in each every pixel. The first one too, because the mounting error of the later ones is that of the first
     Fixed      what the controller gets while it moves. It stands where plant.frames.Own stands, and between robot and controller, and compares the very bytes that the closed process was sent (closed.Player.readings) with
-               those of the reading as the robot measured it, plus a frame made here where one is due. So it holds for every tick and everything that a reading carries:
+               those of the reading as the robot measured it, plus a frame made here where one is due. So it holds for every reading after the first command, and for everything that such a reading carries:
                  when      70 ticks of 5 ms after the program began to stand in "+Sight", once in each stop, never else
                  time      of the exposure, 50 ticks after the beginning
                  picture   every pixel, its type, its order in memory
@@ -22,6 +22,12 @@ WHAT IT CAN'T SEE. Whether the stated camera is one that could be built: that is
     The first frame was taken before the scene was moved, with the robot where it is. A program that kept the first frame and compared a resting arm in both could read off the injected offset without the joint
     errors. No controller gets the first frame, and none may.
     A lens that is not quite as calibrated, light, edges and shiny things are missing altogether.
+Nor does it see five ways beside the picture, each planted and passed unseen by a separate reader (chk7r8b-plant, 30 December 2026). The committed code used none of them (chk7r8b-clean2):
+    the reading before the first command: only its type, its fields and an empty look are asked for, so a number in the digits of a wrist force passes
+    the state of the robot's own sensors, for example encoders that lose their hidden zero errors at an exposure
+    the simulator's model, for example the friction of the article, which ``state`` doesn't hold
+    the options of the controller, into which a hidden number could be written
+    the request that is handed to the planner, for example the true slip of the base in it
 Nor does it see knowledge in the code of the controller, or what a program does with a frame. The four figures of time and noise, STOOD, GIVEN, MOUNTED and so on, are what is stated: whoever changes them in
 plant/frames.py changes them here, and until then every run is refused.
 
