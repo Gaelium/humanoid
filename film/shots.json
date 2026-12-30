@@ -63,6 +63,7 @@
   "new": {
    "batch": "p3l-drawn-r6",
    "controller": "camera",
+   "set": "dev150",
    "body": "outboard155",
    "hand": "cad_pair",
    "options": {
