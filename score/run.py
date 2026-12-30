@@ -44,6 +44,7 @@ sideways (``offset`` "scene" shifts everything), and the old feedback player wit
 ``contacts`` "all" keeps every forbidden contact in metrics.grazes, for python -m score.grazes, and the article's way at every tick in metrics.track (score/way.py);
 metrics.hits and metrics.way are there without it.
 metrics.press says how hard the article was pressed on what supports it (score/press.py). A verdict asks for it only with brush and scrubber (verdict.bore).
+``scale`` true adds metrics.press.scale, what scales under each support would have shown over 10 ms (score/press.py). Off by default, every other field stays as it is, and no verdict asks for it.
 metrics.step_max_ms is the longest time that the controller took for one command, step_max_at which command that was, steps_s the time for all commands together, and
 make_s that of its constructor. It is the wall time of this computer, with the way to the closed process and back. The simulated robot doesn't wait for it, and no verdict asks for it.
 ``wrist`` {"mass": NAME, "plan": true, "cell": NAME}, all optional: the simulated robot carries a wrist that weighs something (robot.package.UNITS) and feels with a sensor that errs (rig.g7.CELLS).
@@ -232,7 +233,7 @@ class Built:
         self.back = back = bool(p.get("legacy"))
         self.prog = prog = copy.deepcopy(plan.prog)
         start = prog.c["room"] if back else room    # the old test shifted the planner's copy, rounded to 0.1 um
-        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(), Way()
+        self.world, self.watch, self.grazes, self.way = errors.world(start), Observer(), Grazes(bool(p.get("scale"))), Way()
         whole = p.get("offset", "article" if back else "scene") == "scene"
         if not whole and p.get("offset", "article") != "article":
             raise ValueError("offset is scene or article")
