@@ -615,6 +615,23 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **Films** follow the claim of round 6 since `986601f` (30 December, 03:50 UTC), and the table on `once01` is out of STATUS.md. For the next film round: the cards call the simulated force sensor "perfect", but it has noise, steps and a delay, only no drift; "about 51 kg" in `8-new-design` is the robot with the simple wrists, 52.5 kg with the drawn ones; the switch names in the small print mean nothing to a stranger. `takes/` and `picks/` of the mock arm hold home paths, so never hand out the whole folder.
 - **Package 2, not urgent.** A box that falls 16 mm between two hands and is caught with a finger still touching counts as no drop (dev150 request 25, round 6 on the robot as drawn). `once02` and `once03` have a few delivered runs of the kind, 9 to 25 mm. No verdict changes; name it under known limits in `score/verdict.py` at the next change there.
 
+**Track orders, 30 December 2026, 16:00 UTC (lead), after the five studies and their judge for round 8 of package 3 have reported.** Round 8 is built, in work/pkg3, by the brief `rank.brief_for_package_3` in `work/briefs/round8-studies-30dec.json` (`int-judge8`, `e4a69c9b`). These orders override the brief where they differ.
+
+- **Leaves.** L1 to L5 of the brief are given, with these conditions.
+  - **L1, `sight`** (one more frame of the robot's own depth camera during the run; the robot sees where its own hand is). The condition of 27 December is met: mid missed, 255 of 300 where 270 were wanted. Before a fresh request is planned, package 2's check of the second frame
+    has to pass with planted leaks, and a separate agent traces every input that `control/sight.py` and `control/nearer.py` read. Until both have passed they stay in `STUDY`.
+  - **The error is a shifted camera in the simulator, and sight cancels a shift exactly.** On a real mount a turn of half a degree does as much. So every count of sight stands beside the count with the turned camera (`firstbuild-turned`, `mid-turned`), in the same sentence, and the gate asks for 513 of 600 with both.
+  - **What sight takes for granted is tried too,** on requests already used, before the freeze: a hand of which the camera loses most points (black or glossy), and a hand whose shape is 2 mm off the model. Counts beside the others, no bar.
+  - **L2, `nearer`:** the floor up to 0.30 m farther in is taken as free. That is named beside every number, and counts are also given without the requests on which it acted.
+  - **L3, the bar for refused requests:** the old sentence is read and printed as well. This bar was written with the development counts known (4 of 27); say so beside it.
+  - **L4, `bins`:** the third trial against pressing, for bins only, with the bar of press word for word. It is no new idea. If it misses, the line rests after a separate agent has read the log and looked for an untried one.
+  - **L5, `both`** without press2: yes, with sight in the base arm.
+- **Shelves keep `edge` and get no second look.** Out for good, by the studies: shelf, far, over, upward, level, under, turns, overlap, slant.
+- **`int-study13` must not be merged as it is:** its setting `gentle.deep` took the place of an older one of the same name and changed every hand-over with all switches off. `int-judge8` holds the repair. Every comparison "with everything off" holds at least four hand-overs from now on.
+- **The count of presses stays.** The study of the measure found that the simulator (MuJoCo 3.3.7) sometimes turns a contact under a flat foot the wrong way, which the count adds up: 47 of 65 counted presses of dishes in the grip were no net push. The scales of study 14 may be stored beside it, never in its place.
+- **No bar moves.** The bars of 29 December for the 600 open requests stand. `p3l-r7` (candidate 7) runs on at 26 and is read once, when it is finished; short lists of round 8 go at 25.
+- **The robot as drawn** has a part of its own (`lower`, `feel.give` with `wipe`, a longer `Share`), only when the queue has room, never mixed into candidate 8.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

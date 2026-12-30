@@ -48,7 +48,8 @@ room) 75 and 128. Known met both targets there, with 135 at mid. Its table: `git
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-Running now: the 600 development requests with round 7; five studies for a last round of package 3 (a third idea against pressing on dishes, what the count of presses should measure, what the robot as drawn loses, the untried steps, what still fails).
+Running now: the 600 development requests with round 7, and round 8 of package 3, the last one planned. Its main step: the robot looks a second time with its own depth camera, sees where its hand really is and corrects the way in. A separate check that this gives nothing away comes first, then trials on fresh requests.
+No gain is claimed. The five studies before it also found that most counted presses of a dish in the grip are a fault of the simulated contact; the count stays as it is.
 
 ## Blocked until the owner is back
 
