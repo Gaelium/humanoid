@@ -68,6 +68,7 @@ Two reasons. The options brought nothing that could be measured (writer's screen
   6  eye: its passive stereo sees steel, glaze and plain blocks as if they had texture, and the controller knows the exact shape of the article. A real
      camera of this kind may see much less. look is an older model that sees through hand and table.
   7  look, eye: score/looks.py missed 8 of 9 new leaks that were planted in pictures. A comparison with a picture rebuilt from the recorded draws would see most of them.
+     sight (study 17, 29 December 2026): the scored robot gives one frame, before it starts, and score/looks.py doesn't know this second one. It is for the lead to allow it.
 Whoever takes one of the options up again closes its points first, and then takes it out of STUDY. The numbers are those of the check.
 """
 from fable.compare import credited
@@ -76,7 +77,7 @@ NOW = 2                 # the rules of today, see ``rules``. Judged without them
 WIPED = ("scrubber", "palmbrush")
 END = ("place", "stable", "reorient", "open", "work", "release")
 BROKEN = ("solver", "error")
-STUDY = "retry", "look", "eye"      # options of control.make whose runs are studies and in no headline, see above
+STUDY = "retry", "look", "eye", "sight"      # options of control.make whose runs are studies and in no headline, see above
 CARRY = ("slip", "pair", "shared", "lift", "work", "open")
 TOUCH_N = 10.           # N per hand, at every physics step. My pick: what the dish gate already allows for pressing on the support
 PRESS_N = 10.           # N, a held article on whatever supports it (score/press.py). For a column of its own and for ``gentle``: no verdict asks for it
@@ -100,7 +101,7 @@ def _seen(r):
 def study(r):
     """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. Takes
     the parameters of a job as well."""
-    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY))
+    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY) or ((r.get("options") or {}).get("planner") or {}).get("nearer"))
 
 
 def wrong_end(r):
