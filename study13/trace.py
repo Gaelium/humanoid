@@ -19,7 +19,8 @@ import numpy as np
 from score import run
 
 WATCH = "Reach", "Enter", "Grip", "Lift", "+Probe", "+feel", "+Back off"
-COLS = ("t", "phase", "x", "y", "z", "tilt", "toward", "press", "net", "turned", *(f"{k}_{h}" for h in "ab" for k in ("in_N", "in_below", "out_N", "out_below", "gap", "off", "deep", "up", "cell", "tcp", "sent")))
+COLS = ("t", "phase", "x", "y", "z", "tilt", "toward", "press", "net", "turned", *(f"{k}_{h}" for h in "ab" for k in ("in_N", "in_below", "out_N", "out_below", "gap", "off", "deep", "up", "cell", "tcp", "sent", "went", "asked")))
+# went, asked: how far the hand is, and was sent, outwards from where it stood at the first row of "Grip", level, mm
 # in_, out_: the finger inside and outside of the wall, largest normal force since the last row and place of its contact. up: what the hand lifts the dish with. toward: heading of the side that is lower
 PEAK, MOST = 10., 6
 
@@ -27,6 +28,7 @@ PEAK, MOST = 10., 6
 class Trace:
     def __init__(self, watch):
         self.watch, self.rows, self.phases, self.most, self.peaks, self.n, self.kind, self.on = watch, [], [], {}, [], 0, None, False
+        self.base = {}
 
     def start(self, robot):
         m, task, d = robot.m, robot.task, robot.task.d
@@ -122,12 +124,17 @@ class Trace:
         for i, h in enumerate("ab"):
             p = v.site_xpos[self.site[i]]
             gap = 1e3 * float(robot.servo.gap()[2 * i:2 * i + 2].sum())
-            sent = robot.kin[h].fk(robot.sent.q[h])[0][2]
+            goal = robot.kin[h].fk(robot.sent.q[h])[0]
+            sent = goal[2]
+            if phase == "Grip" and h not in self.base:
+                out = R @ np.array([*(R.T @ (p - x))[:2], 0.])
+                self.base[h] = p.copy(), goal.copy(), out / np.linalg.norm(out)
+            p0, g0, out = self.base.get(h, (p, goal, np.zeros(3)))
             for k in (0, 1):
                 f, m = self.finger[i, k]
                 row += [round(float(f), 2), round(float(m / f), 1) if f else None]
             beside, below = self.wall(R.T @ (p - x))
-            row += [round(float(y), 2) for y in (gap, beside, 29. + below, self.lifts[i], read[i] or 0., 1e3 * p[2], 1e3 * sent)]
+            row += [round(float(y), 2) for y in (gap, beside, 29. + below, self.lifts[i], read[i] or 0., 1e3 * p[2], 1e3 * sent, 1e3 * (p - p0) @ out, 1e3 * (goal - g0) @ out)]
         self.rows.append([round(t, 3), self.phases.index(phase), *(round(1e3 * float(y), 2) for y in x - self.first), round(float(np.degrees(np.arccos(np.clip(R[2, 2], -1., 1.)))), 3),
                           round(float(np.degrees(np.arctan2(R[1, 2], R[0, 2]))), 0), *(round(y, 2) for y in self.top), *row])
         self.clear()

@@ -52,6 +52,22 @@ def trace():
     return [job(*k, todo[k]) for k in sorted(todo, key=drawn)[:40]]
 
 
+# The dishes of the trials press and press2: 29 of the 40 requests, drawn by the rule of plant/trial7.py, which asks for no result. All were run twice, with round 6 and with the step (p3m-press, p3m-press2; -again: other errors)
+DISHES = 3, 10, 16, 17, 18, 20, 21, 22, 28, 30, 33, 34, 54, 58, 64, 66, 70, 71, 72, 76, 78, 82, 83, 84, 87, 93, 98, 113, 118
+SET = dict(fade=.6, level=.016)                             # what press and press2 change for a dish: how it is set down
+PACE = {"bowl": {"Place": .8, "Land": .6}, "bowl level": {"Lower": 1, "Land": .6}, "plate": {"Place": .8, "Land": .6}}
+LONGER = {k: dict(v, **({} if "level" in k else {"Grip": .3})) for k, v in PACE.items()}
+FORMS = {
+    "under": dict(options=dict(gentle=dict(SET, under=.008)), planner=dict(pace=LONGER)),
+    "over": dict(options=dict(gentle=dict(SET, under=.008), feel=dict(candidate.OPTIONS["feel"], over=True)), planner=dict(pace=LONGER)),
+}
+
+
+def form(name, requests=None, **more):
+    """One form on the dishes of the two trials."""
+    return [job("fresh7", i, **FORMS[name], **more) for i in requests or DISHES]
+
+
 if __name__ == "__main__":
-    for x in dict(trace=trace)[sys.argv[1]]():
+    for x in dict(trace=trace, **{k: lambda k=k: form(k) for k in FORMS})[sys.argv[1]]():
         print(json.dumps(x))
