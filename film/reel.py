@@ -8,6 +8,8 @@ import json
 
 from PIL import Image, ImageDraw
 
+from control import force
+
 from . import SIM, claim, clip, pick, shoot
 from .clip import AMBER, FPS, GREY, H, TEAL, W, face, put
 
@@ -27,11 +29,11 @@ def hand(plan, v):
 
 
 def numbers():
-    """What the cards may name, by the names that film/shots.json uses: the checked claim of the camera controller, the hand of all runs, and the present forecast for the real arm."""
+    """What the cards may name, by the names that film/shots.json uses: the checked claim of the camera controller, how hard that one grips a cup, the hand of all runs, and the present forecast for the real arm."""
     from arm import trial
     from . import mock
     v = claim.read(pick.shots()["reel"]["verified"])
-    out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], newest=v["newest"], missed=v["of"] - v["newest"], limit=f"{v['limit_N']:.0f}")
+    out = dict(hand=hand(pick.shots()["reel"], v), of=v["of"], original=v["original"], earlier=v["earlier"], newest=v["newest"], missed=v["of"] - v["newest"], missed_unfamiliar=v["rooms"]["newest"][1][1] - v["rooms"]["newest"][1][0], limit=f"{v['limit_N']:.0f}", squeeze=f"{force.MOST:g}")
     arms = set()
     for thing in ("block", "spoon"):
         z = mock.forecast(mock.FORECAST, thing, dict(hashes=dict(code=trial.plays_hash())))

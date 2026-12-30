@@ -55,9 +55,9 @@ def put(draw, x, y, text, size, color=WHITE, bold=False, width=None, most=1, anc
 
 
 def free(path, replace=False):
-    """The path, if a film may be drawn there: a finished one is written over only when that was said."""
+    """The path, if a film may be drawn there: a finished one gives way only when that was said, and it is kept (Writer)."""
     if Path(path).exists() and not replace:
-        raise SystemExit(f"{path} is a finished film. --name NAME puts the new one beside it, --replace writes over it")
+        raise SystemExit(f"{path} is a finished film. --name NAME puts the new one beside it, --replace takes its place and moves it to older/")
     return safe(path)
 
 
@@ -94,6 +94,14 @@ class Writer:
         if kind is not None or not self.n:
             self.partial.unlink(missing_ok=True)
             return
+        if self.path.is_file():                             # no film is ever deleted: the older one goes to older/, not before the new one is whole
+            n, moves = 1, aside(self.path)
+            while any(new.exists() for _, new in moves):    # two of one second
+                n += 1
+                moves = [(old, new.with_name(f"{new.stem}-{n}{new.suffix}")) for old, new in aside(self.path)]
+            for old, new in moves:
+                new.parent.mkdir(exist_ok=True)
+                old.rename(new)
         self.partial.replace(self.path)
 
     def note(self, **more):
@@ -188,6 +196,16 @@ def look(path, at=None):
     return out
 
 
+def aside(film):
+    """Where a finished film and its note go when they make room: older/, under their name and the time at which they were made. -> [(old path, new path)]"""
+    note = film.with_suffix(".json")
+    try:
+        made = datetime.datetime.fromisoformat(json.loads(note.read_text())["made"])
+    except (OSError, ValueError, KeyError):
+        made = datetime.datetime.fromtimestamp(film.stat().st_mtime, datetime.timezone.utc)
+    return [(safe(old), safe(film.parent / "older" / f"{film.stem}-{made:%Y%m%d-%H%M%S}{old.suffix}")) for old in (note, film) if old.is_file()]
+
+
 def away(names):
     """Put finished films aside, with their notes: into the folder older/, under their name and the time at which they were made. Nothing is deleted or written over.
     A clip of the mock arm takes its pick along: the tries come from the committed list film/clip6.json, and a new list is a new pick. So does a clip whose requests ran again because the code is newer:
@@ -199,19 +217,13 @@ def away(names):
         film = SIM / f"{named(name)}.mp4"
         if not film.is_file():
             raise SystemExit(f"No finished film {name} in {SIM}")
-        note = film.with_suffix(".json")
-        try:
-            made = datetime.datetime.fromisoformat(json.loads(note.read_text())["made"])
-        except (OSError, ValueError, KeyError):
-            made = datetime.datetime.fromtimestamp(film.stat().st_mtime, datetime.timezone.utc)
-        for old in filter(Path.is_file, (note, film)):
-            new = SIM / "older" / f"{name}-{made:%Y%m%d-%H%M%S}{old.suffix}"
+        for old, new in aside(film):
             if new.exists():
                 raise SystemExit(f"{new} is there already")
-            moves.append((safe(old), safe(new)))
+            moves.append((old, new))
         chosen = SIM / "picks" / f"{name}.json"
         if chosen.is_file() and ((z := json.loads(chosen.read_text())).get("kind") == "arm" or renewed(z)):
-            moves.append((safe(chosen), safe(SIM / "older" / f"{name}-{made:%Y%m%d-%H%M%S}-pick.json")))
+            moves.append((safe(chosen), safe(new.with_name(f"{new.stem}-pick.json"))))
     for old, new in moves:
         new.parent.mkdir(exist_ok=True)
         old.rename(new)

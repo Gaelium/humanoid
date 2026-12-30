@@ -8,8 +8,9 @@ learned to open as wide as it is asked to, and its settings stayed the same to t
     drive       motor force, stiffness and losses of its jaws
     closing     the force that reaches the simulated jaws, tick by tick, while a program asks for a grip and the fingers move and stop
     opening     the opening that reaches them while the fingers stand 1 mm a side less open than a program asks for
+    wrist       of a robot with the drawn wrist: its weight and every box of it, and the errors of its force sensor
 
-The last four are asked of the printed hands alone, whose names begin with cad_: the others are parts of the simulated robot. What passes to the jaws goes through hardware/hand/onrobot.py as in a run, up to
+The four from shape to opening are asked of the printed hands alone, whose names begin with cad_: the others are parts of the simulated robot. What passes to the jaws goes through hardware/hand/onrobot.py as in a run, up to
 the step of the simulator, which is left out. So it does not matter how the code is written, only what it does.
 """
 from functools import lru_cache
@@ -26,8 +27,12 @@ ASKED = r'''
 import json, sys
 import xml.etree.ElementTree as ET
 import bodies
-body, hand = sys.argv[1:]
+body, hand, wrist = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])
 out = dict(settings=bodies.settings(body, hand))
+if wrist:
+    from robot import package
+    from rig import g7
+    out["wrist"] = dict(wrist, unit=repr(package.UNITS[wrist["mass"]]), sensor=repr(g7.CELLS[wrist["cell"]]))
 if hand.startswith("cad_"):
     import mujoco as mj
     from fable import hardware
@@ -69,9 +74,9 @@ print(json.dumps(out))
 
 
 @lru_cache(maxsize=None)
-def asked(root, body, hand):
-    """What the code in this folder gives the hand. A code that does not know this body or this hand gives the reason instead."""
-    done = subprocess.run([sys.executable, "-s", "-B", "-c", ASKED, body, hand], cwd=root, env=store.environment(root), capture_output=True, text=True, timeout=120)
+def asked(root, body, hand, wrist="null"):
+    """What the code in this folder gives the hand. wrist: the wrist of the record as JSON, null for the usual one. A code that does not know this body or this hand gives the reason instead."""
+    done = subprocess.run([sys.executable, "-s", "-B", "-c", ASKED, body, hand, wrist], cwd=root, env=store.environment(root), capture_output=True, text=True, timeout=120)
     return json.loads(done.stdout.splitlines()[-1]) if not done.returncode else dict(settings={}, error=(done.stderr.strip().splitlines() or ["no reason"])[-1])
 
 
@@ -84,6 +89,7 @@ def differs(old, new):
     wide = lambda z: f"{z['opening'][-1]['a'][0]:.1f} mm" if z.get("opening") else "nothing"
     words = dict(shape="parts of another shape, mass or spring", drive="another motor force, stiffness or loss in its jaws", closing="another force while it closes",
                  opening=f"another way to open: 1 mm a side short of 104 mm it asks its jaws for {wide(new)}, and then it was {wide(old)}")
+    words["wrist"] = "another wrist: other boxes or weight, or a force sensor with other errors"
     return out + [text for k, text in words.items() if old.get(k) != new.get(k)]
 
 
@@ -91,4 +97,5 @@ def aged(commit, r):
     """What is no longer true about the hand of a film. commit, r: of the run that it shows"""
     then = store.HOME / "src" / commit
     then = then if then.is_dir() else Path(store.export(commit))
-    return [f"it shows the hand {r['hand']} of commit {commit[:9]}, and today's code gives this hand {x}" for x in differs(asked(str(then), r["body"], r["hand"]), asked(str(ROOT), r["body"], r["hand"]))]
+    what = r["body"], r["hand"], json.dumps(r.get("options", {}).get("wrist"), sort_keys=True)
+    return [f"it shows the hand {r['hand']} of commit {commit[:9]}, and today's code gives this hand {x}" for x in differs(asked(str(then), *what), asked(str(ROOT), *what))]

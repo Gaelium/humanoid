@@ -26,7 +26,7 @@ from .draw import Clock, bare, header, pill, place, roll
 
 BANNER = "MODEL, NOTHING IS BUILT YET"
 TITLE = "Kitchen robot with two arms: the newest design"
-SHAPES = "Both hands are drawn in the shapes of the parts that will be printed or bought. Base, posts, arms and wrists are only simple shapes."
+SHAPES = "Both hands are drawn in the shapes of the parts that will be printed or bought. Base, posts, arms and wrists are only simple shapes, and the drawn wrists are larger."
 STILL = "This is a drawing of the model. No program moves it, and nothing is measured."
 PICTURE = (1310, 822)
 BACK = -.62             # m the robot stands back from the place where it works, so that the turn shows it whole
@@ -99,7 +99,7 @@ def numbers(m, who):
            dict(says="Reach of each arm", text=f"{rounded(arm, 2)} m", more="from the shoulder to the wrist", value=round(arm, 6), source="bodies/data/bodies.json, upper_m + fore_m"),
            dict(says="Height of the wrists", text=f"{rounded(lift[0], 2)} to {rounded(lift[1], 2)} m", more="each arm has its own lift", value=lift, source="bodies/data/bodies.json, lift_m"),
            dict(says="Opening of each hand", text=f"{rounded(min(openings), 0)} mm", more=f"fingers {' and '.join(rounded(P.HANDS[h].heel, 0) for h in hands.values())} mm wide", value=[min(openings), *(P.HANDS[h].heel for h in hands.values())], source="hardware/hand/params.py, opening and heel"),
-           dict(says="Parts for one robot", text=f"${price[1]}", more="with 10% reserve, two thirds of it guessed. Hands, force sensors and wrist as drawn", value=int(price[1].replace(",", "")), source="STATUS.md, package 6")]
+           dict(says="Parts for one robot", text=f"${price[1]}", more="with 10% reserve, two thirds of it guessed. For the drawn wrists, not the simple ones shown here", value=int(price[1].replace(",", "")), source="STATUS.md, package 6")]
     return out
 
 

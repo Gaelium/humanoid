@@ -32,7 +32,7 @@ def deciding(plan, clip):
     """All of shots.json that decides which requests a clip shows, and in what: everything but what the batches are called. The name of a batch counts too, but for the
     entries with "steps", where it is the open field: there "list" counts, and runs takes no other batch."""
     c, left = plan["clips"].get(clip), lambda who: ("label", "aside", "pressed", "waits") + ("batch",) * ("steps" in who)
-    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "uncounted", "room")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
+    return c and [{k: c.get(k) for k in ("kind", "of", "condition", "rule", "count_first", "count_task", "count_also", "uncounted", "room")}, [{k: v for k, v in who.items() if k not in left(who)} for who in (plan["who"].get(n, {}) for n in c["of"])]]
 
 
 def fixed(clip=None):
@@ -189,6 +189,35 @@ def count(rs, first, task=None):
     return [sum(r["delivered_with_touch"] for r in part), len(part)]
 
 
+def by_rooms(rs, first, task=None):
+    """The same count apart: [[delivered, of] in familiar rooms, [delivered, of] in unfamiliar ones]"""
+    return [count({i: r for i, r in rs.items() if r["request"]["familiar"] is kind}, first, task) for kind in (True, False)]
+
+
+def apart(name, plan):
+    """{who: every count that the cards of a clip give, told apart by rooms: dict(count, also, whole, beyond)}. A pick is never changed, so this is worked out when a clip is drawn, and film/check.py does it again.
+    also: under the second condition. whole: over all requests, where a card has them because of an aside. beyond: dict(count, rooms) of the requests that the same list holds from other sets than the one that is counted, by the same
+    controller on the same robot under the same errors; only for the robot as drawn, whose card has no checked claim that speaks of other requests"""
+    clip, out = plan["clips"][name], {}
+    by, first, task = rule(*sorted({plan["who"][n]["batch"] for n in clip["of"]})), clip["count_first"], clip.get("count_task")
+    ruled = lambda who, condition: by_one_rule({"": runs(who, condition)}, by)[""]
+    for n in clip["of"]:
+        if n in clip.get("uncounted", ()):
+            continue
+        who = plan["who"][n]
+        out[n] = dict(count=by_rooms(ruled(who, clip["condition"]), first, task))
+        if other := clip.get("count_also"):
+            out[n]["also"] = by_rooms(ruled(who, other), first, task)
+            sets_ = {r["request"]["set"] for r in table.load([who["batch"]])[0]} - {who.get("set", plan["set"])}
+            rest = {(s, i): r for s in sorted(sets_) for i, r in ruled(dict(who, set=s), clip["condition"]).items()}
+            if rest:
+                two = [[sum(r["delivered_with_touch"] for r in z), len(z)] for kind in (True, False) for z in [[r for r in rest.values() if r["request"]["familiar"] is kind]]]
+                out[n]["beyond"] = dict(count=[sum(x) for x in zip(*two)], rooms=two)
+        if who.get("aside"):
+            out[n]["whole"] = by_rooms(ruled(who, clip["condition"]), 10**6)
+    return out
+
+
 def aside(who, condition):
     """The limit that a card names beside a count. "{gentle}" in it is worked out here and never typed in: how many of the delivered runs pressed no object on its support with more than
     verdict.PRESS_N. A batch from before that measure takes it from the batches "pressed", which made the very same runs once more: same request and options, same final state. Waits while
@@ -217,10 +246,13 @@ def answer(name, plan):
         if plan["who"][n].get("unscored") and (lists := lists_of(plan["who"][n])):
             raise SystemExit(f"{n} is called not scored yet, and {', '.join(lists)} has counted this body, hand and controller: give the count in film/shots.json and draw the clip again")
     batches = sorted({plan["who"][n]["batch"] for n in clip["of"]})
-    counted = by_one_rule(sides, rule(*batches))
+    by = rule(*batches)
+    counted, beside = by_one_rule(sides, by), {}
+    if other := clip.get("count_also"):         # the same requests by the same controller with other errors
+        beside = {n: dict(also=dict(condition=other, count=count(s, clip["count_first"], clip.get("count_task")))) for n, s in by_one_rule({n: runs(plan["who"][n], other) for n in clip["of"]}, by).items()}
     ref = lambda n, i: dict(who=n, batch=plan["who"][n]["batch"], controller=plan["who"][n]["controller"], options=sides[n][i]["options"],
                             index=i, condition=clip["condition"], final=sides[n][i]["hashes"].get("final"), **{k: plan["who"][n][k] for k in ("set",) if k in plan["who"][n]},
-                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}))
+                            **dict(count=[0, 0], uncounted=True, **{k: plan["who"][n][k] for k in ("unscored",) if k in plan["who"][n]}) if n in clip.get("uncounted", ()) else dict(count=count(counted[n], clip["count_first"], clip.get("count_task")), **{k: clip[k] for k in ("count_task",) if k in clip}, **beside.get(n, {})))
     return [[ref(n, i) for n in clip["of"]] for i in chosen]
 
 
@@ -235,8 +267,8 @@ def jobs(name, plan):
         if name in c["of"] and c["kind"] != "design":
             wanted.setdefault(first_of(c["rule"]), set()).add(c["condition"])
     options = dict(who["options"])
-    planner = options.pop("planner", {})
-    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options) for i, z in sorted(wanted.items())]
+    planner, wrist = options.pop("planner", {}), options.pop("wrist", None)          # in a job both stand beside the options, see score.table.options
+    return [dict(set=plan["set"], index=i, controller=who["controller"], conditions=sorted(z), body=who["body"], hand=who["hand"], contacts="all", planner=planner, options=options, **({"wrist": wrist} if wrist else {})) for i, z in sorted(wanted.items())]
 
 
 def run(name, priority=None):

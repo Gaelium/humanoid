@@ -11,20 +11,37 @@ from .clip import GREEN, GREY, H, INK, RED, TEAL, W, WHITE, face, put
 
 COLUMNS, GAP = 2, 16                # pairs beside each other, and px between them
 TOP, FOOT, NAME = 128, 116, 42      # px of the lines above, of those below, and of the name over a pair
-FACES = 60                          # px, the height of a bar
+FACES = 38                          # px, the height of a bar
+PLACES = (610, 760), (1020, 1160), (1422, 1562)         # px from left to right of the bars for all rooms, familiar ones and unfamiliar ones
+
+
+def once(verified, small):
+    """The small sentences without those that the checked claim says in larger letters: how hard its controller grips is told once."""
+    return [x for x in small if x.rstrip(".") not in claim.sentences(verified)]
 
 
 def says(heads, verified, small):
     """All that this card says, for the note beside the film: film/check.py asks whether something is missing"""
-    return [x[0] for x in heads] + claim.sentences(verified) + small
+    return [x[0] for x in heads] + claim.sentences(verified) + once(verified, small)
 
 
 def result(last, heads, verified, small):
     """The card at the end: how the runs in the pictures went, and below it, by a name of its own, the checked claim with its limits. heads: (text, size, colour), small: sentences"""
+    small = once(verified, small)
     _, y = card(last, heads, verified, small, 0)
     if y > H - 12:
         raise ValueError(f"The card with the checked claim is {y} px high")
     return card(last, heads, verified, small, min(40, (H - 30 - y) // 6))[0]
+
+
+def level(d, heads, width):
+    """The heads below the first large one in letters of one size: a line each if they fit, else two. -> (size, lines)"""
+    for most in (1, 2):
+        try:
+            return min([clip.lines(d, text, size, width, most=most)[1] for text, size, _ in heads if size <= 44], default=44), most
+        except ValueError:
+            if most == 2:
+                raise
 
 
 def card(last, heads, verified, small, gap):
@@ -32,21 +49,24 @@ def card(last, heads, verified, small, gap):
     dark = Image.new("RGB", (W, H), INK)
     dark.paste(last.crop((0, 0, W, TOP)), (0, 0))
     d, x, y, s = ImageDraw.Draw(dark), 90, 146 + gap, claim.said(verified)
+    same, most = level(d, heads, W - 2 * x)
     for text, size, color in heads:
-        y = put(d, x, y, text, size, color, size > 44, width=W - 2 * x, step=1.2) + 2
+        y = put(d, x, y, text, size if size > 44 else same, color, size > 44, width=W - 2 * x, most=most, step=1.2) + 2
     y += 12 + gap // 2
     d.rectangle((x, y, W - x, y + 3), fill=TEAL)
     y = put(d, x, y + 18 + gap // 2, s["head"] + ".", 40, TEAL, True, width=W - 2 * x) + gap // 2
-    left, right = 560, W - x - 300
-    for text, n, color in zip(claim.bars(verified), (verified["original"], verified["newest"]), (GREY, TEAL)):
-        name, number = text.split(": ")
-        y += 10
-        d.text((x, y + 10), name, font=face(34, True), fill=WHITE)
-        d.rounded_rectangle((left, y, right, y + FACES), radius=8, fill="#2c4656")
-        d.rounded_rectangle((left, y, left + round((right - left) * n / verified["of"]), y + FACES), radius=8, fill=color)
-        d.text((right + 24, y + 4), number, font=face(42, True), fill=color)
+    for name, (left, right) in zip(("all rooms", "familiar rooms", "unfamiliar rooms"), PLACES):
+        d.text((left, y), name, font=face(clip.LEAST), fill=GREY)
+    y += 28
+    for side, color in zip(claim.SIDES, (GREY, "#5f8fa0", TEAL)):
+        y += 7
+        d.text((x, y - 2), claim.CALLED[side], font=face(34, True), fill=WHITE)
+        for (left, right), (n, of) in zip(PLACES, ([verified[side], verified["of"]], *verified["rooms"][side])):
+            d.rounded_rectangle((left, y, right, y + FACES), radius=8, fill="#2c4656")
+            d.rounded_rectangle((left, y, left + round((right - left) * n / of), y + FACES), radius=8, fill=color)
+            d.text((right + 12, y - 3), f"{n} of {of}", font=face(36, True), fill=color)
         y += FACES + gap // 4
-    y = put(d, x, y + 12, s["note"] + ".", 28, GREY, width=W - 2 * x) + 10 + gap
+    y = put(d, x, y + 9, s["note"] + ".", 28, GREY, width=W - 2 * x) + 10 + gap
     for text in s["limits"]:
         d.ellipse((x + 2, y + 15, x + 14, y + 27), fill=clip.AMBER)
         y = put(d, x + 34, y, text + ".", 32, WHITE, width=W - 2 * x - 34, most=2) + 4 + gap // 4
@@ -105,10 +125,10 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         put(d, 24, H - 44, f"The green rings are the goals, drawn into the picture. Replays in MuJoCo {MUJOCO} of recorded runs, not a real robot.", 28, GREY, width=W - 48)
         return picture
 
-    heads = [(f"{name[:1].upper()}{name[1:]}: {sum(z['record']['delivered_with_touch'] for z in takes[n::2])} of these {len(both)} delivered, {refs[n]['count'][0]} of the first {refs[n]['count'][1]} requests", 46, (GREY, WHITE)[n]) for n, name in enumerate(labels)]
+    heads = [(f"{name[:1].upper()}{name[1:]}: {sum(z['record']['delivered_with_touch'] for z in takes[n::2])} of these {len(both)} delivered, {refs[n]['count'][0]} of the first {refs[n]['count'][1]} requests{words.apart((refs[n].get('rooms') or {}).get('count'), True)}", 36, (GREY, WHITE)[n]) for n, name in enumerate(labels)]
     source = " and ".join(f"{refs[n]['batch']}, commit {takes[n]['commit'][:9]}" for n in (0, 1))
     small = [x + "." for x in (*words.assumed(takes[1]["record"]), f"These are the first {len(both)} requests of the set, failures too. {(words.tuned(takes) + '. ').lstrip('. ')}Replays in MuJoCo {MUJOCO} that end in the same states as the {draw.ran(refs)} runs of batches {source}")]
-    return draw.roll(out, clock, frame, lambda last: result(last, heads, refs[0]["verified"], small), watch, stills, cameras=cams, last_s=3., card_s=draw.RESULT_S, card_says=says(heads, refs[0]["verified"], small))
+    return draw.roll(out, clock, frame, lambda last: result(last, heads, refs[0]["verified"], small), watch, stills, cameras=cams, last_s=3., card_s=draw.reading(says(heads, refs[0]["verified"], small), draw.RESULT_S), card_says=says(heads, refs[0]["verified"], small))
 
 
 def put_at(d, x, y, text, color):
