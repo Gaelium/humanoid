@@ -6,6 +6,9 @@
 Run it after a change of score/looks.py, plant/frames.py, robot/depth.py or of the way in which readings reach the controller. Nothing of the scorer is switched off. Only the side that a careless or cunning author of
 plant/frames.py could write is changed: the class Own there, and what score.controllers.picture hands over. All requests are of the open sets or have been run by a trial.
 
+    entry score.planted:exact, parameters of score.run:one: the frames that the robot takes in the run show nothing that stands behind something else. mj_multiRay of MuJoCo 3.3.7 passes over some things that stand in the way,
+    about 6 pixels in 100 (score/looks.py). A study, for finding out whether sight needs those pixels. The first frame stays as it is, so the program does too
+
 The first nine are those that the separate check of round 4 planted in the camera of the hand (check_plant_two/leaks.py on int-check4, 24 December 2026), of which score/looks.py missed eight there. For nearer the base
 picture is one in which the arms ride with the base (``farther`` here). The leak "slip_alone" is how plant/frames.py made it when this was written.
 """
@@ -444,6 +447,34 @@ def one(p):
         r.update(s=round(time.perf_counter() - t, 1), looks=len(log[-1].looked) if log else None)
         out.append(r)
     return dict(planted=out)
+
+
+def _within(f):
+    """``f`` with rays that look at every shape: the boxes by which mj_multiRay decides what to leave out are opened wide."""
+    cast = mj.mj_multiRay
+
+    def wide(m, *more):
+        kept = m.geom_aabb.copy(), m.bvh_aabb.copy()
+        try:
+            for x in (m.geom_aabb, m.bvh_aabb):
+                x[:, :3], x[:, 3:] = 0., 1e3
+            return cast(m, *more)
+        finally:
+            m.geom_aabb[:], m.bvh_aabb[:] = kept
+
+    def g(*a):
+        with patch.object(mj, "mj_multiRay", wide):
+            return f(*a)
+    return g
+
+
+def exact(p):
+    from . import looks, run
+    with patch.object(COMMITTED, "frame", _within(COMMITTED.frame)), patch.object(looks.Fixed, "frame", _within(looks.Fixed.frame)):
+        out = run.one(dict(p, study=True))
+    for r in out["runs"]:
+        r["metrics"]["cast"] = "exact"
+    return out
 
 
 HONEST = ("none", ("once01", 125), "firstbuild"), ("none", ("once01", 125), "firstbuild-turned"), ("none", ("dev150", 3), "firstbuild")

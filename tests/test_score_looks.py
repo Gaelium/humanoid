@@ -94,6 +94,25 @@ class Run(unittest.TestCase):
                 seen = [k for k, x in enumerate(f.player.readings) if pickle.loads(x).look is not None]
                 self.assertEqual(seen, [73, 154])
 
+    def test_rays_that_look_at_every_shape(self):
+        """mj_multiRay leaves out things that stand in the way. With its boxes opened it sees what single rays see."""
+        own = frames.Own(5, self.errors.shift, )
+        own.begin(self.robot)
+        own.noise, own.drop, m, v = 0., 0., self.robot.m, self.robot.v
+        kept = m.geom_aabb.copy(), m.bvh_aabb.copy()
+        a, b = frames.Own.frame(own, self.robot), planted._within(frames.Own.frame)(own, self.robot)
+        self.assertTrue((kept[0] == m.geom_aabb).all() and (kept[1] == m.bvh_aabb).all())
+        self.assertGreater(((a > 0) & (b > 0) & (a > b.astype(int) + 20)).sum(), 1000)         # farther off than what is really there
+        self.assertLess(((b > 0) & (b > a.astype(int) + 1) & (a > 0)).sum(), 20)
+        way, group, one = own.vec, m.geom_group.copy(), np.empty(1, np.int32)
+        m.geom_group[own.mount] = 5
+        try:
+            for i in np.random.default_rng(1).choice(np.flatnonzero(a.ravel() != b.ravel()), 300, replace=False):
+                z = 1e3 * own.cos[i] * mj.mj_ray(m, v, own.origin + own.shift, way[i], np.array([1, 1, 1, 1, 1, 0], np.uint8), 1, -1, one)
+                self.assertEqual(b.ravel()[i], round(z) if 280 < z < 3000 else 0)
+        finally:
+            m.geom_group[:] = group
+
     def test_a_stop_that_ends_before_its_frame_comes(self):
         for n, exposed in ((49, 0), (50, 1), (69, 1)):
             z = self.drive(phases=["+Sight"] * n + ["Reach"] * 90).report()["frames"]
