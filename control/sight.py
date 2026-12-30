@@ -141,7 +141,7 @@ class Sight(Edge):
         if not found:
             return
         # What another part has added to the correction stays: under a wall unit the hand already stands at the height from which it feels for the table (control/feel.py, at "Enter"), and a second look that
-        # took it down to where it believes the table met it with 50 to 77 N (spoon dev150 79)
+        # took it down to where it believes the table met it with 21 to 77 N (judge of round 8, tests/test_study17.py)
         more = {k: ctl.trim[k] - (self.goals[k] * self.now[k] if k in self.goals else 0.) for k in "ab"}
         more = {k: np.where(np.abs(x) < 1e-9, 0., x) for k, x in more.items()}
         for k, d in found.items():
