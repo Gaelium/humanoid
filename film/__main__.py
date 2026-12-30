@@ -9,7 +9,7 @@
                                                       number twice: then write /SET behind it, for example p3j-r6/camera/4/firstbuild/dev150
   python -m film draw CLIP                            draw a clip of film/shots.json; also grid CLIP and pair CLIP. The clips 6-mock-* show tries of the
                                                       mock arm (film/mock.py): pick, shoot and draw take them by name like the others. With --name N the film
-                                                      gets that name. A finished film is never written over without --replace
+                                                      gets that name. A finished film stays where it is without --replace. With it the older one goes to older/
   python -m film draw|grid|pair --run ... [--name N]   the same for runs of your choice; the clip then says it was picked by hand
   python -m film reel [--drop-missing]                 join clips with title cards, as film/shots.json says
   python -m film check [NAME ...]                      are the finished films still true today: their notes, takes and records, and the words that no real arm has
@@ -49,11 +49,11 @@ def main():
         else:
             p.add_argument("--name")
             p.add_argument("--speed", type=float, default=1.)
-            p.add_argument("--replace", action="store_true", help="write over a finished film of that name")
+            p.add_argument("--replace", action="store_true", help="take the place of a finished film of that name, which goes to older/")
             p.add_argument("--stills", help="only these moments, in seconds of the clip, as PNG files: 0,3.5,12")
     r = sub.add_parser("reel")
     r.add_argument("--drop-missing", action="store_true")
-    r.add_argument("--replace", action="store_true", help="write over the finished reel")
+    r.add_argument("--replace", action="store_true", help="take the place of the finished reel, which goes to older/")
     sub.add_parser("check").add_argument("names", nargs="*", metavar="NAME")
     sub.add_parser("away").add_argument("names", nargs="+", metavar="NAME")
     sub.add_parser("rehearse")
@@ -80,7 +80,7 @@ def main():
     b.add_argument("--root", type=Path, required=True, help="a checkout or export with package 4, best of the commit in the log")
     b.add_argument("--start", type=float, required=True, help="second of the film at which the arm's program starts")
     b.add_argument("--name")
-    b.add_argument("--replace", action="store_true", help="write over a finished film of that name")
+    b.add_argument("--replace", action="store_true", help="take the place of a finished film of that name, which goes to older/")
     sub.add_parser("size")
     a = ap.parse_args()
     if a.do == "fill":

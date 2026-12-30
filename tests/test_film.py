@@ -2687,7 +2687,7 @@ class Mock(unittest.TestCase):
             self.assertEqual((note["runs"][0]["controller"], note["runs"][0]["options"], note["runs"][0]["source"]), ("arm.player", dict(feel=True), "mock"))
             self.assertIn("arm.player, option feel", note["words"]["controller"])
             before = sorted((p.name, p.stat().st_mtime_ns) for p in a.home.iterdir())
-            with self.assertRaisesRegex(SystemExit, "is a finished film. --name NAME puts the new one beside it, --replace writes over it"):
+            with self.assertRaisesRegex(SystemExit, "is a finished film. --name NAME puts the new one beside it, --replace takes its place and moves it to older/"):
                 draw.main(a)
             self.assertEqual(sorted((p.name, p.stat().st_mtime_ns) for p in a.home.iterdir()), before)
             a.name = "spoon, second look"
@@ -2706,9 +2706,16 @@ class Mock(unittest.TestCase):
                     draw.main(a)
             a.name = "surreal"
             draw.main(a)
-            a.name, a.replace = None, True
-            draw.main(a)                                                            # now it was said
-            self.assertEqual(len([*a.home.glob("*.mp4")]), 3)
+            a.name, a.replace, note = None, True, (a.home / "6-mock-spoon.json").read_bytes()
+            for n in (1, 2):                                                        # now it was said, and nothing is lost: on 30 December --replace deleted 22 finished films
+                draw.main(a)
+                self.assertEqual((len([*a.home.glob("*.mp4")]), len([*(a.home / "older").glob("6-mock-spoon-20*.mp4")]), len([*(a.home / "older").glob("6-mock-spoon-20*.json")])), (3, n, n))
+            self.assertIn((first, note), [(p.read_bytes(), p.with_suffix(".json").read_bytes()) for p in (a.home / "older").glob("*.mp4")])
+            kept = sorted((a.home / "older").iterdir())
+            with self.assertRaises(ZeroDivisionError), clip.Writer(a.home / "6-mock-spoon.mp4", (64, 48)) as film:      # a drawing that breaks off moves nothing
+                film.put(np.zeros((48, 64, 3), np.uint8))
+                1 / 0
+            self.assertEqual((sorted((a.home / "older").iterdir()), (a.home / "6-mock-spoon.mp4").is_file()), (kept, True))
             shutil.copy(a.home / "6-mock-spoon.mp4", a.home / "6-mock-block.mp4"), shutil.copy(a.home / "6-mock-spoon.json", a.home / "6-mock-block.json")
             _, missing = reel.parts(dict(parts=[dict(clip="6-mock-block", cut=dict(end=1))]))
             self.assertEqual(missing, [("6-mock-block", "the film of that name shows 6-mock-spoon")])
