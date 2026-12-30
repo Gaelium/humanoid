@@ -42,6 +42,8 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                       "every round thing up to 58.8 mm wide and 125 mm high as one of the canisters of the simulated kitchens, and the jar as 117 to 155 mm high",
                stroke="the switch stroke plans a wipe of 160 mm, not of 136 or 150, because the scorer asks for 120 mm of travel under pressure: it answers the scorer's limit, and says nothing about a surface "
                       "that is cleaner",
+               nearer="the switch nearer takes the way up to 0.30 m farther in as free for the robot with folded arms, .40 m from the counter that the first frame shows, and the base to come back to where it "
+                      "began. The drive is not simulated: the robot stands still for its seconds",
                beside="the switch beside takes a narrow upright plane that shows only beside the worktop for the face of a side return if it is flat within 1.7 mm. In 589 simulated rooms nothing else was that "
                       "flat, but the next plane came near it with 2.05 mm",
                dry="the switch dry takes the proportions of the simulated palm brush for true: its wet stock is .406 of its height, and the dry part of the handle begins 19% of the height above that",
@@ -69,7 +71,7 @@ NOTHING = dict(pace="the switch pace goes by the clock of the program: the same 
                both="the switch both asks for more stops and grips of two hands. The end place may stand up to 12 mm beside the goal, of the 25 that count as delivered",
                ride="the switch ride carries an article along the joints. It is a study that no candidate has")
                     # the switches of round 7 that take nothing more for true than the planner does. In no table: here so that nobody has to ask whether a sentence was forgotten
-SEEN = "edge", "force", "reread", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
+SEEN = "edge", "force", "reread", "nearer", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
 INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level")     # settings of an option or switch that take something for true themselves
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
@@ -337,7 +339,7 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
         if not nearer:
             return plan
     look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
-    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread)), "camera"), {}
+    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread, nearer=nearer)), "camera"), {}
     if first and (look or second):
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
