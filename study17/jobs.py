@@ -14,6 +14,10 @@ joint   the 30 requests of the joint trial of round 7 (two of each task, drawn b
         gives the only rate that no choice has bent. Candidate 7: none 22, mid 21, firstbuild 20, firstbuild-high 20 of 30. EXPECTED at firstbuild 21 or 22, none 22, at most one run lost of 88.
 dishes  the 40 requests of the trials of press and press2 (bowls, plates, bins and mugs in the order of the committed rule, all with a plan). Round 6: none 38, mid 32, firstbuild 30, firstbuild-high 36 of 40; delivered
         above 10 N 39 of 160 runs. DECIDES the same for the tasks that press. EXPECTED at firstbuild 36, mid 37, presses 30 to 40.
+nearer  the second idea, the planner switch nearer alone on top of candidate 7, entry score.run:one: the 25 refused requests of the four open sets that are no shelves, and the 8 refused ones of the joint draw. Where the first
+        frame gives a plan the switch does nothing, so no request that is played today can change. DECIDES whether a frame from farther in is worth a trial. Plans on paper before: spoons dev150 79, once02 19, once03 109 and sinks
+        once01 87, once02 57 plan with it; plate dev150 108, hand-overs once03 55 and 115, bin once03 146 and sink once03 147 don't (115 and 146 would with a frame from .6 m farther back). EXPECTED: these five delivered at none
+        and mid, four at firstbuild, and one of the 8 of the joint draw.
 """
 import json
 import sys
@@ -52,7 +56,18 @@ def joint():
     return [job(*x) for x in known("candidate7")["joint"]["run"] if tuple(x) not in refused]
 
 
-LISTS = dict(lost23=lambda: lost("once02", "once03"), lost01=lambda: lost("dev150", "once01"), joint=joint, dishes=lambda: [job(*x) for s in ("press", "press2") for x in known(s)["run"]])
+ALONE = dict(candidate7.PLANNER["camera"], nearer=True)        # with candidate 7 and nothing else
+REFUSED = dict(dev150=[16, 24, 54, 79, 108, 114, 138, 144], once01=[19, 24, 54, 84, 87, 106, 114, 144], once02=[19, 24, 45, 49, 54, 57, 58, 84, 106, 114, 139, 144, 147], once03=[24, 46, 49, 54, 55, 58, 84, 108, 109, 114, 115, 117, 136, 144, 146, 147])
+
+
+def nearer(options=candidate7.OPTIONS, planner=ALONE):
+    """All but the shelves that round 6 refuses on the four open sets, and those of the joint draw of round 7 that candidate 7 refuses. A jar deep in a shelf goes out of the picture when the camera comes nearer."""
+    from simq import store
+    held = [(x["params"]["set"], x["params"]["index"]) for x in store.results(known("candidate7")["joint"]["batch"]) if x["record"]["runs"][0]["refusal"]]
+    return [job(n, i, options=options, planner=planner) for n, i in dict.fromkeys([*((n, i) for n, xs in REFUSED.items() for i in xs if i % 15 != 9), *held])]
+
+
+LISTS = dict(nearer=nearer, lost23=lambda: lost("once02", "once03"), lost01=lambda: lost("dev150", "once01"), joint=joint, dishes=lambda: [job(*x) for s in ("press", "press2") for x in known(s)["run"]])
 
 if __name__ == "__main__":
     for x in LISTS[sys.argv[1]]():

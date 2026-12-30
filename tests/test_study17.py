@@ -6,7 +6,7 @@ import numpy as np
 
 import bodies
 import control
-from control import sight
+from control import nearer, sight
 from plant import candidate, candidate6, candidate7
 from score import controllers, run, sets, verdict
 from study17 import jobs
@@ -59,11 +59,46 @@ class Off(unittest.TestCase):
         self.assertEqual(dict(jobs.PLANNER, edge=True), candidate7.PLANNER["camera"])
         self.assertIn("edge", candidate6.PLANNER["camera"])
 
+    def test_the_frame_from_farther_in_is_a_study_too(self):
+        self.assertNotIn("nearer", candidate7.PLANNER["camera"])
+        p = dict(jobs.job("dev150", 1, options=candidate7.OPTIONS, planner=jobs.ALONE))
+        run.scored(p)
+        with self.assertRaises(ValueError):
+            run.scored({k: v for k, v in p.items() if k != "study"})
+        self.assertTrue(verdict.study(dict(options=dict(planner=dict(nearer=True)))))
+
     def test_not_together_with_edge(self):
         class Program:
             notes = dict(edge=dict(settings={}))
         with self.assertRaises(Exception):
             control.make(Program(), None, None, sight=True)
+
+
+class Nearer(unittest.TestCase):
+    def frames(self, index, **on):
+        q = sets.request("once01", index)
+        with bodies.using("outboard155"):
+            case = dict(controllers.brief(q, bodies.settings("outboard155", "broad")), camera_mount=controllers.MOUNT)
+            return case, controllers.picture(case, q["room"], 7, **on)
+
+    def test_the_first_frame_stays_and_says_how_far_in(self):
+        case, one = self.frames(87)
+        _, two = self.frames(87, nearer=True)
+        np.testing.assert_array_equal(one[1], two[1])
+        d = nearer.way(case["task"], *one)
+        self.assertGreater(d, 0.)
+        self.assertLessEqual(d, nearer.MOST)
+        self.assertEqual(two[2], nearer.moved(one[0], d))
+
+    def test_the_cup_in_the_sink_shows_from_there_only(self):
+        from fable import sight as s
+        from robot.depth_pose import Unseen
+        case, f = self.frames(87, nearer=True)
+        with self.assertRaises(Unseen):
+            s.estimate(case["task"], f[0], f[1], sides=True)
+        room, _ = s.estimate(case["task"], f[2], f[3], sides=True)
+        true = sets.request("once01", 87)["room"]
+        self.assertLess(abs(room["x"] + room["drive"] - true["x"] - true["drive"]), .01)
 
 
 class Lists(unittest.TestCase):

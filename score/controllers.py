@@ -16,6 +16,7 @@ deeper (both controllers), True or a dict of control.deeper.Settings, gives the 
 dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) first asks for grasps on a
 scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
+nearer (camera only, a study: a second frame before the start) drives in, takes one more frame and comes back where the first one gave no plan (control/nearer.py).
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -293,8 +294,9 @@ def known(case, room, force=False, **options):
     return _plan(case, room, options)
 
 
-def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, **options):
-    """``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
+def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, nearer=False, **options):
+    """``nearer`` (a study): and at the end of ``other`` a further frame of the same camera from farther in (control/nearer.py). It is looked at only where the first one gives no plan, before ``reread``.
+    ``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
     ``beside``: a side return counts too where the picture shows it only beside the worktop, not in front of it (control/see.py).
     ``mug``: "either" fits the shape of a mug where the direct look at its stem finds none. ``cabinet``, ``rears``: package 3, see more of the room in the same frame (control/see.py).
     ``walls``: with ``rears``, partitions are looked for farther out, up to 0.92 m from the middle.
@@ -310,9 +312,11 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
         raise ValueError("tops is on, off or strip")
     if walls and not rears:
         raise ValueError("The switch walls goes with rears")
-    if len(other) != 2 * bool(second):
-        raise ValueError("The switch second goes with one further frame")
-    try:
+    if len(other) != 2 * (bool(second) + bool(nearer)):
+        raise ValueError("The switches second and nearer go with one further frame each")
+    other, further = other[:2 * bool(second)], other[2 * bool(second):]
+
+    def article(calibration, image):
         room = None
         if case["task"] == "mug" and mug != "fitted":
             from cxsense import optics, rim
@@ -324,15 +328,36 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
                     raise
         if room is None:
             room, _ = sight.estimate(case["task"], calibration, image, sides=True)
+        return room
+    first = None
+    try:
+        first = room = article(calibration, image)
     except Unseen as why:
-        return Plan(refusal="not_seen", info=dict(unseen=str(why)))
+        plan = Plan(refusal="not_seen", info=dict(unseen=str(why)))
+        if not nearer:
+            return plan
     look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
     taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread)), "camera"), {}
-    if look or second:
+    if first and (look or second):
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")
     last = {k: options.pop(k, False) for k in LAST} if reread else {}
-    plan = _plan(case, room, options, note.get("think_s", 0.))
+    if first:
+        plan = _plan(case, room, options, note.get("think_s", 0.))
+    if nearer and plan.prog is None:
+        from control import nearer as n, see
+        d = float(further[0].eye[0] - calibration.eye[0])
+        how = dict(on=False, first=plan.refusal, in_mm=round(1e3 * d), s=n.seconds(d))
+        plan.info["nearer"], plan.spent = how, plan.spent + how["s"]
+        try:
+            there, told = see.more(first or article(*further), [(calibration, image), *([other] if second else []), further], look, flat=tops != "strip")
+            then = _plan(case, there, options, plan.spent + told["think_s"])
+            plan.spent = then.spent
+            if then.prog is not None:
+                how["on"], note = True, told
+                plan = Plan(then.prog, None, then.believed, dict(then.info, nearer=how))
+        except Unseen as why:
+            how["unseen"] = str(why)
     if reread and plan.refusal == "no_path" and any(last.values()):
         from control import see
         other, how = see.again(room, [(calibration, image), *([other] if second else [])])
@@ -349,20 +374,33 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     return plan
 
 
-def picture(case, room, seed, second=False):
+def picture(case, room, seed, second=False, nearer=False):
     """World side, not controller side: one frame of the true room. Only nominal calibration and pixels leave. ``second``: another calibration
-    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated."""
+    and image behind them, from the camera on the left post, with errors of its own. Its housing and its cable are not simulated. ``nearer``: at the end the calibration and image of the same camera, its mounting error too, from as far in as control/nearer.py asks
+    for after the first frame. The base has slipped by about 1.5 mm each way and .7 mrad by then, which nobody knows."""
     from fable import hardware
     from fable.world import settings, stub_plan
     from robot import home_view
     _, m, v, _, _ = hardware.build(settings(case, room), stub_plan())
     calibration, _, image = home_view.camera_frame(dict(camera_mount=case["camera_mount"], seed=seed), m, v)
+    frames = calibration, image
     if second:
         from control import see
         from robot import depth
         nominal = see.second()
-        return calibration, image, nominal, depth.Synthetic(nominal, seed + 1000003).read(m, v)
-    return calibration, image
+        frames += nominal, depth.Synthetic(nominal, seed + 1000003).read(m, v)
+    if nearer:
+        import mujoco as mj
+        import numpy as np
+        from control import nearer as n
+        from robot import depth
+        d, sensor, rng = n.way(case["task"], calibration, image), depth.Synthetic(calibration, seed), np.random.default_rng([seed, 157])
+        (x, y), turn = rng.normal(0., .0015, 2), rng.normal(0., .0007)
+        v.qpos[m.joint("chassis").qposadr[0]] += d + x
+        mj.mj_forward(m, v)
+        sensor.rng, sensor.origin, sensor.vec = rng, sensor.origin + (d + x, y, 0.), sensor.vec + np.cross((0., 0., turn), sensor.vec)
+        frames += n.moved(calibration, d), sensor.read(m, v)
+    return frames
 
 
 NAMES = ("known", "camera")

@@ -101,7 +101,7 @@ def _seen(r):
 def study(r):
     """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. Takes
     the parameters of a job as well."""
-    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY))
+    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY) or ((r.get("options") or {}).get("planner") or {}).get("nearer"))
 
 
 def wrong_end(r):
