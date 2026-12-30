@@ -3,8 +3,8 @@
     Own       one more frame while the program runs, for control/sight.py. plant.robot puts it into the scored robot where the option sight is on for the article at hand
     farther   one more frame before the program is planned, from up to 0.30 m farther in, for control/nearer.py. score.controllers.picture asks for it where the planner switch nearer is on
 
-This file is the one place that shapes the two frames, so that a checker can follow every number. The other side, what the controller makes of them, is control/sight.py and control/nearer.py. NOT CHECKED YET by
-score/looks.py, which knows the cameras on the hands only: until package 2 has a check for these two, both stay studies (score/verdict.py, STUDY).
+This file is the one place that shapes the two frames, so that a checker can follow every number. The other side, what the controller makes of them, is control/sight.py and control/nearer.py. Since 30 December 2026
+score/looks.py makes every frame a second time and refuses a run in which one differs, so whoever changes a figure here changes it there. Both stay studies until the lead takes them out (score/verdict.py, STUDY).
 
 THE CAMERA is the one that took the first frame: a depth camera on the right post, 512 x 384 pixels, focal length 375 pixels, 1.475 m up, looking 36 degrees down (robot/home_view.py, calibration "right"). The
 controller knows this nominal calibration and nothing else about it.
@@ -30,7 +30,7 @@ WHERE EACH NUMBER THAT SHAPES IT COMES FROM. "Hidden" is a random stream of scor
 
 WHAT IS NOT SIMULATED: wrong depths at edges, in corners and on shiny things, warm-up, light, a lens that is not quite as calibrated, and a camera or post that shakes or bends.
 
-FOR THE FRAME FROM FARTHER IN: the same camera with the same mounting error, moved by what control/nearer.py asks for after the first frame; the base has slipped meanwhile by about 1.5 mm each way and .7 mrad (one
+FOR THE FRAME FROM FARTHER IN: the same camera with the same mounting error, moved by what control/nearer.py asks for after the first frame, on the base with the arms; the base has slipped meanwhile by about 1.5 mm each way and .7 mrad (one
 sigma), which nobody is told; noise and lost pixels are fresh: all of it hidden stream "camera", 157. The arms are folded as in the first frame. The drive itself is not simulated. The frame is taken before
 any condition is known, as the first one is, so moved and turned cameras plan from the same two frames. A camera that is really turned would show things a little elsewhere from farther in, by about the turn times
 the way, 3 mm at most.
@@ -113,10 +113,15 @@ class Own(depth.Synthetic):
 
 
 def farther(m, v, calibration, seed, d):
-    """The image of the first camera from ``d`` m farther in. Moves the base in ``v`` there."""
+    """The image of the first camera from ``d`` m farther in. Moves the base in ``v`` there, slip and turn included, and the camera rides on it like the arms: they show in the picture where they showed in the first one. Until
+    30 December 2026 the camera slipped alone, and a robot that compared its own folded arms in the two pictures could have read off by how much (tests/test_score_looks.py)."""
     sensor, rng = depth.Synthetic(calibration, seed), np.random.default_rng([seed, FARTHER])
     (x, y), turn = rng.normal(0., SLIP, 2), rng.normal(0., TWIST)
-    v.qpos[m.joint("chassis").qposadr[0]] += d + x
+    b, q = v.body("base"), m.joint("chassis").qposadr[0]
+    p, R = b.xpos.copy(), b.xmat.reshape(3, 3).copy()
+    v.qpos[q:q + 2] += d + x, y
+    v.qpos[q + 3:q + 7] = np.cos(.5 * turn), 0., 0., np.sin(.5 * turn)
     mj.mj_forward(m, v)
-    sensor.rng, sensor.origin, sensor.vec = rng, sensor.origin + (d + x, y, 0.), sensor.vec + np.cross((0., 0., turn), sensor.vec)
+    R = b.xmat.reshape(3, 3) @ R.T
+    sensor.rng, sensor.origin, sensor.vec = rng, b.xpos + R @ (sensor.origin - p), np.ascontiguousarray(sensor.vec @ R.T)
     return sensor.read(m, v)

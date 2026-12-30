@@ -188,6 +188,7 @@ class Before(unittest.TestCase):
         self.assertEqual(self.check("none", second=True), 2)
         self.assertEqual(self.check("none", lower=True), 1)
         self.assertEqual(self.check("rides", nearer=True), 2)
+        self.assertEqual(self.check("none", nearer=True), 2)            # plant/frames.py as it is
         with self.assertRaisesRegex(leaks.Leak, "picture 1 of 1"):
             self.check("none", seed=8)
 
