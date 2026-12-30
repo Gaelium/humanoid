@@ -69,7 +69,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         ctl.parts.append(Clear(ctl))
     if edge:
         from .edge import Edge
-        ctl.parts.append(Edge(ctl, _settings(f.Settings, feel or True)))        # it touches as feel does, always with its net
+        # it touches as feel does, always with its net, but without the give of sprung tips: its later descents end .7 mm under the height that it felt first, and one that is reckoned
+        # .3 mm higher ended before they touched, so the edge came out up to 19 mm off (s15-fix, mug dev150 1, rack 28 and cup 45)
+        ctl.parts.append(Edge(ctl, replace(_settings(f.Settings, feel or True), give=0.)))
         if touch:
             touch.edge = ctl.parts[-1]
     if look:

@@ -65,6 +65,18 @@ class TestWipe(unittest.TestCase):
                 self.assertTrue(all((x.q[k] == y.q[k]).all() for k in x.q))
 
 
+class TestGive(unittest.TestCase):
+    def test_the_edge_is_felt_for_without_the_give_of_the_tips(self):
+        q = sets.request("dev150", 1)
+        with bodies.using("outboard155", "cad_pair"):
+            prog = controllers.known(controllers.brief(q, bodies.settings("outboard155", "cad_pair")), q["room"], ample=True, edge=True).prog
+            self.assertIn("edge", prog.notes)
+            robot = attempts.Robot(prog.c, prog)
+            ctl = control.make(prog, robot.spec, robot.kin, feel=dict(give=2.8, net=True))
+        part = {type(x).__name__: x for x in ctl.parts}
+        self.assertEqual((part["Edge"].press.give, part["Edge"].press.net, part["Feel"].s.give), (0., True, 2.8))
+
+
 class TestLower(unittest.TestCase):
     def test_the_lowered_arm_shows_the_return_behind_it_and_the_time_is_paid(self):
         q, more = sets.request("dev150", 45), dict(tops=True, rears=True)
