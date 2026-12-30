@@ -543,7 +543,7 @@ def pressed(r):
     if (peak or 0.) <= verdict.PRESS_N:
         return "No collision, no drop, and nothing was pressed too hard"
     z = r["metrics"]["press"]
-    return (f"No collision and no drop. The {it} pressed on the {thing(z['thing'], (), r['request']['task'])} with up to {beside(peak, verdict.PRESS_N)} N, above {verdict.PRESS_N:.0f} N for {z['over_ms']:g} ms. "
+    return (f"No collision and no drop. The {it} pressed on the {thing(z['thing'], (), r['request']['task'])} with up to {beside(peak, verdict.PRESS_N)} N, above {verdict.PRESS_N:.0f} N for {round(z['over_ms']) if z['over_ms'] >= 10. else z['over_ms']:g} ms. "
             "That is not gentle, but it fails no run")
 
 

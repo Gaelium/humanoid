@@ -450,7 +450,7 @@ def unweighed(z, t, it, wiped):
 
 @rule(r"The (.+) pressed on the (.+) with up to ([\d.]+) N, above 10 N for ([\d.]+) ms")
 def leaned(z, t, it, thing, force, ms):
-    return it == OBJECT[z.task] and press(z) is not None and float(force) > PRESS_N and number(force, press(z)) and z.is_it(thing, z.m["press"]["thing"]) and near(float(ms), z.m["press"]["over_ms"], 5e-3)
+    return it == OBJECT[z.task] and press(z) is not None and float(force) > PRESS_N and number(force, press(z)) and z.is_it(thing, z.m["press"]["thing"]) and near(float(ms), z.m["press"]["over_ms"], .5001 if z.m["press"]["over_ms"] >= 10. else 5e-3)
 
 
 @rule(r"That is not gentle, but it fails no run")

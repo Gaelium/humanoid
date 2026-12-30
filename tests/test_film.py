@@ -940,6 +940,11 @@ class Pictures(unittest.TestCase):
                 if other not in text:
                     with patch.object(words, "pressed", lambda r: other):
                         self.assertTrue(proof.clip(take, self.ref), other)
+        take, z = self.moved(pressed=dict(peak_N=16.9, over_ms=367.25, thing="surface"))                 # a quarter of a thousandth is nothing for a card once it is long
+        self.assertIn("up to 17 N, above 10 N for 367 ms. That", words.reason(take["record"], z))
+        self.assertEqual(proof.clip(take, self.ref), [])
+        for ms, good in ((366, False), (367, True), (368, False)):
+            self.assertIs(proof.judge(proof.Run(take["record"]), "", f"The mug pressed on the table with up to 17 N, above 10 N for {ms} ms"), good)
         for wrong in ("The mug pressed on the table with up to 13 N, above 10 N for 0.25 ms", "The mug pressed on the table with up to 12 N, above 10 N for 2 ms", "The mug pressed on the dish rack with up to 12 N, above 10 N for 0.25 ms",
                       "The cup pressed on the table with up to 12 N, above 10 N for 0.25 ms"):
             self.assertIs(proof.judge(proof.Run(self.moved(pressed=dict(peak_N=12.33, over_ms=.25, thing="surface"))[0]["record"]), "", wrong), False, wrong)
