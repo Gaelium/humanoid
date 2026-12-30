@@ -16,6 +16,7 @@ deeper (both controllers), True or a dict of control.deeper.Settings, gives the 
 dry (both controllers) holds a palm brush higher above its wet stock where the usual plan would come close to it. loft (both controllers) first asks for grasps on a
 scrubber LOFT higher than its usual ones where a level hand would hold it. What then plans may be another grasp, and no higher than the level hand was.
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
+lower (camera only) takes the picture with the right arm LOWER m farther down, where it hides less of the side return behind it.
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -58,6 +59,9 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                far="the setting far of feel takes the surface round a dish as level up to 0.28 m farther out, and as free of anything that the picture did not show",
                level="the setting level of gentle works out from the lag of the lifts that a bowl in level hands stands on something, with 23 kN/m for a lift. That is a figure of the simulated robot and has to be "
                      "measured on a real one")
+ASSUMES.update(lower="the switch lower lets the right arm down by 250 mm, straight and in front of the robot, before anything was seen: nothing may stand there, between the robot and the worktop",
+               wipe="the option wipe reckons the drag of a scrubber or brush on the worktop as half of the press. On the way back of a stroke, where the drag hides the press from the load cell, the hand sinks "
+                    "by the clock")
 NOTHING = dict(pace="the switch pace goes by the clock of the program: the same way, slower, or a longer wait",
                over="the setting over of feel lets the feeling hand go over a dish, on a way that is checked in the believed room like every other",
                stand="the settings stand, fade and follow of gentle hold a bin loosely while it stands on something, and let a dish or bin slip down before the jaws open, by the clock and by the load cells",
@@ -68,7 +72,7 @@ NOTHING = dict(pace="the switch pace goes by the clock of the program: the same 
                both="the switch both asks for more stops and grips of two hands. The end place may stand up to 12 mm beside the goal, of the 25 that count as delivered",
                ride="the switch ride carries an article along the joints. It is a study that no candidate has")
                     # the switches of round 7 that take nothing more for true than the planner does. In no table: here so that nobody has to ask whether a sentence was forgotten
-SEEN = "edge", "force", "reread", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
+SEEN = "edge", "force", "reread", "lower", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
 INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level")     # settings of an option or switch that take something for true themselves
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
@@ -117,6 +121,7 @@ def assumes(options, controller):
     the true room (known) knows where the worktop and the draining board end."""
     on = dict(options.get("planner") or {})
     on["tops"] = on.get("tops") not in (None, False, "strip")
+    on["wipe"] = options.get("wipe")
     for part, name in INSIDE:
         among = on if part == "force" else options
         on[name] = isinstance(among.get(part), dict) and among[part].get(name)
@@ -330,7 +335,7 @@ def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=
     except Unseen as why:
         return Plan(refusal="not_seen", info=dict(unseen=str(why)))
     look = [n for n, on in (("beside", beside), ("cabinet", cabinet), ("rears", rears), ("walls", walls), ("board", board), ("tops", tops)) if on]
-    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread)), "camera"), {}
+    taken, note = assumes(dict(planner=dict(options, tops=tops, force=force, beside=beside, reread=reread, lower=lower)), "camera"), {}
     if look or second:
         from control import see
         room, note = see.more(room, [(calibration, image), *([other] if second else [])], look, flat=tops != "strip")

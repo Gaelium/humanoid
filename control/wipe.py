@@ -3,7 +3,7 @@
 The program of a scrubber or a palm brush trims the height of the hand so that the worktop pushes back with 7 N (fable/skills_wipe.py, Regulator). It gets the vertical force from the load cell of the
 hand, and rig/play.py passes that on only where the hand points down by more than 30 degrees (the sine of its pitch above .5). Under a flatter hand the regulator reads a constant: it takes the block for
 unloaded, sinks by all it may, 6 mm in 5 s, presses with up to twice what it should and stands still from then on. The pads of the simple hand hold the block all the same. Those of the printed one
-creep down along it, the press runs out after 73 to 86 mm of wiping, and the scorer asks for 120 (int-study15, trace of fresh7 259).
+creep down along it, the press runs out after 73 to 86 mm of wiping, and the scorer asks for 120 (int-study15, a trace).
 
 A hand inclined by .45 rad shows .435 of a vertical force along its axis: 3 N of 7, where noise, step and errors of the cell are some tenths. So the same reading divided by the same sine still serves.
 Below ``steep`` it does not, and nothing changes there. What the hand feels along its axis is not only the worktop but the drag of the wipe too, where the hand points partly along the stroke: it adds
