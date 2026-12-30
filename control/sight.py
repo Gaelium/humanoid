@@ -140,13 +140,17 @@ class Sight(Edge):
             found = {t: found[k] for t in self.arms}
         if not found:
             return
+        # What another part has added to the correction stays: under a wall unit the hand already stands at the height from which it feels for the table (control/feel.py, at "Enter"), and a second look that
+        # took it down to where it believes the table met it with 50 to 77 N (spoon dev150 79)
+        more = {k: ctl.trim[k] - (self.goals[k] * self.now[k] if k in self.goals else 0.) for k in "ab"}
+        more = {k: np.where(np.abs(x) < 1e-9, 0., x) for k, x in more.items()}
         for k, d in found.items():
             self.goals[k] = np.append(-d, 0.)
         self.fits = {k: self.fit(k) for k in self.goals}
         self.now = {k: self.share(k) for k in self.goals}
         self.log["least"] = {k: x[:, 1:].min(axis=0).round(2).tolist() for k, x in self.fits.items()}
         self.log["trim_mm"] = {k: np.round(1e3 * g[:3], 2).tolist() for k, g in self.goals.items()}
-        yield from ctl.glide("Sight", {k: self.goals[k] * self.now[k] for k in self.goals})
+        yield from ctl.glide("Sight", {k: self.goals[k] * self.now[k] + more[k] for k in self.goals})
 
     def see(self, image, name):
         """{tag: offset} of the hands that are found well enough."""

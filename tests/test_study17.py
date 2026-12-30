@@ -1,6 +1,8 @@
 """Study 17: the option sight, off by default and never in a score. The tests of the hand in a made-up picture are those of study 7 (3d31609)."""
 import json
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -43,6 +45,28 @@ class Hand(unittest.TestCase):
             w = self.model()
             f = sight.find(self.cloud(w, np.random.default_rng(2), only=1), w, "a")
         self.assertLess(f["firm"], sight.Settings().firm)
+
+
+class Twice(unittest.TestCase):
+    def test_the_second_look_leaves_the_height_from_which_the_hand_feels(self):
+        """Spoon dev150 79 stood 8 mm over the table before the entry, was taken down to it by the second look and met it with 50 to 77 N (judge of round 8)."""
+        names = [SimpleNamespace(name=x) for x in ("Reach", "Enter", "Grip")]
+        ctl = SimpleNamespace(prog=SimpleNamespace(segments=names), arms="a", log={}, plain=object(), step_s=.005, trim={k: np.zeros(4) for k in "ab"}, wait=lambda label: label,
+                              reading=SimpleNamespace(look=SimpleNamespace(valid=True, image=1)))
+
+        def glide(label, goals):
+            for k, x in goals.items():
+                ctl.trim[k][:] = x
+            yield label
+        ctl.glide = glide
+        part = sight.Sight(ctl)
+        first, second = np.array([.008, -.004, .005]), np.array([.009, -.004, .004])
+        with patch.object(part, "see", side_effect=[{"a": first}, {"a": second}]), patch.object(part, "fit", return_value=np.zeros((1, 5))), patch.object(part, "share", return_value=np.ones(4)):
+            list(part.before("Reach"))
+            np.testing.assert_array_equal(ctl.trim["a"], [*-first, 0.])
+            ctl.trim["a"][2] += .008                        # control/feel.py, during the reach
+            list(part.before("Enter"))
+        np.testing.assert_allclose(ctl.trim["a"], [*(-second + (0., 0., .008)), 0.], atol=1e-12)
 
 
 class Off(unittest.TestCase):

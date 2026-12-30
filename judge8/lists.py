@@ -18,6 +18,12 @@ near        sight for edge with 22 N on dishes that hang to one side (the step n
 HAND-OVERS, written on 30 December after ``off`` and ``drawn`` had been read: they were not equal. All 8 runs of the two hand-overs in them differ from the stored ones, none in its verdict. Study 13 had named a new setting of control/gentle.py
 ``deep``, and there was one of that name: the 3 mm that a hand sinks which was handed the article. The later line wins, so every hand-over was set down in another way with all switches off. Here it is named ``overlap``, the lists that
 were still waiting were cancelled and are run again as j8b-* from the repaired commit, and tests/test_gentle.py refuses a name that is defined twice. handed is five hand-overs once more. EXPECTED: 20 of 20 runs equal but for clocks
+HOVER, written on 30 December after ``all`` had been read: the spoon dev150 79, delivered in all four conditions by ``nearer`` alone and by candidate 7, was lost in all four with sight, and once03 109 at none. Where one hand feels for the table
+before it goes in (under a wall unit, control/feel.py at "Enter") it stands 8 mm over it, and the second look set the height back to the believed one, so the hand met the table with 21 to 77 N. The study had one such spoon among its
+controls. Repaired in control/sight.py: a look leaves alone what another part has added.
+mended      those two and three more spoons after the repair. EXPECTED: the two delivered in all conditions, fresh7 352 as before
+kept        48 requests that candidate 7 delivers in all four conditions (KEPT, by task and hash; 28 of them feel with one hand), so sight can only lose. DECIDES whether it loses more than one in a hundred of what is delivered today, which
+            62 controls could not say, and only 2 of those felt with one hand. EXPECTED: 0 to 4 of 192 runs lost, none of them at none
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -76,13 +82,31 @@ def turned(these):
     return [dict(p, conditions=["firstbuild"], world=dict(turned=True)) for p in these]
 
 
+def kept():
+    """Delivered in all four conditions by candidate 7, or by round 6 where that has not run yet, by task and hash: every one is a delivery that sight can only lose."""
+    import hashlib
+    from simq import store
+    out = {}
+    for batch, sets in (("p3l-r7", None), ("p3j-r6", ("dev150", "once01")), ("once02-r6", ("once02",)), ("once03-r6", ("once03",))):
+        for x in store.results(batch):
+            p, runs = x["params"], (x.get("record") or {}).get("runs") or []
+            if p["controller"] == "camera" and p["planner"].get("unfold") and (sets is None or p["set"] in sets) and len(runs) == 4:
+                out.setdefault((p["set"], p["index"]), (runs[0]["request"]["task"], all(r["delivered_with_touch"] for r in runs), bool(((runs[0]["metrics"].get("controller") or {}).get("feel") or {}).get("on"))))
+    todo = []
+    for task, n in dict(KEPT).items():
+        some = [k for k, v in out.items() if v[:2] == (task, True) and (v[2] or task not in ("spoon", "block", "scrubber"))]
+        todo += sorted(some, key=lambda k: hashlib.sha256(f"judge8|{k[0]}|{k[1]}".encode()).hexdigest())[:n]
+    return todo
+
+
 def drawnsight():
     import bodies
     return [dict(jobs.job("dev150", i, ["none", "firstbuild"]), **bodies.DESIGNS["drawn"]) for i in range(30)]
 
 
 HANDED = [("p3l-r7", "dev150", 10), ("p3l-r7", "dev150", 25), ("p3l-r7", "dev150", 40), ("p3l-r7", "once01", 10), ("s15-single", "fresh7", 310)]
-LISTS = dict(handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
+KEPT = [("spoon", 16), ("block", 8), ("scrubber", 4), *((t, 2) for t in ("cup", "mug", "sink", "rack", "shelf", "drawer", "cupboard", "handoff", "palmbrush", "bin"))]
+LISTS = dict(kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
              turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
              near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 
