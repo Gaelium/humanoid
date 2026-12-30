@@ -73,12 +73,12 @@ class Same(unittest.TestCase):
     """What the proofs that nothing changed leave out (plant/same7.py, same8.py): clocks, and fields that the older record can't have."""
 
     def test_a_new_field_is_left_aside_only_where_the_older_record_has_none(self):
-        old = dict(plan_s=1., request=dict(claim=2, task="cup"), metrics=dict(press=dict(peak_N=3.)))
-        new = dict(plan_s=2., request=dict(claim=None, task="cup"), metrics=dict(press=dict(peak_N=3., scale=dict(peak_N=1.)), frames=dict(planned=2, exposed=[1.5]), looks_s=[.1, .2], check_s=.3, plan_check_s=.4))
+        old = dict(plan_s=1., request=dict(claim=2, task="cup"), metrics=dict(frames_lost=149, press=dict(peak_N=3.)))
+        new = dict(plan_s=2., request=dict(claim=None, task="cup"), metrics=dict(frames_lost=149, press=dict(peak_N=3., scale=dict(peak_N=1.)), frames=dict(planned=2, exposed=[1.5]), looks_s=[.1, .2], check_s=.3, plan_check_s=.4))
         self.assertEqual(same8.differ(old, new), [])
         self.assertEqual(same8.differ(new, old), [(k, x, "none") for k, x in (("metrics.frames.exposed.0", 1.5), ("metrics.frames.planned", 2), ("metrics.press.scale.peak_N", 1.))])
         self.assertEqual(same8.differ(new, dict(new, metrics=dict(new["metrics"], press=dict(peak_N=3., scale=dict(peak_N=2.)), looks_s=[.3, .4]))), [("metrics.press.scale.peak_N", 1., 2.)])
-        self.assertEqual(same8.differ(old, dict(new, metrics=dict(press=dict(peak_N=4.)))), [("metrics.press.peak_N", 3., 4.)])
+        self.assertEqual(same8.differ(old, dict(new, metrics=dict(frames_lost=150, press=dict(peak_N=4.)))), [("metrics.frames_lost", 149, 150), ("metrics.press.peak_N", 3., 4.)])
 
     def test_the_short_list_holds_four_hand_overs(self):
         self.assertEqual([same8.task(k) for k in same8.drawn("off")[:10]].count("handoff"), 4)

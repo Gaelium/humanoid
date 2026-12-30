@@ -90,7 +90,7 @@ def job(controller, name, index):
 
 def differing(a, b, aside=()):
     """The fields in which two records differ, both as ``leaves``, the older one first. Without the clock, the number of the claim, whatever begins with one of ``aside``, and what records have only since then."""
-    new = tuple(x for x in ADDED if not any(k.startswith(x) for k in a))
+    new = tuple(f"{x}." for x in ADDED if not any(k.startswith(f"{x}.") for k in a))           # with the dot: metrics.frames_lost is another field
     return sorted(k for k in a.keys() | b.keys() if k not in CLOCK | NUMBER and not k.startswith((*aside, *new)) and (k not in a or k not in b or a[k] != b[k]))
 
 
