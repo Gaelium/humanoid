@@ -605,6 +605,15 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **What needs press may stand on `press2` instead.** If neither stays, far, near, over, both and shelf are out of round 7, as the brief says. Their own bars don't change.
 - **Say beside it** that two forms were tried. The gate on 600 requests and a claim on unseen sets decide, not this trial.
 
+**Track orders, 30 December 2026, 00:10 UTC (lead), after round 7 of package 3 was merged (`1314933`).** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Candidate 7** (`plant/candidate7.py`, `p3l-r7`) is round 6 with dry, carton, loft, deeper and spoon. It is not verified and nobody calls it the best controller: that is round 6. Its gate list of 600 requests is running and is expected to miss the bars of 29 December, which were set for a
+  longer list of steps. A gate missed is a gate missed: no bar moves.
+- **Pressing:** two forms failed on fresh requests, press (23 to 16 of 80, 15 allowed) and press2 (16 to 11, 10 allowed). Owner's rule: three honest attempts with different ideas before a line stops. Five studies and a judge prepare round 8 (`int-study13` to `int-study17`, `int-judge8`).
+- **The count of presses stays as it is,** although a contact of a dish's foot that points downwards counts twice in it. A second figure may be recorded beside it. No verdict, bar or published number changes by it.
+- **The cross-machine check has passed:** 442 of 443 rows equal, bar 435 (`python -m score.reproduce compare ramp-csv01`). Package 1 has nothing open.
+- **Films** follow the claim of round 6 (`int-film`). The second table of STATUS.md, on `once01`, goes when no film reads it any more.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
