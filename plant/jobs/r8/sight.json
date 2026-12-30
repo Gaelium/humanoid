@@ -1,0 +1,14 @@
+{
+ "step": "sight",
+ "base": [],
+ "plans": ["r8-sight-plans", "r8-sight-plans2"],
+ "looked": 59,
+ "could": 637,
+ "acts": 56,
+ "refused": {"a": 3, "b": 3},
+ "why": {"notes": 9, "edge": 6, "settings": 47},
+ "tasks": {"mug": 4, "cupboard": 4, "rack": 4, "drawer": 4, "handoff": 4, "plate": 4, "spoon": 4, "sink": 4, "bowl": 4, "scrubber": 4, "palmbrush": 4, "block": 4, "bin": 4, "cup": 4},
+ "familiar": 34,
+ "run": [["fresh7", 178], ["fresh7", 405], ["fresh7", 438], ["homesfour", 271], ["fresh7", 433], ["homesfour", 280], ["homesfour", 253], ["homesfive", 101], ["homesfour", 136], ["fresh7", 426], ["fresh7", 12], ["homesfive", 288], ["homesthree", 125], ["fresh7", 313], ["fresh7", 344], ["fresh7", 99], ["homesthree", 149], ["fresh7", 244], ["homesfive", 268], ["homesthree", 172], ["homesthree", 133], ["homesfive", 206], ["fresh7", 116], ["fresh7", 204], ["homesthree", 112], ["homesfour", 81], ["homesfour", 148], ["homesfive", 153], ["fresh7", 123], ["homesfive", 80], ["homesthree", 272], ["homesthree", 139], ["fresh7", 307], ["homesthree", 177], ["homesfour", 141], ["homesfour", 117], ["homesfive", 20], ["homesfour", 3], ["homesfive", 92], ["fresh7", 163], ["fresh7", 363], ["fresh7", 13], ["fresh7", 240], ["homesfour", 224], ["homesthree", 179], ["homesfive", 228], ["homesfive", 167], ["fresh7", 168], ["homesfour", 258], ["fresh7", 253], ["fresh7", 420], ["homesthree", 284], ["homesthree", 180], ["homesthree", 61], ["fresh7", 55], ["fresh7", 35]],
+ "no_plan": [["fresh7", 89], ["fresh7", 429], ["fresh7", 61]]
+}
