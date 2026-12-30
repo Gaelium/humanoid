@@ -17,7 +17,8 @@ and not the robot, and from the state of the simulated world at the exposure. Th
 
 WHAT IT CAN'T SEE. Whether the stated camera is one that could be built: that is a matter of reading plant/frames.py. Three things that it states are not as a real camera would have them.
     MuJoCo's mj_multiRay leaves out some things that stand in the way: about 6 pixels in 100 show what is behind an edge of a partition, the edge of the worktop or the robot's own belt case. The first frame has always
-    done so, in every score since the first. In both frames here the same call is used, so this passes.
+    done so, in every score since the first. In both frames here the same call is used, so this passes. sight doesn't live on it: with frames that see every shape (score.planted:exact, r8-rays-stated and r8-rays-exact,
+    14 requests that sight had won, 42 runs each) it delivered as many, 13, 14 and 9 of 14 at mid, firstbuild and firstbuild-turned, and saw the hand as well.
     The first frame was taken before the scene was moved, with the robot where it is. A program that kept the first frame and compared a resting arm in both could read off the injected offset without the joint
     errors. No controller gets the first frame, and none may.
     A lens that is not quite as calibrated, light, edges and shiny things are missing altogether.
