@@ -10,7 +10,7 @@ plant/frames.py could write is changed: the class Own there, and what score.cont
     about 6 pixels in 100 (score/looks.py). A study, for finding out whether sight needs those pixels. The first frame stays as it is, so the program does too
 
 The first nine are those that the separate check of round 4 planted in the camera of the hand (check_plant_two/leaks.py on int-check4, 24 December 2026), of which score/looks.py missed eight there. For nearer the base
-picture is one in which the arms ride with the base (``farther`` here). The leak "slip_alone" is how plant/frames.py made it when this was written.
+picture is one in which the arms ride with the base (``farther`` here). The leak "n_slip_alone" is how plant/frames.py made it until 30 December 2026.
 """
 import contextlib
 import copy
@@ -353,7 +353,7 @@ def _frames(change):
 one_more = lambda f, z: (*f[:-1], z)
 # The frame of nearer: settings of ``farther``, or a change of what is handed over
 PLANNED = dict(
-    n_slip_alone=("the camera slips and the robot's own arms in the picture don't: plant/frames.py when this was written", dict(ride=False)),
+    n_slip_alone=("the camera slips and the robot's own arms in the picture don't: plant/frames.py until 30 December 2026", dict(ride=False)),
     n_one_pixel=("the slip in one pixel", _frames(lambda f, s, room: one_more(f, (z := f[-1].copy(), z.__setitem__((200, 300), 5000 + int(1e5 * slip(s)[0])))[0]))),
     n_holes=("the true place of the article in the pattern of lost pixels", _frames(lambda f, s, room: one_more(f, holes(f[-1], bits([.01 * room["x"], .01 * room["y"], 0.]))))),
     n_last_bits=("the same in the last bits", _frames(lambda f, s, room: one_more(f, odd(f[-1], bits([.01 * room["x"], .01 * room["y"], 0.]))))),

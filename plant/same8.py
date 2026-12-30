@@ -7,7 +7,9 @@
     python -m plant.same8 jobs turned         3 jobs of candidate 7, each condition with the moved and with the turned camera
     python -m plant.same8 jobs looks          46 jobs with sight, to see how long a look takes in the queue and what its new clock costs
     python -m plant.same8 jobs variants       16 jobs: eight of these requests with a hand that hardly shows, and with a hand that is 2 mm off the model
-    python -m plant.same8 check off|seven|moved|shelves|turned|looks|variants BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
+    python -m plant.same8 jobs joined         9 jobs, now that score/looks.py compares every further frame and neither sight nor nearer is a study
+    python -m plant.same8 jobs off 10         the first 10 of off alone, for a proof after a later merge: the four hand-overs and one of each of six other tasks. Checked with check off BATCH 10
+    python -m plant.same8 check off|seven|moved|shelves|turned|looks|variants|joined BATCH     every run against the stored one, in every field but the clock of the computer. Exit 1 if one differs or is missing
 
 THE RULE, written down on 30 December 2026 before any of these jobs ran. No plan and no result goes into it.
 off     sets dev150, once01, once02, once03, order sha256("round8|same|SET|INDEX"). The first four hand-overs, the first of each of the 14 other tasks, then the first two of all that are left: 20. At least four hand-overs,
@@ -28,6 +30,11 @@ looks   the 46 requests of the judge's list kept (j8c-keep) that are no shelves,
         whether the cap or the clock loses anything. EXPECTED: none of some 370 looks over 2 s, and give or take 2 of 184 runs against j8c-keep.
 variants    order sha256("round8|variants|SET|INDEX") over the requests of looks, the first of each of the first eight tasks: "gloss": .7 (the camera loses 70% of the points on the hands) and "sight": {"bulk": .002} (the hand is 2 mm
         thicker in the controller's model than it is), at none, firstbuild and firstbuild-turned. Shows that both work as plain settings of a job and what they do to the looks. No bar, and too few to tell what they cost.
+        The three jobs of moved with nearer differ since the arms ride with the base in that frame (plant/frames.py, 30 December): their rows are those of r8-nearer-rides.
+        Written on 30 December, after the check of the further frames was merged and before the list ran:
+joined  without the word study: the three requests with nearer, four conditions, against r8-nearer-rides, and of the requests of looks the first of each of the first four tasks by sha256("round8|joined|SET|INDEX"), four conditions, against
+        r8-looks2. Every field equal but the word study: then the runs of the trial are those that the check and the separate reader have seen. Two of these four again with both turned cameras beside it, which no stored list has:
+        they have to pass the check, and nothing is held against them.
 """
 import hashlib
 import json
@@ -89,7 +96,7 @@ def checkmoved(batch):
             good, total = good + (not odd and all(looks)), total + 1
             if odd or not all(looks):
                 print(name, before["set"], before["index"], d, f"{len(odd)} fields differ, true errors of the looks equal: {looks}:", "; ".join(f"{k} {x!r} -> {y!r}"[:200] for k, x, y in odd[:6]))
-    print(f"{good} of {total} runs equal in every field, the true errors of the looks included. Not compared: {', '.join(sorted(same7.CLOCK | same7.NUMBER))}, {', '.join(MOVED[2:])}")
+    print(f"{good} of {total} runs equal in every field, the true errors of the looks included. {same7.uncompared(MOVED[2:])}")
     return int(good < total)
 
 
@@ -156,7 +163,7 @@ def checkpairs(what, batch):
         odd = differ(one[k], two[l], aside) if k in one and l in two else [("the run", k in one, l in two)]
         good, total = good + (not odd), total + 1
         print(task(k), *k[:2], l[2], "delivered with touch" if k in one and one[k]["delivered_with_touch"] else "not delivered", "equal" if not odd else f"{len(odd)} fields differ: " + "; ".join(f"{f} {x!r} -> {y!r}"[:200] for f, x, y in odd[:6]))
-    print(f"{good} of {total} pairs of runs equal in every field. Not compared: {', '.join(sorted(same7.CLOCK | same7.NUMBER))}, {', '.join(pairs[0][4])}")
+    print(f"{good} of {total} pairs of runs equal in every field. {same7.uncompared(pairs[0][4])}")
     return int(good < total)
 
 
@@ -174,7 +181,31 @@ def checklooks(batch):
     return int(len(new) < 4 * len(want))
 
 
-LISTS = dict(moved=lambda: [z for _, _, z in moved()], shelves=shelves, turned=turned, looks=looks, variants=variants)
+def joined():
+    plain = lambda p, **more: dict({k: v for k, v in p.items() if k != "study"}, **more)
+    near, seen = [z for name, _, z in moved() if name == "p3o-s17-nearer"], {}
+    for p in sorted(looks(), key=lambda p: hashlib.sha256(f"round8|joined|{p['set']}|{p['index']}".encode()).hexdigest()):
+        seen.setdefault(task((p["set"], p["index"])), p)
+    sees = list(seen.values())[:4]
+    return [plain(p) for p in near + sees] + [plain(p, conditions=["mid-turned", "firstbuild-turned"]) for p in sees[:2]]
+
+
+def checkjoined(batch):
+    good = total = 0
+    for p in joined():
+        new = runs(batch, [p])
+        old = {**runs("r8-nearer-rides", [dict(p, study=True)]), **runs("r8-looks2", [dict(p, study=True)])}
+        for c in p["conditions"]:
+            key = p["set"], p["index"], c
+            a, b, turned = old.get(key), new.get(key), c.endswith("-turned")
+            odd = [("the run", bool(a), bool(b))] if not b or not a and not turned else differ(a, b, ("request.study",)) if a else []
+            good, total = good + (not odd), total + 1
+            print(task(key), *key, "delivered with touch" if b and b["delivered_with_touch"] else b and b["cause"], b and b["metrics"].get("frames"), "passed the check, nothing to hold it against" if turned and b else "equal" if not odd else f"{len(odd)} fields differ: " + "; ".join(f"{k} {x!r} -> {y!r}"[:200] for k, x, y in odd[:6]))
+    print(f"{good} of {total} runs as they have to be. {same7.uncompared(('request.study',))}")
+    return int(good < total)
+
+
+LISTS = dict(moved=lambda: [z for _, _, z in moved()], shelves=shelves, turned=turned, looks=looks, variants=variants, joined=joined)
 
 
 def runs(batch, want):
@@ -193,11 +224,11 @@ def runs(batch, want):
 def differ(a, b, aside=()):
     """[(field, before, now)] of two records, without the clock and the number of the claim."""
     a, b = same7.leaves(a), same7.leaves(b)
-    return [(k, a.get(k, "none"), b.get(k, "none")) for k in sorted(a.keys() | b.keys()) if k not in same7.CLOCK | same7.NUMBER and not k.startswith(tuple(aside)) and (k not in a or k not in b or a[k] != b[k])]
+    return [(k, a.get(k, "none"), b.get(k, "none")) for k in same7.differing(a, b, aside)]
 
 
-def check(what, batch):
-    want = [job(what, *k) for k in drawn(what)]
+def check(what, batch, first=None):
+    want = [job(what, *k) for k in drawn(what)[:first and int(first)]]
     new, old, good, whole, reworded = runs(batch, want), {}, 0, 0, {}
     for name in dict.fromkeys(STORED[what].values()):
         old.update(runs(name, [p for p in want if STORED[what][p["set"]] == name]))
@@ -220,16 +251,16 @@ def check(what, batch):
     total = sum(len(p["conditions"]) for p in want)
     for (x, y), keys in reworded.items():
         print(f"In {len(keys)} of these runs a sentence that the record carries along reads otherwise: {x!r} -> {y!r}")
-    print(f"{good} of {total} runs on {whole} of {len(want)} requests equal in every field. Not compared: {', '.join(sorted(same7.CLOCK | same7.NUMBER))}")
+    print(f"{good} of {total} runs on {whole} of {len(want)} requests equal in every field. {same7.uncompared()}")
     return int(good < total)
 
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["jobs"]:
-        for p in LISTS[sys.argv[2]]() if sys.argv[2] in LISTS else [job(sys.argv[2], *k) for k in drawn(sys.argv[2])]:
+        for p in LISTS[sys.argv[2]]() if sys.argv[2] in LISTS else [job(sys.argv[2], *k) for k in drawn(sys.argv[2])[:int(sys.argv[3]) if sys.argv[3:] else None]]:
             print(json.dumps(p))
     elif sys.argv[1:2] == ["check"]:
-        what, batch = sys.argv[2:]
-        sys.exit(checkmoved(batch) if what == "moved" else checklooks(batch) if what == "looks" else checkvariants(batch) if what == "variants" else checkpairs(what, batch) if what in LISTS else check(what, batch))
+        what, batch, *first = sys.argv[2:]
+        sys.exit(checkmoved(batch) if what == "moved" else checklooks(batch) if what == "looks" else checkvariants(batch) if what == "variants" else checkjoined(batch) if what == "joined" else checkpairs(what, batch) if what in LISTS else check(what, batch, *first))
     else:
         print(__doc__)

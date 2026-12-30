@@ -123,6 +123,8 @@ def scored(p):
         raise ValueError("lower and nearer don't go together: the robot would drive in with its arm down, and nobody has looked at that")
     if p.get("gloss") and not (p.get("options", {}).get("sight") and 0. < p["gloss"] < 1.):
         raise ValueError("gloss is a share of points from 0 to below 1, and only the option sight looks at the hands")
+    if some := controllers.parted(p.get("planner", {})):
+        raise ValueError(f"The switches of seeing and force hold for every task or for none: {', '.join(some)}. Only the others may say tasks, skip or more")
     mine = [k for k in verdict.STUDY if p.get("options", {}).get(k)] + ["nearer"] * bool(p.get("planner", {}).get("nearer"))
     if mine and not p.get("study"):
         raise ValueError(f"No scored run has the option {', '.join(mine)}: see STUDY RUNS in score/verdict.py. A job that says \"study\": true may, and is in no headline")
@@ -216,8 +218,7 @@ def _one(p, box):
         from robot.home_percept import pose_score
         from robot.ledger import digest
         hashes["image"] = digest(image.astype("<u2").tobytes())
-        if len(frames) > 2:
-            hashes["image2"] = digest(frames[3].astype("<u2").tobytes())
+        hashes.update({f"image{n}": digest(x.astype("<u2").tobytes()) for n, x in enumerate(frames[3::2], 2)})      # of second, of nearer, or of both in this order
         if plan.believed and not back:
             leaks.borrowed([plan.believed, plan.prog.notes if plan.prog is not None else None], room)
         if plan.believed:                       # scoring only, after the program is fixed

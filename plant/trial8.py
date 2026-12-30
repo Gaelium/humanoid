@@ -301,7 +301,7 @@ def show(step, a, b, kind="first"):
     print(PLAN["presses"])
     for x in supposed(step):
         print(f"ASSUMED: {x}")
-    print(f"{step}, {dict(first='first list', again='other hidden errors, a study', drawn='robot as drawn')[kind]}, on top of {', '.join(['candidate 7', *known(step)['base']])}: {len({k[:2] for k in b})} requests, "
+    print(f"{step}, {dict(first='first list', again='other hidden errors of room and joints with the same mounting error and noise of the camera, a study', drawn='robot as drawn')[kind]}, on top of {', '.join(['candidate 7', *known(step)['base']])}: {len({k[:2] for k in b})} requests, "
           f"{sum(a[k]['path'] != b[k]['path'] for k in a.keys() & b.keys())} of {len(b)} runs end in another state than without the step")
     table(n, name, a, b)
     keys = sorted(a.keys() & b.keys())

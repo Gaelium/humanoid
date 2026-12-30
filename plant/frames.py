@@ -28,7 +28,12 @@ WHERE EACH NUMBER THAT SHAPES IT COMES FROM. "Hidden" is a random stream of scor
   its own housing      the camera, its seat and its post are left out (control/sight.py, MOUNT): the lens sits inside of its box, and it can't see that
   when                 the robot has to stand in the phase "+Sight" for STILL seconds, then the frame is exposed, and DELAY seconds later it is in the reading. One frame for every stop, none without
 
-WHAT IS NOT SIMULATED: wrong depths at edges, in corners and on shiny things, warm-up, light, a lens that is not quite as calibrated, and a camera or post that shakes or bends.
+THE FIRST FRAME IS NONE TO COMPARE WITH. It was taken before the injected error, with the camera where it stands in the simulator, and the frames of the run are taken with the error. So the floor and the robot's own resting
+arm stand elsewhere in them than in the first one, by just the hidden offset, where on a robot with a camera that is really off they would stand still. No controller gets the first frame, and nothing that is worked out from it may be
+handed over but the room that the planner believes (the separate reader of 30 December 2026, and score/looks.py).
+
+WHAT IS NOT SIMULATED: wrong depths at edges, in corners and on shiny things, warm-up, light, a lens that is not quite as calibrated, a depth that is off as a whole or by patches, a picture that comes late or in part, and a camera or post that shakes or bends. The base stops
+almost exactly where it is sent (off by 1.5 mm at most in r8-looks2 and r8-variants, with .2 mm of slip at the wheels): an error of a real base sight can't see, because camera and hands ride on it.
 
 FOR THE FRAME FROM FARTHER IN: the same camera with the same mounting error, moved by what control/nearer.py asks for after the first frame, on the base with the arms; the base has slipped meanwhile by about 1.5 mm each way and .7 mrad (one
 sigma), which nobody is told; noise and lost pixels are fresh: all of it hidden stream "camera", 157. The arms are folded as in the first frame. The drive itself is not simulated. The frame is taken before

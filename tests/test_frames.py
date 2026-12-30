@@ -98,6 +98,17 @@ class Refused(unittest.TestCase):
                 f()
         run.scored(dict(p, planner=dict(nearer=dict(skip=["shelf"]))))
 
+    def test_a_switch_of_seeing_or_force_that_holds_for_some_tasks_only(self):
+        """The picture would go by the word and the planner would not: found by the separate reader of round 8, by reading."""
+        p = dict(set="dev150", index=0, controller="camera", study=True)
+        some = dict(skip=["shelf"])
+        for planner in (dict(second=some), dict(lower=dict(tasks=["cup"])), dict(tops=some), dict(reread=some), dict(force=dict(box=20, skip=["cup"]))):
+            with self.assertRaisesRegex(ValueError, f"for every task or for none: {next(iter(planner))}"):
+                run.scored(dict(p, planner=planner))
+        run.scored(dict(p, planner=dict(candidate7.PLANNER["camera"], edge=dict(tasks=["shelf"]), force=dict(box=20, near=22), nearer=some, pace=dict(tasks=["bin"], bin=dict(Land=1.2)))))
+        import inspect
+        self.assertEqual({*controllers.WHOLE} | {"nearer", "force"}, {k for k, x in inspect.signature(controllers.camera).parameters.items() if x.default is not x.empty})
+
     def test_a_share_of_lost_points_without_sight_or_out_of_range(self):
         p = dict(set="dev150", index=0, controller="camera", study=True, options=dict(sight=True))
         run.scored(dict(p, gloss=.7))

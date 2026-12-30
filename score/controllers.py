@@ -18,7 +18,7 @@ scrubber LOFT higher than its usual ones where a level hand would hold it. What 
 beside (camera only) sees a side return that shows only beside the worktop (control/see.py).
 lower (camera only) takes the picture with the right arm LOWER m farther down, where it hides less of the side return behind it.
 Every switch that _plan reads, and nearer, may say for which tasks it holds: {"tasks": ["shelf"]} and so on, control.chosen. The switches of seeing and force may not.
-nearer (camera only, a study: a second frame before the start) drives in, takes one more frame and comes back where the first one gave no plan (control/nearer.py).
+nearer (camera only: a second frame before the start) drives in, takes one more frame and comes back where the first one gave no plan (control/nearer.py).
 stroke (both controllers) plans a wipe of STROKE m, and the usual one where nothing plans that; what the longer question cost is thought in either case.
 force is True or a dict of the arguments of control.force.tighten: every article is squeezed as the heaviest and slickest of its kind would need it.
 ``second`` is a second depth camera on the left post, for obstacles alone: hardware that the home robot does not have, so it is
@@ -63,7 +63,8 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
                far="the setting far of feel takes the surface round a dish as level up to 0.28 m farther out, and as free of anything that the picture did not show",
                level="the setting level of gentle works out from the lag of the lifts that a bowl in level hands stands on something, with 23 kN/m for a lift. That is a figure of the simulated robot and has to be "
                      "measured on a real one")
-ASSUMES.update(sight="the option sight takes the camera and the hands to be as rigid as in the simulator, the hands to have the shape of their model, and nothing on them to be black or glossy. The injected error of the room is a "
+ASSUMES.update(sight="the option sight takes the camera and the hands to be as rigid as in the simulator, the lens and the depths of the camera to be as calibrated but for noise, "
+                     "the hands to have the shape of their model, and nothing on them to be black or glossy. An error of the base it can't see, because camera and hands ride on it. The injected error of the room is a "
                      "camera that stands elsewhere, which a look at the own hands cancels exactly. One that is turned it cancels in part: those counts are firstbuild-turned and mid-turned",
                lower="the switch lower lets the right arm down by 250 mm, straight and in front of the robot, before anything was seen: nothing may stand there, between the robot and the worktop",
                wipe="the option wipe reckons the drag of a scrubber or brush on the worktop as half of the press. On the way back of a stroke, where the drag hides the press from the load cell, the hand sinks "
@@ -87,6 +88,7 @@ INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share
                     # the correction was wrong by 15.9 mm in 2 of 2 runs. With the errors of a first build on top the end was not found, in 4 of 4, and nothing was corrected. In p3h-r4 the
                     # camera planned to feel at such an end in 5 requests of 150 and at a draining board in 7 (planned again on 26 December 2026)
 PAIRS = "bowl", "plate", "bin"                  # two hands carry these
+WHOLE = "mug", "cabinet", "rears", "walls", "tops", "board", "beside", "second", "lower", "reread"       # switches of seeing. They have no settings, so none may say for which tasks it holds, and neither may force
 LOFT, LEVEL = .006, 1.                           # m, so much higher than usual are the grasps that the switch loft asks for first: what a first build is low by. rad, only where the usual plan holds the scrubber with a hand that points down less
 WIPES, STROKE = ("scrubber", "palmbrush"), .160  # m, the way that the switch stroke lets them be planned to wipe. The skill plans 136 and 150 (fable/skills_wipe.py)
 LOWER, LOWER_S = .25, 4.     # m, and s for the way there and back and to stand still: 2 x (.25 m at .2 m/s) + 1.5
@@ -307,6 +309,11 @@ def _chosen(options, task):
     return {k: chosen(v, task) for k, v in options.items()}
 
 
+def parted(planner):
+    """The switches of seeing and force that say for which tasks they hold. ``camera`` would take such a word for "on", and the picture for what it says."""
+    return [k for k in WHOLE if isinstance(planner.get(k), dict)] + ["force"] * (isinstance(planner.get("force"), dict) and bool({"tasks", "skip", "more"} & planner["force"].keys()))
+
+
 def known(case, room, force=False, **options):
     if force:                                   # and two hands would take the name for one of their own settings
         raise ValueError("Who is told the room knows weight and friction: the switch force is for the camera")
@@ -314,7 +321,7 @@ def known(case, room, force=False, **options):
 
 
 def camera(case, calibration, image, *other, mug="direct", cabinet=False, rears=False, walls=False, tops=False, board=False, second=False, force=False, beside=False, reread=False, lower=False, nearer=False, **options):
-    """``nearer`` (a study): and at the end of ``other`` a further frame of the same camera from farther in (control/nearer.py). It is looked at only where the first one gives no plan, before ``reread``.
+    """``nearer``: and at the end of ``other`` a further frame of the same camera from farther in (control/nearer.py). It is looked at only where the first one gives no plan, before ``reread``.
     ``reread``: where no plan was found, the same frame is read once more (control/see.py, again) and the planners of LAST are asked in that room, not in the first one.
     ``beside``: a side return counts too where the picture shows it only beside the worktop, not in front of it (control/see.py).
     ``lower``: the picture was taken with the right carriage LOWER m below its place, where the hand on that side hides less of the room behind it (int-study15). The picture itself comes from
