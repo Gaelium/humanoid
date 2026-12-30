@@ -1,7 +1,7 @@
 """The lists of study 14 and how they are read. Everything simulated, camera, body outboard155, the four open sets. The jaws of round 6 squeeze round articles with 22 N, dishes with 11 and cartons with 16; those of
 the original controller squeeze with its own force. Nothing can break in the simulation.
 
-    python -m study14.lists sample          120 jobs, entry study14.trace:one: round 6 and the original controller on 60 requests, firstbuild and firstbuild-high
+    python -m study14.lists sample          24 jobs, entry study14.trace:one: round 6 and the original controller on 60 requests, firstbuild and firstbuild-high, where the stored rows don't answer already
     python -m study14.lists detector        24 jobs, same entry: round 6 on 12 bowls and 12 plates with the collision detector libccd in the whole run, four conditions. A study, never a score
     python -m study14.lists read sample|detector BATCH
     python -m plant.same7 jobs              30 stored jobs with the scales off, entry score.run:one; python -m plant.same7 check BATCH holds every field against the stored rows
@@ -15,7 +15,12 @@ THE SECOND FIGURE is the one of score/press.py, THE SCALES, fixed in the same co
     push     they do over 10 ms
 10 N is the limit of the press. The scales have none; the classes use it only to say what the count is made of.
 
-EXPECTED, written with the rule. Sample: about 100 of the 120 runs of round 6 delivered, 8 to 16 of them above 10 N, a third to a half of these turned. The original controller: 50 to 65 delivered, 8 to 16 above 10 N, fewer
+WHY 24 JOBS AND NOT 120, changed on 30 December 2026 before any job of this study had started, to spare the queue six hours. All 240 runs of the sample are stored, with their press, and the scales can't show more than
+the press: a sum of vectors is not longer than its parts together, and a mean not higher than its highest step. So a run whose stored press is 10 N or less needs no second look. The list has the side and
+request of every delivered run above 10 N (15 of the 120), and every bowl and plate of the sample on both sides whatever it pressed (9 more), so that how often a normal is turned is not read from
+chosen runs alone. The 120 jobs, p3o-sample14, were cancelled with none started.
+
+EXPECTED, written with the rule, before the stored rows of the sample were read. Sample: about 100 of the 120 runs of round 6 delivered, 8 to 16 of them above 10 N, a third to a half of these turned. The original controller: 50 to 65 delivered, 8 to 16 above 10 N, fewer
 of them turned, because it sets things down harder. Every run ends in the state of its stored row. Detector: no turned normal at all, about as many deliveries as stored, and a third to a half fewer runs above 10 N.
 """
 import hashlib
@@ -45,7 +50,10 @@ def job(side, name, index, **more):
 
 
 def sample():
-    return [job(side, *k) for k in drawn("study14", FULL, 4) for side in SIDES]
+    keys = [(side, *k) for k in drawn("study14", FULL, 4) for side in SIDES]
+    old = stored({(*k, c) for k in keys for c in CONDITIONS})
+    hard = {k[:3] for k, r in old.items() if r["delivered_with_touch"] and (verdict.press_N(r) or 0.) > verdict.PRESS_N}
+    return [job(*k) for k in keys if k in hard or FULL[k[2] % len(FULL)] in ("bowl", "plate")]
 
 
 def detector():
@@ -115,16 +123,19 @@ def same(new, old):
 
 def read_sample(batch):
     new = runs(batch)
-    same(new, stored(set(new)))
+    old = stored({(side, *k, c) for k in drawn("study14", FULL, 4) for side in SIDES for c in CONDITIONS})
+    same(new, old)
     for s in SIDES:
         for c in (*CONDITIONS, None):
-            mine = [r for k, r in new.items() if k[0] == s and c in (None, k[3])]
-            ok = [r for r in mine if r["delivered_with_touch"] and "peak_N" in r["metrics"]["press"]]
+            mine = {k: new.get(k, r) for k, r in old.items() if k[0] == s and c in (None, k[3])}
+            loose = {k: r for k, r in mine.items() if r["delivered_with_touch"] and "peak_N" in r["metrics"]["press"]}
+            ok = [r for k, r in loose.items() if k in new]
             kinds = [sort(r) for r in ok]
-            hard = sum(x is not None for x in kinds)
-            print(f"\n{s}, {c or 'both'}: {sum(r['delivered_with_touch'] for r in mine)} of {len(mine)} delivered with touch, {len(ok)} of them with a loose article. Press above 10 N {hard}: " + ", ".join(f"{x} {kinds.count(x)}" for x in ("turned", "bump", "push"))
-                  + f". Scales above 10 N {sum(r['metrics']['press']['scale']['N'] > 10. for r in ok)}. push_N above 10 N {sum(r['metrics']['press']['push_N'] > 10. for r in ok)}")
-            print(f"  quarters, 90% and highest, N: press {quarters([r['metrics']['press']['peak_N'] for r in ok])}; scales {quarters([r['metrics']['press']['scale']['N'] for r in ok])}; push_N {quarters([r['metrics']['press']['push_N'] for r in ok])}")
+            hard, lack = sum((verdict.press_N(r) or 0.) > 10. for r in loose.values()), sum((verdict.press_N(r) or 0.) > 10. for k, r in loose.items() if k not in new)
+            print(f"\n{s}, {c or 'both'}: {sum(r['delivered_with_touch'] for r in mine.values())} of {len(mine)} delivered with touch, {len(loose)} of them with a loose article, {len(ok)} of these run again. Press above 10 N {hard}: "
+                  + ", ".join(f"{x} {kinds.count(x)}" for x in ("turned", "bump", "push")) + f" (not run again: {lack}). Scales above 10 N {sum(r['metrics']['press']['scale']['N'] > 10. for r in ok)}"
+                  f". push_N above 10 N {sum(r['metrics']['press']['push_N'] > 10. for r in loose.values())}")
+            print(f"  those run again, quarters, 90% and highest, N: press {quarters([r['metrics']['press']['peak_N'] for r in ok])}; scales {quarters([r['metrics']['press']['scale']['N'] for r in ok])}; push_N {quarters([r['metrics']['press']['push_N'] for r in ok])}")
             for way in ("sum", "piece", "net"):
                 print(f"  {way}: above 10 N at one step, over 1, 5 and 10 ms " + " ".join(str(sum(step(r, way, i) > 10. for r in ok)) for i in range(4)))
         for k, r in sorted(new.items()):
