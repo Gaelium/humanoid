@@ -289,7 +289,7 @@ def bar(draw, takes_t, end, first, y, x0=24, x1=W - 24, phases=()):
         draw.polygon([(x, y - 14), (x + 21, y + 7), (x, y + 28), (x - 21, y + 7)], fill=tone(first), outline=INK)
 
 
-def card(picture, rows, good, gap=24, most=4, top=262, whole=False):
+def card(picture, rows, good, gap=24, most=5, top=262, whole=False):
     """End card over the last picture. rows: (text, size, colour, bold). most: lines that one of them may take. top: px, where the first one begins. whole: the smallest letters go over the whole width, below the sign"""
     dark = Image.blend(picture, Image.new("RGB", picture.size, INK), .84)
     dark.paste(picture.crop((0, 0, W, 128)), (0, 0))

@@ -22,7 +22,7 @@ from unittest.mock import patch
 import zlib
 
 import mujoco as mj
-from PIL import Image
+from PIL import Image, ImageDraw
 import numpy as np
 
 import control
@@ -1666,6 +1666,19 @@ class Pictures(unittest.TestCase):
                 for x in (*claim.sentences(v), words.TUNED):
                     self.assertEqual(check.chosen(dict(note, card_says=[y.replace(x, "") for y in says]), plan), [f"its card does not say: {x}"])
                 self.assertEqual(len(check.chosen({k: x for k, x in note.items() if k != "card_says"}, plan)), len(claim.sentences(v)) + 1)     # a film from before the cards were kept
+
+    def test_the_columns_of_the_checked_claim_stand_apart_and_its_heads_are_of_one_size(self):
+        """"145 of 150" ended 4 px from the next bar, and the heads of two controllers had letters of two sizes."""
+        d, v = ImageDraw.Draw(Image.new("RGB", (clip.W, clip.H))), claim.read(CLAIM)
+        for side in claim.SIDES:
+            self.assertGreater(pairs.PLACES[0][0], 90 + d.textlength(claim.CALLED[side], font=clip.face(34, True)) + 8)
+            for (_, right), (n, of), left in zip(pairs.PLACES, ([v[side], v["of"]], *v["rooms"][side]), [x for x, _ in pairs.PLACES[1:]] + [clip.W - 60]):
+                self.assertGreater(left, right + 12 + d.textlength(f"{n} of {of}", font=clip.face(36, True)) + 20)
+        short, long = "one controller: 2 of these 6 delivered", "a controller with a longer name: 5 of these 6 delivered, 26 of the first 30 requests (familiar rooms 15 of 15)"
+        size, most = pairs.level(d, [("11 of these 15", 64, ""), (short, 36, ""), (long, 36, "")], 1740)
+        self.assertEqual((most, clip.lines(d, long, 36, 1740)[1], len(clip.lines(d, long, size, 1740)[0])), (1, 36, 1))
+        self.assertLess(size, 36)
+        self.assertEqual(pairs.level(d, [(f"{long}, {long}", 32, "")], 1740)[1], 2)
 
     def test_one_run_beside_a_checked_claim_ends_with_two_cards(self):
         """What went wrong on the first. On the second the count of the development set, never in larger letters than the checked one, and the limits."""

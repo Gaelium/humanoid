@@ -12,7 +12,7 @@ from .clip import GREEN, GREY, H, INK, RED, TEAL, W, WHITE, face, put
 COLUMNS, GAP = 2, 16                # pairs beside each other, and px between them
 TOP, FOOT, NAME = 128, 116, 42      # px of the lines above, of those below, and of the name over a pair
 FACES = 38                          # px, the height of a bar
-PLACES = (610, 795), (1036, 1205), (1436, 1596)         # px from left to right of the bars for all rooms, familiar ones and unfamiliar ones
+PLACES = (610, 760), (1020, 1160), (1422, 1562)         # px from left to right of the bars for all rooms, familiar ones and unfamiliar ones
 
 
 def once(verified, small):
@@ -34,13 +34,24 @@ def result(last, heads, verified, small):
     return card(last, heads, verified, small, min(40, (H - 30 - y) // 6))[0]
 
 
+def level(d, heads, width):
+    """The heads below the first large one in letters of one size: a line each if they fit, else two. -> (size, lines)"""
+    for most in (1, 2):
+        try:
+            return min([clip.lines(d, text, size, width, most=most)[1] for text, size, _ in heads if size <= 44], default=44), most
+        except ValueError:
+            if most == 2:
+                raise
+
+
 def card(last, heads, verified, small, gap):
     """gap: px more at each of the six places where one thing ends. -> (picture, the y below the last line)"""
     dark = Image.new("RGB", (W, H), INK)
     dark.paste(last.crop((0, 0, W, TOP)), (0, 0))
     d, x, y, s = ImageDraw.Draw(dark), 90, 146 + gap, claim.said(verified)
+    same, most = level(d, heads, W - 2 * x)
     for text, size, color in heads:
-        y = put(d, x, y, text, size, color, size > 44, width=W - 2 * x, step=1.2) + 2
+        y = put(d, x, y, text, size if size > 44 else same, color, size > 44, width=W - 2 * x, most=most, step=1.2) + 2
     y += 12 + gap // 2
     d.rectangle((x, y, W - x, y + 3), fill=TEAL)
     y = put(d, x, y + 18 + gap // 2, s["head"] + ".", 40, TEAL, True, width=W - 2 * x) + gap // 2
