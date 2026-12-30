@@ -539,11 +539,11 @@
     "card_s": 5.5,
     "cut": [
      {
-      "start": 5.5
+      "start": 5
      },
      {
       "card": [
-       2.5,
+       2,
        7.5
       ]
      }
@@ -589,7 +589,7 @@
     "clip": "9-still-failing-moving",
     "title": "What still fails",
     "text": "The newest checked program failed in {missed} of {of} new jobs. It grips a cup with {squeeze} N, and in this simulation nothing can break. In this practice job its hand hits the table.",
-    "card_s": 7,
+    "card_s": 6,
     "cut": {
      "event": [
       1.5,
@@ -604,7 +604,7 @@
     "card_s": 5,
     "cut": {
      "span": [
-      17.5,
+      18,
       22
      ]
     }
