@@ -65,11 +65,23 @@ FORMS = {
 }
 
 
+# Runs of round 6 in which the feeling hand presses a dish by more than 10 N on its way from the entry to the place where it feels: (set, index, draw, conditions)
+WAY = (("fresh7", 71, 0, ["firstbuild"]), ("fresh7", 82, 0, ["firstbuild"]), ("fresh7", 118, 0, ["firstbuild"]), ("fresh7", 70, 1, ["firstbuild"]), ("fresh7", 98, 1, ["firstbuild"]),
+       ("fresh7", 118, 1, ["firstbuild"]), ("fresh7", 82, 1, ["firstbuild"]), ("fresh7", 87, 1, ["firstbuild", "firstbuild-high"]), ("fresh7", 76, 1, ["firstbuild", "firstbuild-high"]),
+       ("dev150", 137, 0, ["firstbuild"]), ("once02", 48, 0, ["firstbuild-high"]), ("once02", 63, 0, ["firstbuild"]), ("once02", 78, 0, ["firstbuild"]), ("once02", 123, 0, ["firstbuild"]),
+       ("once03", 93, 0, ["firstbuild"]))
+
+
+def way():
+    """Those with round 6 and the switch ``over`` of control/feel.py alone, which is off in round 6 and was never tried on them."""
+    return [job(s, i, c, dict(feel=dict(candidate.OPTIONS["feel"], over=True)), **(dict(draw=d) if d else {})) for s, i, d, c in WAY]
+
+
 def form(name, requests=None, **more):
     """One form on the dishes of the two trials."""
     return [job("fresh7", i, **FORMS[name], **more) for i in requests or DISHES]
 
 
 if __name__ == "__main__":
-    for x in dict(trace=trace, **{k: lambda k=k: form(k) for k in FORMS})[sys.argv[1]]():
+    for x in dict(trace=trace, way=way, **{k: lambda k=k: form(k) for k in FORMS})[sys.argv[1]]():
         print(json.dumps(x))

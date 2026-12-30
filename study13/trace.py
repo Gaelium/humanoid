@@ -20,6 +20,7 @@ import numpy as np
 
 from robot import home_room
 from score import run
+from study10 import again
 
 WATCH = "Reach", "Enter", "Grip", "Lift", "+Probe", "+feel", "+Back off"
 COLS = ("t", "phase", "x", "y", "z", "tilt", "toward", "press", "net", "turned", *(f"{k}_{h}" for h in "ab" for k in ("in_N", "in_below", "out_N", "out_below", "gap", "off", "deep", "up", "cell", "tcp", "sent", "went", "asked")))
@@ -169,7 +170,7 @@ def one(p):
         with patch.object(home_room, "vessel", beads) if foot == "beads" else nullcontext():
             return build(prog, c, options, **kw)
     with patch.object(run, "build", built):
-        out = run.one(p)
+        out = again.one(p) if "draw" in p else run.one(p)                       # draw: other hidden errors, as in the second lists of round 7
     done = [x for x in traces if x.kind is not None]
     for r in out["runs"]:
         n = r["metrics"].get("order")
