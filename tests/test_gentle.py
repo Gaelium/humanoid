@@ -1,6 +1,7 @@
 """Setting down gently (control/gentle.py) and the safety net of the feeling descent (control/feel.py), without physics: the support is a spring under the command."""
 import copy
 from dataclasses import replace
+from pathlib import Path
 import unittest
 from unittest import mock
 
@@ -212,7 +213,7 @@ class Wall(unittest.TestCase):
 
     def test_deeper_only_as_far_as_the_table_allows(self):
         for floor in (0., .010, .100):
-            ctl, _, _, trims = self.close(0., deep=.005, floor=floor)
+            ctl, _, _, trims = self.close(0., overlap=.005, floor=floor)
             for k in "ab":
                 high, R = feel.clearance(ctl.prog, k, "Grip")
                 sunk = -min(t[k][2] for t in trims)
@@ -494,6 +495,17 @@ class Net(unittest.TestCase):
             self.assertIn(why, log["refused"], name)
             self.assertLess(peak, 10., name)
             self.assertIsNone(found, name)
+
+
+
+class Names(unittest.TestCase):
+    def test_no_setting_is_defined_twice(self):
+        """The second line of a name wins without a word. On 30 December 2026 a prototype named ``deep`` took the ``deep`` of a hand that was handed the article, and every hand-over changed with all switches off."""
+        import ast
+        for path in sorted(Path(control.__file__).parent.glob("*.py")):
+            for c in (x for x in ast.walk(ast.parse(path.read_text())) if isinstance(x, ast.ClassDef)):
+                names = [x.target.id for x in c.body if isinstance(x, ast.AnnAssign)] + [x.name for x in c.body if isinstance(x, ast.FunctionDef) and not x.decorator_list]
+                self.assertEqual(sorted(names), sorted(set(names)), (path.name, c.name))
 
 
 if __name__ == "__main__":

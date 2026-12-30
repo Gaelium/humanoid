@@ -103,7 +103,7 @@ class Settings:
                                 # stopped the jaws, and the hand goes back out by what the opening says until the inner finger has arrived too
     sway: float = .45           # s for the way in. A hand that comes to the wall on it stops there
     away: float = .030          # m/s, that way back, at the most
-    deep: float = 0.            # m that the fingers of both hands on a dish reach farther down its wall than planned, 10 mm. Where a hand is 7 to 11 mm too far out only 2 to 5 mm are left of that, and at the
+    overlap: float = 0.         # m that the fingers of both hands on a dish reach farther down its wall than planned, 10 mm. Where a hand is 7 to 11 mm too far out only 2 to 5 mm are left of that, and at the
                                 # corners of a flat finger inside a round wall nothing: it comes down on the rim. Only as far as ``floor`` allows, so nothing for a plate
     floor: float = .010         # m that the lowest tip stays above the surface as planned
     turns: float = 0.           # s that the second hand waits with open jaws for the first one to hold the dish, at the most. The first one draws the dish to itself, and what the room is off by is gone for the second
@@ -299,7 +299,7 @@ class Gentle(Part):
         ending = ctl.left <= s.tare
         if s.stop and name == "Enter" and self.guard():
             return
-        if s.deep and name == "Enter" and self.dish:
+        if s.overlap and name == "Enter" and self.dish:
             self.reach(u)
         if self.dish and self.lands and s.clear and name in ("Release", "Withdraw"):
             self.rise(name, u)
@@ -469,7 +469,7 @@ class Gentle(Part):
             if k not in self.farther:
                 high, R = feel.clearance(ctl.prog, k, "Grip")
                 down = -float(R[2, 0])
-                self.farther[k] = [min(self.s.deep, max(0., high - self.s.floor) / max(down, DOWN)) if down >= DOWN else 0., 0., R[:, 0]]
+                self.farther[k] = [min(self.s.overlap, max(0., high - self.s.floor) / max(down, DOWN)) if down >= DOWN else 0., 0., R[:, 0]]
                 self.log.setdefault("deep_mm", {})[k] = round(1e3 * self.farther[k][0], 1)
             most, now, way = self.farther[k]
             goal = max(now, most * v ** 3 * (10 - 15 * v + 6 * v * v))

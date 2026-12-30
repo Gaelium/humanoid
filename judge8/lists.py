@@ -15,6 +15,9 @@ level       sight for edge with the settings of press for bowls in level hands (
 near        sight for edge with 22 N on dishes that hang to one side (the step near of study 16, force.near 22): the 18 open requests on which it acts and the 6 of fresh7 that round 7 has run. nearbase is sight without it on those of them that
             the study of sight did not run. Added on 30 December after study 16 had been counted again and before a run of near with sight. DECIDES whether what slips with sight is held by near, and what it costs in presses. EXPECTED: 4 to
             8 runs won, 0 or 1 lost of 96, above 10 N give or take 3
+HAND-OVERS, written on 30 December after ``off`` and ``drawn`` had been read: they were not equal. All 8 runs of the two hand-overs in them differ from the stored ones, none in its verdict. Study 13 had named a new setting of control/gentle.py
+``deep``, and there was one of that name: the 3 mm that a hand sinks which was handed the article. The later line wins, so every hand-over was set down in another way with all switches off. Here it is named ``overlap``, the lists that
+were still waiting were cancelled and are run again as j8b-* from the repaired commit, and tests/test_gentle.py refuses a name that is defined twice. handed is five hand-overs once more. EXPECTED: 20 of 20 runs equal but for clocks
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -78,7 +81,8 @@ def drawnsight():
     return [dict(jobs.job("dev150", i, ["none", "firstbuild"]), **bodies.DESIGNS["drawn"]) for i in range(30)]
 
 
-LISTS = dict(off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
+HANDED = [("p3l-r7", "dev150", 10), ("p3l-r7", "dev150", 25), ("p3l-r7", "dev150", 40), ("p3l-r7", "once01", 10), ("s15-single", "fresh7", 310)]
+LISTS = dict(handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
              turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
              near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 

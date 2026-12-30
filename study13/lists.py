@@ -62,7 +62,7 @@ PACE = {"bowl": {"Place": .8, "Land": .6}, "bowl level": {"Lower": 1, "Land": .6
 LONGER = {k: dict(v, **({} if "level" in k else {"Grip": .3})) for k, v in PACE.items()}
 FORMS = {
     "under": dict(options=dict(gentle=dict(SET, under=.008)), planner=dict(pace=LONGER)),
-    "deep": dict(options=dict(gentle=dict(SET, deep=.005)), planner=dict(pace=PACE)),
+    "deep": dict(options=dict(gentle=dict(SET, overlap=.005)), planner=dict(pace=PACE)),
     "turns": dict(options=dict(gentle=dict(SET, turns=1.4)), planner=dict(pace={k: dict(v, **({} if "level" in k else {"Grip": 1.3})) for k, v in PACE.items()})),
     "over": dict(options=dict(feel=dict(candidate.OPTIONS["feel"], over=True))),
     "whole": dict(options=dict(gentle=dict(SET, under=.008), feel=dict(candidate.OPTIONS["feel"], over=True, slant=True)), planner=dict(pace=LONGER)),
