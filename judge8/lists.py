@@ -24,6 +24,8 @@ controls. Repaired in control/sight.py: a look leaves alone what another part ha
 mended      those two and three more spoons after the repair. EXPECTED: the two delivered in all conditions, fresh7 352 as before
 kept        48 requests that candidate 7 delivers in all four conditions (KEPT, by task and hash; 28 of them feel with one hand), so sight can only lose. DECIDES whether it loses more than one in a hundred of what is delivered today, which
             62 controls could not say, and only 2 of those felt with one hand. EXPECTED: 0 to 4 of 192 runs lost, none of them at none
+beside      sight, near, nearer and both at once, after near had won 10 runs of 96 with sight and lost none: two dishes that only both plans, three that near saves, a cup that only nearer sees. DECIDES whether the four steps that are
+            proposed stand together. EXPECTED: 24 of 24 runs end as with the step alone and sight, equal but for clocks and thinking time
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -106,7 +108,8 @@ def drawnsight():
 
 HANDED = [("p3l-r7", "dev150", 10), ("p3l-r7", "dev150", 25), ("p3l-r7", "dev150", 40), ("p3l-r7", "once01", 10), ("s15-single", "fresh7", 310)]
 KEPT = [("spoon", 16), ("block", 8), ("scrubber", 4), *((t, 2) for t in ("cup", "mug", "sink", "rack", "shelf", "drawer", "cupboard", "handoff", "palmbrush", "bin"))]
-LISTS = dict(kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
+BESIDE = [("dev150", 108), ("once03", 108), ("once03", 138), ("once02", 62), ("fresh7", 83), ("once01", 87)]
+LISTS = dict(beside=lambda: [jobs.job(*k, planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in BESIDE], kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
              turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
              near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 
