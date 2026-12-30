@@ -142,7 +142,7 @@ def checkvariants(batch):
                 used = sorted(mm for ok, mm in e if ok)
                 if used:
                     print(f"{c}, {what}: with touch {sum(them[k]['delivered_with_touch'] for k in keys if k in them)} of {sum(k in them for k in keys)}, {len(used)} of {len(e)} looks used, off by {used[len(used) // 2]:.1f} mm in the middle, {used[-1]:.1f} at most")
-    return int(len(runs(batch, want)) < 3 * len(want))
+    return int(sum(len(runs(batch, [p])) for p in want) < 3 * len(want))
 
 
 def checkpairs(what, batch):
