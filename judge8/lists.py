@@ -30,6 +30,9 @@ shelves     the 14 shelves that are delivered today and that no list with sight 
             DECIDES whether sight has to leave shelves alone. EXPECTED: 0 to 3 of 28 runs lost
 thin        after ``shelves`` had lost 5 of 28 runs, which no control of the study could show: 45 requests that are delivered as a first build today, five of each task of which fewer than ten had been run with sight, with the
             four steps that are proposed. DECIDES whether sight has to leave another task alone. EXPECTED: 0 to 2 of 45 lost; two of one task would name it
+bins        after the presses had been put together: with sight about 94 and 100 delivered runs above 10 N are to be expected where 110 and 93 are allowed, and 24 of the 93 are bins, which sight leaves as they are. The 20 bins of once02 and
+            once03 with sight and with what press2 has for bins and nothing else. press2 missed its bar on 20 requests of which 2 were bins, and neither pressed in either arm. DECIDES whether that part comes back as a step for bins
+            alone, tried on fresh bins. EXPECTED: no delivery lost against sight or round 6, 24 runs above 10 N down to 2 to 8 of 80
 drawnsight  sight for edge on the robot as drawn, dev150 0 to 29, none and firstbuild. DECIDES whether sight can stand in a candidate for the robot as drawn at all: the shape of that hand is another one. EXPECTED at firstbuild 1 to 3 more
             of 30 than p3l-drawn-r7, or a plain failure to find the hand
 """
@@ -132,9 +135,17 @@ def thin():
     return [k for t in THIN for k in sorted((k for k, v in out.items() if v == (t, True) and k not in gone), key=rank)[:5]]
 
 
+BINS = dict(options=dict(jobs.OPTIONS, centre=dict(share=.03, rest=.01), gentle=dict(stand=8, fade=.6, follow=.001, firm=.3, edge=.3, middle=.01)), planner=dict(jobs.PLANNER, pace=dict(bin=dict(Land=1.2))))      # of press2 in plant/plan7.json what is for bins
+
+
+def bins():
+    from score import sets
+    return [(s, r["index"]) for s in ("once02", "once03") for r in map(lambda i, s=s: sets.request(s, i), range(150)) if r["task"] == "bin"]
+
+
 SHELVES = [("dev150", 39), ("dev150", 99), ("dev150", 129), ("once01", 39), ("once01", 69), ("once01", 99), ("once01", 129), ("once02", 69), ("once02", 99), ("once02", 129), ("once03", 9), ("once03", 39), ("once03", 99), ("once03", 129)]
 BESIDE = [("dev150", 108), ("once03", 108), ("once03", 138), ("once02", 62), ("fresh7", 83), ("once01", 87)]
-LISTS = dict(thin=lambda: [jobs.job(*k, ["firstbuild"], planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in thin()], shelves=lambda: [jobs.job(*k, ["firstbuild", "firstbuild-high"]) for k in SHELVES], beside=lambda: [jobs.job(*k, planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in BESIDE], kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
+LISTS = dict(bins=lambda: [jobs.job(*k, **BINS) for k in bins()], thin=lambda: [jobs.job(*k, ["firstbuild"], planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in thin()], shelves=lambda: [jobs.job(*k, ["firstbuild", "firstbuild-high"]) for k in SHELVES], beside=lambda: [jobs.job(*k, planner=dict(jobs.PLANNER, nearer=True, both=True, force=dict(jobs.PLANNER["force"], near=22))) for k in BESIDE], kept=lambda: [jobs.job(*k) for k in kept()], mended=lambda: [jobs.job("dev150", 79, planner=ALL), jobs.job("once03", 109, planner=ALL)] + [jobs.job(*k) for k in (("dev150", 49), ("once01", 109), ("fresh7", 352))], handed=lambda: [p for x in HANDED for p in stored(*x)], off=lambda: [p for x in OFF for p in stored(*x)], **{k: (lambda k=k: again(k)) for k in AGAIN}, all=lambda: [jobs.job(n, i, planner=ALL) for n, i in OPENED + STILL], turnedjoint=lambda: turned(jobs.joint()),
              turneddish=lambda: turned(jobs.LISTS["dishes"]()), turnedlost=lambda: turned([p for p in jobs.lost("once02", "once03") if [p["set"], p["index"]] not in jobs.TURNED]), level=level, drawnsight=drawnsight,
              near=lambda: [jobs.job(*k, planner=NEAR) for k in near()], nearbase=lambda: [jobs.job(*k) for k in near() if k not in ran()])
 
