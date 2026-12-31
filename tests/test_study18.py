@@ -89,6 +89,7 @@ class Forms(unittest.TestCase):
         hands, believed = looks.errors(dict(r=z), self.home)
         self.assertAlmostEqual(hands["r", "a"]["off"], 4.)                          # 8 mm, of which the arm makes half
         self.assertAlmostEqual(hands["r", "b"]["off"], float(np.hypot(1., 6.5)))
+        self.assertEqual({x["best"] for x in hands.values()}, {0.})
         self.assertEqual([round(x["off"], 3) for x in believed], [8., round(float(np.hypot(1., 6.5)), 3)])
         self.assertEqual(looks.score(dict(r=z), self.home, quiet=True)["simple, all"], (1, 2, 2, 2))
 
@@ -100,6 +101,17 @@ class Forms(unittest.TestCase):
 
     def test_the_other_half_is_empty(self):
         self.assertEqual(list(looks.load("check", home=self.home)), [])
+
+
+class Kept(unittest.TestCase):
+    def test_the_counts_of_the_two_halves_make_the_whole(self):
+        """study18/present.json, the line to beat"""
+        kept = json.loads((Path(looks.__file__).parent / "present.json").read_text())
+        for title, whole in kept["both"].items():
+            self.assertEqual([a + b for a, b in zip(kept["find"][title], kept["check"][title], strict=True)], whole, title)
+        for robot in looks.ROBOTS:
+            parts = [kept["both"][f"{robot}, {x}"] for x in ("moved camera or no error", "turned camera")]
+            self.assertEqual([sum(x) for x in zip(*parts)], kept["both"][f"{robot}, all"])
 
 
 if __name__ == "__main__":

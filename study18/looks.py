@@ -2,7 +2,9 @@
 
     python -m study18.looks collect BATCH ...        index.json and truth/truth.json from the finished lists
     python -m study18.looks count [find|check]       the counts of the present form of control/sight.py. This is the line to beat
+    python -m study18.looks keep                     writes them to study18/present.json: {half: {title: [hands wrong, hands, believed looks wrong, believed looks]}}
     python -m study18.looks again [find|check]       the same, with every fit made anew from the frames (minutes)
+    python -m study18.looks rates BATCH ...          the believed looks and moved hands of finished lists whose requests were not chosen for a bad look, from their records alone. For the size of things: r8-sight, p3r-joint
 
 WHERE. work/study18-looks beside the worktrees, not in git: index.json, runs/ID.npz, programs/ID.pkl, and apart from them truth/truth.json. The loader opens the first three and nothing else. The true offsets, the name of the condition,
 the kind of hand (gloss, thick, thin) and how the run ended stand in truth.json alone, and only ``score`` opens it. A form that is to be tried must not: ask the loader for runs, give ``play`` your form, and hand what comes out to ``score``.
@@ -27,12 +29,16 @@ WHAT THE DATA CAN'T SAY.
 
 THE SCORE. For each hand that grips, at the first tick of the phase in which its jaws begin to close: the correction in force plus the true offset at that moment, the length in mm (off). True offset: where the hand is less where the sent
 joints put it, in the terms of the first frame (plant/frames.py, true). It holds at the article: with a turned camera a hand that is nearer is seen less far off, and that part of the error is the camera's. WRONG: more than 4 mm. For a believed look: what was
-found less what was true at that frame. Height is what the option feel may still correct where it can touch the table, so sideways and height stand beside the length.
+found less what was true at that frame. A PERFECT LAST LOOK: the correction would be exactly the true offset at the last frame. What is wrong even then no form can mend at the stops of today, on what was run: 91 of 376 hands on the
+simple robot, 37 of 202 on the drawn one (all six and all three conditions). In 13 and 7 of them the arm couldn't make the whole correction (share). In the others the offset itself changes after the last look: the hand goes on by 20 to 450 mm, and the
+errors of the joints and their play show otherwise in another pose (sink, hand b, 9 mm; cup 7; mug 5; bin, spoon and block of the simple robot below 1. Middle of 6 to 42 hands). THE MOMENT: a hand that has just stopped is still up to a few mm behind.
+Counted at the first tick of the phase after the grip instead, 190 of 376 and 106 of 202 become 190 and 95, so the picture doesn't hang on it. Height is what the option feel may still correct where it can touch the table, so sideways and height stand beside the length.
 """
 from collections import defaultdict
 import contextlib
 import hashlib
 import json
+from pathlib import Path
 import sys
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -171,8 +177,9 @@ def errors(out, home=HOME):
                 continue
             now = mine[name]["now"].get(k) if name in mine else None
             true, goal = np.array(there["hands"][k]["true_mm"]), 1e3 * np.asarray(z["goals"].get(k, np.zeros(3)))[:3]
-            rest = goal * (np.ones(3) if now is None else np.array(now[:3])) + true
-            hands[id, k] = dict(what, hand=k, off=float(np.linalg.norm(rest)), side=float(np.hypot(*rest[:2])), high=float(abs(rest[2])), was=float(np.linalg.norm(true)), moved=k in z["goals"], rest=rest)
+            share, seen = np.ones(3) if now is None else np.array(now[:3]), np.array(t["true"]["looks"][-1]["hands"][k]["true_mm"])
+            rest = goal * share + true
+            hands[id, k] = dict(what, hand=k, best=float(np.linalg.norm(true - share * seen)), off=float(np.linalg.norm(rest)), side=float(np.hypot(*rest[:2])), high=float(abs(rest[2])), was=float(np.linalg.norm(true)), moved=k in z["goals"], rest=rest)
         for look, there, found in zip(run.looks, t["true"]["looks"], z["found"]):
             for k, v in found.items():
                 rest = 1e3 * v[:3] - there["hands"][k]["true_mm"]
@@ -186,7 +193,7 @@ def told(rows, looks_, title):
     off = np.array([x["off"] for x in rows] or [np.nan])
     wrong, bad = sum(x["off"] > WRONG for x in rows), sum(x["off"] > WRONG for x in looks_)
     at = {a: [x for x in looks_ if x["at"] == a] for a in ("Reach", "Enter")}
-    print(f"{title:46} hands that go in off by more than {WRONG:g} mm {wrong:3} of {len(rows):3}, without any look {sum(x['was'] > WRONG for x in rows):3}; middle {np.median(off):4.1f} (sideways {np.median([x['side'] for x in rows] or [np.nan]):4.1f}, height "
+    print(f"{title:46} hands that go in off by more than {WRONG:g} mm {wrong:3} of {len(rows):3}, without any look {sum(x['was'] > WRONG for x in rows):3}, with a perfect last one {sum(x['best'] > WRONG for x in rows):3}; middle {np.median(off):4.1f} (sideways {np.median([x['side'] for x in rows] or [np.nan]):4.1f}, height "
           f"{np.median([x['high'] for x in rows] or [np.nan]):4.1f}), nine in ten below {np.percentile(off, 90):4.1f}, most {off.max():4.1f} | believed looks off by more than {WRONG:g} mm {bad:3} of {len(looks_):3} ("
           + ", ".join(f"{a} {sum(x['off'] > WRONG for x in some)} of {len(some)}" for a, some in at.items()) + ")")
 
@@ -259,10 +266,38 @@ def collect(*batches, home=HOME):
     print(f"{len(index_)} runs with {sum(x['looks'] for x in index_)} looks of {len({(x['set'], x['index']) for x in index_})} requests; without pictures: {lost or 'none'}")
 
 
+def rates(*batches):
+    """What the present form did in finished lists of round 8, whose requests a rule had drawn and not a bad look. From their records, without a frame: (believed looks wrong, believed looks, hands that sight moved and that are wrong at the last
+    look, such hands, of them wrong without any look). By plant/strange8.py: the last look stands in for the grip."""
+    from plant import strange8
+    for batch in batches:
+        counts, names = defaultdict(lambda: [0] * 5), set()
+        for x in rows(batch):
+            if x["status"] != "done" or not (x["params"].get("options") or {}).get("sight"):
+                continue
+            for r in x["record"]["runs"]:
+                used, hands = [z["off"] for z in strange8.looks(r) if z["used"]], strange8.goes(r)
+                if not strange8.looks(r):
+                    continue
+                names.add((x["params"]["set"], x["params"]["index"]))
+                c = r["condition"]["name"]
+                for title in (c, "turned camera" if c.endswith("-turned") else "moved camera or no error"):
+                    for n, v in enumerate((sum(v > WRONG for v in used), len(used), sum(a > WRONG for a, _ in hands.values()), len(hands), sum(b > WRONG for _, b in hands.values()))):
+                        counts[title][n] += v
+        print(f"{batch}, {len(names)} requests with a look")
+        for title, (bad, n, wrong, of, without) in counts.items():
+            print(f"  {title}: believed looks off by more than {WRONG:g} mm {bad} of {n}; hands moved by sight and off by more than that at the last look {wrong} of {of}, without any look {without}")
+
+
 if __name__ == "__main__":
     what, *more = sys.argv[1:] or ["help"]
     if what == "collect":
         collect(*more)
+    elif what == "rates":
+        rates(*more)
+    elif what == "keep":
+        kept = {half or "both": score({r.id: play(r, stored) for r in load(half)}, quiet=True) for half in ("find", "check", None)}
+        (Path(__file__).parent / "present.json").write_text("{\n" + ",\n".join(f' "{half}": {{\n' + ",\n".join(f"  {json.dumps(title)}: {json.dumps([int(n) for n in v])}" for title, v in counts.items()) + "\n }" for half, counts in kept.items()) + "\n}\n")
     elif what in ("count", "again"):
         for half in more or ("find", "check", None):
             print(f"\n######## {half or 'both halves'}")
