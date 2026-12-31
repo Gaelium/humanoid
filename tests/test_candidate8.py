@@ -55,13 +55,20 @@ class What(unittest.TestCase):
             self.assertRegex(text, rf"It acts on {z['acts']} of the {z['looked']} fresh ", step)
             self.assertRegex(text, rf"{won} runs won and {lost} lost of {runs}, above 10 N {press[0]} to {press[1]}", step)
             won, lost, runs, press = counted(z["counts"], *c8.TURNED.values())
-            self.assertIn(f"with the turned camera {won} won and {lost} lost of {runs}", text)
-        self.assertIn(f"above 10 N {press[0]} to {press[1]}. The third trial against pressing and no new idea", c8.NEW["bins"])
+            self.assertIn(f"with the turned camera {won} won and {lost} lost of {runs}, above 10 N {press[0]} to {press[1]}.", text)
+        self.assertIn("The third trial against pressing and no new idea", c8.NEW["bins"])
         near, nearer, both = (trial8.known(k) for k in ("near", "nearer", "both"))
         press = counted(near["counts"], *c8.CONDITIONS)[3]
         self.assertIn(f"from {press[0]} to {press[1]} of 80", c8.OUT["near"])
+        _, _, runs, press = counted(near["counts"], *c8.TURNED.values())
+        self.assertIn(f"with the turned camera from {press[0]} to {press[1]} of {runs}.", c8.OUT["near"])
         won, _, runs, press = counted(nearer["counts"], *c8.CONDITIONS)
         self.assertIn(f"Of the {won} runs of {runs} that it newly delivered {press[1]} press above 10 N, and {won // 5} were allowed", c8.OUT["nearer"])
+        won, _, runs, press = counted(nearer["counts"], *c8.TURNED.values())
+        self.assertIn(f"with the turned camera {press[1]} of the {won} runs of {runs}.", c8.OUT["nearer"])
+        for z in (*(trial8.known(k) for k in c8.NEW), near):                        # and the sentences of the bar have the turned camera beside every count of presses
+            press = counted(z["counts"], *c8.TURNED.values())[3]
+            self.assertEqual([x.endswith(f"(turned camera {press[0]} to {press[1]})") for x in z["bar"] if "delivered runs above 10 N" in x], [True])
         self.assertIn(f"for {both['acts']} of the {both['looked']} fresh requests", c8.OUT["both"])
         self.assertEqual((near["kept"], nearer["kept"], both.get("kept", False)), (False, False, False))
 
@@ -218,6 +225,32 @@ class Read(unittest.TestCase):
         for some, why in ((jobs + self.lines(c8.full()[:1]), "not in this list"), ([(*jobs[0][:3], "d" * 40, jobs[0][4]), *jobs[1:]], "more than one commit")):
             with self.assertRaisesRegex(ValueError, why):
                 self.read(some, "joint", "x")
+
+    def test_both_lists_of_the_gate_come_from_one_commit(self):
+        real = c8.results
+        def other(batch, want, ran=None):
+            out = real(batch, want, ran)
+            ran.add("d" * 40 if batch == "y" else "c" * 40)
+            return out
+        with mock.patch.object(c8, "results", other), self.assertRaisesRegex(ValueError, "x and y ran from two commits: c+, d+"):
+            self.gate()
+
+    def test_a_run_without_the_check_of_its_frames_is_not_read(self):
+        """From the file of results on, as the lead reads a list."""
+        from simq import store
+        p = plain(c8.job("r8", "dev150", 0, ("none",)))
+        run = dict(condition=dict(name="none"), request=dict(task="cup", familiar=True), executed=True, delivered_with_touch=True, refusal=None, cause="", hashes={}, options={}, metrics=dict(frames=dict(planned=1, exposed=[3.], given=1), sight=[{}]))
+        good = dict(job="1", params=p, status="done", commit="c", entry="score.run:one", record=dict(runs=[run]))
+        drawn = dict(good, params=dict(p, wrist={}), entry="bodies.trial:one")
+        bare = dict(good, record=dict(runs=[dict(run, metrics={})]))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(store, "HOME", Path(d)):
+            (Path(d) / "results").mkdir()
+            for name, x in dict(good=good, drawn=drawn, bare=bare, odd=dict(drawn, entry="score.run:one"), lost=dict(good, status="timeout", record=None)).items():
+                (Path(d) / "results" / f"{name}.jsonl").write_text(json.dumps(x) + "\n")
+            self.assertEqual([len(c8.lines(k)) for k in ("good", "drawn", "lost")], [1, 1, 1])
+            for name, why in (("bare", "no check of its frames"), ("odd", "not as bodies.trial:one")):
+                with self.assertRaisesRegex(ValueError, why):
+                    c8.lines(name)
 
     def test_the_robot_as_drawn(self):
         stored = {f"p3l-drawn-{k}": self.lines(candidate7.drawn(k), lambda p, c: dict(ok=False, cause="gripping") if k == "r6" and p["index"] == 5 and p["set"] == "dev150" else None) for k in ("r6", "r7")}

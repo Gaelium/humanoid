@@ -153,9 +153,15 @@ class Fake(unittest.TestCase):
             side, k, runs = int(p["planner"] == both[1]["planner"] and p["options"] == both[1]["options"]), run.index([p["set"], p["index"]]), []
             for c in p["conditions"]:
                 z = dict(dict(ok=True, press=1., refusal=None, broke=None, nearer=False), **(result(side, k, c) or {}))
+                task = unused.pool()[p["set"], p["index"]][0]
+                sees, farther = trial8.looks(p, task), bool(control.chosen(p["planner"].get("nearer", False), task))
+                seen = dict(nearer=dict(on=z["nearer"])) if z["nearer"] else {}
+                if sees or farther:
+                    seen["frames"] = dict(planned=1 + farther, **(dict(exposed=[3.], given=1) if z["refusal"] is None else {}))
+                    seen["sight"] = [dict(t=3., true_mm={})] if z["refusal"] is None else []
                 runs.append(dict(condition=dict(name=c), delivered_with_touch=z["ok"], executed=z["refusal"] is None, refusal=z["refusal"], cause="" if z["ok"] else "slip", hashes=dict(path=str(side), final=str(side)),
-                                 request=dict(task=unused.pool()[p["set"], p["index"]][0], familiar=k % 2 == 0), metrics=dict(end_s=40. + side, broke=z["broke"], nearer=dict(on=z["nearer"]), press=dict(peak_N=z["press"], push_N=1., phase="Land", thing="table"))))
-            out.append(dict(params=p, status="done", commit="x", attempt=1, record=dict(runs=runs)))
+                                 request=dict(task=task, familiar=k % 2 == 0, study=kind == "again"), metrics=dict(seen, end_s=40. + side, broke=z["broke"], press=dict(peak_N=z["press"], push_N=1., phase="Land", thing="table"))))
+            out.append(dict(params=p, status="done", commit="x", attempt=1, entry=trial8.ENTRY[kind], record=dict(runs=runs)))
         return out
 
     def drawn(self, step, *a, **k):
@@ -353,6 +359,39 @@ class Bar(Fake):
             with self.assertRaisesRegex(ValueError, why):
                 trial8.rows("sight", name)
 
+    def test_a_run_without_the_check_of_its_frames_is_no_score(self):
+        """Every way in which a finished job of the arm with sight can't stand in a count. The arm without it takes no frame and needs none."""
+        batch = self.ran("sight", lambda side, k, c: dict(ok=False, refusal="no_path") if k == 1 else dict(ok=False, broke="controller") if k == 2 and c == "mid" else None)
+        i = next(i for i, x in enumerate(batch) if "sight" in x["params"]["options"])
+        self.given(ran=batch)
+        trial8.rows("sight", "ran")
+        other = next(x for x in batch if "sight" not in x["params"]["options"])
+        self.assertNotIn("frames", other["record"]["runs"][0]["metrics"])
+        def spoil(f):
+            some = plain(batch)
+            f(some[i], some[i]["record"]["runs"][0]["metrics"])
+            return some
+        for f, why in ((lambda x, m: m.pop("frames"), "none (is a study|looks and has no check of its frames)"), (lambda x, m: m["frames"].update(planned=2), "no check of its frames"), (lambda x, m: m["frames"].pop("exposed"), "0 frames exposed"),
+                       (lambda x, m: m["frames"].update(exposed=[3., 5.]), "2 frames exposed, 1 given and 1 with"), (lambda x, m: m["frames"].update(given=2), "1 frames exposed, 2 given"), (lambda x, m: m.pop("sight"), "0 with their true errors"),
+                       (lambda x, m: x.update(entry="study17.trial:one"), "ran as study17.trial:one and not as score.run:one"), (lambda x, m: x["record"]["runs"][0]["request"].update(study=True), "none is a study")):
+            self.given(ran=spoil(f))
+            with self.assertRaisesRegex(ValueError, why + ".*It is no score"):
+                trial8.rows("sight", "ran")
+        def cut(x, m):                          # the run ended between the exposure and the step that hands the frame over
+            m["frames"].update(exposed=[3., 5.])
+            m["sight"] *= 2
+        self.given(ran=spoil(cut))
+        trial8.rows("sight", "ran")
+
+    def test_the_list_with_other_errors_is_a_study_and_nothing_else(self):
+        batch = self.ran("sight", lambda *a: None, "again")
+        self.given(ran=batch)
+        trial8.rows("sight", "ran", "again")
+        batch[0]["record"]["runs"][0]["request"]["study"] = False
+        self.given(ran=batch)
+        with self.assertRaisesRegex(ValueError, "none is no study"):
+            trial8.rows("sight", "ran", "again")
+
     def broken(self, side, attempt=2, result=lambda side, k, c: dict(ok=False) if (side, k, c) == (0, 3, "mid") else None):
         """The list with one job of request 0 without a result."""
         batch, both = self.ran("sight", result), plain(trial8.arms("sight")[1])
@@ -415,7 +454,7 @@ class Others(Fake):
             return lambda side, k, c: dict(ok=False, refusal="no_path") if not side else dict(press=15., nearer=True) if 4 * k + trial8.CONDITIONS.index(c.replace("-turned", "")) < press else dict(nearer=True)
         for press, state, missed in ((0, "stays", []), (8, "stays", []), (9, "out", [1])):
             got, out, lines, beside, *_ = self.judged("nearer", result(press))
-            self.assertEqual((got, out, beside), (state, missed, [(press == 0, f"delivered runs above 10 N do not rise: 0 to {press}")]), lines)
+            self.assertEqual((got, out, beside), (state, missed, [(press == 0, f"delivered runs above 10 N do not rise: 0 to {press} (turned camera 0 to {sum(4 * k + i < press for k in range(10) for i in (1, 2))})")]), lines)
         self.given(ran=self.ran("nearer", result(8)))
         said = self.say(trial8.read, "nearer", "ran", "write")
         self.assertIn("by the old sentence of the bar, which decides nothing here, MISSED: delivered runs above 10 N do not rise: 0 to 8", said)
@@ -425,7 +464,7 @@ class Others(Fake):
         self.assertRegex(said, "ASSUMED: \\(this step\\) .*0.30 m farther in")
         k = trial8.known("nearer")["run"][1]
         self.assertRegex(said, f"newly delivered and above 10 N: .*{k[0]} {k[1]} \\(15.0 N, Land\\)")
-        self.assertEqual((trial8.known("nearer")["kept"], trial8.known("nearer")["old_sentence"]), (True, ["MISSED: delivered runs above 10 N do not rise: 0 to 8"]))
+        self.assertEqual((trial8.known("nearer")["kept"], trial8.known("nearer")["old_sentence"]), (True, ["MISSED: delivered runs above 10 N do not rise: 0 to 8 (turned camera 0 to 4)"]))
 
     def test_a_refused_request_that_loses_nothing_can_still_miss(self):
         self.refused("nearer")

@@ -100,7 +100,8 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         tiles += [draw.Tile(take, cam, size, times, speed, watch, keep) for take in pair]
     r0 = takes[0]["record"]
     title = f"{len(both)} household tasks, before and after"
-    second = f"Left: {labels[0]}. Right: {labels[1]}. Both {words.CONTROLLERS[r0['controller']].replace('works', 'work')}, {words.errors(r0['condition'], True)}"
+    left, right = (words.sees(z["record"]) for z in takes[:2])         # the newer version may take more pictures than the older one
+    second = f"Left: {labels[0]}. Right: {labels[1]}. " + (f"Both {words.sees(r0, True)}" if left == right else f"Left {left}, right {right}") + f", {words.errors(r0['condition'], True)}"
 
     def frame(t, still):
         picture, d = clip.canvas()

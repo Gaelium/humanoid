@@ -1229,15 +1229,22 @@ class Pictures(unittest.TestCase):
             draw.side(d, r, None)
             draw.header(d, "15 household tasks at once, unfamiliar rooms", f"{words.controller(r, True)}, {words.errors(r['condition'], True)}, all steps together", "2x real time", "40.0 s")
             self.assertLess(draw.told_who(d, 20, 782, r, draw.HALF[0] - 40), 782 + 100)
-            self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4 + ("reread" in options["planner"])), words.controller(r, who == "camera"))         # five lines for the third candidate, as in draw.side
+            told = draw.who(d, r, 26, draw.WIDE[0] - 8, 4 + ("reread" in options["planner"]))                               # five lines for the third candidate, as in draw.side
+            if "sight" not in options:
+                self.assertEqual(told, words.controller(r, who == "camera"))
+            else:                                                                   # the fourth one needs more words for what it sees. They stay, and the names that five lines don't hold are counted
+                names, more = told.partition(" + ")[2].rsplit(" and ", 1)
+                self.assertTrue(told.startswith(f"camera: {words.sees(r)} + "), told)
+                self.assertEqual(names.split(", "), [*words.switches(options)][:len(names.split(", "))])
+                self.assertEqual(len(names.split(", ")) + int(more.split()[0]), len(words.switches(options)))
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
-        self.assertEqual(words.controller(r, True), "camera: works from one camera picture + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
+        self.assertEqual(words.controller(r, True), "camera: works from several camera pictures + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
         r["options"] = dict(candidate8.OPTIONS, planner=candidate8.PLANNER["camera"])                                  # what two lines don't hold is counted, and what stands behind it stays
         full = f"{words.controller(r, True)}, errors of a first build"
         self.assertEqual(draw.few_names(d, full, 4000), full)
         some = draw.few_names(d, full, 1400)
-        self.assertRegex(some, r"^camera: works from one camera picture \+ feel, centre, .* and \d+ more, errors of a first build$")
-        self.assertEqual(some.count(", ") - 1 + int(some.split(" and ")[1].split()[0]) + 1, len(words.switches(r["options"])))
+        self.assertRegex(some, r"^camera: plans from one camera picture and later takes more of its own hands \(not at shelves\) \+ feel, centre, .* and \d+ more, errors of a first build$")
+        self.assertEqual(some.count(", ") - 1 + int(re.search(r" and (\d+) more", some)[1]) + 1, len(words.switches(r["options"])))
 
     def test_what_a_switch_takes_for_true_stands_on_every_card(self):
         """Only with tops, and with edge for the controller that sees, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where
@@ -1344,13 +1351,55 @@ class Pictures(unittest.TestCase):
         r.update(controller="camera", options=dict(sight=True))
         take = self.take(r)
         take["about"]["phases"] = [("Approach", 0.), ("+Sight", 3.), ("Reach", 4.), ("Grip", 6.)]
-        self.assertEqual([x for _, x in words.steps(take)][1], "look at its own hands and correct them")
+        self.assertEqual([x for _, x in words.steps(take)][1], "look at its own hands")                    # a run that stopped itself stores no looks, and nobody knows what it believed
         z = proof.Run(r, dict(contacts=[], about=take["about"]))
         names = [x for x, _ in take["about"]["phases"]]
-        self.assertTrue(proof.step(z, names, 1, "look at its own hands and correct them"))
-        self.assertFalse(proof.step(z, names, 1, "look again from close by"))
+        self.assertTrue(proof.step(z, names, 1, "look at its own hands"))
+        for wrong in ("look at its own hands and correct them", "look at its own hands and change nothing", "look again from close by"):
+            self.assertFalse(proof.step(z, names, 1, wrong), wrong)
         r["metrics"]["controller"] = {}                                     # a robot that has no such step
-        self.assertFalse(proof.step(proof.Run(r, dict(contacts=[], about=take["about"])), names, 1, "look at its own hands and correct them"))
+        self.assertFalse(proof.step(proof.Run(r, dict(contacts=[], about=take["about"])), names, 1, "look at its own hands"))
+
+    def test_the_caption_says_whether_a_look_at_the_own_hands_changed_anything(self):
+        """At 124 of 705 stops of r8-sight the robot believed neither hand, and the caption said that it corrected them. Two stops of one name are two, and one hand that is believed is enough."""
+        look = lambda at, hand, used: dict(at=at, hand=hand, used=used)
+        r = made(end_mm=5., acquired_ms=120., controller=dict(sight=dict(on=True, looks=[dict(at="Reach", why="no frame"), look("Reach", "a", False), look("Reach", "b", True), look("Reach", "a", False), look("Reach", "b", False),
+                                                                                         look("Enter", "a", True)])))
+        r.update(controller="camera", options=dict(sight=True))
+        take, right = self.take(r), ["look at its own hands and correct them", "look at its own hands and change nothing", "look at its own hands and correct them"]
+        self.assertEqual(words.believed(r), [True, False, True])                    # the stop without a frame and the first look at hand a stand at one name: nothing was seen before
+        r["metrics"]["controller"]["sight"]["looks"][:1] = []
+        take["about"]["phases"] = r["metrics"]["observed"]["phases"] = [["Approach", 0.], ["+Sight", 1.], ["Reach", 2.], ["+Sight", 3.], ["Reach", 4.], ["+Sight", 5.], ["Enter", 6.], ["Grip", 7.]]
+        self.assertEqual([x for _, x in words.steps(take) if x.startswith("look")], right)
+        self.assertEqual(proof.clip(take, self.ref), [])
+        for turned in (right[::-1], [right[0]] * 3, ["look at its own hands"] * 3):
+            told = iter(turned)
+            with patch.object(words, "steps", lambda take, real=words.steps: [(t, next(told) if x.startswith("look") else x) for t, x in real(take)]):
+                self.assertEqual(len(proof.clip(take, self.ref)), sum(a != b for a, b in zip(turned, right)), turned)
+
+    def test_a_robot_that_takes_more_pictures_is_not_said_to_work_from_one(self):
+        """Candidate 8 looks at its own hands with the camera on its head: every clip of it would have said "works from one camera picture"."""
+        hands, eight = "plans from one camera picture and later takes more of its own hands", dict(candidate8.OPTIONS, planner=candidate8.PLANNER["camera"])
+        for options, said in ((eight, hands + " (not at shelves)"), (dict(sight=True), hands), (dict(sight=dict(tasks=["cup"])), hands + " (only with cups)"), (dict(candidate7.OPTIONS, planner=candidate7.PLANNER["camera"]), "works from one camera picture"),
+                              ({}, "works from one camera picture"), (dict(planner=dict(nearer=True)), "works from one camera picture or two"), (dict(sight=True, planner=dict(nearer=True)), hands.replace("picture", "picture or two")),
+                              (dict(look=True, sight=True), "works from several camera pictures"), (dict(planner=dict(second=True)), "works from several camera pictures")):
+            r = made(end_mm=5., acquired_ms=120.)
+            r.update(options=options, controller="camera", condition=conditions.CONDITIONS["firstbuild"].record())
+            r["metrics"]["frames"] = dict(planned=1 + ("nearer" in (options.get("planner") or {})), exposed=[3., 5.] * ("sight" in options), given=2 * ("sight" in options), charged_s=2.)
+            for text in (words.controller(r), words.controller(r, True), draw.heading(r, ""), draw.heading(r, "all steps")):
+                self.assertTrue(text.startswith(f"camera: {said}") and text[len(f"camera: {said}"):][:3] in ("", " + ", ", " + text[len(f"camera: {said}") + 2:][:1]), text)
+            self.assertEqual(proof.clip(self.take(r), self.ref), [], said)
+            for wrong in {"works from one camera picture", hands, "works from several camera pictures"} - {said}:
+                with patch.object(words, "sees", lambda r, many=False: wrong):
+                    self.assertEqual({x.split(": ")[0] for x in proof.clip(self.take(r), self.ref)}, {"controller"}, (said, wrong))
+        r = made(end_mm=5., acquired_ms=120.)                                       # and frames in a record that no switch explains are asked about, not talked away
+        r.update(options={}, controller="camera")
+        r["metrics"]["frames"] = dict(planned=1, exposed=[3.], given=1, charged_s=2.)
+        self.assertEqual({x.split(": ")[0] for x in proof.clip(self.take(r), self.ref)}, {"controller"})
+        r.update(options=dict(sight=True), controller="known")                      # told where everything is, and it has a camera all the same
+        del r["metrics"]["frames"]
+        self.assertFalse(words.blind(r))
+        self.assertEqual((words.controller(r), proof.clip(self.take(r), self.ref)), ("known: told where everything is + looks at its own hands before it grips", []))
 
     def test_every_switch_of_every_candidate_has_words(self):
         """The steps of the second candidate were newer than the words: a film of it would have stopped with a KeyError. Whoever writes the next candidate, or a new switch, is told here."""
@@ -1798,6 +1847,7 @@ class Pictures(unittest.TestCase):
                 self.assertEqual((said.count("original"), said.count("newest")), (7, 7))                 # on every picture, and beside the counters
             self.assertIn("6 running", " ".join(said) if t < 3. else "6 running")
             said.clear()
+            self.assertIn("Both work from one camera picture, errors of a first build", text)
             got["ending"](last)
             card = " ".join(said)
         v = refs[0]["verified"]
@@ -1809,6 +1859,20 @@ class Pictures(unittest.TestCase):
         for wrong in (takes[:3], takes[2:4] + takes[1:3], [takes[0], takes[3]]):    # another request beside it, or half a pair
             with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", Tile), patch.object(draw, "roll", lambda *a, **k: None), self.assertRaises(SystemExit):
                 pairs.film(wrong, refs[:len(wrong)], "x.mp4")
+
+    def test_a_pair_says_of_each_side_what_it_sees(self):
+        """The older version works from one picture and the newer one takes more: the line over both said "Both work from one camera picture"."""
+        (seven, eight), said = (dict(z.OPTIONS, planner=z.PLANNER["camera"]) for z in (candidate7, candidate8)), []
+        hands = "from one camera picture and later take{} more of {} own hands (not at shelves)"
+        for older, line in ((seven, f"Left works from one camera picture, right plans {hands.format('s', 'its')}, errors of a first build"), (eight, f"Both plan {hands.format('', 'their')}, errors of a first build")):
+            takes, refs = self.pairs(newest=eight)
+            for take in takes[::2]:
+                take["record"]["options"] = older
+            tile = lambda take, cam, size, *a: SimpleNamespace(take=take, size=size, at=lambda t: (Image.new("RGB", size), clip.WHITE, False))
+            with patch.object(view, "choose", lambda *a, **k: (SimpleNamespace(azimuth=0, elevation=0, distance=1.), 1., 1)), patch.object(draw, "Tile", tile), patch.object(draw, "roll", lambda out, clock, frame, *a, **k: frame(0., False)), \
+                    patch.object(draw, "header", lambda d, title, second, *a, real=draw.header, **k: said.append(second) or real(d, title, second, *a, **k)):
+                pairs.film(takes, refs, "x.mp4", 2.)                                # and it fits
+            self.assertEqual(said[-1], f"Left: original controller. Right: newest checked controller. {line}")
 
     def test_every_switch_of_the_candidates_and_all_their_sentences_fit_on_every_end_card(self):
         fake = type("Fake", (dict,), dict(end=3., step=lambda self, t: "carry", marked=()))

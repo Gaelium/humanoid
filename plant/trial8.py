@@ -46,6 +46,7 @@ STEPS, CONDITIONS, TURNED = PLAN["steps"], PLAN["conditions"], PLAN["turned"]
 MAIN = "mid", "firstbuild"
 EACH = 4            # requests in one job that plans
 FIFTH = 5           # of so many newly delivered runs one may press
+ENTRY = dict(first="score.run:one", again="study10.again:one", drawn="bodies.trial:one")
 
 
 # --- what an arm is ---------------------------------------------------------------------------------
@@ -202,6 +203,29 @@ def jobs(step, kind="first"):
 
 
 # --- reading ------------------------------------------------------------------------------------------
+def checked(x, kind="first"):
+    """Raises where a finished job can't stand in a count: another entry than that of its list, a run that is a study where none was asked for or the other way round, or an arm that looks without the whole check of its
+    frames (score/looks.py): as many exposed as the controller was given, each with the true errors beside it. A run may end between the exposure of a frame and the step that hands it over."""
+    from score import verdict
+    p, bad = x["params"], lambda why: ValueError(f"{p['set']} {p['index']}: {why}. It is no score")
+    if x.get("entry") != ENTRY[kind]:
+        raise bad(f"ran as {x.get('entry')} and not as {ENTRY[kind]}")
+    for r in x["record"]["runs"]:
+        m, name, task = r["metrics"], r["condition"]["name"], r["request"]["task"]
+        sees, farther = looks(p, task), bool(control.chosen(p["planner"].get("nearer", False), task))
+        if m.get("broke"):                          # the program stopped before it could write anything down. It counts as broken
+            continue
+        if verdict.study(r) != (kind == "again"):
+            raise bad(f"{name} is {'no' if kind == 'again' else 'a'} study")
+        if not (sees or farther):
+            continue
+        f, true = m.get("frames"), m.get("sight") or ()
+        if not f or f.get("planned") != 1 + farther:
+            raise bad(f"{name} looks and has no check of its frames")
+        if sees and r["executed"] and ("exposed" not in f or f["given"] not in (len(f["exposed"]), len(f["exposed"]) - 1) or len(true) != len(f["exposed"])):
+            raise bad(f"{name} has {len(f.get('exposed') or ())} frames exposed, {f.get('given')} given and {len(true)} with their true errors")
+
+
 def rows(step, batch, kind="first"):
     """-> (base arm, arm with the step), each {(set, index, condition): row}. A job without a result is a broken row in every condition. Raises where the batch is not the list of the step."""
     from score import verdict
@@ -220,6 +244,8 @@ def rows(step, batch, kind="first"):
         side, x, mine = out[p["planner"] == both[1]["planner"] and p["options"] == both[1]["options"]], got[text], {}
         if x["status"] != "done":               # after one retry, see trial7.gone
             mine = {c: dict(ok=side is out[0], press=None, refusal=None, broke=x["status"], cause="no result", path=None, task="?", familiar=None, nearer=False, lost=True) for c in p["conditions"]}
+        else:
+            checked(x, kind)
         for r in x["record"]["runs"] if not mine else ():
             m = r["metrics"]
             mine[r["condition"]["name"]] = dict(ok=bool(r["delivered_with_touch"]), press=verdict.press_N(r) if r["executed"] else 0., refusal=r["refusal"], broke=m.get("broke"), cause=r["cause"], path=[r["hashes"].get("path"), r["hashes"].get("final")],
@@ -249,10 +275,11 @@ def judge(step, n):
     beside = lambda k, what, *where: f" (turned camera {every(k, turned(*where))}{what})" if turned(*where) else ""
     won, lost = every("won", MAIN), every("lost", MAIN)
     before, after = (sum(n[c]["hard"][i] for c in CONDITIONS) for i in (0, 1))
+    tilt = " (turned camera {} to {})".format(*(sum(n[c]["hard"][i] for c in turned(*MAIN)) for i in (0, 1))) if turned(*MAIN) else ""
     pair = f" (turned camera {every('won', turned(*MAIN))} won, {every('lost', turned(*MAIN))} lost)" if turned(*MAIN) else ""
-    old = after <= before, f"delivered runs above 10 N do not rise: {before} to {after}"
+    old = after <= before, f"delivered runs above 10 N do not rise: {before} to {after}{tilt}"
     if STEPS[step].get("bar") == "press":
-        lines = [(every("lost") == 0, f"no delivery lost in any condition: {every('lost')} lost, {every('won')} won{pair}"), (before > 0 and 3 * after <= 2 * before, f"delivered runs above 10 N fall by at least a third: {before} to {after}")]
+        lines = [(every("lost") == 0, f"no delivery lost in any condition: {every('lost')} lost, {every('won')} won{pair}"), (before > 0 and 3 * after <= 2 * before, f"delivered runs above 10 N fall by at least a third: {before} to {after}{tilt}")]
     else:
         lines = [(won > lost, f"wins more than it loses at mid and firstbuild together: {won} won, {lost} lost{pair}"), old]
     if STEPS[step].get("bar") == "refused":

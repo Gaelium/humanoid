@@ -66,7 +66,7 @@ ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the pi
 OLD = {0: "Old scoring rule, from before 23 December 2026, 13:00 UTC: a hit shorter than 20 ms does not count, however hard",
        1: "Old scoring rule, from before 24 December 2026: it does not count when the object was pushed to its goal, not carried"}       # by the number of the rules, see film/pick.py
 CONTROLLERS = dict(known="told where everything is", camera="works from one camera picture")
-CAMERAS = {"look", "eye", "second"}                 # switches that bring a camera of their own (control/__init__.py)
+CAMERAS = {"look", "eye", "second", "sight"}        # switches that take pictures also for a robot that was told where everything is (control/__init__.py)
 STAGES = dict(reaching="it went wrong before the hand closed", gripping="it went wrong while the hand closed", carrying="it went wrong between the grip and the release",
               releasing="it went wrong while letting go or after it", refusing="it found no safe way", controller="its program broke or ended the run too early",
               simulation="the simulator or the program broke, not the robot")
@@ -136,6 +136,18 @@ def phase(name):
     return PHASES.get(plain, plain.lower())
 
 
+def believed(r):
+    """For every stop at which the robot looked at its own hands, whether it believed what it saw of at least one of them (control/sight.py): [True or False]. Where it did not, the hands go on as before. Two stops can have
+    one name, so a new one begins where the name changes or a hand comes again. Empty for a run that stopped itself, because that stores no looks."""
+    out, seen = [], None
+    for x in ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or ():
+        if seen is None or seen[0] != x["at"] or x.get("hand") in seen[1]:
+            out, seen = [*out, False], (x["at"], set())
+        seen[1].add(x.get("hand"))
+        out[-1] |= bool(x.get("used"))
+    return out
+
+
 def steps(take):
     """The steps of a run in words, in order: [(time, words)]. A "+" marks a phase that package 3's controller has added (control/). What such a step is for
     depends on where it stands: before the first grip it belongs to feeling, looking or thinking, after it to a second attempt."""
@@ -143,6 +155,8 @@ def steps(take):
     names, parts = [name for name, _ in take["about"]["phases"]], r["metrics"].get("controller") or {}
     ground = "surface" if r["request"]["task"] in ("shelf", "sink", "rack") else "table"
     gripped, again, felt, out = False, False, False, []
+    stops = believed(r)
+    stops = iter(stops if len(stops) == sum(name.startswith("+Sight") for name in names) else ())
     for n, (name, t) in enumerate(take["about"]["phases"]):
         extra, first = name.startswith("+"), name.lstrip("+").split()[0]
         if not extra:
@@ -163,7 +177,7 @@ def steps(take):
         elif first == "Look":
             text = "look again from close by"
         elif first == "Sight":                                      # control/sight.py: the camera on its head sees the hands
-            text = "look at its own hands and correct them"
+            text = "look at its own hands" + {True: " and correct them", False: " and change nothing", None: ""}[next(stops, None)]
         elif first == "Think":
             text = "stand still and think longer"
         elif first == "Probe":
@@ -215,6 +229,18 @@ def blind(r):
     return r["controller"] == "known" and not {*switches(r["options"])} & CAMERAS and r["hand"] != "eyed"
 
 
+def sees(r, many=False):
+    """What a robot has to go by, for a stranger. Not every one works from one picture: with sight the camera on its head sees its own hands later on, with nearer it looks a second time where it finds no way, and with the
+    three studies another camera looks as well. The words are those of the controller, as in limits. many: of two robots."""
+    on, s = switches(r["options"]), "" if many else "s"
+    if r["controller"] != "camera":
+        return CONTROLLERS.get(r["controller"], r["controller"])
+    if on.keys() & (CAMERAS - {"sight"}):
+        return f"work{s} from several camera pictures"
+    first = "one camera picture" + " or two" * ("nearer" in on)
+    return f"plan{s} from {first} and later take{s} more of {'their' if many else 'its'} own hands{limits(on['sight'])}" if "sight" in on else f"work{s} from {first}"
+
+
 def given(r):
     """The same as a sentence for the end card, where the column with the controller is gone."""
     return "The robot was told where everything stands, and it used no camera" * blind(r)
@@ -224,7 +250,7 @@ def controller(r, short=False, label=""):
     """The controller with its switches, for example: camera: works from one camera picture + feels for the table. short: for a line that is full, with the
     names of the switches alone. label: a name for all switches together, in their place. What the robot has to go by is said in plain words every time."""
     on, more = switches(r["options"]), [r["body"]] * (r["body"] != "outboard155") + [f"{r['hand']} hand"] * (r["hand"] != "broad")
-    who = f"{r['controller']}: {CONTROLLERS.get(r['controller'], r['controller'])}" + ", no camera" * blind(r)
+    who = f"{r['controller']}: {sees(r)}" + ", no camera" * blind(r)
     if label:
         return " + ".join([who, *more, label])
     if short and len(on) > 1:

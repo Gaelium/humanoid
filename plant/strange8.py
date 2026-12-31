@@ -4,6 +4,7 @@ requests that have been run before. No bar: the lead asked for the counts (order
     python -m plant.strange8 draw          writes plant/jobs/r8/strange.json: the 24 requests. COMMIT IT before the next line
     python -m plant.strange8 jobs          96 jobs, entry score.run:one: each request with candidate 7, with sight, and with sight and each of the two variants
     python -m plant.strange8 read BATCH [write]     delivered by arm and camera, every look that was believed or not and how far off it was, and by name what each variant wins and loses
+    python -m plant.strange8 rule BATCH ...         any finished lists with sight: the second looks that were refused because they differ from the correction in force by more than 8 mm (Settings.change), and which was nearer
 
 THE RULE, written down on 30 December 2026 before the draw and before any of these jobs ran. Sets dev150, once01, once02 and once03, all tasks but shelves (they get no look), order sha256("round8|strange|SET|INDEX").
   plain   of each of the 14 tasks the first request that round 6 has a plan for: 14
@@ -21,6 +22,10 @@ sight, more with the turned camera: its looks are off by 4 to 5 mm and nothing i
 
 HOW A LOOK IS JUDGED. off: what it found less what it should have found, by the record (plant/frames.py, true). WRONG: believed and off by more than 4 mm. The true value holds at the article: a turned camera shows the hand less far
 off than that, so a part of its error is the camera's. worse: a hand that goes in with more error than it would have had without any look.
+
+HOW THE RULE OF 8 mm IS JUDGED (refused, rule; written on 31 December 2026, after three counts by hand had come out wrong). A look that was refused is held against what STAYED IN FORCE AT THE SAME STOP: the correction at the end of the
+run against the true error at Enter, whichever hand's look had given it. Not against the first look where that was taken: the error of the arm changes on the way from Reach to Enter. A record rounds the fit to .01 mm. So a look that
+reads .70 mm, passes every other test and differs from the correction by less than 8 mm was refused for its fit (above .7) and not by this rule. Of the looks refused by it nobody knows how the run would have gone with them.
 """
 from collections import Counter
 import hashlib
@@ -34,6 +39,7 @@ SETS = "dev150", "once01", "once02", "once03"
 PLAIN, HARD = 14, 10
 FILE = unused.OUT / "strange.json"
 WRONG = 4.          # mm
+ROUNDED = .02       # mm, by which two vectors of a record can be off when they are added
 BOTH = "firstbuild", "firstbuild-turned"
 
 
@@ -70,23 +76,62 @@ def jobs():
 
 
 def looks(r):
-    """[dict(at, hand, used, off: mm, true: mm that it should have found, why: what refused it)] of a run, in order. off is None where no hand was found or no frame came."""
+    """[dict(at, hand, used, off: mm, true: mm that it should have found, why: what refused it, stayed: mm by which the correction in force was off at this stop, or None without one)] of a run, in order. off is None where no
+    hand was found or no frame came."""
     from control.sight import Settings
-    out, true, place, was, first, s = [], r["metrics"].get("sight") or [], -1, None, {}, Settings()
-    size = lambda x: sum(v * v for v in x) ** .5
-    for k in ((r["metrics"].get("controller") or {}).get("sight") or {}).get("looks") or ():
+    log, out, true, place, was, s = (r["metrics"].get("controller") or {}).get("sight") or {}, [], r["metrics"].get("sight") or r.get("sight") or [], -1, None, Settings()        # the lists of study 17 kept the true errors beside the metrics
+    size, trim = lambda x: sum(v * v for v in x) ** .5, log.get("trim_mm") or {}
+    for k in log.get("looks") or ():
         place, was = place + ((k["at"], k.get("hand")) in [(x["at"], x["hand"]) for x in out if x["place"] == place] or k["at"] != was), k["at"]
-        z = dict(at=k["at"], hand=k.get("hand"), place=place, used=bool(k.get("used")), off=None, true=None, why=k.get("why"))
+        z = dict(at=k["at"], hand=k.get("hand"), place=place, used=bool(k.get("used")), off=None, true=None, why=k.get("why"), stayed=None)
         if place < len(true) and k.get("hand"):
             z["true"] = size(true[place]["true_mm"][k["hand"]])
             if "off_mm" in k:
                 z["off"] = size([x - y for x, y in zip(k["off_mm"], true[place]["true_mm"][k["hand"]])])
         if not z["used"] and not z["why"]:
-            z["why"] = "too few points" if k.get("points", 0) < s.points else "fits badly" if k["rest_mm"] > 1e3 * s.rest else "seen flat on" if k["firm"] < s.firm else "too large" if size(k["off_mm"]) > 1e3 * s.most else "differs from the first"
-        if z["used"]:
-            first.setdefault(k["hand"], k["off_mm"])
+            force = trim.get(k["hand"]) if any(x["used"] and x["place"] < place for x in out) else None         # a look that is refused leaves the correction as it was, so that of the end was in force here
+            if force and z["true"] is not None:
+                z["stayed"] = size([x + y for x, y in zip(force, true[place]["true_mm"][k["hand"]])])
+            apart = size([x + y for x, y in zip(force, k["off_mm"])]) if force and "off_mm" in k else 0.
+            z["why"] = "too few points" if k.get("points", 0) < s.points else "fits badly" if k["rest_mm"] > 1e3 * s.rest else "seen flat on" if k["firm"] < s.firm else "too large" if size(k["off_mm"]) > 1e3 * s.most \
+                else "differs from the first" if apart > 1e3 * s.change - ROUNDED else "fits badly"             # by less than the record shows: .7004 mm reads .70
         out.append(z)
     return out
+
+
+def refused(r):
+    """The looks of a run that the rule of 8 mm turned down: [dict(hand, off, stayed, first)] in mm. first: the error of the first look at this hand where that was taken, None where its correction came from the other hand."""
+    every = looks(r)
+    return [dict(hand=x["hand"], off=x["off"], stayed=x["stayed"], first=next((y["off"] for y in every[:n] if y["used"] and y["hand"] == x["hand"]), None))
+            for n, x in enumerate(every) if x["why"] == "differs from the first" and x["off"] is not None]
+
+
+def rule(*batches):
+    """Every look that the rule turned down in these lists, once: two arms, or a list and its repetition, that move alike see the same."""
+    from statistics import median
+    from simq import store
+    found = {}
+    for batch in batches:
+        last = {}
+        with open(store.HOME / "results" / f"{batch}.jsonl") as f:              # line by line, because a list can have 200 MB
+            for x in map(json.loads, f):
+                last[x["job"]] = [dict(z, batch=batch, name=(r["request"]["set"], r["request"]["index"], r["condition"]["name"]), task=r["request"]["task"], ok=bool(r["delivered_with_touch"]), drawn=bool(r["options"].get("wrist")),
+                                       turned=r["condition"]["name"].endswith("-turned") or bool((x["params"].get("world") or {}).get("turned")))
+                                  for r in ((x.get("record") or {}).get("runs") or ()) for z in refused(r)]
+        for z in (z for some in last.values() for z in some):
+            found.setdefault((*z["name"], z["hand"], round(z["off"], 2), round(z["stayed"], 2)), []).append(z)
+    all_ = [dict(v[0], ok=[x["ok"] for x in v]) for v in found.values()]
+    for title, some in (("all", all_), ("moved camera or no error", [z for z in all_ if not z["turned"]]), ("turned camera", [z for z in all_ if z["turned"]]), ("robot as drawn, among all", [z for z in all_ if z["drawn"]])):
+        ran = {}
+        for z in some:
+            ran.setdefault((z["batch"], *z["name"]), []).extend(z["ok"])
+        gain, own = [z["stayed"] - z["off"] for z in some], [z for z in some if z["first"] is not None]
+        print(f"{title}: {len(some)} looks in {len(ran)} runs of {len({k[1:3] for k in ran})} requests; nearer to the truth than what stayed in force {sum(x > 0 for x in gain)} of {len(some)}" + f", in the middle by {median(gain or [0.]):.1f} mm" * bool(gain)
+              + f"; of these with a first look of their own {sum(z['off'] < z['stayed'] for z in own)} of {len(own)}; runs delivered all the same {sum(all(v) for v in ran.values())}, in one of two arms {sum(any(v) and not all(v) for v in ran.values())}")
+    for z in sorted(all_, key=lambda z: z["stayed"] - z["off"]):
+        print(f"  {z['task']} {' '.join(map(str, z['name']))}, {z['batch']}, hand {z['hand']}: refused {z['off']:.1f} mm off, stayed {z['stayed']:.1f}, first look " + (f"{z['first']:.1f} where it was taken" if z["first"] is not None else "at the other hand")
+              + f", delivered {' and '.join('yes' if x else 'no' for x in z['ok'])}")
+    return all_
 
 
 def goes(r):
@@ -153,7 +198,7 @@ if __name__ == "__main__":
     if what == "jobs":
         for p in jobs():
             print(json.dumps(p))
-    elif what in ("draw", "read"):
-        dict(draw=draw, read=read)[what](*given)
+    elif what in ("draw", "read", "rule"):
+        dict(draw=draw, read=read, rule=rule)[what](*given)
     else:
         print(__doc__)

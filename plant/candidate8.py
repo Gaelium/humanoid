@@ -45,13 +45,14 @@ PLANNER = dict(camera=dict(candidate7.PLANNER["camera"], edge=dict(tasks=["shelf
 ARMS = dict(r6=candidate7.ARMS["r6"], r8=dict(options=OPTIONS, planner=PLANNER["camera"]))
 NEW = dict(          # on fresh requests, runs under four conditions, delivered with touch, against candidate 7. tests/test_candidate8.py holds every count against plant/jobs/r8
     sight="The robot looks at its own hands with its depth camera just before they go in and again before they close, and moves them by what it sees; in place of edge, on all tasks but shelves. It acts on 56 of the 59 fresh requests "
-          "looked at: 11 runs won and 4 lost of 224, above 10 N 21 to 19; with the turned camera 6 won and 2 lost of 112.",
+          "looked at: 11 runs won and 4 lost of 224, above 10 N 21 to 19; with the turned camera 6 won and 2 lost of 112, above 10 N 11 to 11.",
     bins="A bin is held more loosely while it stands on something, gripped more firmly in between, not beside its middle, and set down more slowly. It acts on 20 of the 24 fresh bins looked at: 0 runs won and 0 lost of 80, "
          "above 10 N 16 to 5; with the turned camera 0 won and 0 lost of 40, above 10 N 9 to 5. The third trial against pressing and no new idea.")
 STEPS = dict(candidate7.STEPS, **NEW)
 OUT = dict(
-    near="OUT. Dishes that hang beside the line between the hands are held with 22 N instead of 11. Delivered runs above 10 N rose from 13 to 16 of 80, where they had not to rise.",
-    nearer="OUT. A robot without a plan drives up to 0.30 m farther in, looks once more and plans from there; it takes the floor there as free. Of the 55 runs of 64 that it newly delivered 20 press above 10 N, and 11 were allowed.",
+    near="OUT. Dishes that hang beside the line between the hands are held with 22 N instead of 11. Delivered runs above 10 N rose from 13 to 16 of 80, where they had not to rise; with the turned camera from 7 to 13 of 40.",
+    nearer="OUT. A robot without a plan drives up to 0.30 m farther in, looks once more and plans from there; it takes the floor there as free. Of the 55 runs of 64 that it newly delivered 20 press above 10 N, and 11 were allowed; "
+           "with the turned camera 8 of the 24 runs of 32.",
     both="NOT SHOWN AND NOT IN HERE. Two hands may stop at more places and take more grips. It finds a plan for 0 of the 3 fresh requests that were left, so nothing ran. The lead decides.")
 TURNED = trial8.TURNED                                                  # {condition: the same errors at the article, from a camera that is turned}
 BARS, PRESSED, WAS = candidate7.BARS, candidate7.PRESSED, candidate7.WAS      # the orders of the lead of 29 December 2026, 06:30 UTC, unmoved
@@ -150,19 +151,21 @@ def row(r):
 
 
 def lines(batch):
-    """[(parameters, status, tries, commit, {condition: row})], the last line of every job. Read one by one, because 600 jobs have 200 MB."""
+    """[(parameters, status, tries, commit, {condition: row})], the last line of every job. Read one by one, because 600 jobs have 200 MB. Raises where a run is no score (trial8.checked)."""
     from simq import store
     out, path = {}, store.HOME / "results" / f"{batch}.jsonl"
     with open(path if path.exists() else "/dev/null") as f:                         # a list without a line is refused by ``results``
         for text in f:
             x = json.loads(text)
+            if x["status"] == "done":
+                trial8.checked(x, "drawn" if "wrist" in x["params"] else "first")
             out[x["job"]] = x["params"], x["status"], x.get("attempt", 1), x["commit"], {r["condition"]["name"]: row(r) for r in x["record"]["runs"]} if x["status"] == "done" else {}
     return [*out.values()]
 
 
-def results(batch, want):
-    """{side: {(set, index, condition): row}} of a finished list. Raises where the batch is not this list, where a job is missing, or where a job without a result has had one try only. After the second one it
-    counts against this candidate: not delivered if it is a job of r8, delivered if it is one of r6 (the rule of the lead for claims)."""
+def results(batch, want, ran=None):
+    """{side: {(set, index, condition): row}} of a finished list. Its commit goes into the set ``ran``. Raises where the batch is not this list, where a job is missing, or where a job without a result has had one try
+    only. After the second one it counts against this candidate: not delivered if it is a job of r8, delivered if it is one of r6 (the rule of the lead for claims)."""
     text = lambda p: json.dumps(json.loads(json.dumps(p)), sort_keys=True)
     want, got = {text(p): p for p in want}, {text(x[0]): x for x in lines(batch)}
     if odd := got.keys() - want.keys():
@@ -171,6 +174,8 @@ def results(batch, want):
         raise ValueError(f"{batch} is not finished: {len(lack)} of {len(want)} jobs have no result")
     if len(commits := {x[3] for x in got.values()}) > 1:
         raise ValueError(f"{batch} ran from more than one commit")
+    if ran is not None:
+        ran |= commits
     if early := [f"{x[0]['set']} {x[0]['index']}" for x in got.values() if x[1] != "done" and x[2] < 2]:
         raise ValueError(f"{len(early)} jobs of {batch} have no result after one try: {', '.join(early)}. First python -m simq retry {batch}")
     out, lost = {side: {} for side in ARMS}, []
@@ -302,8 +307,11 @@ def read_drawn(batch):
 
 
 def read_gate(batch, second, seven=None):
-    b, a = results(batch, full())["r8"], candidate7.stored()
-    t = results(second, turned())["r8"]
+    ran = set()
+    b, a = results(batch, full(), ran)["r8"], candidate7.stored()
+    t = results(second, turned(), ran)["r8"]
+    if len(ran) > 1:
+        raise ValueError(f"{batch} and {second} ran from two commits: {', '.join(sorted(ran))}")
     if a.keys() != b.keys() or {c: sum(r["ok"] for k, r in a.items() if k[2] == c) for c in CONDITIONS} != WAS or [sum(hard(r) for k, r in a.items() if k[0] in g) for g in GROUPS] != [*PRESSED.values()]:
         raise ValueError("The stored rows of round 6 are not those of the table in STATUS.md and of the bars")
     a, b, cams, n = {**a, **copied(a)}, {**b, **t}, [*TURNED.values()], {}

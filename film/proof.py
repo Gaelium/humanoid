@@ -632,7 +632,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
              share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"), lower=("planner", "lower"), nearer=("planner", "nearer"), wipe=("wipe",), sight=("sight",))     # where the options of a record have the steps of round 7
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
-         "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"}), "Sight": ("look at its own hands and correct them", {"sight"})}
+         "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"}), "Sight": ("look at its own hands(?: and correct them| and change nothing)?", {"sight"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
 
 
@@ -695,6 +695,30 @@ def denied(z, texts):
     return out
 
 
+def corrects(z, nth, of):
+    """What the caption of the nth of so many looks at the own hands has to end with. The record has one line for each hand at each stop: a hand can't come twice at one, and a name that changes is another stop."""
+    stops = []
+    for x in ((z.m.get("controller") or {}).get("sight") or {}).get("looks") or []:
+        fresh = not stops or stops[-1][-1]["at"] != x["at"] or any(y.get("hand") == x.get("hand") for y in stops[-1])
+        stops += [[]] * fresh
+        stops[-1] = [*stops[-1], x]
+    if len(stops) != of:                        # a run that stopped itself has none of these lines
+        return "hands"
+    return "correct them" if [x for x in stops[nth] if x.get("used")] else "change nothing"
+
+
+def pictures(z, on):
+    """What the robot has to go by, said once more by a rule of its own: by the switches of the record, and never one picture alone where the record has further frames."""
+    if z.r["controller"] == "known":
+        return "told where everything is"
+    frames, start = z.m.get("frames") or {}, "one camera picture or two" if on.get("nearer") else "one camera picture"
+    if {"look", "eye", "second"} & {*on}:
+        return "works from several camera pictures"
+    if on.get("sight"):
+        return f"plans from {start} and later takes more of its own hands{apart(on['sight'])}"
+    return None if frames.get("exposed") or (frames.get("planned") or 1) > 1 and not on.get("nearer") else f"works from {start}"
+
+
 def step(z, names, n, text):
     """Does the caption of the n-th phase say what that phase is for? Every one has to fit its own phase, so captions that are one step off are found. Feeling and
     looking belong to the way in, everything with a "+" after a grip to a second attempt."""
@@ -708,6 +732,8 @@ def step(z, names, n, text):
     first = name[1:].split()[0]
     if name == "+feel edge":
         return bool(re.fullmatch(EDGE[0], text)) and bool(EDGE[1] & z.parts)
+    if first == "Sight" and "sight" in z.parts and not text.endswith(corrects(z, sum(x.startswith("+Sight") for x in names[:n]), sum(x.startswith("+Sight") for x in names))):
+        return False
     if first in ADDED:
         return bool(re.fullmatch(ADDED[first][0], text)) and bool(ADDED[first][1] & z.parts)
     if first == "Probe":
@@ -816,8 +842,8 @@ def sentences(z, take, ref, words):
     word = OBJECT[z.task].split()[0]
     out.append(("title", s["title"], word in s["title"] or (z.task, "table") in (("scrubber", "table"),) and "sponge" in s["title"]))
     out.append(("room", s["where"], s["where"] == ("" if r["request"]["familiar"] else "un") + "familiar room"))
-    unseeing = r["controller"] == "known" and not {"look", "eye", "second"} & {*switched(r)} and r["hand"] != "eyed"           # nobody may take such a robot for one that sees
-    what = dict(known="told where everything is", camera="works from one camera picture")[r["controller"]] + ", no camera" * unseeing
+    unseeing = r["controller"] == "known" and not {"look", "eye", "second", "sight"} & {*switched(r)} and r["hand"] != "eyed"           # nobody may take such a robot for one that sees
+    what = f"{pictures(z, switched(r))}" + ", no camera" * unseeing
     out.append(("given", s["given"], s["given"] == "The robot was told where everything stands, and it used no camera" * unseeing))
     on, less, more = switched(r), s["controller_short"], (r["body"] != "outboard155") + (r["hand"] != "broad")
     out.append(("controller", s["controller"], s["controller"].startswith(f"{r['controller']}: {what}") and ("no camera" in s["controller"]) == unseeing and all(called(k, v) in s["controller"] for k, v in on.items()) and s["controller"].count(" + ") == len(on) + more and not denied(z, [s["controller"]])))
