@@ -602,6 +602,8 @@ SWITCHES = dict(feel="feels for the table", look="looks again", eye="looks with 
                 upward="tilts its fingers up under a low shelf", handle="holds a spoon by its end", ride="carries by moving one joint at a time", both="tries more grips with two hands", reread="reads its picture twice",
                 lower="lowers an arm before it looks", wipe="presses a sponge more evenly",
                 sight="looks at its own hands before it grips", nearer="drives closer for a second look if it finds no way")
+WHERE = dict(cup="with cups", mug="with mugs", bowl="with bowls", plate="with plates", spoon="with spoons", block="with blocks", scrubber="with sponges", drawer="at drawers", cupboard="at cupboards", shelf="at shelves",
+             handoff="with boxes", bin="with bins", sink="at the sink", rack="at the dish rack", palmbrush="with brushes")
 FITTED = dict(broad="Hands: older design, both arms", cad_pair="New hands: slim left, broad right", cad_broad="New hands: broad on both arms", cad_slim="New hands: slim on both arms",
               sprung="Hands: older, with sprung tips", eyed="Hands: older, with a camera")
 BOXES = "The hands are drawn in the shapes of the parts that will be printed. The simulation knows them as simple boxes"
@@ -620,7 +622,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              lower="Assumed, not seen: nothing stands right in front of the robot, where it lowers an arm before it looks",
              nearer="Assumed, not seen: the floor up to 0.3 m farther in is free, where the robot drives closer for a second look",
              wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
-             sight="Assumed: the hands have the shape of their drawing and do not shine, where the robot looks at them before it grips",
+             sight="Assumed: the hands look as drawn and do not shine. A moved camera is then corrected in full, a turned one in part",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
              **dict.fromkeys(("handle", "box"), "Boxes are held with 20 N, a spoon at the end of its handle with 15. Nothing breaks in the simulation: a soft box is untested"),
@@ -630,7 +632,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
              share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"), lower=("planner", "lower"), nearer=("planner", "nearer"), wipe=("wipe",), sight=("sight",))     # where the options of a record have the steps of round 7
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
-         "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"})}
+         "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"}), "Sight": ("look at its own hands and correct them", {"sight"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
 
 
@@ -647,9 +649,25 @@ def means(name):
     return next((text for text, phases in MEANS.items() if name in phases), name.lower())
 
 
+def apart(v):
+    """What has to stand behind the words of a switch that holds for some objects alone, or not for some."""
+    if not isinstance(v, dict) or not {"tasks", "skip"} & {*v}:
+        return ""
+    word, names = ("only", v["tasks"]) if "tasks" in v else ("not", v["skip"])
+    return f" ({word} {' and '.join(WHERE[x] for x in names)})"
+
+
+def taken(k, v):
+    """What stands on a card for a switch that takes something for true, with the objects where it does so alone, or where it does not."""
+    if not apart(v):
+        return TAKEN[k]
+    where = " and ".join(WHERE[x] for x in v.get("tasks") or v["skip"])
+    return f"Assumed{' ' if 'tasks' in v else ', not '}{where}: {TAKEN[k].split(': ', 1)[1]}"
+
+
 def called(k, v):
     """The words for a switch. A guard that only watches stops nothing, and must not be said to."""
-    return "notes when something pushes back" if k == "guard" and isinstance(v, dict) and v.get("watch") else SWITCHES.get(k, k)
+    return ("notes when something pushes back" if k == "guard" and isinstance(v, dict) and v.get("watch") else SWITCHES.get(k, k)) + apart(v)
 
 
 def switched(r):
@@ -811,19 +829,19 @@ def sentences(z, take, ref, words):
     out.append(("drawn", s["drawn"], s["drawn"] == BOXES * printed + ". " * (printed and wrist) + PLAIN * wrist))
     out.append(("built", s["unbuilt"], s["unbuilt"] == (NOTHING if wrist else UNMADE * printed) and not (s["unbuilt"] and built())))
     out.append(("left out", s["left_out"], lacks(s["left_out"]) if wrist else s["left_out"] == ""))
-    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and bool(on) or r["request"]["set"] in ("once01", "once02", "once03") and bool({*on} & {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"})
+    out.append(("developed", s["developed"], s["developed"] == TRAINED * ((r["request"]["set"] == "dev150" and bool(on) or r["request"]["set"] in ("once01", "once02", "once03") and bool({*on} & {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread", "sight", "nearer"})
                                                                        or r["request"]["set"] == "once01" and bool({*on} & {"force", "unfold", "stroke", "walls", "stem"})) and ref["count"][1] > 1 and not ref.get("verified"))))
     phases = z.o.get("phases") or [] if r["executed"] else []
     out += [("step", f"{name}: {text}", step(z, [x for x, _ in phases], n, text) and near(t, at, 1.5 * TICK)) for n, ((name, at), (t, text)) in enumerate(zip(phases, s["steps"]))]
     out += [("step", "as many as the record has", len(phases) == len(s["steps"]))] * (len(phases) != len(s["steps"]))
     out.append(("rule", s["rule"], ruled(z, s["rule"], ref.get("rule"))))
-    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [TAKEN[k] for k in ("edge", "force", "reread") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
+    want = [TAKEN["tops"]] * (on.get("tops") in (True, "level")) + [taken(k, on[k]) for k in ("edge", "force", "reread") if r["controller"] == "camera" and k in on]          # who is told the room knows its edges, and weight and friction
     want += [TAKEN["stroke"]] * ("stroke" in on)
     for k, path in TAKES.items():
         there = r["options"]
         for name in path:
             there = there.get(name) if isinstance(there, dict) else None
-        want += [TAKEN[k]] * (bool(there) and (r["controller"] == "camera" or k not in ("beside", "near", "box", "share", "far", "lower", "nearer")))
+        want += [taken(k, there)] * (bool(there) and (r["controller"] == "camera" or k not in ("beside", "near", "box", "share", "far", "lower", "nearer")))
     want = [*dict.fromkeys(want)]
     out.append(("assumed", " ".join(s["assumed"]), s["assumed"] == want and not denied(z, s["assumed"])))
     felt = {*on} & {"feel", "edge", "land", "gentle", "guard", "cells"}

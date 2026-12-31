@@ -237,10 +237,25 @@ def header(draw, title, second, right, below="", also=(), says="SIMULATED"):
     wide = draw.textlength(below, font=face(30)) if below else 0
     try:
         put(draw, 24, 82, second, 30, GREY, width=W - 72 - wide)
-    except ValueError:                              # many switches: two lines of the smallest letters
-        put(draw, 24, 68, second, clip.LEAST, GREY, width=W - 72 - wide, most=2, step=1.1)
+    except ValueError:                              # many switches: two lines of the smallest letters, and where those of plant/candidate8.py don't go into them, how many more there are
+        put(draw, 24, 68, few_names(draw, second, W - 72 - wide), clip.LEAST, GREY, width=W - 72 - wide, most=2, step=1.1)
     if below:
         draw.text((W - 24, 82), below, font=face(30), fill=GREY, anchor="ra")
+
+
+def few_names(draw, text, width):
+    """The second line of a header, with as many names of switches as go into two lines of the smallest letters. What stands behind them stays."""
+    who, _, rest = text.partition(" + ")
+    parts = rest.split(", ")
+    n = next((k for k, x in enumerate(parts) if x not in words.STEPS), len(parts))
+    for k in range(n, 0, -1):
+        some = f"{who} + {', '.join(parts[:k])}" + f" and {n - k} more" * (k < n) + "".join(f", {x}" for x in parts[n:])
+        try:
+            clip.lines(draw, some, clip.LEAST, width, most=2)
+            return some
+        except ValueError:
+            pass
+    return text
 
 
 def verdict_words(r):
@@ -378,7 +393,7 @@ LOW = 958               # px: no word beside the picture stands lower, because t
 def side(draw, r, shown):
     """The column beside the picture. It ends above LOW, where the line of the run and its mark begin: with many switches it names fewer of them, so that there is always room for what went wrong. -> y below it"""
     x, wide, n = 1314, WIDE[0] - 8, len(words.switches(r["options"]))
-    many, most = n > 3, 3 + (n > 3) + (n > 19)           # plant/candidate6.py has 19 and plant/candidate7.py 24, whose newest names stand last
+    many, most = n > 3, 3 + (n > 3) + (n > 19)           # plant/candidate6.py has 19, plant/candidate7.py 24 and plant/candidate8.py 26, whose newest names stand last
 
     def written(d, rows, shown):
         y = put(d, x, 128 + WIDE[1] + 14, "Controller", 26, TEAL, True)

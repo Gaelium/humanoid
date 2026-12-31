@@ -31,7 +31,7 @@ from control import force
 import film as package
 from film.__main__ import main as package_main
 from film import beside, board, check, claim, clip, design, draw, hand as hands, look, match, mock, pairs, pick, proof, reel, replay as again, shoot, view, words
-from plant import candidate, candidate6, candidate7
+from plant import candidate, candidate6, candidate7, candidate8
 from rig import g7 as sim, record
 from robot.home import state_hash
 from score import closed, conditions, controllers, leaks, press, sets, verdict, way
@@ -655,7 +655,7 @@ class Pictures(unittest.TestCase):
                          ["", "Added: the robot feels for the table", "Added: the robot feels for the table, centres the hands and searches longer"])
         watching = dict(options=dict(guard=dict(watch=True)))
         self.assertEqual((words.added(watching), words.added(dict(options=dict(guard=True)))), (f"Added: the robot {words.WATCHES}", f"Added: the robot {words.STEPS['guard']}"))     # one that only watches stops nothing
-        for r in (*(dict(options=dict(candidate.OPTIONS, planner=p)) for p in (*candidate.PLANNER.values(), *candidate6.PLANNER.values())), dict(options=dict(candidate7.OPTIONS, planner=candidate7.PLANNER["camera"])), watching):       # the line under a grid, also with every switch of a candidate
+        for r in (*(dict(options=dict(candidate.OPTIONS, planner=p)) for p in (*candidate.PLANNER.values(), *candidate6.PLANNER.values())), *(dict(options=dict(z.OPTIONS, planner=z.PLANNER["camera"])) for z in (candidate7, candidate8)), watching):       # the line under a grid, also with every switch of a candidate
             line, on = draw.told_added(clip.canvas()[1], r), [words.plain(k, v) for k, v in words.switches(r["options"]).items()]
             told = [x for x in on if x in line]
             self.assertTrue(told and told == on[:len(told)], line)                          # the first ones, and how many are left out
@@ -836,7 +836,7 @@ class Pictures(unittest.TestCase):
 
     def test_no_word_beside_the_picture_touches_the_line_of_the_run(self):
         """The small line under "What went wrong" stood on the progress bar, and in 8-new-drawer the red mark covered a part of it."""
-        for options in ({}, dict(candidate.OPTIONS, planner=candidate.PLANNER["camera"]), dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"]), pick.shots()["who"]["new"]["options"], dict(candidate7.OPTIONS, planner=candidate7.PLANNER["camera"])):
+        for options in ({}, dict(candidate.OPTIONS, planner=candidate.PLANNER["camera"]), dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"]), pick.shots()["who"]["new"]["options"], *(dict(z.OPTIONS, planner=z.PLANNER["camera"]) for z in (candidate7, candidate8))):
             for name in ("firstbuild", "firstbuild-high", "none"):
                 r = made(task="mug")
                 r.update(options=options, controller="camera", condition=conditions.CONDITIONS[name].record())
@@ -1222,7 +1222,7 @@ class Pictures(unittest.TestCase):
         most = dict(centre=True, feel=dict(beside=.015), look=True, retry=True, guard=True, planner=dict(roomy=True, wide=True, cabinet=True, rears=True, mug="either", tops=True, board=True, ample=True, edge=True, land=1.8),
                     gentle=True)
         for who, options in (("known", dict(centre=True, feel=dict(beside=.015), look=True, retry=True, planner=dict(roomy=True, wide=True))), ("camera", dict(candidate.OPTIONS, planner=candidate6.PLANNER["camera"])),
-                             ("camera", dict(candidate7.OPTIONS, planner=candidate7.PLANNER["camera"])), ("camera", most)):
+                             *(("camera", dict(z.OPTIONS, planner=z.PLANNER["camera"])) for z in (candidate7, candidate8)), ("camera", most)):
             r = made(end_mm=5.)
             r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
             picture, d = clip.canvas()
@@ -1232,6 +1232,12 @@ class Pictures(unittest.TestCase):
             self.assertEqual(draw.who(d, r, 26, draw.WIDE[0] - 8, 4 + ("reread" in options["planner"])), words.controller(r, who == "camera"))         # five lines for the third candidate, as in draw.side
             self.assertEqual(proof.clip(self.take(r), self.ref), [])
         self.assertEqual(words.controller(r, True), "camera: works from one camera picture + feel, look, centre, retry, roomy, wide, cabinet, rears, tops, board, mug, ample, edge, land, gentle, guard")
+        r["options"] = dict(candidate8.OPTIONS, planner=candidate8.PLANNER["camera"])                                  # what two lines don't hold is counted, and what stands behind it stays
+        full = f"{words.controller(r, True)}, errors of a first build"
+        self.assertEqual(draw.few_names(d, full, 4000), full)
+        some = draw.few_names(d, full, 1400)
+        self.assertRegex(some, r"^camera: works from one camera picture \+ feel, centre, .* and \d+ more, errors of a first build$")
+        self.assertEqual(some.count(", ") - 1 + int(some.split(" and ")[1].split()[0]) + 1, len(words.switches(r["options"])))
 
     def test_what_a_switch_takes_for_true_stands_on_every_card(self):
         """Only with tops, and with edge for the controller that sees, in plain words, under one run, under each half of a pair and under a grid. The checker asks for it, and finds it where
@@ -1302,13 +1308,58 @@ class Pictures(unittest.TestCase):
             self.assertIn(does, words.controller(r), name)
         self.assertEqual(words.settings(r), "feel with beside 0.015 and net True, centre with a hand that gives way, wide with near True and stem True, guard with watch True, force with 20 N on boxes")
 
+    def test_the_fourth_candidate_says_where_its_steps_hold(self):
+        """It feels for edges at shelves alone, looks at its hands everywhere else, and is slower with bins alone. A card that left this out would say of a cup that the robot felt where the table ends."""
+        for task in words.TASKS:
+            r = made(task=task, end_mm=5., acquired_ms=120., open_result=200., heading_deg=2., stroke_mm=150., peak_scrub_N=9., force=force.tighten(SimpleNamespace(effort=12. if task == "handoff" else 5., notes={}), dict(item=task), box=20.),
+                     **(dict(stroke=dict(on=True, m=controllers.STROKE, think_s=1.)) if task in controllers.WIPES else {}))
+            r.update(controller="camera", options=dict(candidate8.OPTIONS, planner=candidate8.PLANNER["camera"]))
+            self.assertEqual(proof.clip(self.take(r), self.ref), [], task)
+        said, card = words.controller(r), " ".join(words.assumed(r))
+        for x in ("looks at its own hands before it grips (not at shelves)", "feels where the table ends (only at shelves)", "moves slower near the table (only with bins)"):
+            self.assertIn(x, said)
+        for x in ("Assumed, not at shelves: the hands look as drawn and do not shine. A moved camera is then corrected in full, a turned one in part", "Assumed at shelves: the table and the draining board end"):
+            self.assertIn(x, card)
+        for x in ("farther in is free", "dishes are held with 22 N", "side walls"):                                     # near and nearer are out
+            self.assertNotIn(x, card)
+        small = words.settings(r)
+        self.assertIn("gentle with bins: loosely held bins and slow letting go and following bins down and a firm grip before the lift and slow first edges and an eye for the middle of a bin, ", small)
+        self.assertIn("up to 1.2 s slower with bin", small)
+        for x in ("tasks", "skip", "more", "sight", "edge with"):
+            self.assertNotIn(x, small)
+        for place in ("sight", "edge"):                                     # words without the objects, or with others, are found by the proof
+            for text in (words.STEPS[place], words.STEPS[place] + " (only with cups)"):
+                with patch.object(words, "plain", lambda k, v, real=words.plain: text if k == place else real(k, v)):
+                    self.assertEqual([x.split(":")[0] for x in proof.clip(self.take(r), self.ref) if x.startswith("controller")], ["controller"], (place, text))
+        with patch.object(words, "assumed", lambda r: [words.ASSUMED[k] for k in ("tops", "edge", "force", "reread", "stroke", "dry", "handle", "sight")]):
+            self.assertEqual([x.split(":")[0] for x in proof.clip(self.take(r), self.ref)], ["assumed"])
+        self.assertEqual({*words.AT}, {*words.TASKS})
+        self.assertEqual({*proof.WHERE}, {*words.TASKS})
+        for name in ("once01", "once02", "once03", "dev150"):               # its steps were found on all four
+            z = dict(r, request=dict(r["request"], set=name), options=dict(sight=True))
+            self.assertEqual(words.developed(z, dict(count=[1, 30])), words.DEVELOPED)
+
+    def test_a_look_at_the_own_hands_has_a_caption(self):
+        r = made(end_mm=5., acquired_ms=120., controller=dict(sight=dict(on=True, looks=[])))
+        r.update(controller="camera", options=dict(sight=True))
+        take = self.take(r)
+        take["about"]["phases"] = [("Approach", 0.), ("+Sight", 3.), ("Reach", 4.), ("Grip", 6.)]
+        self.assertEqual([x for _, x in words.steps(take)][1], "look at its own hands and correct them")
+        z = proof.Run(r, dict(contacts=[], about=take["about"]))
+        names = [x for x, _ in take["about"]["phases"]]
+        self.assertTrue(proof.step(z, names, 1, "look at its own hands and correct them"))
+        self.assertFalse(proof.step(z, names, 1, "look again from close by"))
+        r["metrics"]["controller"] = {}                                     # a robot that has no such step
+        self.assertFalse(proof.step(proof.Run(r, dict(contacts=[], about=take["about"])), names, 1, "look at its own hands and correct them"))
+
     def test_every_switch_of_every_candidate_has_words(self):
         """The steps of the second candidate were newer than the words: a film of it would have stopped with a KeyError. Whoever writes the next candidate, or a new switch, is told here."""
         inside = dict(feel={"beside", "net"}, guard={"watch"}, wide={"near"}, pace={"bin", "bowl", "plate", "bowl level", "mug"})
+        bare = lambda x: re.sub("^Assumed[^:]*:", "Assumed:", x)            # without the objects for which alone it is assumed
         for k, a in words.DETAILS:
             inside[k] = inside.get(k, set()) | {a}                       # how a switch does its work, not what it does: named in the small print as they are
         files = sorted(x.stem for x in (ROOT / "plant").glob("candidate*.py"))
-        self.assertLessEqual({"candidate", "candidate6", "candidate7"}, {*files})
+        self.assertLessEqual({"candidate", "candidate6", "candidate7", "candidate8"}, {*files})
         for name in files:
             z = importlib.import_module(f"plant.{name}")
             asked = [(who, planner) for k in ("PLANNER", "TRIED", "BEFORE") for who, planner in getattr(z, k, {}).items()]
@@ -1320,8 +1371,9 @@ class Pictures(unittest.TestCase):
                 self.assertEqual({*on} - {*words.STEPS}, set(), f"plant/{name}.py, {who}: film/words.py has no words for these, and film/proof.py needs them too")
                 for k, v in on.items():
                     if isinstance(v, dict):
-                        self.assertLessEqual({*v}, inside.get(k, set()) | {b for a, b in words.INSIDE if a == k}, f"plant/{name}.py: is a setting of {k} a step of its own?")
-                self.assertEqual({*words.assumed(r)}, {words.ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], who)})
+                        numbers = {*v} - {"tasks", "skip", "more"} | {a for x in v.get("more", {}).values() for a in x}
+                        self.assertLessEqual(numbers, inside.get(k, set()) | {b for a, b in words.INSIDE if a == k}, f"plant/{name}.py: is a setting of {k} a step of its own?")
+                self.assertEqual({*map(bare, words.assumed(r))}, {bare(words.ASSUMED[k]) for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], who)})
                 self.assertEqual(proof.clip(self.take(r), self.ref), [], (name, who))
         # whatever the code knows today, asked for by a candidate or not. fast only makes the planner quicker
         planner = {*re.findall(r'options\.pop\("(\w+)"', inspect.getsource(controllers._plan))} - {"fast"}
@@ -1763,17 +1815,22 @@ class Pictures(unittest.TestCase):
         cam, drawn, put = SimpleNamespace(azimuth=0, elevation=0, distance=1.), [], clip.put
         eye = lambda take, cam, w, h, *a: SimpleNamespace(picture=lambda *a: Image.new("RGB", (w, h)), camera=lambda t: None, cam=None, now=lambda t: None, close=lambda: None, size=(w, h))
         bad = dict(t=1.2, text="The left hand did not get a firm grip on the cup", at=(), bad=True, counts=True, missed="", short="did not get a firm grip", brief=False, hard=False)
-        round7 = dict(candidate7.OPTIONS, planner=candidate7.PLANNER["camera"])
+        round7, round8 = (dict(z.OPTIONS, planner=z.PLANNER["camera"]) for z in (candidate7, candidate8))
+        old = lambda planner: dict(candidate.OPTIONS, planner=planner)
+        at = lambda options, there: [words.assumed(dict(options=options, controller="camera"))[n] if options is round8 else words.ASSUMED[k] for n, k in enumerate(there)]
         said7 = "tops", "edge", "force", "reread", "stroke", "dry", "handle"         # dry speaks for deeper, loft and share too, and handle for box
-        for who, planner, there in (("camera", candidate6.PLANNER["camera"], ("tops", "edge", "force", "stroke")), ("known", candidate6.TRIED["known"], ("stroke",)),
-                                    ("camera", candidate.PLANNER["camera"], ("tops", "edge")), ("known", candidate.PLANNER["known"], ()), ("camera", round7["planner"], said7)):
+        said8 = *said7, "sight"
+        for who, newest, there in (("camera", old(candidate6.PLANNER["camera"]), ("tops", "edge", "force", "stroke")), ("known", old(candidate6.TRIED["known"]), ("stroke",)),
+                                   ("camera", old(candidate.PLANNER["camera"]), ("tops", "edge")), ("known", old(candidate.PLANNER["known"]), ()), ("camera", round7, said7), ("camera", round8, said8)):
             takes = []
-            for options in ({}, round7 if planner is round7["planner"] else dict(candidate.OPTIONS, planner=planner)):
+            for options in ({}, newest):
                 r = made([("place", 16.)], task="sink", end_mm=126.4, acquired_ms=120.)
                 r.update(options=options, controller=who, condition=conditions.CONDITIONS["firstbuild-high"].record())
                 takes.append(fake(self.take(r)))
                 takes[-1].moments, takes[-1].first = [bad], bad
-            want, every = [words.ASSUMED[k] + "." for k in there], [*dict.fromkeys(x + "." for x in words.ASSUMED.values())]
+            want = [x + "." for x in at(newest, there)]
+            every = [*dict.fromkeys([x + "." for x in words.ASSUMED.values()] + want)]
+            self.assertEqual(len(want), len(words.assumed(takes[-1]["record"])))
             with patch.object(draw.view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Eye", eye), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: ending(frame(3., False))), \
                     patch.object(draw, "put", lambda d, x, y, text, *a, **k: drawn.append(text) or put(d, x, y, text, *a, **k)):
                 draw.pair(takes, [dict(count=[57, 150], label="baseline"), dict(count=[125, 150], label="all steps of round 4, a load cell in each hand")], "x.mp4")
@@ -1786,12 +1843,14 @@ class Pictures(unittest.TestCase):
                 self.assertEqual([x for x in drawn if x in every], want)
                 self.assertIn(draw.told_added(clip.canvas()[1], takes[1]["record"]) + ".", drawn)
                 drawn.clear()
-        takes, refs = self.pairs(newest=round7)            # and beside a checked claim
         tile = lambda take, cam, size, *a: SimpleNamespace(take=take, size=size, at=lambda t: (Image.new("RGB", size), clip.GREEN, True))
-        with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", tile), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: ending(frame(3., False))), \
-                patch.object(pairs, "put", lambda d, x, y, text, *a, **k: drawn.append(text) or put(d, x, y, text, *a, **k)):
-            pairs.film(takes, refs, "x.mp4", 2.)
-        self.assertEqual({x for x in drawn if x in every}, {words.ASSUMED[k] + "." for k in said7})
+        for newest, there in ((round7, said7), (round8, said8)):            # and beside a checked claim
+            takes, refs = self.pairs(newest=newest)
+            drawn.clear()
+            with patch.object(view, "choose", lambda *a, **k: (cam, 1., 1)), patch.object(draw, "Tile", tile), patch.object(draw, "roll", lambda out, clock, frame, ending, *a, **k: ending(frame(3., False))), \
+                    patch.object(pairs, "put", lambda d, x, y, text, *a, **k: drawn.append(text) or put(d, x, y, text, *a, **k)):
+                pairs.film(takes, refs, "x.mp4", 2.)
+            self.assertEqual({x for x in drawn if x in every}, {x + "." for x in at(newest, there)})
 
     def test_the_cabinet_comes_before_the_tipping_that_it_brought_about(self):
         """Request 76 of base02, camera, none: the wrist chatters along the unseen cabinet from 5.475 s on, the robot nearly tips at 5.535 s, and the scorer has its

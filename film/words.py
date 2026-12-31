@@ -46,13 +46,15 @@ DETAILS = {("feel", "far"): "far places", ("feel", "over"): "a way over dishes",
            ("gentle", "follow"): "following bins down", ("gentle", "level"): "level hands",
            ("gentle", "firm"): "a firm grip before the lift", ("gentle", "edge"): "slow first edges", ("gentle", "middle"): "an eye for the middle of a bin",
            ("centre", "rest"): "hands that stand still", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
+AT = dict(cup="with cups", mug="with mugs", bowl="with bowls", plate="with plates", spoon="with spoons", block="with blocks", scrubber="with sponges", drawer="at drawers", cupboard="at cupboards", shelf="at shelves",
+          handoff="with boxes", bin="with bins", sink="at the sink", rack="at the dish rack", palmbrush="with brushes")         # where a switch holds that plant/candidate8.py asks for some tasks only (control/__init__.py, chosen)
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
                edge="Assumed, not seen: the table and the draining board end where they do in the simulated kitchens. If not, the hand is moved wrong",
                force=f"The robot grips cups, mugs and jars with {squeeze.MOST:g} N, bins with {squeeze.BIN:g}, dishes with {squeeze.DISH:g}. Nothing breaks in this simulation: a thin cup is untested",
                lower="Assumed, not seen: nothing stands right in front of the robot, where it lowers an arm before it looks",
                nearer="Assumed, not seen: the floor up to 0.3 m farther in is free, where the robot drives closer for a second look",
                wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
-               sight="Assumed: the hands have the shape of their drawing and do not shine, where the robot looks at them before it grips",
+               sight="Assumed: the hands look as drawn and do not shine. A moved camera is then corrected in full, a turned one in part",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
                **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
@@ -160,6 +162,8 @@ def steps(take):
             text = "stop: something is in the way"
         elif first == "Look":
             text = "look again from close by"
+        elif first == "Sight":                                      # control/sight.py: the camera on its head sees the hands
+            text = "look at its own hands and correct them"
         elif first == "Think":
             text = "stand still and think longer"
         elif first == "Probe":
@@ -189,9 +193,21 @@ def switches(options):
     return {k: flat[k] for k in order if flat.get(k)}
 
 
+def limits(v):
+    """For which objects alone a switch holds, in brackets, or nothing. The words are those of the controller, not of one run: a grid shows one controller with many objects."""
+    only, never = held(v)
+    return f" (only {only})" * bool(only) + f" (not {never})" * bool(never)
+
+
+def held(v):
+    """The same as two pieces of a sentence: at which objects alone, and at which not."""
+    v = v if isinstance(v, dict) else {}
+    return [" and ".join(AT[x] for x in v.get(k) or ()) for k in ("tasks", "skip")]
+
+
 def plain(k, v):
     """What a switch adds, for a stranger. A guard that only watches stops nothing."""
-    return WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k)
+    return (WATCHES if k == "guard" and isinstance(v, dict) and v.get("watch") else STEPS.get(k, k)) + limits(v)
 
 
 def blind(r):
@@ -259,16 +275,25 @@ def added(r, most=None):
 
 
 def settings(r):
-    """Switches that run with numbers of their own, for the small print"""
-    own = lambda k, v: [DETAILS.get((k, a), f"{a} {b}") for a, b in v.items() if b or (k, a) not in DETAILS]
+    """Switches that run with numbers of their own, for the small print. For which objects alone a switch holds stands with its words, see limits. Numbers that it has for some objects alone stand behind their name."""
+    own = lambda k, v: " and ".join(DETAILS.get((k, a), f"{a} {b}") for a, b in v.items() if b or (k, a) not in DETAILS)
     said = lambda k, v: f"feeling hand {1e3 * v['beside']:.0f} mm clear of a dish" if k == "feel" and {*v} == {"beside"} else \
-        f"up to {max(max(x.values()) for x in v.values()):g} s slower with {', '.join(a for a in v if ' ' not in a)}" if k == "pace" else f"{k} with " + " and ".join(own(k, v))
-    return ", ".join(said(k, v) for k, v in switches(r["options"]).items() if isinstance(v, dict))
+        f"up to {max(max(x.values()) for x in v.values()):g} s slower with {', '.join(a for a in v if ' ' not in a)}" if k == "pace" else f"{k} with {own(k, v)}"
+    out = []
+    for k, v in switches(r["options"]).items():
+        if isinstance(v, dict):
+            numbers = {a: b for a, b in v.items() if a not in ("tasks", "skip", "more")}
+            out += [said(k, numbers)] * bool(numbers) + [f"{k} {AT[task]}: {own(k, x)}" for task, x in v.get("more", {}).items()]
+    return ", ".join(out)
 
 
 def assumed(r):
     """What the controller of this run took for true without having seen it, as sentences: ASSUMES in score/controllers.py for a stranger."""
-    return [*dict.fromkeys(ASSUMED[k] for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"]))]
+    on, out = switches(r["options"]), []
+    for k in (k for k, x in controllers.ASSUMES.items() if x in controllers.assumes(r["options"], r["controller"])):
+        only, never = held(on.get(k))                   # in place of "not seen", so that the sentence still goes into one line under a grid
+        out.append(re.sub("^Assumed(, not (seen|felt))?:", f"Assumed {only}:" if only else f"Assumed, not {never}:", ASSUMED[k]) if only or never else ASSUMED[k])
+    return [*dict.fromkeys(out)]
 
 
 def sensor(r):
@@ -646,7 +671,7 @@ LEFT = (("play:", "part of the play in the wrists"), ("bending", "all bending"),
         ("the end of the way up", "that a hand can tilt up by only about 20 degrees"), ("cables", "moving cables"), ("noise", "that a real force sensor creeps and its zero can jump"), ("parts that break", "everything that breaks or slips"))       # by how each entry of bodies.LEFT_OUT begins
 TUNED = "They are from the set that the programs were developed on"
 DEVELOPED = "These counts are from the development set: the programs were developed on these requests"
-SEVENTH = {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread"}        # the steps of round 7 were found on once02 and once03 too, on which the claim about those of plant/candidate6.py was read
+SEVENTH = {"pace", "dry", "deeper", "beside", "loft", "upward", "handle", "ride", "both", "reread", "sight", "nearer"}        # the steps of rounds 7 and 8 were found on once02 and once03 too, on which the claim about those of plant/candidate6.py was read
 LATER = {"force", "unfold", "stroke", "walls", "stem"} | SEVENTH         # and all of these on once01, which nobody had run before when the claim about the older steps was read on it
 
 
