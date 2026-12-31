@@ -98,6 +98,21 @@ class Chance(unittest.TestCase):
         self.assertTrue({"the gate", "a reader"} <= {*z["missing"]})
         self.assertRegex(" ".join(re.sub(r"\s+", " ", c.__doc__).split()), "no set is drawn or named here")
 
+    def test_the_same_by_the_lists_of_the_gate(self):
+        """200 made-up requests. As a first build 10 are won, one of them presses, and 2 are lost, with the turned camera 6 and 2, at mid none changes."""
+        won, lost = dict(firstbuild=range(10), **{"firstbuild-turned": range(6)}), {"firstbuild": range(20, 22), "firstbuild-turned": range(20, 22)}
+        old = {("dev150", i, k): dict(ok=i >= 10, press=0.) for i in range(200) for k in candidate8.CONDITIONS}
+        new = {("dev150", i, k): dict(ok=(i >= 10 or i in won.get(k, ())) and i not in lost.get(k, ()), press=12. if i == 0 else 0.) for i in range(200) for k in c.CONDITIONS}
+        half = lambda batch, want: dict(r8={k: r for k, r in new.items() if k[2].endswith("-turned") == (batch == "y")})
+        with mock.patch.object(candidate8, "results", half), mock.patch.object(candidate8.candidate7, "stored", lambda: old), mock.patch.object(c, "DRAWS", 3000):
+            z = c.size("open", "x", "y")
+        n, = z["counts"].values()
+        self.assertEqual((n["looked"], n["won"], n["lost"]), (200, [10, 6, 9, 0], [2, 2, 2, 0]))
+        self.assertEqual(z["of_1000"][0], dict(won=50., lost=10.))
+        self.assertEqual(z["chances"][450]["as counted"][3], (0., 0.))
+        for some in z["chances"].values():
+            self.assertLessEqual(some["two thirds"][1][0], some["as counted"][1][0])
+
     def test_the_lists_of_the_gate_have_to_be_finished(self):
         with mock.patch.object(candidate8, "lines", lambda batch: []), self.assertRaisesRegex(ValueError, "x is not finished: 600 of 600"):
             c.size("open", "x", "y")

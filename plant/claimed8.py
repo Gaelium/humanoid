@@ -125,7 +125,7 @@ def chance(draw, n, less=1.):
             still &= good
             alone[k] += good
             order[k] += still
-    return [(round(a / DRAWS, 2), round(b / DRAWS, 2)) for a, b in zip(alone, order)]
+    return [(round(float(a) / DRAWS, 2), round(float(b) / DRAWS, 2)) for a, b in zip(alone, order)]
 
 
 def size(kind="first", *batches):
@@ -141,9 +141,9 @@ def size(kind="first", *batches):
         count = {k: dict(looked=v[0], no_plan=v[1], ran=len(v[2]), won=[sum(x[n] > 0 for x in v[2]) for n in range(len(ORDER))], lost=[sum(x[n] < 0 for x in v[2]) for n in range(len(ORDER))]) for k, v in z.items()}
     p, out = weights(None), {}
     for n in (EACH * k for k in SETS):
-        exact = [compare.power(n, w + l, w - l) for w, l in rates(p)]
+        exact = [compare.power(n, w + l, w - l) if w + l else 0. for w, l in rates(p)]
         out[n] = {"as counted": chance(lambda rng: p, n), "two thirds": chance(lambda rng: p, n, 2 / 3), "unsure": chance(weights, n)}
-        if any(abs(a[0] - b) > .02 for a, b in zip(out[n]["as counted"], exact)):
+        if any(abs(a[0] - b) > .01 + 2 / DRAWS ** .5 for a, b in zip(out[n]["as counted"], exact)):
             raise ValueError(f"The drawn chances {out[n]['as counted']} are not the exact ones {exact}")
     return dict(counts=count, of_1000=[dict(won=round(1e3 * w, 1), lost=round(1e3 * l, 1)) for w, l in rates(p)], chances=out)
 

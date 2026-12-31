@@ -152,8 +152,8 @@ def row(r):
 def lines(batch):
     """[(parameters, status, tries, commit, {condition: row})], the last line of every job. Read one by one, because 600 jobs have 200 MB."""
     from simq import store
-    out = {}
-    with open(store.HOME / "results" / f"{batch}.jsonl") as f:
+    out, path = {}, store.HOME / "results" / f"{batch}.jsonl"
+    with open(path if path.exists() else "/dev/null") as f:                         # a list without a line is refused by ``results``
         for text in f:
             x = json.loads(text)
             out[x["job"]] = x["params"], x["status"], x.get("attempt", 1), x["commit"], {r["condition"]["name"]: row(r) for r in x["record"]["runs"]} if x["status"] == "done" else {}
