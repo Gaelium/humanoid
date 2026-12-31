@@ -1,14 +1,20 @@
 """The second form of sight (control/fitted.py) played over the stored looks. Simulated, camera controller, used requests only.
 
     python -m study18.second count find [NAME=VALUE ...]      its counts beside those of the present form; NAME: a setting of control.fitted.Settings
-    python -m study18.second count check                      the other half: once, for the form that was chosen on find
+    python -m study18.second count check                      the other half: once, for the form that was chosen on find. It was counted on 31 December 2026 from f6bab491
+    python -m study18.second jobs                             24 of the same used requests run with the second form, 12 for each robot, entry study18.record:one: does it do in the loop what it does on stored looks, and is a run lost
+    python -m study18.second trial BATCH                      reads them beside the stored runs of candidate 8. Used requests, half of them chosen for a bad look: no rate and no gain
 
 BESIDE EACH COUNT stands a second one. The score takes for true what the hand is off in the first frame's own terms, and leaves out that the camera stood up to 1.5 mm and .7 mrad off its calibration when it took that frame. The article was seen with that
 error, so a hand that goes to the article errs with it, and a look without any fault of its own is charged up to 2.6 mm. "less the mounting" counts the same hands without that. Only the scoring here reads the hidden draws, as study18/looks.py reads truth.json; the form gets none of it.
 """
 from collections import defaultdict
 from dataclasses import replace
+import hashlib
+import json
+from pathlib import Path
 import sys
+import tempfile
 import time
 
 import numpy as np
@@ -16,7 +22,7 @@ import numpy as np
 from control import fitted, sight
 from robot import home_view
 
-from . import looks
+from . import lists, looks
 
 
 def stands(run, look):
@@ -101,10 +107,52 @@ def show(title, table):
         print(f"  {k:38} hands off by more than {looks.WRONG:g} mm at the grip {a:3} of {n:3}, less the mounting {b:3} | believed looks {c:3} of {m:3}, less the mounting {d:3}")
 
 
+# --- in the loop ------------------------------------------------------------------------------------------------
+def jobs(n=12):
+    order, out = lambda p: hashlib.sha256(f"study18|second|{p['set']}|{p['index']}".encode()).hexdigest(), []
+    for group in ("drawn", "simple"):
+        some = lists.jobs(group)
+        for p in sorted((p for p in some if sum((x["set"], x["index"]) == (p["set"], p["index"]) for x in some) == 1), key=order)[:n]:       # one is in two of the older lists
+            p["options"] = dict(p["options"], sight=dict(p["options"]["sight"] if isinstance(p["options"]["sight"], dict) else {}, second=True))
+            out.append(p)
+    return out
+
+
+def trial(batch):
+    old, home = {(t["condition"], r.set, r.index, r.robot): (r.id, t) for r, t in ((looks.Run(x["run"]), looks.truth()[x["run"]]) for x in looks.index() if x["looks"]) if not t["variant"]}, looks.HOME
+    with tempfile.TemporaryDirectory() as folder:
+        for x in ("runs", "programs"):
+            (Path(folder) / x).symlink_to(home / x)
+        looks.collect(batch, home=Path(folder))
+        new, there = {}, looks.truth(Path(folder))
+        for id, t in there.items():
+            run = looks.Run(id, Path(folder))
+            if run.looks:
+                grip = next((x for x in run.phases if x["phase"] in run.grips().values()), run.phases[-1])
+                new[id] = dict(goals={k: np.array(v)[:3] for k, v in grip["goals"].items()}, found=[], again=False), run, t
+        hands, _ = looks.errors({id: z for id, (z, *_) in new.items()}, Path(folder))
+    before, _ = looks.errors({old[t["condition"], r.set, r.index, r.robot][0]: looks.play(looks.Run(old[t["condition"], r.set, r.index, r.robot][0]), looks.stored) for _, r, t in new.values()})
+    table = defaultdict(lambda: np.zeros(7, int))
+    for id, (_, r, t) in sorted(new.items(), key=lambda x: (x[1][1].robot, x[1][1].set, x[1][1].index, x[1][2]["condition"])):
+        was, w = old[t["condition"], r.set, r.index, r.robot]
+        if t["ok"] != w["ok"]:
+            print(f"{'won ' if t['ok'] else 'LOST'} {r.robot} {r.task} {r.set} {r.index} {t['condition']}: {w['cause'] or 'delivered'} -> {t['cause'] or 'delivered'}")
+        a, b = [x for (i, _), x in before.items() if i == was], [x for (i, _), x in hands.items() if i == id]
+        table[r.robot, "turned" if t["condition"].endswith("-turned") else "moved or none"] += [1, w["ok"], t["ok"], len(a), sum(x["off"] > looks.WRONG for x in a), len(b), sum(x["off"] > looks.WRONG for x in b)]
+    for k, (n, x, y, a, b, c, d) in sorted(table.items()):
+        print(f"{', '.join(k)}: {n} runs, delivered with touch {x} by the stored runs and {y} with the second form; hands off by more than {looks.WRONG:g} mm at the grip {b} of {a} and {d} of {c}")
+
+
 if __name__ == "__main__":
-    what, half, *more = sys.argv[1:] or ["help", ""]
+    what, half, *more = *sys.argv[1:], "", ""
+    if what == "jobs":
+        print("\n".join(map(json.dumps, jobs())))
+        sys.exit()
+    if what == "trial":
+        sys.exit(trial(half))
     if what != "count":
         sys.exit(__doc__)
+    more = [x for x in more if x]
     given = {a: float(b) for a, b in (x.split("=") for x in more)}
     s = replace(fitted.Settings(), **{k: int(v) if k in ("starts", "alike") else v for k, v in given.items()})
     show(f"the present form, {half}", counts({r.id: looks.play(r, looks.stored) for r in looks.load(half)}))
