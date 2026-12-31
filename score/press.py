@@ -29,6 +29,18 @@ the time above the limit, and the same in ``parts``
 and metrics.closing_mm, how far the article went sideways while the jaws closed. How far it had been moved before (prior_mm), how far it slid in the hand
 between grip and release (drift_mm) and its heading in the end (heading_deg) have always been in the records; ``heading`` says what the last is worth.
 
+THE SCALES, a second figure beside the press, metrics.press.scale. In every record since 30 December 2026; a job with "scale": false (score/run.py) goes without and is the same in every other field. No verdict, column or limit asks for it, and PRESS_N was
+not made for it.
+    scale = highest mean over MEAN_MS of  (what scales under each support would show, added up) - (what the supports carry of the weight), over the same steps as the press
+Every support piece (one shape: the worktop, a lip, a tine) stands on scales of its own that feel all directions: the normal forces of one piece are added as vectors, and the lengths of these sums are added up as numbers.
+So a push against a wall, the two sides of a corner and two walls that push against each other count as in the press. It differs from the press in two things.
+(1) A piece can't pull. In MuJoCo 3.3.7 the normal between a round foot and a flat box is now and then turned round for a step (study14/trace.py; "reversed EPA normals", repaired in MuJoCo 4.2.0). The
+solver then pulls the dish down at one point and holds it up with as much more at the others. The press counts both, 10 N down and 14 N up as 24, and scales show the 4 N that are left.
+(2) It is a mean over 10 ms. A contact in this simulation is a spring and damper with a time of 5 ms, and how high the force of a bump rises within that time is a number of that setting and not of the dish:
+half the time doubles it, whatever the length of a step. The mean over 10 ms, which is what the bump takes of the movement, then moves by about a third at most (study14/landing.py). A steady push reads the same in both.
+What it can't tell: what a bump does to a real dish, whose force is higher and over within 1 ms; it only says how much movement was stopped. A piece that is clasped from two sides, a tine in the handle of a mug for example, shows only
+the difference. A step that the press leaves out is left out here too, and between two parts of a run the mean begins anew.
+
 For the compiled stepper rig/contacts.c adds the forces up behind score.grazes.Grazes, whose look it shares; ``watch`` is the same in numpy.
 A record that lacks metrics.press was made before 24 December 2026 or missed a step. It is "not recorded", never zero.
 
@@ -47,6 +59,7 @@ import numpy as np
 
 from . import verdict
 
+MEAN_MS, MOST = 10., 40  # ms over which the scales take their mean; steps that rig/contacts.c has room for (MEAN)
 LIFTED = .010           # m that the article must have risen above its first place to count as picked up
 WORK, WIPED = ("Press", "Wipe"), verdict.WIPED      # phases, and the only tasks in which they are work
 DOWN = ("Place", "Land", "Release", "Clear", "Withdraw", "Settle")
@@ -68,14 +81,15 @@ def heading(task, degrees):
 
 class Hold(ct.Structure):
     _fields_ = [("kind", ct.c_void_p)] + [(n, ct.c_double) for n in ("weight", "limit", "deep", "peak", "hand", "push")] + [(n, ct.c_longlong) for n in ("at", "over", "held", "faulty")] \
-        + [(n, ct.c_int) for n in ("thing", "sunk")]
+        + [(n, ct.c_int) for n in ("thing", "sunk", "span", "slot")] + [("when", ct.c_longlong), ("mean", ct.c_double), ("last", ct.c_double * MOST)]
 
 
 class Press:
     """Belongs to one Grazes, which calls it."""
 
-    def __init__(self):
+    def __init__(self, scale=False):
         self.robot, self.parts, self.phase, self.closing, self.began = None, {}, "", None, None
+        self.scale, self.scales, self.was = scale, {}, None
 
     def start(self, robot, eye=None):
         self.robot, m, task = robot, robot.m, robot.task
@@ -83,7 +97,9 @@ class Press:
         self.kind[list(robot.mon.robot)] = 2
         self.kind[list(task.object)] = 1
         self.wrench, self.on = np.zeros(6), not task.furniture
-        self.hold = Hold(kind=self.kind.ctypes.data, weight=-m.opt.gravity[2] * m.body_subtreemass[task.item.id], limit=verdict.PRESS_N, deep=1e-3 * verdict.DEEP_MM, peak=-1.)
+        self.hold = Hold(kind=self.kind.ctypes.data, weight=-m.opt.gravity[2] * m.body_subtreemass[task.item.id], limit=verdict.PRESS_N, deep=1e-3 * verdict.DEEP_MM, peak=-1., span=round(1e-3 * MEAN_MS / robot.dt) if self.scale else 0)
+        if self.hold.span > MOST:
+            raise ValueError(f"The scales take their mean over {MOST} steps at most, not {self.hold.span}")
         if self.on and eye is not None:
             eye.hold = ct.addressof(self.hold)      # Grazes keeps this object, and lets the eye go before it
 
@@ -97,12 +113,18 @@ class Press:
                     self.began = x, y
                 self.closing = 1e3 * hypot(x - self.began[0], y - self.began[1])
         self.phase = phase
+        if self.scale and self.on and self.part() != self.was:      # what was wiped or lifted is not the business of what comes next
+            self.was = self.part()
+            self.hold.last[:] = [0.] * MOST
 
     def part(self):
         return "work" if self.phase in WORK and self.robot.task.k in WIPED else "place" if self.phase in DOWN else "grasp" if self.robot.task.lift < LIFTED else "way" if self.phase in WAY else "place"
 
     def take(self):
         h = self.hold
+        if h.mean > self.scales.get(self.part(), (0.,))[0]:
+            self.scales[self.part()] = h.mean, h.when, self.phase
+        h.mean = 0.
         if not h.held:
             return
         z = self.parts.setdefault(self.part(), dict(peak_N=0., push_N=0., steps=0, over=0))
@@ -110,6 +132,17 @@ class Press:
         if h.peak > z["peak_N"]:
             z.update(peak_N=h.peak, at=h.at, phase=self.phase, thing=h.thing, hands_N=h.hand)
         h.peak, h.push, h.held, h.over = -1., 0., 0, 0
+
+    def weigh(self, step, load):
+        h, total = self.hold, 0.
+        if not h.span:
+            return
+        h.last[h.slot] = load
+        h.slot = (h.slot + 1) % h.span
+        for x in h.last[:h.span]:
+            total += x
+        if total / h.span > h.mean:
+            h.mean, h.when = total / h.span, step
 
     def watch(self, step):
         """``press`` of rig/contacts.c in Python, for the step that has just been made: the same sums in the same order."""
@@ -121,11 +154,11 @@ class Press:
         mine = np.flatnonzero((kinds[:, 0] == 1) != (kinds[:, 1] == 1)) if len(pairs) else ()
         was, h.sunk = h.sunk, any(v.contact.dist[j] < -h.deep for j in mine if kinds[j].sum() != 3)
         if not len(mine) or len({int(kinds[j].sum()) == 3 for j in mine}) < 2:
-            return
+            return self.weigh(step, 0.)
         if h.sunk and not was:
             h.faulty += 1
             return
-        total, up, push, on = 0., 0., [0., 0., 0.], {}
+        total, up, push, on, load, pan = 0., 0., [0., 0., 0.], {}, 0., {}
         for j in mine:
             mj.mj_contactForce(self.robot.m, v, j, self.wrench)
             w, frame = self.wrench.tolist(), v.contact.frame[j].tolist()
@@ -141,10 +174,15 @@ class Press:
             total += w[0]
             up += sign * frame[2] * w[0]
             on[other] = on.get(other, 0.) + w[0]
+            pan[other] = [x + sign * n * w[0] for x, n in zip(pan.get(other, (0., 0., 0.)), frame)]
         hand = sqrt(push[0] * push[0] + push[1] * push[1] + push[2] * push[2])
         if not hand > 0. or not on:
-            return
-        f = total - min(max(up, 0.), h.weight)
+            return self.weigh(step, 0.)
+        borne = min(max(up, 0.), h.weight)
+        f = total - borne
+        for x, y, z in pan.values():
+            load += sqrt(x * x + y * y + z * z)
+        self.weigh(step, load - borne)
         h.push = max(h.push, min(f, hand))
         h.held += 1
         h.over += f > h.limit
@@ -164,7 +202,13 @@ class Press:
             return dict(peak_N=round(max(0., z["peak_N"]), 2), over_ms=round(1e3 * dt * z["over"], 2), touching_ms=round(1e3 * dt * z["steps"], 2), push_N=round(z["push_N"], 2),
                         **(dict(t=round(z["at"] * dt, 5), phase=z["phase"], thing=name(z["thing"]), hands_N=round(z["hands_N"], 2)) if "at" in z else {}))
         parts = {k: told(z) for k, z in self.parts.items()}
-        return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), deep_ms=round(1e3 * dt * self.hold.faulty, 2), **whole(parts), parts=parts), closing_mm=self.closing)
+        return dict(press=dict(limit_N=self.hold.limit, weight_N=round(self.hold.weight, 3), deep_ms=round(1e3 * dt * self.hold.faulty, 2), **whole(parts), parts=parts, **(dict(scale=self.scaled(dt)) if self.scale else {})), closing_mm=self.closing)
+
+    def scaled(self, dt):
+        """What the scales showed: the highest mean of the run, without ``work`` as in ``whole``, with the time at which it ended, and that of each part."""
+        mine = [(*self.scales[k], k) for k in PARTS if k in self.scales]
+        n, at, phase, part = max(mine, key=lambda x: x[0], default=(0., None, None, None))
+        return dict(mean_ms=MEAN_MS, N=round(n, 2), t=at and round(at * dt, 5), phase=phase, part=part, parts={k: round(x[0], 2) for k, x in self.scales.items()})
 
 
 def whole(parts):

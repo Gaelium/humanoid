@@ -1,0 +1,16 @@
+{
+ "step": "both",
+ "base": ["sight", "bins"],
+ "plans": ["r8-both-plans"],
+ "looked": 3,
+ "could": 3,
+ "acts": 0,
+ "refused": {"a": 3, "b": 3},
+ "why": {},
+ "tasks": {},
+ "familiar": 0,
+ "run": [],
+ "no_plan": [["fresh7", 111], ["fresh7", 79], ["fresh7", 61]],
+ "state": "not shown",
+ "notes": ["NOT SHOWN. It acts on 0 of the 3 unused bowls and plates that are left without a plan (fresh7 61, 79, 111), so nothing ran and nothing was lost. Its base arm is candidate 7 with sight and bins, because nearer went out. The 4 bins and 3 plates that the plan would also have asked were run by nearer. Whether it stays is for the lead: python -m plant.trial8 keep both yes|no WHY. On the open sets it finds a plan for 3 plates of 600 requests (dev150 108 and 138, once03 108), 10 of 12 runs delivered and 1 above 10 N, development"]
+}

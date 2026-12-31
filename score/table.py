@@ -290,7 +290,10 @@ def computing(runs):
     step, all_ = most([r["metrics"]["step_max_ms"] for r in known], known), most([r["metrics"]["steps_s"] for r in known], known)
     share = most([r["metrics"]["steps_s"] / r["metrics"]["end_s"] if r["metrics"].get("end_s") else None for r in known], known)
     make = most([r["metrics"].get("make_s") for r in known], known)
-    return dict(runs=len(ran), known=len(known), make_max_s=make[0], make_in=make[1], step_max_ms=step[0], step_max_in=step[1], steps_max_s=all_[0], steps_max_in=all_[1], steps_median_s=median(r["metrics"]["steps_s"] for r in known), share_max=share[0], share_in=share[1])
+    looked = [r for r in known if r["metrics"].get("looks_s")]
+    look = most([max(r["metrics"]["looks_s"]) for r in looked], looked)
+    return dict(runs=len(ran), known=len(known), make_max_s=make[0], make_in=make[1], step_max_ms=step[0], step_max_in=step[1], steps_max_s=all_[0], steps_max_in=all_[1], steps_median_s=median(r["metrics"]["steps_s"] for r in known), share_max=share[0], share_in=share[1],
+                looks=sum(len(r["metrics"]["looks_s"]) for r in looked), look_max_s=look[0], look_in=look[1], charged_s=min((r["metrics"]["frames"]["charged_s"] for r in looked), default=None))
 
 
 def clocked(z):
@@ -299,6 +302,7 @@ def clocked(z):
     return (f"computing time of the controllers on this computer, which the simulated robot does not wait for: longest step {z['step_max_ms']:.1f} ms ({z['step_max_in']}); all steps of a run together "
             f"{z['steps_median_s']:.1f} s in the median, {z['steps_max_s']:.1f} s at most ({z['steps_max_in']})" + (f", at most {100 * z['share_max']:.0f}% of the run's own time ({z['share_in']})" if z["share_max"] is not None else "")
             + (f"; before the first step {z['make_max_s']:.1f} s at most" if z["make_max_s"] is not None else "")
+            + (f"; {z['looks']} further looks of the fixed camera, {z['look_max_s']:.2f} s at most ({z['look_in']}), for each of which the robot stands still {z['charged_s']:.1f} s" if z["looks"] else "")
             + f"; not recorded in {z['runs'] - z['known']} of {z['runs']} runs" * (z["known"] < z["runs"]))
 
 

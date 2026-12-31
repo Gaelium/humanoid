@@ -1,6 +1,7 @@
 """Package 3, the world side: what the simulated robot needs so that the controllers of control/ can be tested.
 
 attempts.py gives a controller more time than the program and moves the scorer's windows by declared rules, up to fixed limits
+frames.py   further frames of the robot's own depth camera, for the option sight and the planner switch nearer: what they contain and where every number comes from
 camera.py   the camera on the hand behind Reading.look. Option look: the old model, not honest, kept for the old lists. Option eye: depth pictures
             of the scene as a real part would see it, with the hand eyed, which carries that part (control/eye.py says which). {"eye": {"model":
             "rays"}} sends places instead of pictures and stands in for them where drawing is too slow
@@ -62,12 +63,20 @@ plant/check_jobs.jsonl holds 60 jobs, 228 runs, on 12 requests that were used wh
 """
 
 
-def robot(prog, options=None, seed=0, lens=None, **kw):
-    """The simulated robot for a controller with these options. ``lens``: fields of plant.camera.Lens. All other
-    arguments are those of rig.g7.G7Robot."""
+def robot(prog, options=None, seed=0, lens=None, own=None, **kw):
+    """The simulated robot for a controller with these options. ``lens``: fields of plant.camera.Lens. ``own``: the arguments of plant.frames.Own, which the option sight needs, where it is on for this article. All
+    other arguments are those of rig.g7.G7Robot."""
+    from control import chosen
     from . import attempts, camera, clear
-    options = options or {}
+    options = {k: chosen(v, prog) for k, v in (options or {}).items()}
     eye = None
+    if bool(options.get("sight")) != bool(own):
+        raise ValueError("The option sight needs a further frame of the robot's own camera (own: plant/frames.py), and nothing else may have one")
+    if own:
+        from . import frames
+        if options.get("look") or options.get("eye"):
+            raise ValueError("A reading holds one look: sight goes neither with look nor with eye")
+        kw["own"] = frames.Own(**own)
     if options.get("look") or options.get("eye"):
         arms = next(s.grip for s in prog.segments if s.name == "Grip")
         if options.get("look") and options.get("eye"):

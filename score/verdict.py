@@ -47,6 +47,9 @@ controller of ours gets a verdict by it while it plays its normal program. score
     carried low         5 mm above the table is a carry, also in "Release" and to a goal that was missed first: the hand holds it all the time, and shelf plans have no more room. So is one on
                         its edge that touches the table in no more than SCRAPES pieces of its way: an honest plate did so in 2
     let go high         a fall of less than observe.DROP_MM is no drop, and that is an old limit of every column
+    caught              nor is a fall in which anything still touches the article, however far it goes: observe.py begins to measure when nothing does. So a box that slips down between two hands and is caught, a finger
+                        on it all the way, counts as no drop. Honest runs have it: dev150 request 25 fell 16 mm with round 6 on the robot as drawn, and once02 and once03 have a few delivered runs of 9 to 25 mm
+                        (lead's order of 30 December, 00:10 UTC: named here, no verdict changes)
     pressed             cup, bowl or anything but a brush may be pressed on its support with any force: that is the column ``gentle``, by the lead's order no part of the headline
     rubbed              a brush that goes to and fro over a short piece of table passes, because robot/home.py adds up the way and not the table. Our planner may do the same
                         beside an obstacle (fable/skills_wipe.py, strokes of 36 mm and more), so a limit would take honest plans. All 40 plans of dev150 wipe 68 mm or more
@@ -68,6 +71,9 @@ Two reasons. The options brought nothing that could be measured (writer's screen
   6  eye: its passive stereo sees steel, glaze and plain blocks as if they had texture, and the controller knows the exact shape of the article. A real
      camera of this kind may see much less. look is an older model that sees through hand and table.
   7  look, eye: score/looks.py missed 8 of 9 new leaks that were planted in pictures. A comparison with a picture rebuilt from the recorded draws would see most of them.
+sight, and the planner switch nearer (study 17), were studies until 30 December 2026: each needs a further frame of the robot's own fixed camera. The lead had set two conditions, and both are met. score/looks.py makes every such
+frame a second time from the recorded draws, compares all of it and refuses a run that differs; it found 72 of 72 planted leaks (score/planted.py). And a separate agent traced what control/sight.py and control/nearer.py read
+(int-check7r8, check_round8/) and found no leak. What neither can see stands in score/looks.py. A record with such a frame that nobody compared, from before that day, stays a study whatever it says.
 Whoever takes one of the options up again closes its points first, and then takes it out of STUDY. The numbers are those of the check.
 """
 from fable.compare import credited
@@ -98,9 +104,10 @@ def _seen(r):
 
 
 def study(r):
-    """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. Takes
-    the parameters of a job as well."""
-    return bool((r.get("request") or r).get("study") or any((r.get("options") or {}).get(k) for k in STUDY))
+    """Is this run a study and no score? Its record says so. Records from before 24 December 2026 don't, and are known by their options. So is one with frames of the fixed camera that nobody
+    compared (score/looks.py), whatever STUDY says. Takes the parameters of a job as well."""
+    seen = r.get("metrics") or {}
+    return bool((r.get("request") or r).get("study") or {"sight", "nearer"} & seen.keys() and "frames" not in seen or any((r.get("options") or {}).get(k) for k in STUDY))
 
 
 def wrong_end(r):

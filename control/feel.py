@@ -52,6 +52,9 @@ class Settings:
     far: bool = False           # two hands on a dish: only where no place close beside it is free, look all round it and up to 0.28 m farther out, and go there over the dish
     over: bool = False          # and to a place close by the hand goes 40 mm higher where it would pass within 14 mm of the dish. Both from int-study9 (90f1191), split in two.
                                 # Where it can't rise it looks for another place, with ``far`` also farther out, before it goes past the rim as it always did
+    slant: bool = False         # study 13: from the table on both hands come to a dish from farther out, at the height just found. Planned is a way in along the lean of the hand, 10 to 15 mm back at
+                                # its beginning; this doubles it. In a first build the feeling hand came back 7 to 8 mm farther in than it had left at the same command (play and friction of the
+                                # joints) and 5 mm too low, and its outer finger came down on the rim with 14 to 80 N
 
 
 class Force:
@@ -120,6 +123,7 @@ class Feel(Part):
         self.edge = None            # control.edge.Edge, if it felt for the surface before
         self.done = False           # the height found once holds to the end of the run
         self.probe, self.checks = None, 0
+        self.lean = {}              # by hand, on the way in with ``slant``: see leaning()
         if len(ctl.arms) == 2 and d["item"] in ("plate", "bowl"):
             from .probe import FAR, NEAR, find
             for places in (NEAR, FAR)[:1 + settings.far]:
@@ -154,6 +158,10 @@ class Feel(Part):
         yield from careful(ctl, tag, s, down, log) if s.net and s.source == "axial" else down
         found = yield from touch(ctl, tag, s, 0., -s.hover - s.depth, log)
         yield from rise(ctl, tag, ctl.trim[tag][2] + CLEAR, s.away)
+        if s.slant and found is not None:
+            self.lean = {k: self.leaning(k, start if k == tag else ctl.plain.q[k]) for k in ctl.arms}
+            log["slant_mm"] = {k: round(1e3 * float(np.hypot(*(v[1] * v[2]))), 1) for k, v in self.lean.items()}
+            level = level + self.aside(tag) + (0., 0., max(0., found + s.hover), 0.)
         yield from ctl.glide("Back off", {tag: level}, s.away)
         yield from ctl.swing("Probe", tag, self.probe["over"])
         if "up" in self.probe:
@@ -161,7 +169,17 @@ class Feel(Part):
         yield from ctl.swing("Probe", tag, start)
         z = 0. if found is None else found + s.hover
         log.update(probe=tag, touch_mm=None if found is None else 1e3 * z, trim_mm=1e3 * z)
-        yield from ctl.glide("Probe", {k: ctl.trim[k] * (1., 1., 0., 1.) + (0., 0., z, 0.) for k in ctl.arms})
+        yield from ctl.glide("Probe", {k: ctl.trim[k] * (1., 1., 0., 1.) + (0., 0., z, 0.) + (self.aside(k) if k in self.lean and k != tag else 0.) for k in ctl.arms})
+
+    def leaning(self, k, q):
+        """[height of the TCP at the end of the way in, m that are left to it, m farther out for each of these] of a hand that stands at joints q above the rim."""
+        ctl = self.ctl
+        z = [kin.forward(ctl.prog.arms[k], ctl.prog.at(next(s.t0 for s in ctl.prog.segments if s.name == n))[1]["ab".index(k)], (0., 0., 0.))[2] for n in ("Enter", "Grip")]
+        p, R = ctl.kin[k].fk(q)
+        return [float(p[2]) - (z[0] - z[1]), float(z[0] - z[1]), R[:2, 0] / R[2, 0]]
+
+    def aside(self, k):
+        return np.array([*(self.lean[k][1] * self.lean[k][2]), 0., 0.])
 
     @property
     def known(self):
@@ -171,6 +189,11 @@ class Feel(Part):
     def during(self, name, u):
         if self.on and self.now is self.ramp:
             self.ctl.trim[self.tag][2] = self.known + (self.z + (self.s.hover - self.z) * u ** 3 * (10 - 15 * u + 6 * u * u))
+        for k, v in self.lean.items():
+            left = max(0., self.ctl.height(k, self.ctl.plain.q[k]) - v[0]) if name == "Enter" else 0.
+            left = min(left, v[1])
+            self.ctl.trim[k][:2] -= (v[1] - left) * v[2]
+            v[1] = left
 
     def before(self, name):
         if self.ctl.attempt < self.first or self.done:

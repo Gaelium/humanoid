@@ -28,10 +28,11 @@ def says(heads, verified, small):
 def result(last, heads, verified, small):
     """The card at the end: how the runs in the pictures went, and below it, by a name of its own, the checked claim with its limits. heads: (text, size, colour), small: sentences"""
     small = once(verified, small)
-    _, y = card(last, heads, verified, small, 0)
-    if y > H - 12:
-        raise ValueError(f"The card with the checked claim is {y} px high")
-    return card(last, heads, verified, small, min(40, (H - 30 - y) // 6))[0]
+    for step, more in ((1.2, 4), (1.1, 1)):             # the small sentences closer together where there are many, as with plant/candidate8.py
+        _, y = card(last, heads, verified, small, 0, step, more)
+        if y <= H - 12:
+            return card(last, heads, verified, small, min(40, (H - 30 - y) // 6), step, more)[0]
+    raise ValueError(f"The card with the checked claim is {y} px high")
 
 
 def level(d, heads, width):
@@ -44,8 +45,8 @@ def level(d, heads, width):
                 raise
 
 
-def card(last, heads, verified, small, gap):
-    """gap: px more at each of the six places where one thing ends. -> (picture, the y below the last line)"""
+def card(last, heads, verified, small, gap, step=1.2, more=4):
+    """gap: px more at each of the six places where one thing ends. step, more: how far the lines and the ends of the small sentences are apart. -> (picture, the y below the last line)"""
     dark = Image.new("RGB", (W, H), INK)
     dark.paste(last.crop((0, 0, W, TOP)), (0, 0))
     d, x, y, s = ImageDraw.Draw(dark), 90, 146 + gap, claim.said(verified)
@@ -72,7 +73,7 @@ def card(last, heads, verified, small, gap):
         y = put(d, x + 34, y, text + ".", 32, WHITE, width=W - 2 * x - 34, most=2) + 4 + gap // 4
     y += 8 + gap
     for text in small:
-        y = put(d, x, y, text, clip.LEAST, GREY, width=W - 2 * x, most=3, step=1.2) + 4
+        y = put(d, x, y, text, clip.LEAST, GREY, width=W - 2 * x, most=3, step=step) + more
     return dark, y
 
 
@@ -99,7 +100,8 @@ def film(takes, refs, out, speed=1., watch=None, stills=None):
         tiles += [draw.Tile(take, cam, size, times, speed, watch, keep) for take in pair]
     r0 = takes[0]["record"]
     title = f"{len(both)} household tasks, before and after"
-    second = f"Left: {labels[0]}. Right: {labels[1]}. Both {words.CONTROLLERS[r0['controller']].replace('works', 'work')}, {words.errors(r0['condition'], True)}"
+    left, right = (words.sees(z["record"]) for z in takes[:2])         # the newer version may take more pictures than the older one
+    second = f"Left: {labels[0]}. Right: {labels[1]}. " + (f"Both {words.sees(r0, True)}" if left == right else f"Left {left}, right {right}") + f", {words.errors(r0['condition'], True)}"
 
     def frame(t, still):
         picture, d = clip.canvas()

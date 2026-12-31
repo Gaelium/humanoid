@@ -28,9 +28,12 @@ class Condition:
     zero_mrad: float = 0.       # rotary joint zeros, uniform within +-
     play_mrad: float = 0.       # rotary output play
     mu_scale: float = 1.        # true object friction over believed friction
+    turned: bool = False        # the offset has another cause: not a camera that stands elsewhere but one that is turned. Only a controller that takes a further frame can tell, plant/frames.py
 
     def record(self):
-        return asdict(self)
+        """``turned`` stands there only where it is so: records from before 30 December 2026 don't have it."""
+        out = asdict(self)
+        return out if self.turned else {k: v for k, v in out.items() if k != "turned"}
 
 
 def _owner(name, p):
@@ -64,6 +67,10 @@ CONDITIONS.update({c.name: c for c in (replace(CONDITIONS["firstbuild"], name="r
                                        Condition("side", pos_mm=CONDITIONS["firstbuild"].pos_mm),
                                        Condition("low", low_mm=CONDITIONS["firstbuild"].low_mm),
                                        Condition("high", low_mm=-CONDITIONS["firstbuild"].low_mm))})
+
+# mid and firstbuild once more with a camera that is turned, not shifted (lead's decision, 30 December 2026). In no headline: they stand beside every count of a controller that looks a second time. The injected scene,
+# the joints, the friction and all hidden draws are those of mid and firstbuild, and so is every run of a controller that takes no further frame (tests/test_frames.py)
+CONDITIONS.update({f"{n}-turned": replace(CONDITIONS[n], name=f"{n}-turned", turned=True) for n in ("mid", "firstbuild")})
 
 
 def hidden(salt, request, stream):

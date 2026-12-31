@@ -20,12 +20,15 @@ import sys
 
 from robot.home_layout import FULL
 
+from score.regress import CLOCK as CLOCKS
+
 from . import candidate, candidate6
 
 SETS = "dev150", "once01", "once02", "once03"
 STORED = dict(camera=dict(dev150="p3j-r6", once01="p3j-r6", once02="once02-r6", once03="once03-r6"), known=dict(dev150="p3h-r4", once01="once01-r4", once02="once02-r6", once03="once03-r6"))
 RAN = {("known", "once02"): ["mid", "firstbuild"], ("known", "once03"): ["mid", "firstbuild"]}      # the claim ran the exact room under two conditions only. metrics.order counts the conditions of a job
-CLOCK = {"plan_s", "sim_s", "metrics.step_max_ms", "metrics.step_max_at", "metrics.steps_s", "metrics.make_s"}      # wall time of this computer, as in score/regress.py
+CLOCK = {*CLOCKS}                   # wall time of this computer, the scorer's own list
+ADDED = "metrics.press.scale", "metrics.frames"      # fields that every record has since 30 December 2026: left aside where the older one has nothing there, compared where both have it
 SHORT = 3
 NUMBER = {"request.claim"}          # the number of the claim for which once02 and once03 were opened. They are open now, and a job names none
 
@@ -64,13 +67,12 @@ def checksteps(*batches):
         odd = {}
         for a, b in zip(old["record"]["runs"], x["record"]["runs"]):
             a, b = leaves(a), leaves(b)
-            for k in a.keys() | b.keys():
-                if k not in CLOCK | NUMBER and not k.startswith(MEANT) and (k not in a or k not in b or a[k] != b[k]):
-                    odd.setdefault(k, []).append((a.get(k, "none"), b.get(k, "none")))
+            for k in differing(a, b, MEANT):
+                odd.setdefault(k, []).append((a.get(k, "none"), b.get(k, "none")))
         good += not odd
         touch = [sum(r["delivered_with_touch"] for r in z["record"]["runs"]) for z in (old, x)]
         print(step, STUDIED[step][0], old["commit"][:7], p["set"], p["index"], f"with touch {touch[0]} -> {touch[1]} of {len(x['record']['runs'])},", "equal" if not odd else f"{len(odd)} fields differ: " + "; ".join(f"{k} {v[0]}"[:160] for k, v in sorted(odd.items())[:8]))
-    print(f"{good} of {len(STUDIED)} steps equal in every field. Not compared: {', '.join(sorted(CLOCK | NUMBER))}, {', '.join(MEANT)}")
+    print(f"{good} of {len(STUDIED)} steps equal in every field. {uncompared(MEANT)}")
     return int(good < len(STUDIED))
 
 
@@ -84,6 +86,18 @@ def drawn():
 
 def job(controller, name, index):
     return dict(set=name, index=index, controller=controller, conditions=RAN.get((controller, name), candidate.CONDITIONS), contacts="all", options=candidate.OPTIONS, planner=candidate6.PLANNER[controller])
+
+
+def differing(a, b, aside=()):
+    """The fields in which two records differ, both as ``leaves``, the older one first. Without the clock, the number of the claim, whatever begins with one of ``aside``, and what records have only since then."""
+    new = tuple(f"{x}." for x in ADDED if not any(k.startswith(f"{x}.") for k in a))           # with the dot: metrics.frames_lost is another field
+    return sorted(k for k in a.keys() | b.keys() if k not in CLOCK | NUMBER and not k.startswith((*aside, *new)) and (k not in a or k not in b or a[k] != b[k]))
+
+
+def uncompared(aside=()):
+    """What ``differing`` leaves out, in words."""
+    names = sorted({".".join(x for x in k.split(".") if not x.isdigit()) for k in CLOCK | NUMBER})
+    return f"Not compared: {', '.join([*names, *aside])}; and {', '.join(ADDED)} where the older record has none"
 
 
 def leaves(x, at=""):
@@ -121,12 +135,12 @@ def check(*batches, every=1):
             print(*key, "MISSING", "in the new list" if key not in new else "in the stored one")
             continue
         a, b = (leaves({k: v for k, v in z[key].items()}) for z in (old, new))
-        odd = sorted(k for k in a.keys() | b.keys() if k not in CLOCK | NUMBER and (k not in a or k not in b or a[k] != b[k]))
+        odd = differing(a, b)
         good += not odd
         if odd:
             print(*key, f"{len(odd)} fields differ:", "; ".join(f"{k} {a.get(k, 'none')!r} -> {b.get(k, 'none')!r}"[:200] for k in odd[:6]))
     total = len(keys)
-    print(f"{good} of {total} runs equal in every field. Not compared: {', '.join(sorted(CLOCK | NUMBER))}")
+    print(f"{good} of {total} runs equal in every field. {uncompared()}")
     return int(good < total)
 
 

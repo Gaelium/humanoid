@@ -17,6 +17,10 @@ gentle  True, or a dict of control.gentle.Settings: hands give way upward while 
 guard   True, or a dict of control.guard.Settings: stand still and end the run when the joints, the loads of the wrist, the load cell of the hand or the wheels show a push that good
         runs never show in such a phase. It saves no run: one that it stops is a failure. For the home robot; the AM-ARM200 has stops of its own in arm/robot.py
 
+wipe    True, or a dict of control.wipe.Settings: the pressure of a wipe is regulated under a hand inclined by 17 to 30 degrees too, not only under a steeper one
+sight   True, or a dict of control.sight.Settings: before the reach and before the entry the fixed camera takes one more frame and the hands go to where it sees them. plant/frames.py says what
+        that frame contains, and score/looks.py compares each one. The planner switch edge has to be off for the same article, because both correct the same error
+
 cells   True, or a dict of control.cells.Settings: notice a load cell that is dead, stuck, silent or too noisy while something goes by it, a touch that was none and a hand that
         presses all the same, take the hand off and end the run with the reason. As long as nothing is wrong no command changes
 
@@ -34,21 +38,38 @@ not, and what it did. The simulated world for these options is the package plant
 from dataclasses import replace
 
 
+def chosen(value, item):
+    """An option of ``make`` or a switch of the planning step (score/controllers.py) for one article. Its settings may say for which tasks it holds, by three words that no part and no planner ever sees:
+    "tasks": [...]      on for these alone
+    "skip": [...]       off for these
+    "more": {task: {...}}       further settings for one task, on top of the others
+    ``item``: the article, or the program that carries it. -> False where it is off, else the value without these words. Whatever has none of them comes back as it is."""
+    if not isinstance(value, dict) or not {"tasks", "skip", "more"} & value.keys():
+        return value
+    item = item if isinstance(item, str) else item.c["room"]["item"]
+    value = dict(value)
+    tasks, skip, more = value.pop("tasks", None), value.pop("skip", ()), value.pop("more", {})
+    if tasks is not None and item not in tasks or item in skip:
+        return False
+    return dict(value, **more.get(item, {})) or True
+
+
 def _settings(kind, value):
     return kind() if value is True else kind(**value)
 
 
-def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None, cells=None):
+def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=None, eye=None, guard=None, gentle=None, cells=None, wipe=None, sight=None):
     """``prog``: planned program. ``spec``, ``kin``: from the robot (rig.api). Returns an object with
     ``step(reading) -> Command | None``."""
+    look, feel, retry, clear, centre, eye, guard, gentle, cells, wipe, sight = (chosen(x, prog) for x in (look, feel, retry, clear, centre, eye, guard, gentle, cells, wipe, sight))
     if guard:                                       # around whatever the other options make
         from . import guard as g
-        return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle, cells=cells), spec, kin, _settings(g.Settings, guard))
+        return g.Guarded(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle, cells=cells, wipe=wipe, sight=sight), spec, kin, _settings(g.Settings, guard))
     if cells:                                       # inside of the guard: what it does when a cell breaks is a motion that the guard may watch
         from . import cells as x
-        return x.Checked(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle), spec, kin, _settings(x.Settings, cells))
+        return x.Checked(make(prog, spec, kin, look, feel, retry, clear, centre, eye, gentle=gentle, wipe=wipe, sight=sight), spec, kin, _settings(x.Settings, cells))
     thought, edge = (getattr(prog, "notes", {}).get(k) for k in ("think_s", "edge"))
-    if not (look or feel or retry or clear or centre or eye or gentle or edge or thought):
+    if not (look or feel or retry or clear or centre or eye or gentle or edge or thought or wipe or sight):
         if getattr(prog, "feedback", None):
             from .core import Playback
             return Playback(prog, spec, kin)
@@ -68,9 +89,18 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         ctl.parts.append(Clear(ctl))
     if edge:
         from .edge import Edge
-        ctl.parts.append(Edge(ctl, _settings(f.Settings, feel or True)))        # it touches as feel does, always with its net
+        # it touches as feel does, always with its net, but without the give of sprung tips: its later descents end .7 mm under the height that it felt first, and one that is reckoned
+        # .3 mm higher ended before they touched, so the edge came out up to 19 mm off (int-study15, batch s15-fix)
+        ctl.parts.append(Edge(ctl, replace(_settings(f.Settings, feel or True), give=0.)))
         if touch:
             touch.edge = ctl.parts[-1]
+    if sight:
+        from . import sight as v
+        if edge:
+            raise ValueError("sight and edge correct the same error: plan without edge")
+        ctl.parts.append(v.Sight(ctl, _settings(v.Settings, sight)))
+        if touch:
+            touch.edge = ctl.parts[-1]              # the search for the surface stays centred on the height that the camera found
     if look:
         from . import look as l
         s = _settings(l.Settings, look)
@@ -92,6 +122,9 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
     if gentle:
         from . import gentle as g
         ctl.parts.append(g.Gentle(ctl, _settings(g.Settings, gentle)))
+    if wipe:
+        from . import wipe as w
+        ctl.parts.append(w.Wipe(ctl, _settings(w.Settings, wipe)))
     if retry:
         from . import retry as r
         ctl.parts.append(r.Retry(ctl, _settings(r.Settings, retry)))
