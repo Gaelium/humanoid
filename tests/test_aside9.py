@@ -35,6 +35,15 @@ class Lists(unittest.TestCase):
         with self.assertRaises(ValueError):
             aside9.jobs("others")
 
+    def test_the_four_of_the_diagnosis(self):
+        jobs = aside9.jobs("why")
+        self.assertEqual({k: p["conditions"] for (_, _, k), p in jobs.items()}, {k: [c] for k, c in aside9.WHY.items()})
+        self.assertLessEqual({*aside9.WHY}, {*RUN})
+        for p in jobs.values():                                 # the very job of the trial, with one of its conditions and a name of its own
+            first = next(plain(x) for x in trial9.jobs("second") if (x["set"], x["index"]) == (p["set"], p["index"]) and "wrist" not in x and x["keep"]["arm"] == "second")
+            self.assertLess({*p["conditions"]}, {*first["conditions"]})
+            self.assertEqual({**p, "conditions": 0, "keep": 0}, {**first, "conditions": 0, "keep": 0})
+
     def same(self, p, arm):
         """The arm and the robot of the trial, and nothing else"""
         self.assertEqual((p["options"], p["planner"]), tuple(plain(trial9.ARMS[arm])[x] for x in ("options", "planner")))
@@ -53,7 +62,7 @@ class Lists(unittest.TestCase):
     def test_no_file_of_the_trial_is_written_over(self):
         from study18 import record
         files = lambda p: [record.named("run", record.named("program", p["set"], p["index"], p["keep"]["robot"], json.dumps([p["options"], p["planner"]], sort_keys=True), p.get("draw", 0)), p["keep"].get("variant"), c) for c in p["conditions"]]
-        every = [x for p in [*map(plain, (p for p in trial9.jobs("second") if "keep" in p)), *aside9.jobs("errors").values(), *aside9.jobs("strange").values()] for x in files(p)]
+        every = [x for p in [*map(plain, (p for p in trial9.jobs("second") if "keep" in p)), *aside9.jobs("errors").values(), *aside9.jobs("strange").values(), *aside9.jobs("why").values()] for x in files(p)]
         self.assertEqual(len({*every}), len(every))
 
     def test_they_name_no_request_that_the_trial_did_not_draw(self):
