@@ -1,0 +1,16 @@
+{
+ "about": "Bar D of plant/plan9.json, before the draw. Everything simulated",
+ "met": true,
+ "commit": ["cda102f94b0de531a728c8957b59d8019adb8c95"],
+ "batches": ["r9-same-simple", "r9-same-drawn", "r9-same-moved", "r9-same-off"],
+ "runs": 75,
+ "equal": 75,
+ "moved": 57,
+ "requests": [["r8-sight", "fresh7", 313], ["r8-sight", "homesfive", 101], ["r8-sight", "homesfour", 117], ["r8-sight", "fresh7", 116], ["p3r-joint", "fresh7", 338], ["p3r-joint", "fresh7", 145], ["p3r-joint", "fresh7", 268], ["p3r-joint", "fresh7", 341], ["r8-nearer", "fresh7", 325], ["p3r-drawn", "dev150", 10], ["p3r-drawn", "dev150", 25], ["p3r-drawn", "dev150", 34], ["p3r-drawn", "dev150", 31], ["p3r-drawn", "dev150", 39], ["p3r-joint", "fresh7", 391]],
+ "handovers_that_moved": [["dev150", 10], ["dev150", 25], ["fresh7", 313], ["fresh7", 338], ["homesfive", 101]],
+ "frames_checked": 66,
+ "with_sight": 66,
+ "round6_with_everything_off": {"equal": true, "requests": [["once03", 100], ["once03", 10], ["dev150", 10], ["once03", 25], ["once01", 60], ["once01", 106], ["dev150", 47], ["once02", 138]], "runs": 32},
+ "not_compared": "Not compared: metrics.check_s, metrics.looks_s, metrics.make_s, metrics.plan_check_s, metrics.step_max_at, metrics.step_max_ms, metrics.steps_s, plan_s, request.claim, sim_s; and metrics.press.scale, metrics.frames where the older record has none",
+ "options_left_aside": "r8-sight alone, whose arm had not yet what acts on bins"
+}
