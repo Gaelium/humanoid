@@ -1,0 +1,14 @@
+{
+ "step": "bins",
+ "base": ["sight"],
+ "plans": ["r8-bins-plans"],
+ "looked": 24,
+ "could": 43,
+ "acts": 20,
+ "refused": {"a": 4, "b": 4},
+ "why": {"path": 20},
+ "tasks": {"bin": 20},
+ "familiar": 14,
+ "run": [["fresh7", 128], ["homesthree", 105], ["homesfour", 105], ["fresh7", 136], ["fresh7", 145], ["homesfive", 224], ["fresh7", 154], ["fresh7", 132], ["homesfive", 105], ["fresh7", 149], ["fresh7", 156], ["fresh7", 124], ["homesfour", 285], ["fresh7", 135], ["fresh7", 129], ["homesfive", 45], ["fresh7", 134], ["fresh7", 146], ["fresh7", 131], ["fresh7", 121]],
+ "no_plan": [["fresh7", 133], ["fresh7", 141], ["homesfour", 106], ["fresh7", 151]]
+}

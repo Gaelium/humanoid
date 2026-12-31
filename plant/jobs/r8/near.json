@@ -1,0 +1,14 @@
+{
+ "step": "near",
+ "base": ["sight"],
+ "plans": ["r8-near-plans"],
+ "looked": 82,
+ "could": 92,
+ "acts": 20,
+ "refused": {"a": 5, "b": 5},
+ "why": {"effort": 20, "notes": 20},
+ "tasks": {"plate": 11, "bowl": 9},
+ "familiar": 0,
+ "run": [["fresh7", 91], ["fresh7", 107], ["fresh7", 37], ["fresh7", 115], ["fresh7", 73], ["fresh7", 117], ["fresh7", 75], ["fresh7", 31], ["fresh7", 23], ["fresh7", 105], ["fresh7", 27], ["fresh7", 43], ["fresh7", 7], ["fresh7", 39], ["fresh7", 103], ["fresh7", 67], ["fresh7", 95], ["fresh7", 81], ["fresh7", 15], ["fresh7", 19]],
+ "no_plan": [["fresh7", 101], ["fresh7", 79], ["fresh7", 61], ["fresh7", 111], ["fresh7", 89], ["fresh7", 119]]
+}
