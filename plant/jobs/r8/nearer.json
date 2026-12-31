@@ -1,0 +1,14 @@
+{
+ "step": "nearer",
+ "base": ["sight"],
+ "plans": ["r8-nearer-plans"],
+ "looked": 42,
+ "could": 42,
+ "acts": 16,
+ "refused": {"a": 42, "b": 26},
+ "why": {"refusal": 16, "path": 16, "effort": 16, "notes": 16, "feels": 3},
+ "tasks": {"handoff": 3, "bin": 4, "plate": 3, "spoon": 3, "sink": 3},
+ "familiar": 0,
+ "run": [["fresh7", 325], ["fresh7", 133], ["fresh7", 89], ["fresh7", 355], ["fresh7", 151], ["fresh7", 101], ["fresh7", 141], ["fresh7", 416], ["homesfour", 110], ["homesfour", 106], ["homesfive", 222], ["homesfive", 231], ["fresh7", 119], ["fresh7", 359], ["homesfive", 103], ["homesfive", 79]],
+ "no_plan": [["fresh7", 349], ["homesfour", 51], ["fresh7", 171], ["homesfour", 291], ["fresh7", 167], ["fresh7", 347], ["homesthree", 298], ["fresh7", 437], ["fresh7", 367], ["homesfive", 258], ["fresh7", 430], ["fresh7", 173], ["homesfour", 114], ["fresh7", 111], ["fresh7", 61], ["fresh7", 79], ["homesthree", 174], ["homesthree", 63], ["fresh7", 165], ["fresh7", 161], ["homesfive", 138], ["fresh7", 375], ["fresh7", 429], ["homesthree", 122], ["homesthree", 259], ["homesfive", 187]]
+}
