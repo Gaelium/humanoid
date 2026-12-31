@@ -26,7 +26,7 @@ from rig import api
 from score import closed, inside
 from simq import store
 
-HOME = store.HOME.parent / "study18-looks"
+HOME = store.HOME.parent.parent / "study18-looks" / "try" if os.environ.get("SIMQ_SMOKE") else store.HOME.parent / "study18-looks"        # a smoke run has a queue folder of its own, below the usual one
 
 
 def named(*what):
