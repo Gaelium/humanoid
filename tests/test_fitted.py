@@ -1,6 +1,7 @@
 """The second form of sight (control/fitted.py): distances and rays, the fit on made-up frames of a made-up arm, the play of the joints, what two looks say together, and that it is off by default. No simulator."""
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -136,6 +137,29 @@ class Looks(unittest.TestCase):
         m.add(dict(a=fitted.fit(frame(robot, t, seed=2), CAM, robot, "a", s)))
         self.assertLess(np.trace(L @ m.P @ L.T), one)
         self.assertLess(np.linalg.norm(L @ m.x - t), .001)
+
+
+class Told(unittest.TestCase):
+    """The whole of it on a made-up robot: what is told is what will be off at the grip, with the play on the side to which the joints go last"""
+
+    def test_what_will_be_off_at_the_grip(self):
+        robot, t = arm(AHEAD), np.array([.007, -.005, .004])
+        robot.tcp["b"], robot.dt["b"], robot.of["b"] = robot.tcp["a"], robot.dt["a"], np.zeros(4, bool)
+        M, home = robot.dt["a"], robot.tcp["a"]                       # the joints that move the made-up arm; q = 0 is where it stands
+        kin = SimpleNamespace(fk=lambda q: (home + M @ np.asarray(q), np.eye(3)), nudge=lambda q, d: (np.asarray(q) + np.r_[d[2], d[1], d[0], 0., 0., 0.], True))
+        play = np.r_[0., np.full(5, .006)]
+        for way in (1., -1.):                                         # from the look to the grip every joint goes by 50 mrad, up or down
+            goal = way * np.r_[0., np.full(5, .05)]
+            grip = SimpleNamespace(name="Grip", grip="a", t0=1., t1=2.)
+            prog = SimpleNamespace(segments=[SimpleNamespace(name="Enter", grip="", t0=0., t1=1.), grip], at=lambda s, goal=goal: (0, (goal * min(s, 1.), np.zeros(6)), 0., 0, 0))
+            image = frame(robot, t)
+            with patch.object(fitted, "Robot", lambda *a, **k: robot):
+                form = fitted.Second(prog, dict(a=kin, b=kin), None, CAM, sight.HAND, sight.MOUNT)
+                none = {k: np.zeros(3) for k in "ab"}
+                out, fits = form(image, "a", 0., 0., dict(a=-play, b=np.zeros(6)), dict(a=np.zeros(6), b=np.zeros(6)), None, none)
+            np.testing.assert_allclose(fits["a"]["offset"], t + M @ play, atol=.001)                   # now it stands off by the play besides
+            np.testing.assert_allclose(out["a"], t - way * M @ play, atol=.0015)                        # and then it lags behind the last motion
+            self.assertTrue(fits["a"]["used"])
 
 
 class Off(unittest.TestCase):

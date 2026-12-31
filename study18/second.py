@@ -1,7 +1,7 @@
 """The second form of sight (control/fitted.py) played over the stored looks. Simulated, camera controller, used requests only.
 
     python -m study18.second count find [NAME=VALUE ...]      its counts beside those of the present form; NAME: a setting of control.fitted.Settings
-    python -m study18.second count check                      the other half: once, for the form that was chosen on find. It was counted on 31 December 2026 from f6bab491
+    python -m study18.second count check                      the other half: once, for the form that was chosen on find. It was counted on 31 December 2026 from f6bab491, study18/second.json has both halves
     python -m study18.second jobs                             24 of the same used requests run with the second form, 12 for each robot, entry study18.record:one: does it do in the loop what it does on stored looks, and is a run lost
     python -m study18.second trial BATCH                      reads them beside the stored runs of candidate 8. Used requests, half of them chosen for a bad look: no rate and no gain
 
