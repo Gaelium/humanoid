@@ -632,6 +632,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **No bar moves.** The bars of 29 December for the 600 open requests stand. `p3l-r7` (candidate 7) runs on at 26 and is read once, when it is finished; short lists of round 8 go at 25.
 - **The robot as drawn** has a part of its own (`lower`, `feel.give` with `wipe`, a longer `Share`), only when the queue has room, never mixed into candidate 8.
 
+**Track orders, 31 December 2026, 12:30 UTC (lead), after round 8 of package 3 was merged (`56e42c88`).** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **Candidate 7's gate is missed,** read once: firstbuild 510 of 600 (513 asked for), mid 533 (538), delivered runs above 10 N on dev150 and once01 111 of 1,200 (110). No bar moves. Round 6 stays the best checked controller.
+- **Round 8.** Two steps stay, each by its bar on fresh requests: `sight` (firstbuild 50 to 54 of 56, turned camera 50 to 53; the wins are 5 requests against 1, so no gain is proven by it) and `bins` (delivered runs above 10 N 16 to 5 of 80, turned 9 to 5 of 40).
+  `near` and `nearer` missed their bars and are out, `both` found no plan and is not shown. **Candidate 8** (`plant/candidate8.py`) is candidate 7 with the two. Its gate lists `p3r-r8` and `p3r-r8-turned` run at 26; only the lead reads them, together, when both are finished. It is not verified.
+- **The line on pressing goes on:** its third trial met its bar, for bins.
+- **On the robot as drawn candidate 8 is worse without injected errors,** 48 of 60 against 51 for rounds 6 and 7, and better as a first build, 50 against 45 and 46 (turned camera 48). The cause is a wrong first look that the rule of 8 mm keeps: over round 8 the refused second look was nearer to the truth in 58 of 61 cases.
+- **Leave for one second form of `sight`** (round 9, running): found on used requests, judged, built off by default, traced again by a separate agent, then one trial on requests nobody has run, on both robots, with bars written before. Candidate 8 keeps its results bit for bit.
+- **The goal of a hand-over stays as the scorer has it,** although it moves against a sideways shift of the scene (`destination()` in `robot/home_motion.py`): a run can miss it by about twice the shift through no fault of the hand. Changing it now would move every published count. It makes hand-overs look worse, never better.
+- **What the check of the frames can't see** stands in the header of `score/looks.py`. Whoever changes `plant/frames.py`, `plant/attempts.py`, `score/run.py` or `score/controllers.py` has the trace repeated by an agent who did not write the change.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
