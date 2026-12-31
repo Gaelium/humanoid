@@ -203,20 +203,22 @@ def jobs(step, kind="first"):
 
 
 # --- reading ------------------------------------------------------------------------------------------
-def checked(x, kind="first"):
+def checked(x, kind="first", entry=None, study=None):
     """Raises where a finished job can't stand in a count: another entry than that of its list, a run that is a study where none was asked for or the other way round, or an arm that looks without the whole check of its
-    frames (score/looks.py): as many exposed as the controller was given, each with the true errors beside it. A run may end between the exposure of a frame and the step that hands it over."""
+    frames (score/looks.py): as many exposed as the controller was given, each with the true errors beside it. A run may end between the exposure of a frame and the step that hands it over.
+    ``entry``, ``study``: what a list outside this file ran as, and whether its runs have to be studies."""
     from score import verdict
     p, bad = x["params"], lambda why: ValueError(f"{p['set']} {p['index']}: {why}. It is no score")
-    if x.get("entry") != ENTRY[kind]:
-        raise bad(f"ran as {x.get('entry')} and not as {ENTRY[kind]}")
+    entry, study = entry or ENTRY[kind], kind == "again" if study is None else study
+    if x.get("entry") != entry:
+        raise bad(f"ran as {x.get('entry')} and not as {entry}")
     for r in x["record"]["runs"]:
         m, name, task = r["metrics"], r["condition"]["name"], r["request"]["task"]
         sees, farther = looks(p, task), bool(control.chosen(p["planner"].get("nearer", False), task))
         if m.get("broke"):                          # the program stopped before it could write anything down. It counts as broken
             continue
-        if verdict.study(r) != (kind == "again"):
-            raise bad(f"{name} is {'no' if kind == 'again' else 'a'} study")
+        if verdict.study(r) != study:
+            raise bad(f"{name} is {'no' if study else 'a'} study")
         if not (sees or farther):
             continue
         f, true = m.get("frames"), m.get("sight") or ()

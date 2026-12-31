@@ -1,9 +1,9 @@
-"""Which public requests nobody has run yet, by names alone: nothing is planned, drawn or run here. For the trials of round 8 (plant/trial8.py). Until 30 December 2026 this stood in study16/left.py.
+"""Which public requests nobody has run yet, by names alone: nothing is planned, drawn or run here. For the trials of rounds 8 and 9 (plant/trial8.py, plant/trial9.py). Until 30 December 2026 this stood in study16/left.py.
 
     python -m plant.unused            how many are left, by task
     python -m plant.unused queue      the same names against every job that the queue ever got: which lists name one of them, and with what entry. Only lists that plan may
 
-A request counts as run if a file of plant/jobs/r7 names it (the runs of each step of round 7, and the 30 of the joint trial of candidate 7), a file of plant/jobs/r8, or, for the public homes,
+A request counts as run if a file of plant/jobs/r7 names it (the runs of each step of round 7, and the 30 of the joint trial of candidate 7), a file of plant/jobs/r8 or plant/jobs/r9, or, for the public homes,
 plant/jobs/used-g7-29dec.json. The studies 13 to 17 and the judge of round 8 took no other fresh requests than those (their job lists say so, and the queue: see above).
 """
 from collections import Counter, defaultdict
@@ -13,7 +13,7 @@ import sys
 
 from . import candidate7, trial7, unseen
 
-OUT = trial7.OUT.parent / "r8"
+OUT, NEXT = trial7.OUT.parent / "r8", trial7.OUT.parent / "r9"
 
 
 def run(but=None):
@@ -23,6 +23,11 @@ def run(but=None):
     for path in sorted(x for x in OUT.glob("*.json") if x.stem != but):
         out.update({tuple(k): f"r8 {path.stem}" for k in json.loads(path.read_text()).get("run", ())})
     return out
+
+
+def later(but=None):
+    """The same for round 9, without its step ``but``. Apart, because the 30 of the joint trial of candidate 8 were drawn from what rounds 7 and 8 had run by then."""
+    return {tuple(k): f"r9 {path.stem}" for path in sorted(NEXT.glob("*.json")) if path.stem != but for k in json.loads(path.read_text()).get("run", ())}
 
 
 def planned():
@@ -57,7 +62,7 @@ def pool():
 
 
 def left(but=None):
-    gone = run(but)
+    gone = {**later(but), **run(but)}
     return {k: v for k, v in pool().items() if k not in gone}
 
 

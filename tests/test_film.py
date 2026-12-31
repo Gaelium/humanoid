@@ -31,7 +31,7 @@ from control import force
 import film as package
 from film.__main__ import main as package_main
 from film import beside, board, check, claim, clip, design, draw, hand as hands, look, match, mock, pairs, pick, proof, reel, replay as again, shoot, view, words
-from plant import candidate, candidate6, candidate7, candidate8
+from plant import candidate, candidate6, candidate7, candidate8, trial9
 from rig import g7 as sim, record
 from robot.home import state_hash
 from score import closed, conditions, controllers, leaks, press, sets, verdict, way
@@ -1433,6 +1433,14 @@ class Pictures(unittest.TestCase):
         for table in (words.STEPS, proof.SWITCHES):
             self.assertEqual((planner | options | {b for _, b in words.INSIDE}) ^ {*table}, set())
         self.assertEqual(({*controllers.ASSUMES}, {*controllers.ASSUMES}), ({*words.ASSUMED}, {*proof.TAKEN}))
+
+    def test_the_second_form_of_sight_has_its_own_sentence(self):
+        """plant/trial9.py. Whoever films the new arm says what it takes for true, and nobody else does."""
+        for name in ("r8", "second"):
+            a, r = trial9.ARMS[name], made(end_mm=5., acquired_ms=120.)
+            r.update(controller="camera", options=dict(a["options"], planner=a["planner"]))
+            self.assertEqual((words.ASSUMED["fitted"] in words.assumed(r), "sight with the play of its joints reckoned in" in words.settings(r)), (name == "second",) * 2)
+            self.assertEqual(proof.clip(self.take(r), self.ref), [], name)
 
     def test_a_run_that_feels_names_its_perfect_sensor_and_the_weight_of_the_wrist(self):
         """The lead's order of 27 December, 01:30 UTC: beside every result that depends on the steps with a force sensor. The first films of them did not."""
