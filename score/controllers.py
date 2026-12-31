@@ -66,6 +66,9 @@ ASSUMES = dict(tops="the switch tops takes the top of a return beside the robot 
 ASSUMES.update(sight="the option sight takes the camera and the hands to be as rigid as in the simulator, the lens and the depths of the camera to be as calibrated but for noise, "
                      "the hands to have the shape of their model, and nothing on them to be black or glossy. An error of the base it can't see, because camera and hands ride on it. The injected error of the room is a "
                      "camera that stands elsewhere, which a look at the own hands cancels exactly. One that is turned it cancels in part: those counts are firstbuild-turned and mid-turned",
+               fitted="the setting second of sight takes the encoders to sit behind the gears, where they show the play of the joints, and that play to stay where the last motion left it and to be about the same in "
+                      "all joints. It takes the hand to have the shape of its model, camera and hand to be as rigid as in the simulator, the lens and the depths to be as calibrated but for noise, and nothing to be glossy. "
+                      "That the base has turned it can't see, and the wheel odometry does not show it either. A turned camera it cancels in part only, so the count with one stands beside every count",
                lower="the switch lower lets the right arm down by 250 mm, straight and in front of the robot, before anything was seen: nothing may stand there, between the robot and the worktop",
                wipe="the option wipe reckons the drag of a scrubber or brush on the worktop as half of the press. On the way back of a stroke, where the drag hides the press from the load cell, the hand sinks "
                     "by the clock")
@@ -129,7 +132,8 @@ def assumes(options, controller):
     the true room (known) knows where the worktop and the draining board end."""
     on = dict(options.get("planner") or {})
     on["tops"] = on.get("tops") not in (None, False, "strip")
-    on.update(wipe=options.get("wipe"), sight=options.get("sight"))
+    sight = options.get("sight")                # fitted: its second form, control/fitted.py. "second" itself is the name of another switch, the second camera
+    on.update(wipe=options.get("wipe"), sight=sight, fitted=isinstance(sight, dict) and any(isinstance(x, dict) and x.get("second") for x in (sight, *sight.get("more", {}).values())))
     for part, name in INSIDE:
         among = (on if part == "force" else options).get(part)
         on[name] = isinstance(among, dict) and (among.get(name) or any(isinstance(x, dict) and x.get(name) for x in among.get("more", {}).values()))

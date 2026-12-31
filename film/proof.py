@@ -623,6 +623,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              nearer="Assumed, not seen: the floor up to 0.3 m farther in is free, where the robot drives closer for a second look",
              wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
              sight="Assumed: the hands look as drawn and do not shine. A moved camera is then corrected in full, a turned one in part",
+             fitted="Assumed: the joint sensors show the play of the gears, about the same in all joints. A robot that has turned does not notice it",
              reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
              stroke="For a wipe the robot plans 160 mm if it can, because the test asks for 120 mm. That says nothing about a cleaner table",
              **dict.fromkeys(("handle", "box"), "Boxes are held with 20 N, a spoon at the end of its handle with 15. Nothing breaks in the simulation: a soft box is untested"),
@@ -630,7 +631,7 @@ TAKEN = dict(tops="Assumed, not seen: every side counter is level where the pict
              **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
              **dict.fromkeys(("beside", "far", "level"), "Assumed, not seen: side walls and the table round a dish are as in the simulated kitchens, and the lifts as stiff"))    # of these switches, and only of them
 TAKES = dict(beside=("planner", "beside"), dry=("planner", "dry"), deeper=("planner", "deeper"), loft=("planner", "loft"), handle=("planner", "handle"), near=("planner", "force", "near"), box=("planner", "force", "box"),
-             share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"), lower=("planner", "lower"), nearer=("planner", "nearer"), wipe=("wipe",), sight=("sight",))     # where the options of a record have the steps of round 7
+             share=("centre", "share"), far=("feel", "far"), level=("gentle", "level"), lower=("planner", "lower"), nearer=("planner", "nearer"), wipe=("wipe",), sight=("sight",), fitted=("sight", "second"))     # where the options of a record have the steps of round 7
 ADDED = {"feel": ("feel for the (table|surface)", {"feel", "retry"}), "Look": ("look again from close by", {"look"}), "Think": ("stand still and think longer", {"think"}), "Clear": ("clear the way first", {"clear"}),
          "Edge": ("take the hand to and from the edge of the (table|surface)", {"edge"}), "Halt": ("stop: something is in the way", {"gentle"}), "Sight": ("look at its own hands(?: and correct them| and change nothing)?", {"sight"})}
 EDGE = "feel for the edge of the (table|surface)", {"edge"}
