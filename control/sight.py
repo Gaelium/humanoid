@@ -45,7 +45,7 @@ class Settings:
     limit: float = 14.          # s in all: tries + 1 looks of still, patience and think, and the way of the hands after two of them
     bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
                                 # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
-    second: bool = False        # the second form of what is made of a frame: control/fitted.py, with its own tests for belief in place of points, rest, firm, most and change. Not tried in a run on unused requests yet
+    second: bool = False        # the second form of what is made of a frame: control/fitted.py, with its own tests for belief in place of points, rest, firm, most and change. Out by its one trial on unused requests (plant/jobs/r9/second.json): no candidate has it on
 
 
 def shapes(m, v, names):

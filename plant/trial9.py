@@ -12,6 +12,8 @@
     python -m plant.trial9 note STEP TEXT         one more sentence for that file
     python -m plant.trial9 say                    what stands beside every number, the bars word for word and the expectation
 
+THE OUTCOME, read once on 31 December 2026: OUT. A and A2 are met, B is missed by one run and C by four (plant/jobs/r9/second.json, with every request won and lost). plant/aside9.py has what was run beside it, without a bar.
+
 STEP is second, the trial, or rehearsal: the same tool from end to end on 4 USED requests, whose bars decide nothing. Form, settings, rule, bars, reading and expectation stand in plant/plan9.json, committed before any
 fresh request was planned. Lists go in with --track pkg3 --priority 25 --timeout 7200.
 

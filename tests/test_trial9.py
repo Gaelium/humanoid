@@ -526,6 +526,28 @@ class Before(Fake):
         trial9.shut("second")
 
 
+class Outcome(unittest.TestCase):
+    """What was read once, by its file: nothing is counted again here."""
+
+    def test_the_form_is_out_and_no_candidate_has_it(self):
+        z = trial9.known("second")
+        self.assertEqual((z["state"], len(z["run"]), {k: x.split(":")[0] for k, x in z["bars"].items()}), ("out", 40, dict(A="met", A2="met", B="MISSED", C="MISSED")))
+        total = lambda key, which=lambda c: True, n=(0, 1): [sum(x[key][i] for c, x in z["counts"].items() if which(c)) for i in n]
+        off = [sum(x["off"]["4 mm"][i] for x in z["counts"].values()) for i in (0, 1)]
+        self.assertEqual((off, sum(x["hands"] for x in z["counts"].values()), sum(x["runs"] for x in z["counts"].values())), ([170, 78], 459, 360))
+        self.assertEqual((total("delivered"), total("above_10N"), total("above_10N", lambda c: c.endswith("turned"))), ([349, 351], [11, 17], [2, 7]))
+        self.assertGreater(total("above_10N")[1], total("above_10N")[0] + trial9.MORE)
+        self.assertEqual((z["candidate7"]["none"], z["counts"]["drawn none"]["delivered"][1]), (38, 37))
+        self.assertEqual((len(z["won"]), z["lost"]), (3, [["drawn", "fresh7", 234, "none"]]))
+        self.assertFalse(sight.Settings().second)
+        self.assertEqual(candidate8.OPTIONS["sight"], dict(skip=["shelf"]))
+        for x in (fitted.__doc__, trial9.__doc__):
+            self.assertIn("OUT", x)
+
+    def test_its_requests_are_used_now(self):
+        self.assertFalse({tuple(k) for k in trial9.known("second")["run"]} & {*unused.left()})
+
+
 ARM = plain(candidate8.ARMS["r8"])
 
 if __name__ == "__main__":
