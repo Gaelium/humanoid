@@ -240,7 +240,7 @@ def blame(a, b, cs=CONDITIONS):
 def judge(a, b):
     """The bars of the lead on the 600 requests, both cameras -> [(met, sentence)]"""
     z = count(a, b, [k for k in b if k[2] == TURNED["firstbuild"]])
-    first, *others = candidate7.judge(a, b)
+    first, *others = candidate7.judge(a, {k: r for k, r in b.items() if k[2] in CONDITIONS})            # the presses are allowed for the four conditions with the moved camera
     return [first, (z["touch"][1] >= TURNED_BAR, f"{TURNED['firstbuild']}: {z['touch'][1]} of {z['of']} with touch, at least {TURNED_BAR} asked for, round 6 had {z['touch'][0]}"), *others]
 
 
@@ -316,12 +316,13 @@ def read_gate(batch, second, seven=None):
         old, new = (sum(z["above_10N"][i] for c, z in n[key].items() if c in CONDITIONS) for i in (0, 1))
         gentle = [sum(z["gentle"][i] for c, z in n[key].items() if c in CONDITIONS) for i in (0, 1)]
         tilt = [sum(n[key][c]["above_10N"][i] for c in cams) for i in (0, 1)]
-        print(f"  over the four conditions of {600 * len(some)} runs: no press above 10 N {gentle[0]} -> {gentle[1]}, delivered above 10 N {old} -> {new}; turned camera, two conditions, delivered above 10 N {tilt[0]} -> {tilt[1]}")
+        print(f"  over the four conditions, {sum(z['of'] for c, z in n[key].items() if c in CONDITIONS)} runs: no press above 10 N {gentle[0]} -> {gentle[1]}, delivered above 10 N {old} -> {new}; turned camera, two conditions, delivered above 10 N {tilt[0]} -> {tilt[1]}")
     again = {k[:2]: s for k in b for s in ("spoon", "nearer") if b[k]["steps"].get(s)}
     names = ", ".join(f"{x} {i}" for x, i in sorted(again)) or "none"
     n["without"] = compare(a, b, [*CONDITIONS, *cams], lambda k: k[:2] not in again, f"without the {len(again)} requests on which reread or nearer acted ({names}; nearer is not in this candidate), ", names=False)
     print()
     by, fault = blame(a, b)
+    print("over all six conditions:")
     rest(a, b)
     if seven:
         c = candidate7.results(seven, candidate7.full())["r7"]
