@@ -1,7 +1,7 @@
 """The one trial of the second form of sight, round 9: draw, plan, lists, reader. Development only, everything simulated.
 
-    python -m plant.trial9 same simple|drawn      bar D: 9 and 4 jobs of candidate 8 as it stands whose runs are stored (THE RULE FOR BAR D below). Entries score.run:one and bodies.trial:one
-    python -m plant.trial9 check SIMPLE DRAWN OFF [write]      these two lists, and OFF, the 8 jobs of python -m plant.same8 jobs off 8 (round 6 with everything off, four hand-overs), against the stored runs, field by field.
+    python -m plant.trial9 same simple|drawn|more bar D: 9, 4 and 2 jobs of candidate 8 as it stands whose runs are stored (THE RULE FOR BAR D below). Entry score.run:one for simple, bodies.trial:one for the two others
+    python -m plant.trial9 check SIMPLE DRAWN MORE OFF [write]      these three lists, and OFF, the 8 jobs of python -m plant.same8 jobs off 8 (round 6 with everything off, four hand-overs), against the stored runs, field by field.
                                                   write: plant/jobs/r9/before.json
     python -m plant.trial9 traced TEXT            who has traced the inputs of the second form, and what came out. Beside bar D in that file. Only then a fresh request may be planned
     python -m plant.trial9 order STEP             the requests that may be drawn, in the order of the rule. Names only
@@ -20,6 +20,9 @@ simple    of r8-sight the two hand-overs fresh7 313 and homesfive 101 and the fi
           the hand-over fresh7 338, the first bin, the first shelf and the first of another task. And fresh7 325, a hand-over of r8-nearer, in the words of that list: without the switch nearer it has no plan. 9 jobs
 drawn     of p3r-drawn the first two hand-overs and the first two of two other tasks. 4 jobs
 Six hand-overs in all. The files of the queue are asked for names and tasks alone before the comparison.
+more      written after the first two lists were read: every run of them was equal, but the shelf fresh7 268, the spoon fresh7 341 and the hand-over fresh7 325 have no plan, so nothing moved there and little was compared. So of
+          p3r-drawn the first shelf that has a program in the stored list (p3r-joint has none), and of p3r-joint the first request with one that is no hand-over, no bin and not in simple. 2 jobs, from the commit of the others.
+          Only hand-overs that moved count.
 """
 from collections import Counter, defaultdict
 import hashlib
@@ -503,7 +506,10 @@ def same(robot):
                 seen.setdefault(task(k), k)
         return [*seen.values()][:count]
     of = lambda name, t: [k for k in order(name) if task(k) == t]
-    if robot == "drawn":
+    if robot == "more":
+        have, before = {k[:2] for name in ("p3r-drawn", "p3r-joint") for k, r in same8.runs(name, [*there[name].values()]).items() if r["executed"]}, {(x[2]["set"], x[2]["index"]) for x in same("simple")}
+        some = [("p3r-drawn", next(k for k in of("p3r-drawn", "shelf") if k in have)), ("p3r-joint", next(k for k in order("p3r-joint") if k in have - before and task(k) not in ("handoff", "bin", "shelf")))]
+    elif robot == "drawn":
         some = [("p3r-drawn", k) for k in of("p3r-drawn", "handoff")[:2] + first("p3r-drawn", 2, ("handoff",))]
     else:
         some = [("r8-sight", k) for k in [("fresh7", 313), ("homesfive", 101)] + first("r8-sight", 2, ("handoff", "bin", "shelf"))]
@@ -518,15 +524,15 @@ def same(robot):
     return out
 
 
-def check(simple, drawn, off_, write=None):
+def check(simple, drawn, more, off_, write=None):
     """Bar D. Exit 1 where a run differs, is missing, or has no whole check of its frames."""
-    count, handovers, lacks, commits, task = Counter(), set(), [], set(), lambda p, r: r["request"]["task"]
-    for robot, batch in (("simple", simple), ("drawn", drawn)):
+    count, handovers, lacks, commits, lists = Counter(), set(), [], set(), dict(simple=simple, drawn=drawn, more=more)
+    for robot, batch in lists.items():
         for x in lines(batch):
             commits.add(x["commit"])
             if x["status"] != "done":
                 raise ValueError(f"{batch}: {x['params']['set']} {x['params']['index']} has no result")
-            trial8.checked(x, entry=ENTRY[robot])
+            trial8.checked(x, entry=ENTRY["simple" if robot == "simple" else "drawn"])
             count["frames checked"] += sum("frames" in r["metrics"] for r in x["record"]["runs"] if trial8.looks(x["params"], r["request"]["task"]))
         for stored, was, now, aside in same(robot):
             old, new = same8.runs(stored, [was]), same8.runs(batch, [now])
@@ -536,7 +542,8 @@ def check(simple, drawn, off_, write=None):
                 count["runs"] += 1
                 count["equal"] += not odd
                 if k in new:
-                    handovers |= {k[:2]} if new[k]["request"]["task"] == "handoff" else set()
+                    handovers |= {k[:2]} if new[k]["request"]["task"] == "handoff" and new[k]["executed"] else set()
+                    count["moved"] += new[k]["executed"]
                     count["with sight"] += trial8.looks(now, new[k]["request"]["task"])
                 if odd:
                     lacks.append(f"{robot} {stored} {' '.join(map(str, k))}: {len(odd)} fields differ: " + "; ".join(f"{f} {x!r} -> {y!r}"[:200] for f, x, y in odd[:6]))
@@ -546,13 +553,13 @@ def check(simple, drawn, off_, write=None):
     six = same8.check("off", off_, OFF) == 0
     commits |= {x["commit"] for x in lines(off_)}
     met = six and not lacks and count["equal"] == count["runs"] and count["frames checked"] == count["with sight"] and len(handovers) >= HANDOVERS and len(commits) == 1
-    print(f"\ncandidate 8 as it stands: {count['equal']} of {count['runs']} runs on {len(same('simple') + same('drawn'))} requests equal in every field, {len(handovers)} hand-overs among them; frames checked in {count['frames checked']} of {count['with sight']} runs with sight. "
+    print(f"\ncandidate 8 as it stands: {count['equal']} of {count['runs']} runs on {sum(len(same(x)) for x in lists)} requests equal in every field, the robot moved in {count['moved']} of them, {len(handovers)} hand-overs that moved among them; frames checked in {count['frames checked']} of {count['with sight']} runs with sight. "
           f"{same7.uncompared()}. Commit {', '.join(sorted(commits))}", *lacks, sep="\n  ")
     for x in PLAN["bars"]["D"]:
         print(f"{x}\n  {'met' if met else 'MISSED'}")
     if write:
-        save("before", dict(about="Bar D of plant/plan9.json, before the draw. Everything simulated", met=met, commit=sorted(commits), batches=[simple, drawn, off_], runs=count["runs"], equal=count["equal"], requests=[[name, p["set"], p["index"]] for robot in ("simple", "drawn") for name, _, p, _ in same(robot)],
-                                 handovers=sorted([*k] for k in handovers), frames_checked=count["frames checked"], with_sight=count["with sight"], round6_with_everything_off=dict(equal=six, requests=[[*k] for k in same8.drawn("off")[:OFF]], runs=sum(len(p["conditions"]) for p in want)),
+        save("before", dict(about="Bar D of plant/plan9.json, before the draw. Everything simulated", met=met, commit=sorted(commits), batches=[*lists.values(), off_], runs=count["runs"], equal=count["equal"], moved=count["moved"], requests=[[name, p["set"], p["index"]] for robot in lists for name, _, p, _ in same(robot)],
+                                 handovers_that_moved=sorted([*k] for k in handovers), frames_checked=count["frames checked"], with_sight=count["with sight"], round6_with_everything_off=dict(equal=six, requests=[[*k] for k in same8.drawn("off")[:OFF]], runs=sum(len(p["conditions"]) for p in want)),
                                  not_compared=same7.uncompared(), options_left_aside="r8-sight alone, whose arm had not yet what acts on bins", **({"traced": x} if (x := known("before").get("traced")) else {})))
     return int(not met)
 

@@ -1,0 +1,15 @@
+{
+ "step": "rehearsal",
+ "plans": ["r9-try-plans"],
+ "commits": {"r9-try-plans": "cda102f94b0de531a728c8957b59d8019adb8c95"},
+ "could": 28,
+ "looked": 4,
+ "planned": 8,
+ "no_plan": {"drawn": [], "simple": []},
+ "tasks": {"rack": 1, "sink": 1, "palmbrush": 1, "bowl": 1},
+ "familiar": 0,
+ "run": [["fresh7", 433], ["fresh7", 425], ["fresh7", 217], ["fresh7", 23]],
+ "task": {"fresh7 433": "rack", "fresh7 425": "sink", "fresh7 217": "palmbrush", "fresh7 23": "bowl"},
+ "hands": {"fresh7 433": {"drawn": "a", "simple": "a"}, "fresh7 425": {"drawn": "b", "simple": "b"}, "fresh7 217": {"drawn": "a", "simple": "a"}, "fresh7 23": {"drawn": "ab", "simple": "ab"}},
+ "path": {"fresh7 433": {"drawn": "c0daeff55733f6b0cf0a9349f295107afe3d497480cfc97a4784ea0dbd904a80", "simple": "087a4e2f21ce12d3f892eb4848ad554d2368f7ac01694a65953e5605346ea404"}, "fresh7 425": {"drawn": "2abe36c34df2a5c2cea163bbe547ca8ca97ef28c8da4c0ca7cb156ed1e0cccf3", "simple": "9708632e51415845a80876a0756b8b5be3745cb3e7d09cc66975c77c7d5cd3d5"}, "fresh7 217": {"drawn": "342abb3fa7a0f9bd3d2ff29061b710330705238f3c39bd4ddf299b2a35ab2fb0", "simple": "29f8728f6f6d7986ceb58d45681c6ba8b867bfb41aa46795f5992c1e21884f1c"}, "fresh7 23": {"drawn": "c2ca1c039f7d6f7212b7c4164390b1636d35a0ee81583b8e1b514d3f61f85dc8", "simple": "b25d9dd889e5d851403926c7b23f4da368d8d0c04b127f7c18e352d493674fc3"}}
+}

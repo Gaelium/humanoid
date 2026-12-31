@@ -486,30 +486,30 @@ class Off(unittest.TestCase):
 
 
 class Before(Fake):
-    """Bar D on made-up lists: three requests on each robot, all hand-overs."""
+    """Bar D on made-up lists: three requests on each robot, all hand-overs, and one more."""
 
-    def check(self, state=lambda robot, n, c: "f", tasks="handoff", six=0, frames=1, commit=lambda robot: "c"):
-        now = {robot: [("stored", dict(set="dev150", index=n), dict(set="dev150", index=n, conditions=["none", "firstbuild"], **ARM), ()) for n in some] for robot, some in dict(simple=(0, 1, 2), drawn=(3, 4, 5)).items()}
+    def check(self, state=lambda robot, n, c: "f", tasks="handoff", six=0, frames=1, commit=lambda robot: "c", moved=lambda n: True):
+        now = {robot: [("stored", dict(set="dev150", index=n), dict(set="dev150", index=n, conditions=["none", "firstbuild"], **ARM), ()) for n in some] for robot, some in dict(simple=(0, 1, 2), drawn=(3, 4, 5), more=(6,)).items()}
         kind = lambda n: tasks if isinstance(tasks, str) else tasks[n]
-        run = lambda n, c, f: dict(request=dict(task=kind(n), study=False), condition=dict(name=c), executed=True, delivered_with_touch=True, hashes=dict(final=f), metrics=dict(frames=dict(planned=1, exposed=[3.], given=frames), sight=[{}]))
+        run = lambda n, c, f: dict(request=dict(task=kind(n), study=False), condition=dict(name=c), executed=moved(n), delivered_with_touch=True, hashes=dict(final=f), metrics=dict(frames=dict(planned=1, exposed=[3.], given=frames), sight=[{}]))
 
         def runs(batch, want):
-            p, robot = want[0], "simple" if want[0]["index"] < 3 else "drawn"
+            p, robot = want[0], "simple" if want[0]["index"] < 3 else "drawn" if want[0]["index"] < 6 else "more"
             return {(p["set"], p["index"], c): run(p["index"], c, "f" if batch == "stored" else state(robot, p["index"], c)) for c in ("none", "firstbuild")}
 
         def lines(batch):
-            robot = {"s": "simple", "d": "drawn"}.get(batch)
-            return iter([dict(params=p, entry=trial9.ENTRY[robot], status="done", commit=commit(robot), record=dict(runs=[run(p["index"], c, "f") for c in p["conditions"]])) for _, _, p, _ in now[robot]] if robot else [dict(commit=commit("off"))])
+            robot = {"s": "simple", "d": "drawn", "m": "more"}.get(batch)
+            return iter([dict(params=p, entry=trial9.ENTRY["simple" if robot == "simple" else "drawn"], status="done", commit=commit(robot), record=dict(runs=[run(p["index"], c, "f") for c in p["conditions"]])) for _, _, p, _ in now[robot]] if robot else [dict(commit=commit("off"))])
         with mock.patch.object(trial9, "same", lambda robot: now[robot]), mock.patch.object(trial9, "lines", lines), mock.patch.object(trial9.same8, "runs", runs), mock.patch.object(trial9.same8, "check", lambda *a: six):
             code = []
-            said = self.say(lambda: code.append(trial9.check("s", "d", "o", "write")))
+            said = self.say(lambda: code.append(trial9.check("s", "d", "m", "o", "write")))
         return code[0], said, trial9.known("before")
 
     def test_met_and_missed(self):
         code, said, z = self.check()
-        self.assertEqual((code, z["met"], z["runs"], z["equal"], len(z["handovers"]), z["frames_checked"], z["with_sight"]), (0, True, 12, 12, 6, 12, 12))
+        self.assertEqual((code, z["met"], z["runs"], z["equal"], z["moved"], len(z["handovers_that_moved"]), z["frames_checked"], z["with_sight"]), (0, True, 14, 14, 14, 7, 14, 14))
         self.assertIn(BARS.splitlines()[-1] + "\n  met", said)
-        for more in (dict(state=lambda robot, n, c: "g" if (n, c) == (4, "none") else "f"), dict(tasks=["handoff"] * 3 + ["cup"] * 3), dict(six=1), dict(commit=lambda robot: robot)):
+        for more in (dict(state=lambda robot, n, c: "g" if (n, c) == (4, "none") else "f"), dict(tasks=["handoff"] * 3 + ["cup"] * 4), dict(moved=lambda n: n < 3), dict(six=1), dict(commit=lambda robot: robot)):
             code, said, z = self.check(**more)
             self.assertEqual((code, z["met"]), (1, False), more.keys())
             self.assertIn("\n  MISSED", said)
