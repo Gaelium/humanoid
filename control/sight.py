@@ -16,6 +16,7 @@ from dataclasses import dataclass
 import mujoco as mj
 import numpy as np
 
+from . import fitted
 from .core import Part
 from .edge import Edge
 
@@ -44,6 +45,7 @@ class Settings:
     limit: float = 14.          # s in all: tries + 1 looks of still, patience and think, and the way of the hands after two of them
     bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
                                 # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
+    second: bool = False        # the second form of what is made of a frame: control/fitted.py, with its own tests for belief in place of points, rest, firm, most and change. Not tried in a run on unused requests yet
 
 
 def shapes(m, v, names):
@@ -133,7 +135,7 @@ class Sight(Edge):
         self.fits, self.now, self.goals, self.gripped = {}, {}, {}, False
         self.arms = "ab" if "Receive" in names or "Share" in names else ctl.arms    # the second hand of a hand-over comes when nothing may wait any more
         self.log = ctl.log["sight"] = dict(on=self.at is not None, looks=[])
-        self.model = None
+        self.model = self.form = None
 
     def before(self, name):
         ctl, s = self.ctl, self.s
@@ -183,6 +185,8 @@ class Sight(Edge):
         c = ctl.plain
         q = {k: ctl.moved(k, c.q[k], ctl.trim[k], ctl.shift[k])[0] for k in "ab"}
         x = float(c.base[0]) if c.base else 0.
+        if s.second:
+            return self.again(image, name, q, x)
         self.model.set(q["a"], q["b"], base=(x, 0., 0.), gaps=tuple(c.jaw[k].open_m for k in "ab"))
         cloud = home_view.calibration("right").cloud(image) + (x, 0., 0.)       # the camera rides on the base
         for k in self.arms:
@@ -193,6 +197,20 @@ class Sight(Edge):
             self.log["looks"].append(dict(note, used=bool(good)))
             if good:
                 out[k] = f["offset"]
+        return out
+
+    def again(self, image, name, q, x):
+        """The same by the second form. It says for every hand what will be off when it grips, also for one that the camera doesn't see"""
+        from robot import home_view
+        ctl = self.ctl
+        if self.form is None:
+            self.form = fitted.Second(ctl.prog, ctl.kin, self.model, home_view.calibration("right"), HAND, MOUNT, bulk=self.s.bulk)
+        r = ctl.reading
+        out, fits = self.form(image, self.arms, ctl.k * ctl.step_s, x, q, r.q, r.jaw, {k: ctl.trim[k][:3] for k in "ab"})
+        for k, f in fits.items():
+            self.log["looks"].append(dict(at=name, hand=k, **({} if f is None else dict(off_mm=np.round(1e3 * f["offset"], 2).tolist(), points=f["points"], rest_mm=round(1e3 * f["rest"], 2), std_mm=round(1e3 * f["std"], 2),
+                                                                                      through=round(f["through"], 3), margin=round(f["margin"], 3))), used=bool(f and f["used"])))
+        self.log.setdefault("grip_mm", []).append({k: np.round(1e3 * v, 2).tolist() for k, v in out.items()})
         return out
 
     # Edge has one goal for all hands. Here each has its own.
