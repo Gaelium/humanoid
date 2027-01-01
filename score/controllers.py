@@ -69,6 +69,8 @@ ASSUMES.update(sight="the option sight takes the camera and the hands to be as r
                fitted="the setting second of sight takes the encoders to sit behind the gears, where they show the play of the joints, and that play to stay where the last motion left it and to be about the same in "
                       "all joints. It takes the hand to have the shape of its model, camera and hand to be as rigid as in the simulator, the lens and the depths to be as calibrated but for noise, and nothing to be glossy. "
                       "That the base has turned it can't see, and the wheel odometry does not show it either. A turned camera it cancels in part only, so the count with one stands beside every count",
+               sent="the setting sent of sight reckons on which side of its play each joint lies at the grip from the commands that were sent and from those that the robot is about to send, where the hand goes a way "
+                    "that the program doesn't know. It takes the joints to have gone where these commands sent them",
                lower="the switch lower lets the right arm down by 250 mm, straight and in front of the robot, before anything was seen: nothing may stand there, between the robot and the worktop",
                wipe="the option wipe reckons the drag of a scrubber or brush on the worktop as half of the press. On the way back of a stroke, where the drag hides the press from the load cell, the hand sinks "
                     "by the clock")
@@ -83,7 +85,7 @@ NOTHING = dict(pace="the switch pace goes by the clock of the program: the same 
                ride="the switch ride carries an article along the joints. It is a study that no candidate has")
                     # the switches of round 7 that take nothing more for true than the planner does. In no table: here so that nobody has to ask whether a sentence was forgotten
 SEEN = "edge", "force", "reread", "nearer", "lower", "beside", "near", "box", "share", "far"       # these count only for the controller that sees: who is told the room knows it
-INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level")     # settings of an option or switch that take something for true themselves
+INSIDE = ("force", "near"), ("force", "box"), ("feel", "far"), ("centre", "share"), ("gentle", "level"), ("sight", "sent")     # settings of an option or switch that take something for true themselves
                     # by switch, what it takes for true without having seen it. Every number won with it says so. "Mostly": the separate check of 24 December 2026 stood something
                     # 24 mm thick and 200 mm high on the returns of dev150. Where the picture showed it, it was believed too low in 311 of 327 places, without tops in 290.
                     # edge: control/edge.py feels for the sides of the boxes "surface" and "draining_board" that robot/home_room.py builds into the believed room (furnishing: half = .66

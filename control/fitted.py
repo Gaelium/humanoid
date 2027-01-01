@@ -2,6 +2,9 @@
 OUT by its one trial on 40 fresh requests (plant/plan9.json, plant/jobs/r9/second.json): the hands stand better, except on plates, but there was one delivery too few
 (37 of 40 on the robot as drawn without injected errors, where candidate 7 has 38), and there were four presses above 10 N too many (17 delivered runs of 360, where 13 were allowed). No candidate has it on.
 WHAT IS WRONG IN IT (plant/aside9.py, why): ``told`` reckons the play at the grip from the program, which doesn't know the way of the hand that feels for the table beside a dish; and it reckons with none for a hand that still rests.
+THE THIRD FORM (study 22, setting ``sent`` of the option sight, off by default) is this one with that reckoned once more, ``anew``, from how the joints stand to the last command that was really sent and from what the robot itself is about to send.
+It met its bar on the one half of used requests on which it was counted and would have missed it on the other (study22/lists.py): it wins articles in tight furniture, and on bowls and plates better hands win nothing. OUT TOO, by its one trial on 54 fresh requests, for one article in one hand and for hand-overs alone (plant/plan10.json, plant/jobs/r10/look.json): in tight furniture 225 to 234 of 270 runs delivered (turned camera 71 to 76 of 90), elsewhere 215 to 215 of 216,
+but 8 to 14 delivered runs above 10 N (turned camera 3 to 5), where 4 more were allowed. ``anew`` won and lost no delivery in the 87 runs in which it reckoned. On tasks of one hand, 423 of the 486 runs, and ``anew`` reckoned in 24 of these, that trial is a second look at the second form above, which its own trial in round 9 put out; it doesn't undo that result. No candidate has it on, and there is no fourth form.
 
 The first form lays a stiff hand at the joints as commanded over the points near it and moves it until it fits. Laid open one by one, its wrong looks had four causes, and each has its answer here:
 
@@ -19,6 +22,7 @@ It uses what a controller has: nominal calibration, frame, readings, its own pro
 hand ride on it: up to 6 mrad, 4 to 5 mm at the hand, the largest part of what is left (study 18).
 """
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import numpy as np
 from scipy.ndimage import minimum_filter
@@ -388,8 +392,9 @@ class Second:
         self.memory = Memory(s)
         self.grips = {k: next(x for x in prog.segments if k in x.grip) for k in "ab" if any(k in x.grip for x in prog.segments)}
 
-    def __call__(self, image, arms, t, base, q, read, jaw, trim):
-        """image: the frame. t: s of the program at which the robot stands. q: joints as sent, read: as read, trim: m, the correction that is already in q, each {hand: }
+    def __call__(self, image, arms, t, base, q, read, jaw, trim, aside={}):
+        """image: the frame. t: s of the program at which the robot stands. q: joints as sent, read: as read, trim: m, the correction that is already in q, each {hand: }. ``aside``: {hand: (s of the program, [joint goals])}, a way of its own that
+        it will take there (the third form)
         -> ({hand: m, what will be off at the grip}, {hand: fit or None})"""
         s, robot = self.s, Robot(self.world, read, base, jaw, self.hand, self.unseen)
         fits = {k: fit(image, self.camera, robot, k, s, self.bulk) for k in arms}
@@ -405,20 +410,29 @@ class Second:
             if f["used"]:
                 good[k] = f
         self.memory.add(good)
-        return ({k: self.told(k, robot, t, q[k], read[k], trim[k]) for k in arms} if good else {}), fits
+        return ({k: self.told(k, robot, t, q[k], read[k], trim[k], aside=aside.get(k)) for k in arms} if good else {}), fits
 
-    def told(self, k, robot, t, q, read, trim, dt=.05):
-        """What will be off when this hand grips, by all that the looks have said"""
+    def anew(self, k, t, base, q, read, trim, touched):
+        """The third form: ``told`` once more without a look, when this hand has gone a way that the program doesn't know, or stands after it has rested at the last look. q, read: joints as sent last and as read, trim: m, all that is added to
+        the program now. ``touched``: its height comes from a touch of the table, so it goes on at that height"""
+        here = SimpleNamespace(base=base, tcp={k: self.kin[k].fk(read)[0] + (base, 0., 0.)})
+        return self.told(k, here, t, q, read, trim, high=trim[2] if touched else None)
+
+    def told(self, k, robot, t, q, read, trim, dt=.05, high=None, aside=None):
+        """What will be off when this hand grips, by all that the looks have said. ``high``: m, the height that it keeps over the program whatever they say. ``aside``: see __call__"""
         kin, i, off, here = self.kin[k], "ab".index(k), read - q, robot.tcp[k] - (robot.base, 0., 0.)
         x = self.memory.x[self.memory.part(k)]
         eye = np.asarray(self.camera.eye)
         now = x[:3] + np.cross(x[3:6], here - eye) + jacobian(kin, q) @ (off + x[6:])
         if k not in self.grips or self.grips[k].t0 <= t:
             return now
-        end = self.grips[k].t0
+        end, to = self.grips[k].t0, now if high is None else np.append(now[:2], -high)
         times = np.append(np.arange(t, end, dt), end)
         there = [self.prog.at(round(float(z), 7)) for z in times]
-        path = [kin.nudge(np.array(there[0][1][i], dtype=float), trim * (1 - u) - now * u)[0] for u in np.linspace(0., 1., 9)[1:]] + [kin.nudge(np.array(z[1][i], dtype=float), -now)[0] for z in there]
+        if aside is not None:
+            n = int(np.searchsorted(times, aside[0] + 1e-6))
+            there[n:n] = [(None, {i: goal}) for goal in aside[1]]
+        path = [kin.nudge(np.array(there[0][1][i], dtype=float), trim * (1 - u) - to * u)[0] for u in np.linspace(0., 1., 9)[1:]] + [kin.nudge(np.array(z[1][i], dtype=float), -to)[0] for z in there]
         last = ahead(kin, path, q, off)
         goal = path[-1]
         return x[:3] + np.cross(x[3:6], kin.fk(goal)[0] - eye) + jacobian(kin, goal) @ ((off if last is None else last) + x[6:])

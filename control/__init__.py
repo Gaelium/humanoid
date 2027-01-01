@@ -98,7 +98,8 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         from . import sight as v
         if edge:
             raise ValueError("sight and edge correct the same error: plan without edge")
-        ctl.parts.append(v.Sight(ctl, _settings(v.Settings, sight)))
+        eyes = v.Sight(ctl, _settings(v.Settings, sight))
+        ctl.parts.append(eyes)
         if touch:
             touch.edge = ctl.parts[-1]              # the search for the surface stays centred on the height that the camera found
     if look:
@@ -113,6 +114,10 @@ def make(prog, spec, kin, look=None, feel=None, retry=None, clear=None, centre=N
         ctl.parts.append(e.Eye(ctl, replace(s, height=s.height and not finds)))
     if touch:
         ctl.parts.append(touch)
+    if sight and eyes.s.sent:                       # behind the hand that feels: it reckons with the way that this one took
+        if not eyes.s.second:
+            raise ValueError("The setting sent of sight needs second")
+        ctl.parts.append(v.Anew(ctl, eyes))
     if centre:
         from . import centre as c
         ctl.parts.append(c.Centre(ctl, _settings(c.Settings, centre)))
