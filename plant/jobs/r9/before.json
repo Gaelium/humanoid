@@ -1,0 +1,17 @@
+{
+ "about": "Bar D of plant/plan9.json, before the draw. Everything simulated",
+ "met": true,
+ "commit": ["cda102f94b0de531a728c8957b59d8019adb8c95"],
+ "batches": ["r9-same-simple", "r9-same-drawn", "r9-same-moved", "r9-same-off"],
+ "runs": 75,
+ "equal": 75,
+ "moved": 57,
+ "requests": [["r8-sight", "fresh7", 313], ["r8-sight", "homesfive", 101], ["r8-sight", "homesfour", 117], ["r8-sight", "fresh7", 116], ["p3r-joint", "fresh7", 338], ["p3r-joint", "fresh7", 145], ["p3r-joint", "fresh7", 268], ["p3r-joint", "fresh7", 341], ["r8-nearer", "fresh7", 325], ["p3r-drawn", "dev150", 10], ["p3r-drawn", "dev150", 25], ["p3r-drawn", "dev150", 34], ["p3r-drawn", "dev150", 31], ["p3r-drawn", "dev150", 39], ["p3r-joint", "fresh7", 391]],
+ "handovers_that_moved": [["dev150", 10], ["dev150", 25], ["fresh7", 313], ["fresh7", 338], ["homesfive", 101]],
+ "frames_checked": 66,
+ "with_sight": 66,
+ "round6_with_everything_off": {"equal": true, "requests": [["once03", 100], ["once03", 10], ["dev150", 10], ["once03", 25], ["once01", 60], ["once01", 106], ["dev150", 47], ["once02", 138]], "runs": 32},
+ "not_compared": "Not compared: metrics.check_s, metrics.looks_s, metrics.make_s, metrics.plan_check_s, metrics.step_max_at, metrics.step_max_ms, metrics.steps_s, plan_s, request.claim, sim_s; and metrics.press.scale, metrics.frames where the older record has none",
+ "options_left_aside": "r8-sight alone, whose arm had not yet what acts on bins",
+ "traced": "A separate agent, not the writer, at 2ccd07c6 (probes on the local branch int-check7r9, head 8265afd3, lists chk7r9-trace, -trace2, -trace4, -plant, -through, -simple, -drawn, -trial; simulated, used requests only). Verdict: ready, nothing has to be repaired. Traced: every input of again() in control/sight.py and of control/fitted.py, which are the program, the kinematics, the program time, the trims, the picture with its nominal calibration, the joints and jaws of the reading that brings it, the commanded base and joints, and the believed room. fitted.py opens no file. With the picture held and the hidden errors changed 16 of 16 crossed runs send the same commands up to the first touch; altering every other field of the readings changed nothing in 4 of 4 replays; 4 of 4 planted leaks were refused. Known gap of the check of the frames, not used by this code: an encoder that loses its zero error at the exposure is not noticed. Candidate 8 as it stands: 33 of 33 more runs on 6 more used requests end as stored. Between bar D (cda102f9) and 2ccd07c6 nothing in control, plant/frames.py, plant/attempts.py or score changed"
+}

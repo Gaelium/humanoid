@@ -69,7 +69,7 @@ class Thought(unittest.TestCase):
 
 
 class Said(unittest.TestCase):
-    ON = dict(options=dict(feel=dict(beside=.015, net=1., far=True, over=True), centre=dict(share=.03, rest=.01), gentle=dict(stand=8., fade=.6, follow=.001, level=.016, firm=.3, edge=.3, middle=.01), wipe=True, sight=True,
+    ON = dict(options=dict(feel=dict(beside=.015, net=1., far=True, over=True), centre=dict(share=.03, rest=.01), gentle=dict(stand=8., fade=.6, follow=.001, level=.016, firm=.3, edge=.3, middle=.01), wipe=True, sight=dict(second=True),
                            planner=dict(tops=True, edge=True, force=dict(near=22., box=20.), stroke=True, pace=dict(mug=dict(Enter=2.)), dry=True, deeper=True, loft=True, beside=True, reread=True, nearer=True, upward=True,
                                         handle=True, both=True, lower=True)))
 
