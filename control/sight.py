@@ -46,7 +46,7 @@ class Settings:
     bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
                                 # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
     second: bool = False        # the second form of what is made of a frame: control/fitted.py, with its own tests for belief in place of points, rest, firm, most and change. Out by its one trial on unused requests (plant/jobs/r9/second.json): no candidate has it on
-    sent: bool = False          # the third form (study 22), only with ``second``: on which side of its play each joint lies at the grip is reckoned once more by the part Anew below, after a hand has gone a way that the program doesn't know
+    sent: bool = False          # the third form (study 22), only with ``second``: on which side of its play each joint lies at the grip is reckoned once more by the part Anew below, after a hand has gone a way that the program doesn't know. What it does in the loop: study22/lists.py. No candidate has it on
     anew: float = 1.            # s that the hands stand for that, whether it takes them or not
 
 

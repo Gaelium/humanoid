@@ -16,6 +16,10 @@ What it does on the other half is told beside it and decides nothing. 44 request
 A SECOND READING, written after the half find was read (s22-find) and before a run of the half check (s22-check) had begun: on find the form won 18 runs and lost 4 on articles other than bowls and plates, and on these two it won 4 and lost 13, 10 of
 these because the dish slips between hands that stand right while it is carried. So the half check is read a second time without bowls and plates, which then keep the sight of candidate 8. It is a second look at the same data and no bar: the bar above
 is read on all requests.
+WHAT CAME OUT, read once on 1 January 2027 (s22-check; python -m study22.where bar s22-check). THE BAR IS MET: with errors 25 runs won and 2 lost, moved camera 108 to 123 of 132 delivered, turned camera 60 to 68 of 88, above 10 N 21 to 18 of all.
+The half find would have MISSED the same bar: won 22, lost 17, moved 117 to 115 of 138, turned 68 to 75 of 92, above 10 N 30 to 33. Without errors 44 to 43 of 44 and 46 to 46 of 46: lost is cup once03 15.
+The second reading, without bowls and plates: won 20, lost 1, but above 10 N 4 to 7, so by the words of the bar it would be missed by its presses, as on find (8 to 14). On bowls and plates both halves together won 9 and lost 14.
+All 47 runs won belong to the group loses, which was picked for its losses; in the group delivers, 45 of 490 requests, nothing can be won, and the form lost 5 of 225 runs with errors. What it would do on all 600 requests is not known (where.py gate is an estimate).
 The stored looks of study 18 keep their own halves (study18/lists.py), those of round 9 go by the same rule as above.
 """
 import functools
