@@ -1,0 +1,17 @@
+{
+ "step": "rehearsal",
+ "plans": ["r10-rehearsal-plans"],
+ "commits": {"r10-rehearsal-plans": "288ac8b66852e8b18ae362713eff87d61224be38"},
+ "could": {"tight": 140, "wide": 440},
+ "looked": {"tight": 8, "wide": 2},
+ "planned": 35,
+ "supply": "go",
+ "no_plan": {"drawn": [["once02", 147, "sink", "no_path"]], "simple": [["once02", 147, "sink", "no_path"]]},
+ "tasks": {"tight": {"handoff": 1, "sink": 1}, "wide": {"sink": 1, "block": 1}},
+ "familiar": {"tight": 0, "wide": 1},
+ "run": [["once03", 10], ["once03", 57], ["once03", 42], ["dev150", 80]],
+ "group": {"once03 10": "tight", "once03 57": "tight", "once03 42": "wide", "dev150 80": "wide"},
+ "task": {"once03 10": "handoff", "once03 57": "sink", "once03 42": "sink", "dev150 80": "block"},
+ "room_mm": {"once03 10": {"drawn": 9.13, "simple": 9.11}, "once03 57": {"drawn": 8.05, "simple": 6.24}, "once03 42": {"drawn": 16.55, "simple": 16.56}, "dev150 80": {"drawn": 9.64, "simple": 13.04}},
+ "path": {"once03 10": {"drawn": "133fa3c62287d8ca9156b94c0598299a4fda89ff26e97be364eeb6d893bc6829", "simple": "70b1ed76426e26cafda067d712adf09b4e1e40d3f2f4ff77f260f58505d630b6"}, "once03 57": {"drawn": "e3cf9aa82972360a8e47a86baf60f700522f99cdbbb2d3b035d5886a481c694c", "simple": "dfa86be792f8dbfd678248bebf628d8ea2b0ace021c8202f5dfa54dc3bf8536e"}, "once03 42": {"drawn": "f373135706cfaec2f3c5986f9540d71cb204b10242ae6c459681530e9f093d22", "simple": "c7e226df4e8b5283d6bc7c11077d479d4b3affacea73a783d2f66eec78086bcb"}, "dev150 80": {"drawn": "6188db87b2711a0f6111e6de05ca0eff1d6f69a98fb37b01acf2b40e75b365a5", "simple": "01e68a9c9ae1847449b2d79fe5f39153e466c7c509d91d54c8937884b710f764"}}
+}

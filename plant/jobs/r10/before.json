@@ -1,0 +1,16 @@
+{
+ "about": "Bar D of plant/plan10.json, before the draw. Everything simulated",
+ "met": true,
+ "commit": ["288ac8b66852e8b18ae362713eff87d61224be38"],
+ "batches": ["r10-same-simple", "r10-same-drawn", "r10-same-step", "r10-same-off"],
+ "runs": 60,
+ "equal": 60,
+ "moved": 60,
+ "requests": [["dev150", 55], ["once01", 115], ["once01", 40], ["dev150", 115], ["once03", 129], ["dev150", 2], ["once01", 50], ["once01", 36], ["dev150", 25], ["dev150", 1], ["dev150", 51], ["dev150", 27]],
+ "handovers_that_moved": [["dev150", 25], ["dev150", 55], ["dev150", 115], ["once01", 40], ["once01", 115]],
+ "frames_checked": 54,
+ "with_sight": 54,
+ "step_as_the_judge_ran_it": {"equal": 6, "runs": 6, "requests": [["once01", 108], ["once03", 70]]},
+ "round6_with_everything_off": {"equal": true, "requests": [["once03", 100], ["once03", 10], ["dev150", 10], ["once03", 25], ["once01", 60], ["once01", 106], ["dev150", 47], ["once02", 138]], "runs": 32},
+ "not_compared": "Not compared: metrics.check_s, metrics.looks_s, metrics.make_s, metrics.plan_check_s, metrics.step_max_at, metrics.step_max_ms, metrics.steps_s, plan_s, request.claim, sim_s; and metrics.press.scale, metrics.frames where the older record has none"
+}
