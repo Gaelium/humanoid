@@ -138,7 +138,7 @@ class Sight(Edge):
         self.arms = "ab" if "Receive" in names or "Share" in names else ctl.arms    # the second hand of a hand-over comes when nothing may wait any more
         self.log = ctl.log["sight"] = dict(on=self.at is not None, looks=[])
         self.model = self.form = None
-        self.left = 0                               # number of the command with which this part was done at its last stop
+        self.left, self.feel = 0, None              # for the third form: number of the command with which this part was done at its last stop, and the part that feels for the table
 
     def before(self, name):
         yield from self.stop(name)
@@ -214,12 +214,22 @@ class Sight(Edge):
         if self.form is None:
             self.form = fitted.Second(ctl.prog, ctl.kin, self.model, home_view.calibration("right"), HAND, MOUNT, bulk=self.s.bulk)
         r = ctl.reading
-        out, fits = self.form(image, self.arms, ctl.k * ctl.step_s, x, q, r.q, r.jaw, {k: ctl.trim[k][:3] for k in "ab"})
+        out, fits = self.form(image, self.arms, ctl.k * ctl.step_s, x, q, r.q, r.jaw, {k: ctl.trim[k][:3] for k in "ab"}, **(dict(aside=self.aside()) if self.s.sent else {}))
         for k, f in fits.items():
             self.log["looks"].append(dict(at=name, hand=k, **({} if f is None else dict(off_mm=np.round(1e3 * f["offset"], 2).tolist(), points=f["points"], rest_mm=round(1e3 * f["rest"], 2), std_mm=round(1e3 * f["std"], 2),
                                                                                       through=round(f["through"], 3), margin=round(f["margin"], 3))), used=bool(f and f["used"])))
         self.log.setdefault("grip_mm", []).append({k: np.round(1e3 * v, 2).tolist() for k, v in out.items()})
         return out
+
+    def aside(self):
+        """{hand: (s of the program, [joint goals])}: where control/feel.py, beside, will send the hand that feels for the table beside a dish before the program goes on with its way in"""
+        f, prog = self.feel, self.ctl.prog
+        if f is None or not f.probe or f.done:
+            return {}
+        k, t = f.probe["tag"], next(s.t0 for s in prog.segments if s.name == "Enter")
+        out, high = [np.array(f.probe[n], dtype=float) for n in ("up", "over") if n in f.probe], np.array(f.probe["above"], dtype=float)
+        down, _ = self.ctl.kin[k].nudge(high, (0., 0., -f.s.hover))
+        return {k: (t, [*out, high, down, high, *out[::-1], np.array(prog.at(t)[1]["ab".index(k)], dtype=float)])}
 
     # Edge has one goal for all hands. Here each has its own.
     def fit(self, tag):
@@ -269,8 +279,8 @@ class Anew(Part):
     """The third form of sight, setting ``sent`` (study 22, 1 January 2027). It stands behind control/feel.py in the list of parts and takes no frame.
 
     The play of a joint lies on the side to which it was driven last, and the second form reckons from the program which side that will be at the grip. Two hands go another way than the program says: the one that feels for the table beside
-    a dish, out and back, and the one that still rested at the last look, when its play didn't show. Here the same is reckoned once more from the commands that were sent: the readings show how each joint stands to the last one, and
-    the program with the corrections is what the robot is about to send from here to the grip.
+    a dish, out and back, and the one that still rested at the last look, when its play didn't show. For the first one a look already reckons with that way (Sight.aside), because the robot is about to send it. Then, here, the same is
+    reckoned once more from the commands that were sent: the readings show how each joint stands to the last one, and the program with the corrections is what the robot is about to send from here to the grip.
       after the touch, before "Enter"       the hands stand for ``anew`` seconds and then go to the new place. Sideways only: their height is from the touch
       the second hand of a hand-over        at the beginning of its way in, without a stop, because nothing may wait while the article is carried: it goes to the new place during that segment
     Nothing else of what sight does or believes changes. ASSUMED, as by the second form: encoders behind the gears, and play that stays where the last motion left it."""
@@ -278,6 +288,7 @@ class Anew(Part):
     def __init__(self, ctl, sight):
         super().__init__(ctl)
         self.sight, names = sight, [s.name for s in ctl.prog.segments]
+        sight.feel = next((x for x in ctl.parts if type(x).__name__ == "Feel"), None)
         shut = {k: next((n for n, s in enumerate(ctl.prog.segments) if k in s.grip), None) for k in sight.arms}
         self.first = [k for k, n in shut.items() if n is not None and names[n] == "Grip"]
         self.later = {k: names[n - 1] for k, n in shut.items() if n is not None and names[n] != "Grip"}
