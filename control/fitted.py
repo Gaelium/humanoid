@@ -1,5 +1,6 @@
 """The second form of what control/sight.py makes of a frame: option ``sight``, setting ``second``, off by default (study 18, 31 December 2026). Everything it was found on is simulated.
-OUT by its one trial on 40 fresh requests (plant/plan9.json, plant/jobs/r9/second.json): the hands stand better, but one delivery and four presses above 10 N were too many. No candidate has it on.
+OUT by its one trial on 40 fresh requests (plant/plan9.json, plant/jobs/r9/second.json): the hands stand better, except on plates, but there was one delivery too few
+(37 of 40 on the robot as drawn without injected errors, where candidate 7 has 38), and there were four presses above 10 N too many (17 delivered runs of 360, where 13 were allowed). No candidate has it on.
 WHAT IS WRONG IN IT (plant/aside9.py, why): ``told`` reckons the play at the grip from the program, which doesn't know the way of the hand that feels for the table beside a dish; and it reckons with none for a hand that still rests.
 
 The first form lays a stiff hand at the joints as commanded over the points near it and moves it until it fits. Laid open one by one, its wrong looks had four causes, and each has its answer here:

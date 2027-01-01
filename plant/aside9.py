@@ -18,10 +18,10 @@ EXPECTED, written with the lists: with other errors the hands stand as much bett
 hand that nothing in the fit shows, so more hands above 4 mm than in the trial, and candidate 8 is no better off with it.
 THE RULE FOR THE 12: order sha256("round9|aside|SET|INDEX") over the 40; the first of each task in this order, until there are 12.
 
-WHY, written after the trial was read and the form was out. No form is tried here. The hand that feels for the table beside a dish came to its grip 8 to 10 mm off with the new form on both plates, although its last look was right to
-1.4 to 2.5 mm: what was reckoned ahead of the play (control/fitted.py, ahead) did not come. The question: does it come out right if it is reckoned from the commands that were sent, with the way to the place beside the dish and
-back, and not from the program, which doesn't know that way? The simple robot, the new form, one run each: both plates and the bowl homesfour 128 at firstbuild, and at mid the hand-over homesthree 160, whose second hand was wrong
-in the same way. The finished run is played to a second controller, as in study18/record.py. "at grip" is what the encoders show as the jaws begin to close, less what was commanded.
+WHY, written after the trial was read and the form was out. No form is tried here. The hand that feels for the table beside a dish came to its grip 8 to 10 mm off with the new form on both plates wherever the camera was moved,
+although its last look was right to 1.4 to 2.5 mm, with the turned camera to 2.2 to 3.1: what was reckoned ahead of the play (control/fitted.py, ahead) did not come. The question: does it come out right if it is reckoned from
+the commands that were sent, with the way to the place beside the dish and back, and not from the program, which doesn't know that way? The simple robot, the new form, one run each: both plates and the bowl homesfour 128 at
+firstbuild, and at mid the hand-over homesthree 160, whose second hand was wrong in the same way. The finished run is played to a second controller, as in study18/record.py. "at grip" is what the encoders show as the jaws begin to close, less what was commanded.
 """
 from collections import Counter
 import hashlib
