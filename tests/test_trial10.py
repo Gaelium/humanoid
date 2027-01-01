@@ -495,5 +495,35 @@ class Before(Fake):
                 trial10.shut("look")
 
 
+class Outcome(unittest.TestCase):
+    """What was read once, by its file: nothing is counted again here."""
+
+    def test_the_form_is_out_by_its_presses_and_no_candidate_has_it(self):
+        z, n = trial10.known("look"), trial10.PLAN["numbers"]
+        self.assertEqual((z["state"], z["batch"], len(z["run"]), z["supply"], {k: x.split(":")[0] for k, x in z["bars"].items()}), ("out", "r10-look", 54, "go", {"GAIN": "met", "NO HARM": "met", "PRESSES": "MISSED"}))
+        total = lambda key, which: [sum(x[key][i] for c, x in z["counts"].items() if which(c)) for i in (0, 1)]
+        tight, wide, turned, drawn = (lambda c: c.startswith("tight")), (lambda c: c.startswith("wide")), (lambda c: c.endswith("turned")), (lambda c: " drawn " in c)
+        self.assertEqual([sum(x["runs"] for c, x in z["counts"].items() if f(c)) for f in (tight, wide, turned, drawn)], [270, 216, 162, 162])
+        self.assertEqual([total("delivered", f) for f in (tight, wide, turned, drawn)], [[225, 234], [215, 215], [143, 148], [135, 138]])
+        was, now = total("above_10N", lambda c: True)
+        self.assertEqual(((was, now), total("above_10N", turned), total("above_10N", drawn)), ((8, 14), [3, 5], [0, 0]))
+        self.assertGreater(now, was + n["press"])
+        self.assertEqual((len(z["won"]), len(z["lost"])), (12, 3))
+        self.assertEqual(candidate8.OPTIONS["sight"], dict(skip=["shelf"]))
+        for x in (" ".join(fitted.__doc__.split()), " ".join(trial10.__doc__.split())):
+            self.assertIn("no fourth form", x)
+
+    def test_every_changed_run_is_in_the_notes(self):
+        z = trial10.known("look")
+        runs = z["notes"][0]
+        for _, name, index, _ in z["won"] + z["lost"]:
+            self.assertRegex(runs, rf"\b{name} {index}\b")
+        for _, name, index, _ in z["newly_above_10N"] + z["no_longer_above_10N"]:
+            self.assertRegex(z["notes"][1], rf"\b{name} {index}\b")
+
+    def test_its_requests_are_used_now(self):
+        self.assertFalse({tuple(k) for k in trial10.known("look")["run"]} & {*unused.left()})
+
+
 if __name__ == "__main__":
     unittest.main()
