@@ -654,6 +654,19 @@ in this phase unless you are package 1; if one would help, describe it under req
   carried, the third and last form of `sight` (play from the commands sent), and requests without a plan or with an article that isn't seen (44 of 600 fail for that in all conditions, 19 of them shelves). Then candidate 10 and the same gate with the same bars.
 - **The goal of a hand-over still stays as the scorer has it.** Five of the 23 first builds that candidate 8 loses but delivers without errors are hand-overs, four let go 25 to 34 mm from that goal. No step may aim at the scorer's goal to get round this.
 
+**Track orders, 1 January 2027, 20:15 UTC (lead), after round 10 of package 3 was merged (`0f746d8f`).** Merge `integration`, then `bash native/build.sh --strict`.
+
+- **`look` is out.** One trial, 54 fresh requests, candidate 8 to `look`: in tight furniture 225 to 234 of 270 runs delivered (met), elsewhere 215 to 215 of 216 (met), delivered runs above 10 N 8 to 14 of 486 where 4 more were allowed (missed). There is no
+  candidate 10 and no fourth form of sight: `second` and `sent` stay in the code, off, and no later step contains them. Candidate 8 keeps its two missed bars, no bar moves, and round 6 stays the best checked controller.
+- **Round 11** looks at four things, each with a worktree of its own: (1) a small move back and forth that takes up the play of the joints before the last look, so that the entry doesn't push the hand aside; (2) where on the rim a dish is held, because 12 of 13
+  dishes lost on the way were held on the near half; (3) the robot as drawn, which strikes a side return with up to 404 N on 3 of 54 fresh requests without any injected error, and fell over once in 972 runs; (4) a separate agent reads the whole log
+  and the failed runs for ideas that nobody has tried, as the owner asks before a line stops, and tries the best one.
+- **Leave for a second public block, `fresh8`,** kind "public", up to 500 requests, seeds from 75,000,000 to 79,999,999, drawn once by a rule that is committed before the first room is made, like `fresh7`. It is for trials of development and never for a claim.
+  The tight requests of the older blocks are used up, and trials that are too small stop good steps by chance.
+- **Size of a trial.** Before it is drawn, a step as good as on the used requests has to pass all its bars together in at least 7 of 10 cases, and a step that changes nothing has to fail the bar of its gain in at least 9 of 10. If the groups are too small for that, they are made larger,
+  up to 480 jobs. This holds for new steps only. It doesn't reopen one that is out.
+- **The robot as drawn** may get repairs of its own in the planner or the robot model. If one is a plain fault (the planner doesn't know a part that the robot has), it is repaired and named as such. The simple robot's stored results stay bit for bit.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
