@@ -521,6 +521,20 @@ class Outcome(unittest.TestCase):
         for _, name, index, _ in z["newly_above_10N"] + z["no_longer_above_10N"]:
             self.assertRegex(z["notes"][1], rf"\b{name} {index}\b")
 
+    def test_the_second_look_is_said_beside_the_counts(self):
+        """Order of the lead (plant/jobs/r10/before.json): where the counts stand, it stands that one hand had this form before."""
+        z = trial10.known("look")
+        log = [x for x in map(json.loads, (Path(trial10.__file__).resolve().parents[1] / "attempts.jsonl").read_text().splitlines()) if x["idea"].startswith("round 10: the one trial of look")]
+        self.assertEqual(len(log), 1)
+        for x in (fitted.__doc__, trial10.__doc__, log[0]["different"], " ".join(z["notes"])):
+            x = " ".join(x.split())
+            self.assertIn("a second look at the second form", x)
+            self.assertIn("which its", x)
+            self.assertIn("it doesn't undo that result", x)
+            self.assertIn("423 of", x)
+        self.assertEqual(9 * sum(t != "handoff" for t in z["task"].values()), 423)              # nine runs of each request
+        self.assertIn(f"planning alone, {z['planned']} requests", log[0]["batch"])
+
     def test_its_requests_are_used_now(self):
         self.assertFalse({tuple(k) for k in trial10.known("look")["run"]} & {*unused.left()})
 

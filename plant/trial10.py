@@ -1,5 +1,6 @@
 """The one trial of the step look of round 10, the third and last form of sight for one article in one hand and for hand-overs: draw, plan, list, reader. Development only, everything simulated.
-OUT, read once (batch r10-look at feac1b53, plant/jobs/r10/look.json): GAIN and NO HARM are met, PRESSES is missed, 6 more delivered runs above 10 N where 4 were allowed. So there is no candidate 10 and no fourth form.
+OUT, read once (batch r10-look at feac1b53, plant/jobs/r10/look.json): GAIN and NO HARM are met, PRESSES is missed, 6 more delivered runs above 10 N where 4 were allowed.
+On tasks of one hand, 423 of its 486 runs, it is a second look at the second form (control/fitted.py), which its trial in round 9 put out; it doesn't undo that result. So there is no candidate 10 and no fourth form.
 
     python -m plant.trial10 same simple|drawn|step    bar D: 16 and 4 jobs of candidate 8 as it stands, and 2 of the step, whose runs are all stored (THE RULE FOR BAR D below). Entry score.run:one, for drawn bodies.trial:one
     python -m plant.trial10 check SIMPLE DRAWN STEP OFF [write]     these three lists, and OFF, the 8 jobs of python -m plant.same8 jobs off 8 (round 6 with everything off, four hand-overs), against the stored runs, field by field.
