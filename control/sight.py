@@ -46,6 +46,8 @@ class Settings:
     bulk: float = 0.            # m by which palm, fingers and the rest of the hand are larger, on every side, in the model that is laid over the points than the robot's own are: a hand that is not built as drawn. For trials;
                                 # negative: smaller. Only this overlay changes, never the robot, and not the check that the arm keeps clear of itself
     second: bool = False        # the second form of what is made of a frame: control/fitted.py, with its own tests for belief in place of points, rest, firm, most and change. Out by its one trial on unused requests (plant/jobs/r9/second.json): no candidate has it on
+    sent: bool = False          # the third form (study 22), only with ``second``: on which side of its play each joint lies at the grip is reckoned once more by the part Anew below, after a hand has gone a way that the program doesn't know
+    anew: float = 1.            # s that the hands stand for that, whether it takes them or not
 
 
 def shapes(m, v, names):
@@ -136,8 +138,13 @@ class Sight(Edge):
         self.arms = "ab" if "Receive" in names or "Share" in names else ctl.arms    # the second hand of a hand-over comes when nothing may wait any more
         self.log = ctl.log["sight"] = dict(on=self.at is not None, looks=[])
         self.model = self.form = None
+        self.left = 0                               # number of the command with which this part was done at its last stop
 
     def before(self, name):
+        yield from self.stop(name)
+        self.left = self.ctl.n
+
+    def stop(self, name):
         ctl, s = self.ctl, self.s
         self.gripped |= name == "Grip"
         first = name == "Reach" and not self.goals and self.tried < s.tries and not self.gripped
@@ -255,3 +262,63 @@ class Sight(Edge):
 
     def height(self, tag):
         return float(self.goals[tag][2] * self.now[tag][2]) if tag in self.now else 0.
+
+
+class Anew(Part):
+    """The third form of sight, setting ``sent`` (study 22, 1 January 2027). It stands behind control/feel.py in the list of parts and takes no frame.
+
+    The play of a joint lies on the side to which it was driven last, and the second form reckons from the program which side that will be at the grip. Two hands go another way than the program says: the one that feels for the table beside
+    a dish, out and back, and the one that still rested at the last look, when its play didn't show. Here the same is reckoned once more from the commands that were sent: the readings show how each joint stands to the last one, and
+    the program with the corrections is what the robot is about to send from here to the grip.
+      after the touch, before "Enter"       the hands stand for ``anew`` seconds and then go to the new place. Sideways only: their height is from the touch
+      the second hand of a hand-over        at the beginning of its way in, without a stop, because nothing may wait while the article is carried: it goes to the new place during that segment
+    Nothing else of what sight does or believes changes. ASSUMED, as by the second form: encoders behind the gears, and play that stays where the last motion left it."""
+
+    def __init__(self, ctl, sight):
+        super().__init__(ctl)
+        self.sight, names = sight, [s.name for s in ctl.prog.segments]
+        shut = {k: next((n for n, s in enumerate(ctl.prog.segments) if k in s.grip), None) for k in sight.arms}
+        self.first = [k for k, n in shut.items() if n is not None and names[n] == "Grip"]
+        self.later = {k: names[n - 1] for k, n in shut.items() if n is not None and names[n] != "Grip"}
+        self.way, self.done = {}, False
+        self.log = ctl.log["anew"] = dict(on=sight.at is not None, hands=[])
+
+    def reckon(self, name, hands, touched):
+        """-> {hand: m, the correction for the grip as it looks from here}"""
+        ctl, v, out = self.ctl, self.sight, {}
+        x = float(ctl.plain.base[0]) if ctl.plain.base else 0.
+        for k in hands:
+            q, _ = ctl.moved(k, ctl.plain.q[k], ctl.trim[k], ctl.shift[k])
+            off = v.form.anew(k, ctl.k * ctl.step_s, x, q, np.array(ctl.reading.q[k], dtype=float), ctl.trim[k][:3], touched)
+            good = np.linalg.norm(off) <= v.s.most
+            self.log["hands"].append(dict(at=name, hand=k, was_mm=np.round(1e3 * v.goals[k][:3], 2).tolist(), now_mm=np.round(-1e3 * off, 2).tolist(), used=bool(good)))
+            if good:
+                out[k] = np.array([*-off[:2], v.goals[k][2] if touched else -off[2], 0.])
+        return out
+
+    def before(self, name):
+        ctl, v = self.ctl, self.sight
+        if v.form is None or not v.goals or ctl.attempt > 1:
+            return
+        if name == "Enter" and not self.done and ctl.n > v.left:        # another part has sent commands since sight was done
+            self.done = True
+            new = self.reckon(name, [k for k in self.first if k in v.goals], True)
+            more = {k: ctl.trim[k] - v.goals[k] * v.now[k] for k in new}
+            v.goals.update(new)
+            v.fits.update({k: v.fit(k) for k in new})
+            v.now.update({k: v.share(k) for k in new})
+            for _ in range(round(v.s.anew / ctl.step_s)):
+                yield ctl.wait("Sight again")       # not "Sight": there the camera would take a frame
+            if new:
+                yield from ctl.glide("Sight again", {k: v.goals[k] * v.now[k] + more[k] for k in new})
+        for k, at in self.later.items():
+            if name == at and k in v.goals and k not in self.way:
+                self.way.update({k: (v.goals[k].copy(), g) for k, g in self.reckon(name, [k], False).items()})
+
+    def during(self, name, u):
+        ctl, v, w = self.ctl, self.sight, min(1., max(0., (u - .1) / .8))
+        for k, (old, new) in self.way.items():
+            if name == self.later[k] and (v.goals[k] != new).any():
+                goal = new.copy() if w == 1. else old + (new - old) * w ** 3 * (10 - 15 * w + 6 * w * w)
+                ctl.trim[k] += (goal - v.goals[k]) * v.now[k]
+                v.goals[k] = goal
