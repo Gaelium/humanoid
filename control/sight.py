@@ -142,7 +142,8 @@ class Sight(Edge):
 
     def before(self, name):
         yield from self.stop(name)
-        self.left = self.ctl.n
+        if self.s.sent:
+            self.left = self.ctl.n
 
     def stop(self, name):
         ctl, s = self.ctl, self.s
