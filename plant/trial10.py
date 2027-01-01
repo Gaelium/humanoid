@@ -369,7 +369,7 @@ def show(step, z, batch, commit):
             for c in PLAN["jobs"][robot]:
                 some = [x for x in by[g] if x[0] == robot and x[1][2] == c]
                 print(f"{g} {robot} {c}: {delivered(some)[0]} -> {delivered(some)[1]} of {len(some)}, above 10 N {presses(some)[0]} -> {presses(some)[1]}")
-    cuts = {g: by[g] for g in GROUPS} | {"both groups": all_} | {f"{t}s alone" if t != "handoff" else "hand-overs alone": [x for x in all_ if task(x) == t] for t in TASKS}
+    cuts = {g: by[g] for g in GROUPS} | {"both groups": all_} | {f"{dict(handoff='hand-overs', palmbrush='palm brushes').get(t, t + 's')} alone": [x for x in all_ if task(x) == t] for t in TASKS}
     cuts |= {"without hand-overs": [x for x in all_ if task(x) != "handoff"], "without racks": [x for x in all_ if task(x) != "rack"]}
     print("\ndelivered with touch, runs won and lost, and delivered runs above 10 N, each robot apart")
     for what, some in cuts.items():
