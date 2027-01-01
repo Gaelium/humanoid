@@ -82,7 +82,7 @@ def pool(step):
     """{(set, index): task} that may be drawn, in the order of the rule."""
     if step not in PLAN["draw"]:
         raise ValueError(f"STEP is one of {', '.join(PLAN['draw'])}")
-    names = unused.left(but=STEP) if step == STEP else {tuple(k) for k in candidate8.noted()["joint"]["run"]}
+    names = unused.left(but=STEP, before=10) if step == STEP else {tuple(k) for k in candidate8.noted()["joint"]["run"]}
     task = {k: unused.pool()[k][0] for k in names}
     return {k: task[k] for k in sorted(task, key=lambda k: hashlib.sha256(f"round9|{step}|{k[0]}|{k[1]}".encode()).hexdigest()) if task[k] in TASKS}
 

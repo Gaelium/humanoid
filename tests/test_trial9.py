@@ -86,6 +86,7 @@ class Fake(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.folder = Path(d.name)
         self.patch(mock.patch.object(unused, "NEXT", self.folder / "r9"))
+        self.patch(mock.patch.object(unused, "LAST", self.folder / "r10"))                      # what round 10 has run counts as unused here
 
     def patch(self, p):
         p.start()

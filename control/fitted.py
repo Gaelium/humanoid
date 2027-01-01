@@ -3,7 +3,7 @@ OUT by its one trial on 40 fresh requests (plant/plan9.json, plant/jobs/r9/secon
 (37 of 40 on the robot as drawn without injected errors, where candidate 7 has 38), and there were four presses above 10 N too many (17 delivered runs of 360, where 13 were allowed). No candidate has it on.
 WHAT IS WRONG IN IT (plant/aside9.py, why): ``told`` reckons the play at the grip from the program, which doesn't know the way of the hand that feels for the table beside a dish; and it reckons with none for a hand that still rests.
 THE THIRD FORM (study 22, setting ``sent`` of the option sight, off by default) is this one with that reckoned once more, ``anew``, from how the joints stand to the last command that was really sent and from what the robot itself is about to send.
-It met its bar on the one half of used requests on which it was counted and would have missed it on the other (study22/lists.py): it wins articles in tight furniture, and on bowls and plates better hands win nothing. No fresh request has seen it, and no candidate has it on.
+It met its bar on the one half of used requests on which it was counted and would have missed it on the other (study22/lists.py): it wins articles in tight furniture, and on bowls and plates better hands win nothing. No fresh request has seen it, and no candidate has it on. Its one trial, for one article in one hand and for hand-overs alone, is plant/trial10.py.
 
 The first form lays a stiff hand at the joints as commanded over the points near it and moves it until it fits. Laid open one by one, its wrong looks had four causes, and each has its answer here:
 

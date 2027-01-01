@@ -45,7 +45,7 @@ INSIDE = {("wide", "stem")}      # settings of a switch that are a step of their
 DETAILS = {("feel", "far"): "far places", ("feel", "over"): "a way over dishes", ("centre", "share"): "a hand that gives way", ("gentle", "stand"): "loosely held bins", ("gentle", "fade"): "slow letting go",
            ("gentle", "follow"): "following bins down", ("gentle", "level"): "level hands",
            ("gentle", "firm"): "a firm grip before the lift", ("gentle", "edge"): "slow first edges", ("gentle", "middle"): "an eye for the middle of a bin",
-           ("centre", "rest"): "hands that stand still", ("sight", "second"): "the play of its joints reckoned in", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
+           ("centre", "rest"): "hands that stand still", ("sight", "second"): "the play of its joints reckoned in", ("sight", "sent"): "that play reckoned once more from what it sent", ("force", "near"): "22 N on some dishes", ("force", "box"): "20 N on boxes"}        # the settings of round 7 in the small print, in plain words. The numbers are those of plant/plan7.py
 AT = dict(cup="with cups", mug="with mugs", bowl="with bowls", plate="with plates", spoon="with spoons", block="with blocks", scrubber="with sponges", drawer="at drawers", cupboard="at cupboards", shelf="at shelves",
           handoff="with boxes", bin="with bins", sink="at the sink", rack="at the dish rack", palmbrush="with brushes")         # where a switch holds that plant/candidate8.py asks for some tasks only (control/__init__.py, chosen)
 ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the picture does not show it. Thin things on it are mostly missed",
@@ -56,6 +56,7 @@ ASSUMED = dict(tops="Assumed, not seen: every side counter is level where the pi
                wipe="Assumed, not felt: a sponge or brush drags on the table with half of what it is pressed with",
                sight="Assumed: the hands look as drawn and do not shine. A moved camera is then corrected in full, a turned one in part",
                fitted="Assumed: the joint sensors show the play of the gears, about the same in all joints. A robot that has turned does not notice it",
+               sent="Assumed: each joint has gone where the robot sent it, and lies on the side of its play from which it came",
                reread="Assumed, not seen: nothing hangs under a shelf lower than its front edge, and small round things there are the cans",
                stroke=f"For a wipe the robot plans {1e3 * controllers.STROKE:.0f} mm if it can, because the test asks for {WIPED_MM:.0f} mm. That says nothing about a cleaner table",
                **dict.fromkeys(("dry", "deeper", "loft", "share"), "Assumed, not seen: brushes like the simulated one, boxes as wide as they look, hands a bit low, the room as far off as the object"),
