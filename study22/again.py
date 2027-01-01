@@ -1,12 +1,12 @@
 """The third form of sight (control/sight.py, Anew) over the stored looks of study 18 and round 9, without the simulator. Simulated data, camera controller, used requests only.
 
-    python -m study22.again count HALF BATCH ... FILE        HALF: find, check or all; BATCH: finished lists of candidate 8 whose runs study18/record.py has kept (s18-looks1, r9-second); FILE: gets a row for every run
+    python -m study22.again count HALF BATCH ... FILE        HALF: find, check or all; BATCH: finished lists whose runs study18/record.py has kept (s18-looks1 and s18-second1, r9-try, r9-second); FILE: gets a row for every run
 
 Why not study18/second.py: the third form reckons with the commands that the hand sends while it feels for the table beside a dish, and no stored look has those. So the whole controller plays its program here against a robot of
 joints with play, and nothing else of physics: every joint stands within half the play of its command, where the last motion has left it. At a look it gets the stored frame, and its joints stand to the commands as they did in the stored
 run. The size of the play is the middle of what those five joints showed. The table answers at the height at which it did in the stored run. The run ends here when the last hand has begun to close.
 A hand counts as in study18/looks.py: the correction in force as its jaws begin to close, and what the hand was off there in the stored run.
-WHAT THIS CAN'T SAY. The offset at the grip is that of a run in which the hand stood a few mm elsewhere. Friction, sag and servos that stand off by themselves are only in the readings of the looks. Nothing here says that a run is delivered.
+WHAT THIS CAN'T SAY. The offset at the grip is that of the run of the second form, in which the hand stood a few mm elsewhere, so a joint may have come to lie on the other side of its play. Friction, sag and servos that stand off by themselves are only in the readings of the looks. Nothing here says that a run is delivered.
 """
 from collections import defaultdict
 import hashlib
@@ -136,22 +136,23 @@ def made(run):
 
 # --- the count ------------------------------------------------------------------------------------------------
 def count(which, *batches, out=None):
-    """Plays every run of candidate 8 in these lists with the third form, and with the second where the third does something of its own -> rows. ``out``: a file that gets every row at once and is gone on with"""
+    """The dishes and hand-overs of these lists, of which alone the third form does something of its own, played with it over the runs of the second form -> rows. So ``second`` is what the hands were off in the loop itself. ``first``: in the run
+    of candidate 8 with the same errors, where there is one. ``out``: a file that gets every row at once and is gone on with"""
     done = [json.loads(x) for x in open(out)] if out and Path(out).exists() else []
-    have = {x["run"] for x in done}
+    have, first = {x["run"] for x in done}, {}
     for batch in batches:
-        for run, p, r in stored(batch, which):
-            second = (p["options"]["sight"] if isinstance(p["options"]["sight"], dict) else {}).get("second")
-            if run.id in have or second or p["keep"].get("variant"):
+        name = lambda run, p, r: (run.set, run.index, run.robot, r["condition"]["name"], p.get("draw", 0))
+        mine = [(run, p, r) for run, p, r in stored(batch, which) if run.task in ("bowl", "plate", "handoff") and not p["keep"].get("variant")]
+        second = lambda p: bool((p["options"]["sight"] if isinstance(p["options"]["sight"], dict) else {}).get("second"))
+        first.update({name(*x): error(x[0], x[2], made(x[0])) for x in mine if not second(x[1])})
+        for run, p, r in mine:
+            if run.id in have or not second(p):
                 continue
-            log, row = r["metrics"].get("controller") or {}, dict(run=run.id, batch=batch, set=run.set, index=run.index, task=run.task, robot=run.robot, condition=r["condition"]["name"], draw=p.get("draw", 0), ok=bool(r["delivered_with_touch"]), acts=False)
-            row["first"] = {k: v.tolist() for k, v in error(run, r, made(run)).items()}
-            goals, told, why, _ = play(run, p["options"], log, FORMS["third"])
-            row["third"] = {k: v.tolist() for k, v in error(run, r, goals).items()}
-            row["why"], row["second"] = why, row["third"]
-            if (told.get("anew") or {}).get("hands"):
-                row["acts"] = True
-                row["second"] = {k: v.tolist() for k, v in error(run, r, play(run, p["options"], log, FORMS["second"])[0]).items()}
+            goals, told, why, _ = play(run, p["options"], r["metrics"].get("controller") or {}, FORMS["third"])
+            row = dict(run=run.id, batch=batch, set=run.set, index=run.index, task=run.task, robot=run.robot, condition=r["condition"]["name"], draw=p.get("draw", 0), ok=bool(r["delivered_with_touch"]), why=why, hands=(told.get("anew") or {}).get("hands") or [])
+            first_ = first.get(name(run, p, r)) or {}
+            for f, v in dict(first=first_, second=error(run, r, made(run)), third=error(run, r, goals)).items():
+                row[f] = {k: x.tolist() for k, x in v.items()}
             done.append(row)
             if out:
                 with open(out, "a") as f:
@@ -160,20 +161,20 @@ def count(which, *batches, out=None):
 
 
 def show(rows_, limit=looks.WRONG):
-    """Hands off by more than ``limit`` mm, candidate 8, second and third form. A hand counts where all three came to its grip"""
-    table = defaultdict(lambda: [0] * 5)
+    """Hands that are off sideways by more than ``limit`` mm, and by more than that in all. In height a hand on a dish goes by its touch and not by sight, so that only the first count says something of it. A hand counts where all forms came to its grip"""
+    table = defaultdict(lambda: np.zeros(7, dtype=int))
     for x in rows_:
         cam = "turned camera" if x["condition"].endswith("-turned") else "moved camera or no error"
-        for k in x["first"]:
-            if k not in x["third"] or k not in x["second"]:
+        for k in x["third"]:
+            if k not in x["second"] or k not in x["first"]:
                 continue
-            bad = [float(np.linalg.norm(x[f][k])) > limit for f in ("first", "second", "third")]
-            for title in (f"{x['robot']}, {cam}", f"all, {cam}", "all", *([f"where the third form acts, {cam}", f"where it acts, {x['task']}, {cam}"] if x["acts"] else [])):
-                for n, v in enumerate((*bad, 1, x["acts"])):
-                    table[title][n] += v
-    for title, (a, b, c, n, _) in sorted(table.items()):
-        print(f"{title:52} hands more than {limit:g} mm off: candidate 8 {a:3}, second form {b:3}, third form {c:3} of {n}")
-    return {k: v[:4] for k, v in table.items()}
+            v = [np.array(x[f][k]) for f in ("first", "second", "third")]
+            row = [*(float(np.hypot(*z[:2])) > limit for z in v), *(float(np.linalg.norm(z)) > limit for z in v), 1]
+            for title in (f"all, {cam}", f"{x['task']}, {cam}", f"{x['robot']} robot, {cam}"):
+                table[title] += row
+    for title, (a, b, c, d, e, f, n) in sorted(table.items()):
+        print(f"{title:44} hands off by more than {limit:g} mm sideways: candidate 8 {a:3}, second form {b:3}, third form {c:3} of {n}; in all three directions {d:3}, {e:3}, {f:3}")
+    return {k: v.tolist() for k, v in table.items()}
 
 
 if __name__ == "__main__":

@@ -10,6 +10,9 @@ delivers    as many that candidate 8 delivers in all six conditions: for each of
 built       requests of study 18 and of round 9 on which the form is built and its faults are looked for: the bowls and plates with a hand that feels beside them whose stored runs have both older forms, and one hand-over. They belong
             to neither half and no count over them is one
 THE HALVES go by requests: loses and delivers each by themselves, by task and then by sha256("study22|SET|INDEX"), alternately into find and check.
+THE BAR, written on 1 January 2027 before one run of the third form in the loop had ended: counted once on the half check of loses and delivers together (45 requests, each in six conditions, beside the stored runs of candidate 8) the form
+has to win more runs than it loses in the conditions with injected errors, none of the two cameras, moved and turned, may come out with fewer delivered runs than candidate 8, and delivered runs above 10 N may not be more.
+What it does on the other half is told beside it and decides nothing. 45 requests of which half were picked because candidate 8 loses them lean towards a win by chance: a run that hangs on a hair falls the other way in any change.
 The stored looks of study 18 keep their own halves (study18/lists.py), those of round 9 go by the same rule as above.
 """
 import functools
