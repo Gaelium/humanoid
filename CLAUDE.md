@@ -643,6 +643,17 @@ in this phase unless you are package 1; if one would help, describe it under req
 - **The goal of a hand-over stays as the scorer has it,** although it moves against a sideways shift of the scene (`destination()` in `robot/home_motion.py`): a run can miss it by about twice the shift through no fault of the hand. Changing it now would move every published count. It makes hand-overs look worse, never better.
 - **What the check of the frames can't see** stands in the header of `score/looks.py`. Whoever changes `plant/frames.py`, `plant/attempts.py`, `score/run.py` or `score/controllers.py` has the trace repeated by an agent who did not write the change.
 
+**Track orders, 1 January 2027, 02:15 UTC (lead), after the gate of candidate 8 was read once** (`p3r-r8`, `p3r-r8-turned`, commit `3c7a9a607`, kept in `plant/jobs/r8/candidate8.json`).
+
+- **Candidate 8 misses two of its seven bars,** round 6 against candidate 8 of 600: firstbuild 493 to 527 (513 asked for, met), firstbuild-turned 493 to 507 (513, MISSED), mid 530 to 535 (538, MISSED), none 548 to 549 (548, met),
+  firstbuild-high 511 to 522 (511, met); delivered runs above 10 N on once02 and once03 93 to 51 of 1,200 (93 allowed, met), on dev150 and once01 110 to 39 (110, met). No bar moves and candidate 8 is not claimed. Round 6 stays the best checked
+  controller. The two lists are read, so their runs may be used for studies now.
+- **The second form of `sight` (round 9) is out:** on 40 fresh requests it halves the hands that stand more than 4 mm off (170 to 78 of 459, turned camera 86 to 50 of 153; not on plates, 14 to 17 of 36), but misses the bar on deliveries by one run and
+  the bar on presses by four. It stays in the code, off. Hands that stand nearer did not deliver more. Known cause of its wrong hands beside dishes: it reckons the play of the joints from the program and not from the commands that were sent.
+- **Leave for round 10:** one step for each of these losses of candidate 8, each found on used requests, each with a trial of its own on fresh ones: the way in (the hand touches a tine, a sink lip or a wall), dishes that slip while they are
+  carried, the third and last form of `sight` (play from the commands sent), and requests without a plan or with an article that isn't seen (44 of 600 fail for that in all conditions, 19 of them shelves). Then candidate 10 and the same gate with the same bars.
+- **The goal of a hand-over still stays as the scorer has it.** Five of the 23 first builds that candidate 8 loses but delivers without errors are hand-overs, four let go 25 to 34 mm from that goal. No step may aim at the scorer's goal to get round this.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
