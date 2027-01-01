@@ -13,6 +13,9 @@ THE HALVES go by requests: loses and delivers each by themselves, by task and th
 THE BAR, written on 1 January 2027 before one run of the third form in the loop had ended: counted once on the half check of loses and delivers together (22 and 22 requests, each in six conditions, beside the stored runs of candidate 8) the form
 has to win more runs than it loses in the conditions with injected errors, none of the two cameras, moved and turned, may come out with fewer delivered runs than candidate 8, and delivered runs above 10 N may not be more.
 What it does on the other half is told beside it and decides nothing. 44 requests of which half were picked because candidate 8 loses them lean towards a win by chance: a run that hangs on a hair falls the other way in any change.
+A SECOND READING, written after the half find was read (s22-find) and before a run of the half check (s22-check) had begun: on find the form won 18 runs and lost 4 on articles other than bowls and plates, and on these two it won 4 and lost 13, 10 of
+these because the dish slips between hands that stand right while it is carried. So the half check is read a second time without bowls and plates, which then keep the sight of candidate 8. It is a second look at the same data and no bar: the bar above
+is read on all requests.
 The stored looks of study 18 keep their own halves (study18/lists.py), those of round 9 go by the same rule as above.
 """
 import functools

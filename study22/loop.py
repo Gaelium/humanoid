@@ -125,9 +125,9 @@ def read(*batches):
         if "broken" in x:
             print("NO RESULT", x)
     every = [x for x in every if "broken" not in x]
-    groups_ = sorted({x["why"] for x in every}) + ["all"]
+    groups_ = sorted({x["why"] for x in every}) + ["all", "without bowls and plates"]
     for g in groups_:
-        mine = [x for x in every if g in ("all", x["why"]) and x["first"]]
+        mine = [x for x in every if g in ("all", x["why"], "without bowls and plates" if x["task"] not in ("bowl", "plate") else None) and x["first"]]
         if not mine:
             continue
         print(f"\n{g}: {len({(x['set'], x['index']) for x in mine})} requests")
