@@ -48,7 +48,8 @@ room) 75 and 128. Known met both targets there, with 135 at mid. Its table: `git
 
 ## Next, until about 1 January 2027 (owner away from the robot)
 
-Running now: round 10 of package 3. Four studies on requests already used look at what round 8 still loses: hands that touch a rack, a sink edge or a wall on the way in, dishes that slip while they are carried, a third form of the look at the own hands, and requests without a plan or with an article the camera misses (44 of 600, 19 of them shelves). What helps gets one trial on fresh requests.
+Running now: round 10 of package 3. Four studies looked at what round 8 still loses. Two found no step that holds (hands that touch something on the way in, dishes that slip while they are carried), a third is too small to show on the requests left (no plan, or the camera misses the article). The fourth, a last form of the look at the own hands, gets one trial on fresh requests, for 11 tasks without bowls, plates, bins and shelves. By its own forecast it more likely goes out than stays, because it presses harder.
+Answers of the lead before its draw: the trial covers the tasks of one hand too, where the form is nearly the one that round 9 put out; at most 4 more delivered runs above 10 N than round 8 over 486 runs, as an allowance for chance; a miss ends this line.
 Rounds 7 to 9 are no verified gain. A successor that passes the 600 requests is claimed on new unseen ones.
 
 ## Blocked until the owner is back
