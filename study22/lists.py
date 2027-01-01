@@ -1,0 +1,73 @@
+"""Study 22, the third and last form of sight: which requests, and into which half each goes. Simulated, camera controller, USED requests only.
+
+    python -m study22.lists names                 the groups and halves, names only
+    python -m study22.lists jobs GROUP [HALF]     the jobs, GROUP: built, gate. Entry study22.loop:one, --track pkg3 --priority 25 --timeout 7200
+
+WRITTEN DOWN AND COMMITTED ON 1 JANUARY 2027 BEFORE A LINE OF THE THIRD FORM WAS WRITTEN. The two lists of the gate of candidate 8 (p3r-r8, p3r-r8-turned) had been read by then, by the lead and by the author of this file.
+loses       every request of the four open sets that candidate 8 delivers without errors and doesn't deliver under mid, firstbuild or firstbuild-turned. Without the four shelves, which get no sight, and without the four
+            hand-overs of which every lost run was let go 25 to 35 mm from the goal of the scorer (once03 70, 85, 130, 145): by the orders of the lead those are no losses to mend. 45 requests
+delivers    as many that candidate 8 delivers in all six conditions: for each of loses one of the same task and, where there is one left, of the same kind of room, in the order of sha256("study22|SET|INDEX")
+built       requests of study 18 and of round 9 on which the form is built and its faults are looked for: the bowls and plates with a hand that feels beside them whose stored runs have both older forms, and one hand-over. They belong
+            to neither half and no count over them is one
+THE HALVES go by requests: loses and delivers each by themselves, by task and then by sha256("study22|SET|INDEX"), alternately into find and check.
+The stored looks of study 18 keep their own halves (study18/lists.py), those of round 9 go by the same rule as above.
+"""
+import functools
+import hashlib
+import json
+import sys
+
+from plant import candidate8
+
+SIX = ["none", "mid", "firstbuild", "firstbuild-high", "mid-turned", "firstbuild-turned"]
+LOST = "mid", "firstbuild", "firstbuild-turned"
+GOAL = {("once03", i) for i in (70, 85, 130, 145)}
+STORED = "p3r-r8", "p3r-r8-turned"
+BUILT = {("fresh7", 43): "s18-second1", ("fresh7", 23): "r9-try", ("homesfour", 128): "r9-second", ("fresh7", 88): "r9-second", ("fresh7", 106): "r9-second", ("homesthree", 160): "r9-second"}
+
+
+def sha(name, index):
+    return hashlib.sha256(f"study22|{name}|{index}".encode()).hexdigest()
+
+
+@functools.lru_cache(None)
+def gate():
+    """{(set, index): {condition: row of plant.candidate8}} of the two lists of the gate"""
+    out = {}
+    for batch in STORED:
+        for p, _, _, _, rows in candidate8.lines(batch):
+            out.setdefault((p["set"], p["index"]), {}).update(rows)
+    return out
+
+
+def groups():
+    """{"loses" or "delivers": {(set, index): task}}"""
+    all_ = gate()
+    task = {k: v["none"]["task"] for k, v in all_.items()}
+    order = sorted(all_, key=lambda k: sha(*k))
+    loses = [k for k in order if all_[k]["none"]["ok"] and not all(all_[k][c]["ok"] for c in LOST) and task[k] != "shelf" and k not in GOAL]
+    good, taken = [k for k in order if all(all_[k][c]["ok"] for c in SIX)], []
+    for k in loses:
+        some = [x for x in good if task[x] == task[k] and x not in taken]
+        taken.append(next((x for x in some if all_[x]["none"]["familiar"] == all_[k]["none"]["familiar"]), some[0]))
+    return dict(loses={k: task[k] for k in loses}, delivers={k: task[k] for k in taken})
+
+
+def halves(some):
+    """{(set, index): task} -> {(set, index): "find" or "check"}"""
+    return {k: ("find", "check")[n % 2] for n, k in enumerate(sorted(some, key=lambda k: (some[k], sha(*k))))}
+
+
+if __name__ == "__main__":
+    what, *more = sys.argv[1:] or ["help"]
+    if what == "names":
+        for group, some in groups().items():
+            half = halves(some)
+            for h in ("find", "check"):
+                print(f"{group}, {h}, {sum(v == h for v in half.values())}: " + ", ".join(f"{some[k]} {k[0]} {k[1]}" for k in half if half[k] == h))
+    elif what == "jobs":
+        from . import loop
+        for p in loop.jobs(*more):
+            print(json.dumps(p))
+    else:
+        print(__doc__)
