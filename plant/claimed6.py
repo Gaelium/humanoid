@@ -103,8 +103,8 @@ def size(counts=(300, 150), won=(3, 4, 5, 6, 7, 8), lost=1):
     return [f"    {text:28s}" + "".join(f"{x:>7}" for x in xs) for text, xs in rows]
 
 
-def tried(names):
-    """The jobs of these batches that have more than one result line, each as its last line without the record, with ``ends``: how its tries ended, in order. A job that the queue put back when it was
+def tried(names, least=2):
+    """The jobs of these batches that have at least so many result lines, each as its last line without the record, with ``ends``: how its tries ended, in order. A job that the queue put back when it was
     stopped has no line for that."""
     from simq import store
     out = {}
@@ -114,7 +114,7 @@ def tried(names):
                 key = sets.print_of(x["params"])
                 ends = out[key]["ends"] if key in out else []
                 out[key] = dict({k: x.get(k) for k in ("params", "status", "error", "commit")}, ends=[*ends, x["status"]])
-    return [z for z in out.values() if len(z["ends"]) > 1]
+    return [z for z in out.values() if len(z["ends"]) >= least]
 
 
 def against(r):

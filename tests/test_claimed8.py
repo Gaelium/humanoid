@@ -41,7 +41,7 @@ class Plan(unittest.TestCase):
         self.assertNotIn("only_if", z)
         self.assertEqual(sorted(x.split(":")[1].strip() for x in z["gate"] if x.startswith("MISSED")), ["firstbuild-turned", "mid"])
         self.assertEqual(len(z["gate"]), 7)
-        for x in ("missed, in two of its seven bars", "the owner decided on 2 January 2027", "after the gate was read and before a set was drawn"):
+        for x in ("missed, in two of its seven bars", "the owner decided on 2 January 2027", "after the gate was read and before a set was drawn", "The chance of each comparison by the gate was known then"):
             self.assertIn(x, c.DECISION)
         self.assertIn("Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid, and is claimed all the same by the decision of the owner", c.SAY)
 
@@ -51,6 +51,9 @@ class Plan(unittest.TestCase):
         self.assertNotIn("(5)", c.SAY)
         for x in (*c.SETS, "600 requests", "outboard155", "broad", "level 5 percent", "in this fixed order", "the wrong way round, ends the list", "mid at least 540", "firstbuild at least 450 of 600 of the brief", "firstbuild at least 510 of our own"):
             self.assertIn(x, c.SAY)
+        for x in ("All runs are simulated. ", "The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order", "above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported in the same way"):
+            self.assertIn(x, c.SAY)
+        self.assertNotIn("presses", c.SAY)                                                  # they are reached or missed, by rule 6, and not among the secondary numbers
         self.assertFalse(set('"$`\\\n') & set(c.SAY))                                      # it goes through a shell
         self.assertEqual(c.SAY, c.SAY.strip())
 
@@ -139,7 +142,30 @@ class Chance(unittest.TestCase):
             self.assertEqual(z[key]["requests"], 600)
             for (alone, _), r in zip(z[key]["chances"]["as counted"], z[key]["of_1000"]):
                 self.assertAlmostEqual(alone, compare.power(600, (r["won"] + r["lost"]) / 1e3, (r["won"] - r["lost"]) / 1e3), delta=.03)
-        self.assertIn("the sets, which only the lead draws, claims and opens", z["missing"])
+        self.assertEqual(z["missing"], ["the sets, which only the lead draws, claims and opens"])
+        self.assertIn("two separate agents on 2 January 2027, at commit c9280b5a", z["read"])
+
+    def test_what_the_change_of_the_order_does(self):
+        """The numbers of DECISION: the comparison without presses, third in the order of 31 December and second now, by the counts of the gate."""
+        for x in ("comes out in only about 45 of 100 claims", "comes out in 99 or more", "in about 97 of 100 in the new order and in about 45 in the old one"):
+            self.assertIn(x, c.DECISION)
+        z = json.loads(c.FILE.read_text())
+        old = copy.deepcopy(z)
+        for how, _ in old["chance_by_the_gate"]["changes"]:
+            how[1], how[2] = how[2], how[1]
+        with mock.patch.object(c, "DRAWS", 6000), mock.patch.object(c, "FILE", mock.Mock(read_text=lambda: json.dumps(old))):
+            before = c.size()["chances"]["unsure"]
+        self.assertAlmostEqual(before[1][0], .45, delta=.03)
+        self.assertAlmostEqual(before[2][1], .45, delta=.03)
+        self.assertEqual([x[k] for x, k in zip(z["chance_by_the_gate"]["chances"]["unsure"][1:3], (1, 0))], [.97, .45])
+
+    def test_the_chances_in_the_docstring(self):
+        z, text = json.loads(c.FILE.read_text()), " ".join(c.__doc__.split())
+        gate, fresh = ([round(100 * alone) for alone, _ in z[key]["chances"]["unsure"]] for key in ("chance_by_the_gate", "chance_by_fresh_trials"))
+        self.assertEqual((gate[0], fresh[0], fresh[1]), (97, 92, 93))
+        self.assertGreaterEqual(gate[1], 99)
+        self.assertIn('("unsure", alone: 97 and 99 or more of 100 claims, by the trials on fresh requests 92 and 93)', text)
+        self.assertIn("the darker one ({} and {}, by the trials {} and {})".format(*gate[2:], *fresh[2:]), text)
 
     def test_the_gate_as_the_lead_named_its_chances(self):
         """About 97, 99, 45 and 19 of 100 claims, in the new order, by the 600 requests of the gate."""
@@ -227,23 +253,27 @@ class Reader(unittest.TestCase):
         for x in ("7200 simulated runs of once04, once05, once06 and once07 from ", "NOT THE BATCHES OF THE CLAIM, which is read from once04-r8, once05-r8, once06-r8 and once07-r8: this is a rerun",
                   f"claims {', '.join(self.index[k]['claim'] for k in c.SETS)}: {c.SAY}\n",
                   f"\n{c.DECISION}. Missed: firstbuild-turned: 507 of 600 with touch, at least 513 asked for, round 6 had 493; mid: 535 of 600 with touch, at least 538 asked for, round 6 had 530. Met: 5 of 7\n",
-                  "\n(1) firstbuild, delivered with touch, candidate 8 against the candidate of round 6, with the turned camera 440 -> 460 of 600, won 24, lost 4, and with the moved one: 440 -> 480 of 600, won 44, lost 4, p = ",
+                  "\n(1) firstbuild, delivered with touch, candidate 8 against the candidate of round 6: 440 -> 480 of 600, won 44, lost 4, p = ",
                   "\n(2) firstbuild, delivered with touch and no press above 10 N, candidate 8 against the candidate of round 6: 400 -> 480 of 600, won 84, lost 4, p = ",
                   "\n(3) firstbuild-turned, delivered with touch, candidate 8 against the candidate of round 6: 440 -> 460 of 600, won 24, lost 4, p = ",
                   "\n(4) mid, delivered with touch, candidate 8 against the candidate of round 6: 536 -> 544 of 600, won 12, lost 4, p = ",
                   "lost once04 [3], once05 [3], once06 [3], once07 [3]; with the turned camera 400 -> 460 of 600", "\nWhat stands: (1), (2), (3)\n",
                   "  mid         544 of 600 (turned camera 540), target 540, of the brief: REACHED. 95% by request", "  firstbuild  480 of 600 (turned camera 460), target 450, of the brief: REACHED. 95% by request",
                   "  firstbuild  480 of 600 (turned camera 460), target 510, our own, of 31 December 2026: MISSED. 95% by request",
-                  "  delivered runs above 10 N over the four conditions with the moved camera: 160 -> 0 of 2400, not more than round 6: REACHED",
+                  "  delivered runs above 10 N over the four conditions without the turned camera: 160 -> 0 of 2400, not more than round 6: REACHED",
                   "\nnone: 4 of 600\n  LOST", f"  LOST {FULL[3]} once05 3, no step acts. Now: no_path, 0.0 s refused: no_path\n", "Runs that the controller cut short without breaking: none\nNo program of round 6 broke, so",
                   "\n(4) mid, delivered with touch, not claimed: 536 -> 544 of 600", "; with the turned camera 536 -> 540 of 600, won 8, lost 4\n", "reread acted on no request",
                   "camera, round6, the two with the turned camera: in 80 of 1200 runs the article was delivered and pressed above 10 N",
-                  "ON THE ROBOT AS DRAWN, which is no part of this claim, candidate 8 delivers fewer without injected errors: 51 -> 48 of 60 development requests", "dishes with 11, bins with 16, cartons with 20", "nothing can break"):
+                  "\nWhat stands: (1), (2), (3)\nON THE ROBOT AS DRAWN, which is no part of this claim, candidate 8 delivers fewer without injected errors: 51 -> 48 of 60 development requests\n", "dishes with 11, bins with 16, cartons with 20", "nothing can break"):
             self.assertIn(x, text)
         for x in ("NO CLAIM", "Left out", "NO RUN OF ITS OWN", "If those of round 6"):
             self.assertNotIn(x, text)
         self.assertEqual((data["stands"], data["copies"], data["broke"], data["left_out"], list(data["claims"])), ([1, 2, 3], 0, 0, 0, [*c.SETS]))
         self.assertEqual({k: [(x["set"], x["index"]) for x in xs] for k, xs in data["lost"].items()}, {k: [(name, 3) for name in c.SETS] for k in SIX})
+        self.assertEqual((data["lost_by_a_press"], data["on_the_robot_as_drawn"]), ({k: [] for k in SIX}, dict(no_part_of_the_claim=True, condition="none", round6=51, candidate=48, of=60)))
+        first = next(x for x in text.splitlines() if x.startswith("(1) firstbuild"))
+        self.assertTrue(first.endswith("; with the turned camera 440 -> 460 of 600, won 24, lost 4"), first)        # in the same sentence, behind the count that is tested
+        self.assertLess(first.index("p = "), first.index("turned"))
         more = {(z["group"], z["what"]): (z["a"], z["b"], z["n"]) for z in data["secondary"]}
         self.assertEqual({what for group, what in more if group == c.TOUCH}, {"none", "firstbuild-high", "mid-turned"})
         self.assertEqual({what for group, what in more if group == c.GENTLE}, {*SIX} - {"firstbuild"})
@@ -265,7 +295,19 @@ class Reader(unittest.TestCase):
                 self.assertIn(word, "\n".join(out))
                 self.assertEqual([x.endswith("NOT CLAIMED, because the list ended above. Its numbers stand below") for x in out[-3:]], [True] * 3)
                 self.assertLess(all_[4]["p"], .05)                                          # it would have come out
-                self.assertIn(", with the turned camera 440 -> 460 of 600", out[0])         # whatever comes of it
+                self.assertIn("; with the turned camera 440 -> 460 of 600", out[0])         # whatever comes of it
+
+    def test_what_only_the_column_without_presses_loses_is_named_too(self):
+        """Candidate 8 delivers 5 and 120 of each set with a press. Round 6 delivers 5 gently everywhere and 120 in some conditions, not as a first build, and 50 to 59 with a press of its own."""
+        mine = lambda p: p["planner"] == c.SIDES["candidate"]["camera"]["planner"]
+        lines = self.lines(self.usual, lambda p: 18.1 if mine(p) and p["index"] in (5, 120) else self.hard(p))
+        for r in lines[2 * 5 + 1]["record"]["runs"]:
+            r["metrics"]["press"].update(thing="board", t=31.25, phase="Land")
+        text, data = c.report([self.file(lines)])
+        self.assertEqual({k: [(x["set"], x["index"], x["press_N"]) for x in xs] for k, xs in data["lost_by_a_press"].items()}, {k: [(name, i, 18.1) for name in c.SETS for i in ((5, 120) if self.OLD[k] > 120 else (5,))] for k in SIX})
+        self.assertIn(f"\nfirstbuild: 4 of 600\n  PRESSED {FULL[5]} once04 5, no step acts. Now: delivered, 18.1 N on board at 31.2 s in Land\n  PRESSED {FULL[5]} once05 5, no step acts. Now: delivered, 18.1 N\n", text)
+        old = {(x["params"]["set"], x["params"]["index"]) for x in lines if not mine(x["params"]) and self.hard(x["params"])}
+        self.assertEqual(data["comparisons"][1]["losses"], len(data["lost_by_a_press"]["firstbuild"]) + sum((x["set"], x["index"]) not in old for x in data["lost"]["firstbuild"]))      # every loss of (2) has its cause in the text
 
     def queued(self, lines, lost):
         """As the queue writes them: a line for every try. ``lost``: {place in the list: how its first tries ended}"""
@@ -374,10 +416,10 @@ class Lead(unittest.TestCase):
     """The way of the lead by the lines of the docstring, from the draw to the development sets, with four throw-away sets of 15 requests in a throw-away checkout with a throw-away queue. The results are made up."""
     setUp, at, git, commit = (getattr(test_score_sets.Once, k) for k in ("setUp", "at", "git", "commit"))
     NAMES = dict(once04="tryfour", once05="tryfive", once06="trysix", once07="tryseven")
-    LINES = dict(draw="python -m score.sets once once04", folder="mkdir -p FOLDER && test -w FOLDER",
+    LINES = dict(draw="python -m score.sets once once04", ready="python -m plant.claimed8 ready REV", folder="mkdir -p FOLDER && test -w FOLDER",
                  claim='python -m score.sets claim once04 --commit REV --jobs plant/jobs/claim-r8-once04.jsonl --say "$(python -m plant.claimed8 say)" --out FOLDER/once04.jsonl',
                  submit="python -m simq submit --batch once04-r8 --track pkg3 --commit REV --entry score.run:one --timeout 7200 --priority 26 --jobs FOLDER/once04.jsonl",
-                 wait="python -m simq wait once04-r8", retry="python -m simq retry once04-r8", read="python -m plant.claimed8 read once04-r8 once05-r8 once06-r8 once07-r8 --out FILE", retire="python -m score.sets retire once04")
+                 wait="python -m simq wait once04-r8", errors="python -m plant.claimed8 errors once04-r8", retry="python -m simq retry once04-r8", read="python -m plant.claimed8 read once04-r8 once05-r8 once06-r8 once07-r8 --out FILE", retire="python -m score.sets retire once04")
 
     def do(self, step, name="once04", **words):
         """One line of the docstring, for one set, with other names, as Python reads it."""
@@ -394,7 +436,8 @@ class Lead(unittest.TestCase):
         text = " ".join(c.__doc__.split())
         places = [text.index(x) for x in self.LINES.values()]
         self.assertEqual(places, sorted(places))                                            # in this order, the folder before the claim: without it a claim spends a set and writes no list
-        self.assertIn("THAT COMMIT IS REV, for all four sets", text)
+        for x in ("THAT COMMIT IS REV, for all four sets", "go on only if it prints: four sets, shut", "EVERY JOB HAS TWO TRIES, AND THE FIRST TWO DECIDE", "ALTHOUGH THE QUEUE ITSELF NAMES simq results"):
+            self.assertIn(x, text)
 
     def work(self, db, ends=lambda p: "done", most=999):
         """The queue, played."""
@@ -406,30 +449,99 @@ class Lead(unittest.TestCase):
                 r["request"]["seed"] = None                                                 # the true one is in the shut set
             store.finish(db, row, "m", 0, how, 1., dict(record=record) if how == "done" else dict(record=None, error="made up"))
 
-    def test_from_the_draw_to_the_development_sets(self):
+    def begin(self):
+        """Four throw-away sets, drawn and committed. -> (the commit, the folder for the claimed lists, which is not there yet, the file of the reading)"""
         mine, work = tuple(self.NAMES.values()), self.root.parent
-        folder, out = work / "lists", work / "out.json"
         for p in (mock.patch.multiple(c, SETS=mine, REQUESTS=15, BATCHES=tuple(f"{k}-r8" for k in mine)), mock.patch.object(compare, "DRAWS", 1000), mock.patch.object(compare, "detectable", lambda *a: 0.),
                   mock.patch.multiple(store, HOME=work / "simq", REPO=self.root)):
             p.start()
             self.addCleanup(p.stop)
+        (self.root / "plant/jobs").mkdir(parents=True)
+        for other in mine:
+            (self.root / f"plant/jobs/claim-r8-{other}.jsonl").write_text(shell(c, "jobs", other))
         draw = sets.draw
         with mock.patch.object(sets, "draw", lambda name, n: draw(name, 15)):
-            for name in self.NAMES:
+            for name in ("once04", "once05"):
                 self.assertIn("15 requests", self.do("draw", name))
-        (self.root / "plant/jobs").mkdir(parents=True)
-        for name, other in self.NAMES.items():
-            (self.root / f"plant/jobs/claim-r8-{other}.jsonl").write_text(shell(c, "jobs", other))
-        rev = self.commit("four sets and the frozen controller")
-        self.assertIn("lists, the folder of --out, is not there", self.do("claim", REV=rev, FOLDER=folder))
-        self.assertEqual(sets.claims(), {})                                                 # and the set is still shut
-        folder.mkdir()
+            half = self.commit("the draw broke off after two sets")
+            self.assertEqual(self.do("ready", REV=half), f"REFUSED. STOP, claim nothing. trysix is not drawn in {half[:9]}; tryseven is not drawn in {half[:9]}")
+            self.assertIn("is taken", self.do("draw", "once04"))                            # so the loop goes on with the names that are left
+            for name in ("once06", "once07"):
+                self.assertIn("15 requests", self.do("draw", name))
+        self.assertIn(f"trysix is not drawn in {half[:9]}", self.do("ready", REV="HEAD"))    # drawn and not committed
+        return self.commit("four sets and the frozen controller"), work / "lists", work / "out.json"
+
+    def claim_and_submit(self, rev, folder):
         for name, other in self.NAMES.items():                                              # four claims from one commit, and nothing committed between them
             self.assertIn(f"{other} is open for claim {claimed6.number(other, rev, c)} and for nothing else: 30 jobs", self.do("claim", name, REV=rev, FOLDER=folder))
         self.commit("the four claims")
         for name in self.NAMES:
             self.assertIn(f"30 jobs added at {rev[:9]}, priority 26", self.do("submit", name, REV=rev, FOLDER=folder))
-        db = store.connect()
+        return store.connect()
+
+    def test_what_speaks_against_a_claim(self):
+        """Everything that would spend some of the four sets for nothing is found before the first is open."""
+        rev, folder, _ = self.begin()
+        self.assertEqual(self.do("ready", REV=rev), "four sets, shut\n")
+        self.assertEqual(shell(c, "ready"), "REFUSED. Which commit?")                        # an empty REV in the shell
+        self.assertEqual(self.do("ready", REV="0" * 40), f"REFUSED. STOP, claim nothing. {'0' * 40} is no commit")
+        path, vault = self.root / "plant/jobs/claim-r8-tryfive.jsonl", sets.home() / "tryseven.once"
+        for file, why in ((path, "plant/jobs/claim-r8-tryfive.jsonl is not the list of this plan"), (vault, "tryseven.once is not there, or is not the frozen set")):
+            kept, mode = file.read_bytes(), file.stat().st_mode
+            file.chmod(0o600)
+            file.write_bytes(kept[:-9])
+            self.assertEqual(self.do("ready", REV=rev), f"REFUSED. STOP, claim nothing. {why}")
+            file.write_bytes(kept)
+            file.chmod(mode)
+        (self.root / "plant/claim8.json").write_text("1\n")
+        self.commit("the plan after the draw")
+        self.assertEqual(self.do("ready", REV=rev), f"REFUSED. STOP, claim nothing. plant/claim8.json is not that of {rev[:9]}")
+        self.git("rm", "-q", "plant/claim8.json")
+        self.commit("and back")
+        self.assertEqual(sets.claims(), {})                                                 # it opened none of them
+        folder.mkdir()
+        self.do("claim", "once06", REV=rev, FOLDER=folder)
+        self.assertEqual(self.do("ready", REV=rev), "REFUSED. STOP, claim nothing. trysix has been opened for a claim")
+
+    def test_a_list_that_is_held(self):
+        """Its first five jobs fail, so the retry that lets it go is the first try of all others. Every job gets its two, the reader reads, and a third one changes nothing."""
+        rev, folder, out = self.begin()
+        folder.mkdir()
+        db, new = self.claim_and_submit(rev, folder), c.SIDES["candidate"]["camera"]["planner"]
+        with mock.patch.object(store, "kept", lambda folder: [dict(delivered_with_touch=True)]):        # the runs that a failed job had finished
+            self.work(db, lambda p: "error" if p["set"] == "trysix" else "done")
+        self.assertIn("python -m simq results trysix-r8", self.do("wait", "once06"))         # what the queue advises
+        self.assertIn("delivered_with_touch", shell(simq, "results", "trysix-r8"))           # and what that would show
+        said = self.do("errors", "once06")
+        self.assertIn("trysix 0, round6: error. made up\ntrysix 0, candidate: error. made up\n", said)
+        self.assertTrue(said.endswith("trysix-r8: 5 jobs without a result, 5 of them after one try only; 25 jobs have not finished; it is HELD, and only a retry lets the others start\n"
+                                      "Retry it, when nothing of it runs any more: python -m simq retry trysix-r8\n"), said)
+        self.assertNotIn("delivered", said)
+        self.assertEqual(self.do("errors", "once04"), "tryfour-r8: 0 jobs without a result\nNo retry is needed\n")
+        self.assertEqual(self.do("retry", "once06"), "5 requeued\n")
+        self.work(db, lambda p: "timeout" if p["index"] == 9 or p["index"] == 0 and p["planner"] == new else "done")
+        said = self.do("errors", "once06")
+        self.assertIn("trysix 0, candidate: error, then timeout. made up\ntrysix 9, round6: timeout. made up\n", said)
+        self.assertIn("trysix-r8: 3 jobs without a result, 2 of them after one try only\nRetry it", said)
+        self.assertIn("REFUSED. 2 jobs left no result, the first: timeout", self.do("read", FILE=out))
+        self.assertEqual(self.do("retry", "once06"), "3 requeued\n")
+        self.work(db)
+        self.assertEqual(self.do("errors", "once06"), "trysix-r8: 0 jobs without a result\nNo retry is needed\n")
+        said, data = self.do("read", FILE=out), json.loads(out.read_text())
+        self.assertIn("NO RESULT AFTER ONE RETRY, 1 jobs.", said)
+        self.assertIn("camera candidate, trysix 0 (error, then timeout, then done)", said)    # it delivered at its third try, and that doesn't count
+        self.assertEqual([(z["a"], z["b"]) for z in data["comparisons"]], [(36, 55)] * 4)
+        self.assertEqual(shell(c, "errors", "trysix"), "REFUSED. No job of trysix has ended")
+        self.assertEqual(shell(c, "errors"), "REFUSED. Of which batch?")
+
+    def test_from_the_draw_to_the_development_sets(self):
+        mine = tuple(self.NAMES.values())
+        rev, folder, out = self.begin()
+        self.assertEqual(self.do("ready", REV=rev), "four sets, shut\n")
+        self.assertIn("lists, the folder of --out, is not there", self.do("claim", REV=rev, FOLDER=folder))
+        self.assertEqual(sets.claims(), {})                                                 # and the set is still shut
+        folder.mkdir()
+        db = self.claim_and_submit(rev, folder)
         self.assertEqual({(b["timeout"], b["commit_sha"], b["entry"]) for b in db.execute("select * from batches")}, {(7200., rev, "score.run:one")})
         self.work(db, most=35)
         self.assertIn("REFUSED. 85 jobs of tryfour-r8, tryfive-r8, trysix-r8, tryseven-r8 are not finished", self.do("read", FILE=out))
@@ -441,7 +553,7 @@ class Lead(unittest.TestCase):
         self.work(db, lambda p: "error" if p["set"] == "tryfive" and p["planner"] == c.SIDES["candidate"]["camera"]["planner"] else "done")
         self.assertIn("REFUSED. The claim is about tryfour, tryfive, trysix and tryseven together, and these are runs of tryfour.", shell(c, "read", "tryfour-r8"))
         said, data = self.do("read", FILE=out), json.loads(out.read_text())
-        self.assertIn("\n(1) firstbuild, delivered with touch, candidate 8 against the candidate of round 6, with the turned camera 36 -> 55 of 60, won 20, lost 1, and with the moved one: 36 -> 55 of 60, won 20, lost 1", said)
+        self.assertIn("\n(1) firstbuild, delivered with touch, candidate 8 against the candidate of round 6: 36 -> 55 of 60, won 20, lost 1, p = ", said)
         self.assertEqual((data["stands"], [*data["claims"]], data["batches"]), ([1, 2, 3, 4], sorted(mine), [*c.BATCHES]))
         self.assertIn("NO RESULT AFTER ONE RETRY, 1 jobs.", said)
         self.assertIn("camera candidate, tryfive 4 (timeout, then error)", said)
