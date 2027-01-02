@@ -693,6 +693,14 @@ On 2 January the lead proposed it all the same and asked the owner twice, the se
 - **Freeze.** From the draw until the claim has been read nobody merges a change to `score/`, `plant/`, `control/`, `robot/`, `rig/`, `fable/`, `bodies/` or `native/` into integration. Round 12 works on in its own worktrees. Only the lead draws, claims and opens the sets, and nobody reads one of the four batches before all four have finished.
   Lists of the claim run at priority 26, those of round 12 at 25.
 
+**Track orders, 2 January 2027, 17:00 UTC (lead): the small corner wheels become part of the robot as drawn.** The owner, on the lead's offer "small corner wheels, the push that tips it rises from 42 to 97 N, about 51 dollars": "That sounds worth it for the small corner wheels". That is a decision about the design. Nothing is bought, printed or built.
+
+- **What the offer left out,** found in study 30 and told to the owner now: in the 22 hard runs only the rear pair ever carried; the front tube struck the counter in 5 of 21 of them, with up to 2.6 kN where the hardest hit had been .8; a 3/4 inch front tube bends under the hardest landing (965 N), and that is more than the caster is rated for standing; thresholds,
+  carpet, cables and a real floor were not tried.
+- **The design pass** (branch `int-feet` from 16316b52, `work/check4`): four wheels stay the aim. It settles tube and bracket, where the front pair sits so that it strikes nothing that the robot did not strike before, the gap to the floor, and the robot with the camera of round 12 behind the middle. If the front pair can't be made to work, the rear pair alone goes
+  back to the owner with its smaller gain (55 N at 1.05 m, 21 dollars), because that is another bargain than the one agreed to. So does a price above 75 dollars.
+- **`DESIGNS["drawn"]` keeps its meaning,** because stored results stand on it. The wheels stay a design of their own until the next candidate for the robot as drawn is put together. The bill of the decision ($6,953) changes once, together with the camera of round 12 if that passes, and not before the claim of candidate 8 has been read (freeze of 05:45 UTC).
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
