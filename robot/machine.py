@@ -219,7 +219,7 @@ class Build:
             if not self.packed or not hasattr(instruments.gravity,"unit"):
                 raise ValueError("A wrist unit belongs to the packaged arm, inside package.carried()")
             self.d=replace(self.d,unit=package.UNITS[c["wrist_unit"]])
-        elif c.get("wrist_case"):
+        elif isinstance(c.get("wrist_case"),str):      # a number under this name is the case of an older wrist study, no unit
             if not self.packed:
                 raise ValueError("A wrist unit belongs to the packaged arm")
             self.d=replace(self.d,unit=package.case_alone(c["wrist_case"]))
