@@ -46,27 +46,43 @@
   "sha256": "0a2ad332c08b56af24d31f0283037c02be23ac3e5ee5efdc3447fe90cd5b77a6"
  },
  "once04": {
+  "at": "2027-01-02T06:04:58",
   "bytes": 21790,
   "cases": 150,
+  "claim": "once04-70c0a5c186d7",
+  "commit": "14601280d9d62ba39b6095f929931aa288c9efa5",
   "kind": "once",
+  "say": "All runs are simulated. Sets once04, once05, once06 and once07 read together, 600 requests, camera controller, body outboard155, common hand broad, two-sided sign test (McNemar exact) over the 600 pairs of each comparison, level 5 percent. The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, delivered with touch; (2) firstbuild, delivered with touch and no press above 10 N; (3) firstbuild-turned, delivered with touch; (4) mid, delivered with touch. firstbuild-turned has the same errors at the article as firstbuild, from a camera that is turned and not moved, and its count stands beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. The targets, mid at least 540 and firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test. Whether the delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and is no test. Everything else (none, firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "eecb128e4eadee001090a279606eb80d81af88c5e7ac8063ff9672ed083ad675"
  },
  "once05": {
+  "at": "2027-01-02T06:04:59",
   "bytes": 21905,
   "cases": 150,
+  "claim": "once05-9c98d293fe50",
+  "commit": "14601280d9d62ba39b6095f929931aa288c9efa5",
   "kind": "once",
+  "say": "All runs are simulated. Sets once04, once05, once06 and once07 read together, 600 requests, camera controller, body outboard155, common hand broad, two-sided sign test (McNemar exact) over the 600 pairs of each comparison, level 5 percent. The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, delivered with touch; (2) firstbuild, delivered with touch and no press above 10 N; (3) firstbuild-turned, delivered with touch; (4) mid, delivered with touch. firstbuild-turned has the same errors at the article as firstbuild, from a camera that is turned and not moved, and its count stands beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. The targets, mid at least 540 and firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test. Whether the delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and is no test. Everything else (none, firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "9493b3bfbfc835641412ca222d22ab3278eb6567778ee7e9f77e405f1caa7fab"
  },
  "once06": {
+  "at": "2027-01-02T06:04:59",
   "bytes": 21914,
   "cases": 150,
+  "claim": "once06-c3c71b78c134",
+  "commit": "14601280d9d62ba39b6095f929931aa288c9efa5",
   "kind": "once",
+  "say": "All runs are simulated. Sets once04, once05, once06 and once07 read together, 600 requests, camera controller, body outboard155, common hand broad, two-sided sign test (McNemar exact) over the 600 pairs of each comparison, level 5 percent. The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, delivered with touch; (2) firstbuild, delivered with touch and no press above 10 N; (3) firstbuild-turned, delivered with touch; (4) mid, delivered with touch. firstbuild-turned has the same errors at the article as firstbuild, from a camera that is turned and not moved, and its count stands beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. The targets, mid at least 540 and firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test. Whether the delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and is no test. Everything else (none, firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "ecfee05df549c9cda9b49dc625afe3854f46d30f5e267a7e2196f0a738b04c28"
  },
  "once07": {
+  "at": "2027-01-02T06:05:00",
   "bytes": 21816,
   "cases": 150,
+  "claim": "once07-c85bb985c327",
+  "commit": "14601280d9d62ba39b6095f929931aa288c9efa5",
   "kind": "once",
+  "say": "All runs are simulated. Sets once04, once05, once06 and once07 read together, 600 requests, camera controller, body outboard155, common hand broad, two-sided sign test (McNemar exact) over the 600 pairs of each comparison, level 5 percent. The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and what stands behind it is not claimed: (1) firstbuild, delivered with touch; (2) firstbuild, delivered with touch and no press above 10 N; (3) firstbuild-turned, delivered with touch; (4) mid, delivered with touch. firstbuild-turned has the same errors at the article as firstbuild, from a camera that is turned and not moved, and its count stands beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. The targets, mid at least 540 and firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test. Whether the delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and is no test. Everything else (none, firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.",
   "sha256": "5190502ab09b315bcc9fe041b5d3131380bdef79b9cbe44e6ac71d8147314fa7"
  }
 }
