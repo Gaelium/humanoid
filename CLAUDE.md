@@ -667,6 +667,18 @@ in this phase unless you are package 1; if one would help, describe it under req
   up to 480 jobs. This holds for new steps only. It doesn't reopen one that is out.
 - **The robot as drawn** may get repairs of its own in the planner or the robot model. If one is a plain fault (the planner doesn't know a part that the robot has), it is repaired and named as such. The simple robot's stored results stay bit for bit.
 
+**Track orders, 2 January 2027, 04:40 UTC (lead), after round 11 of package 3 was stopped by its judge** (answers in `work/briefs/round11-2jan.json`, log lines 366 to 382). Merge `integration`.
+
+- **No step of round 11 stays and no fresh request was used.** Taking up the play of the joints (`takeup`) put the hands nearer, 4.4 to 2.9 mm, and lost 14 runs against 6 won on its half check; moving the whole robot for the correction (`whole`) won 5 and lost 6; no rule for the place on the rim held.
+  Their code stays on the local branches. `fresh8` is not drawn yet.
+- **Two lines of package 3 rest now,** after a separate agent read all 365 lines of the log and the failed runs, as the owner asks. **Better hands by sight:** five forms and `takeup` and `whole` after them; hands that stand nearer don't deliver more. The one new idea left (reckon the corrected way ahead and take another
+  only where it would touch) is worth 2 to 4 of 600 as a first build and nothing at mid, so it can't close the two missed bars. **Pressing:** nothing new found. Round 6 stays the best checked controller, and candidate 8 the newest, with two of seven bars missed.
+- **A fault of the robot as drawn.** Its camera sits on the right post, and its own right hand and wrist hide the face of the side return there. The planner then takes that place as free: of 64 used requests where the return is hidden, candidate 8 has a plan for 59 and strikes the return on 16, with up to 726 N, without injected errors too.
+  `uncover` (a second frame with the arm lowered) ended every strike and won 25 runs and lost none on 45 requests, but missed the rule on presses that the judge had written before (4 to 9 of 135, 3 more allowed): out. The rule stands. The fault stays open, and it has had one attempt.
+- **Round 12, for the robot as drawn alone:** (1) the camera or the arm stands so that the first frame sees past the own hand, another idea than a second frame; (2) the robot stops when its arm meets something, and goes slower where nothing was ever seen; (3) what keeps it from falling over, as drawing, price and simulation. The simple robot keeps
+  its stored results bit for bit. `uncover` may run beside (1) as a comparison, charged with the true 8 s for the way of the arm and not 4.
+- **How presses are counted in the trial of a repair** (written before any run of round 12): delivered runs above 10 N are compared among the runs that both sides deliver, with room for chance, and of the newly delivered runs at most one in five may be above 10 N. The plain difference is printed beside it. Otherwise a repair is punished for each run that it saves.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion

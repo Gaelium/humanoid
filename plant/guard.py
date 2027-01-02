@@ -61,9 +61,9 @@ def keep(player, folder):
 
 
 def stepped(d, plain=home_room.room):
-    """robot.home_room.room with the boxes of d["steps"]."""
+    """robot.home_room.room with the boxes of d["boxes"]. Not "steps": since round 7 that name belongs to a guessed cabinet of several depths (control/see.py)."""
     more = ""
-    for n, (sign, a, b, top) in enumerate(d.get("steps", ())):
+    for n, (sign, a, b, top) in enumerate(d.get("boxes", ())):
         low = 1.09 if sign == d["skirt"] else d["other_return"]
         more += home_room.block(f"step{n}", ((a + b) / 2, sign * .5 * d["aisle"], (low + top) / 2), ((b - a) / 2, .021, (top - low) / 2), home_room.BERRY)
     return plain(d) + more
@@ -79,7 +79,7 @@ def built(steps):
 
     def asked(*a, **k):
         q = request(*a, **k)
-        q["room"]["steps"] = steps
+        q["room"]["boxes"] = steps
         return q
     with patch.object(home_room, "room", stepped), patch.object(sets, "request", asked):
         yield
