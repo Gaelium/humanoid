@@ -924,7 +924,7 @@ class Lists(unittest.TestCase):
         want = dict(feel=rigid, sprung=soft, look=dict(look=True), retry=dict(rigid, retry=True), all=dict(soft, look=True, retry=True))
         base = [dict(set="dev150", index=i, controller=c, conditions=list(conditions.MAIN)) for i in range(60) for c in ("known", "camera")]
         files = {p.stem: p for p in (Path(attempts.__file__).parent / "jobs").glob("*.jsonl")}
-        self.assertEqual(set(files), {*want, *self.SECOND, "r4", "claim-r4", "claim-r6-once02", "claim-r6-once03"})       # what the last two hold: tests/test_claimed6.py
+        self.assertEqual(set(files), {*want, *self.SECOND, "r4", "claim-r4", "claim-r6-once02", "claim-r6-once03", *(f"claim-r8-once0{k}" for k in (4, 5, 6, 7))})       # what the last six hold: tests/test_claimed6.py and test_claimed8.py
         self.assertAlmostEqual(2 * sprung.STIFFNESS * 1e-3, soft["feel"]["give"])       # N/mm, two fingers
         for name in want:
             jobs = [json.loads(x) for x in files[name].read_text().splitlines()]
