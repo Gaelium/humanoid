@@ -11,8 +11,9 @@ how the finished batches are read. This runs nothing and opens nothing. Everythi
     python -m plant.claimed8 read BATCH BATCH BATCH BATCH [--out FILE]      all four sets together. All numbers are of 600 requests
     python -m plant.claimed8 write [p3r-r8 p3r-r8-turned]         plant/claim8.json: the plan as data, with all three chances. Without the lists it keeps what the gate counted
 
-THE GATE WAS MISSED. Candidate 8 met five of the seven bars of its gate on the 600 development requests and missed two (plant/jobs/r8/candidate8.json). The owner decided on 2 January 2027 to claim it all the same, and
-the reader says so beside the result. The order of the comparisons was changed on the same day, after the gate was read and before a set existed: firstbuild-turned stood second before. DECISION below says what that changes.
+THE GATE WAS MISSED. Candidate 8 met five of the seven bars of its gate on the 600 development requests and missed two (plant/jobs/r8/candidate8.json). On 2 January 2027 the owner asked to check round 8, and the lead
+decided after that to claim it all the same. DECISION below has the owner's words in full, and the reader prints it beside the result. The order of the comparisons was changed on the same day, after the gate was read and
+before a set existed: firstbuild-turned stood second before. DECISION says what that changes.
 
 HOW THE LEAD USES IT, after this is merged and bash native/build.sh --strict has run. REV and FOLDER stand for a commit and a folder outside every worktree. SIMQ_HOME names the queue in every line.
 If a loop over the four names breaks off in step 1, 3 or 9, go on with the names that are left: the first name is refused the second time, and a loop that is pasted again ends there. Step 4 can be repeated as it is.
@@ -20,6 +21,7 @@ If a loop over the four names breaks off in step 1, 3 or 9, go on with the names
      lists, and from here on nobody changes score/, plant/, control/, robot/, rig/, fable/, bodies/ or native/ in this branch until the claim is read. The reader refuses if plant/*.py, score/*.py, fable/compare.py,
      fable/report.py or a file of MORE is not that of REV. What else is changed it does not notice; the jobs run from the export of REV in any case.
      Then python -m plant.claimed8 ready REV, and go on only if it prints: four sets, shut. A set that is claimed for a commit without the other three is spent for nothing, because all four have to be claimed for one commit.
+     If it says that the file of a set is there and no index names it, the draw broke off between the two. Nobody has opened that file. If no index of another branch names it either, the lead deletes it and draws that name again.
      If the shell is lost after step 3, REV stands in score/scenes/index.json, in the field commit of each of the four, and is not HEAD.
   2. The folder first. mkdir -p FOLDER && test -w FOLDER, and nothing further before that has worked: a claim is final, and its lists go there.
   3. Claim, four times with the same REV and the same sentence:
@@ -32,9 +34,10 @@ If a loop over the four names breaks off in step 1, 3 or 9, go on with the names
      look at a part of the claim. simq results prints verdicts, of a list that is HELD too, and score.table counts a single list without a word, so nobody uses either, ALTHOUGH THE QUEUE ITSELF NAMES simq results when it
      holds a list. "HELD" means that the first five jobs of that list all failed and the rest of it waits. Then wait for the other three lists first.
   6. When all four have finished or are HELD: python -m plant.claimed8 errors once04-r8, and the same with the others, says which jobs left no result and why, and whether one of them has had one try only. As long as it
-     says so, python -m simq retry once04-r8 for that batch, wait again and ask again. EVERY JOB HAS TWO TRIES, AND THE FIRST TWO DECIDE. Once is enough, unless a list was HELD: the retry that lets it go is the second try of
-     its first five jobs and the first one of all others, so what fails among those needs one more, or the reader refuses. That one also runs again what has failed twice, and changes nothing for it, whatever it finds.
-     What is broken outside the code is repaired before a retry. The code of REV can't be: what fails because of it counts against candidate 8, by the rules below.
+     says so, python -m simq retry once04-r8 for that batch, wait again and ask again. A job that somebody cancelled has not finished either, and the same retry queues it again. EVERY JOB HAS TWO TRIES, AND THE FIRST TWO
+     DECIDE. Once is enough, unless a list was HELD: the retry that lets it go is the second try of its first five jobs and the first one of all others, so what fails among those needs one more, or the reader refuses. That
+     one also runs again what has failed twice, and changes nothing for it, whatever it finds. What is broken outside the code is repaired before a retry. The code of REV can't be: what fails because of it counts against
+     candidate 8, by the rules below.
   7. Read: python -m plant.claimed8 read once04-r8 once05-r8 once06-r8 once07-r8 --out FILE
      It takes 8 to 15 minutes on a slow core beside other work and prints nothing before it has finished.
   8. Hand over to the checkers. They submit the four files of FOLDER again under other names, with the same REV, --timeout and entry, and read those the same way. The text then says that it is a rerun.
@@ -48,10 +51,10 @@ WHAT IS REFUSED: all that plant/claimed6.py refuses. A job that is missing or no
 the others; a run that belongs to no side; a set without a claim, or that was opened for another sentence or with another list than ``jobs`` gives; a run without the number of that claim or from another commit; sets that were
 opened for different commits; code of plant/ or score/, or one of the files of MORE, that is not that of the claimed commit.
 
-WHAT IS PRINTED: that the gate was missed and in what; the comparisons in the order of ORDER up to the first that does not come out, the first one with the count of the turned camera in the same sentence; what candidate 8
-does on the robot as drawn, right under them; the targets and the count of presses, reached or missed and no test; every request that round 6 delivers and candidate 8 loses, with its cause, condition by condition, and after
-them those that only the column without presses loses, because candidate 8 delivers them with a press above 10 N; the secondary numbers, whose p is not corrected for their number and proves nothing; the tables by set, rooms
-and task; what the switches of candidate 8 take for granted.
+WHAT IS PRINTED: that the gate was missed and in what, and who decided to claim all the same; that no real robot is behind any of it; the comparisons in the order of ORDER up to the first that does not come out, the first
+one with the count of the turned camera in the same sentence; what candidate 8 does on the robot as drawn, right under them; the targets and the count of presses, reached or missed and no test; every request that round 6
+delivers and candidate 8 loses, with its cause, condition by condition, and after them those that only the column without presses loses, because candidate 8 delivers them with a press above 10 N; the secondary numbers,
+whose p is not corrected for their number and proves nothing; the tables by set, rooms and task; what the switches of candidate 8 take for granted.
 
 THE DRY RUN. On the four development sets it says NO CLAIM and prints the same, in 8 to 15 minutes on a slow core and with 1.2 GB of memory:
 
@@ -98,11 +101,13 @@ TOGETHER = dict(camera={", the four conditions without the turned camera": MOVED
 NEW, OTHERS = "candidate 8", "round 6"
 MORE = "plant/claim8.json", "plant/plan8.json", "plant/jobs/r8/candidate8.json"            # what the text quotes, besides the code
 HERE = sys.modules[__name__]                                                # this plan, for the functions of claimed6
-DECISION = ("The gate of candidate 8 was missed, in two of its seven bars. Those bars were the lead's own filter for spending unseen requests, and the owner decided on 2 January 2027 to spend them and to claim candidate 8 all the same. "
-            "The order of the comparisons was changed on that day, after the gate was read and before a set was drawn: firstbuild-turned stood second before, in front of the comparison without presses above 10 N. "
-            "The chance of each comparison by the gate was known then. What the change does, by those counts: firstbuild-turned comes out in only about 45 of 100 claims and would have ended the list in the others, so the comparison "
-            "without presses, which by itself comes out in 99 or more, is claimed in about 97 of 100 in the new order and in about 45 in the old one. The level of 5 percent holds in both, because the order was fixed before a request "
-            "of the new sets existed")
+DECISION = ("The gate of candidate 8 was missed, in two of its seven bars. Those bars were the lead's own filter for spending unseen requests. On 2 January 2027 the owner wrote: \"Let's check round 8, it seems better "
+            "despite not hitting targets no?\" After that the lead decided to spend them and to claim candidate 8 all the same. The order of the comparisons was changed on that day, after the gate was read and before a "
+            "set was drawn: firstbuild-turned stood second before, in front of the comparison without presses above 10 N. The chance of each comparison by the gate was known then. What the change does, by those counts: "
+            "firstbuild-turned comes out in only about 45 of 100 claims and would have ended the list in the others, so the comparison without presses, which by itself comes out in 99 or more, is claimed in about 97 of "
+            "100 in the new order and in about 45 in the old one. Those counts come from the four sets that the authors of the steps know. By the trials of the single steps on fresh requests the change does less: about "
+            "88 of 100 in the new order and about 72 in the old one. The level of 5 percent holds in both, because the order was fixed before a request of the new sets existed. Round 6 did not run with the turned camera "
+            "at the gate: its count there is that of its runs with the moved camera, because both cameras give it the same picture")
 RULES = [
     "Nobody reads a set before all of them have finished, with no tool.",
     "A job without a result after one retry counts against the candidate: not delivered if it is the candidate's, delivered if it is round 6's, in each of its conditions and in every column.",
@@ -119,10 +124,10 @@ SAY = (f"All runs are simulated. Sets {listing(SETS)} read together, 600 request
        "percent. The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order; the first comparison that is not significant, or is significant the wrong way round, ends the list, and "
        "what stands behind it is not claimed: "
        + "; ".join(f"({n}) {c}, {what}" for n, (c, what) in enumerate(ORDER, 1)) + ". firstbuild-turned has the same errors at the article as firstbuild, from a camera that is turned and not moved, and its count stands "
-       "beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid, and is claimed all the same by the decision of the owner of 2 January 2027. The targets, mid at least 540 and "
-       "firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no test. Whether the "
-       "delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported in the same way. Everything else (none, "
-       "firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.")
+       "beside (1) in the same sentence. Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. The "
+       "targets, mid at least 540 and firstbuild at least 450 of 600 of the brief and firstbuild at least 510 of our own, are reported as reached or missed by the count, with the 95 percent interval beside it, and are no "
+       "test. Whether the delivered runs above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and "
+       "is no test. Everything else (none, firstbuild-high, mid-turned, delivered, strict, by set, by room, by task) is reported beside it as secondary and never as the claim.")
 
 
 def jobs(name):
@@ -255,7 +260,8 @@ def plan(*batches):
                 sets=dict(names=SETS, batches=BATCHES, requests=n, jobs=2 * n, runs=2 * n * len(CONDITIONS["camera"])), say=SAY, targets=[dict(condition=c, at_least=round(share * n), whose=whose) for c, share, whose in TARGETS],
                 job=dict(entry="score.run:one", timeout=7200, priority=26, conditions=CONDITIONS["camera"], contacts="all"), rules=RULES,
                 chance_by_the_gate=size("open", *batches) if batches else size(), chance_by_fresh_trials=size("first"), chance_by_the_same_requests_with_other_errors=size("again"),
-                read="by two separate agents on 2 January 2027, at commit c9280b5a. Both found the lists, the counts and the rules of the reader right. The wording and the steps of the lead that they objected to were repaired after that",
+                read="by two separate agents on 2 January 2027 at commit c9280b5a, and by two again at b76a3d4f. They found the lists, the counts and the rules of the reader right. What they objected to was "
+                     "repaired after each reading: wording, the steps of the lead, and what was said of the owner",
                 missing=["the sets, which only the lead draws, claims and opens"])
 
 
@@ -269,7 +275,7 @@ def ready(rev):
     for name in SETS:
         z, file = there.get(name, {}), sets.home() / f"{name}.once"
         if z.get("kind") != "once":
-            wrong.append(f"{name} is not drawn in {commit[:9]}")
+            wrong.append(f"{name} is not drawn in {commit[:9]}" + ", and its file is there although the index of this checkout does not name it: see step 1" * (file.exists() and name not in here))
             continue
         used = sets.claims() if used is None else used
         if name in used or "claim" in z or "claim" in here.get(name, {}):
@@ -281,6 +287,8 @@ def ready(rev):
         path = sets.ROOT / "plant" / "jobs" / f"claim-r8-{name}.jsonl"
         if not path.exists() or path.read_text() != as_file(name):
             wrong.append(f"{path.relative_to(sets.ROOT)} is not the list of this plan")
+        if git("show", f"{commit}:{path.relative_to(sets.ROOT)}") != as_file(name).strip():
+            wrong.append(f"{path.relative_to(sets.ROOT)} in {commit[:9]} is not the list of this plan")
     return wrong + [f"{x} is not that of {commit[:9]}" for x in claimed6.differing(commit, *MORE)]
 
 
@@ -292,10 +300,14 @@ def errors(name):
     plain = lambda x: json.loads(json.dumps(x))
     side = lambda p: next((k for k, z in SIDES.items() if p.get("planner") == plain(z["camera"]["planner"])), "no side")
     gone, left = [z for z in every if z["status"] != "done"], table.unfinished([name])
-    once, held = sum(len(z["ends"]) == 1 for z in gone), left and store.connect().execute("select held from batches where name=?", (name,)).fetchone()[0] == 1       # 1: for its first five failures, not a pause
+    once, ask = sum(len(z["ends"]) == 1 for z in gone), lambda what: store.connect().execute(what, (name,)).fetchone()[0] if left else 0
+    held, dropped = ask("select held from batches where name=?") == 1, ask("select count(*) from jobs where batch=? and status='cancelled'")                       # 1: for its first five failures, not a pause
     out = [f"{z['params']['set']} {z['params']['index']}, {side(z['params'])}: {', then '.join(z['ends'])}. {(z['error'] or 'no word').strip()[-600:]}" for z in gone]
-    out.append(f"{name}: {len(gone)} jobs without a result" + f", {once} of them after one try only" * bool(gone) + f"; {left} jobs have not finished" * bool(left) + "; it is HELD, and only a retry lets the others start" * bool(held))
-    return out + [f"Retry it, when nothing of it runs any more: python -m simq retry {name}" if once or held else "No retry is needed"]
+    out.append(f"{name}: {len(gone)} jobs without a result" + f", {once} of them after one try only" * bool(gone) + f"; {left} jobs have not finished" * bool(left) + f", {dropped} of them because somebody cancelled them" * bool(dropped)
+               + "; it is HELD, and only a retry lets the others start" * bool(held))
+    if once or held or dropped:
+        return out + [f"Retry it, when nothing of it runs any more: python -m simq retry {name}"]
+    return out + ["Wait until all have finished, and ask again" if left else "No retry is needed"]
 
 
 # --- reading --------------------------------------------------------------------------------------------
@@ -401,8 +413,10 @@ def report(names):
     title, acts = lambda n: f"({n}) {', '.join(ORDER[n - 1])}", lambda x: "".join(f", {s} acts" for s in x["acts"]) or ", no step acts"
     text = [*above[:-1], *[f"THE TURNED CAMERA OF ROUND 6 IS NO RUN OF ITS OWN HERE: {copies} of its runs at {listing([*TURNED])} stand there a second time, because both cameras give it the same picture. In a claim that is refused"] * bool(copies),
             f"{DECISION}. Missed: {'; '.join(missed)}. Met: {len(gate()['bar']) - len(missed)} of {len(gate()['bar'])}", "",
+            "EVERYTHING HERE IS SIMULATED. Neither controller has ever run on a real robot, and the robot of this claim has not been built", "",
             "PRIMARY, in the fixed order", *first, f"What stands: {', '.join(f'({k})' for k in stands) or 'nothing'}" + ("" if claims else ". As a claim nothing does, because of the sets"),
-            f"ON THE ROBOT AS DRAWN, which is no part of this claim, {NEW} delivers fewer without injected errors: {drawn['touch'][0]} -> {drawn['touch'][1]} of {drawn['of']} development requests", "",
+            f"ON THE ROBOT AS DRAWN, which is no part of this claim, {NEW} delivers fewer without injected errors: {drawn['touch'][0]} -> {drawn['touch'][1]} of {drawn['of']} development requests. "
+            "That one has the printed hand, the heavier wrist of the drawings and a force reading with errors. The robot of this claim has the common hand, a wrist whose tilting part weighs 92 g, and an ideal force reading", "",
             f"REACHED OR MISSED, by the count and no test: camera, {NEW}, delivered with touch",
             *(f"  {z['condition']:12s}{z['delivered']} of {z['n']} (turned camera {z['turned']}), target {z['target']}, {z['whose']}: {'REACHED' if z['reached'] else 'MISSED'}. 95% by request {percent(z['wilson95'])}, by task {percent(z['tasks95'])}" for z in aims),
             f"  delivered runs above 10 N over {next(iter(presses))}: {old} -> {new} of {n * len(MOVED)}, not more than round 6: {'REACHED' if new <= old else 'MISSED'}", "",

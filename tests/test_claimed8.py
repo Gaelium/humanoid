@@ -36,14 +36,20 @@ class Plan(unittest.TestCase):
         for x in ("after one retry counts against the candidate", "Nobody reads a set before all", "named with its cause"):
             self.assertIn(x, " ".join(c.RULES))
 
-    def test_the_gate_was_missed_and_the_owner_decided(self):
+    def test_the_gate_was_missed_and_what_is_said_of_the_owner(self):
+        """The only words of the owner about it that are on record are a question. They stand there in full, and nothing calls them a decision."""
         z = json.loads(c.FILE.read_text())
         self.assertNotIn("only_if", z)
         self.assertEqual(sorted(x.split(":")[1].strip() for x in z["gate"] if x.startswith("MISSED")), ["firstbuild-turned", "mid"])
         self.assertEqual(len(z["gate"]), 7)
-        for x in ("missed, in two of its seven bars", "the owner decided on 2 January 2027", "after the gate was read and before a set was drawn", "The chance of each comparison by the gate was known then"):
+        for x in ("missed, in two of its seven bars", 'On 2 January 2027 the owner wrote: "Let\'s check round 8, it seems better despite not hitting targets no?" After that the lead decided to spend them and to claim candidate 8 all the same.',
+                  "after the gate was read and before a set was drawn", "The chance of each comparison by the gate was known then", "Round 6 did not run with the turned camera at the gate"):
             self.assertIn(x, c.DECISION)
-        self.assertIn("Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid, and is claimed all the same by the decision of the owner", c.SAY)
+        self.assertIn("Candidate 8 missed two of the seven bars of its gate, firstbuild-turned and mid. The lead claims it all the same, after the owner asked on 2 January 2027 to check round 8. ", c.SAY)
+        self.assertIn("the lead decided after that to claim it all the same", " ".join(c.__doc__.split()))
+        for text in (c.SAY, c.DECISION, " ".join(c.__doc__.split()), c.FILE.read_text()):
+            for x in ("owner decided", "decision of the owner", "owner's decision"):
+                self.assertNotIn(x, text)
 
     def test_the_sentence_says_the_same(self):
         places = [c.SAY.index(f"({k}) {a}, {b}") for k, (a, b) in enumerate(c.ORDER, 1)]
@@ -51,7 +57,7 @@ class Plan(unittest.TestCase):
         self.assertNotIn("(5)", c.SAY)
         for x in (*c.SETS, "600 requests", "outboard155", "broad", "level 5 percent", "in this fixed order", "the wrong way round, ends the list", "mid at least 540", "firstbuild at least 450 of 600 of the brief", "firstbuild at least 510 of our own"):
             self.assertIn(x, c.SAY)
-        for x in ("All runs are simulated. ", "The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order", "above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported in the same way"):
+        for x in ("All runs are simulated. ", "The claim is that candidate 8 delivers more requests than the candidate of round 6, in this fixed order", "above 10 N over none, mid, firstbuild and firstbuild-high together are not more than those of round 6 is reported as reached or missed by the count alone, without an interval, and is no test"):
             self.assertIn(x, c.SAY)
         self.assertNotIn("presses", c.SAY)                                                  # they are reached or missed, by rule 6, and not among the secondary numbers
         self.assertFalse(set('"$`\\\n') & set(c.SAY))                                      # it goes through a shell
@@ -143,11 +149,12 @@ class Chance(unittest.TestCase):
             for (alone, _), r in zip(z[key]["chances"]["as counted"], z[key]["of_1000"]):
                 self.assertAlmostEqual(alone, compare.power(600, (r["won"] + r["lost"]) / 1e3, (r["won"] - r["lost"]) / 1e3), delta=.03)
         self.assertEqual(z["missing"], ["the sets, which only the lead draws, claims and opens"])
-        self.assertIn("two separate agents on 2 January 2027, at commit c9280b5a", z["read"])
+        self.assertIn("two separate agents on 2 January 2027 at commit c9280b5a, and by two again at b76a3d4f", z["read"])
 
     def test_what_the_change_of_the_order_does(self):
-        """The numbers of DECISION: the comparison without presses, third in the order of 31 December and second now, by the counts of the gate."""
-        for x in ("comes out in only about 45 of 100 claims", "comes out in 99 or more", "in about 97 of 100 in the new order and in about 45 in the old one"):
+        """The numbers of DECISION: the comparison without presses, third in the order of 31 December and second now, by the counts of the gate and by the trials on fresh requests."""
+        for x in ("comes out in only about 45 of 100 claims", "comes out in 99 or more", "in about 97 of 100 in the new order and in about 45 in the old one", "Those counts come from the four sets that the authors of the steps know",
+                  "on fresh requests the change does less: about 88 of 100 in the new order and about 72 in the old one"):
             self.assertIn(x, c.DECISION)
         z = json.loads(c.FILE.read_text())
         old = copy.deepcopy(z)
@@ -158,6 +165,9 @@ class Chance(unittest.TestCase):
         self.assertAlmostEqual(before[1][0], .45, delta=.03)
         self.assertAlmostEqual(before[2][1], .45, delta=.03)
         self.assertEqual([x[k] for x, k in zip(z["chance_by_the_gate"]["chances"]["unsure"][1:3], (1, 0))], [.97, .45])
+        # third in the old order, it is claimed if (1), (2) and (3) all come out: as often as (3) is claimed in the new one
+        self.assertEqual([x[1] for x in z["chance_by_fresh_trials"]["chances"]["unsure"][1:3]], [.88, .72])
+        self.assertAlmostEqual(before[2][1], z["chance_by_the_gate"]["chances"]["unsure"][2][1], delta=.03)
 
     def test_the_chances_in_the_docstring(self):
         z, text = json.loads(c.FILE.read_text()), " ".join(c.__doc__.split())
@@ -264,7 +274,8 @@ class Reader(unittest.TestCase):
                   "\nnone: 4 of 600\n  LOST", f"  LOST {FULL[3]} once05 3, no step acts. Now: no_path, 0.0 s refused: no_path\n", "Runs that the controller cut short without breaking: none\nNo program of round 6 broke, so",
                   "\n(4) mid, delivered with touch, not claimed: 536 -> 544 of 600", "; with the turned camera 536 -> 540 of 600, won 8, lost 4\n", "reread acted on no request",
                   "camera, round6, the two with the turned camera: in 80 of 1200 runs the article was delivered and pressed above 10 N",
-                  "\nWhat stands: (1), (2), (3)\nON THE ROBOT AS DRAWN, which is no part of this claim, candidate 8 delivers fewer without injected errors: 51 -> 48 of 60 development requests\n", "dishes with 11, bins with 16, cartons with 20", "nothing can break"):
+                  "\nWhat stands: (1), (2), (3)\nON THE ROBOT AS DRAWN, which is no part of this claim, candidate 8 delivers fewer without injected errors: 51 -> 48 of 60 development requests. That one has the printed hand, the heavier wrist",
+                  "Met: 5 of 7\n\nEVERYTHING HERE IS SIMULATED. Neither controller has ever run on a real robot, and the robot of this claim has not been built\n\nPRIMARY, in the fixed order\n", "dishes with 11, bins with 16, cartons with 20", "nothing can break"):
             self.assertIn(x, text)
         for x in ("NO CLAIM", "Left out", "NO RUN OF ITS OWN", "If those of round 6"):
             self.assertNotIn(x, text)
@@ -486,6 +497,20 @@ class Lead(unittest.TestCase):
         self.assertEqual(shell(c, "ready"), "REFUSED. Which commit?")                        # an empty REV in the shell
         self.assertEqual(self.do("ready", REV="0" * 40), f"REFUSED. STOP, claim nothing. {'0' * 40} is no commit")
         path, vault = self.root / "plant/jobs/claim-r8-tryfive.jsonl", sets.home() / "tryseven.once"
+        kept = path.read_text()
+        path.write_text(kept[:-9])
+        broken = self.commit("a list that is not the one of the plan")
+        path.write_text(kept)
+        self.commit("and back")
+        self.assertEqual(self.do("ready", REV=broken), f"REFUSED. STOP, claim nothing. plant/jobs/claim-r8-tryfive.jsonl in {broken[:9]} is not the list of this plan")
+        index = self.index.read_text()                                                      # the draw broke off behind the file of the last set and before its line in the index
+        self.index.write_text(json.dumps({k: v for k, v in json.loads(index).items() if k != "tryseven"}))
+        cut = self.commit("a draw that broke off")
+        self.assertEqual(self.do("ready", REV=cut), f"REFUSED. STOP, claim nothing. tryseven is not drawn in {cut[:9]}, and its file is there although the index of this checkout does not name it: see step 1")
+        self.index.write_text(index)
+        self.commit("and back")
+        self.assertEqual(self.do("ready", REV=cut), f"REFUSED. STOP, claim nothing. tryseven is not drawn in {cut[:9]}")      # another index names that file: nobody may delete it
+        self.assertEqual(self.do("ready", REV=rev), "four sets, shut\n")
         for file, why in ((path, "plant/jobs/claim-r8-tryfive.jsonl is not the list of this plan"), (vault, "tryseven.once is not there, or is not the frozen set")):
             kept, mode = file.read_bytes(), file.stat().st_mode
             file.chmod(0o600)
@@ -533,6 +558,21 @@ class Lead(unittest.TestCase):
         self.assertEqual([(z["a"], z["b"]) for z in data["comparisons"]], [(36, 55)] * 4)
         self.assertEqual(shell(c, "errors", "trysix"), "REFUSED. No job of trysix has ended")
         self.assertEqual(shell(c, "errors"), "REFUSED. Of which batch?")
+
+    def test_a_list_with_cancelled_jobs(self):
+        rev, folder, out = self.begin()
+        folder.mkdir()
+        db = self.claim_and_submit(rev, folder)
+        self.work(db, most=119)
+        busy = db.execute("select batch from jobs where status='queued'").fetchone()[0]
+        self.assertTrue(shell(c, "errors", busy).endswith(f"{busy}: 0 jobs without a result; 1 jobs have not finished\nWait until all have finished, and ask again\n"))
+        self.assertEqual(shell(simq, "cancel", busy), "1 cancelled\n")
+        self.assertEqual(shell(c, "errors", busy), f"{busy}: 0 jobs without a result; 1 jobs have not finished, 1 of them because somebody cancelled them\nRetry it, when nothing of it runs any more: python -m simq retry {busy}\n")
+        self.assertIn("REFUSED. 1 jobs of", self.do("read", FILE=out))
+        self.assertEqual(shell(simq, "retry", busy), "1 requeued\n")
+        self.work(db)
+        self.assertEqual(shell(c, "errors", busy), f"{busy}: 0 jobs without a result\nNo retry is needed\n")
+        self.assertIn("PRIMARY, in the fixed order", self.do("read", FILE=out))
 
     def test_from_the_draw_to_the_development_sets(self):
         mine = tuple(self.NAMES.values())
