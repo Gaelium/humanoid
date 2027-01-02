@@ -679,6 +679,19 @@ in this phase unless you are package 1; if one would help, describe it under req
   its stored results bit for bit. `uncover` may run beside (1) as a comparison, charged with the true 8 s for the way of the arm and not 4.
 - **How presses are counted in the trial of a repair** (written before any run of round 12): delivered runs above 10 N are compared among the runs that both sides deliver, with room for chance, and of the newly delivered runs at most one in five may be above 10 N. The plain difference is printed beside it. Otherwise a repair is punished for each run that it saves.
 
+**Track orders, 2 January 2027, 05:45 UTC (lead): candidate 8 is claimed after all, by the owner's decision of 2 January** ("Let's check round 8, it seems better despite not hitting targets"). Written before any set is drawn.
+
+- **The gate stays missed.** Candidate 8 met five of its seven bars and missed two (firstbuild-turned 507 of 513, mid 535 of 538). The bars were the lead's own filter for spending unseen requests, and the owner has decided to spend them. This is said beside every result of the claim. The sentence `only_if` in
+  `plant/claim8.json` is replaced by this decision.
+- **The claim.** Candidate 8 against round 6, camera, the simple robot of the tables, four new once sets read together, `once04` to `once07`, 600 requests, all six conditions, sign test by request, two-sided, 5 percent, in this fixed order; the first that doesn't come out ends the list: (1) firstbuild, delivered with touch;
+  (2) firstbuild, delivered with touch and no press above 10 N; (3) firstbuild-turned, delivered with touch; (4) mid, delivered with touch.
+- **The order was changed on 2 January,** after the gate was read and before a set exists: firstbuild-turned stood second in the plan of 31 December. By the gate (46 won and 12 lost, 85 and 19, 34 and 20, 16 and 11 of 600, in the new order) the four come out alone in about 97, 99, 45 and 19 of 100 claims. So (3) and (4) are more likely not claimed
+  than claimed, and the turned camera's count stands beside (1) in the same sentence, whatever it is.
+- **Targets, reported as reached or missed and no test:** those of the brief, mid at least 540 and firstbuild at least 450 of 600, and our own of 31 December, firstbuild at least 510.
+- **The robot as drawn is not part of this claim,** because round 12 changes it. On 60 development requests candidate 8 delivers fewer there without errors than round 6, 48 against 51. That is said beside the result too.
+- **Freeze.** From the draw until the claim has been read nobody merges a change to `score/`, `plant/`, `control/`, `robot/`, `rig/`, `fable/`, `bodies/` or `native/` into integration. Round 12 works on in its own worktrees. Only the lead draws, claims and opens the sets, and nobody reads one of the four batches before all four have finished.
+  Lists of the claim run at priority 26, those of round 12 at 25.
+
 ## Standing limits
 
 No purchases, no paid compute, no upload of private data, no hardware motion
