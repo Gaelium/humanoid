@@ -25,10 +25,10 @@ from .candidate import CONDITIONS, SAY, SIDES
 
 ORDER = ("camera", "base"), ("known", "base"), ("camera", "steps"), ("known", "steps")
 MAIN, LEVEL, REQUESTS = "firstbuild", .05, 150
-WORDS = dict(candidate="the candidate", steps="the options of p3d-steps", base="the base controller without options", round4="the candidate of round 4")
+WORDS = dict(candidate="the candidate", steps="the options of p3d-steps", base="the base controller without options", round4="the candidate of round 4", round6="the candidate of round 6")
 
 
-# --- shared with the claim of round 6, plant/claimed6.py ----------------------------------------------
+# --- shared with the claims of round 6 and of candidate 8, plant/claimed6.py and plant/claimed8.py -----
 def side(r, sides=SIDES):
     """Which side of the claim a run belongs to, or None."""
     if (r["body"], r["hand"]) != ("outboard155", "broad"):
@@ -115,13 +115,13 @@ def counts(found):
 
 
 def heading(n):
-    return f"{'of ' + str(n):8s}{'':17s}{'':11s}{'with touch':>10s}  {'95%':10s}{'by task':10s}{'gentle':>7s}{'delivered':>10s}{'strict':>7s}{'refused':>8s}   familiar  unfamiliar"
+    return f"{'of ' + str(n):8s}{'':18s}{'':11s}{'with touch':>10s}  {'95%':10s}{'by task':10s}{'gentle':>7s}{'delivered':>10s}{'strict':>7s}{'refused':>8s}   familiar  unfamiliar"
 
 
 def line(rows, name, who, c):
     z, one, two = (rows[name, who, c, rooms] for rooms in ("all", "familiar", "unfamiliar"))
     low, high = (100 * x for x in z["wilson95"])
-    return (f"{who:8s}{c:17s}{name:11s}{z['with_touch']:10d}  {f'{low:.0f}-{high:.0f}%':10s}{by_task(z):10s}{z['gentle']:7d}{z['delivered']:10d}{z['strict']:7d}{z['n'] - z['ran']:8d}"
+    return (f"{who:8s}{c:18s}{name:11s}{z['with_touch']:10d}  {f'{low:.0f}-{high:.0f}%':10s}{by_task(z):10s}{z['gentle']:7d}{z['delivered']:10d}{z['strict']:7d}{z['n'] - z['ran']:8d}"
             f"   {one['with_touch']:3d}/{one['n']:<6d}{two['with_touch']:3d}/{two['n']}")
 
 
